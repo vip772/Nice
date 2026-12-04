@@ -37,6 +37,8 @@ public final class HostRuntime implements AutoCloseable {
     private volatile boolean reportPending = true;
     private android.content.pm.PackageInfo hostInfo;
     private String paymentEpoch;
+    private final com.nice.mm.core.feature.DpiProcessConfiguration dpiConfiguration =
+            new com.nice.mm.core.feature.DpiProcessConfiguration();
     private final String reportSession = java.util.UUID.randomUUID().toString();
     private final long reportStartedAt = System.currentTimeMillis();
     private final long reportStartedElapsed = android.os.SystemClock.elapsedRealtimeNanos();
@@ -179,6 +181,7 @@ public final class HostRuntime implements AutoCloseable {
                 reportError("monet.ui", failure);
             }
             if (closed.get()) { com.nice.mm.runtime.host.monet.MonetUiTheme.clear(); return false; }
+            dpiConfiguration.latch(configuration);
             features.apply(configuration, version);
             com.nice.mm.runtime.host.menugrid.MessageMenuGridRuntime.configure(configuration);
             com.nice.mm.runtime.host.entryvisibility.EntryVisibilityRuntime.configure(configuration);

@@ -1,0 +1,3 @@
+PASS DPI production installer/RuntimeServices: 1220 assertions; 16 targets, 20 cycles, all 16 install failures, cleanup debt/retry, capacity, 11 registry process domains and 80 two-owner/both-close-order cycles; Android/WeChat/API dispatch doubles, not ART/device acceptance
+PASS real DpiChildRuntime/config grant/lifecycle/managed installer: 246 assertions; snapshot/Binder/platform doubles, not real Android subprocess or IPC acceptance
+PASS current-source DPI installer, native dispatch doubles, schema and budgets; no Android/ART/real visual or performance acceptance

@@ -1,0 +1,125 @@
+package com.nice.mm.runtime.host.dpi;
+import android.app.Application;
+import android.content.res.Configuration;
+import android.content.res.Resources;
+import android.util.DisplayMetrics;
+import android.view.Display;
+import com.nice.mm.core.feature.DpiSettings;
+import com.nice.mm.core.feature.FeatureContext;
+import com.nice.mm.core.feature.FeatureInvocation;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.ArrayList;
+import java.util.List;
+/** Restart-bound process-local density. No system setting, retained window, scan, worker or timer. */
+public final class DpiRuntime {
+    private final FeatureContext context;
+    private final int dpi;
+    private final ThreadLocal<Boolean> updating = new ThreadLocal<>();
+    private volatile boolean armed;
+    private DpiRuntime(FeatureContext context) { this.context = context; dpi = context.setting(DpiSettings.DPI); }
+    public static void install(FeatureContext context, Application application) throws Exception {
+        DpiRuntime runtime = new DpiRuntime(context);
+        ClassLoader loader = application.getClassLoader();
+        // Resolve every required target before installing. A missing/changed signature fails closed.
+        Class<?> density = Class.forName("le5.f", false, loader);
+        List<Method> resourceGetters = new ArrayList<>();
+        for (Class<?> type : List.of(Resources.class, Class.forName("le5.j", false, loader),
+                Class.forName("com.tencent.mm.plugin.appbrand.widget.a", false, loader),
+                Class.forName("com.tencent.mm.plugin.appbrand.ui.w9", false, loader))) {
+            for (String name : List.of("getDisplayMetrics", "getConfiguration")) {
+                Method method = type.getMethod(name);
+                if (method.getReturnType() != (name.equals("getDisplayMetrics") ? DisplayMetrics.class : Configuration.class)
+                        || Modifier.isStatic(method.getModifiers()))
+                    throw new NoSuchMethodException("Density getter signature changed");
+                if (!resourceGetters.contains(method)) resourceGetters.add(method);
+            }
+        }
+        Method effective = exact(density, "e", DisplayMetrics.class, false);
+        Method original = exact(density, "d", DisplayMetrics.class, true);
+        Method config = exact(density, "b", Configuration.class, false, Configuration.class);
+        Class<?> impl = Class.forName("android.content.res.ResourcesImpl");
+        Method update = exact(impl, "updateConfiguration", void.class, false, Configuration.class,
+                DisplayMetrics.class, Class.forName("android.content.res.CompatibilityInfo"));
+        Method capsule = exact(Class.forName("xc1.f", false, loader), "a", DisplayMetrics.class, false,
+                DisplayMetrics.class, Configuration.class);
+        Method appbrandUpdate = exact(Class.forName("com.tencent.mm.plugin.appbrand.ui.w9", false, loader),
+                "c", void.class, false, Configuration.class, DisplayMetrics.class, boolean.class);
+        Method resourcesUpdate = exact(Resources.class, "updateConfiguration", void.class, false,
+                Configuration.class, DisplayMetrics.class);
+        Method displayMetrics = exact(Display.class, "getMetrics", void.class, false, DisplayMetrics.class);
+        Method realMetrics = exact(Display.class, "getRealMetrics", void.class, false, DisplayMetrics.class);
+        if (resourceGetters.size() != 7) throw new NoSuchMethodException("Density getter declaration changed");
+        for (Method method : resourceGetters) context.modify(method, runtime::resource);
+        for (Method method : List.of(effective, original, capsule)) context.modify(method, call -> {
+            Object result = call.proceed();
+            if (!runtime.live() || !(result instanceof DisplayMetrics source)) return result;
+            // Never overwrite WeChat's saved physical/system metrics with our target.
+            if (DpiValues.matches(source, runtime.dpi)) return result;
+            DisplayMetrics copy = new DisplayMetrics(); copy.setTo(source);
+            DpiValues.metrics(copy, runtime.dpi); return copy;
+        });
+        context.modify(config, call -> {
+            runtime.inputs(call);
+            Object result = call.proceed();
+            if (!runtime.live() || !(result instanceof Configuration source)) return result;
+            if (source.densityDpi == runtime.dpi) return result;
+            Configuration copy = new Configuration(source); DpiValues.configuration(copy, runtime.dpi); return copy;
+        });
+        context.modify(update, runtime::update);
+        context.modify(resourcesUpdate, runtime::update);
+        context.modify(appbrandUpdate, runtime::update);
+        for (Method method : List.of(displayMetrics, realMetrics)) context.modify(method, call -> {
+            Object result = call.proceed();
+            if (runtime.live() && call.argument(0) instanceof DisplayMetrics metrics) DpiValues.metrics(metrics, runtime.dpi);
+            return result;
+        });
+        // A partial installation has no density side effects. Callback guards also cover late close.
+        runtime.armed = true;
+        // Touch the application resources once. Existing/new contexts are repaired by the same getters
+        // and ResourcesImpl update path; no retained Context/Activity, timer or tree scan.
+        application.getResources().getConfiguration();
+    }
+    private boolean live() { return armed && context.isActive(); }
+    private Object update(FeatureInvocation call) throws Throwable {
+        inputs(call);
+        return call.proceed();
+    }
+    private void inputs(FeatureInvocation call) {
+        if (!live()) return;
+        if (call.argument(0) instanceof Configuration source && source.densityDpi != dpi) {
+            Configuration copy = new Configuration(source); DpiValues.configuration(copy, dpi); call.argument(0, copy);
+        }
+        if (call.argumentCount() > 1 && call.argument(1) instanceof DisplayMetrics source && !DpiValues.matches(source, dpi)) {
+            DisplayMetrics copy = new DisplayMetrics(); copy.setTo(source); DpiValues.metrics(copy, dpi); call.argument(1, copy);
+        }
+    }
+    @SuppressWarnings("deprecation")
+    private Object resource(FeatureInvocation call) throws Throwable {
+        Object result = call.proceed();
+        if (!live() || Boolean.TRUE.equals(updating.get())) return result;
+        boolean changed = result instanceof DisplayMetrics metrics ? !DpiValues.matches(metrics, dpi)
+                : result instanceof Configuration configuration && configuration.densityDpi != dpi;
+        if (!changed) return result;
+        Resources resources = (Resources) call.receiver();
+        updating.set(Boolean.TRUE);
+        try {
+            // Update native AssetManager/ResourcesImpl selection, not only the Java metric fields.
+            Configuration config = new Configuration(resources.getConfiguration());
+            DisplayMetrics metrics = new DisplayMetrics(); metrics.setTo(resources.getDisplayMetrics());
+            DpiValues.configuration(config, dpi); DpiValues.metrics(metrics, dpi);
+            if (live()) resources.updateConfiguration(config, metrics);
+            if (!live()) return result;
+            if (result instanceof DisplayMetrics value) DpiValues.metrics(value, dpi);
+            else if (result instanceof Configuration value) DpiValues.configuration(value, dpi);
+        } finally { updating.remove(); }
+        return result;
+    }
+    private static Method exact(Class<?> type, String name, Class<?> result, boolean isStatic, Class<?>... parameters)
+            throws NoSuchMethodException {
+        Method method = type.getDeclaredMethod(name, parameters);
+        if (method.getReturnType() != result || Modifier.isStatic(method.getModifiers()) != isStatic)
+            throw new NoSuchMethodException("Density target signature changed");
+        return method;
+    }
+}

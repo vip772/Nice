@@ -12,6 +12,8 @@ final class RuntimeFeatures {
     private RuntimeFeatures() { }
     static void register(FeatureRegistry registry, android.app.Application application) {
         Map<String, FeatureRegistry.Installer> installers = Map.ofEntries(
+                Map.entry(com.nice.mm.core.feature.DpiSettings.ID,
+                        context -> com.nice.mm.runtime.features.dpi.DpiFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.HalfScreenAlbumSettings.ID,
                         context -> com.nice.mm.runtime.features.media.HalfScreenAlbumFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.MessageMenuGridSettings.ID,
@@ -116,15 +118,19 @@ final class RuntimeFeatures {
                         context -> com.nice.mm.runtime.features.media.AutoViewOriginalFeature.install(context, application)));
         Set<String> expected = FeatureDefinitions.all().stream().map(FeatureDefinition::id).collect(Collectors.toSet());
         if (!installers.keySet().equals(expected)) throw new IllegalStateException("Feature bindings incomplete");
-        // First-visible navigation must not queue behind chat binding/resource discovery.
+        // Restart-bound density is a resource prerequisite; first-visible navigation follows immediately,
+        // ahead of chat binding/resource discovery.
         // Change installation order only: metadata/catalog order and all other relative order stay intact.
         var definitions = FeatureDefinitions.all();
         var homeBar = definitions.stream()
                 .filter(definition -> definition.id().equals(com.nice.mm.core.feature.FloatingHomeBarSettings.ID))
                 .findFirst().orElseThrow();
+        var dpi = definitions.stream().filter(definition -> definition.id().equals(com.nice.mm.core.feature.DpiSettings.ID))
+                .findFirst().orElseThrow();
+        registry.register(dpi, installers.get(dpi.id()));
         registry.register(homeBar, installers.get(homeBar.id()));
         for (FeatureDefinition definition : definitions)
-            if (!definition.id().equals(homeBar.id()))
+            if (!definition.id().equals(homeBar.id()) && !definition.id().equals(dpi.id()))
                 registry.register(definition, installers.get(definition.id()));
     }
 }

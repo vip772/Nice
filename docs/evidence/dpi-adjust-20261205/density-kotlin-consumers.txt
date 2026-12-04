@@ -1,0 +1,92 @@
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:773:        if (kotlin.math.abs(label.textSize / label.resources.displayMetrics.scaledDensity - textSize) > 0.01f) {
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:784:        if (kotlin.math.abs(label.textSize / label.resources.displayMetrics.scaledDensity - textSize) > 0.01f) {
+runtime/src/main/java/com/nice/mm/runtime/host/message/MessageDetailsRuntime.kt:2547:        return TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, context.resources.displayMetrics).toInt()
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeQuoteRuntime.kt:1187:    private fun dp(value: Float): Float = value * host.application.resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeRepeatPresentation.kt:58:        val size = (64 * context.resources.displayMetrics.density + 0.5f).toInt()
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeRepeatPresentation.kt:106:            val gap = (100 * resources.displayMetrics.density + 0.5f).toInt()
+runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeRepeatPresentation.kt:152:                setStroke((3 * resources.displayMetrics.density + 0.5f).toInt(), themeColor(context, night(context), "container"))
+runtime/src/main/java/com/nice/mm/runtime/host/forward/SnsForwardEditor.kt:116:            val size = (48 * page.resources.displayMetrics.density).toInt().coerceAtLeast(1)
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeExtensionRuntime.kt:359:        private fun dp(value: Int) = (value * ctx.resources.displayMetrics.density).toInt()
+runtime/src/main/java/com/nice/mm/runtime/host/home/ContactOrbitRow.kt:92:        private val density = resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/home/CalendarTodayView.kt:68:        val density = resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/home/FloatingMusicLyricView.kt:23:    private val panel = GradientDrawable().apply { cornerRadius = 18 * resources.displayMetrics.density }
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMusic.kt:38:    private fun dp(c:Context,n:Int)=(n*c.resources.displayMetrics.density).toInt()
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMusic.kt:231:        dialog.window?.setLayout(-1,(c.resources.displayMetrics.heightPixels*0.82f).toInt());dialog.window?.setGravity(Gravity.BOTTOM)
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMusic.kt:258:            val save=canvas.save();canvas.translate(width/2f,height/2f);val unit=resources.displayMetrics.density;canvas.scale(unit,unit)
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMusic.kt:307:                val unit=resources.displayMetrics.density;val cx=width/2f-2*unit;val cy=height/2f-2*unit
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMusic.kt:325:        dialog.setContentView(page);dialog.show();dialog.window?.setBackgroundDrawableResource(android.R.color.transparent);dialog.window?.setLayout(-1,(c.resources.displayMetrics.heightPixels*0.88f).toInt());dialog.window?.setGravity(Gravity.BOTTOM);dialog.window?.attributes=dialog.window?.attributes?.apply{windowAnimations=android.R.style.Animation_InputMethod}
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMusic.kt:373:        val density=c.resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMusicPaintedView.kt:153:                backgroundDrawable=bitmap?.let{CalendarBackgroundDrawable(it,14*resources.displayMetrics.density,255)}
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMusicPaintedView.kt:195:    override fun onMeasure(w:Int,h:Int){val width=MeasureSpec.getSize(w);val desired=if(style==2&&!full)(HomeExtensionSettings.preferences(context).getInt(HomeExtensionSettings.MUSIC_STYLE_TWO_HEIGHT,if(homeCompact)123 else HomeExtensionSettings.MUSIC_STYLE_TWO_HEIGHT_DP).coerceIn(80,500)*resources.displayMetrics.density).toInt() else (width*0.58f).toInt();setMeasuredDimension(width,if(full)MeasureSpec.getSize(h)else resolveSize(desired,h))}
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMusicPaintedView.kt:241:        val density=resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMusicPaintedView.kt:248:        val controlX=width-82*sx+15*resources.displayMetrics.density;val gap=25*sx;val controlY=coverCy
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMusicPaintedView.kt:279:        val d=resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeMusicPaintedView.kt:352:        return hypot(ex-cx,ey-cy)-1.5f*sx+2f*resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeWeather.kt:200:        val density = context.resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/home/HomeWeather.kt:240:            val d = resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelWeather.kt:330:        val density = context.resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/PanelWeather.kt:397:                    val d = resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/HomeSidePanelDrawer.kt:33:    private val density = activity.resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/HomeSidePanelDrawer.kt:36:            activity.resources.displayMetrics.widthPixels - dp(16),
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/HomeSidePanelDrawer.kt:37:            minOf((activity.resources.displayMetrics.widthPixels * .78f).toInt(), dp(300)) + dp(50),
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/HomeSidePanelRuntime.kt:832:            (value * activity.resources.displayMetrics.density + .5f).toInt()
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/SidePanelSettingsIcon.kt:44:        val scale = resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/SidePanelEffects.kt:29:    private val density = resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/sidepanel/AvatarHeaderEffect.kt:20:    private val density = host.resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:2102:        val density = row.resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:2157:        val density = row.resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:2203:        val maxIcon = 80f * view.resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/groupbar/GroupBarRuntime.kt:669:        private val reserveHeight = (44 * view.resources.displayMetrics.density + .5f).toInt()
+runtime/src/main/java/com/nice/mm/runtime/host/groupbar/GroupBarRuntime.kt:1444:        private fun dp(value: Int) = (value * bar.resources.displayMetrics.density + .5f).toInt()
+runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/AnalysisSettingsDialog.kt:349:                (activity.resources.displayMetrics.widthPixels * .78f).toInt(),
+runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/AnalysisSettingsDialog.kt:352:                    activity.resources.displayMetrics.heightPixels / 2,
+runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisAiReportView.kt:185:    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisMenuRuntime.kt:110:            it.icon = AnalysisMenuDrawable(application.resources.displayMetrics.density)
+runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisReportDialog.kt:460:            layout.width = (activity.resources.displayMetrics.widthPixels * widthFraction).toInt()
+runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisReportDialog.kt:462:                (activity.resources.displayMetrics.heightPixels * heightFraction).toInt()
+runtime/src/main/java/com/nice/mm/runtime/host/conversationanalysis/ConversationAnalysisReportDialog.kt:524:        (value * activity.resources.displayMetrics.density).toInt()
+runtime/src/main/java/com/nice/mm/runtime/host/membertitle/MemberTitleEditor.kt:561:        val metrics = activity.resources.displayMetrics
+runtime/src/main/java/com/nice/mm/runtime/host/membertitle/MemberTitleEditor.kt:582:        (value * activity.resources.displayMetrics.density + .5f).toInt()
+runtime/src/main/java/com/nice/mm/runtime/host/quickread/QuickReadDrag.kt:406:                    view.resources.displayMetrics,
+runtime/src/main/java/com/nice/mm/runtime/host/quickread/QuickReadDrag.kt:457:                view.resources.displayMetrics,
+runtime/src/main/java/com/nice/mm/runtime/host/quickread/QuickReadDrag.kt:528:                        textSize = target.textSizePx / resources.displayMetrics.scaledDensity
+runtime/src/main/java/com/nice/mm/runtime/host/quickread/QuickReadDrag.kt:561:                    view.resources.displayMetrics,
+runtime/src/main/java/com/nice/mm/runtime/host/floating/HeaderVisuals.kt:180:        val width = if (stroke) view.resources.displayMetrics.density.roundToInt().coerceAtLeast(1) else 0
+runtime/src/main/java/com/nice/mm/runtime/host/floating/HeaderVisuals.kt:186:                cornerRadius = cornerRadiusDp * view.resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:281:            val r = view.resources.displayMetrics.density * cornerRadiusDp
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:1140:        val expectedElevation = elevationDp * view.resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:1147:                        view.resources.displayMetrics.density * radius)
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:1172:                val density = header.resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:1473:        val density = state.root.resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:1802:            val density = card.resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:1827:        val elevation = elevationDp * group.resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:1881:        val density = header.resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:1909:        val density = layout.resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:1958:        val density = layout.resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:2347:                    if (showExpandedStyle) (4 * row.resources.displayMetrics.density).toInt() else 0
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:2397:        val reservedEnd = original[2] + (56 * group.resources.displayMetrics.density).toInt()
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:2411:        val marginEnd = (16 * group.resources.displayMetrics.density).toInt()
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:2425:            val reserved = padding[2] + (56 * text.resources.displayMetrics.density).toInt()
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:2768:        val density = layout.resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:2819:        val density = layout.resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:2843:        val density = layout.resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:3098:                    val gap = (4 * row.resources.displayMetrics.density).toInt()
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:332:                outline.setRoundRect(0, 0, view.width, visibleCardHeight(this@FooterState, view), corner * view.resources.displayMetrics.density)
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:417:        val margin = (side * footer.resources.displayMetrics.density).toInt()
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:470:        val density = view.resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:497:        val shadow = elevation * view.resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:606:            val density = footer.resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:635:        val bottomGap = (gap * footer.resources.displayMetrics.density).toInt() + navigationInset(footer)
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:637:            applyAboveMargins(footer, lp, (side * footer.resources.displayMetrics.density).toInt(), bottomGap, state.inputHeight)
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:689:        val density = footer.resources.displayMetrics.density
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:850:        val target = maxOf(state.bubbleBase, overlap + (44 * footer.resources.displayMetrics.density).toInt())
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingGroupStatisticsRuntime.kt:174:        return location[0] <= layout.resources.displayMetrics.widthPixels && location[0] + layout.width >= 0
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingGroupStatisticsSurface.kt:226:    private fun dp(view: View, value: Int) = (value * view.resources.displayMetrics.density).roundToInt()
+runtime/src/main/java/com/nice/mm/runtime/host/textcolor/MessageTextColorRuntime.kt:760:            view.resources.displayMetrics
+runtime/src/main/java/com/nice/mm/runtime/host/avatar/AvatarImageOwner.kt:72:        val desktopSize = (48f * application.resources.displayMetrics.density).toInt()
+runtime/src/main/java/com/nice/mm/runtime/host/editmsg/EditMessageDialog.kt:106:            val width = (activity.resources.displayMetrics.widthPixels - dp(32)).coerceAtLeast(dp(240))
+runtime/src/main/java/com/nice/mm/runtime/host/editmsg/EditMessageDialog.kt:117:    private fun dp(value: Int) = (value * activity.resources.displayMetrics.density + .5f).toInt()
+runtime/src/main/java/com/nice/mm/runtime/host/menugrid/MessageMenuGridRuntime.kt:250:            val metrics = anchor.resources.displayMetrics
+runtime/src/main/java/com/nice/mm/runtime/host/frienddirect/FriendDirectDialog.kt:117:        val screen = activity.resources.displayMetrics
+runtime/src/main/java/com/nice/mm/runtime/host/frienddirect/FriendDirectReplyDialog.kt:162:        val screen = activity.resources.displayMetrics
+runtime/src/main/java/com/nice/mm/runtime/host/frienddirect/FriendDirectReplyDialog.kt:332:        return visible.height().takeIf { it > 0 } ?: activity.resources.displayMetrics.heightPixels

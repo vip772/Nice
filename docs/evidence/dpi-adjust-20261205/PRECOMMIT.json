@@ -1,0 +1,10 @@
+{
+  "baseline_head": "6c32a7c888d9c32f0b74af30376ac64ed7c263ca",
+  "fetched_origin_dev": "6c32a7c888d9c32f0b74af30376ac64ed7c263ca",
+  "remote_integration_needed": false,
+  "source_test_build_inputs_checked": 1734,
+  "changed_verified_inputs": [],
+  "diff_check_exit_code": 0,
+  "git_completion_receipt": "/storage/emulated/0/1-Nice备份/dpi-adjust-20261205/git-close.txt",
+  "acceptance": "source/local checks only; Android/R8, ART, actual subprocess/Binder/visual/touch/performance pending"
+}

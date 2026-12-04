@@ -31,6 +31,11 @@ public class Bundle extends BaseBundle {
 
     result['android/content/Context.java'] = result['android/content/Context.java'].replace(
         'public java.io.File getCacheDir()', 'public java.io.File getDir(String name,int mode){java.io.File dir=new java.io.File(getFilesDir(),name);dir.mkdirs();return dir;}public java.io.File getCacheDir()')
+    # HostPluginRuntime uses the Context-owned external-media root; mirror the existing plugin boundary.
+    media = next(line for line in (root / 'scripts/fixtures/plugin/android/content/Context.java').read_text().splitlines()
+                 if 'getExternalMediaDirs()' in line)
+    result['android/content/Context.java'] = result['android/content/Context.java'].replace(
+        'public class Context {', 'public class Context {' + media)
     result['android/app/Application.java'] = '''package android.app;
 public class Application extends android.content.Context {
  public interface ActivityLifecycleCallbacks {

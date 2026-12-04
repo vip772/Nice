@@ -10,7 +10,11 @@ import java.util.Set;
 
 /** Register real feature metadata here once; runtime binds installers by the same ID. */
 public final class FeatureDefinitions {
-    private static final List<FeatureDefinition> ALL = List.of(new FeatureDefinition(FeatureCategory.CHAT,
+    private static final List<FeatureDefinition> ALL = List.of(new FeatureDefinition(FeatureCategory.ADVANCED,
+            DpiSettings.ID, DpiSettings.TITLE, "黑科技 DPI 密度 显示 缩放 小程序 网页 浮窗",
+            DpiSettings.ROUTE, DpiSettings.ENABLED, DpiSettings.ALL_SETTINGS,
+            DpiSettings.PROCESSES, Set.of(3180L), 16,
+            new FeatureBudget(16, 16, 0, 0, 0, 0, 0, 0, 0, 0)), new FeatureDefinition(FeatureCategory.CHAT,
             HalfScreenAlbumSettings.ID, HalfScreenAlbumSettings.TITLE,
             "聊天功能 半屏相册 加号 相册 图片 视频 原图 预览 发送",
             HalfScreenAlbumSettings.ROUTE, HalfScreenAlbumSettings.ENABLED, HalfScreenAlbumSettings.ALL_SETTINGS,

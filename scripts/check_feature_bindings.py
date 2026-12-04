@@ -100,9 +100,10 @@ public final class FeatureBindingChecks {
             check(definitions.keySet().equals(Set.copyOf(expected)), "definition IDs differ");
             check(installers.keySet().equals(definitions.keySet()), "installer IDs differ");
             List<String> expectedOrder = new ArrayList<>();
+            expectedOrder.add(com.nice.mm.core.feature.DpiSettings.ID);
             expectedOrder.add(FloatingHomeBarSettings.ID);
             expectedOrder.addAll(expected.stream()
-                    .filter(id -> !id.equals(FloatingHomeBarSettings.ID)).toList());
+                    .filter(id -> !id.equals(FloatingHomeBarSettings.ID) && !id.equals(com.nice.mm.core.feature.DpiSettings.ID)).toList());
             check(new ArrayList<>(definitions.keySet()).equals(expectedOrder),
                     "home-bar registration order changed");
             check(StubCalls.count() == 0, "register executed an installer");
@@ -115,7 +116,7 @@ public final class FeatureBindingChecks {
             check(registry.states().entrySet().stream().allMatch(entry -> (defaultOn.contains(entry.getKey()) ? "ENABLED" : "DISABLED").equals(entry.getValue())),
                     "default-off state was not disabled");
             checkEnvelope();
-            System.out.println("PASS real RuntimeFeatures.register: definitions/installers exact, home-bar first, only declared default-on installers execute");
+            System.out.println("PASS real RuntimeFeatures.register: definitions/installers exact, DPI before home-bar, remaining order preserved, only declared default-on installers execute");
         } finally {
             registry.close();
         }

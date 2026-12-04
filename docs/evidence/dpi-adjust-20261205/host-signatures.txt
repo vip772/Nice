@@ -1,0 +1,15 @@
++---------+------------+---------------------------------------------------------------------------------------------------------------+--------------+
+| file_id | method_idx | descriptor                                                                                                    | access_flags |
++---------+------------+---------------------------------------------------------------------------------------------------------------+--------------+
+| 5       | 23474      | Lcom/tencent/mm/plugin/appbrand/ui/w9;->c(Landroid/content/res/Configuration;Landroid/util/DisplayMetrics;Z)V | 17           |
+| 5       | 23475      | Lcom/tencent/mm/plugin/appbrand/ui/w9;->getConfiguration()Landroid/content/res/Configuration;                 | 1            |
+| 5       | 23478      | Lcom/tencent/mm/plugin/appbrand/ui/w9;->getDisplayMetrics()Landroid/util/DisplayMetrics;                      | 1            |
+| 5       | 23692      | Lcom/tencent/mm/plugin/appbrand/widget/a;->getConfiguration()Landroid/content/res/Configuration;              | 1            |
+| 5       | 23694      | Lcom/tencent/mm/plugin/appbrand/widget/a;->getDisplayMetrics()Landroid/util/DisplayMetrics;                   | 1            |
+| 2       | 46868      | Lle5/f;->b(Landroid/content/res/Configuration;)Landroid/content/res/Configuration;                            | 1            |
+| 2       | 46870      | Lle5/f;->d()Landroid/util/DisplayMetrics;                                                                     | 9            |
+| 2       | 46871      | Lle5/f;->e()Landroid/util/DisplayMetrics;                                                                     | 1            |
+| 5       | 48273      | Lle5/j;->c()V                                                                                                 | 17           |
+| 5       | 48280      | Lle5/j;->getDisplayMetrics()Landroid/util/DisplayMetrics;                                                     | 1            |
+| 14      | 62294      | Lxc1/f;->a(Landroid/util/DisplayMetrics;Landroid/content/res/Configuration;)Landroid/util/DisplayMetrics;     | 17           |
++---------+------------+---------------------------------------------------------------------------------------------------------------+--------------+

@@ -1480,12 +1480,14 @@ public final class HomeBarRuntimeChecks {
                 List<String> catalog = FeatureDefinitions.all().stream().map(item -> item.id()).toList();
                 List<String> expected = new ArrayList<>(catalog);
                 expected.remove(OWNER); expected.add(0, OWNER);
+                expected.remove(com.nice.mm.core.feature.DpiSettings.ID);
+                expected.add(0, com.nice.mm.core.feature.DpiSettings.ID);
                 Map<String, ?> definitions = (Map<String, ?>) field(registry, "definitions");
                 check(new ArrayList<>(definitions.keySet()).equals(expected),
-                        "Real runtime registers first-visible navigation first, preserving every other relative order");
+                        "Density prerequisite precedes first-visible navigation, preserving every other relative order");
                 check(FeatureDefinitions.all().stream().map(item -> item.id()).toList().equals(catalog),
                         "Runtime priority never reorders the settings catalog");
-                List<String> selected = List.of(OWNER, "message_bubble", "home_text_color", "message_text_color");
+                List<String> selected = List.of(com.nice.mm.core.feature.DpiSettings.ID, OWNER, "message_bubble", "home_text_color", "message_text_color");
                 Map<String, FeatureRegistry.Installer> installers =
                         (Map<String, FeatureRegistry.Installer>) field(registry, "installers");
                 List<String> events = new ArrayList<>();
@@ -1495,7 +1497,7 @@ public final class HomeBarRuntimeChecks {
                     installers.put(definition.id(), context -> events.add(definition.id()));
                 }
                 List<String> enabled = expected.stream().filter(selected::contains).toList();
-                check(enabled.size() == 4, "All three existing preceding features are included");
+                check(enabled.size() == 5, "DPI prerequisite and all three existing preceding features are included");
                 registry.apply(config, 3180L);
                 check(events.equals(enabled), "Real registry apply honors first-visible installation order");
                 registry.apply(config, 3180L);

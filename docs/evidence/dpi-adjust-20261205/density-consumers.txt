@@ -1,0 +1,16 @@
+runtime/src/main/java/com/nice/mm/runtime/features/mention/MentionRendering.java:174:                                Math.abs(event.getX() - downX) < 24 * view.getResources().getDisplayMetrics().density &&
+runtime/src/main/java/com/nice/mm/runtime/features/mention/MentionRendering.java:175:                                Math.abs(event.getY() - downY) < 24 * view.getResources().getDisplayMetrics().density) selected.onClick(view);
+runtime/src/main/java/com/nice/mm/runtime/features/antirecall/RecallContent.java:77:        float inset = 8 * view.getResources().getDisplayMetrics().density;
+runtime/src/main/java/com/nice/mm/runtime/features/antirecall/RecallContent.java:87:        float density = view.getResources().getDisplayMetrics().density;
+runtime/src/main/java/com/nice/mm/runtime/platform/AvatarBadge.java:73:            paint.setTextSize(10 * row.getResources().getDisplayMetrics().scaledDensity);
+runtime/src/main/java/com/nice/mm/runtime/platform/AvatarBadge.java:76:                    3 * row.getResources().getDisplayMetrics().density);
+runtime/src/main/java/com/nice/mm/runtime/platform/RecallBadge.java:116:            float density = root.getResources().getDisplayMetrics().density;
+runtime/src/main/java/com/nice/mm/runtime/host/terminate/QuickTerminateMenu.java:156:                ? new CircledNDrawable(icon.getResources().getDisplayMetrics().density) : icon.getDrawable();
+runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java:586:        hostMode = application.getResources().getConfiguration().uiMode;
+runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java:4087:        boolean night = (source.resources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java:4415:                || shape.getCornerRadius() != Math.round(4f * view.getResources().getDisplayMetrics().density))
+runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java:4734:        boolean night = (view.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java:4771:        int requestedMode = app.resources().getConfiguration().uiMode;
+runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java:4820:                        if (revision == resourceRevision && requestedMode == application.getResources().getConfiguration().uiMode) {
+runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetUiTheme.java:163:        return (context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+runtime/src/main/java/com/nice/mm/runtime/plugin/PluginUi.java:61:            Window window=dialog.getWindow();if(window!=null)window.setLayout(-1,(int)(activity.getResources().getDisplayMetrics().heightPixels*0.85));

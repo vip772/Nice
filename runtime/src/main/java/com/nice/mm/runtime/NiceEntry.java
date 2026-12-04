@@ -10,13 +10,15 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /** Native API 102 entry. No legacy API shims; bootstrap hook removes itself after attach. */
 public final class NiceEntry extends XposedModule {
+    private String process;
     private boolean mainProcess;
     private boolean installed;
     @Override public void onModuleLoaded(XposedModuleInterface.ModuleLoadedParam param) {
-        mainProcess=!param.isSystemServer() && "com.tencent.mm".equals(param.getProcessName());
+        process = param.isSystemServer() ? "" : param.getProcessName();
+        mainProcess = "com.tencent.mm".equals(process);
     }
     @Override public synchronized void onPackageReady(XposedModuleInterface.PackageReadyParam param) {
-        if (!mainProcess || installed || !"com.tencent.mm".equals(param.getPackageName())) return;
+        if ((!mainProcess && !com.nice.mm.core.feature.DpiSettings.childProcess(process)) || installed || !"com.tencent.mm".equals(param.getPackageName())) return;
         installed=true;
         AtomicReference<XposedInterface.HookHandle> bootstrap=new AtomicReference<>();
         java.util.concurrent.atomic.AtomicBoolean launched = new java.util.concurrent.atomic.AtomicBoolean();
@@ -40,8 +42,8 @@ public final class NiceEntry extends XposedModule {
                     if (!launched.compareAndSet(false, true)) return result;
                     Application app=(Application)chain.getThisObject();
                     try {
-                        HostRuntime runtime=new HostRuntime(app, NiceEntry.this);
-                        runtime.start();
+                        if (mainProcess) new HostRuntime(app, NiceEntry.this).start();
+                        else new DpiChildRuntime(app, NiceEntry.this, process).start();
                     } catch (Exception failure) {
                         log(Log.ERROR,"Nice","Runtime initialization failed: " + failure.getClass().getSimpleName());
                     }

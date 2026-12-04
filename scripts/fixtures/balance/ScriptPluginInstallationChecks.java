@@ -135,10 +135,10 @@ public final class ScriptPluginInstallationChecks {
                                     errors::add)) {
                 registry.register(DEFINITION, feature -> ScriptPluginFeature.install(feature, APP));
                 registry.apply(config, 3180L);
-                check(
-                        registry.states().get("script_plugins").equals("ENABLED")
-                                && nativeHooks.size() == 3
-                                && APP.callbacks() == 1);
+                if (!(registry.states().get("script_plugins").equals("ENABLED")
+                        && nativeHooks.size() == 3 && APP.callbacks() == 1))
+                    throw new AssertionError("Plugin installation state=" + registry.states()
+                            + " hooks=" + nativeHooks.size() + " callbacks=" + APP.callbacks() + " errors=" + errors);
                 HostPluginRuntime runtime = current();
                 ((Map<String, String>) field(runtime, HostPluginRuntime.class, "states"))
                         .put("demo", "RUNNING");

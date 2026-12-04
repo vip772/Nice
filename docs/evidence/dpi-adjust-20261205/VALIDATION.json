@@ -1,0 +1,88 @@
+{
+  "baseline": "6c32a7c888d9c32f0b74af30376ac64ed7c263ca",
+  "version": "1.0.138",
+  "version_code": 147,
+  "sdk_source_count": 962,
+  "sdk_changed_inputs": [],
+  "results": [
+    {
+      "command": "NICE_SDK_OUTPUT=/tmp/nice-dpi-sdk-final python3 scripts/check_payment_page_sdk.py",
+      "exit_code": 0,
+      "log": "logs/sdk-final.log",
+      "boundary": "962 production inputs, SDK/API102/Compose only",
+      "provenance": "explicit current continuation return code"
+    },
+    {
+      "command": "python3 scripts/check_project.py",
+      "exit_code": 0,
+      "log": "logs/project-verified-final.log",
+      "boundary": "301 DPI configuration assertions, 644 behavior assertions, project/static/core/JVM",
+      "provenance": "explicit current continuation return code"
+    },
+    {
+      "command": "python3 scripts/check_dpi.py --sdk-classes /tmp/nice-dpi-sdk-final",
+      "exit_code": 0,
+      "log": "logs/dpi-final.log",
+      "boundary": "1220 production installer/manager + 246 child controller assertions, explicit platform/IPC doubles",
+      "provenance": "explicit current continuation return code"
+    },
+    {
+      "command": "NICE_PAYMENT_RUNTIME_CHECKS=1 python3 scripts/check_payment_joint_sdk.py",
+      "exit_code": 0,
+      "log": "logs/joint.log",
+      "boundary": "SDK/API102 joint compile and runtime dispatch fixtures",
+      "provenance": "earlier same-task return code, log reread; no production change since except final version metadata"
+    },
+    {
+      "command": "python3 scripts/check_host_runtime_status.py",
+      "exit_code": 0,
+      "log": "logs/host-status.log",
+      "boundary": "HostRuntime/status with explicit platform/services/installers doubles",
+      "provenance": "earlier same-task return code, log reread; no production change since except final version metadata"
+    },
+    {
+      "command": "python3 scripts/check_balance_coexistence.py",
+      "exit_code": 0,
+      "log": "logs/balance-5.log",
+      "boundary": "87 installer fixture targets, 80 reopen cycles; not device acceptance",
+      "provenance": "earlier same-task return code, log reread; no production change since except final version metadata"
+    },
+    {
+      "command": "python3 scripts/check_plugin_script.py",
+      "exit_code": 0,
+      "log": "logs/plugin-script.log",
+      "boundary": "real BeanShell/JVM process boundary, not Android isolated service",
+      "provenance": "earlier same-task return code, log reread; no production change since except final version metadata"
+    },
+    {
+      "command": "python3 scripts/check_plugin_services.py",
+      "exit_code": 0,
+      "log": "logs/plugin-services.log",
+      "boundary": "real service bodies/interpreter, platform/Binder/kill doubles",
+      "provenance": "earlier same-task return code, log reread; no production change since except final version metadata"
+    },
+    {
+      "command": "python3 scripts/check_monet.py",
+      "exit_code": 0,
+      "log": "logs/monet.log",
+      "boundary": "production Monet JVM tests; not full DPI+Monet device coexistence",
+      "provenance": "earlier same-task return code, log reread; no production change since except final version metadata"
+    },
+    {
+      "command": "python3 scripts/check_home_bar_runtime.py --sdk /tmp/nice-dpi-sdk/runtime --work /tmp/nice-dpi-homebar-verified --suite all",
+      "exit_code": 0,
+      "log": "logs/homebar-verified.log",
+      "boundary": "home-bar production owner + immersive JVM coexistence; not all DPI consumers on device",
+      "provenance": "earlier same-task return code, log reread; no production change since except final version metadata"
+    }
+  ],
+  "unverified": [
+    "Android/R8",
+    "ART/native hooks",
+    "real subprocess/Binder/permissions",
+    "real layout/touch/first frame",
+    "web CSS/fixed pixels/isolated renderers",
+    "60-minute same-condition performance/memory"
+  ],
+  "failure_records": "Fixed backup raw-validation.tar.gz; REVIEW.md section 6"
+}

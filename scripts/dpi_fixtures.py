@@ -1,0 +1,77 @@
+"""Explicit Android/WeChat density-boundary doubles; not ART, AssetManager or WebView tests."""
+FIXTURES = {
+'android/os/Looper.java': '''package android.os;
+public final class Looper { private static final Looper MAIN = new Looper();
+ public static Looper myLooper(){return null;} public static Looper getMainLooper(){return MAIN;} }''',
+'android/util/DisplayMetrics.java': '''package android.util;
+public class DisplayMetrics {
+ public int densityDpi=480,widthPixels=1080,heightPixels=2400;
+ public float density=3f,scaledDensity=3.6f,xdpi=440f,ydpi=441f;
+ public void setTo(DisplayMetrics v){densityDpi=v.densityDpi;density=v.density;scaledDensity=v.scaledDensity;
+ widthPixels=v.widthPixels;heightPixels=v.heightPixels;xdpi=v.xdpi;ydpi=v.ydpi;}
+}''',
+'android/content/res/Configuration.java': '''package android.content.res;
+public class Configuration {
+ public int densityDpi=480,screenWidthDp=360,screenHeightDp=800,smallestScreenWidthDp=360,uiMode=32,orientation=1;
+ public float fontScale=1.2f;
+ public Configuration(){} public Configuration(Configuration v){setTo(v);}
+ public void setTo(Configuration v){densityDpi=v.densityDpi;screenWidthDp=v.screenWidthDp;screenHeightDp=v.screenHeightDp;
+ smallestScreenWidthDp=v.smallestScreenWidthDp;uiMode=v.uiMode;fontScale=v.fontScale;orientation=v.orientation;}
+}''',
+'android/content/res/CompatibilityInfo.java': 'package android.content.res; public class CompatibilityInfo {}',
+'android/content/res/ResourcesImpl.java': '''package android.content.res;
+import android.util.DisplayMetrics;import fixture.DensityHooks;
+public class ResourcesImpl {
+ public final Configuration config=new Configuration(); public final DisplayMetrics metrics=new DisplayMetrics(); public int updates;
+ public void updateConfiguration(Configuration c,DisplayMetrics m,CompatibilityInfo i){DensityHooks.callVoid(ResourcesImpl.class,"updateConfiguration",this,
+ new Class<?>[]{Configuration.class,DisplayMetrics.class,CompatibilityInfo.class},new Object[]{c,m,i},args->{
+ updates++; if(args[0]!=null)config.setTo((Configuration)args[0]);if(args[1]!=null)metrics.setTo((DisplayMetrics)args[1]);return null;});}
+}''',
+'android/content/res/Resources.java': '''package android.content.res;
+import android.util.DisplayMetrics;import fixture.DensityHooks;
+public class Resources {
+ public final ResourcesImpl impl=new ResourcesImpl();
+ public DisplayMetrics getDisplayMetrics(){return (DisplayMetrics)DensityHooks.call(Resources.class,"getDisplayMetrics",this,new Class<?>[]{},new Object[]{},args->impl.metrics);}
+ public Configuration getConfiguration(){return (Configuration)DensityHooks.call(Resources.class,"getConfiguration",this,new Class<?>[]{},new Object[]{},args->impl.config);}
+ public void updateConfiguration(Configuration c,DisplayMetrics m){DensityHooks.callVoid(Resources.class,"updateConfiguration",this,
+ new Class<?>[]{Configuration.class,DisplayMetrics.class},new Object[]{c,m},args->{impl.updateConfiguration((Configuration)args[0],(DisplayMetrics)args[1],null);return null;});}
+}''',
+'android/app/Application.java': '''package android.app;
+import android.content.res.Resources;
+public class Application { public final Resources resources=new Resources();
+ public ClassLoader getClassLoader(){return getClass().getClassLoader();} public Resources getResources(){return resources;} }''',
+'android/view/Display.java': '''package android.view;
+import android.util.DisplayMetrics;import fixture.DensityHooks;
+public class Display {
+ public void getMetrics(DisplayMetrics m){DensityHooks.callVoid(Display.class,"getMetrics",this,new Class<?>[]{DisplayMetrics.class},new Object[]{m},a->{((DisplayMetrics)a[0]).setTo(new DisplayMetrics());return null;});}
+ public void getRealMetrics(DisplayMetrics m){DensityHooks.callVoid(Display.class,"getRealMetrics",this,new Class<?>[]{DisplayMetrics.class},new Object[]{m},a->{((DisplayMetrics)a[0]).setTo(new DisplayMetrics());return null;});}
+}''',
+'le5/f.java': '''package le5;
+import android.content.res.Configuration;import android.util.DisplayMetrics;import fixture.DensityHooks;
+public class f {
+ public static final DisplayMetrics saved=new DisplayMetrics();
+ public DisplayMetrics e(){return (DisplayMetrics)DensityHooks.call(f.class,"e",this,new Class<?>[]{},new Object[]{},a->saved);}
+ public static DisplayMetrics d(){return (DisplayMetrics)DensityHooks.call(f.class,"d",null,new Class<?>[]{},new Object[]{},a->{DisplayMetrics v=new DisplayMetrics();v.setTo(saved);return v;});}
+ public Configuration b(Configuration c){return (Configuration)DensityHooks.call(f.class,"b",this,new Class<?>[]{Configuration.class},new Object[]{c},a->{Configuration copy=new Configuration((Configuration)a[0]);copy.densityDpi=e().densityDpi;return copy;});}
+}''',
+'le5/j.java': '''package le5; import android.content.res.Resources;import android.util.DisplayMetrics;import fixture.DensityHooks;
+public class j extends Resources { public DisplayMetrics getDisplayMetrics(){return (DisplayMetrics)DensityHooks.call(j.class,"getDisplayMetrics",this,new Class<?>[]{},new Object[]{},a->new f().e());} }''',
+'com/tencent/mm/plugin/appbrand/widget/a.java': '''package com.tencent.mm.plugin.appbrand.widget;
+import android.content.res.*;import android.util.DisplayMetrics;import fixture.DensityHooks;
+public class a extends Resources {
+ public DisplayMetrics getDisplayMetrics(){return (DisplayMetrics)DensityHooks.call(a.class,"getDisplayMetrics",this,new Class<?>[]{},new Object[]{},v->super.getDisplayMetrics());}
+ public Configuration getConfiguration(){return (Configuration)DensityHooks.call(a.class,"getConfiguration",this,new Class<?>[]{},new Object[]{},v->super.getConfiguration());}
+}''',
+'com/tencent/mm/plugin/appbrand/ui/w9.java': '''package com.tencent.mm.plugin.appbrand.ui;
+import android.content.res.*;import android.util.DisplayMetrics;import fixture.DensityHooks;
+public final class w9 extends com.tencent.mm.plugin.appbrand.widget.a {
+ public DisplayMetrics cached=new DisplayMetrics();public Configuration configuration=new Configuration();
+ public DisplayMetrics getDisplayMetrics(){return (DisplayMetrics)DensityHooks.call(w9.class,"getDisplayMetrics",this,new Class<?>[]{},new Object[]{},v->cached);}
+ public Configuration getConfiguration(){return (Configuration)DensityHooks.call(w9.class,"getConfiguration",this,new Class<?>[]{},new Object[]{},v->configuration);}
+ public void c(Configuration cfg,DisplayMetrics m,boolean force){DensityHooks.callVoid(w9.class,"c",this,new Class<?>[]{Configuration.class,DisplayMetrics.class,boolean.class},new Object[]{cfg,m,force},v->{cached=le5.f.d();configuration=new Configuration((Configuration)v[0]);configuration.densityDpi=cached.densityDpi;super.updateConfiguration(configuration,cached);return null;});}
+ public void updateConfiguration(Configuration cfg,DisplayMetrics m){c(cfg,m,true);}
+}''',
+'xc1/f.java': '''package xc1;
+import android.content.res.Configuration;import android.util.DisplayMetrics;import fixture.DensityHooks;
+public class f { public DisplayMetrics a(DisplayMetrics m,Configuration c){return (DisplayMetrics)DensityHooks.call(f.class,"a",this,new Class<?>[]{DisplayMetrics.class,Configuration.class},new Object[]{m,c},v->{DisplayMetrics copy=new DisplayMetrics();copy.setTo((DisplayMetrics)v[0]);copy.densityDpi=560;copy.density=3.5f;copy.scaledDensity=4.2f;return copy;});} }''',
+}
