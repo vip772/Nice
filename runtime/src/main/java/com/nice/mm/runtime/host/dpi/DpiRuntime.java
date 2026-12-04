@@ -3,7 +3,6 @@ import android.app.Application;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.util.DisplayMetrics;
-import android.view.Display;
 import com.nice.mm.core.feature.DpiSettings;
 import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.feature.FeatureInvocation;
@@ -16,6 +15,7 @@ public final class DpiRuntime {
     private final FeatureContext context;
     private final int dpi;
     private final ThreadLocal<Boolean> updating = new ThreadLocal<>();
+    private final ThreadLocal<Boolean> appbrandUpdating = new ThreadLocal<>();
     private volatile boolean armed;
     private DpiRuntime(FeatureContext context) { this.context = context; dpi = context.setting(DpiSettings.DPI); }
     public static void install(FeatureContext context, Application application) throws Exception {
@@ -47,11 +47,9 @@ public final class DpiRuntime {
                 "c", void.class, false, Configuration.class, DisplayMetrics.class, boolean.class);
         Method resourcesUpdate = exact(Resources.class, "updateConfiguration", void.class, false,
                 Configuration.class, DisplayMetrics.class);
-        Method displayMetrics = exact(Display.class, "getMetrics", void.class, false, DisplayMetrics.class);
-        Method realMetrics = exact(Display.class, "getRealMetrics", void.class, false, DisplayMetrics.class);
         if (resourceGetters.size() != 7) throw new NoSuchMethodException("Density getter declaration changed");
         for (Method method : resourceGetters) context.modify(method, runtime::resource);
-        for (Method method : List.of(effective, original, capsule)) context.modify(method, call -> {
+        for (Method method : List.of(effective, capsule)) context.modify(method, call -> {
             Object result = call.proceed();
             if (!runtime.live() || !(result instanceof DisplayMetrics source)) return result;
             // Never overwrite WeChat's saved physical/system metrics with our target.
@@ -68,12 +66,16 @@ public final class DpiRuntime {
         });
         context.modify(update, runtime::update);
         context.modify(resourcesUpdate, runtime::update);
-        context.modify(appbrandUpdate, runtime::update);
-        for (Method method : List.of(displayMetrics, realMetrics)) context.modify(method, call -> {
+        // Display metrics are the device baseline used by WeChat's density-change restart check.
+        // Never replace getMetrics/getRealMetrics, nor the general original-density getter.
+        // Only w9.c consumes d() as its private UI cache seed, so adapt that copy in its scope.
+        context.modify(original, call -> {
             Object result = call.proceed();
-            if (runtime.live() && call.argument(0) instanceof DisplayMetrics metrics) DpiValues.metrics(metrics, runtime.dpi);
+            if (runtime.live() && Boolean.TRUE.equals(runtime.appbrandUpdating.get())
+                    && result instanceof DisplayMetrics metrics) DpiValues.metrics(metrics, runtime.dpi);
             return result;
         });
+        context.modify(appbrandUpdate, runtime::appbrandUpdate);
         // A partial installation has no density side effects. Callback guards also cover late close.
         runtime.armed = true;
         // Touch the application resources once. Existing/new contexts are repaired by the same getters
@@ -84,6 +86,17 @@ public final class DpiRuntime {
     private Object update(FeatureInvocation call) throws Throwable {
         inputs(call);
         return call.proceed();
+    }
+    private Object appbrandUpdate(FeatureInvocation call) throws Throwable {
+        if (!live()) return call.proceed();
+        Boolean previous = appbrandUpdating.get();
+        appbrandUpdating.set(Boolean.TRUE);
+        try {
+            return update(call);
+        } finally {
+            if (previous == null) appbrandUpdating.remove();
+            else appbrandUpdating.set(previous);
+        }
     }
     private void inputs(FeatureInvocation call) {
         if (!live()) return;

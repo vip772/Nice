@@ -43,19 +43,30 @@ public class Application { public final Resources resources=new Resources();
 'android/view/Display.java': '''package android.view;
 import android.util.DisplayMetrics;import fixture.DensityHooks;
 public class Display {
- public void getMetrics(DisplayMetrics m){DensityHooks.callVoid(Display.class,"getMetrics",this,new Class<?>[]{DisplayMetrics.class},new Object[]{m},a->{((DisplayMetrics)a[0]).setTo(new DisplayMetrics());return null;});}
- public void getRealMetrics(DisplayMetrics m){DensityHooks.callVoid(Display.class,"getRealMetrics",this,new Class<?>[]{DisplayMetrics.class},new Object[]{m},a->{((DisplayMetrics)a[0]).setTo(new DisplayMetrics());return null;});}
+ public static int deviceDpi=480;
+ private static DisplayMetrics device(){DisplayMetrics v=new DisplayMetrics();v.densityDpi=deviceDpi;v.density=deviceDpi/160f;v.scaledDensity=v.density*1.2f;return v;}
+ public void getMetrics(DisplayMetrics m){DensityHooks.callVoid(Display.class,"getMetrics",this,new Class<?>[]{DisplayMetrics.class},new Object[]{m},a->{((DisplayMetrics)a[0]).setTo(device());return null;});}
+ public void getRealMetrics(DisplayMetrics m){DensityHooks.callVoid(Display.class,"getRealMetrics",this,new Class<?>[]{DisplayMetrics.class},new Object[]{m},a->{((DisplayMetrics)a[0]).setTo(device());return null;});}
 }''',
+'com/tencent/mm/ui/gk.java': '''package com.tencent.mm.ui;
+public class gk {public static android.util.DisplayMetrics u(){android.util.DisplayMetrics m=new android.util.DisplayMetrics();new android.view.Display().getMetrics(m);return m;}}''',
 'le5/f.java': '''package le5;
 import android.content.res.Configuration;import android.util.DisplayMetrics;import fixture.DensityHooks;
 public class f {
  public static final DisplayMetrics saved=new DisplayMetrics();
+ // Only the Smali-verified physical-density predicate/listener path, not the unrelated font migration branches.
+ public static int recordedDpi, densityWrites, exitRequests;
+ public void l(Configuration c,DisplayMetrics m){int old=recordedDpi;com.tencent.mm.ui.gk.u();int current=com.tencent.mm.ui.gk.u().densityDpi;
+  if(old==0){recordedDpi=current;densityWrites++;}
+  if(old!=0 && old!=current){recordedDpi=current;densityWrites++;exitRequests++;}}
  public DisplayMetrics e(){return (DisplayMetrics)DensityHooks.call(f.class,"e",this,new Class<?>[]{},new Object[]{},a->saved);}
  public static DisplayMetrics d(){return (DisplayMetrics)DensityHooks.call(f.class,"d",null,new Class<?>[]{},new Object[]{},a->{DisplayMetrics v=new DisplayMetrics();v.setTo(saved);return v;});}
  public Configuration b(Configuration c){return (Configuration)DensityHooks.call(f.class,"b",this,new Class<?>[]{Configuration.class},new Object[]{c},a->{Configuration copy=new Configuration((Configuration)a[0]);copy.densityDpi=e().densityDpi;return copy;});}
 }''',
 'le5/j.java': '''package le5; import android.content.res.Resources;import android.util.DisplayMetrics;import fixture.DensityHooks;
-public class j extends Resources { public DisplayMetrics getDisplayMetrics(){return (DisplayMetrics)DensityHooks.call(j.class,"getDisplayMetrics",this,new Class<?>[]{},new Object[]{},a->new f().e());} }''',
+public class j extends Resources {
+ public void updateConfiguration(android.content.res.Configuration c,DisplayMetrics m){f manager=new f();c=manager.b(c);m=manager.e();super.updateConfiguration(c,m);manager.l(c,m);}
+ public DisplayMetrics getDisplayMetrics(){return (DisplayMetrics)DensityHooks.call(j.class,"getDisplayMetrics",this,new Class<?>[]{},new Object[]{},a->new f().e());} }''',
 'com/tencent/mm/plugin/appbrand/widget/a.java': '''package com.tencent.mm.plugin.appbrand.widget;
 import android.content.res.*;import android.util.DisplayMetrics;import fixture.DensityHooks;
 public class a extends Resources {

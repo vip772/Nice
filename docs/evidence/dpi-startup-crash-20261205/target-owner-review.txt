@@ -1,0 +1,5 @@
+runtime/src/main/java/com/nice/mm/runtime/host/dpi/DpiRuntime.java:25:        Class<?> density = Class.forName("le5.f", false, loader);
+runtime/src/main/java/com/nice/mm/runtime/host/dpi/DpiRuntime.java:29:                Class.forName("com.tencent.mm.plugin.appbrand.ui.w9", false, loader))) {
+runtime/src/main/java/com/nice/mm/runtime/host/dpi/DpiRuntime.java:44:        Method capsule = exact(Class.forName("xc1.f", false, loader), "a", DisplayMetrics.class, false,
+runtime/src/main/java/com/nice/mm/runtime/host/dpi/DpiRuntime.java:46:        Method appbrandUpdate = exact(Class.forName("com.tencent.mm.plugin.appbrand.ui.w9", false, loader),
+runtime/src/main/java/com/nice/mm/runtime/host/dpi/DpiRuntime.java:70:        // Never replace getMetrics/getRealMetrics, nor the general original-density getter.

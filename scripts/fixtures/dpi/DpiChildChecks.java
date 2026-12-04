@@ -38,13 +38,13 @@ public final class DpiChildChecks {
         for(boolean granted:new boolean[]{true,false}) {
             Application app=new Application();app.granted=granted;app.resolver.snapshot=snapshot(true);
             DpiChildRuntime runtime=new DpiChildRuntime(app,DensityHooks.api(),"com.tencent.mm:appbrand0");runtime.start();runtime.start();drain(runtime);
-            check(DensityHooks.hooks.size()==16 && app.resources.impl.config.densityDpi==320,"granted/handshake path installs real DPI only");
+            check(DensityHooks.hooks.size()==14 && app.resources.impl.config.densityDpi==320,"granted/handshake path installs real DPI only");
             check(app.broadcasts==(granted?0:1),"existing grant avoids handshake; fallback one fixed-host request");
             FeatureRegistry registry=(FeatureRegistry)field(runtime,"features");
             check(registry.states().keySet().equals(Set.of(DpiSettings.ID)),"child never installs main feature table");
             check(app.callbacks.size()==1,"one lifecycle signal, no config observer");
             int calls=app.resolver.calls;app.resolver.snapshot=snapshot(false);app.callbacks.get(0).onActivityResumed(null);drain(runtime);
-            check(app.resolver.calls==calls && DensityHooks.hooks.size()==16,"editing config is restart-bound, no child polling");
+            check(app.resolver.calls==calls && DensityHooks.hooks.size()==14,"editing config is restart-bound, no child polling");
             close(runtime);check(app.callbacks.isEmpty(),"child unregisters recovery");
             Application next=new Application();next.resolver.snapshot=snapshot(false);
             DpiChildRuntime disabled=new DpiChildRuntime(next,DensityHooks.api(),"com.tencent.mm:appbrand0");disabled.start();drain(disabled);close(disabled);
@@ -54,9 +54,9 @@ public final class DpiChildChecks {
         DpiChildRuntime recovering=new DpiChildRuntime(unavailable,DensityHooks.api(),"com.tencent.mm:tools");recovering.start();drain(recovering);
         check(DensityHooks.hooks.isEmpty() && unavailable.callbacks.size()==1,"missing config not guessed/default-latched");
         unavailable.resolver.snapshot=snapshot(true);unavailable.callbacks.get(0).onActivityResumed(null);drain(recovering);
-        check(DensityHooks.hooks.size()==16,"host lifecycle retries unavailable config without timer");close(recovering);
+        check(DensityHooks.hooks.size()==14,"host lifecycle retries unavailable config without timer");close(recovering);
         // Controller-level recovery must retain the first valid restart snapshot after install failure.
-        for (int position = 1; position <= 16; position++) {
+        for (int position = 1; position <= 14; position++) {
             Application failed = new Application(); failed.resolver.snapshot = snapshot(true);
             DensityHooks.install = 0; DensityHooks.failAt = position;
             DpiChildRuntime retrying = new DpiChildRuntime(failed, DensityHooks.api(), "com.tencent.mm:tools");
@@ -68,7 +68,7 @@ public final class DpiChildChecks {
             DensityHooks.failAt = 0;
             failed.resolver.snapshot = snapshot(false); // A later edit cannot replace the latched enabled snapshot.
             failed.callbacks.get(0).onActivityResumed(null); drain(retrying);
-            check(DensityHooks.hooks.size() == 16 && failed.resources.impl.config.densityDpi == 320,
+            check(DensityHooks.hooks.size() == 14 && failed.resources.impl.config.densityDpi == 320,
                     "lifecycle retry restores the same restart-bound configuration");
             close(retrying); check(failed.callbacks.isEmpty(), "retrying child releases lifecycle registration");
         }

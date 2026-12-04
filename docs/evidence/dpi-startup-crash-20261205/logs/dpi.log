@@ -1,0 +1,4 @@
+PASS DPI startup baseline/persisted predicate: 1188 assertions; 600 device vs 120/500/960 UI, empty/clean/stale state, mini cache, exception scope and real device change; explicit native predicate doubles, not ART/device acceptance
+PASS DPI production installer/RuntimeServices: 1227 assertions; 14 targets, 20 cycles, all 14 install failures, cleanup debt/retry, capacity, 11 registry process domains and 80 two-owner/both-close-order cycles; Android/WeChat/API dispatch doubles, not ART/device acceptance
+PASS real DpiChildRuntime/config grant/lifecycle/managed installer: 222 assertions; snapshot/Binder/platform doubles, not real Android subprocess or IPC acceptance
+PASS current-source DPI installer, native dispatch doubles, schema and budgets; no Android/ART/real visual or performance acceptance

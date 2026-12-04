@@ -1,0 +1,56 @@
+{
+  "baseline": "77506f424f9d4ca639f639554e08de0430a37954",
+  "version": "1.0.139",
+  "version_code": 148,
+  "results": [
+    {
+      "command": "NICE_SDK_OUTPUT=/tmp/nice-dpi-crash-sdk python3 scripts/check_payment_page_sdk.py",
+      "exit_code": 0,
+      "log": "logs/sdk.log",
+      "boundary": "962 current production inputs; SDK/API102/Compose only"
+    },
+    {
+      "command": "python3 scripts/check_project.py",
+      "exit_code": 0,
+      "log": "logs/project.log",
+      "boundary": "Current core/configuration/budget/guardrail/JVM checks; before version metadata bump only"
+    },
+    {
+      "command": "python3 scripts/check_dpi.py --sdk-classes /tmp/nice-dpi-crash-sdk",
+      "exit_code": 0,
+      "log": "logs/dpi.log",
+      "boundary": "1188 startup predicate, 1227 installer/manager, 222 child-controller assertions; native/platform doubles"
+    },
+    {
+      "command": "python3 scripts/check_host_runtime_status.py",
+      "exit_code": 0,
+      "log": "logs/host-status.log",
+      "boundary": "Real host/control/registry/status with explicit platform/installers doubles"
+    },
+    {
+      "command": "python3 scripts/check_monet.py",
+      "exit_code": 0,
+      "log": "logs/monet.log",
+      "boundary": "Real Monet JVM regression; no DPI+Monet device pixels"
+    },
+    {
+      "command": "python3 scripts/check_home_bar_runtime.py --sdk /tmp/nice-dpi-crash-sdk/runtime --work /tmp/nice-dpi-crash-homebar --suite all",
+      "exit_code": 0,
+      "log": "logs/homebar.log",
+      "boundary": "Real owner/graphics/immersive JVM regressions; no device layout/performance"
+    }
+  ],
+  "old_counterexample": {
+    "exit_code": 1,
+    "log": "logs/old-startup-counterexample.log",
+    "meaning": "unmodified 77506f4 production + new fixture rejects Display baseline replacement; not a new device stack"
+  },
+  "old_device_acceptance": "FAILED: 1.0.138/147 startup exit loop",
+  "new_device_acceptance": "PENDING USER RETEST",
+  "unverified": [
+    "Android/R8",
+    "ART/native hooks",
+    "real startup/layout/touch/subprocess/Binder",
+    "60-minute same-condition performance/memory"
+  ]
+}

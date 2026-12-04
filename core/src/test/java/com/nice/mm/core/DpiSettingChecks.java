@@ -13,7 +13,7 @@ public final class DpiSettingChecks {
         var definition = FeatureDefinitions.all().stream().filter(d -> d.id().equals(DpiSettings.ID)).findFirst().orElseThrow();
         check(definition.category() == FeatureCategory.ADVANCED && definition.route().equals(DpiSettings.ROUTE), "Catalog route/category");
         check(!definition.enabledIn(schema.defaults()) && schema.defaults().get(DpiSettings.DPI.id()).equals(400), "Default off/400");
-        check(definition.budget().equals(new FeatureBudget(16,16,0,0,0,0,0,0,0,0)), "16 hook/handle envelope only");
+        check(definition.budget().equals(new FeatureBudget(14,14,0,0,0,0,0,0,0,0)), "14 hook/handle envelope only");
         check(DpiSettings.PROCESSES.size() == 11 && DpiSettings.childProcess("com.tencent.mm:appbrand4")
                 && !DpiSettings.childProcess("com.tencent.mm:push") && !DpiSettings.childProcess("com.tencent.mm")
                 && !DpiSettings.childProcess("com.other.app"), "Exact process isolation");

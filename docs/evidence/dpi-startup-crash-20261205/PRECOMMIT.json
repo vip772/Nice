@@ -1,0 +1,8 @@
+{
+  "validation_input_count": 1735,
+  "changed_inputs": [],
+  "missing_document_links": [],
+  "diff_check_exit_code": 0,
+  "tests": "6 current-source groups all RC=0; old counterexample RC=1",
+  "boundary": "source/local checks only; device pending"
+}

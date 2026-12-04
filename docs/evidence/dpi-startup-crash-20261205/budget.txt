@@ -1,0 +1,13 @@
+features=52
+modifyingTargets=467
+handles=1225
+ownedHandles=475
+observations=32
+taskSlots=142
+cacheEntries=22455
+cacheBytes=659456000
+capabilityLeases=59
+afterTargets=242
+scopedTargets=6
+cacheLimit=659488768
+dpi=FeatureBudget[modifyingTargets=14, handles=14, ownedHandles=0, observations=0, taskSlots=0, cacheEntries=0, cacheBytes=0, capabilityLeases=0, afterTargets=0, scopedTargets=0]
