@@ -21,6 +21,7 @@ public final class DpiRuntime {
     public static void install(FeatureContext context, Application application) throws Exception {
         DpiRuntime runtime = new DpiRuntime(context);
         ClassLoader loader = application.getClassLoader();
+        DpiNativeSizing sizing = new DpiNativeSizing(loader);
         // Resolve every required target before installing. A missing/changed signature fails closed.
         Class<?> density = Class.forName("le5.f", false, loader);
         List<Method> resourceGetters = new ArrayList<>();
@@ -76,6 +77,18 @@ public final class DpiRuntime {
             return result;
         });
         context.modify(appbrandUpdate, runtime::appbrandUpdate);
+        context.modify(sizing.dimension, call -> {
+            if (!runtime.live() || !(call.argument(0) instanceof android.content.Context source)) return call.proceed();
+            // ke5.a.f caches pixel values without a density key. Read the actual current resource
+            // instead of reusing or rewriting another density's native cache entry.
+            Resources resources = source.getResources();
+            resources.getConfiguration();
+            return resources.getDimensionPixelSize((Integer) call.argument(1));
+        });
+        context.modify(sizing.drawable, call -> {
+            if (runtime.live()) sizing.scale(call);
+            return call.proceed();
+        });
         // A partial installation has no density side effects. Callback guards also cover late close.
         runtime.armed = true;
         // Touch the application resources once. Existing/new contexts are repaired by the same getters

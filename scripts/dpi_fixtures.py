@@ -33,6 +33,7 @@ public class Resources {
  public final ResourcesImpl impl=new ResourcesImpl();
  public DisplayMetrics getDisplayMetrics(){return (DisplayMetrics)DensityHooks.call(Resources.class,"getDisplayMetrics",this,new Class<?>[]{},new Object[]{},args->impl.metrics);}
  public Configuration getConfiguration(){return (Configuration)DensityHooks.call(Resources.class,"getConfiguration",this,new Class<?>[]{},new Object[]{},args->impl.config);}
+ public int getDimensionPixelSize(int id){if(id<=0)throw new IllegalArgumentException();return Math.round(id*impl.metrics.density); }
  public void updateConfiguration(Configuration c,DisplayMetrics m){DensityHooks.callVoid(Resources.class,"updateConfiguration",this,
  new Class<?>[]{Configuration.class,DisplayMetrics.class},new Object[]{c,m},args->{impl.updateConfiguration((Configuration)args[0],(DisplayMetrics)args[1],null);return null;});}
 }''',

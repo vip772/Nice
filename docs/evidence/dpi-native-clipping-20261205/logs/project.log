@@ -1,0 +1,10 @@
+Exception in thread "main" java.lang.AssertionError: 14 hook/handle envelope only
+	at com.nice.mm.core.DpiSettingChecks.check(DpiSettingChecks.java:10)
+	at com.nice.mm.core.DpiSettingChecks.main(DpiSettingChecks.java:16)
+PASS: business feature resource guardrails and prohibited-code fixtures
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_project.py", line 37, in <module>
+    subprocess.run(['java','-cp',output,'com.nice.mm.core.'+suite],check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-cp', '/tmp/nice-check-ylhk_5nu', 'com.nice.mm.core.DpiSettingChecks']' returned non-zero exit status 1.

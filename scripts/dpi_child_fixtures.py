@@ -31,6 +31,8 @@ public class ContentResolver {public volatile Bundle snapshot;public int calls;
 }''',
 'android/content/Context.java': '''package android.content;
 public class Context {
+ public final android.content.res.Resources baseResources=new android.content.res.Resources();
+ public android.content.res.Resources getResources(){return baseResources;}
  public boolean granted=true,grantFailure;public int broadcasts;public final android.content.pm.PackageManager packages=new android.content.pm.PackageManager();
  public final ContentResolver resolver=new ContentResolver();
  public int checkUriPermission(android.net.Uri uri,int pid,int uid,int flags){return granted?0:-1;}

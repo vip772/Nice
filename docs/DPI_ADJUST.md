@@ -1,4 +1,5 @@
 # Dpi调节
+> **同版本原生尺寸续修**：保留1.0.139／148，修正旧像素尺寸及SVG首次密度缓存与当前Resources不一致；不改布局裁剪或Display基准。当前16个受管理修改入口。源码与本地验证完成，截图唯一原因和真实显示待验收，见[本轮审查](evidence/dpi-native-clipping-20261205/REVIEW.md)。
 
 > **最新状态：1.0.138（147）实机验收失败，调节后微信持续退出。** 1.0.139（148）已作密度基准隔离修正并通过允许的本地验证，尚待用户实机复测，不能据此宣布已修好。定位证据、预算与边界见[启动退出修复审查](evidence/dpi-startup-crash-20261205/REVIEW.md)。
 
@@ -25,7 +26,7 @@ Nice 1.0.139（148），入口：**功能 → 黑科技 → Dpi调节**。独立
 
 ## 实现链
 
-`DpiSettings` → 统一 ConfigSchema/ConfigStore/备份 → 主进程配置通知/首次连接 → `DpiProcessConfiguration` 锁存 → FeatureRegistry → RuntimeFeatures → DpiFeature → DpiRuntime → 14 个 FeatureContext 管理的修改 Hook。
+`DpiSettings` → 统一 ConfigSchema/ConfigStore/备份 → 主进程配置通知/首次连接 → `DpiProcessConfiguration` 锁存 → FeatureRegistry → RuntimeFeatures → DpiFeature → DpiRuntime → 16 个 FeatureContext 管理的修改 Hook。
 
 子进程经 `NiceEntry` 精确进程筛选 → Application.attach 成功 → DpiChildRuntime 控制 worker → 已有 URI 读授权或固定包显式握手 → 同一提供器 snapshot/同一 schema 校验 → DPI-only FeatureRegistry。没有配置时不使用猜测值锁存；生命周期恢复事件可重试，没有轮询。关闭配置下读取首份快照后关闭控制器并注销恢复回调。
 
@@ -35,9 +36,9 @@ DPI 在底栏之前安装是资源前置依赖；底栏仍紧随其后，其他�
 
 ## 验证及资源
 
-当前方法表、容量前后、失败记录和本地命令见[启动修复审查](evidence/dpi-startup-crash-20261205/REVIEW.md)；旧[接入审查](evidence/dpi-adjust-20261205/REVIEW.md)保留为失败版本的源码交付历史。当前每进程 14 修改目标/14 通用句柄，业务任务/缓存/租约/自有线程均 0；主进程缓存总声明和上限不变。子进程另有必要的有界控制 mailbox、一个按需控制线程（空闲 15 秒退出）和一个生命周期恢复登记，不能将业务预算 0 描述为零开销或实测 RAM。
+当前方法表、容量前后、失败记录和本地命令见[启动修复审查](evidence/dpi-startup-crash-20261205/REVIEW.md)；旧[接入审查](evidence/dpi-adjust-20261205/REVIEW.md)保留为失败版本的源码交付历史。当前每进程 16 修改目标/16 通用句柄，业务任务/缓存/租约/自有线程均 0；主进程缓存总声明和上限不变。子进程另有必要的有界控制 mailbox、一个按需控制线程（空闲 15 秒退出）和一个生命周期恢复登记，不能将业务预算 0 描述为零开销或实测 RAM。
 
-本地覆盖 schema/备份/旧配置、精确签名、真实生产安装器和 RuntimeServices、14 安装位置失败、额度拒绝、清理债/重试、迟到回调、20 代启停、80 双 owner 顺序、11 个注册器进程域、真实子进程控制器的显式平台替身连接链。替身不验证真实 AssetManager、WebView、Binder、ART 或像素。
+本地覆盖 schema/备份/旧配置、精确签名、真实生产安装器和 RuntimeServices、16 安装位置失败、额度拒绝、清理债/重试、迟到回调、20 代启停、80 双 owner 顺序、11 个注册器进程域、真实子进程控制器的显式平台替身连接链。替身不验证真实 AssetManager、WebView、Binder、ART 或像素。
 
 ## 用户实机验收（旧版失败，新版待复测）
 

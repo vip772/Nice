@@ -1,0 +1,11 @@
+{
+  "baseline": "149dab25ec17ccd9b47685d9cabb5c31307862e0",
+  "origin_dev": "149dab25ec17ccd9b47685d9cabb5c31307862e0",
+  "version": "1.0.139",
+  "version_code": 148,
+  "version_file_sha256": "b4959f4f536ba70d198a885b735c1265c042c9614f37a472223d3f75c586c08d",
+  "verified_input_count": 1828,
+  "verified_input_drift": [],
+  "validation_groups": 6,
+  "git_receipt": "/storage/emulated/0/1-Nice\u5907\u4efd/dpi-native-clipping-20261205/git-close.json"
+}

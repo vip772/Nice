@@ -8,7 +8,7 @@ import java.util.*;
 public final class DensityHooks {
     public interface Body { Object run(Object[] arguments) throws Throwable; }
     public static final Map<Executable, XposedInterface.Hooker> hooks = new LinkedHashMap<>();
-    public static int install, failAt, nativeCalls;
+    public static int install, failAt, nativeCalls, failedCalls;
     public static boolean failUnhook;
     public static Executable failTarget;
     public static final RuntimeException HOST_FAILURE = new RuntimeException("host sentinel");
@@ -43,7 +43,7 @@ public final class DensityHooks {
                 case "getExecutable" -> target;
                 case "proceed", "proceedWith" -> {
                     nativeCalls++;
-                    if (target.equals(failTarget)) throw HOST_FAILURE;
+                    if (target.equals(failTarget)) { failedCalls++; throw HOST_FAILURE; }
                     Object[] actual = values == null || values.length == 0 ? arguments : (Object[]) values[values.length - 1];
                     yield body.run(actual);
                 }
@@ -59,7 +59,7 @@ public final class DensityHooks {
             XposedInterface.Hooker hook = hooks.get(method);
             if (hook != null) return invoke(hook, method, receiver, arguments, body);
             nativeCalls++;
-            if (method.equals(failTarget)) throw HOST_FAILURE;
+            if (method.equals(failTarget)) { failedCalls++; throw HOST_FAILURE; }
             return body.run(arguments);
         } catch (Throwable error) { throw raise(error); }
     }

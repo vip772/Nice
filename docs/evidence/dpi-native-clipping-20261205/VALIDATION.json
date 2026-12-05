@@ -1,0 +1,65 @@
+{
+  "baseline": "149dab25ec17ccd9b47685d9cabb5c31307862e0",
+  "version": "1.0.139",
+  "version_code": 148,
+  "results": [
+    {
+      "command": "NICE_SDK_OUTPUT=/tmp/nice-dpi-clipping-sdk python3 scripts/check_payment_page_sdk.py",
+      "exit_code": 0,
+      "log": "logs/sdk.log"
+    },
+    {
+      "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH python3 scripts/check_project.py",
+      "exit_code": 0,
+      "log": "logs/project-jdk17.log"
+    },
+    {
+      "command": "python3 scripts/check_dpi.py --sdk-classes /tmp/nice-dpi-clipping-sdk",
+      "exit_code": 0,
+      "log": "logs/dpi-final.log"
+    },
+    {
+      "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH python3 scripts/check_host_runtime_status.py",
+      "exit_code": 0,
+      "log": "logs/host-status.log"
+    },
+    {
+      "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH python3 scripts/check_monet.py",
+      "exit_code": 0,
+      "log": "logs/monet.log"
+    },
+    {
+      "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH python3 scripts/check_home_bar_runtime.py --sdk /tmp/nice-dpi-clipping-sdk/runtime --work /tmp/nice-dpi-clipping-homebar --suite all",
+      "exit_code": 0,
+      "log": "logs/homebar.log"
+    }
+  ],
+  "sdk_inputs": 963,
+  "sdk_compile_changed_inputs": [],
+  "old_counterexample": {
+    "exit_code": 1,
+    "failures": 176,
+    "assertions": 522,
+    "log": "logs/old-sizing.log",
+    "boundary": "149dab2 production plus explicit native cache boundary doubles; not device order or pixels"
+  },
+  "current_dpi_assertions": {
+    "sizing": 558,
+    "startup": 1188,
+    "installer": 1401,
+    "child": 246
+  },
+  "failed_attempts": [
+    "logs/sizing-repair1.log",
+    "logs/sizing-repair2.log",
+    "logs/project.log",
+    "logs/project-final.log"
+  ],
+  "unverified": [
+    "unique device screenshot cause / initial layout order",
+    "Android/R8",
+    "ART / real pixels and touch / Binder",
+    "60 minute same-condition performance / native graphics cache RAM"
+  ],
+  "git_receipt": "/storage/emulated/0/1-Nice备份/dpi-native-clipping-20261205/git-close.json"
+}

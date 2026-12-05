@@ -78,8 +78,8 @@ public final class DpiRuntimeChecks {
             var app = new Application(); var registry = registry(services,app,"com.tencent.mm",errors);
             for (int i=0; i<20; i++) {
                 registry.apply(values(true),3180);
-                check(registry.states().get(DpiSettings.ID).equals("ENABLED") && DensityHooks.hooks.size() == 14, "all 14 declarations installed");
-                check(used(services,"handles") == 14, "exact handle charge");
+                check(registry.states().get(DpiSettings.ID).equals("ENABLED") && DensityHooks.hooks.size() == 16, "all 16 declarations installed");
+                check(used(services,"handles") == 16, "exact handle charge");
                 if (i == 0) behavior(app);
                 Method method = le5.f.class.getDeclaredMethod("e");
                 var late = DensityHooks.hooks.get(method);
@@ -96,7 +96,7 @@ public final class DpiRuntimeChecks {
         check(errors.isEmpty(), "no normal lifecycle error: " + errors);
     }
     private static void failures() throws Exception {
-        for (int position=1; position<=14; position++) {
+        for (int position=1; position<=16; position++) {
             DensityHooks.install=0; DensityHooks.failAt=position;
             var errors = new ArrayList<Throwable>(); var app = new Application();
             try (RuntimeServices services = new RuntimeServices(DensityHooks.api(),errors::add)) {
@@ -105,7 +105,7 @@ public final class DpiRuntimeChecks {
                 check(DensityHooks.hooks.isEmpty() && used(services,"handles") == 0, "partial install rolls back at " + position);
                 check(app.resources.impl.config.densityDpi == 480, "not armed during partial install");
                 DensityHooks.failAt=0; registry.apply(values(true),3180);
-                check(DensityHooks.hooks.size() == 14, "next control event retries clean generation");
+                check(DensityHooks.hooks.size() == 16, "next control event retries clean generation");
                 registry.close(); check(DensityHooks.hooks.isEmpty(), "recovered close");
             }
         }
@@ -113,9 +113,9 @@ public final class DpiRuntimeChecks {
         try (RuntimeServices services = new RuntimeServices(DensityHooks.api(),errors::add)) {
             var registry=registry(services,new Application(),"com.tencent.mm",errors); registry.apply(values(true),3180);
             DensityHooks.failUnhook=true; registry.apply(values(false),3180);
-            check(registry.states().get(DpiSettings.ID).equals("FAILED") && used(services,"handles") == 14, "failed cleanup retains all charges");
+            check(registry.states().get(DpiSettings.ID).equals("FAILED") && used(services,"handles") == 16, "failed cleanup retains all charges");
             int before=DensityHooks.install; registry.apply(values(true),3180);
-            check(DensityHooks.install == before && used(services,"handles") == 14, "old debt blocks new generation");
+            check(DensityHooks.install == before && used(services,"handles") == 16, "old debt blocks new generation");
             DisplayMetrics output=new le5.f().e(); check(output.densityDpi == 480,"failed-unhook callbacks already inactive");
             DensityHooks.failUnhook=false; registry.apply(values(false),3180);
             check(DensityHooks.hooks.isEmpty() && used(services,"handles") == 0,"cleanup retry returns charges"); registry.close();
@@ -125,23 +125,23 @@ public final class DpiRuntimeChecks {
         var original=definition(); var budget=original.budget();
         var reduced=new FeatureDefinition(original.category(),original.id(),original.title(),original.keywords(),original.route(),
                 original.enabled(),original.settings(),original.processes(),original.versions(),original.resourceLimit(),
-                new FeatureBudget(13,13,0,0,0,0,0,0,0,0));
+                new FeatureBudget(15,15,0,0,0,0,0,0,0,0));
         var errors=new ArrayList<Throwable>();var app=new Application();
         try(RuntimeServices services=new RuntimeServices(DensityHooks.api(),errors::add,List.of(reduced))) {
             var registry=new FeatureRegistry(ConfigSchema.standard(),services,"com.tencent.mm",errors::add);
             registry.register(reduced,ctx->DpiFeature.install(ctx,app));registry.apply(values(true),3180);
-            check(registry.states().get(DpiSettings.ID).equals("FAILED") && !errors.isEmpty(),"13 refuses 14th target");
+            check(registry.states().get(DpiSettings.ID).equals("FAILED") && !errors.isEmpty(),"15 refuses 16th target");
             check(DensityHooks.hooks.isEmpty() && used(services,"handles")==0 && app.resources.impl.config.densityDpi==480,"capacity refusal unarmed/full rollback");
             registry.close();
         }
-        check(budget.modifyingTargets()==14,"production not enlarged for tests");
+        check(budget.modifyingTargets()==16,"production not enlarged for tests");
     }
     private static void processes() throws Exception {
         for(String process:DpiSettings.PROCESSES) {
             var errors=new ArrayList<Throwable>();
             try(RuntimeServices services=new RuntimeServices(DensityHooks.api(),errors::add,List.of(definition()))) {
                 var registry=registry(services,new Application(),process,errors);registry.apply(values(true),3180);
-                check(DensityHooks.hooks.size()==14 && errors.isEmpty(),"process-specific DPI-only budget " + process);
+                check(DensityHooks.hooks.size()==16 && errors.isEmpty(),"process-specific DPI-only budget " + process);
                 registry.close();check(DensityHooks.hooks.isEmpty(),"process domain cleanup");
             }
         }
@@ -157,6 +157,9 @@ public final class DpiRuntimeChecks {
     private static void coexistence() throws Throwable {
         Method consumer = DpiRuntimeChecks.class.getDeclaredMethod("consumer");
         Method target = le5.f.class.getDeclaredMethod("e");
+        List<Method> targets = List.of(target,
+                ke5.a.class.getDeclaredMethod("f", android.content.Context.class, int.class),
+                th5.a.class.getDeclaredMethod("e", android.content.res.Resources.class, int.class, float.class));
         for (boolean dpiFirst : new boolean[]{true,false}) for (boolean closeDpiFirst : new boolean[]{true,false}) {
             var errors = new ArrayList<Throwable>();
             try (RuntimeServices services = new RuntimeServices(DensityHooks.api(),errors::add)) {
@@ -166,16 +169,16 @@ public final class DpiRuntimeChecks {
                     AutoCloseable peer = services.modify(consumer, MonetSettings.ID, call -> call.proceed());
                     var identity = DensityHooks.hooks.get(consumer);
                     if (!dpiFirst) registry.apply(values(true),3180);
-                    check(DensityHooks.hooks.size() == 15, "independent owner and DPI coexist");
+                    check(DensityHooks.hooks.size() == 17, "independent owner and DPI coexist");
                     config(app.getResources().getConfiguration()); // Indirect shared resource values preserve theme fields.
                     check(DensityHooks.invoke(identity,consumer,null,new Object[]{},a->42).equals(42), "peer host result survives");
-                    try { services.modify(target,MonetSettings.ID,FeatureInvocation::proceed);throw new AssertionError("cross-owner overlap accepted"); }
+                    for (Method checked : targets) try { services.modify(checked,MonetSettings.ID,FeatureInvocation::proceed);throw new AssertionError("cross-owner overlap accepted"); }
                     catch(java.util.concurrent.RejectedExecutionException expected) { check(DensityHooks.hooks.get(consumer)==identity,"conflict does not replace active peer"); }
                     if (closeDpiFirst) {
                         registry.apply(values(false),3180);
                         check(DensityHooks.hooks.size()==1 && DensityHooks.hooks.get(consumer)==identity,"DPI close preserves peer identity");peer.close();
                     } else {
-                        peer.close();check(DensityHooks.hooks.size()==14,"peer close preserves all DPI hooks");registry.apply(values(false),3180);
+                        peer.close();check(DensityHooks.hooks.size()==16,"peer close preserves all DPI hooks");registry.apply(values(false),3180);
                     }
                     check(DensityHooks.hooks.isEmpty(),"both closing orders release only own quotas");
                 }
@@ -184,19 +187,21 @@ public final class DpiRuntimeChecks {
             }
         }
         // Reverse overlap: an existing owner's physical target remains untouched by DPI rollback.
-        var errors = new ArrayList<Throwable>();
-        try (RuntimeServices services = new RuntimeServices(DensityHooks.api(),errors::add)) {
-            AutoCloseable peer = services.modify(target,MonetSettings.ID,FeatureInvocation::proceed);
-            var identity = DensityHooks.hooks.get(target);
-            var app = new Application();var registry=registry(services,app,"com.tencent.mm",errors);registry.apply(values(true),3180);
-            check(registry.states().get(DpiSettings.ID).equals("FAILED") && DensityHooks.hooks.size()==1
-                    && DensityHooks.hooks.get(target)==identity,"reverse conflict retains existing physical owner");
-            check(used(services,"handles")==0 && app.resources.impl.config.densityDpi==480,"reverse conflict not armed and no leaked DPI quota");
-            registry.close();peer.close();
+        for (Method checked : targets) {
+            var errors = new ArrayList<Throwable>();
+            try (RuntimeServices services = new RuntimeServices(DensityHooks.api(),errors::add)) {
+                AutoCloseable peer = services.modify(checked,MonetSettings.ID,FeatureInvocation::proceed);
+                var identity = DensityHooks.hooks.get(checked);
+                var app = new Application();var registry=registry(services,app,"com.tencent.mm",errors);registry.apply(values(true),3180);
+                check(registry.states().get(DpiSettings.ID).equals("FAILED") && DensityHooks.hooks.size()==1
+                        && DensityHooks.hooks.get(checked)==identity,"reverse conflict retains existing physical owner");
+                check(used(services,"handles")==0 && app.resources.impl.config.densityDpi==480,"reverse conflict not armed and no leaked DPI quota");
+                registry.close();peer.close();
+            }
         }
     }
     public static void main(String[] args) throws Throwable {
         cycles();failures();capacity();processes();coexistence();
-        System.out.println("PASS DPI production installer/RuntimeServices: " + checks + " assertions; 14 targets, 20 cycles, all 14 install failures, cleanup debt/retry, capacity, 11 registry process domains and 80 two-owner/both-close-order cycles; Android/WeChat/API dispatch doubles, not ART/device acceptance");
+        System.out.println("PASS DPI production installer/RuntimeServices: " + checks + " assertions; 16 targets, 20 cycles, all 16 install failures, cleanup debt/retry, capacity, 11 registry process domains and 80 two-owner/both-close-order cycles; Android/WeChat/API dispatch doubles, not ART/device acceptance");
     }
 }

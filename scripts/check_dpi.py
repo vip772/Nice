@@ -8,7 +8,8 @@ import subprocess
 import tempfile
 from dpi_fixtures import FIXTURES
 from dpi_child_fixtures import FIXTURES as CHILD_FIXTURES
-FIXTURES = {**FIXTURES, **CHILD_FIXTURES}
+from dpi_sizing_fixtures import FIXTURES as SIZING_FIXTURES
+FIXTURES = {**FIXTURES, **CHILD_FIXTURES, **SIZING_FIXTURES}
 
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
@@ -36,6 +37,7 @@ with tempfile.TemporaryDirectory(prefix='nice-dpi-check-') as tmp:
     cp = ':'.join(map(str, [output, args.sdk_classes / "runtime", *metadata['dependencies']]))
     subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', tmp,
                     *map(str, sources + doubles)], check=True)
+    subprocess.run(['java', '-cp', cp, 'com.nice.mm.runtime.DpiSizingChecks'], check=True, timeout=60)
     subprocess.run(['java', '-cp', cp, 'com.nice.mm.runtime.DpiStartupChecks'], check=True, timeout=60)
     subprocess.run(['java', '-cp', cp, 'com.nice.mm.runtime.DpiRuntimeChecks'], check=True, timeout=60)
     subprocess.run(['java', '-cp', cp, 'com.nice.mm.runtime.DpiChildChecks'], check=True, timeout=60)
