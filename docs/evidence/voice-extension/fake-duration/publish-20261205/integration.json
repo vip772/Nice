@@ -1,0 +1,16 @@
+{
+  "preserved_historical_stashes": [
+    "f42b98985eed16c95646c7a717efe8acdab7d027 On dev: wip group-leave merged 5504 before 10a05cc",
+    "7e408a988d7f4a0880828633ebd604d5ec1cd882 On dev: wip group-leave-text-only before remote 5504da7",
+    "734fffa4a42fbc307baa5e0ccf0e9070b07f3fb1 On dev: 改名监控远端整合前保留20261203",
+    "6415c955897a4a071ef14d02e804b0cca4b11a80 On dev: 历史发言记录远端整合前保护",
+    "71bde02cf184b8980b102299d5c62d46cbb96f8f On dev: 圆形头像移植：远端整合前完整保留",
+    "ad9c564a6318c29b4ee1d9343271d1d3684ad381 On dev: pre-remote-integration-20261126",
+    "b7f5ed7271ca5810d8352a5f7d0024c8591f9ed6 On dev: 消息文本颜色移植：同步远端前完整备份",
+    "42dbb323d04d90b86c8dd9b33a1331dafc1d3e3b On dev: 系统时间样式及预算规范：远端整合前保留"
+  ],
+  "integration_stash": "7bbab97506b22d8db8fb6b889442fed8f37ac7ac",
+  "base": "eeebe22ead342cff34f390c237d2f4eef0b030ce",
+  "target": "45e8a361521b85f30be93619b0148ae73324228a",
+  "apply_exit": 1
+}

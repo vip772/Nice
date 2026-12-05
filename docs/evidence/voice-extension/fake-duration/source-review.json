@@ -1,0 +1,29 @@
+{
+  "result": "PASS",
+  "production_changed": [
+    "app/src/main/java/com/nice/mm/ui/VoiceExtensionPage.kt",
+    "core/src/main/java/com/nice/mm/core/feature/FakeVoiceDurationSettings.java",
+    "core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java",
+    "runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java",
+    "runtime/src/main/java/com/nice/mm/runtime/features/voice/FakeVoiceDurationFeature.java"
+  ],
+  "reviewed": [
+    "Read-only pl feature/settings/provider and source settings UI fully reviewed; retain dual exact anchors, unique instance no-arg primitive long getter and 1..60 clamp, default 5 seconds",
+    "Nice standard PaymentSwitchRow and current Material3 theme; third independent default-off switch; enabled-only integer editor; invalid draft does not persist; disable retains saved value",
+    "All three catalog aliases and voice-extension group open the existing same page; existing contact selection returns preserved",
+    "Two fields use ConfigSchema INCLUDE; actual ConfigCodec current/backup and prior-schema migration checks passed",
+    "Only FeatureContext DEX lease and exclusive modify; no private threads, business tasks/cache/host-object retention or shared adapter change",
+    "Feature definitions and real RuntimeFeatures binding, configuration notification/refresh and version/process guard reviewed",
+    "Callback captures preboxed immutable Long; no per-call storage/reflection/config copy/logging/dispatch in added callback; old generation delegates original via existing guard",
+    "Related conversion/preview/forward hooks, native recorder wrapper/callers, global partitions and state dependencies reviewed; raw native branches retained",
+    "Source semantics affect recorder timer and sent duration/short-recording checks; 60-second setting enters native elapsed-limit condition; actual recording remains device-pending"
+  ],
+  "sdk_input_count": 985,
+  "sdk_current_input_changes": [],
+  "scope": "Current source, real SDK/API102/Compose compilation and explicit JVM double regressions; no ART/rendering/touch/codec/R8/performance acceptance",
+  "version_name": "1.0.139",
+  "version_code": 148,
+  "shared_adapters_changed": false,
+  "global_caps_changed": false,
+  "unrelated_production_changes": []
+}

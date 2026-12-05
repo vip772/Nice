@@ -1,0 +1,257 @@
+# file_id=0 method_idx=63836 source="/tmp/wechat8078_dex/classes12.dex" entry="classes12.dex" descriptor="Lyl/x0;->stop()Z"
+.method public stop()Z
+    .registers 8
+
+    iget-object v0, v7, Lyl/x0;->w:Lcom/tencent/mm/sdk/platformtools/e4;
+    const/4 v1, 0x0
+    if-eqz v0, :label_000d
+    invoke-virtual {v0}, Lcom/tencent/mm/sdk/platformtools/e4;->d()V
+    iget-object v0, v7, Lyl/x0;->w:Lcom/tencent/mm/sdk/platformtools/e4;
+    invoke-virtual {v0, v1}, Lcom/tencent/mm/sdk/platformtools/q3;->removeCallbacksAndMessages(Ljava/lang/Object;)V
+    :label_000d
+    sget-boolean v0, Lyl/x0;->y:Z
+    if-eqz v0, :label_0016
+    iget-object v0, v7, Lyl/x0;->v:Lkl/b;
+    invoke-virtual {v0}, Lkl/d;->B()V
+    :label_0016
+    invoke-virtual {v7}, Lyl/x0;->c()J
+    move-result-wide v2
+    long-to-int v0, v2
+    iput v0, v7, Lyl/x0;->n:I
+    const-string v2, "MicroMsg.SceneVoice.Recorder"
+    const-string/jumbo v3, "stop Record : %s, len: %s"
+    iget-object v4, v7, Lyl/x0;->e:Ljava/lang/String;
+    invoke-static {v0}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v0
+    filled-new-array {v4, v0}, [Ljava/lang/Object;
+    move-result-object v0
+    invoke-static {v2, v3, v0}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    iget-object v0, v7, Lyl/x0;->a:Lyl/d;
+    if-eqz v0, :label_006d
+    iget-object v0, v7, Lyl/x0;->e:Ljava/lang/String;
+    invoke-static {v0}, Lcom/tencent/mm/sdk/platformtools/y8;->J0(Ljava/lang/String;)Z
+    move-result v0
+    if-nez v0, :label_006d
+    iget-boolean v0, v7, Lyl/x0;->p:Z
+    if-nez v0, :label_006d
+    iget-object v0, v7, Lyl/x0;->e:Ljava/lang/String;
+    iget v2, v7, Lyl/x0;->n:I
+    int-to-long v2, v2
+    iget-object v4, v7, Lyl/x0;->a:Lyl/d;
+    invoke-interface {v4}, Lyl/d;->a()I
+    move-result v4
+    sget-object v5, Lcom/tencent/mm/plugin/report/service/g0;->r:Lcom/tencent/mm/plugin/report/service/g0;
+    new-instance v6, Ljava/lang/StringBuffer;
+    invoke-direct {v6}, Ljava/lang/StringBuffer;-><init>()V
+    invoke-virtual {v6, v0}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
+    const-string v0, ","
+    invoke-virtual {v6, v0}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
+    invoke-virtual {v6, v2, v3}, Ljava/lang/StringBuffer;->append(J)Ljava/lang/StringBuffer;
+    const-string v0, ",2,"
+    invoke-virtual {v6, v0}, Ljava/lang/StringBuffer;->append(Ljava/lang/String;)Ljava/lang/StringBuffer;
+    invoke-virtual {v6, v4}, Ljava/lang/StringBuffer;->append(I)Ljava/lang/StringBuffer;
+    invoke-virtual {v6}, Ljava/lang/StringBuffer;->toString()Ljava/lang/String;
+    move-result-object v0
+    const/16 v2, 0x2911
+    invoke-virtual {v5, v2, v0}, Lcom/tencent/mm/plugin/report/service/g0;->kvStat(ILjava/lang/String;)V
+    :label_006d
+    monitor-enter v7
+    :label_006e
+    iget-object v0, v7, Lyl/x0;->a:Lyl/d;
+    if-eqz v0, :label_0073
+    goto :label_0074
+    :label_0073
+    move-object v0, v1
+    :label_0074
+    monitor-exit v7
+    :label_0075
+    const-string v2, "MicroMsg.SceneVoice.Recorder"
+    const-string/jumbo v3, "stop synchronized Record:%s, recorder:%s, lock[%s] of stop[%s]!"
+    iget-object v4, v7, Lyl/x0;->e:Ljava/lang/String;
+    invoke-static {}, Ljava/lang/Thread;->currentThread()Ljava/lang/Thread;
+    move-result-object v5
+    invoke-virtual {v5}, Ljava/lang/Thread;->getId()J
+    move-result-wide v5
+    invoke-static {v5, v6}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+    move-result-object v5
+    filled-new-array {v4, v0, v5, v7}, [Ljava/lang/Object;
+    move-result-object v4
+    invoke-static {v2, v3, v4}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    if-eqz v0, :label_0094
+    invoke-interface {v0}, Lyl/d;->stopRecord()Z
+    :label_0094
+    invoke-virtual {v7}, Lyl/x0;->l()V
+    iget v0, v7, Lyl/x0;->r:I
+    const/4 v2, 0x0
+    const/4 v3, 0x2
+    if-eq v0, v3, :label_00ea
+    invoke-virtual {v7}, Lyl/x0;->m()Z
+    move-result v0
+    if-eqz v0, :label_00b7
+    iget-object v0, v7, Lyl/x0;->f:Lup3/c0;
+    if-eqz v0, :label_00b7
+    const-class v0, Lyi0/f;
+    invoke-static {v0}, Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;
+    move-result-object v0
+    check-cast v0, Lyi0/f;
+    iget-object v3, v7, Lyl/x0;->f:Lup3/c0;
+    check-cast v0, Lej0/o;
+    invoke-virtual {v0, v3}, Lej0/o;->kj(Lup3/c0;)V
+    goto :label_00bc
+    :label_00b7
+    iget-object v0, v7, Lyl/x0;->e:Ljava/lang/String;
+    invoke-static {v0}, Lv61/d1;->b(Ljava/lang/String;)Z
+    :label_00bc
+    iput-object v1, v7, Lyl/x0;->e:Ljava/lang/String;
+    iput-object v1, v7, Lyl/x0;->f:Lup3/c0;
+    iput-object v1, v7, Lyl/x0;->g:Lxi0/d;
+    const-string v0, "MicroMsg.SceneVoice.Recorder"
+    new-instance v1, Ljava/lang/StringBuilder;
+    const-string v3, "Stop "
+    invoke-direct {v1, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    iget-object v3, v7, Lyl/x0;->e:Ljava/lang/String;
+    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v3, " by not onPart: "
+    invoke-virtual {v1, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    iget-wide v3, v7, Lyl/x0;->l:J
+    sget-boolean v5, Lcom/tencent/mm/sdk/platformtools/y8;->a:Z
+    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
+    move-result-wide v5
+    sub-long/2addr v5, v3
+    invoke-virtual {v1, v5, v6}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v1
+    invoke-static {v0, v1}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+    goto/16 :label_01cc
+    :label_00ea
+    iget v0, v7, Lyl/x0;->n:I
+    int-to-long v3, v0
+    const-wide/16 v5, 0x320
+    cmp-long v0, v3, v5
+    if-ltz v0, :label_017e
+    iget-boolean v0, v7, Lyl/x0;->j:Z
+    if-eqz v0, :label_00ff
+    const-wide/16 v5, 0x3e8
+    cmp-long v0, v3, v5
+    if-gez v0, :label_00ff
+    goto/16 :label_017e
+    :label_00ff
+    invoke-virtual {v7}, Lyl/x0;->m()Z
+    move-result v0
+    if-eqz v0, :label_0154
+    iget-object v0, v7, Lyl/x0;->f:Lup3/c0;
+    if-eqz v0, :label_0154
+    iget-object v0, v7, Lyl/x0;->g:Lxi0/d;
+    if-nez v0, :label_011c
+    new-instance v0, Lxi0/d;
+    iget-object v3, v7, Lyl/x0;->d:Ljava/lang/String;
+    iget-object v4, v7, Lyl/x0;->e:Ljava/lang/String;
+    invoke-direct {v0, v3, v4}, Lxi0/d;-><init>(Ljava/lang/String;Ljava/lang/String;)V
+    iput-object v0, v7, Lyl/x0;->g:Lxi0/d;
+    iput-object v7, v0, Lxi0/d;->j:Ljava/lang/Object;
+    iput v2, v0, Lxi0/d;->i:I
+    :label_011c
+    iget-object v0, v7, Lyl/x0;->g:Lxi0/d;
+    iget v2, v7, Lyl/x0;->n:I
+    iput v2, v0, Lxi0/d;->h:I
+    iget-object v2, v7, Lyl/x0;->h:Lcom/tencent/mm/storage/e9;
+    if-eqz v2, :label_012e
+    sget-object v3, Lec5/c;->a:Lec5/b;
+    invoke-virtual {v3, v2}, Lec5/b;->b(Lcom/tencent/mm/storage/e9;)Lsp3/g;
+    move-result-object v2
+    iput-object v2, v0, Lxi0/d;->k:Lsp3/g;
+    :label_012e
+    iget-object v0, v7, Lyl/x0;->i:Ljava/lang/String;
+    invoke-static {v0}, Lcom/tencent/mm/sdk/platformtools/y8;->J0(Ljava/lang/String;)Z
+    move-result v0
+    if-nez v0, :label_0144
+    new-instance v0, Ln95/e;
+    invoke-direct {v0}, Ln95/e;-><init>()V
+    iget-object v2, v7, Lyl/x0;->i:Ljava/lang/String;
+    invoke-virtual {v0, v2}, Lv84/k;->fromXml(Ljava/lang/String;)V
+    iget-object v2, v7, Lyl/x0;->g:Lxi0/d;
+    iput-object v0, v2, Lxi0/d;->c:Ln95/e;
+    :label_0144
+    const-class v0, Lyi0/f;
+    invoke-static {v0}, Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;
+    move-result-object v0
+    check-cast v0, Lyi0/f;
+    iget-object v2, v7, Lyl/x0;->f:Lup3/c0;
+    check-cast v0, Lej0/o;
+    invoke-virtual {v0, v2}, Lej0/o;->pj(Lup3/c0;)V
+    goto :label_0166
+    :label_0154
+    iget-object v0, v7, Lyl/x0;->e:Ljava/lang/String;
+    iget v3, v7, Lyl/x0;->n:I
+    iget-object v4, v7, Lyl/x0;->h:Lcom/tencent/mm/storage/e9;
+    iget-object v5, v7, Lyl/x0;->i:Ljava/lang/String;
+    invoke-static {v0, v3, v2, v4, v5}, Lv61/d1;->u(Ljava/lang/String;IILcom/tencent/mm/storage/e9;Ljava/lang/String;)Z
+    invoke-static {}, Lv61/v0;->dj()Lyl/y0;
+    move-result-object v0
+    invoke-virtual {v0}, Lyl/y0;->e()V
+    :label_0166
+    const-string v0, "MicroMsg.SceneVoice.Recorder"
+    new-instance v2, Ljava/lang/StringBuilder;
+    const-string v3, "Stop file success: "
+    invoke-direct {v2, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    iget-object v3, v7, Lyl/x0;->e:Ljava/lang/String;
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v2
+    invoke-static {v0, v2}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+    const/4 v0, 0x1
+    move v2, v0
+    goto :label_01c4
+    :label_017e
+    const-string v0, "MicroMsg.SceneVoice.Recorder"
+    new-instance v3, Ljava/lang/StringBuilder;
+    const-string v4, "Stop "
+    invoke-direct {v3, v4}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    iget-object v4, v7, Lyl/x0;->e:Ljava/lang/String;
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    const-string v4, " by voiceLen: "
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    iget v4, v7, Lyl/x0;->n:I
+    invoke-virtual {v3, v4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v3
+    invoke-static {v0, v3}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-virtual {v7}, Lyl/x0;->m()Z
+    move-result v0
+    if-eqz v0, :label_01b7
+    iget-object v0, v7, Lyl/x0;->f:Lup3/c0;
+    if-eqz v0, :label_01b7
+    const-class v0, Lyi0/f;
+    invoke-static {v0}, Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;
+    move-result-object v0
+    check-cast v0, Lyi0/f;
+    iget-object v3, v7, Lyl/x0;->f:Lup3/c0;
+    check-cast v0, Lej0/o;
+    invoke-virtual {v0, v3}, Lej0/o;->kj(Lup3/c0;)V
+    goto :label_01bc
+    :label_01b7
+    iget-object v0, v7, Lyl/x0;->e:Ljava/lang/String;
+    invoke-static {v0}, Lv61/d1;->b(Ljava/lang/String;)Z
+    :label_01bc
+    const-string v0, ""
+    iput-object v0, v7, Lyl/x0;->e:Ljava/lang/String;
+    iput-object v1, v7, Lyl/x0;->f:Lup3/c0;
+    iput-object v1, v7, Lyl/x0;->g:Lxi0/d;
+    :label_01c4
+    const-string v0, ""
+    iput-object v0, v7, Lyl/x0;->e:Ljava/lang/String;
+    iput-object v1, v7, Lyl/x0;->f:Lup3/c0;
+    iput-object v1, v7, Lyl/x0;->g:Lxi0/d;
+    :label_01cc
+    const/4 v0, -0x1
+    iput v0, v7, Lyl/x0;->r:I
+    return v2
+    :label_01d0
+    move-exception v0
+    :label_01d1
+    monitor-exit v7
+    :label_01d2
+    throw v0
+    .catchall {:label_006e .. :label_0075} :label_01d0
+    .catchall {:label_01d1 .. :label_01d2} :label_01d0
+.end method

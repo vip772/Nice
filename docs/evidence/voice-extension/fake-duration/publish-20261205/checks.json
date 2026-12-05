@@ -1,0 +1,51 @@
+[
+  {
+    "name": "project-jdk17",
+    "command": [
+      "python3",
+      "scripts/check_project.py"
+    ],
+    "env": {},
+    "returncode": 0,
+    "seconds": 160.484
+  },
+  {
+    "name": "voice-final",
+    "command": [
+      "python3",
+      "scripts/check_voice_extension.py",
+      "--sdk",
+      "/tmp/nice-voice-extension-publish-20261205/sdk-final/runtime",
+      "--work",
+      "/tmp/nice-voice-extension-publish-20261205/voice-final"
+    ],
+    "env": {},
+    "returncode": 0,
+    "seconds": 42.537
+  },
+  {
+    "name": "chat-name-sharing",
+    "command": [
+      "python3",
+      "scripts/check_chat_name_sharing.py"
+    ],
+    "env": {},
+    "returncode": 0,
+    "seconds": 4.473
+  },
+  {
+    "name": "nickname-installation",
+    "command": [
+      "python3",
+      "scripts/check_real_name_tail.py",
+      "--installation"
+    ],
+    "env": {
+      "NICE_REALTAIL_SDK_CLASSES": "/tmp/nice-voice-extension-publish-20261205/sdk-final/runtime",
+      "NICE_REALTAIL_WORK": "/tmp/nice-voice-extension-publish-20261205/nickname-installation",
+      "NICE_REALTAIL_SDK_HEAP_MB": "768"
+    },
+    "returncode": 0,
+    "seconds": 57.181
+  }
+]

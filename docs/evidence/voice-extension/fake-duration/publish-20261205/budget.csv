@@ -1,0 +1,12 @@
+resource,origin_dev,increment,current,maximum
+modifyingTargets,488,1,489,4096
+handles,1259,2,1261,8192
+ownedHandles,482,1,483,8192
+observations,32,0,32,4096
+taskSlots,144,0,144,2048
+cacheEntries,22459,0,22459,65536
+cacheBytes,693338112,0,693338112,693370880
+capabilityLeases,62,1,63,1024
+afterTargets,244,0,244,1024
+scopedTargets,6,0,6,1024
+features,57,1,58,256

@@ -1,0 +1,6 @@
+{
+  "inputs": 1852,
+  "changed": [],
+  "production_inputs": 990,
+  "boundary": "JDK17 and current SDK/API102/Compose; no Gradle/APK/R8/ART/device/performance acceptance"
+}

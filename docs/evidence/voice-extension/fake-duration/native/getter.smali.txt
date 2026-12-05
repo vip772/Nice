@@ -1,0 +1,16 @@
+# file_id=0 method_idx=63822 source="/tmp/wechat8078_dex/classes12.dex" entry="classes12.dex" descriptor="Lyl/x0;->c()J"
+.method public c()J
+    .registers 6
+
+    iget-wide v0, v5, Lyl/x0;->m:J
+    const-wide/16 v2, 0x0
+    cmp-long v4, v0, v2
+    if-nez v4, :label_0009
+    return-wide v2
+    :label_0009
+    sget-boolean v2, Lcom/tencent/mm/sdk/platformtools/y8;->a:Z
+    invoke-static {}, Landroid/os/SystemClock;->elapsedRealtime()J
+    move-result-wide v2
+    sub-long/2addr v2, v0
+    return-wide v2
+.end method

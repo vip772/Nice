@@ -34,7 +34,7 @@ public final class VoiceExtensionSettingChecks {
             check(Boolean.FALSE.equals(migrated.get(toText.id())) && Boolean.FALSE.equals(migrated.get(preview.id()))
                     && migrated.get(chats.id()).equals(""), "Old backup defaults off");
         }
-        check(FeatureCatalog.search("语音扩展").size() == 2, "Both searchable features in group");
+        check(FeatureCatalog.search("语音扩展").size() == 3, "Three searchable features in group");
         for (var definition : FeatureDefinitions.all()) if (Set.of(VoiceToTextSettings.ID,VoicePreviewSettings.ID).contains(definition.id())) {
             check(definition.category() == FeatureCategory.CHAT, "Chat features");
             check(definition.settings().stream().allMatch(k -> k.backupPolicy() == BackupPolicy.INCLUDE), "All fields backed up");

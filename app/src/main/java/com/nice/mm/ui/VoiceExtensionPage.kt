@@ -1,11 +1,20 @@
 package com.nice.mm.ui
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.Modifier
 import com.nice.mm.SettingsModel
+import com.nice.mm.core.feature.FakeVoiceDurationSettings
 import com.nice.mm.core.feature.VoicePreviewSettings
 import com.nice.mm.core.feature.VoiceToTextSettings
 
@@ -14,10 +23,11 @@ internal object VoiceExtensionNavigation {
     const val TITLE = "语音扩展"
     const val CHATS = "voice-to-text/chats"
     // Catalog routes open the same inline page, including restored routes from earlier versions.
-    fun owns(route: String?) = route == ROUTE || route == VoiceToTextSettings.ROUTE || route == VoicePreviewSettings.ROUTE
+    fun owns(route: String?) = route == ROUTE || route == VoiceToTextSettings.ROUTE ||
+        route == VoicePreviewSettings.ROUTE || route == FakeVoiceDurationSettings.ROUTE
     fun parent(route: String?): String? = when (route) {
         CHATS -> ROUTE
-        ROUTE, VoiceToTextSettings.ROUTE, VoicePreviewSettings.ROUTE -> Categories.CHAT.route
+        ROUTE, VoiceToTextSettings.ROUTE, VoicePreviewSettings.ROUTE, FakeVoiceDurationSettings.ROUTE -> Categories.CHAT.route
         else -> null
     }
 }
@@ -29,13 +39,29 @@ internal fun VoiceExtensionPage(model: SettingsModel, navigate: (String) -> Unit
     PaymentSwitchRow(VoiceToTextSettings.TITLE, converting, !model.busy) {
         model.update(VoiceToTextSettings.ENABLED, it)
     }
-    PaymentSwitchRow(VoicePreviewSettings.TITLE, model.value(VoicePreviewSettings.ENABLED), !model.busy) {
-        model.update(VoicePreviewSettings.ENABLED, it)
-    }
     if (converting) {
         val chats = model.value(VoiceToTextSettings.CHATS)
         MonitorAction("指定联系人和群聊", if (chats.isEmpty()) "未选择" else "已选择 ${chats.split('|').size} 个聊天",
             enabled = !model.busy) { navigate(VoiceExtensionNavigation.CHATS) }
+    }
+    PaymentSwitchRow(VoicePreviewSettings.TITLE, model.value(VoicePreviewSettings.ENABLED), !model.busy) {
+        model.update(VoicePreviewSettings.ENABLED, it)
+    }
+    val faking = model.value(FakeVoiceDurationSettings.ENABLED)
+    PaymentSwitchRow(FakeVoiceDurationSettings.TITLE, faking, !model.busy) {
+        model.update(FakeVoiceDurationSettings.ENABLED, it)
+    }
+    if (faking) {
+        val saved = model.value(FakeVoiceDurationSettings.SECONDS)
+        var draft by rememberSaveable(saved) { mutableStateOf(saved.toString()) }
+        OutlinedTextField(value = draft, onValueChange = { next ->
+            val seconds = next.toIntOrNull()?.coerceIn(FakeVoiceDurationSettings.MIN_SECONDS, FakeVoiceDurationSettings.MAX_SECONDS)
+            draft = seconds?.toString() ?: next
+            if (seconds != null && seconds != saved) model.update(FakeVoiceDurationSettings.SECONDS, seconds)
+        }, modifier = Modifier.fillMaxWidth(), enabled = !model.busy, singleLine = true,
+            label = { Text("显示时长（秒）") },
+            supportingText = { Text("1～60") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
     }
 }
 

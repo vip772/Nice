@@ -1,0 +1,409 @@
+package yl;
+
+import aa5.e;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.SystemClock;
+import com.tencent.mars.xlog.Log;
+import com.tencent.mm.modelbase.e1;
+import com.tencent.mm.modelbase.f1;
+import com.tencent.mm.modelbase.g1;
+import com.tencent.mm.plugin.report.service.g0;
+import com.tencent.mm.repairer.config.chatting.RepairerConfigVoiceRecordUseBluetooth;
+import com.tencent.mm.sdk.platformtools.a3;
+import com.tencent.mm.sdk.platformtools.e4;
+import com.tencent.mm.sdk.platformtools.x3;
+import com.tencent.mm.sdk.platformtools.y8;
+import com.tencent.mm.storage.e9;
+import com.tencent.mm.storage.y3;
+import cp.v1;
+import da5.l0;
+import da5.m0;
+import ej0.o;
+import gp0.j1;
+import h92.e0;
+import kl.b;
+import ph5.n0;
+import up3.c0;
+import v61.l1;
+import v61.q0;
+import v61.y;
+import yi0.f;
+import zo.c;
+
+/* loaded from: /tmp/wechat8078_dex/classes12.dex */
+public class x0 implements g1 {
+    public static final boolean y;
+    public static boolean z;
+    public l0 b;
+    public String d;
+    public c0 f;
+    public xi0.d g;
+    public long l;
+    public final boolean p;
+    public f1 t;
+    public final b v;
+    public Runnable x;
+    public d a = null;
+    public w0 c = null;
+    public String e = "";
+
+    /* renamed from: h, reason: collision with root package name */
+    public e9 f1721h = null;
+    public String i = null;
+    public boolean j = false;
+    public boolean k = false;
+    public long m = 0;
+    public int n = 0;
+    public boolean o = false;
+    public boolean q = false;
+    public int r = 0;
+    public c s = c.UNKNOWN;
+    public e1 u = null;
+    public final e4 w = new e4(new s0(this), true);
+
+    static {
+        y = ((e0) n0.c(e0.class)).sj(new RepairerConfigVoiceRecordUseBluetooth(), true) == 1;
+        z = false;
+    }
+
+    public x0(Context context, boolean z3) {
+        this.p = false;
+        this.p = z3;
+        boolean z4 = y;
+        if (z4) {
+            this.v = new b(new r0(this));
+        }
+        Log.i("MicroMsg.SceneVoice.Recorder", "new SceneVoiceRecorder, useSpeex: %s, useBlurtooth: %s", new Object[]{Boolean.valueOf(z3), Boolean.valueOf(z4)});
+    }
+
+    @Override // com.tencent.mm.modelbase.g1
+    public String a() {
+        return this.e;
+    }
+
+    @Override // com.tencent.mm.modelbase.g1
+    public void b(e1 e1Var) {
+        this.u = e1Var;
+    }
+
+    @Override // com.tencent.mm.modelbase.g1
+    public long c() {
+        long j = this.m;
+        if (j == 0) {
+            return 0L;
+        }
+        boolean z3 = y8.a;
+        return SystemClock.elapsedRealtime() - j;
+    }
+
+    @Override // com.tencent.mm.modelbase.g1
+    public boolean cancel() {
+        d dVar;
+        synchronized (this) {
+            dVar = this.a;
+        }
+        if (dVar != null) {
+            Log.i("MicroMsg.SceneVoice.Recorder", "lock[%s] of cancel[%s]! stop synchronized Record:" + this.e, new Object[]{Long.valueOf(Thread.currentThread().getId()), this});
+            dVar.stopRecord();
+            l();
+        }
+        if (y) {
+            this.v.B();
+        }
+        if (!m() || this.f == null) {
+            v61.d1.q(this.e);
+            v61.v0.dj().e();
+        } else {
+            ((o) n0.c(f.class)).kj(this.f);
+        }
+        if (this.a != null && !y8.J0(this.e) && !this.p) {
+            String str = this.e;
+            long c = c();
+            int a = this.a.a();
+            g0 g0Var = g0.r;
+            StringBuffer stringBuffer = new StringBuffer();
+            stringBuffer.append(str);
+            stringBuffer.append(",");
+            stringBuffer.append(c);
+            stringBuffer.append(",");
+            stringBuffer.append(1);
+            stringBuffer.append(",");
+            stringBuffer.append(a);
+            g0Var.kvStat(10513, stringBuffer.toString());
+        }
+        this.e = "";
+        this.f = null;
+        this.g = null;
+        return true;
+    }
+
+    @Override // com.tencent.mm.modelbase.g1
+    public int d() {
+        d dVar = this.a;
+        if (dVar == null) {
+            return 0;
+        }
+        return dVar.d();
+    }
+
+    /* JADX WARN: Removed duplicated region for block: B:32:0x009d  */
+    /* JADX WARN: Removed duplicated region for block: B:44:0x00d1  */
+    @Override // com.tencent.mm.modelbase.g1
+    /*
+        Code decompiled incorrectly, please refer to instructions dump.
+        To view partially-correct add '--show-bad-code' argument
+    */
+    public boolean e(java.lang.String r7, com.tencent.mm.storage.e9 r8, java.lang.String r9) {
+        /*
+            Method dump skipped, instructions count: 382
+            To view this dump add '--comments-level debug' option
+        */
+        throw new UnsupportedOperationException("Method not decompiled: yl.x0.e(java.lang.String, com.tencent.mm.storage.e9, java.lang.String):boolean");
+    }
+
+    @Override // com.tencent.mm.modelbase.g1
+    public int f() {
+        if (this.q) {
+            return 3;
+        }
+        if (this.p) {
+            return 1;
+        }
+        c cVar = this.s;
+        if (cVar == c.PCM || cVar == c.AMR) {
+            return 0;
+        }
+        return cVar == c.SILK ? 2 : -1;
+    }
+
+    @Override // com.tencent.mm.modelbase.g1
+    public void g() {
+        e4 e4Var = this.w;
+        if (e4Var != null) {
+            e4Var.d();
+            this.w.removeCallbacksAndMessages((Object) null);
+        }
+        if (y) {
+            this.v.B();
+        }
+        synchronized (this) {
+            Log.i("MicroMsg.SceneVoice.Recorder", "lock[%s] of stop2[%s]! stop synchronized Record:" + this.e, new Object[]{Long.valueOf(Thread.currentThread().getId()), this});
+            d dVar = this.a;
+            if (dVar != null) {
+                dVar.stopRecord();
+                l();
+            }
+        }
+        this.r = -1;
+    }
+
+    @Override // com.tencent.mm.modelbase.g1
+    public void h(f1 f1Var) {
+        this.t = f1Var;
+    }
+
+    @Override // com.tencent.mm.modelbase.g1
+    public boolean i() {
+        d dVar = this.a;
+        return dVar != null && dVar.getStatus() == 1;
+    }
+
+    @Override // com.tencent.mm.modelbase.g1
+    public e9 j() {
+        return this.f1721h;
+    }
+
+    @Override // com.tencent.mm.modelbase.g1
+    public int k() {
+        return this.n;
+    }
+
+    public final void l() {
+        Log.i("MicroMsg.SceneVoice.Recorder", "abandonFocus: ");
+        if (this.b != null) {
+            n0.c(m0.class).Hf(this.b);
+            this.b = null;
+        }
+    }
+
+    public final boolean m() {
+        return this.q || ((o) n0.c(f.class)).nj() || y3.H3(this.d);
+    }
+
+    public final void n() {
+        if (this.o) {
+            Log.i("MicroMsg.SceneVoice.Recorder", "[startRecordInternal] return mHasBeginRec is true!");
+            return;
+        }
+        this.o = true;
+        if (this.q) {
+            this.a = new y();
+        } else if (this.p) {
+            this.s = c.SPEEX;
+            this.a = new q0();
+        } else {
+            SharedPreferences sharedPreferences = a3.a.getSharedPreferences(a3.f(), 0);
+            cp.c cVar = v1.c;
+            boolean z3 = cVar.i != 1;
+            if (!sharedPreferences.contains("settings_voicerecorder_mode")) {
+                sharedPreferences.edit().putBoolean("settings_voicerecorder_mode", z3).commit();
+            }
+            Log.i("AudioConfig", "getModeByConfig mVoiceRecordMode:%d defValue:%b settings_voicerecorder_mode:%b", new Object[]{Integer.valueOf(cVar.i), Boolean.valueOf(z3), Boolean.valueOf(sharedPreferences.getBoolean("settings_voicerecorder_mode", z3))});
+            boolean z4 = sharedPreferences.getBoolean("settings_voicerecorder_mode", z3);
+            c cVar2 = c.PCM;
+            c cVar3 = c.AMR;
+            this.s = z4 ? cVar2 : cVar3;
+            String d = ((e) j1.v(e.class)).b().d("VoiceFormat");
+            String d2 = ((e) j1.v(e.class)).b().d("VoiceFormatToQQ");
+            if (this.s == cVar2) {
+                if (4 == y8.O(d, 4) && e1.b) {
+                    this.s = c.SILK;
+                }
+                String str = this.d;
+                if (str != null && str.endsWith("@qqim")) {
+                    this.s = cVar3;
+                }
+            }
+            if (this.s == cVar2) {
+                Log.i("MicroMsg.SceneVoice.Recorder", "refreshRecordMode, still in pcm mode, force to amr mode");
+                this.s = cVar3;
+            }
+            Log.i("MicroMsg.SceneVoice.Recorder", "refreshRecordMode dynamicFormat:%s dynamicFormatQQ:%s recdMode:%s isSilkSoLoadSuccess:%b", new Object[]{d, d2, this.s, Boolean.valueOf(e1.b)});
+            this.a = new l1(this.s);
+        }
+        t0 t0Var = new t0(this);
+        d dVar = this.a;
+        if (dVar != null) {
+            dVar.b(t0Var);
+        }
+        u0 u0Var = new u0(this);
+        this.x = u0Var;
+        x3.i(u0Var, 600L);
+        this.c = new w0(this);
+        Log.i("MicroMsg.SceneVoice.Recorder", "[startRecordInternal] mRecordStartRunnable has post! threadPool:%s", new Object[]{e36.t0.e.f()});
+        e36.t0.d.g(this.c);
+        this.r = 1;
+        this.w.c(3000L, 3000L);
+        boolean z5 = y8.a;
+        SystemClock.elapsedRealtime();
+    }
+
+    @Override // com.tencent.mm.modelbase.g1
+    public void reset() {
+        d dVar = this.a;
+        if (dVar != null) {
+            dVar.stopRecord();
+            l();
+            Log.e("MicroMsg.SceneVoice.Recorder", "Reset recorder.stopReocrd");
+        }
+        this.e = "";
+        this.l = 0L;
+        this.c = null;
+        this.s = c.UNKNOWN;
+        this.r = 0;
+        this.m = 0L;
+    }
+
+    @Override // com.tencent.mm.modelbase.g1
+    public boolean stop() {
+        d dVar;
+        e4 e4Var = this.w;
+        if (e4Var != null) {
+            e4Var.d();
+            this.w.removeCallbacksAndMessages((Object) null);
+        }
+        if (y) {
+            this.v.B();
+        }
+        int c = (int) c();
+        this.n = c;
+        Log.i("MicroMsg.SceneVoice.Recorder", "stop Record : %s, len: %s", new Object[]{this.e, Integer.valueOf(c)});
+        if (this.a != null && !y8.J0(this.e) && !this.p) {
+            String str = this.e;
+            long j = this.n;
+            int a = this.a.a();
+            g0 g0Var = g0.r;
+            StringBuffer stringBuffer = new StringBuffer();
+            stringBuffer.append(str);
+            stringBuffer.append(",");
+            stringBuffer.append(j);
+            stringBuffer.append(",2,");
+            stringBuffer.append(a);
+            g0Var.kvStat(10513, stringBuffer.toString());
+        }
+        synchronized (this) {
+            dVar = this.a;
+            if (dVar == null) {
+                dVar = null;
+            }
+        }
+        Log.i("MicroMsg.SceneVoice.Recorder", "stop synchronized Record:%s, recorder:%s, lock[%s] of stop[%s]!", new Object[]{this.e, dVar, Long.valueOf(Thread.currentThread().getId()), this});
+        if (dVar != null) {
+            dVar.stopRecord();
+        }
+        l();
+        boolean z3 = false;
+        if (this.r != 2) {
+            if (!m() || this.f == null) {
+                v61.d1.b(this.e);
+            } else {
+                ((o) n0.c(f.class)).kj(this.f);
+            }
+            this.e = null;
+            this.f = null;
+            this.g = null;
+            StringBuilder sb = new StringBuilder("Stop ");
+            sb.append(this.e);
+            sb.append(" by not onPart: ");
+            long j2 = this.l;
+            boolean z4 = y8.a;
+            sb.append(SystemClock.elapsedRealtime() - j2);
+            Log.i("MicroMsg.SceneVoice.Recorder", sb.toString());
+        } else {
+            long j3 = this.n;
+            if (j3 < 800 || (this.j && j3 < 1000)) {
+                Log.i("MicroMsg.SceneVoice.Recorder", "Stop " + this.e + " by voiceLen: " + this.n);
+                if (!m() || this.f == null) {
+                    v61.d1.b(this.e);
+                } else {
+                    ((o) n0.c(f.class)).kj(this.f);
+                }
+                this.e = "";
+                this.f = null;
+                this.g = null;
+            } else {
+                if (!m() || this.f == null) {
+                    v61.d1.u(this.e, this.n, 0, this.f1721h, this.i);
+                    v61.v0.dj().e();
+                } else {
+                    if (this.g == null) {
+                        xi0.d dVar2 = new xi0.d(this.d, this.e);
+                        this.g = dVar2;
+                        dVar2.j = this;
+                        dVar2.i = 0;
+                    }
+                    xi0.d dVar3 = this.g;
+                    dVar3.f1686h = this.n;
+                    e9 e9Var = this.f1721h;
+                    if (e9Var != null) {
+                        dVar3.k = ec5.c.a.b(e9Var);
+                    }
+                    if (!y8.J0(this.i)) {
+                        n95.e eVar = new n95.e();
+                        eVar.fromXml(this.i);
+                        this.g.c = eVar;
+                    }
+                    ((o) n0.c(f.class)).pj(this.f);
+                }
+                Log.i("MicroMsg.SceneVoice.Recorder", "Stop file success: " + this.e);
+                z3 = true;
+            }
+            this.e = "";
+            this.f = null;
+            this.g = null;
+        }
+        this.r = -1;
+        return z3;
+    }
+}

@@ -1,0 +1,115 @@
+{
+  "result": "PASS_LOCAL_DEVELOPMENT_ONLY",
+  "created_at": "2026-12-05T12:38:34.685115+00:00",
+  "head": "eeebe22ead342cff34f390c237d2f4eef0b030ce",
+  "branch": "dev",
+  "source_head": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "checklist": {
+    "total": 4,
+    "completed": 4,
+    "scope": "Source, settings, permitted local validation, evidence and local handoff only"
+  },
+  "commands": [
+    {
+      "command": "NICE_SDK_OUTPUT=/tmp/nice-fake-voice-duration-20261205/sdk-final python3 scripts/check_payment_page_sdk.py",
+      "exit_code": 0,
+      "log": "sdk-final.log",
+      "receipt": "sdk-validation.json",
+      "production_input_count": 985
+    },
+    {
+      "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH python3 scripts/check_project.py",
+      "exit_code": 0,
+      "log": "project-jdk17.log",
+      "jdk": 17
+    },
+    {
+      "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH python3 scripts/check_voice_extension.py --sdk /tmp/nice-fake-voice-duration-20261205/sdk-final/runtime --work /tmp/nice-fake-voice-duration-20261205/voice-final",
+      "exit_code": 0,
+      "log": "voice-final.log",
+      "jdk": 17,
+      "new_runtime_assertions": 286,
+      "new_feature_enable_disable_cycles": 20,
+      "existing_forward_bridge_suites": 15,
+      "scope": "Production installers/managers; DEX backend, Android/API102/native host execution and rendering are doubles"
+    },
+    {
+      "command": "/usr/lib/jvm/java-17-openjdk-arm64/bin/java --class-path /tmp/nice-fake-voice-duration-20261205/sdk-final/runtime /tmp/nice-fake-voice-duration-20261205/DurationBudgetReport.java",
+      "exit_code": 0,
+      "stdout": "budget.csv",
+      "source": "DurationBudgetReport.java.txt"
+    }
+  ],
+  "prior_failures": [
+    {
+      "command": "python3 scripts/check_project.py",
+      "exit_code": 1,
+      "log": "project-initial-failed.log",
+      "cause": "Existing binding-fixture generator cannot identify method reference; production binding follows existing direct lambda form"
+    },
+    {
+      "command": "python3 scripts/check_project.py",
+      "exit_code": 1,
+      "log": "project-jdk21-failed.log",
+      "cause": "Default JDK21 this-escape warning in existing Android Handler fixture with -Werror; final project check uses established JDK17, no assertion weakened"
+    }
+  ],
+  "budgets": {
+    "modifying_targets": [
+      487,
+      488
+    ],
+    "handles": [
+      1257,
+      1259
+    ],
+    "owned_handles": [
+      481,
+      482
+    ],
+    "capability_leases": [
+      62,
+      63
+    ],
+    "cache_bytes": [
+      693272576,
+      693272576
+    ],
+    "cache_limit_bytes": [
+      693305344,
+      693305344
+    ],
+    "features": [
+      56,
+      57
+    ],
+    "new_business_threads": 0,
+    "new_business_tasks": 0,
+    "new_business_cache": 0,
+    "scope": "Declaration/admission boundaries, not measured process RAM"
+  },
+  "sdk_final_input_comparison": "sdk-current-inputs.json",
+  "native_evidence": "NATIVE.md",
+  "source_review": "source-review.json",
+  "git": "git-worktree.json",
+  "device_passed_items": 0,
+  "device_status": "PENDING_USER_ACCEPTANCE",
+  "unverified": [
+    "Android/AGP/R8",
+    "ART/API102/native execution",
+    "Actual UI/rendering/touch/input",
+    "Real recording/cancel/send/receiver duration/playback",
+    "Native 60-second timer behavior on device",
+    "Same-condition >=60min memory/GC/CPU/frame-time and flow"
+  ],
+  "local_required_check_blockers": [],
+  "gradle_run": false,
+  "apk_built": false,
+  "wechat_operated": false,
+  "ci_followed": false,
+  "staged": false,
+  "committed": false,
+  "pushed": false,
+  "version_name": "1.0.139",
+  "version_code": 148
+}

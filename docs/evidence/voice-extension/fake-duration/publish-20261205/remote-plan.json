@@ -1,0 +1,17 @@
+{
+  "local_head": "eeebe22ead342cff34f390c237d2f4eef0b030ce",
+  "remote_head": "45e8a361521b85f30be93619b0148ae73324228a",
+  "remote_commits": [
+    "45e8a36 移植解除群成员昵称长度上限并整合远端语音扩展"
+  ],
+  "overlap": [
+    "AGENTS.md",
+    "README.md",
+    "core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java",
+    "core/src/test/java/com/nice/mm/core/HalfAlbumCatalogChecks.java",
+    "core/src/test/java/com/nice/mm/core/UiFoundationChecks.java",
+    "runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java",
+    "scripts/check_project.py"
+  ],
+  "backup_integrity": "PASS"
+}

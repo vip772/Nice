@@ -1,0 +1,162 @@
+# file_id=0 method_idx=23560 source="/tmp/wechat8078_dex/classes3.dex" entry="classes3.dex" descriptor="Lcom/tencent/mm/ui/chatting/t4;->onTimerExpired()Z"
+.method public onTimerExpired()Z
+    .registers 12
+
+    iget-object v0, v11, Lcom/tencent/mm/ui/chatting/t4;->d:Lcom/tencent/mm/ui/chatting/k4;
+    iget-object v1, v0, Lcom/tencent/mm/ui/chatting/k4;->b:Lou5/w0;
+    invoke-virtual {v1}, Lou5/o1;->b()Ljava/lang/Object;
+    move-result-object v1
+    check-cast v1, Lcom/tencent/mm/modelbase/g1;
+    invoke-interface {v1}, Lcom/tencent/mm/modelbase/g1;->c()J
+    move-result-wide v1
+    const-wide/32 v3, 0xea60
+    sub-long v5, v3, v1
+    long-to-double v5, v5
+    const-wide v7, 0x408f400000000000L
+    div-double/2addr v5, v7
+    invoke-static {v5, v6}, Ljava/lang/Math;->ceil(D)D
+    move-result-wide v5
+    double-to-int v5, v5
+    const-wide/32 v6, 0xc350
+    cmp-long v6, v1, v6
+    iget-object v7, v0, Lcom/tencent/mm/ui/chatting/k4;->j:Lgk5/d;
+    const/4 v8, 0x1
+    if-ltz v6, :label_0049
+    cmp-long v6, v1, v3
+    if-gtz v6, :label_0049
+    iget-boolean v6, v0, Lcom/tencent/mm/ui/chatting/k4;->v:Z
+    if-nez v6, :label_0049
+    invoke-virtual {v7}, Lgk5/d;->g()Landroid/app/Activity;
+    move-result-object v6
+    sget-boolean v9, Lcom/tencent/mm/sdk/platformtools/y8;->a:Z
+    const-string v9, "vibrator"
+    invoke-virtual {v6, v9}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+    move-result-object v6
+    check-cast v6, Landroid/os/Vibrator;
+    if-nez v6, :label_0042
+    goto :label_0047
+    :label_0042
+    const-wide/16 v9, 0x96
+    invoke-virtual {v6, v9, v10}, Landroid/os/Vibrator;->vibrate(J)V
+    :label_0047
+    iput-boolean v8, v0, Lcom/tencent/mm/ui/chatting/k4;->v:Z
+    :label_0049
+    iget-object v6, v0, Lcom/tencent/mm/ui/chatting/k4;->a:Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;
+    invoke-virtual {v6, v5}, Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->setVoiceReactArea(I)V
+    cmp-long v1, v1, v3
+    if-ltz v1, :label_0112
+    iget-object v1, v6, Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->O1:Lcom/tencent/mm/pluginsdk/ui/chat/e9;
+    const/4 v2, 0x0
+    if-eqz v1, :label_0068
+    iget-object v1, v1, Lcom/tencent/mm/pluginsdk/ui/chat/e9;->b:Liv4/k;
+    if-eqz v1, :label_0065
+    check-cast v1, Lcom/tencent/mm/plugin/transvoice/model/l;
+    invoke-virtual {v1}, Lcom/tencent/mm/plugin/transvoice/model/l;->r()Z
+    move-result v1
+    if-ne v1, v8, :label_0065
+    move v1, v8
+    goto :label_0066
+    :label_0065
+    move v1, v2
+    :label_0066
+    if-nez v1, :label_0072
+    :label_0068
+    iget-object v1, v6, Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->b5:Lkj5/f5;
+    if-eqz v1, :label_0074
+    invoke-virtual {v1}, Landroid/widget/PopupWindow;->isShowing()Z
+    move-result v1
+    if-eqz v1, :label_0074
+    :label_0072
+    move v1, v8
+    goto :label_0075
+    :label_0074
+    move v1, v2
+    :label_0075
+    if-nez v1, :label_0081
+    invoke-virtual {v0}, Lcom/tencent/mm/ui/chatting/k4;->Z()Z
+    sget-object v0, Lcom/tencent/mm/pluginsdk/ui/chat/u5;->d:Lcom/tencent/mm/pluginsdk/ui/chat/u5;
+    invoke-virtual {v6, v0}, Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->M1(Lcom/tencent/mm/pluginsdk/ui/chat/u5;)V
+    goto/16 :label_0107
+    :label_0081
+    iget-boolean v1, v6, Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->X4:Z
+    if-eqz v1, :label_00f0
+    iget-object v3, v6, Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->o7:Lcom/tencent/mm/pluginsdk/ui/chat/q5;
+    sget-object v4, Lcom/tencent/mm/pluginsdk/ui/chat/q5;->d:Lcom/tencent/mm/pluginsdk/ui/chat/q5;
+    if-ne v3, v4, :label_008d
+    move v3, v8
+    goto :label_008e
+    :label_008d
+    move v3, v2
+    :label_008e
+    if-eqz v3, :label_00f0
+    iget v1, v0, Lcom/tencent/mm/ui/chatting/k4;->w:I
+    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v1
+    filled-new-array {v1}, [Ljava/lang/Object;
+    move-result-object v1
+    const-string v3, "MicroMsg.ChattingFooterEventImpl"
+    const-string v4, "record countdown, voice mode auto send voiceAutoSendCount = %s"
+    invoke-static {v3, v4, v1}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    iget v1, v0, Lcom/tencent/mm/ui/chatting/k4;->w:I
+    if-ge v1, v8, :label_00ea
+    add-int/2addr v1, v8
+    iput v1, v0, Lcom/tencent/mm/ui/chatting/k4;->w:I
+    iget-object v0, v6, Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->N1:Lcom/tencent/mm/pluginsdk/ui/chat/a6;
+    if-eqz v0, :label_0107
+    invoke-interface {v0, v2}, Lcom/tencent/mm/pluginsdk/ui/chat/a6;->f(Z)Z
+    invoke-static {}, Ljava/lang/System;->nanoTime()J
+    move-result-wide v0
+    const-wide v3, 0xffffffffL
+    and-long/2addr v0, v3
+    invoke-static {v0, v1}, Ljava/lang/String;->valueOf(J)Ljava/lang/String;
+    move-result-object v0
+    new-instance v1, Ly61/d0;
+    invoke-direct {v1, v0}, Ly61/d0;-><init>(Ljava/lang/String;)V
+    iput-object v1, v6, Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->P4:Ly61/d0;
+    iget-object v0, v6, Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->O4:Lcom/tencent/mm/plugin/transvoice/model/a;
+    invoke-virtual {v0, v1}, Lcom/tencent/mm/plugin/transvoice/model/a;->e(Ly61/d0;)V
+    sget-object v0, Lsb5/d;->a:Ljava/lang/String;
+    iget-object v1, v6, Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->R4:Lcom/tencent/mm/plugin/transvoice/model/f;
+    invoke-virtual {v1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    iput-object v0, v1, Lcom/tencent/mm/plugin/transvoice/model/f;->K:Ljava/lang/String;
+    iget-object v0, v6, Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->N1:Lcom/tencent/mm/pluginsdk/ui/chat/a6;
+    invoke-interface {v0, v2}, Lcom/tencent/mm/pluginsdk/ui/chat/a6;->v(Z)Z
+    move-result v0
+    if-nez v0, :label_0107
+    iget-object v0, v6, Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->b5:Lkj5/f5;
+    if-eqz v0, :label_0107
+    invoke-virtual {v0}, Landroid/widget/PopupWindow;->isShowing()Z
+    move-result v0
+    if-eqz v0, :label_0107
+    iget-object v0, v6, Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->b5:Lkj5/f5;
+    invoke-virtual {v0}, Lkj5/f5;->dismiss()V
+    goto :label_0107
+    :label_00ea
+    invoke-virtual {v6, v8}, Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->u1(Z)V
+    iput v2, v0, Lcom/tencent/mm/ui/chatting/k4;->w:I
+    goto :label_0107
+    :label_00f0
+    if-eqz v1, :label_0102
+    iget-object v1, v6, Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->o7:Lcom/tencent/mm/pluginsdk/ui/chat/q5;
+    sget-object v3, Lcom/tencent/mm/pluginsdk/ui/chat/q5;->e:Lcom/tencent/mm/pluginsdk/ui/chat/q5;
+    if-ne v1, v3, :label_00f9
+    goto :label_00fa
+    :label_00f9
+    move v8, v2
+    :label_00fa
+    if-eqz v8, :label_0102
+    invoke-virtual {v6, v2}, Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->u1(Z)V
+    iput v2, v0, Lcom/tencent/mm/ui/chatting/k4;->w:I
+    goto :label_0107
+    :label_0102
+    invoke-virtual {v6}, Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->L1()V
+    iput v2, v0, Lcom/tencent/mm/ui/chatting/k4;->w:I
+    :label_0107
+    invoke-virtual {v7}, Lgk5/d;->g()Landroid/app/Activity;
+    move-result-object v0
+    const v1, 0x7f105a79
+    invoke-static {v0, v1}, Lcom/tencent/mm/sdk/platformtools/z5;->e(Landroid/content/Context;I)V
+    return v2
+    :label_0112
+    return v8
+.end method

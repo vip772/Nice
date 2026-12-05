@@ -1,0 +1,6 @@
+Raw output preserved in fixed backup precommit-format-initial.raw.log; trailing spaces below are annotated.
+docs/evidence/voice-extension/fake-duration/native/getter.smali.txt:17: new blank line at EOF.
+docs/evidence/voice-extension/fake-duration/native/stop.smali.txt:258: new blank line at EOF.
+docs/evidence/voice-extension/fake-duration/native/timer-jadx.java.txt:14: trailing whitespace.
++ [trailing whitespace: '    ']
+docs/evidence/voice-extension/fake-duration/native/timer.smali.txt:163: new blank line at EOF.

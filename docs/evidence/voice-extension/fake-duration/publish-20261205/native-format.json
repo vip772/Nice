@@ -1,0 +1,31 @@
+{
+  "result": "PASS_WHITESPACE_ONLY",
+  "raw_archive": "/storage/emulated/0/1-Nice备份/voice-extension-publish-20261205/native-raw-before-format.zip",
+  "initial_staged_diff_check": 2,
+  "files": [
+    {
+      "file": "docs/evidence/voice-extension/fake-duration/native/getter.smali.txt",
+      "raw_sha256": "6317e73165b5c00cbec13cf717704060accd73b8f215966610a25faa50489454",
+      "normalized_sha256": "2f7e2629d832b666c7cf574db4f514b334427bc4002235918ff4f7f26df8ff0c",
+      "non_whitespace_tokens_unchanged": true
+    },
+    {
+      "file": "docs/evidence/voice-extension/fake-duration/native/stop.smali.txt",
+      "raw_sha256": "e1ee9059e903924adfb6d92c508d01ca24086ed1850d024cc3d6d1935ff25dd2",
+      "normalized_sha256": "40735ccec374b96088055dce4518890751ede1ce917bde6377b123453b14cee4",
+      "non_whitespace_tokens_unchanged": true
+    },
+    {
+      "file": "docs/evidence/voice-extension/fake-duration/native/timer-jadx.java.txt",
+      "raw_sha256": "bc95f5f8d1ec05ae65749937ca545e47edcb9680c5a0a613c864421e191f225f",
+      "normalized_sha256": "dbf00be3b034155d90ff1241b75b9978a662d7c73ecb818cbad5d82eff890d08",
+      "non_whitespace_tokens_unchanged": true
+    },
+    {
+      "file": "docs/evidence/voice-extension/fake-duration/native/timer.smali.txt",
+      "raw_sha256": "4d4418494277de1c4003231ccfe72f816e963246c595bff14f2151b703d1df91",
+      "normalized_sha256": "4c03ef1d4b0b03a31acfbd22b163535fbd1dc3b1348fb1125a17b07443cde25f",
+      "non_whitespace_tokens_unchanged": true
+    }
+  ]
+}

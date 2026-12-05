@@ -1,0 +1,23 @@
+{
+  "result": "PASS_SOURCE_REVIEW",
+  "ordered_controls": [
+    "PaymentSwitchRow(VoiceToTextSettings.TITLE",
+    "if (converting)",
+    "MonitorAction(\"指定联系人和群聊\"",
+    "PaymentSwitchRow(VoicePreviewSettings.TITLE",
+    "PaymentSwitchRow(FakeVoiceDurationSettings.TITLE",
+    "if (faking)",
+    "OutlinedTextField(value = draft"
+  ],
+  "positions": [
+    239,
+    374,
+    459,
+    643,
+    875,
+    1018,
+    1189
+  ],
+  "diff_check": 0,
+  "scope": "Only control order changed; existing switches, hidden config and persisted values retained; rendering/touch pending"
+}

@@ -1,0 +1,173 @@
+{
+  "result": "PASS_LOCAL_VALIDATION_AWAITING_GIT_CLOSE",
+  "recorded_at": "2026-12-05T13:00:57.462479+00:00",
+  "branch": "dev",
+  "baseline": "eeebe22ead342cff34f390c237d2f4eef0b030ce",
+  "integrated_remote": "45e8a361521b85f30be93619b0148ae73324228a",
+  "latest_authorization": "Layout grouping, pull and adapt remote, then commit and push all local changes; overrides original local-only restriction",
+  "version": "1.0.139 (148)",
+  "checklist": {
+    "completed": 3,
+    "total": 4,
+    "remaining": "Unified authorized Chinese commit, normal push and online same-SHA/clean-worktree receipt"
+  },
+  "sdk": {
+    "command": "NICE_SDK_OUTPUT=/tmp/nice-voice-extension-publish-20261205/sdk-final python3 scripts/check_payment_page_sdk.py",
+    "jdk": 17,
+    "returncode": 0,
+    "production_inputs": 990,
+    "changed_inputs": []
+  },
+  "checks": [
+    {
+      "name": "project-jdk17",
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "env": {},
+      "returncode": 0,
+      "seconds": 160.484
+    },
+    {
+      "name": "voice-final",
+      "command": [
+        "python3",
+        "scripts/check_voice_extension.py",
+        "--sdk",
+        "/tmp/nice-voice-extension-publish-20261205/sdk-final/runtime",
+        "--work",
+        "/tmp/nice-voice-extension-publish-20261205/voice-final"
+      ],
+      "env": {},
+      "returncode": 0,
+      "seconds": 42.537
+    },
+    {
+      "name": "chat-name-sharing",
+      "command": [
+        "python3",
+        "scripts/check_chat_name_sharing.py"
+      ],
+      "env": {},
+      "returncode": 0,
+      "seconds": 4.473
+    },
+    {
+      "name": "nickname-installation",
+      "command": [
+        "python3",
+        "scripts/check_real_name_tail.py",
+        "--installation"
+      ],
+      "env": {
+        "NICE_REALTAIL_SDK_CLASSES": "/tmp/nice-voice-extension-publish-20261205/sdk-final/runtime",
+        "NICE_REALTAIL_WORK": "/tmp/nice-voice-extension-publish-20261205/nickname-installation",
+        "NICE_REALTAIL_SDK_HEAP_MB": "768"
+      },
+      "returncode": 0,
+      "seconds": 57.181
+    }
+  ],
+  "input_consistency": {
+    "inputs": 1852,
+    "changed": [],
+    "production_inputs": 990,
+    "boundary": "JDK17 and current SDK/API102/Compose; no Gradle/APK/R8/ART/device/performance acceptance"
+  },
+  "budget": [
+    {
+      "resource": "modifyingTargets",
+      "origin_dev": "488",
+      "increment": "1",
+      "current": "489",
+      "maximum": "4096"
+    },
+    {
+      "resource": "handles",
+      "origin_dev": "1259",
+      "increment": "2",
+      "current": "1261",
+      "maximum": "8192"
+    },
+    {
+      "resource": "ownedHandles",
+      "origin_dev": "482",
+      "increment": "1",
+      "current": "483",
+      "maximum": "8192"
+    },
+    {
+      "resource": "observations",
+      "origin_dev": "32",
+      "increment": "0",
+      "current": "32",
+      "maximum": "4096"
+    },
+    {
+      "resource": "taskSlots",
+      "origin_dev": "144",
+      "increment": "0",
+      "current": "144",
+      "maximum": "2048"
+    },
+    {
+      "resource": "cacheEntries",
+      "origin_dev": "22459",
+      "increment": "0",
+      "current": "22459",
+      "maximum": "65536"
+    },
+    {
+      "resource": "cacheBytes",
+      "origin_dev": "693338112",
+      "increment": "0",
+      "current": "693338112",
+      "maximum": "693370880"
+    },
+    {
+      "resource": "capabilityLeases",
+      "origin_dev": "62",
+      "increment": "1",
+      "current": "63",
+      "maximum": "1024"
+    },
+    {
+      "resource": "afterTargets",
+      "origin_dev": "244",
+      "increment": "0",
+      "current": "244",
+      "maximum": "1024"
+    },
+    {
+      "resource": "scopedTargets",
+      "origin_dev": "6",
+      "increment": "0",
+      "current": "6",
+      "maximum": "1024"
+    },
+    {
+      "resource": "features",
+      "origin_dev": "57",
+      "increment": "1",
+      "current": "58",
+      "maximum": "256"
+    }
+  ],
+  "source_layout_preservation": "PASS",
+  "device_passes": 0,
+  "pending": [
+    "Android/R8",
+    "ART and actual host Hook",
+    "Grouped UI/rendering/touch/route return",
+    "Recording/cancel/short-recording/send/both-end display/playback and 60-second native limit",
+    "Actual multi-feature coexistence, backup/restore and account/restart transitions",
+    "At least 60-minute same-condition memory/GC/CPU/frame-time trends"
+  ],
+  "no_gradle": true,
+  "no_apk": true,
+  "no_wechat_ui_operation": true,
+  "no_ci_tracking": true,
+  "git_receipt": "/storage/emulated/0/1-Nice备份/voice-extension-publish-20261205/git-close.json",
+  "note": "This in-commit validation snapshot precedes the commit; actual Git completion belongs to the external operation receipt, not a guessed SHA."
+}

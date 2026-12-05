@@ -1,0 +1,215 @@
+package fm3;
+
+import android.os.Vibrator;
+import android.view.MotionEvent;
+import android.view.View;
+import b41.h9;
+import com.tencent.mm.booter.b;
+import com.tencent.mm.modelbase.e1;
+import com.tencent.mm.modelbase.f1;
+import com.tencent.mm.plugin.masssend.ui.MassSendMsgUI;
+import com.tencent.mm.plugin.transvoice.model.f;
+import com.tencent.mm.pluginsdk.ui.chat.ChatFooter;
+import com.tencent.mm.pluginsdk.ui.chat.a6;
+import com.tencent.mm.pluginsdk.ui.chat.u5;
+import com.tencent.mm.sdk.platformtools.e4;
+import com.tencent.mm.storage.e9;
+import com.tencent.mm.ui.MMActivity;
+import com.tencent.mm.ui.widget.dialog.u3;
+import ii5.a;
+import java.util.List;
+import kj5.v7;
+import p95.d;
+
+/* loaded from: /tmp/wechat8078_dex/classes12.dex */
+public class u implements a6 {
+    public final MassSendMsgUI a;
+    public final ChatFooter b;
+    public final t c;
+    public final Vibrator e;
+    public final String g;
+
+    /* renamed from: h, reason: collision with root package name */
+    public final List f915h;
+    public final boolean i;
+    public final e1 k;
+    public final f1 l;
+    public boolean m;
+    public final e4 n;
+    public long d = -1;
+    public u3 f = null;
+    public final e4 j = new e4(new j(this), true);
+
+    /* JADX WARN: Multi-variable type inference failed */
+    public u(MassSendMsgUI massSendMsgUI, ChatFooter chatFooter, String str, List list, boolean z) {
+        k kVar = new k(this);
+        this.k = kVar;
+        l lVar = new l(this);
+        this.l = lVar;
+        this.m = false;
+        this.n = new e4(new m(this), true);
+        this.a = massSendMsgUI;
+        this.b = chatFooter;
+        this.g = str;
+        this.f915h = list;
+        this.i = z;
+        t tVar = new t(this, massSendMsgUI);
+        this.c = tVar;
+        tVar.u = kVar;
+        tVar.t = lVar;
+        this.e = (Vibrator) massSendMsgUI.getSystemService("vibrator");
+    }
+
+    public String a() {
+        t tVar = this.c;
+        return tVar != null ? tVar.A : "";
+    }
+
+    public void b(View view) {
+    }
+
+    public long c() {
+        t tVar = this.c;
+        if (tVar != null) {
+            return tVar.c();
+        }
+        return 0L;
+    }
+
+    public boolean d(String str) {
+        if (str == null || str.length() <= 0) {
+            return false;
+        }
+        this.b.setLastText(str);
+        this.a.o7(new p(this, str));
+        return true;
+    }
+
+    public boolean e() {
+        this.j.d();
+        this.n.d();
+        this.d = -1L;
+        this.b.M1(u5.Cancel);
+        t tVar = this.c;
+        tVar.stop();
+        v61.d1.f(null, tVar.A);
+        ((b) h9.c()).b();
+        return false;
+    }
+
+    public boolean f(boolean z) {
+        this.j.d();
+        this.n.d();
+        this.d = -1L;
+        boolean stop = this.c.stop();
+        ChatFooter chatFooter = this.b;
+        if (stop) {
+            f.M.b(0);
+            this.a.o7(new o(this));
+            chatFooter.M1(u5.SendVoice);
+        } else {
+            chatFooter.Z1();
+        }
+        ((b) h9.c()).b();
+        return false;
+    }
+
+    public boolean h() {
+        this.j.d();
+        this.n.d();
+        this.d = -1L;
+        this.c.stop();
+        this.b.M1(u5.StopRecord);
+        ((b) h9.c()).b();
+        return true;
+    }
+
+    public void i(String str) {
+    }
+
+    public void k(View view, MotionEvent motionEvent) {
+    }
+
+    public boolean m() {
+        return false;
+    }
+
+    public boolean n(String str) {
+        return v61.d1.f(null, str);
+    }
+
+    public void o(boolean z) {
+    }
+
+    public void onPause() {
+        this.j.d();
+        this.n.d();
+        this.d = -1L;
+        t tVar = this.c;
+        if (!(a.b && kotlin.jvm.internal.o.c(a.a, tVar.A))) {
+            if (!(a.d && kotlin.jvm.internal.o.c(a.c, tVar.A))) {
+                tVar.stop();
+            }
+        }
+        ((b) h9.c()).b();
+    }
+
+    public void onResume() {
+    }
+
+    public void p() {
+    }
+
+    public d r() {
+        return null;
+    }
+
+    public void release() {
+    }
+
+    public void t() {
+        this.b.M1(u5.Cancel);
+        t tVar = this.c;
+        tVar.stop();
+        v61.d1.f(null, tVar.A);
+    }
+
+    public boolean u(String str, int i, e9 e9Var) {
+        this.a.o7(new o(this));
+        return true;
+    }
+
+    public boolean v(boolean z) {
+        boolean F = h9.b().F();
+        MMActivity mMActivity = this.a;
+        if (!F) {
+            v7.j(mMActivity, (View) null);
+            return false;
+        }
+        pq.b.s(mMActivity);
+        this.e.vibrate(50L);
+        f fVar = f.M;
+        f.M.a = true;
+        this.j.c(100L, 100L);
+        this.m = false;
+        this.n.c(200L, 200L);
+        int i = mMActivity.getResources().getDisplayMetrics().heightPixels;
+        ChatFooter chatFooter = this.b;
+        chatFooter.j2(i - chatFooter.getHeight());
+        t tVar = this.c;
+        tVar.e("_USER_FOR_THROWBOTTLE_", tVar.f1721h, tVar.i);
+        tVar.t = this.l;
+        tVar.u = this.k;
+        ((b) h9.c()).a();
+        return false;
+    }
+
+    public void w() {
+    }
+
+    public void x(View view) {
+    }
+
+    public void y() {
+    }
+}

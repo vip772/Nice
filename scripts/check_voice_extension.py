@@ -57,6 +57,9 @@ public class bq {public void n(h0 holder,gk5.d chat,am5.d message,String name){}
         'if(write)throw new AssertionError("Read only");', 'block();if(write)throw new AssertionError("Read only");')
     fixtures['com/nice/mm/runtime/VoiceExtensionRuntimeChecks.java'] = (
         ROOT/'scripts/fixtures/voice/VoiceExtensionRuntimeChecks.java').read_text()
+    fixtures['com/nice/mm/runtime/FakeVoiceDurationRuntimeChecks.java'] = (
+        ROOT/'scripts/fixtures/voice/FakeVoiceDurationRuntimeChecks.java').read_text()
+    fixtures['fixture/DensityHooks.java'] = (ROOT/'scripts/fixtures/dpi/DensityHooks.java').read_text()
     return fixtures
 
 def main():
@@ -76,6 +79,10 @@ def main():
                     '-Dnice.install.files='+str(args.work/'host-files'),
                     '-Dnice.profile.files='+str(args.work/'profile-files'), '-cp', cp,
                     'com.nice.mm.runtime.VoiceExtensionRuntimeChecks'], check=True, timeout=120)
+    subprocess.run(['java', '-Dnice.install.source='+str(forward.source),
+                    '-Dnice.install.files='+str(args.work/'host-files'),
+                    '-Dnice.profile.files='+str(args.work/'profile-files'), '-cp', cp,
+                    'com.nice.mm.runtime.FakeVoiceDurationRuntimeChecks'], check=True, timeout=120)
     print('PASS voice extension and all forward bridge consumers; JVM doubles, no ART/codec/UI/performance acceptance')
 
 if __name__ == '__main__':

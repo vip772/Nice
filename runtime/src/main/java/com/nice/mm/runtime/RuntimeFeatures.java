@@ -106,6 +106,8 @@ final class RuntimeFeatures {
                         context -> com.nice.mm.runtime.features.plugin.ScriptPluginFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.ProfileExtensionSettings.ID,
                         context -> com.nice.mm.runtime.features.profile.ProfileExtensionFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.FakeVoiceDurationSettings.ID,
+                        context -> com.nice.mm.runtime.features.voice.FakeVoiceDurationFeature.install(context)),
                 Map.entry(com.nice.mm.core.feature.VoiceToTextSettings.ID,
                         context -> com.nice.mm.runtime.features.voice.VoiceToTextFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.VoicePreviewSettings.ID,

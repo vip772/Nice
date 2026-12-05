@@ -1,0 +1,35 @@
++------------------------------------------------------------------------------+------------------------------+
+| method                                                                       | value                        |
++------------------------------------------------------------------------------+------------------------------+
+| Lyl/x0;-><init>(Landroid/content/Context;Z)V                                 | MicroMsg.SceneVoice.Recorder |
+| Lyl/x0;->cancel()Z                                                           | MicroMsg.SceneVoice.Recorder |
+| Lyl/x0;->e(Ljava/lang/String;Lcom/tencent/mm/storage/e9;Ljava/lang/String;)Z | MicroMsg.SceneVoice.Recorder |
+| Lyl/x0;->g()V                                                                | MicroMsg.SceneVoice.Recorder |
+| Lyl/x0;->l()V                                                                | MicroMsg.SceneVoice.Recorder |
+| Lyl/x0;->n()V                                                                | MicroMsg.SceneVoice.Recorder |
+| Lyl/x0;->reset()V                                                            | MicroMsg.SceneVoice.Recorder |
+| Lyl/x0;->stop()Z                                                             | MicroMsg.SceneVoice.Recorder |
+| Lyl/x0;->stop()Z                                                             | MicroMsg.SceneVoice.Recorder |
+| Lyl/x0;->stop()Z                                                             | MicroMsg.SceneVoice.Recorder |
+| Lyl/x0;->stop()Z                                                             | MicroMsg.SceneVoice.Recorder |
+| Lyl/x0;->stop()Z                                                             | MicroMsg.SceneVoice.Recorder |
+| Lyl/x0;->stop()Z                                                             | Stop file success:           |
++------------------------------------------------------------------------------+------------------------------+
++----------------------------------------------------------------------------+-------------------------------------+
+| method                                                                     | callee                              |
++----------------------------------------------------------------------------+-------------------------------------+
+| Lcom/tencent/mm/ui/chatting/k4;->c()J                                      | Lcom/tencent/mm/modelbase/g1;->c()J |
+| Lcom/tencent/mm/ui/chatting/t4;->onTimerExpired()Z                         | Lcom/tencent/mm/modelbase/g1;->c()J |
+| Lfj0/x;->G(Lfj0/x;Ljava/lang/String;)I                                     | Lcom/tencent/mm/modelbase/g1;->c()J |
+| Lfm3/u;->c()J                                                              | Lyl/x0;->c()J                       |
+| Lv61/o;->doScene(Lcom/tencent/mm/network/s;Lcom/tencent/mm/modelbase/u0;)I | Lcom/tencent/mm/modelbase/g1;->c()J |
+| Lyl/x0;->cancel()Z                                                         | Lyl/x0;->c()J                       |
+| Lyl/x0;->stop()Z                                                           | Lyl/x0;->c()J                       |
++----------------------------------------------------------------------------+-------------------------------------+
++---------+------------+---------------------------------------------------------------------------+
+| file_id | method_idx | descriptor                                                                |
++---------+------------+---------------------------------------------------------------------------+
+| 2       | 23559      | Lcom/tencent/mm/ui/chatting/t4;-><init>(Lcom/tencent/mm/ui/chatting/k4;)V |
+| 2       | 23560      | Lcom/tencent/mm/ui/chatting/t4;->onTimerExpired()Z                        |
+| 11      | 24007      | Lcom/tencent/mm/ui/chatting/t4;-><init>(Lcom/tencent/mm/ui/chatting/k4;)V |
++---------+------------+---------------------------------------------------------------------------+

@@ -18,7 +18,12 @@ public final class FeatureDefinitions {
             VoicePreviewSettings.ID, VoicePreviewSettings.TITLE, "聊天功能 语音扩展 语音消息预览 长按消息 预览语音 播放 时长",
             VoicePreviewSettings.ROUTE, VoicePreviewSettings.ENABLED, VoicePreviewSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 5,
-            new FeatureBudget(2, 3, 1, 0, 1, 1, VoicePreviewSettings.STATE_BYTES, 0, 0, 0)), new FeatureDefinition(FeatureCategory.ADVANCED,
+            new FeatureBudget(2, 3, 1, 0, 1, 1, VoicePreviewSettings.STATE_BYTES, 0, 0, 0)), new FeatureDefinition(FeatureCategory.CHAT,
+            FakeVoiceDurationSettings.ID, FakeVoiceDurationSettings.TITLE, "聊天功能 语音扩展 伪造语音时长 显示时长 录音 秒数",
+            FakeVoiceDurationSettings.ROUTE, FakeVoiceDurationSettings.ENABLED, FakeVoiceDurationSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 2,
+            // One exclusive getter and one owned DEX lease; no business tasks, cache or retained host objects.
+            new FeatureBudget(1, 2, 1, 0, 0, 0, 0, 1, 0, 0)), new FeatureDefinition(FeatureCategory.ADVANCED,
             FakeScanCameraSettings.ID, FakeScanCameraSettings.TITLE, "黑科技 模拟相机扫码 相册 二维码 长按识别 扫码来源",
             FakeScanCameraSettings.ROUTE, FakeScanCameraSettings.ENABLED, FakeScanCameraSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 17,

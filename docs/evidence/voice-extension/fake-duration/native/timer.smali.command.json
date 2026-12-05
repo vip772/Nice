@@ -1,0 +1,13 @@
+{
+  "args": [
+    "/root/.local/share/dexsql/v0.1.1/dexsql",
+    "-t",
+    "2",
+    "decode",
+    "-i",
+    "/tmp/wechat8078_dex/classes3.dex",
+    "--method",
+    "Lcom/tencent/mm/ui/chatting/t4;->onTimerExpired()Z"
+  ],
+  "exit_code": 0
+}

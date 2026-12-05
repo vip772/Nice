@@ -1,0 +1,13 @@
+{
+  "args": [
+    "/root/.local/share/dexsql/v0.1.1/dexsql",
+    "-t",
+    "2",
+    "query",
+    "-i",
+    "/tmp/wechat8078_dex/classes12.dex",
+    "-s",
+    "SELECT file_id, method_idx, class_descriptor, name, descriptor, access_flags FROM methods WHERE class_descriptor='Lyl/x0;' ORDER BY method_idx"
+  ],
+  "exit_code": 0
+}

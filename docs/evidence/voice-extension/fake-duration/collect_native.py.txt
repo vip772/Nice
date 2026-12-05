@@ -1,0 +1,33 @@
+from pathlib import Path
+import json
+import subprocess
+
+OUT = Path('/tmp/nice-fake-voice-duration-20261205/native')
+DEX = '/root/.local/share/dexsql/v0.1.1/dexsql'
+INPUTS = [Path('/tmp/wechat8078_dex') / ('classes.dex' if i == 1 else f'classes{i}.dex') for i in range(1, 18)]
+QUERY = [
+    "SELECT method, value FROM method_strings WHERE method_class='Lyl/x0;' AND value IN ('MicroMsg.SceneVoice.Recorder', 'Stop file success: ') ORDER BY method, value",
+    "SELECT DISTINCT method, callee FROM method_calls WHERE callee IN ('Lyl/x0;->c()J', 'Lcom/tencent/mm/modelbase/g1;->c()J') ORDER BY method, callee",
+    "SELECT file_id, method_idx, descriptor FROM methods WHERE class_descriptor='Lcom/tencent/mm/ui/chatting/t4;' ORDER BY file_id, method_idx",
+]
+
+def run(name, args):
+    with (OUT / (name + '.txt')).open('w') as out, (OUT / (name + '.stderr')).open('w') as err:
+        result = subprocess.run(args, stdout=out, stderr=err, timeout=50)
+    (OUT / (name + '.command.json')).write_text(json.dumps({'args': args, 'exit_code': result.returncode}, ensure_ascii=False, indent=2) + '\n')
+    print(name, 'rc', result.returncode, 'bytes', (OUT / (name + '.txt')).stat().st_size, flush=True)
+    if result.returncode:
+        raise SystemExit(result.returncode)
+
+args = [DEX, '-t', '2', 'query']
+for path in INPUTS:
+    args += ['-i', str(path)]
+for query in QUERY:
+    args += ['-s', query]
+run('anchors-and-callers', args)
+for name, source, method in [
+    ('getter.smali', INPUTS[11], 'Lyl/x0;->c()J'),
+    ('stop.smali', INPUTS[11], 'Lyl/x0;->stop()Z'),
+    ('timer.smali', INPUTS[2], 'Lcom/tencent/mm/ui/chatting/t4;->onTimerExpired()Z'),
+]:
+    run(name, [DEX, '-t', '2', 'decode', '-i', str(source), '--method', method])

@@ -1,0 +1,30 @@
+package com.tencent.mm.ui.chatting;
+
+import com.tencent.mm.sdk.platformtools.d4;
+
+/* loaded from: /tmp/wechat8078_dex/classes3.dex */
+public class t4 implements d4 {
+    public final /* synthetic */ k4 d;
+
+    public t4(k4 k4Var) {
+        this.d = k4Var;
+    }
+
+    /* JADX WARN: Code restructure failed: missing block: B:20:0x0066, code lost:
+
+        if ((r1 != null && r1.r()) == false) goto L24;
+     */
+    /* JADX WARN: Removed duplicated region for block: B:23:0x0077  */
+    /* JADX WARN: Removed duplicated region for block: B:27:0x0081  */
+    /*
+        Code decompiled incorrectly, please refer to instructions dump.
+        To view partially-correct add '--show-bad-code' argument
+    */
+    public boolean onTimerExpired() {
+        /*
+            Method dump skipped, instructions count: 275
+            To view this dump add '--comments-level debug' option
+        */
+        throw new UnsupportedOperationException("Method not decompiled: com.tencent.mm.ui.chatting.t4.onTimerExpired():boolean");
+    }
+}
