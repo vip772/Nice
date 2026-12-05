@@ -9,7 +9,8 @@ public final class ProfileRealNameStore {
     private final ProfileBindingFiles files;
 
     public ProfileRealNameStore(Context context, FeatureContext owner) {
-        files = new ProfileBindingFiles(context, owner, "profile-real-name-cache");
+        files = new ProfileBindingFiles(context, owner, "profile-real-name-cache",
+                ProfileBindingFiles.Retention.REPLACE_OLDEST);
     }
 
     public String cachedTail(String id) {

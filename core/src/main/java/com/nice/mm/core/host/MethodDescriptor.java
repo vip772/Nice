@@ -55,9 +55,10 @@ public final class MethodDescriptor {
         if ((!query.owner().isEmpty() && !method.getDeclaringClass().getName().equals(query.owner())) ||
                 !method.getReturnType().getName().equals(query.returns()) ||
                 (method.getModifiers() & query.modifiers()) != query.modifiers() ||
-                method.getParameterCount() != query.parameters().size()) return false;
+                (!query.anyParameters() && method.getParameterCount() != query.parameters().size())) return false;
         Class<?>[] types = method.getParameterTypes();
-        for (int i = 0; i < types.length; i++) if (!types[i].getName().equals(query.parameters().get(i))) return false;
+        if (!query.anyParameters())
+            for (int i = 0; i < types.length; i++) if (!types[i].getName().equals(query.parameters().get(i))) return false;
         if (Modifier.isAbstract(method.getModifiers())) return false;
         Class<?> declaring = method.getDeclaringClass();
         if (query.fieldCount() >= 0 && declaring.getDeclaredFields().length != query.fieldCount()) return false;

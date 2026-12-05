@@ -109,6 +109,13 @@ public final class i extends com.tencent.mm.modelbase.m1 {
 }'''
     result['gp0/j1.java'] = result['gp0/j1.java'].replace('if(!Boolean.getBoolean("nice.transfer.message.flow"))throw new AssertionError("No network access during installation");', '')
     result['android/util/AtomicFile.java'] = result['android/util/AtomicFile.java'].replace('public InputStream openRead()', 'public byte[] readFully()throws IOException{try(InputStream stream=openRead()){return stream.readAllBytes();}} public InputStream openRead()')
+    # Fault points only in the JVM AtomicFile boundary; production filesystem code stays real.
+    result['android/util/AtomicFile.java'] = result['android/util/AtomicFile.java'].replace(
+        'public static boolean fail;', 'public static boolean fail,failFinish;public static Runnable afterStart;').replace(
+        'return new FileOutputStream(file+".new");',
+        'FileOutputStream output=new FileOutputStream(file+".new");if(afterStart!=null)afterStart.run();return output;').replace(
+        'output.close();Files.move', 'if(failFinish)throw new IOException("finish failure fixture");output.close();Files.move')
+
     result['com/tencent/mm/ui/base/preference/Preference.java'] = result['com/tencent/mm/ui/base/preference/Preference.java'].replace('public void J(', 'public CharSequence q(){return h;}public CharSequence p(){return m;} public void J(')
     result['com/tencent/mm/chatroom/ui/ChatroomInfoUI.java'] = result['com/tencent/mm/chatroom/ui/ChatroomInfoUI.java'].replace('public int calls;', 'public final com.tencent.mm.ui.base.preference.g0 screen=new com.tencent.mm.ui.base.preference.g0();public int calls;').replace('return null;', 'return screen;')
     result['gp0/j1.java'] = result['gp0/j1.java'].replace('public static com.tencent.mm.modelbase.r1 e()', 'public static gp0.y q(){return new gp0.y();}public static com.tencent.mm.modelbase.r1 e()')

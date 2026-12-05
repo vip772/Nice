@@ -1,0 +1,79 @@
+# compiler: R8
+# compiler_version: 9.1.31
+# min_api: 27
+# common_typos_disable
+# {"id":"com.android.tools.r8.mapping","version":"2.2"}
+# pg_map_id: 9cfedce086a59605e8544b53c14e32492c076199306e0d4227b9ea39544c4372
+com.nice.mm.runtime.host.profile.ProfileBindingFiles -> com.nice.mm.runtime.host.profile.ProfileBindingFiles:
+# {"id":"sourceFile","fileName":"ProfileBindingFiles.java"}
+    com.nice.mm.core.feature.FeatureContext owner -> owner
+      # {"id":"com.android.tools.r8.residualsignature","signature":"Ldg0;"}
+    1:3:void <init>(android.content.Context,com.nice.mm.core.feature.FeatureContext,java.lang.String):26:26 -> <init>
+    1:3:void <init>(android.content.Context,FeatureContext,java.lang.String):0 -> <init>
+      # {"id":"com.android.tools.r8.synthesized"}
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/content/Context;Ldg0;Ljava/lang/String;)V"}
+    4:5:void <init>(android.content.Context,com.nice.mm.core.feature.FeatureContext,java.lang.String):27:27 -> <init>
+    4:5:void <init>(android.content.Context,FeatureContext,java.lang.String):0 -> <init>
+    6:13:void <init>(android.content.Context,com.nice.mm.core.feature.FeatureContext,java.lang.String):28:28 -> <init>
+    6:13:void <init>(android.content.Context,FeatureContext,java.lang.String):0 -> <init>
+    14:17:void <init>(android.content.Context,com.nice.mm.core.feature.FeatureContext,java.lang.String):0:0 -> <init>
+    14:17:void <init>(android.content.Context,FeatureContext,java.lang.String):0 -> <init>
+      # {"id":"com.android.tools.r8.outlineCallsite","positions":{"1":24,"3":26,"6":29,"9":33},"outline":"Lg52;g(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;"}
+    18:23:void <init>(android.content.Context,com.nice.mm.core.feature.FeatureContext,java.lang.String):28:28 -> <init>
+    18:23:void <init>(android.content.Context,FeatureContext,java.lang.String):0 -> <init>
+    24:24:void <init>(android.content.Context,com.nice.mm.core.feature.FeatureContext,java.lang.String):28:28 -> <init>
+    26:26:void <init>(android.content.Context,com.nice.mm.core.feature.FeatureContext,java.lang.String):28:28 -> <init>
+    29:29:void <init>(android.content.Context,com.nice.mm.core.feature.FeatureContext,java.lang.String):28:28 -> <init>
+    33:33:void <init>(android.content.Context,com.nice.mm.core.feature.FeatureContext,java.lang.String):28:28 -> <init>
+    24:24:void <init>(android.content.Context,com.nice.mm.core.feature.FeatureContext):23:23 -> <init>
+      # {"id":"com.android.tools.r8.residualsignature","signature":"(Landroid/content/Context;Ldg0;)V"}
+    1:9:boolean contains(java.lang.String):50:50 -> contains
+    1:3:java.io.File file(java.lang.String):32:32 -> file
+    4:5:java.io.File file(java.lang.String):33:33 -> file
+    6:7:boolean com.nice.mm.core.feature.FeatureContext.isActive():61:61 -> file
+    6:7:java.io.File file(java.lang.String):33 -> file
+      # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
+    8:13:boolean com.nice.mm.core.feature.FeatureContext.isActive():61:61 -> file
+    8:13:java.io.File file(java.lang.String):33 -> file
+    14:15:java.io.File file(java.lang.String):37:37 -> file
+    16:21:java.io.File file(java.lang.String):38:38 -> file
+    22:29:java.io.File file(java.lang.String):39:39 -> file
+    30:34:java.io.File file(java.lang.String):40:40 -> file
+    35:40:java.io.File file(java.lang.String):41:41 -> file
+    41:64:java.io.File file(java.lang.String):42:42 -> file
+    65:90:java.io.File file(java.lang.String):43:43 -> file
+    91:96:java.io.File file(java.lang.String):45:45 -> file
+    97:103:java.io.File file(java.lang.String):34:34 -> file
+    1:4:java.lang.String read(java.lang.String):54:54 -> read
+    5:12:java.lang.String read(java.lang.String):55:55 -> read
+    13:23:java.lang.String read(java.lang.String):56:56 -> read
+    24:41:java.lang.String read(java.lang.String):59:59 -> read
+    42:47:java.lang.String read(java.lang.String):61:61 -> read
+    48:53:java.lang.String read(java.lang.String):57:57 -> read
+    1:4:void write(java.lang.String,java.lang.String):66:66 -> write
+    5:10:void write(java.lang.String,java.lang.String):67:67 -> write
+    11:15:void write(java.lang.String,java.lang.String):68:68 -> write
+    16:34:void write(java.lang.String,java.lang.String):70:70 -> write
+    35:38:void write(java.lang.String,java.lang.String):71:71 -> write
+    39:44:void write(java.lang.String,java.lang.String):72:72 -> write
+    45:58:void write(java.lang.String,java.lang.String):73:73 -> write
+    59:64:void write(java.lang.String,java.lang.String):74:74 -> write
+    65:72:void write(java.lang.String,java.lang.String):75:75 -> write
+    73:88:void write(java.lang.String,java.lang.String):79:79 -> write
+    89:103:void write(java.lang.String,java.lang.String):80:80 -> write
+    104:108:void write(java.lang.String,java.lang.String):82:82 -> write
+    109:112:void write(java.lang.String,java.lang.String):85:85 -> write
+    113:115:void write(java.lang.String,java.lang.String):86:86 -> write
+    116:117:void write(java.lang.String,java.lang.String):87:87 -> write
+    118:119:boolean com.nice.mm.core.feature.FeatureContext.isActive():61:61 -> write
+    118:119:void write(java.lang.String,java.lang.String):87 -> write
+      # {"id":"com.android.tools.r8.rewriteFrame","conditions":["throws(Ljava/lang/NullPointerException;)"],"actions":["removeInnerFrames(1)"]}
+    120:125:boolean com.nice.mm.core.feature.FeatureContext.isActive():61:61 -> write
+    120:125:void write(java.lang.String,java.lang.String):87 -> write
+    126:131:void write(java.lang.String,java.lang.String):88:88 -> write
+    132:139:void write(java.lang.String,java.lang.String):91:91 -> write
+    140:142:void write(java.lang.String,java.lang.String):93:93 -> write
+    143:148:void write(java.lang.String,java.lang.String):94:94 -> write
+    149:154:void write(java.lang.String,java.lang.String):81:81 -> write
+    155:158:void write(java.lang.String,java.lang.String):78:78 -> write
+    159:164:void write(java.lang.String,java.lang.String):69:69 -> write

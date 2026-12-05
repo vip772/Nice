@@ -11,6 +11,11 @@ import java.util.Set;
 /** Register real feature metadata here once; runtime binds installers by the same ID. */
 public final class FeatureDefinitions {
     private static final List<FeatureDefinition> ALL = List.of(new FeatureDefinition(FeatureCategory.ADVANCED,
+            FakeScanCameraSettings.ID, FakeScanCameraSettings.TITLE, "黑科技 模拟相机扫码 相册 二维码 长按识别 扫码来源",
+            FakeScanCameraSettings.ROUTE, FakeScanCameraSettings.ENABLED, FakeScanCameraSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 17,
+            // Exact-string discovery has at most 16 targets; one owned DEX lease, no jobs or business cache.
+            new FeatureBudget(16, 17, 1, 0, 0, 0, 0, 1, 0, 0)), new FeatureDefinition(FeatureCategory.ADVANCED,
             DpiSettings.ID, DpiSettings.TITLE, "黑科技 DPI 密度 显示 缩放 小程序 网页 浮窗",
             DpiSettings.ROUTE, DpiSettings.ENABLED, DpiSettings.ALL_SETTINGS,
             DpiSettings.PROCESSES, Set.of(3180L), 16,

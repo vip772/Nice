@@ -279,7 +279,10 @@ def write_stubs(work: Path, source: str) -> list[Path]:
         package, _, simple = fqcn.rpartition(".")
         overloads = []
         for method in sorted(methods):
-            overloads.append(f'''    public static void {method}(FeatureContext context, Application application) {{
+            overloads.append(f'''    public static void {method}(FeatureContext context) {{
+        StubCalls.hit("{fqcn}.{method}");
+    }}
+    public static void {method}(FeatureContext context, Application application) {{
         StubCalls.hit("{fqcn}.{method}");
     }}
     public static void {method}(FeatureContext context, ClassLoader loader) {{

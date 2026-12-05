@@ -9,6 +9,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /** No executor or polling. FeatureContext submits work; one scan at a time, no waiting queue. */
 @SuppressWarnings("try")
 public final class DexLocator implements AutoCloseable {
+    public static final int MAX_CANDIDATES = 16;
     public interface Backend extends AutoCloseable {
         List<String> methods(DexQuery query) throws Exception;
         @Override void close() throws Exception;
@@ -18,7 +19,8 @@ public final class DexLocator implements AutoCloseable {
     private final Factory factory;
     private final Runnable checkWorker;
     private final int capacity;
-    private final Map<DexQuery, String> descriptors = new HashMap<>();
+    private final Map<DexQuery, List<String>> descriptors = new HashMap<>();
+    private int descriptorCount;
     private final Map<DexQuery, Boolean> failures = new HashMap<>();
     private final AtomicBoolean scanning = new AtomicBoolean();
     private volatile boolean closed;
@@ -37,20 +39,36 @@ public final class DexLocator implements AutoCloseable {
                 if (MethodDescriptor.matches(method, query)) return method;
             } catch (ReflectiveOperationException | IllegalArgumentException ignored) { /* Fall back once. */ }
         }
+        return locateCandidates(query, false).get(0);
+    }
+    /** Bounded exact-string discovery without weakening locate() ambiguity rejection. */
+    public List<Method> locateAll(DexQuery query) throws Exception {
+        checkWorker.run();
+        if (!query.exactAnchors()) throw new IllegalArgumentException("Multiple targets require exact anchors");
+        return locateCandidates(query, true);
+    }
+    private List<Method> resolve(List<String> candidates, boolean multiple) throws Exception {
+        if (!multiple && candidates.size() != 1) throw new IllegalStateException("Ambiguous DEX query");
+        var methods = new java.util.ArrayList<Method>(candidates.size());
+        for (String candidate : candidates) methods.add(MethodDescriptor.resolve(candidate, identity.loader()));
+        return List.copyOf(methods);
+    }
+    private List<Method> locateCandidates(DexQuery query, boolean multiple) throws Exception {
+        if (closed) throw new RejectedExecutionException("DEX locator closed");
         synchronized (this) {
-            String cached = descriptors.get(query);
-            if (cached != null) return MethodDescriptor.resolve(cached, identity.loader());
+            List<String> cached = descriptors.get(query);
+            if (cached != null) return resolve(cached, multiple);
             if (failures.containsKey(query)) throw new IllegalStateException("DEX query previously failed");
-            if (descriptors.size() + failures.size() >= capacity) throw new RejectedExecutionException("DEX cache full");
+            if (descriptorCount + failures.size() >= capacity) throw new RejectedExecutionException("DEX cache full");
         }
         if (!scanning.compareAndSet(false, true)) throw new RejectedExecutionException("DEX scan busy");
         try {
             synchronized (this) {
                 if (closed) throw new RejectedExecutionException("DEX locator closed");
-                String cached = descriptors.get(query);
-                if (cached != null) return MethodDescriptor.resolve(cached, identity.loader());
+                List<String> cached = descriptors.get(query);
+                if (cached != null) return resolve(cached, multiple);
                 if (failures.containsKey(query)) throw new IllegalStateException("DEX query previously failed");
-                if (descriptors.size() + failures.size() >= capacity)
+                if (descriptorCount + failures.size() >= capacity)
                     throw new RejectedExecutionException("DEX cache full");
             }
             LinkedHashSet<String> candidates = new LinkedHashSet<>();
@@ -58,29 +76,33 @@ public final class DexLocator implements AutoCloseable {
                 if (closed || Thread.currentThread().isInterrupted()) throw new InterruptedException("DEX scan cancelled");
                 try (Backend backend = factory.open(source)) {
                     List<String> found = backend.methods(query);
-                    if (found.size() > 16) throw new IllegalStateException("DEX candidate budget");
+                    if (found.size() > MAX_CANDIDATES) throw new IllegalStateException("DEX candidate budget");
                     for (String candidate : found) {
                         if (candidate == null || candidate.length() > 4096) throw new IllegalArgumentException("Candidate budget");
                         try {
                             Method method = MethodDescriptor.resolve(candidate, identity.loader());
                             if (MethodDescriptor.matches(method, query)) candidates.add(candidate);
                         } catch (ReflectiveOperationException ignored) { /* Stale APK candidate absent from patched loader. */ }
-                        if (candidates.size() > 1) throw new IllegalStateException("Ambiguous DEX query");
+                        if (!multiple && candidates.size() > 1) throw new IllegalStateException("Ambiguous DEX query");
+                        if (candidates.size() > MAX_CANDIDATES) throw new IllegalStateException("DEX candidate budget");
                     }
                 }
             }
-            if (candidates.size() != 1) throw new NoSuchMethodException("DEX query unmatched");
-            String descriptor = candidates.iterator().next();
+            if (candidates.isEmpty()) throw new NoSuchMethodException("DEX query unmatched");
+            List<String> found = List.copyOf(candidates);
             synchronized (this) {
                 if (closed) throw new RejectedExecutionException("DEX locator closed");
-                descriptors.put(query, descriptor);
+                if (descriptorCount + failures.size() + found.size() > capacity)
+                    throw new RejectedExecutionException("DEX cache full");
+                descriptors.put(query, found);
+                descriptorCount += found.size();
             }
-            return MethodDescriptor.resolve(descriptor, identity.loader());
+            return resolve(found, multiple);
         } catch (InterruptedException failure) { Thread.currentThread().interrupt(); throw failure; }
         catch (Exception | LinkageError failure) {
-            synchronized (this) { if (!closed && descriptors.size() + failures.size() < capacity) failures.put(query, Boolean.TRUE); }
+            synchronized (this) { if (!closed && descriptorCount + failures.size() < capacity) failures.put(query, Boolean.TRUE); }
             throw failure;
         } finally { scanning.set(false); }
     }
-    @Override public synchronized void close() { closed = true; descriptors.clear(); failures.clear(); }
+    @Override public synchronized void close() { closed = true; descriptors.clear(); descriptorCount = 0; failures.clear(); }
 }

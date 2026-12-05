@@ -1,0 +1,25 @@
+{
+  "installed_version": "1.0.139 (148)",
+  "r8_version": "9.1.31",
+  "installed_pg_map_id": "9cfedce086a59605e8544b53c14e32492c076199306e0d4227b9ea39544c4372",
+  "mapping_pg_map_id": "9cfedce086a59605e8544b53c14e32492c076199306e0d4227b9ea39544c4372",
+  "write_residual_lines": "59:64",
+  "write_original_line": 74,
+  "real_name_cache": {
+    "files": 128,
+    "json": 128,
+    "new": 0,
+    "bak": 0,
+    "bytes": 613,
+    "max_bytes": 5
+  },
+  "join_bindings": {
+    "files": 19,
+    "json": 19,
+    "new": 0,
+    "bak": 0,
+    "bytes": 63311,
+    "max_bytes": 11612
+  },
+  "collection": "Read-only directory metadata; no identifiers, file contents or UI collected"
+}

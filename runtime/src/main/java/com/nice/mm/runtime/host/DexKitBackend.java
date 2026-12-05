@@ -35,10 +35,12 @@ final class DexKitBackend implements DexLocator.Backend {
         }
     }
     public List<String> methods(DexQuery query) {
-        MethodMatcher matcher = MethodMatcher.create()
-                .paramTypes(query.parameters().toArray(String[]::new))
-                .returnType(query.returns());
-        if (!query.anchors().isEmpty()) matcher.usingStrings(query.anchors());
+        MethodMatcher matcher = MethodMatcher.create().returnType(query.returns());
+        if (!query.anyParameters()) matcher.paramTypes(query.parameters().toArray(String[]::new));
+        if (!query.anchors().isEmpty()) {
+            if (query.exactAnchors()) matcher.usingEqStrings(query.anchors().toArray(String[]::new));
+            else matcher.usingStrings(query.anchors());
+        }
 
         for (String invoke : query.invokes()) matcher.addInvoke(invoke);
         if (!query.owner().isEmpty() || !query.interfaces().isEmpty() || !query.fieldTypes().isEmpty()
@@ -53,7 +55,7 @@ final class DexKitBackend implements DexLocator.Backend {
         }
         var matches = bridge.findMethod(FindMethod.create().matcher(matcher));
         // A broad query is rejected, never silently truncated into an apparently unique result.
-        if (matches.size() > 16) throw new IllegalStateException("DEX candidate budget exceeded");
+        if (matches.size() > DexLocator.MAX_CANDIDATES) throw new IllegalStateException("DEX candidate budget exceeded");
         var result = new ArrayList<String>(matches.size());
         for (var method : matches) result.add(method.getDescriptor());
         return result;

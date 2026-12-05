@@ -1492,10 +1492,27 @@ public final class ProfileExtensionChecks {
                     + " enqueue failure retry");
     }
 
+    private static void fileCapacity() throws Exception {
+        try (var s = new Session(true)) {
+            s.set(ID, true);
+            com.nice.mm.runtime.host.profile.ProfileBindingFilesChecks.run(
+                    APP, s.profile, () -> {
+                        try { s.set(ID, false); }
+                        catch (Exception failure) { throw new IllegalStateException(failure); }
+                    });
+            s.set(ID, true);
+            s.healthy();
+        }
+    }
+
     public static void main(String[] args) throws Throwable {
         var data = java.nio.file.Files.createTempDirectory("nice-profile-data-");
         System.setProperty("nice.profile.files", data.toString());
         try {
+            if (args.length == 1 && args[0].equals("--binding-files")) {
+                fileCapacity();
+                return;
+            }
             switches();
             coexistence();
             rollback();

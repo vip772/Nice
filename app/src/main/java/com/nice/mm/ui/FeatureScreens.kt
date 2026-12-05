@@ -109,6 +109,10 @@ internal object FeatureScreens {
             FloatingExtensionPage(model, route.substringAfter('/', ""), navigate)
             return
         }
+        if (route == com.nice.mm.core.feature.FakeScanCameraSettings.ROUTE) {
+            FakeScanCameraPage(model)
+            return
+        }
         if (route == com.nice.mm.core.feature.DpiSettings.ROUTE) {
             DpiPage(model)
             return
@@ -202,6 +206,12 @@ internal object FeatureScreens {
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(category.title, style = MaterialTheme.typography.headlineSmall)
             if (category == Categories.ADVANCED) {
+                OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.FakeScanCameraSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                    Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp),
+                        contentAlignment = androidx.compose.ui.Alignment.CenterStart) {
+                        Text(com.nice.mm.core.feature.FakeScanCameraSettings.TITLE, style = MaterialTheme.typography.titleMedium)
+                    }
+                }
                 OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.DpiSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp),
                         contentAlignment = androidx.compose.ui.Alignment.CenterStart) {

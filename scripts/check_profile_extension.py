@@ -86,10 +86,13 @@ def run(work):
     subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(work), *map(str, paths)], check=True)
     alias = work / 'com/tencent/mm/ui/chatting/viewitems/ix.class'
     alias.with_name('if.class').write_bytes(alias.read_bytes().replace(b'viewitems/ix', b'viewitems/if'))
-    subprocess.run(['java', '-Dnice.install.source=' + str(source), '-Dnice.install.files=' + str(work),
-                    '-Dnice.profile.files=' + str(work / 'profile-files'),
-                    '-cp', os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar') + ':' + cp,
-                    'com.nice.mm.runtime.ProfileExtensionChecks'], check=True, timeout=60)
+    command = ['java', '-Dnice.install.source=' + str(source), '-Dnice.install.files=' + str(work),
+               '-Dnice.profile.files=' + str(work / 'profile-files'),
+               '-cp', os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar') + ':' + cp,
+               'com.nice.mm.runtime.ProfileExtensionChecks']
+    # Independent suites keep the original per-process deadline and avoid recompiling production.
+    for arguments in ([], ['--binding-files']):
+        subprocess.run(command + arguments, check=True, timeout=60)
 
 if os.environ.get('NICE_PROFILE_WORK'):
     work = Path(os.environ['NICE_PROFILE_WORK'])
