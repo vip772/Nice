@@ -11,10 +11,12 @@ import com.nice.mm.runtime.host.HostDomains
 import com.nice.mm.runtime.host.HostEnvironment
 import com.nice.mm.runtime.platform.MessageStorage
 import java.lang.ref.WeakReference
-internal class ForwardHost @JvmOverloads constructor(val context: FeatureContext, val application: Application, initializeDisk: Boolean = true) : AutoCloseable {
+internal class ForwardHost @JvmOverloads constructor(val context: FeatureContext, val application: Application, initializeDisk: Boolean = true,
+    cleanupOwner: com.nice.mm.core.lifecycle.DeferredCleanup? = null) : AutoCloseable {
     val loader: ClassLoader = application.classLoader
     val targets = ForwardTargets(context, loader)
-    internal val directory: HostDirectory = context.capability(HostDomains.DIRECTORY).get()
+    internal val directory: HostDirectory = (if (cleanupOwner == null) context.capability(HostDomains.DIRECTORY)
+        else context.capability(HostDomains.DIRECTORY, cleanupOwner)).get()
     private val account = directory.account()
     private val storage = MessageStorage(loader)
     private val storedMessage = targets.method("com.tencent.mm.storage.f9", "O3",
@@ -50,7 +52,8 @@ internal class ForwardHost @JvmOverloads constructor(val context: FeatureContext
     val mediaSender by lazy { ForwardMedia(this) }
     val favoriteVoiceSends by lazy { FavoriteVoiceSend(this) }
     val favoriteVoiceDialog by lazy { FavoriteVoiceDialog(this) }
-    val coordinator = SelectedMessagesRuntimeCoordinator(this) { _, error -> error?.let(context::report) }
+    private val coordinatorState = lazy { SelectedMessagesRuntimeCoordinator(this) { _, error -> error?.let(context::report) } }
+    val coordinator by coordinatorState
     val network by lazy { com.nice.mm.runtime.host.payment.PaymentNetwork(context, 3180, loader) }
     fun message() = this
     fun sender() = messageSender
@@ -88,7 +91,7 @@ internal class ForwardHost @JvmOverloads constructor(val context: FeatureContext
             if (activityRef.get() === activity) { activityRef.clear(); talker = "" }
             // 3180 inherits onDestroy from MMBaseActivity. The existing owned listener
             // observes page termination without hooking every activity in that hierarchy.
-            if (!closed && context.isActive() && retransmitPage.isInstance(activity)) {
+            if (!closed && context.isActive() && coordinatorState.isInitialized() && retransmitPage.isInstance(activity)) {
                 coordinator.retransmitFinished(activity)
             }
         }

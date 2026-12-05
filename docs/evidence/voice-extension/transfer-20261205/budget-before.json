@@ -1,0 +1,17 @@
+{
+  "features": 58,
+  "cacheLimit": 693370880,
+  "modifyingTargets": 489,
+  "handles": 1261,
+  "ownedHandles": 483,
+  "observations": 32,
+  "taskSlots": 144,
+  "cacheEntries": 22459,
+  "cacheBytes": 693338112,
+  "capabilityLeases": 63,
+  "afterTargets": 244,
+  "scopedTargets": 6,
+  "physicalPartitions": 579,
+  "forwardSharedPartition": 8,
+  "chatFeatures": 22
+}

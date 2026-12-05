@@ -1,0 +1,67 @@
+{
+  "base": "4f06ba33292b6f5fc8a46c2bdfbf42be5cf40f54",
+  "branch": "dev",
+  "source": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "version": "1.0.139",
+  "versionCode": 148,
+  "production_inputs": 997,
+  "production_changed_inputs": [],
+  "checks": [
+    {
+      "name": "complete SDK/API102/Compose",
+      "command": "NICE_SDK_OUTPUT=/tmp/nice-voice-tools-20261205/sdk-release python3 scripts/check_payment_page_sdk.py",
+      "exit": 0,
+      "log": "sdk.log"
+    },
+    {
+      "name": "voice and all 15 forward bridge suites",
+      "command": "python3 scripts/check_voice_extension.py --sdk /tmp/nice-voice-tools-20261205/sdk-release/runtime --work /tmp/nice-voice-tools-20261205/voice-publish",
+      "exit": 0,
+      "log": "voice.log"
+    },
+    {
+      "name": "JDK17 project guards/settings/resources/backup and linked suites",
+      "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH python3 scripts/check_project.py",
+      "exit": 0,
+      "log": "project.log"
+    },
+    {
+      "name": "existing choice consumers",
+      "command": "python3 scripts/check_choice_ui.py",
+      "exit": 0,
+      "log": "choice.log"
+    },
+    {
+      "name": "budget baseline/current definitions",
+      "command": "python3 /tmp/nice-voice-tools-20261205/report_budget.py",
+      "exit": 0,
+      "log": "budget.log"
+    }
+  ],
+  "retained_failures": [
+    {
+      "check": "SDK prior to local backup avatar constant",
+      "exit": 1,
+      "log": "sdk-initial-failure.log"
+    },
+    {
+      "check": "voice prior to fixture dedicated cleanup await",
+      "exit": 1,
+      "log": "voice-initial-failure.log"
+    }
+  ],
+  "device": {
+    "new_features_passed": 0,
+    "new_features_total": 3,
+    "Android_R8": "not run",
+    "ART": "pending",
+    "native_codec": "pending",
+    "real_UI_Binder_HTTP": "pending",
+    "same_condition_60_min_performance": "pending"
+  },
+  "gradle": false,
+  "apk": false,
+  "wechat_UI_operations": false,
+  "CI_followup": false,
+  "git_completion": "Concrete final SHA, remote equality and clean worktree are recorded after push in the fixed backup directory."
+}

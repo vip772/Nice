@@ -28,7 +28,8 @@ internal class ForwardUi(private val context: FeatureContext,
         val labels: List<Pair<String, String>>, val groups: List<Boolean>, val avatars: List<String>,
         val confirm: String, val select: (List<Int>) -> Unit, val dismiss: () -> Unit,
         val voiceAction: ((Int) -> Unit)? = null,
-        val extra: Bundle = Bundle(), val edit: ((Bundle) -> Unit)? = null
+        val extra: Bundle = Bundle(), val edit: ((Bundle) -> Unit)? = null,
+        val contactMetadata: List<String> = emptyList()
     ) {
         @Volatile var connection: Connection? = null
     }
@@ -54,13 +55,20 @@ internal class ForwardUi(private val context: FeatureContext,
         fun transition(action: () -> Unit) {
             val connection = page.connection
             if (closed || !context.isActive() || connection == null || current !== connection || connection.released) return
-            transition(connection, page, action)
+            if (replacing === connection) action() else transition(connection, page, action)
         }
     }
 
     fun showChoices(activity: Activity, title: String, summary: String, choices: List<Pair<String, String>>,
         onSelected: (Int) -> Unit, onDismiss: () -> Unit): DialogHandle =
         open(activity, Page(title, summary, 0, choices, emptyList(), emptyList(), "", { onSelected(it.single()) }, onDismiss))
+
+    fun showCapsuleChoices(activity: Activity, choices: List<String>, onSelected: (Int) -> Unit,
+        onDismiss: () -> Unit): DialogHandle {
+        require(choices.size in 1..6)
+        return open(activity, Page("", "", 0, choices.map { it to "" }, emptyList(), emptyList(),
+            "", { onSelected(it.single()) }, onDismiss, extra = Bundle().apply { putBoolean("capsuleOnly", true) }))
+    }
 
     fun showMultiChoices(activity: Activity, title: String, summary: String, choices: List<Pair<String, String>>,
         onConfirm: (List<Int>) -> Unit, onDismiss: () -> Unit): DialogHandle =
@@ -72,6 +80,14 @@ internal class ForwardUi(private val context: FeatureContext,
             contacts.map { it.group }, contacts.map { it.avatar }, confirmText,
             { indices -> onConfirm(indices.map(contacts::get)) }, onDismiss))
 
+    fun showVoiceContacts(activity: Activity, snapshot: VoiceTransferContacts.Snapshot,
+        onConfirm: (List<ForwardContact>) -> Unit, onDismiss: () -> Unit): DialogHandle {
+        val contacts = snapshot.contacts
+        return open(activity, Page("选择转发对象", "", 2, contacts.map { it.name to it.id },
+            contacts.map { it.group }, contacts.map { it.avatar }, "发送",
+            { indices -> onConfirm(indices.map(contacts::get)) }, onDismiss,
+            contactMetadata = snapshot.metadata))
+    }
     fun showLoading(activity: Activity, onDismiss: () -> Unit, title: String, message: String): DialogHandle =
         open(activity, Page(title, message, 3, emptyList(), emptyList(), emptyList(), "", {}, onDismiss))
 
@@ -201,7 +217,8 @@ internal class ForwardUi(private val context: FeatureContext,
         while (end < page.labels.size && end - offset < P.MAX_PAGE_ITEMS) {
             val label = page.labels[end]
             val rowBytes = P.rowBytes(label.first.take(256), label.second.take(512),
-                page.avatars.getOrNull(end).orEmpty().take(ContactDirectoryProtocol.MAX_AVATAR_CHARS))
+                page.avatars.getOrNull(end).orEmpty().take(ContactDirectoryProtocol.MAX_AVATAR_CHARS)) +
+                page.contactMetadata.getOrNull(end).orEmpty().length * 2 + 16
             if (bytes + rowBytes > P.MAX_PAGE_BYTES) break
             bytes += rowBytes
             end++
@@ -217,6 +234,8 @@ internal class ForwardUi(private val context: FeatureContext,
             putStringArrayList("avatars", ArrayList((offset until end).map {
                 page.avatars.getOrNull(it).orEmpty().take(ContactDirectoryProtocol.MAX_AVATAR_CHARS)
             }))
+            if (page.contactMetadata.isNotEmpty()) putStringArrayList("contactMetadata",
+                ArrayList(page.contactMetadata.subList(offset, end)))
             putBooleanArray("groups", BooleanArray(end - offset) { page.groups.getOrNull(offset + it) == true })
         })
         if (offset == 0 && page.kind == P.KIND_VOICE && page.extra.getBoolean("previewOnly") &&

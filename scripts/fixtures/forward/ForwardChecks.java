@@ -83,10 +83,10 @@ public final class ForwardChecks {
                     var modifying=field(s.services,RuntimeServices.class,"modifying");
                     var used=modifying.getClass().getDeclaredMethod("used",String.class);used.setAccessible(true);
                     int direct=(int)used.invoke(modifying,ID);int shared=(int)used.invoke(modifying,"forward_menu_sharing");
-                    check(direct==18&&shared==8,"Exact modifying partition use: direct="+direct+" shared="+shared);
+                    check(direct==16&&shared==10,"Exact modifying partition use: direct="+direct+" shared="+shared);
                     var owned=(com.nice.mm.core.lifecycle.ResourceBudget)field(s.services,RuntimeServices.class,"ownedHandles");
                     var handles=(com.nice.mm.core.lifecycle.ResourceBudget)field(s.services,RuntimeServices.class,"handles");
-                    System.out.println("PASS full installer measured budget: direct="+direct+"/24 shared="+shared+"/8 owned="+owned.used(ID)+"/24 handles="+handles.used(ID)+"/64");
+                    System.out.println("PASS full installer measured budget: direct="+direct+"/22 shared="+shared+"/11 owned="+owned.used(ID)+"/24 handles="+handles.used(ID)+"/64");
                 }
                 int installed=attempts;s.values.put(ConfigSchema.LOGGING_ENABLED.id(),cycle%2==0);s.apply();check(attempts==installed,"Unrelated config stable");
                 for(var key:MessageForwardSettings.ACTIVATION_SWITCHES)s.values.put(key.id(),false);s.apply();s.await();Handler.drain();

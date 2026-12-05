@@ -33,6 +33,7 @@ public final class PaymentInstallationBudgetChecks {
     static final Map<Executable, XposedInterface.Hooker> nativeHooks = new HashMap<>();
     static int failAt = -1;
     static Executable failTarget;
+    static Executable failUnhookTarget;
     static int attempts;
     private static final Throwable DIAGNOSTIC_FAILURE =
             new IllegalArgumentException("Payment fixture stage", new UnsupportedOperationException("Fixture cause"));
@@ -42,6 +43,7 @@ public final class PaymentInstallationBudgetChecks {
     }
     static XposedInterface api() {
         return (XposedInterface) proxy(XposedInterface.class, (self, method, arguments) -> {
+            if (method.getName().equals("getModuleApplicationInfo")) return new android.content.pm.ApplicationInfo();
             if (!method.getName().equals("hook")) throw new AssertionError(method);
             Executable target = (Executable) arguments[0];
             return proxy(XposedInterface.HookBuilder.class, (builder, operation, values) -> {
@@ -50,7 +52,10 @@ public final class PaymentInstallationBudgetChecks {
                 check(!nativeHooks.containsKey(target), "Duplicate native Hook");
                 nativeHooks.put(target, (XposedInterface.Hooker) values[0]);
                 return proxy(XposedInterface.HookHandle.class, (handle, event, ignored) -> {
-                    if (event.getName().equals("unhook")) nativeHooks.remove(target);
+                    if (event.getName().equals("unhook")) {
+                        if (target.equals(failUnhookTarget)) throw new IllegalStateException("Unhook failure fixture");
+                        nativeHooks.remove(target);
+                    }
                     if (event.getName().equals("getExecutable")) return target;
                     return null;
                 });

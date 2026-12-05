@@ -32,17 +32,21 @@ import com.nice.mm.runtime.config.ContactDirectoryProtocol
 import com.nice.mm.runtime.config.ForwardPickerProtocol as P
 import com.nice.mm.runtime.config.ReceiverTransport
 import com.nice.mm.ui.theme.NiceTheme
+import com.nice.mm.ui.choice.CapsuleChoiceOverlay
+import com.nice.mm.ui.choice.CapsuleChoices
 import com.nice.mm.runtime.host.monet.MonetUiTheme
 import java.lang.ref.WeakReference
 
 /** Ephemeral operation only: no contacts or selections enter saved state or settings. */
 class ForwardActivity : ComponentActivity() {
-    private data class Choice(val index: Int, val title: String, val subtitle: String, val group: Boolean, val avatar: String)
+    private data class Choice(val index: Int, val title: String, val subtitle: String, val group: Boolean, val avatar: String,
+        val aliases: List<String> = emptyList(), val labels: List<String> = emptyList(), val folders: List<String> = emptyList(), val backupAvatar: String = "")
     private data class Selection(val revision: Int, val indices: List<Int>)
     private val main = Handler(Looper.getMainLooper())
     private val avatars = ForwardAvatarLoader()
     private val voice = ForwardVoicePlayer()
     private var voiceBusy by mutableStateOf(false)
+    private var capsuleOnly by mutableStateOf(false)
     private var voicePreviewOnly by mutableStateOf(false)
     private var revision by mutableIntStateOf(0)
     private var contactPage by mutableStateOf(false)
@@ -155,14 +159,16 @@ class ForwardActivity : ComponentActivity() {
         val subtitles = data.getStringArrayList("subtitles") ?: run { fail("联系人数据无效"); return }
         val groups = data.getBooleanArray("groups") ?: run { fail("联系人数据无效"); return }
         val avatarUrls = data.getStringArrayList("avatars") ?: run { fail("联系人数据无效"); return }
+        val metadata = data.getStringArrayList("contactMetadata")
         val count = titles.size
         if (offset != choices.size || offset < 0 || offset > total || total !in 0..ContactDirectoryProtocol.MAX_CONTACTS || nextKind !in 0..P.KIND_VOICE || nextKind == P.KIND_VOICE && total != 0 ||
             expected != -1 && total != expected || offset != 0 && nextKind != kind ||
             count !in 0..minOf(P.MAX_PAGE_ITEMS, total - offset) || count == 0 && offset < total ||
             count != subtitles.size || groups.size != count || avatarUrls.size != count ||
+            metadata != null && (metadata.size != count || metadata.any { it.length > 40 * 1024 }) ||
             titles.any { it.length > 256 } || subtitles.any { it.length > 512 } ||
             avatarUrls.any { it.length > ContactDirectoryProtocol.MAX_AVATAR_CHARS } ||
-            P.PAGE_OVERHEAD_BYTES + titles.indices.sumOf { P.rowBytes(titles[it], subtitles[it], avatarUrls[it]) } > P.MAX_PAGE_BYTES) { fail("联系人数据无效"); return }
+            P.PAGE_OVERHEAD_BYTES + titles.indices.sumOf { P.rowBytes(titles[it], subtitles[it], avatarUrls[it]) + (metadata?.get(it)?.length ?: 0) * 2 + 16 } > P.MAX_PAGE_BYTES) { fail("联系人数据无效"); return }
         if (offset == 0) {
             title = data.getString("title").orEmpty().take(256).ifBlank { "N转发" }
             summary = data.getString("summary").orEmpty().take(4096)
@@ -170,6 +176,8 @@ class ForwardActivity : ComponentActivity() {
             kind = nextKind
             contactPage = data.getBoolean("contacts")
             val extra = data.getBundle("extra") ?: data
+            capsuleOnly = kind == 0 && extra.getBoolean("capsuleOnly", false)
+            if (capsuleOnly && total !in 1..6) { fail("选择参数无效"); return }
             voicePreviewOnly = kind == P.KIND_VOICE && extra.getBoolean("previewOnly", false)
             allowEmpty = extra.getBoolean("allowEmpty", false)
             maxSelection = extra.getInt("maxSelection", P.MAX_SELECTION).coerceAtMost(total)
@@ -182,7 +190,22 @@ class ForwardActivity : ComponentActivity() {
             selected = initial.toSet()
             expected = total
         }
-        choices.addAll(titles.indices.map { Choice(offset + it, titles[it], subtitles[it], groups[it], avatarUrls[it]) })
+        val incoming = try {
+            titles.indices.map { index ->
+                val extra = metadata?.get(index)?.let { org.json.JSONObject(it) }
+                fun entries(key: String, max: Int, length: Int): List<String> {
+                    val values = extra?.optJSONArray(key) ?: return emptyList()
+                    require(values.length() <= max)
+                    return (0 until values.length()).map { values.getString(it).also { value -> require(value.length <= length) } }
+                }
+                val backup = extra?.optString("backupAvatar").orEmpty()
+                require(backup.length <= ContactDirectoryProtocol.MAX_AVATAR_CHARS &&
+                    (backup.isEmpty() || backup.startsWith("https://")))
+                Choice(offset + index, titles[index], subtitles[index], groups[index], avatarUrls[index],
+                    entries("aliases", 3, 256), entries("labels", 32, 128), entries("groups", 5, 20), backup)
+            }
+        } catch (_: Exception) { fail("联系人数据无效"); return }
+        choices.addAll(incoming)
         ready = true
         switchingPage = false
         status = if (choices.size < total) "正在载入联系人 ${choices.size}/$total…" else ""
@@ -249,6 +272,19 @@ class ForwardActivity : ComponentActivity() {
     }
 
     @Composable
+    private fun PickerFilter(title: String, values: List<String>, selected: String, onSelected: (String) -> Unit) {
+        var expanded by remember(revision) { mutableStateOf(false) }
+        Box {
+            TextButton(onClick = { expanded = true }) { Text("$title：${selected.ifEmpty { "全部" }}") }
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                (listOf("") + values).forEach { value ->
+                    DropdownMenuItem(text = { Text(value.ifEmpty { "全部" }) },
+                        onClick = { expanded = false; onSelected(value) })
+                }
+            }
+        }
+    }
+    @Composable
     private fun ForwardSurface() {
         val edit = pendingEdit
         LaunchedEffect(edit) {
@@ -266,11 +302,23 @@ class ForwardActivity : ComponentActivity() {
         }
         var query by remember(revision) { mutableStateOf("") }
         var filter by remember(revision) { mutableIntStateOf(0) }
-        val visible = remember(revision, choices.size, query, filter) {
+        var label by remember(revision) { mutableStateOf("") }
+        var folder by remember(revision) { mutableStateOf("") }
+        val labels = remember(revision, choices.size) { choices.flatMap { it.labels }.distinct().sorted() }
+        val folders = remember(revision, choices.size) { choices.flatMap { it.folders }.distinct().sorted() }
+        val visible = remember(revision, choices.size, query, filter, label, folder) {
             choices.filter { (filter == 0 || if (filter == 1) !it.group else it.group) &&
-                (query.isBlank() || it.title.contains(query, true) || it.subtitle.contains(query, true)) }
+                (label.isEmpty() || label in it.labels) && (folder.isEmpty() || folder in it.folders) &&
+                (query.isBlank() || it.title.contains(query, true) || it.subtitle.contains(query, true) ||
+                    it.aliases.any { name -> name.contains(query, true) } || it.labels.any { name -> name.contains(query, true) }) }
         }
         BackHandler { finish() }
+        if (capsuleOnly && ready) {
+            if (!switchingPage) CapsuleChoiceOverlay(
+                choices = CapsuleChoices.quickReplies(choices.map { it.title }),
+                onSelect = { choose(setOf(it)) }, onDismiss = { finish() })
+            return
+        }
         BoxWithConstraints(
             modifier = Modifier.fillMaxSize()
                 .clickable(
@@ -337,6 +385,12 @@ class ForwardActivity : ComponentActivity() {
                                     FilterChip(selected = filter == index, onClick = { filter = index }, modifier = Modifier.weight(1f),
                                         label = { Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Text(label) } })
                                 }
+                            }
+                            if (kind == 2 && labels.isNotEmpty()) {
+                                PickerFilter("标签", labels, label) { label = it }
+                            }
+                            if (kind == 2 && folders.isNotEmpty()) {
+                                PickerFilter("会话分组", folders, folder) { folder = it }
                             }
                             if (kind != 0) Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -413,10 +467,17 @@ class ForwardActivity : ComponentActivity() {
 
     @Composable
     private fun ContactAvatar(choice: Choice) {
-        var image by remember(revision, choice.index, choice.avatar) { mutableStateOf<android.graphics.Bitmap?>(null) }
-        DisposableEffect(revision, choice.index, choice.avatar) {
-            val cancel = avatars.load(choice.avatar) { image = it }
-            onDispose { cancel() }
+        var image by remember(revision, choice.index, choice.avatar, choice.backupAvatar) { mutableStateOf<android.graphics.Bitmap?>(null) }
+        DisposableEffect(revision, choice.index, choice.avatar, choice.backupAvatar) {
+            var disposed = false
+            var cancelBackup: (() -> Unit)? = null
+            val primary = choice.avatar.ifBlank { choice.backupAvatar }
+            val cancel = avatars.load(primary) { bitmap ->
+                if (!disposed && bitmap == null && choice.backupAvatar.isNotBlank() && primary != choice.backupAvatar) {
+                    cancelBackup = avatars.load(choice.backupAvatar) { if (!disposed) image = it }
+                } else if (!disposed) image = bitmap
+            }
+            onDispose { disposed = true; cancel(); cancelBackup?.invoke() }
         }
         Box(Modifier.size(36.dp).clip(CircleShape).background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center) {

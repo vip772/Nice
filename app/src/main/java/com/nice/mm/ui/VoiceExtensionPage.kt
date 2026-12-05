@@ -14,6 +14,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.Modifier
 import com.nice.mm.SettingsModel
+import com.nice.mm.core.feature.ChatVoiceSaveSettings
+import com.nice.mm.core.feature.MultiVoiceForwardSettings
+import com.nice.mm.core.feature.MultiVoiceMergeSettings
 import com.nice.mm.core.feature.FakeVoiceDurationSettings
 import com.nice.mm.core.feature.VoicePreviewSettings
 import com.nice.mm.core.feature.VoiceToTextSettings
@@ -24,10 +27,12 @@ internal object VoiceExtensionNavigation {
     const val CHATS = "voice-to-text/chats"
     // Catalog routes open the same inline page, including restored routes from earlier versions.
     fun owns(route: String?) = route == ROUTE || route == VoiceToTextSettings.ROUTE ||
-        route == VoicePreviewSettings.ROUTE || route == FakeVoiceDurationSettings.ROUTE
+        route == VoicePreviewSettings.ROUTE || route == FakeVoiceDurationSettings.ROUTE ||
+        route == ChatVoiceSaveSettings.ROUTE || route == MultiVoiceForwardSettings.ROUTE || route == MultiVoiceMergeSettings.ROUTE
     fun parent(route: String?): String? = when (route) {
         CHATS -> ROUTE
-        ROUTE, VoiceToTextSettings.ROUTE, VoicePreviewSettings.ROUTE, FakeVoiceDurationSettings.ROUTE -> Categories.CHAT.route
+        ROUTE, VoiceToTextSettings.ROUTE, VoicePreviewSettings.ROUTE, FakeVoiceDurationSettings.ROUTE,
+        ChatVoiceSaveSettings.ROUTE, MultiVoiceForwardSettings.ROUTE, MultiVoiceMergeSettings.ROUTE -> Categories.CHAT.route
         else -> null
     }
 }
@@ -62,6 +67,15 @@ internal fun VoiceExtensionPage(model: SettingsModel, navigate: (String) -> Unit
             label = { Text("显示时长（秒）") },
             supportingText = { Text("1～60") },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+    }
+    PaymentSwitchRow(ChatVoiceSaveSettings.TITLE, model.value(ChatVoiceSaveSettings.ENABLED), !model.busy) {
+        model.update(ChatVoiceSaveSettings.ENABLED, it)
+    }
+    PaymentSwitchRow(MultiVoiceForwardSettings.TITLE, model.value(MultiVoiceForwardSettings.ENABLED), !model.busy) {
+        model.update(MultiVoiceForwardSettings.ENABLED, it)
+    }
+    PaymentSwitchRow(MultiVoiceMergeSettings.TITLE, model.value(MultiVoiceMergeSettings.ENABLED), !model.busy) {
+        model.update(MultiVoiceMergeSettings.ENABLED, it)
     }
 }
 

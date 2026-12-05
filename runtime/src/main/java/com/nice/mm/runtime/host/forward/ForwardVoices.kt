@@ -74,15 +74,16 @@ internal class ForwardVoices(private val host: ForwardHost) {
         return HostReflection.invoke(fullPath, target, resourceKey, name, create) as? String ?: ""
     }
 
-    fun send(talker: String, sourcePath: String, durationMillis: Int): Boolean {
+    @JvmOverloads fun send(talker: String, sourcePath: String, durationMillis: Int, maximumBytes: Long = MAX_BYTES,
+        currentOperation: java.util.function.BooleanSupplier = java.util.function.BooleanSupplier { true }): Boolean {
         HostEnvironment.requireWorker()
-        if (!valid(talker) || sourcePath.length > 4096) return false
+        if ((!valid(talker) || !currentOperation.asBoolean) || sourcePath.length > 4096) return false
         val raw = File(sourcePath)
-        if (!raw.isFile || !raw.canRead() || raw.length() !in 1..MAX_BYTES) return false
+        if (!raw.isFile || !raw.canRead() || raw.length() !in 1..maximumBytes) return false
         CONVERSIONS.reserve(context.id(), 1).use {
             val prepared = prepare(raw) ?: return false
             prepared.use {
-                if (!valid(talker)) return false
+                if ((!valid(talker) || !currentOperation.asBoolean)) return false
                 val source = prepared.file
                 val prefix = when {
                     prepared.type == 1 || source.name.endsWith(".silk", true) || source.name.endsWith(".slk", true) -> "silk_"
@@ -100,15 +101,15 @@ internal class ForwardVoices(private val host: ForwardHost) {
                 try {
                     name = HostReflection.invoke(start, null, talker, prefix) as? String ?: return false
                     if (name.isBlank()) return false
-                    if (!valid(talker)) return false
+                    if ((!valid(talker) || !currentOperation.asBoolean)) return false
                     val destination = path(name, true).takeIf { it.isNotBlank() } ?: return false
                     Files.copy(source.toPath(), File(destination).toPath(), StandardCopyOption.REPLACE_EXISTING)
-                    if (!valid(talker)) return false
+                    if ((!valid(talker) || !currentOperation.asBoolean)) return false
                     val actual = durationMillis.coerceAtLeast(1)
                     if (HostReflection.invoke(finish, null, name, actual.coerceAtMost(60_000), 0, null, null) != true) return false
-                    val request = uploadRequest(talker, name, actual > 60_000 || source.length() >= 460_000L)
+                    val request = uploadRequest(talker, name, actual > 60_000 || source.length() >= 460_000L, currentOperation)
                         ?: return false
-                    handedOff = valid(talker) && network.send(request)
+                    handedOff = valid(talker) && network.send(request, currentOperation)
                     return handedOff
                 } finally {
                     if (handedOff) rollback.commit() else rollback.close()
@@ -118,9 +119,9 @@ internal class ForwardVoices(private val host: ForwardHost) {
     }
 
     /** Cancellation cannot send late: this callback only constructs a request and owns no files. */
-    private fun uploadRequest(talker: String, name: String, cdn: Boolean): Any? {
+    private fun uploadRequest(talker: String, name: String, cdn: Boolean, current: java.util.function.BooleanSupplier): Any? {
         val task = FutureTask<Any?> {
-            if (!valid(talker)) null
+            if (!valid(talker) || !current.asBoolean) null
             else if (cdn) cdnUpload.newInstance(name, true) else normalUpload.newInstance(name, 0)
         }
         val callback = Runnable { task.run() }
@@ -250,10 +251,10 @@ internal class ForwardVoices(private val host: ForwardHost) {
 
     private companion object {
         const val MAX_BYTES = 10L * 1024 * 1024
-        val CONVERSIONS = ResourceBudget(1, 1, 1)
+        val CONVERSIONS = ResourceBudget(mapOf("message_forward" to 1L, "multi_voice_forward" to 1L, "multi_voice_merge" to 1L))
         var loaded = false
-        // Called only while holding the sole CONVERSIONS permit; loading never holds a monitor.
-        fun codec(moduleApk: String): SilkCodec {
+        // Owner partitions may convert concurrently; serialize library initialization only.
+        @Synchronized fun codec(moduleApk: String): SilkCodec {
             if (!loaded) {
                 val abi = if (android.os.Process.is64Bit()) "arm64-v8a" else "armeabi-v7a"
                 System.load("$moduleApk!/lib/$abi/libsilk_codec.so")

@@ -53,7 +53,7 @@ internal class ForwardDisk(private val context: FeatureContext, private val appl
                     STARTUP.set(2)
                 } catch (failure: Throwable) { STARTUP.set(0); throw failure }
             }
-            cleanupOwner = CLEANUP.open("forward-files-$identity", 2, context::report)
+            cleanupOwner = CLEANUP.open(context.id(), 2, context::report)
             application.registerActivityLifecycleCallbacks(this)
             registered = true
         } catch (failure: Throwable) {
@@ -307,9 +307,10 @@ internal class ForwardDisk(private val context: FeatureContext, private val appl
 
     private companion object {
         const val EXTRA_FILE_LEASE = "com.nice.mm.forward_file_lease"
-        val DISK = ResourceBudget(256L * 1024 * 1024, 256L * 1024 * 1024, 1)
-        val LISTENERS = ResourceBudget(2, 2, 1)
-        val CLEANUP = SharedTasks(1, 4, 4)
+        val DISK = ResourceBudget(mapOf("message_forward" to 256L * 1024 * 1024,
+            "multi_voice_forward" to 10L * 1024 * 1024, "multi_voice_merge" to 64L * 1024 * 1024))
+        val LISTENERS = ResourceBudget(mapOf("message_forward" to 2L, "multi_voice_forward" to 2L, "multi_voice_merge" to 2L))
+        val CLEANUP = SharedTasks(1, mapOf("message_forward" to 2L, "multi_voice_forward" to 2L, "multi_voice_merge" to 2L))
         val STARTUP = AtomicInteger()
     }
 }

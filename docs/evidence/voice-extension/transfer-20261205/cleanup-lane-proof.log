@@ -1,0 +1,3 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+blocked: state=FAILED cleanupTasks=2 listeners=1 handles=1 errors=0
+after actual cleanup exit: state=ENABLED errors=0

@@ -12,7 +12,8 @@ public final class FeatureResourcePlan {
     public static final long MAX_CACHE_BYTES = (98L + 4L + 128L + 136L + 52L + 33L + 28L + 32L + 17L) * 1024 * 1024
             + GroupMemberHistorySettings.STATE_BYTES + FloatingGroupStatisticsSettings.FRIEND_DIRECT_STATE_BYTES
             + 6L * 1024 * 1024 + GroupLeaveMonitorSettings.STATE_BYTES + GroupRenameMonitorSettings.STATE_BYTES
-            + ChatToolbarSettings.STATE_BYTES + VoiceToTextSettings.STATE_BYTES + VoicePreviewSettings.STATE_BYTES + GroupNicknameWidthSettings.STATE_BYTES;
+            + ChatToolbarSettings.STATE_BYTES + VoiceToTextSettings.STATE_BYTES + VoicePreviewSettings.STATE_BYTES + GroupNicknameWidthSettings.STATE_BYTES
+            + ChatVoiceSaveSettings.STATE_BYTES + MultiVoiceForwardSettings.STATE_BYTES + MultiVoiceMergeSettings.STATE_BYTES;
     private final Map<String, FeatureBudget> budgets;
     public FeatureResourcePlan(Collection<FeatureDefinition> definitions) {
         if (definitions.isEmpty() || definitions.size() > MAX_FEATURES)
@@ -68,7 +69,7 @@ public final class FeatureResourcePlan {
         addAdapter(result, "chat_name_sharing", 2);
         addAdapter(result, "before_transfer_sharing", 1);
         addAdapter(result, "chat_message_binding", 3);
-        addAdapter(result, "forward_menu_sharing", 8);
+        addAdapter(result, "forward_menu_sharing", 11);
         addAdapter(result, "sns_fake_shared", 7);
         addAdapter(result, "game_emoji_send_sharing", 1);
         // Visibility + two home adapters + contacts/preference colour/immersive bindings.

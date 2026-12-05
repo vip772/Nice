@@ -41,7 +41,11 @@ internal class ForwardHandler(private val context: FeatureContext) : DeferredCle
     }
     override fun close() { queue.close(); synchronized(keys) { keys.clear() } }
     override fun cleanupComplete() = queue.outstandingCount() == 0
-    companion object { private val CALLBACKS = ResourceBudget(128, 128, 1) }
+    companion object {
+        private val CALLBACKS = ResourceBudget(mapOf("message_forward" to 128L,
+            "sns_fake_like" to 32L, "sns_fake_comment" to 32L, "sns_fake_forward" to 32L,
+            "multi_voice_forward" to 32L, "multi_voice_merge" to 32L))
+    }
 }
 
 internal class ForwardExecutor(private val context: FeatureContext) {

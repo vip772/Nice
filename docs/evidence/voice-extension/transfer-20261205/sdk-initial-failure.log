@@ -1,0 +1,4 @@
+runtime/src/main/java/com/nice/mm/runtime/host/forward/VoiceTransferContacts.kt:56:73: error: cannot access 'companion object Companion : Any': it is private in 'com.nice.mm.runtime.host.forward.ForwardContacts'.
+                            backupChars + url.length <= ForwardContacts.MAX_AVATAR_TOTAL_CHARS) {
+                                                                        ^^^^^^^^^^^^^^^^^^^^^^
+PASS actual AAR manifest/metadata requirements: 55 libraries

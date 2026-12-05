@@ -108,8 +108,8 @@ public final class MessageMenuGridSettingChecks {
         check(budget.equals(new FeatureBudget(3, 5, 1, 0, 1, 4, 256L * 1024, 0, 0, 0)),
                 "Three exclusive targets, four subscriptions plus one owner handle, one cleanup slot and four 64 KiB frames");
         check(definition.resourceLimit() == 8 && plan.modifyingPartitions().get(definition.id()) == 3
-                && plan.modifyingPartitions().get("forward_menu_sharing") == 8,
-                "Six session resources fit the bounded session; existing physical sharing partition is unchanged");
+                && plan.modifyingPartitions().get("forward_menu_sharing") == 11,
+                "Six session resources fit the bounded session; shared partition includes the three reviewed multi-voice targets");
         check(plan.total(FeatureBudget::cacheBytes) <= FeatureResourcePlan.MAX_CACHE_BYTES, "Global admission ceiling respected");
         // Fill each actual declaration, then prove one additional item cannot borrow a peer's partition.
         for (var partitions : List.of(plan.handlePartitions(), plan.partitions(FeatureBudget::ownedHandles),

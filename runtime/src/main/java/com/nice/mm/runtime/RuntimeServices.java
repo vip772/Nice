@@ -182,7 +182,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
                 (method, callback) -> modifyExclusive(method, "chat_message_binding", callback), handles, errors);
         forwardTargets = new SharedChatBindings(
                 (method, callback) -> modifyExclusive(method, "forward_menu_sharing", callback),
-                handles, errors, SharedForwardTargets::accepts, 8, SharedForwardTargets::order);
+                handles, errors, SharedForwardTargets::accepts, 11, SharedForwardTargets::order);
         avatarTargets = new SharedAvatarTargets(
                 (method, callback) -> modifyExclusive(method, "avatar_shape_sharing", callback), handles, errors);
         gameEmojiTargets = new SharedChatBindings(
