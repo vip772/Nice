@@ -15,7 +15,7 @@ import java.util.concurrent.RejectedExecutionException;
 
 /** Exact chat-name and beforetransfer shared-adapter behavior; host methods are generated doubles. */
 public final class ChatNameSharingChecks {
-    static final String MEMBER = "member_title", TAIL = "real_name_tail";
+    static final String MEMBER = "member_title", TAIL = "real_name_tail", WIDTH = "group_nickname_width";
     static final String PROFILE = "profile_extension";
     static int checks;
 
@@ -119,6 +119,8 @@ public final class ChatNameSharingChecks {
         check(SharedChatNameBindings.accepts(binder, TAIL), "instance b0.p tail owner admitted");
         check(SharedChatNameBindings.accepts(refresh, MEMBER), "instance q2.w0 member owner admitted");
         check(SharedChatNameBindings.accepts(refresh, TAIL), "instance q2.w0 tail owner admitted");
+        check(SharedChatNameBindings.accepts(binder, WIDTH), "instance b0.p width owner admitted");
+        check(!SharedChatNameBindings.accepts(refresh, WIDTH), "width owner refused on unrelated nickname refresh");
         check(!SharedChatNameBindings.accepts(binder, PROFILE), "profile owner refused on chat-name target");
         check(SharedBeforeTransferQueries.accepts(before, PROFILE), "profile beforetransfer owner admitted");
         check(SharedBeforeTransferQueries.accepts(before, TAIL), "tail beforetransfer owner admitted");
@@ -199,6 +201,38 @@ public final class ChatNameSharingChecks {
                     check(engine.hooks.isEmpty() && budget.used() == 0 && engine.errors.isEmpty(),
                             "normal close releases physical hook and caller permits");
                 }
+    }
+
+    static void widthSharing() throws Throwable {
+        Method binder = chatTargets().get(0);
+        List<String> expected = List.of(WIDTH + ":before", TAIL + ":before", MEMBER + ":before", "host",
+                MEMBER + ":after", TAIL + ":after", WIDTH + ":after");
+        var orders = List.of(List.of(WIDTH, TAIL, MEMBER), List.of(WIDTH, MEMBER, TAIL),
+                List.of(TAIL, WIDTH, MEMBER), List.of(TAIL, MEMBER, WIDTH),
+                List.of(MEMBER, WIDTH, TAIL), List.of(MEMBER, TAIL, WIDTH));
+        for (var order : orders) for (String closed : List.of(WIDTH, TAIL, MEMBER)) {
+            Engine engine = new Engine();
+            ResourceBudget budget = new ResourceBudget(Map.of(WIDTH, 2L, TAIL, 2L, MEMBER, 2L));
+            SharedChatNameBindings shared = new SharedChatNameBindings(engine::install, budget, engine.errors::add);
+            rejected(() -> shared.subscribe(chatTargets().get(1), WIDTH, FeatureInvocation::proceed));
+            check(engine.hooks.isEmpty() && budget.used() == 0, "Refused refresh does not allocate width state");
+            List<String> events = new ArrayList<>();
+            Map<String, AutoCloseable> leases = new HashMap<>();
+            for (String owner : order) leases.put(owner, shared.subscribe(binder, owner, record(owner, events)));
+            check(engine.hooks.size() == 1 && budget.used() == 3,
+                    "Three independent feature permits share one binder physical Hook");
+            engine.invoke(binder, events, null);
+            check(events.equals(expected), "Width always runs after native, title and tail binding");
+            leases.get(closed).close();
+            events.clear();
+            engine.invoke(binder, events, null);
+            check(engine.hooks.size() == 1 && budget.used() == 2 && budget.used(closed) == 0
+                            && events.equals(expected.stream().filter(event -> !event.startsWith(closed + ":")).toList()),
+                    "Closing any chat-name owner preserves the other two subscriptions and their order");
+            for (var lease : leases.values()) lease.close();
+            check(engine.hooks.isEmpty() && budget.used() == 0 && engine.errors.isEmpty(),
+                    "All three chat-name feature permits and the physical Hook release cleanly");
+        }
     }
 
     static void failures(Executable target, boolean beforeTransfer) throws Throwable {
@@ -297,9 +331,10 @@ public final class ChatNameSharingChecks {
 
     public static void main(String[] args) throws Throwable {
         contracts();
+        widthSharing();
         for (Method target : chatTargets()) { shared(target, false); failures(target, false); }
         shared(beforeTransfer(), true);
         failures(beforeTransfer(), true);
-        System.out.println("PASS exact chat-name b0.p/q2.w0 and beforetransfer i.H contracts, two-owner order/host-once, install rollback, short-circuit, host/module exception isolation, failed-unhook retention/retry; checks=" + checks);
+        System.out.println("PASS exact chat-name b0.p/q2.w0 and beforetransfer i.H contracts, two-owner order/host-once, six three-owner binder enable orders and every independent close, width binder-only, install rollback, short-circuit, host/module exception isolation, failed-unhook retention/retry; checks=" + checks);
     }
 }

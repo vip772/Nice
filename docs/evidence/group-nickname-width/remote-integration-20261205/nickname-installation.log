@@ -1,0 +1,13 @@
+Retain installation outputs at /tmp/nice-nicknamewidth-remote-20261205/nickname-installation
+Reuse SDK outputs for fixture iteration only: /tmp/nice-nicknamewidth-remote-sdk-20261205/classes; no current-tree SDK compilation claimed
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+PASS installation fixtures compiled against genuine production registration output; behavior not yet run
+PASS actual RuntimeFeatures + RuntimeServices group-tail installation smoke: 7 assertions; explicit Android/native boundaries, no ART/pixel acceptance
+PASS Pat event helper and real installer before-Hook checks: bounded timing/dedup, native result/failure, self/room filters, stale-generation isolation; platform/native fixtures only, no ART acceptance
+PASS cached incoming sender reapplies the real tail without querying again
+PASS actual profile/tail installers: 20 enable-order rounds, independent response identities, both close/reinstall orders and clean release
+PASS width/title/tail actual installers: 20 rounds in each title/tail enable order, width installed first/last, independent shutdowns/reinstallation, native identity, lifecycle and late callbacks
+PASS actual nickname width installer, shared binder, host failure, private-row reuse, suffix matching, capacity and restore
+PASS runtime nickname width queued/replayed cleanup, rejection, failed setters, source failure limit and native Hook debt
+PASS genuine installation integration: 2743 assertions; Android/API102/native boundaries only; no ART/pixel acceptance

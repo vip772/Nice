@@ -61,7 +61,7 @@ internal fun smoke() {
   expect(tailOwner()==null,"Tail active owner released")
   expect(h.nativeApi.targets().isEmpty(),"Tail physical Hooks removed")
   expect(application.callbacks.isEmpty(),"Tail lifecycle subscription removed")
-  expect(h.errors.isEmpty(),"No hidden installation failures: ${h.errors}")
+  expect(h.errors.isEmpty(),"No hidden installation failures: ${h.errors.joinToString("\n") { it.stackTraceToString() }}")
  }
  println("PASS actual RuntimeFeatures + RuntimeServices group-tail installation smoke: $assertions assertions; explicit Android/native boundaries, no ART/pixel acceptance")
 }
@@ -71,5 +71,7 @@ fun main() {
   cachedMessageRefresh()
  profileTailMatrix()
  titleTailMatrix()
+  nicknameWidthLifecycle()
+  nicknameWidthRuntimeChecks()
  println("PASS genuine installation integration: $assertions assertions; Android/API102/native boundaries only; no ART/pixel acceptance")
 }

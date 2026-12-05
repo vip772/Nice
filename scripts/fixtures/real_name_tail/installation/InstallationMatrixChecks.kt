@@ -4,6 +4,7 @@ import android.app.Application
 import android.text.style.ClickableSpan
 import android.os.ManualMainQueue
 import android.widget.TextView
+import com.nice.mm.core.feature.GroupNicknameWidthSettings as W
 import com.nice.mm.core.feature.GroupRealNameTailSettings as T
 import com.nice.mm.core.feature.MemberTitleSettings as M
 import com.nice.mm.core.feature.ProfileExtensionSettings as P
@@ -78,10 +79,10 @@ internal fun assertTailReleased(h:RealTailInstallationHarness) {
  for(name in listOf("MAIN","CLEANUP_MAIN"))expect(RealTailInstallationHarness.budget(null,type,name).used(T.ID)==0L,"Separate tail $name released")
  expect(tailTasks()==0 && tailOwner()==null,"Separate tail worker/owner released")
 }
-internal fun assertChatOwners(h:RealTailInstallationHarness,expected:List<String>) {
+internal fun assertChatOwners(h:RealTailInstallationHarness,binderOwners:List<String>,refreshOwners:List<String> = binderOwners) {
  val subscriptions=h.sharedSubscriptions("chatNameBindings")
  expect(subscriptions.keys==setOf(binder,refresh),"Two shared chat physical targets")
- expect(subscriptions.values.all{it==expected},"Feature subscriptions/order separate from native Hook count: $subscriptions")
+ expect(subscriptions[binder]==binderOwners && subscriptions[refresh]==refreshOwners,"Feature subscriptions/order separate from native Hook count: $subscriptions")
 }
 
 internal fun addMessageSourceFallback(h:RealTailInstallationHarness) {
@@ -201,15 +202,19 @@ internal fun titleTailMatrix() {
  for(tailFirst in listOf(false,true))repeat(20){round->scenario("chat-${tailFirst}-$round"){app,h->
   val first=if(tailFirst)T.ENABLED.id() else M.ENABLED.id()
   val second=if(tailFirst)M.ENABLED.id() else T.ENABLED.id()
-  configured(h,mapOf(first to true));configured(h,mapOf(second to true))
-  expect(h.registry.states()[M.ID]=="ENABLED" && h.registry.states()[T.ID]=="ENABLED","Both real installers enabled: ${h.errors}")
+  val widthFirst=round%2==0
+   if(widthFirst)configured(h,mapOf(W.ENABLED.id() to true))
+   configured(h,mapOf(first to true));configured(h,mapOf(second to true))
+   if(!widthFirst)configured(h,mapOf(W.ENABLED.id() to true))
+  expect(h.registry.states()[M.ID]=="ENABLED" && h.registry.states()[T.ID]=="ENABLED" && h.registry.states()[W.ID]=="ENABLED","All actual chat-name installers enabled: ${h.errors}")
   expect(h.nativeApi.targets().size==14,"Title/tail share only the two exact physical targets plus independent Pat")
-  assertChatOwners(h,listOf(T.ID,M.ID))
+  assertChatOwners(h,listOf(W.ID,T.ID,M.ID),listOf(T.ID,M.ID))
    if(!tailFirst && round==0) addMessageSourceFallback(h)
   expect(app.callbacks.size==2,"Independent title/tail lifecycle listeners")
   val row=Row();populate(h,row)
   expect(spans(row,"MemberTitleBadgeSpan").size==1 && clicks(row).size==1,"Title badge and editor click survive tail composition")
   expect(hasNativeMarker(row),"Native span identity remains in composed row")
+   expect(row.view.maxWidth==Int.MAX_VALUE,"Group nickname width is lifted after native/title/tail binding")
   val oldHook=h.nativeApi.capture(binder)
   val oldCallbacks=ManualMainQueue.capture()
   if(round%2==0) {
@@ -219,7 +224,7 @@ internal fun titleTailMatrix() {
    val titleText=previousText.subSequence(titleStart,titleEnd).toString()
    disabled(h,T.ENABLED.id());assertTailReleased(h)
    expect(h.nativeApi.targets().size==11,"Closing tail retains title's eleven physical targets")
-   assertChatOwners(h,listOf(M.ID))
+   assertChatOwners(h,listOf(W.ID,M.ID),listOf(M.ID))
    val survivingTitle=spans(row,"MemberTitleBadgeSpan").single();val survivingClick=clicks(row).single()
    val survivingText=row.view.text as android.text.Spanned
    expect(spans(row,"RealNameTailSpan").isEmpty() && survivingText.getSpanStart(survivingTitle)==titleStart && survivingText.getSpanEnd(survivingTitle)==titleEnd && survivingText.subSequence(titleStart,titleEnd).toString()==titleText,"Tail close retains title text and badge range")
@@ -230,7 +235,7 @@ internal fun titleTailMatrix() {
    val tail=spans(row,"RealNameTailSpan")
    disabled(h,M.ENABLED.id());h.assertRuntimeReleased(M.ID)
    expect(h.nativeApi.targets().size==5,"Closing title retains tail's five physical Hooks")
-   assertChatOwners(h,listOf(T.ID))
+   assertChatOwners(h,listOf(W.ID,T.ID),listOf(T.ID))
    expect(spans(row,"MemberTitleBadgeSpan").isEmpty() && clicks(row).isEmpty() && spans(row,"RealNameTailSpan").size==tail.size && spans(row,"RealNameTailSpan").zip(tail).all{it.first===it.second},"Title close retains exact tail contribution")
    configured(h,mapOf(M.ENABLED.id() to true));bind(h,row)
    expect(spans(row,"MemberTitleBadgeSpan").size==1 && spans(row,"RealNameTailSpan").size==3,"Title reinstall composes with survivor")
@@ -242,6 +247,14 @@ internal fun titleTailMatrix() {
   row.chat.component.e=true
   h.nativeApi.call(refresh,row.chat.component,emptyArray()){_,_->row.view.visibility=android.view.View.VISIBLE;null}.invoke();settle(h)
   expect(spans(row,"MemberTitleBadgeSpan").size==1 && spans(row,"RealNameTailSpan").size==3,"Nickname ON restores both owners")
+   if(round%4==0){
+    val composed=row.view.text.toString()
+    disabled(h,W.ENABLED.id());h.assertRuntimeReleased(W.ID)
+    assertChatOwners(h,listOf(T.ID,M.ID))
+    expect(row.view.maxWidth==240 && row.view.text.toString()==composed && spans(row,"MemberTitleBadgeSpan").size==1 && spans(row,"RealNameTailSpan").size==3,"Width close restores only its view property and keeps both decorators")
+    configured(h,mapOf(W.ENABLED.id() to true));bind(h,row)
+    expect(row.view.maxWidth==Int.MAX_VALUE && spans(row,"MemberTitleBadgeSpan").size==1 && spans(row,"RealNameTailSpan").size==3,"Width reinstallation rejoins existing decorators")
+   }
   app.callbacks.toList().forEach{it.onActivityDestroyed(row.activity)};settle(h)
   expect(row.view.text.toString()=="Native nickname" && row.view.movementMethod==null,"Activity destruction releases both surface owners")
   bind(h,row)
@@ -250,16 +263,20 @@ internal fun titleTailMatrix() {
   var observed:Throwable?=null;try{failed.invoke()}catch(failure:Throwable){observed=failure}
   expect(observed===nativeFailure && failed.nativeCalls==1 && failed.nativeFailure===nativeFailure,"Native exception identity/once through both interceptors")
   bind(h,row)
-  disabled(h,M.ENABLED.id(),T.ENABLED.id());h.assertRuntimeReleased(M.ID);assertTailReleased(h)
+  disabled(h,W.ENABLED.id(),M.ENABLED.id(),T.ENABLED.id());h.assertRuntimeReleased(W.ID);h.assertRuntimeReleased(M.ID);assertTailReleased(h)
   expect(h.nativeApi.targets().isEmpty() && app.callbacks.isEmpty() && ManualMainQueue.pendingCount()==0,"Both owners have no Hook/lifecycle/main debt")
-  expect(row.view.text.toString()=="Native nickname" && hasNativeMarker(row) && row.view.movementMethod==null,"Last owner restores native text/span and movement")
-  configured(h,mapOf(T.ENABLED.id() to true,M.ENABLED.id() to true))
+  expect(row.view.text.toString()=="Native nickname" && hasNativeMarker(row) && row.view.movementMethod==null && row.view.maxWidth==240,"Last owner restores native text/span and movement")
+  configured(h,mapOf(W.ENABLED.id() to true,T.ENABLED.id() to true,M.ENABLED.id() to true))
+   assertChatOwners(h,listOf(W.ID,T.ID,M.ID),listOf(T.ID,M.ID))
   val late=Row("wxid_fixture_late")
   val call=h.nativeApi.call(binder,com.tencent.mm.ui.chatting.viewitems.b0(),arrayOf(late.holder,late.chat,late.message,late.member)){_,_->late.view.text=late.nativeText();null}
   call.invokeCaptured(oldHook);oldCallbacks.forEach{it.run()};settle(h)
-  expect(call.nativeCalls==1 && spans(late,"MemberTitleBadgeSpan").isEmpty() && spans(late,"RealNameTailSpan").isEmpty(),"Retired physical callback/main tasks cannot mutate reopened generation")
-  disabled(h,T.ENABLED.id(),M.ENABLED.id());h.assertRuntimeReleased(M.ID);assertTailReleased(h)
-  expect(h.errors.isEmpty(),"No swallowed title/tail failures: ${h.errors}")
+  expect(call.nativeCalls==1 && spans(late,"MemberTitleBadgeSpan").isEmpty() && spans(late,"RealNameTailSpan").isEmpty() && late.view.maxWidth==240,"Retired physical callback/main tasks cannot mutate reopened width/title/tail generation")
+   bind(h,late)
+   expect(late.view.maxWidth==Int.MAX_VALUE,"The reopened width generation still accepts current native bindings")
+  disabled(h,W.ENABLED.id(),T.ENABLED.id(),M.ENABLED.id());h.assertRuntimeReleased(W.ID);h.assertRuntimeReleased(M.ID);assertTailReleased(h)
+   expect(late.view.maxWidth==240 && h.nativeApi.targets().isEmpty(),"Reopened width/title/tail generations restore and release independently")
+  expect(h.errors.isEmpty(),"No swallowed width/title/tail failures: ${h.errors}")
  }}
- println("PASS title/tail actual installers: 20 rounds in each enable order, both independent shutdowns/reinstallation, native identity, lifecycle and late callbacks")
+ println("PASS width/title/tail actual installers: 20 rounds in each title/tail enable order, width installed first/last, independent shutdowns/reinstallation, native identity, lifecycle and late callbacks")
 }

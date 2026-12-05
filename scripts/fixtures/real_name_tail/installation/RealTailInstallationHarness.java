@@ -45,10 +45,27 @@ public final class RealTailInstallationHarness implements AutoCloseable {
         registry = FeatureRegistry.withFeatureErrors(schema, services, "com.tencent.mm",
                 (feature, failure) -> errors.add(failure));
     }
-    /** Full production route: no fixture installer map or route replacement. */
+    /** Full production registration, then the four real owners exercised by this fixture. */
     public RealTailInstallationHarness(android.app.Application application) {
         this(FeatureDefinitions.all().stream().map(FeatureDefinition::id).toArray(String[]::new));
         RuntimeFeatures.register(registry, application);
+        // Unrelated always-installed toolbar and default-on shortcut need different Android
+        // boundaries. Select only this suite's owners before any lifecycle starts; never
+        // replace a definition, installer, resource service, configuration default or error.
+        Set<String> exercised = Set.of(
+                com.nice.mm.core.feature.GroupRealNameTailSettings.ID,
+                com.nice.mm.core.feature.MemberTitleSettings.ID,
+                com.nice.mm.core.feature.ProfileExtensionSettings.ID,
+                com.nice.mm.core.feature.GroupNicknameWidthSettings.ID);
+        try {
+            for (String name : List.of("definitions", "installers", "controllers")) {
+                Map<?, ?> registered = (Map<?, ?>) field(registry, FeatureRegistry.class, name);
+                if (!registered.keySet().containsAll(exercised)) throw new IllegalStateException("Missing actual chat-name registration");
+                registered.keySet().retainAll(exercised);
+            }
+        } catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException("Unable to select installation fixture scope", failure);
+        }
     }
     public void register(String feature, FeatureRegistry.Installer actualInstaller) {
         FeatureDefinition definition = definitions.get(feature);

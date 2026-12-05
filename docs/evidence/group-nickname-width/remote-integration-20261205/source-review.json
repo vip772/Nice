@@ -1,0 +1,12 @@
+{
+  "returncode": 0,
+  "voice_inline_page_unchanged": true,
+  "voice_selection_dispatch_unchanged": true,
+  "forward_shared_contract_unchanged": true,
+  "both_feature_routes_present": true,
+  "voice_parent_precedes_generic_slash_back": true,
+  "nickname_back_category_group": true,
+  "version_name": "1.0.139",
+  "version_code": 148,
+  "scope": "Source/navigation preservation only; no device display or touch acceptance"
+}

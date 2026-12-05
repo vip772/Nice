@@ -92,6 +92,8 @@ final class RuntimeFeatures {
                         context -> com.nice.mm.runtime.features.restrictions.RemoveRestrictionsFeature.install(context, application.getClassLoader())),
                 Map.entry(com.nice.mm.core.feature.MemberTitleSettings.ID,
                         context -> com.nice.mm.runtime.features.membertitle.MemberTitleFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.GroupNicknameWidthSettings.ID,
+                        context -> com.nice.mm.runtime.features.nicknamewidth.GroupNicknameWidthFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.GroupRenameMonitorSettings.ID,
                         context -> com.nice.mm.runtime.features.grouprename.GroupRenameMonitorFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.GroupRealNameTailSettings.ID,

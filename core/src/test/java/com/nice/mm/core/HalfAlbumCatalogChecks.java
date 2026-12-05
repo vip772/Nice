@@ -15,8 +15,8 @@ public final class HalfAlbumCatalogChecks {
         check(definition.budget().equals(new FeatureBudget(5, 5, 0, 0, 0, 0, 0, 0, 0, 0)), "Five targets/handles only");
         var plan = new FeatureResourcePlan(FeatureDefinitions.all());
         check(plan.total(FeatureBudget::cacheBytes) <= FeatureResourcePlan.MAX_CACHE_BYTES, "Global admission");
-        check(FeatureCatalog.all().size() == 56 && FeatureCatalog.all().stream().map(FeatureCatalog.Entry::id).distinct().count() == 56, "Unique catalog");
-        var totals = Map.of(FeatureCategory.CHAT, 21, FeatureCategory.APPEARANCE, 12, FeatureCategory.GROUP, 6,
+        check(FeatureCatalog.all().size() == 57 && FeatureCatalog.all().stream().map(FeatureCatalog.Entry::id).distinct().count() == 57, "Unique catalog");
+        var totals = Map.of(FeatureCategory.CHAT, 21, FeatureCategory.APPEARANCE, 12, FeatureCategory.GROUP, 7,
                 FeatureCategory.TRANSFER, 3, FeatureCategory.MOMENTS, 4, FeatureCategory.ADVANCED, 9, FeatureCategory.PLUGINS, 1);
         for (var category : FeatureCategory.values()) {
             check(FeatureCatalog.count(category) == totals.get(category), "Explicit membership " + category);
@@ -33,7 +33,7 @@ public final class HalfAlbumCatalogChecks {
             check(Boolean.FALSE.equals(migrated.get(HalfScreenAlbumSettings.ENABLED.id())) && Boolean.TRUE.equals(migrated.get(ConfigSchema.LOGGING_ENABLED.id())), "Old schema defaults off");
         }
         for (var category : totals.keySet()) check(FeatureCatalog.count(category) == totals.get(category), "Independent of enabled/configuration");
-        System.out.println("PASS half album default-off/backup/old schema; six category counts 21/12/6/3/4/9 plus separate plugin; 56 definitions");
+        System.out.println("PASS half album default-off/backup/old schema; six category counts 21/12/7/3/4/9 plus separate plugin; 57 definitions");
         System.out.println("RESOURCE_TOTAL modifying=" + plan.total(FeatureBudget::modifyingTargets) + " handles=" + plan.total(FeatureBudget::handles)
                 + " cacheBytes=" + plan.total(FeatureBudget::cacheBytes) + " cacheLimit=" + FeatureResourcePlan.MAX_CACHE_BYTES);
     }

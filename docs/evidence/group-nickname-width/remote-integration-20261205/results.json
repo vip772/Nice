@@ -1,0 +1,120 @@
+{
+  "base": "eeebe22ead342cff34f390c237d2f4eef0b030ce",
+  "version_name": "1.0.139",
+  "version_code": 148,
+  "production_input_count": 988,
+  "production_changed_inputs": [],
+  "checks": [
+    {
+      "name": "project",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_project.py"
+      ],
+      "returncode": 0,
+      "seconds": 167.5,
+      "log": "/tmp/nice-nicknamewidth-remote-20261205/project.log"
+    },
+    {
+      "name": "sharing",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_chat_name_sharing.py"
+      ],
+      "returncode": 0,
+      "seconds": 9.1,
+      "log": "/tmp/nice-nicknamewidth-remote-20261205/sharing.log"
+    },
+    {
+      "name": "nickname-ui",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_group_nickname_width_ui.py"
+      ],
+      "returncode": 0,
+      "seconds": 0.0,
+      "log": "/tmp/nice-nicknamewidth-remote-20261205/nickname-ui.log"
+    },
+    {
+      "name": "full-sdk-compose",
+      "command": [
+        "python3",
+        "scripts/check_home_bar_ui.py",
+        "--classes-dir",
+        "/tmp/nice-nicknamewidth-remote-sdk-20261205/classes",
+        "--report-dir",
+        "/tmp/nice-nicknamewidth-remote-sdk-20261205/report"
+      ],
+      "returncode": 0,
+      "receipt": "sdk-result.json"
+    },
+    {
+      "name": "nickname-installation",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_real_name_tail.py",
+        "--installation"
+      ],
+      "environment": {
+        "NICE_REALTAIL_SDK_HEAP_MB": "768",
+        "NICE_REALTAIL_SDK_CLASSES": "/tmp/nice-nicknamewidth-remote-sdk-20261205/classes",
+        "NICE_REALTAIL_WORK": "/tmp/nice-nicknamewidth-remote-20261205/nickname-installation"
+      },
+      "returncode": 0,
+      "seconds": 77.1,
+      "log": "/tmp/nice-nicknamewidth-remote-20261205/nickname-installation.log"
+    },
+    {
+      "name": "voice-and-forward",
+      "command": [
+        "python3",
+        "-u",
+        "scripts/check_voice_extension.py",
+        "--sdk",
+        "/tmp/nice-nicknamewidth-remote-sdk-20261205/classes",
+        "--work",
+        "/tmp/nice-nicknamewidth-remote-20261205/voice"
+      ],
+      "environment": {},
+      "returncode": 1,
+      "seconds": 24.1,
+      "log": "/tmp/nice-nicknamewidth-remote-20261205/voice-and-forward.log"
+    },
+    {
+      "name": "voice-and-forward-fixed",
+      "command": [
+        "python3",
+        "scripts/check_voice_extension.py",
+        "--sdk",
+        "/tmp/nice-nicknamewidth-remote-sdk-20261205/classes",
+        "--work",
+        "/tmp/nice-nicknamewidth-remote-20261205/voice-fixed"
+      ],
+      "returncode": 0,
+      "job": "bash-e73a639233424cca",
+      "log": "voice-and-forward.log",
+      "supersedes_failed_attempt": "voice-and-forward"
+    }
+  ],
+  "final_pass": true,
+  "preserved_failed_attempts": 1,
+  "fixture_change": "Wait for download worker exit before advancing mock Handler clock; production, assertions and original time limits unchanged",
+  "budget": {
+    "features": 57,
+    "modifying_declarations": 488,
+    "handle_declarations": 1259,
+    "cache_bytes": 693338112,
+    "cache_limit": 693370880,
+    "headroom": 32768,
+    "is_measured_ram": false
+  },
+  "gradle": false,
+  "apk": false,
+  "device": false,
+  "ci_tracked": false,
+  "scope": "Full SDK compilation plus separately scoped nickname and voice real-installer JVM regressions, not all-feature native execution"
+}

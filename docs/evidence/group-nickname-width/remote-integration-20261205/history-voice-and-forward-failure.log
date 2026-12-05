@@ -1,0 +1,41 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+PASS reusing read-only production SDK: /tmp/nice-nicknamewidth-remote-sdk-20261205/classes
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS actual analysis installer and N-forward: both enable/close orders, inherited message fields/wrapper, native once, independent survivor, queued-close guard and 80 reopen cycles; platform/database doubles, no ART/UI acceptance
+PASS SNS shared 20 cycles both orders: native once/errors/independent close; production codec refresh idempotence and owner-type isolation
+PASS exact item/full bindings, both enable/close orders, stable nesting, single native execution and 160 reopen cycles
+PASS immutable after, original host exception, module pre/post failure, short circuit, cross-entry conflicts, failed install/unhook and retry
+PASS swipe/details/mention all six installation orders, both close directions, one native hook and survivor isolation
+PASS message text colour exact full binding, details coexistence, both close orders and 20 reopen cycles
+PASS production success-only text-colour subscription with details/mention/swipe: both enable/close orders, 20 binds and 20 reopen cycles per combination, original native failure and zero residue
+PASS four independent default-off activations, all 16 states, persistence/backup roundtrip and prior-schema migration
+PASS production completion gate and cross-sender/cross-generation outstanding work budget
+PASS full installer measured budget: direct=18/24 shared=8/8 owned=17/24 handles=46/64
+PASS real installer all four sources, 20 reopen cycles, swipe both enable/close orders, all 29 target failures and rollback; native/Android bodies are fixtures
+PASS inherited host onDestroy, existing owned lifecycle fallback, unrelated/duplicate/late events and no false delivery success
+PASS production custom/selected text to friend+group, paced steps, pre-start/running cancel, rejected admission, native completion/late duplicate and no second dispatch on ambiguous failure
+PASS production disk leases/native handoff/close cleanup and ephemeral picker 64-row pagination, invalid/late selection rejection
+PASS multi-moments real hook/worker/UI chain, ordered snapshots, UI exit, exit failure, queue refusal/close and 257-selection refusal without launch or pending flags
+PASS production contacts: 5002 rows/40 pages, no label dependency, friend/group filter, labels/cache/expiry/close
+PASS production contacts: unavailable labels isolated, null cursor refused, failed refresh preserves cache, late close cannot repopulate
+PASS menu transitions: root/channel/loading/contacts/labels share one window across 20 cycles, stale choices/old handles isolated, terminal completion once, disable and in-flight close cancel only current page
+PASS production picker: before/after-handshake transition, one window, revision isolation, early close, 20 reopen cycles, avatar byte pages and 256 selection boundary
+PASS production forward voice: UI Looper construction, worker-only network/file work, durations/CDN, queue/finish/rejection/interrupt rollback, original-message path and fallback
+PASS real abstract h5.H contract with concrete service dispatch
+PASS favorite old/new/top-search/legacy-search/filter menus, exact index/header binding, stale tags, settings path and duplicate identity
+PASS four selector click declarations, only voice selection consumed, confirmation/cancel, exact intent target and browsing/nonvoice preserved
+Exception in thread "main" java.lang.AssertionError: Async favorite completes; pending=1 downloads=1 order=[start, path-create, finish, normal]
+	at com.nice.mm.runtime.ForwardFavoriteChecks.waitUntil(ForwardFavoriteChecks.java:84)
+	at com.nice.mm.runtime.ForwardFavoriteChecks.sending(ForwardFavoriteChecks.java:96)
+	at com.nice.mm.runtime.ForwardFavoriteChecks.main(ForwardFavoriteChecks.java:218)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_voice_extension.py", line 82, in <module>
+    main()
+  File "/root/Nice/scripts/check_voice_extension.py", line 71, in main
+    forward.run(args.work, args.sdk)
+  File "/root/Nice/scripts/check_forward.py", line 74, in run
+    subprocess.run(['java', '-Dnice.install.source=' + str(source), '-Dnice.install.files=' + str(work / 'host-files'),
+  File "/opt/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-Dnice.install.source=/root/Nice/scripts/check_custom_balance.py', '-Dnice.install.files=/tmp/nice-nicknamewidth-remote-20261205/voice/host-files', '-Dnice.profile.files=/tmp/nice-nicknamewidth-remote-20261205/voice/profile-files', '-cp', '/root/.gradle/caches/modules-2/files-2.1/net.sf.kxml/kxml2/2.3.0/ccbc77a5fd907ef863c29f3596c6f54ffa4e9442/kxml2-2.3.0.jar:/tmp/join-json-20240303.jar:/tmp/nice-nicknamewidth-remote-20261205/voice:/tmp/nice-nicknamewidth-remote-sdk-20261205/classes:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/7ed7862122ecff00f9c582a61a83397f549f92f347825eca8bb7ad94aef7e92d/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/nice-dexkit-2.0.1/transformed/dexkit-2.0.1/jars/classes.jar', 'com.nice.mm.runtime.ForwardFavoriteChecks']' returned non-zero exit status 1.

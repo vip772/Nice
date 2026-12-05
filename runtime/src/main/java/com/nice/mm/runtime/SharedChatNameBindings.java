@@ -26,7 +26,8 @@ final class SharedChatNameBindings {
     }
 
     static boolean accepts(Executable executable, String feature) {
-        if (!(feature.equals("member_title") || feature.equals("real_name_tail"))
+        boolean nicknameWidth = feature.equals("group_nickname_width");
+        if (!(feature.equals("member_title") || feature.equals("real_name_tail") || nicknameWidth)
                 || !(executable instanceof Method method)
                 || Modifier.isStatic(method.getModifiers())
                 || method.getReturnType() != void.class) return false;
@@ -39,12 +40,16 @@ final class SharedChatNameBindings {
                         "com.tencent.mm.storage.e9", "java.lang.String"));
         boolean refresh = owner.equals("com.tencent.mm.ui.chatting.component.q2")
                 && method.getName().equals("w0") && parameters.length == 0;
-        return binder || refresh;
+        return binder || !nicknameWidth && refresh;
     }
 
     private static int order(Executable method, String feature) {
-        // Tail reads the native binding first; title then composes its independent contribution.
-        return feature.equals("real_name_tail") ? 0 : 1;
+        // Post-bind order is native -> title -> tail -> width, independent of install order.
+        return switch (feature) {
+            case "group_nickname_width" -> -1;
+            case "real_name_tail" -> 0;
+            default -> 1;
+        };
     }
 
     AutoCloseable subscribe(Executable method, String feature, FeatureInterceptor callback)

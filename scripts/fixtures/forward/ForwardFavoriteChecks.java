@@ -92,7 +92,9 @@ public final class ForwardFavoriteChecks {
                 var page=new com.tencent.mm.plugin.fav.ui.FavSelectUI();page.setIntent(new Intent().putExtra("key_to_user","target@chatroom"));
                 var voice=item(1,3);((pc5.rq0)voice.field_favProto.f.get(0)).y=millis;
                 select(page,page,voice,new AtomicInteger());var client=new ForwardPickerChecks.Client(Context.launched);client.request(0);client.action(ForwardPickerProtocol.VOICE_SEND,0);
-                if(downloaded){waitUntil(s,()->tc2.s2.downloads==1);Files.move(path.resolveSibling("favorite-away.amr"),path);Handler.expire();}
+                // The download counter is published before the worker schedules its next probe.
+                // Let that worker exit before advancing the fixture's delayed-callback clock.
+                if(downloaded){waitUntil(s,()->tc2.s2.downloads==1);s.await();Files.move(path.resolveSibling("favorite-away.amr"),path);Handler.expire();}
                 waitUntil(s,()->page.finished);
                 check(v61.d1.duration==millis,"Favorite duration retained instead of media metadata fallback");
                 check(tc2.s2.downloads==(downloaded?1:0),"At most one download request");s.healthy();
@@ -193,7 +195,7 @@ public final class ForwardFavoriteChecks {
                 client.select(1,0);client.action(ForwardPickerProtocol.VOICE_PREVIEW,9);check(client.voiceStates.isEmpty(),"SELECT and stale voice action ignored");
                 if(mode>0){Files.move(path,path.resolveSibling("preview-away"));com.tencent.mm.vfs.z6.exists=false;}
                 client.action(ForwardPickerProtocol.VOICE_PREVIEW,0);
-                if(mode>0)waitUntil(s,()->tc2.s2.downloads==1);
+                if(mode>0){waitUntil(s,()->tc2.s2.downloads==1);s.await();}
                 if(mode==2){client.remote.send(ForwardPickerProtocol.DISMISS,null);Handler.drain();}
                 else if(mode==3)s.registry.close();
                 if(mode>0){Files.move(path.resolveSibling("preview-away"),path);Handler.expire();}

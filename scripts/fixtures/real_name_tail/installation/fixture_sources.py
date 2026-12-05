@@ -134,6 +134,8 @@ class ContentValues
  fun interface OnClickListener {fun onClick(view:View)}
 ''')
     result['TextView.kt'] = (row/'TextView.kt').read_text().replace('class TextView : View() {', '''class TextView : View() {
+ var maxWidth=240
+  set(value) { write("maxWidth") { field = value } }
  var context=android.content.Context()
  var isAttachedToWindow=true
 ''')

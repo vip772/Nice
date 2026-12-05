@@ -31,8 +31,13 @@ def run(root, libs, compiler_jars, compile_only=False):
     # Complete SDK production outputs remain separate and are never claimed as ART execution.
     overlay = sorted((host/'realtail').glob('*.kt'))
     overlay += [host/'chatname/ChatNameSurface.kt']
+    overlay += sorted((host/'nicknamewidth').glob('*.kt'))
     overlay += [host/'membertitle'/('MemberTitle'+name+'.kt') for name in ('Services','Contract','Rows','BadgeSpan','Directory')]
-    compiler = ['java','-Xmx512m','-cp',os.pathsep.join(str(libs/name) for name in compiler_jars),
+    checks = sorted(here.glob('*Checks.kt'))
+    checks += [root/'runtime/src/test/kotlin/com/nice/mm/runtime/NicknameWidthRuntimeChecks.kt']
+    sdk_timeout = int(os.environ.get('NICE_REALTAIL_SDK_TIMEOUT_SECONDS', '900'))
+    sdk_heap_mb = int(os.environ.get('NICE_REALTAIL_SDK_HEAP_MB', '768'))
+    compiler = ['java',f'-Xmx{sdk_heap_mb}m','-cp',os.pathsep.join(str(libs/name) for name in compiler_jars),
                 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler','-nowarn','-no-stdlib','-no-reflect','-jvm-target','17']
     retained = os.environ.get('NICE_REALTAIL_WORK')
     def execute(work):
@@ -50,7 +55,7 @@ def run(root, libs, compiler_jars, compile_only=False):
             print(f'Reuse SDK outputs for fixture iteration only: {sdk}; no current-tree SDK compilation claimed',flush=True)
         else:
             print(f'Compile actual registration dependency graph: {len(java)} Java + {len(kotlin)} Kotlin (no app/Compose)', flush=True)
-            subprocess.run([*compiler,'-classpath',sdk_cp,'-d',str(sdk),*map(str,kotlin+java)],check=True,timeout=420)
+            subprocess.run([*compiler,'-classpath',sdk_cp,'-d',str(sdk),*map(str,kotlin+java)],check=True,timeout=sdk_timeout)
             subprocess.run(['javac','--release','17','-encoding','UTF-8','-cp',sdk_cp,'-d',str(sdk),*map(str,java)],check=True,timeout=180)
         generated = []
         for name,text in boundaries.sources(root).items():
@@ -64,7 +69,7 @@ def run(root, libs, compiler_jars, compile_only=False):
         subprocess.run([*compiler,'-Xfriend-paths='+str(sdk),'-classpath',cp,'-d',str(output),*map(str,overlay+[path for path in generated if path.suffix=='.kt'])],check=True,timeout=120)
         harness = [here/'Api102Driver.java',here/'RealTailInstallationHarness.java']
         subprocess.run(['javac','--release','17','-encoding','UTF-8','-cp',cp,'-d',str(output),*map(str,harness)],check=True,timeout=120)
-        subprocess.run([*compiler,'-classpath',cp,'-d',str(output),*map(str,sorted(here.glob('*Checks.kt')))],check=True,timeout=120)
+        subprocess.run([*compiler,'-classpath',cp,'-d',str(output),*map(str,checks)],check=True,timeout=120)
         print('PASS installation fixtures compiled against genuine production registration output; behavior not yet run' if reuse_sdk else 'PASS actual production registration graph and installation fixtures compiled; behavior not yet run',flush=True)
         if not compile_only:
             subprocess.run(['java','-Dnice.realtail.files='+str(work/'account-files'),'-cp',cp,

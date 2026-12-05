@@ -226,6 +226,12 @@ public final class FeatureDefinitions {
             MemberTitleSettings.ROUTE, MemberTitleSettings.ENABLED, MemberTitleSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 20,
             new FeatureBudget(2, 20, 3, 0, 3, 5, 4 * 1024 * 1024, 1, 9, 0)), new FeatureDefinition(FeatureCategory.GROUP,
+            GroupNicknameWidthSettings.ID, GroupNicknameWidthSettings.TITLE,
+            "群聊功能 解除群成员昵称长度上限 群成员昵称 宽度 昵称省略",
+            GroupNicknameWidthSettings.ROUTE, GroupNicknameWidthSettings.ENABLED, GroupNicknameWidthSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 3,
+            // One exact shared binder subscription, one owned cleanup state and a 64 KiB weak-view ledger.
+            new FeatureBudget(1, 2, 1, 0, 0, 1, GroupNicknameWidthSettings.STATE_BYTES, 0, 0, 0)), new FeatureDefinition(FeatureCategory.GROUP,
             GroupRenameMonitorSettings.ID, GroupRenameMonitorSettings.TITLE,
             "群聊功能 改名监控 群昵称 群内昵称 改名提醒 改名卡片 改名模板 批量套用 改名系统消息",
             GroupRenameMonitorSettings.ROUTE, GroupRenameMonitorSettings.NOTICE_ENABLE,
