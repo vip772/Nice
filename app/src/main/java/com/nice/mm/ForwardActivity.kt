@@ -43,6 +43,7 @@ class ForwardActivity : ComponentActivity() {
     private val avatars = ForwardAvatarLoader()
     private val voice = ForwardVoicePlayer()
     private var voiceBusy by mutableStateOf(false)
+    private var voicePreviewOnly by mutableStateOf(false)
     private var revision by mutableIntStateOf(0)
     private var contactPage by mutableStateOf(false)
     private val session = HostSession(this) { release() }
@@ -169,6 +170,7 @@ class ForwardActivity : ComponentActivity() {
             kind = nextKind
             contactPage = data.getBoolean("contacts")
             val extra = data.getBundle("extra") ?: data
+            voicePreviewOnly = kind == P.KIND_VOICE && extra.getBoolean("previewOnly", false)
             allowEmpty = extra.getBoolean("allowEmpty", false)
             maxSelection = extra.getInt("maxSelection", P.MAX_SELECTION).coerceAtMost(total)
             val initial = extra.getIntegerArrayList("initialSelected")
@@ -193,7 +195,7 @@ class ForwardActivity : ComponentActivity() {
         }
         voiceBusy = data.getBoolean("busy")
         status = data.getString("status").orEmpty().take(256)
-        if (audio != null) voice.load(audio, data.getInt("duration", 0))
+        if (audio != null) voice.load(audio, data.getInt("duration", 0), autoPlay = !voicePreviewOnly)
     }
 
     private fun voiceAction(code: Int) {
@@ -303,7 +305,9 @@ class ForwardActivity : ComponentActivity() {
                                 player = voice,
                                 busy = voiceBusy,
                                 onPreview = { voiceAction(P.VOICE_PREVIEW) },
-                                onSend = { voiceAction(P.VOICE_SEND) }
+                                onSend = { voiceAction(P.VOICE_SEND) },
+                                previewOnly = voicePreviewOnly,
+                                onClose = ::finish
                             )
                         } else if (ready && editSpec != null) {
                             ForwardEditor(editSpec!!, confirm, ::chooseEdit)

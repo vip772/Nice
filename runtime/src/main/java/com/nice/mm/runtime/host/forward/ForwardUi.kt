@@ -79,6 +79,9 @@ internal class ForwardUi(private val context: FeatureContext,
         open(activity, Page("发送收藏语音", "发送到当前聊天？", P.KIND_VOICE, emptyList(),
             emptyList(), emptyList(), "发送", {}, onDismiss, onAction))
 
+    fun showVoicePreview(activity: Activity, onAction: (Int) -> Unit, onDismiss: () -> Unit): DialogHandle =
+        open(activity, Page("语音消息预览", "", P.KIND_VOICE, emptyList(), emptyList(), emptyList(),
+            "关闭", {}, onDismiss, onAction, extra = Bundle().apply { putBoolean("previewOnly", true) }))
     fun showEdit(activity: Activity, title: String, kind: Int, extra: Bundle,
         onEdit: (Bundle) -> Unit): DialogHandle {
         require(kind in 5..7)
@@ -129,7 +132,10 @@ internal class ForwardUi(private val context: FeatureContext,
                     P.PAGE -> data?.getParcelable<ResultReceiver>("reply")?.let { ui.page(connection, data, it) }
                     P.VOICE_PREVIEW, P.VOICE_SEND -> {
                         if (data != null && data.getInt("revision", -1) == connection.revision &&
-                            connection.page.kind == P.KIND_VOICE) connection.page.voiceAction?.invoke(code)
+                            connection.page.kind == P.KIND_VOICE &&
+                            (code != P.VOICE_SEND || !connection.page.extra.getBoolean("previewOnly"))) {
+                            connection.page.voiceAction?.invoke(code)
+                        }
                     }
                     7 -> {
                         val active = connection.page
@@ -213,6 +219,8 @@ internal class ForwardUi(private val context: FeatureContext,
             }))
             putBooleanArray("groups", BooleanArray(end - offset) { page.groups.getOrNull(offset + it) == true })
         })
+        if (offset == 0 && page.kind == P.KIND_VOICE && page.extra.getBoolean("previewOnly") &&
+            current === connection && !connection.released) page.voiceAction?.invoke(P.VOICE_PREVIEW)
     }
 
     private fun release(connection: Connection, notify: Boolean) {

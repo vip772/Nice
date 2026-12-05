@@ -1,0 +1,12 @@
+PASS real abstract h5.H contract with concrete service dispatch
+PASS favorite old/new/top-search/legacy-search/filter menus, exact index/header binding, stale tags, settings path and duplicate identity
+PASS four selector click declarations, only voice selection consumed, confirmation/cancel, exact intent target and browsing/nonvoice preserved
+PASS full confirmation -> local/downloaded voice -> UI Looper upload, native duration, cancellation/60s deadline/disable and once-only completion
+PASS active preview transferred handles 18/24
+PASS active preview transferred handles 18/24
+PASS active preview transferred handles 18/24
+PASS active preview transferred handles 1/24
+PASS voice preview page, explicit download, cached reload, duration, action/revision isolation, cancel/disable and descriptor closure; Binder duplication and decoder remain platform boundaries
+PASS active favorite sender owns 12/24 transferred handles, with fixed 16 cross-generation pending limit
+PASS favorite callback/worker/budget refusal, 16+1 admission, download failure, blocked cancel/disable retains charge until exit, no late completion
+PASS owned favorite+text batch across friend/group, async pacing, network refusal, cancellation and disable finish once without late text

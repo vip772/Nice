@@ -1,0 +1,35 @@
+PASS voice defaults, scope boundaries, persistence/backup, old schema and search
+RESOURCE_TOTAL modifying=487 handles=1257 cacheBytes=680689664 cacheLimit=680722432
+PASS ChatToolbarSettingChecks: 176 assertions; pure Java settings/JSON/backup boundaries
+PASS fake scan default-off/category/search/one activation/persistence/backup/old-schema migration and exact resource declaration
+PASS exact multi DEX query identity/signatures/split dedup/cache/unique ambiguity/capacity/negative cache/worker/close-race; backend is a double
+PASS DPI schema/backup/migration/invalid rejection/process restart latch: 301 assertions
+CONFIG keys=548 encoded bytes=22211
+REENTRANT [a:next, c:next] errors=3
+PASS behavior equivalence: 660 assertions; 56 real definition owners x20 cycles; JVM only
+PASS group rename config/schema/catalog/local+backup/old migration/declared budget
+PASS group rename configuration validation, round-trip semantics and capacity refusal
+PASS source template/group/global precedence, null vs empty, all send modes/orders and four activation combinations
+PASS group rename member/roomdata parser, displayname fallback and unsafe alignment refusal
+PASS group rename baseline, roomdata changes, 15s warmup, bulk suppression, five-second dedup and cleanup
+PASS exact room/byte/dedup limits, unchanged state on refusal, expiration and 9/10 rename threshold
+PASS membership monitor real schema/catalog, eight independent switch combinations, full persistence/backup, old-schema migration and corrupt/type refusal
+friend_direct_cache_bytes=17825792 declared_cache_bytes=680689664 ceiling_bytes=680722432 remaining_bytes=32768
+PASS friend direct: default-off INCLUDE key, independent activation/catalog, persistence/backup/old migration and exact resource partition with one-byte overflow refusal
+PASS history default-off, persistence/backup round trips, old backup migration, corrupt/oversize/type rejection and real catalogs
+PASS group history identity ordering, invalid profiles, and native row anchors
+PLAN features=56, exclusiveModifying=487, handles=1257, owned=481, tasks=144, cacheEntries=22458, cacheBytes=680689664/680722432, after=244, leases=62, sessionObjects=1540; declarations, not measured RAM
+PASS message-menu-grid core: 342 assertions; 24 settings states, local/backup migration, real declaration quotas, pending cleanup, rollback, late callbacks and 20 generations; no native/UI acceptance
+PASS hidden entries: seven default-off INCLUDE switches, 128 activation/mapping states, retained hot-update owner, all-off cleanup, local+backup round trips, old/missing fields and invalid types
+notification_member_fixture_count=1000 member_chars=29999 dual_list_json_bytes=60425 max_rules=1024 compact_rule_limit=1024
+Exception in thread "main" java.lang.AssertionError: Notification setting assertion 330
+	at com.nice.mm.core.CustomNotificationSettingChecks.check(CustomNotificationSettingChecks.java:28)
+	at com.nice.mm.core.CustomNotificationSettingChecks.declaredBudgetBoundaries(CustomNotificationSettingChecks.java:341)
+	at com.nice.mm.core.CustomNotificationSettingChecks.main(CustomNotificationSettingChecks.java:468)
+PASS: business feature resource guardrails and prohibited-code fixtures
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_project.py", line 37, in <module>
+    subprocess.run(['java','-cp',output,'com.nice.mm.core.'+suite],check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-cp', '/tmp/nice-check-9c2y3g4q', 'com.nice.mm.core.CustomNotificationSettingChecks']' returned non-zero exit status 1.

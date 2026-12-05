@@ -30,6 +30,7 @@ fun NiceApp(model: SettingsModel, initialRoute: String? = null) {
     var showEnabledFeatures by rememberSaveable { mutableStateOf(false) }
     BackHandler(showLogs || featureRoute != null || showEnabledFeatures) {
         showLogs = false
+        val voiceParent = VoiceExtensionNavigation.parent(featureRoute)
         val mediaParent = MediaFeatureNavigation.parent(featureRoute)
         val pinnedParent = PinnedGroupNavigation.parent(featureRoute)
         val avatarParent = CustomAvatarNavigation.parent(featureRoute)
@@ -38,6 +39,7 @@ fun NiceApp(model: SettingsModel, initialRoute: String? = null) {
         val chatToolbarParent = ChatToolbarNavigation.parent(featureRoute)
         val renameParent = GroupRenameNavigation.parent(featureRoute)
         featureRoute = when {
+            voiceParent != null -> voiceParent
             chatToolbarParent != null -> chatToolbarParent
             renameParent != null -> renameParent
             messageMenuParent != null -> messageMenuParent

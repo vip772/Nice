@@ -41,6 +41,10 @@ internal object FeatureScreens {
             CustomAvatarPage(model, route, navigate)
             return
         }
+        if (VoiceExtensionNavigation.owns(route)) {
+            VoiceExtensionPage(model, route, navigate)
+            return
+        }
         if (route == com.nice.mm.core.feature.MessageBubbleSettings.ROUTE || route.startsWith(com.nice.mm.core.feature.MessageBubbleSettings.ROUTE + "/")) {
             MessageBubblePage(model, route, navigate)
             return
@@ -313,7 +317,8 @@ internal object FeatureScreens {
                         Text(MessageMenuGridSettings.TITLE, style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                listOf(com.nice.mm.core.feature.HalfScreenAlbumSettings.ROUTE to com.nice.mm.core.feature.HalfScreenAlbumSettings.TITLE,
+                listOf(VoiceExtensionNavigation.ROUTE to VoiceExtensionNavigation.TITLE,
+                    com.nice.mm.core.feature.HalfScreenAlbumSettings.ROUTE to com.nice.mm.core.feature.HalfScreenAlbumSettings.TITLE,
                     MessageTextColorSettings.GROUP_ROUTE to MessageTextColorSettings.GROUP_TITLE,
                     ChatTimeStyleSettings.ROUTE to ChatTimeStyleSettings.TITLE,
                     com.nice.mm.core.feature.InputHintSettings.ROUTE to com.nice.mm.core.feature.InputHintSettings.TITLE,

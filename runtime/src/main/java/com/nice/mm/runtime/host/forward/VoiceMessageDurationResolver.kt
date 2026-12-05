@@ -1,7 +1,8 @@
 package com.nice.mm.runtime.host.forward
 
 
-internal class VoiceMessageDurationResolver(private val host: ForwardHost) {
+internal class VoiceMessageDurationResolver(private val storedDuration: (String) -> Int) {
+    constructor(host: ForwardHost) : this({ name -> host.voices.storedDurationMillis(name) })
     private val MAX_CACHE_SIZE = 2048
     private val durationCache = java.util.concurrent.ConcurrentHashMap<String, Int>()
 
@@ -20,7 +21,7 @@ internal class VoiceMessageDurationResolver(private val host: ForwardHost) {
             ?: nativeCandidates.asSequence()
                 .flatMap { nativeContentCandidates(it).asSequence() }
                 .firstNotNullOfOrNull { voiceDurationFromContent(it, fileName) }
-            ?: host.voices?.storedDurationMillis(fileName)?.takeIf { it > 0 }
+            ?: storedDuration(fileName).takeIf { it > 0 }
         return duration?.also { cacheDuration(fileName, msgId, it) }
             ?: defaultDurationMillis
     }

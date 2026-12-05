@@ -1,0 +1,33 @@
+[
+  {
+    "name": "sdk-release",
+    "command": [
+      "python3",
+      "scripts/check_payment_page_sdk.py"
+    ],
+    "returncode": 0,
+    "seconds": 182.86
+  },
+  {
+    "name": "voice-release",
+    "command": [
+      "python3",
+      "scripts/check_voice_extension.py",
+      "--sdk",
+      "/tmp/nice-voice-extension-20261205/sdk-release/runtime",
+      "--work",
+      "/tmp/nice-voice-extension-20261205/voice-release"
+    ],
+    "returncode": 0,
+    "seconds": 58.94
+  },
+  {
+    "name": "project-release",
+    "command": [
+      "python3",
+      "scripts/check_project.py"
+    ],
+    "returncode": 0,
+    "seconds": 182.91
+  }
+]

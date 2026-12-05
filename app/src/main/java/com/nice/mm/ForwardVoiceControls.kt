@@ -20,7 +20,9 @@ internal fun ForwardVoiceControls(
     player: ForwardVoicePlayer,
     busy: Boolean,
     onPreview: () -> Unit,
-    onSend: () -> Unit
+    onSend: () -> Unit,
+    previewOnly: Boolean = false,
+    onClose: () -> Unit = {}
 ) {
     val enabled = player.prepared && !busy
     var dragged by remember(player, enabled) { mutableStateOf<Float?>(null) }
@@ -102,8 +104,8 @@ internal fun ForwardVoiceControls(
         FilledTonalButton(onClick = onPreview, enabled = !busy, modifier = Modifier.widthIn(min = 96.dp)) {
             Text(if (player.loaded) "重载" else "预览")
         }
-        Button(onClick = onSend, enabled = !busy, modifier = Modifier.widthIn(min = 96.dp)) {
-            Text("发送")
+        Button(onClick = if (previewOnly) onClose else onSend, enabled = previewOnly || !busy, modifier = Modifier.widthIn(min = 96.dp)) {
+            Text(if (previewOnly) "关闭" else "发送")
         }
     }
 }

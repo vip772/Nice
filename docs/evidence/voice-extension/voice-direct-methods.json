@@ -1,0 +1,20 @@
+[
+  {
+    "descriptor": "Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;",
+    "flags": 9,
+    "code_offset": 7492780,
+    "dex": "/tmp/wechat8078_dex/classes11.dex"
+  },
+  {
+    "descriptor": "Lv61/c1;->b()Landroid/content/ContentValues;",
+    "flags": 1,
+    "code_offset": 9180292,
+    "dex": "/tmp/wechat8078_dex/classes12.dex"
+  },
+  {
+    "descriptor": "Lv61/d1;->k(Ljava/lang/String;)Lv61/c1;",
+    "flags": 9,
+    "code_offset": 9189612,
+    "dex": "/tmp/wechat8078_dex/classes12.dex"
+  }
+]

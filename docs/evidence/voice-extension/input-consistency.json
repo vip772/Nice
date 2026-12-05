@@ -1,0 +1,8 @@
+{
+  "scope": "Final production SDK inputs compared with the worktree after all three checks; docs excluded by compiler receipt",
+  "inputs": 983,
+  "changed_inputs": [],
+  "result": "PASS",
+  "baseline": "c15152c23f5708cafe9e31eca30268462c800e1f",
+  "source": "678d1bf887926c077eceacdd17f0989f3bd402dc"
+}

@@ -1,0 +1,14 @@
+features=56
+modifyingTargets=487
+handles=1257
+ownedHandles=481
+observations=32
+taskSlots=144
+cacheEntries=22458
+cacheBytes=693272576
+capabilityLeases=62
+afterTargets=244
+scopedTargets=6
+cacheLimit=693305344
+text=FeatureBudget[modifyingTargets=1, handles=2, ownedHandles=1, observations=0, taskSlots=0, cacheEntries=1, cacheBytes=262144, capabilityLeases=0, afterTargets=0, scopedTargets=0]
+preview=FeatureBudget[modifyingTargets=2, handles=3, ownedHandles=1, observations=0, taskSlots=1, cacheEntries=1, cacheBytes=25165824, capabilityLeases=0, afterTargets=0, scopedTargets=0]

@@ -1,0 +1,48 @@
+package com.nice.mm.core;
+
+import com.nice.mm.core.config.*;
+import com.nice.mm.core.feature.*;
+import java.util.*;
+
+/** Real schema, backup migration and independent feature scopes. */
+public final class VoiceExtensionSettingChecks {
+    private static void check(boolean value, String message) { if (!value) throw new AssertionError(message); }
+    public static void main(String[] args) throws Exception {
+        var schema = ConfigSchema.standard();
+        var values = new HashMap<String, Object>(schema.defaults());
+        var toText = VoiceToTextSettings.ENABLED;
+        var preview = VoicePreviewSettings.ENABLED;
+        var chats = VoiceToTextSettings.CHATS;
+        check(Boolean.FALSE.equals(values.get(toText.id())) && Boolean.FALSE.equals(values.get(preview.id())), "Independent defaults off");
+        check(chats.accepts("friend-a|room@chatroom") && chats.accepts(""), "Contacts and groups");
+        for (String invalid : List.of("a|", "|a", "a||b", "a|a", " a", "a\nb", "a\rb", "a\0b", "a".repeat(513)))
+            check(!chats.accepts(invalid), "Invalid scope rejected");
+        check(chats.accepts(String.join("|", java.util.stream.IntStream.range(0,512).mapToObj(i -> "id" + i).toList())), "Exact scope capacity");
+        check(!chats.accepts(String.join("|", java.util.stream.IntStream.range(0,513).mapToObj(i -> "id" + i).toList())), "Scope overflow rejected");
+        values.put(toText.id(), true); values.put(chats.id(), "friend-a|room@chatroom");
+        for (boolean backup : new boolean[]{false, true}) {
+            var restored = ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(schema, values, backup), backup);
+            check(Boolean.TRUE.equals(restored.get(toText.id())) && Boolean.FALSE.equals(restored.get(preview.id())), "Independent round trip");
+            check(restored.get(chats.id()).equals(values.get(chats.id())), "Scope restored");
+            values.put(toText.id(), false);
+            var disabled = ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(schema, values, backup), backup);
+            check(disabled.get(chats.id()).equals("friend-a|room@chatroom"), "Disable preserves scope");
+            values.put(toText.id(), true);
+            var oldSchema = FeatureDefinitions.schema(FeatureDefinitions.all().stream().filter(d ->
+                    !Set.of(VoiceToTextSettings.ID,VoicePreviewSettings.ID).contains(d.id())).toList());
+            var migrated = ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(oldSchema, oldSchema.defaults(), backup), backup);
+            check(Boolean.FALSE.equals(migrated.get(toText.id())) && Boolean.FALSE.equals(migrated.get(preview.id()))
+                    && migrated.get(chats.id()).equals(""), "Old backup defaults off");
+        }
+        check(FeatureCatalog.search("语音扩展").size() == 2, "Both searchable features in group");
+        for (var definition : FeatureDefinitions.all()) if (Set.of(VoiceToTextSettings.ID,VoicePreviewSettings.ID).contains(definition.id())) {
+            check(definition.category() == FeatureCategory.CHAT, "Chat features");
+            check(definition.settings().stream().allMatch(k -> k.backupPolicy() == BackupPolicy.INCLUDE), "All fields backed up");
+        }
+        var plan = new FeatureResourcePlan(FeatureDefinitions.all());
+        check(plan.total(FeatureBudget::cacheBytes) <= FeatureResourcePlan.MAX_CACHE_BYTES, "Global admission");
+        System.out.println("PASS voice defaults, scope boundaries, persistence/backup, old schema and search");
+        System.out.println("RESOURCE_TOTAL modifying=" + plan.total(FeatureBudget::modifyingTargets) + " handles=" + plan.total(FeatureBudget::handles)
+                + " cacheBytes=" + plan.total(FeatureBudget::cacheBytes) + " cacheLimit=" + FeatureResourcePlan.MAX_CACHE_BYTES);
+    }
+}

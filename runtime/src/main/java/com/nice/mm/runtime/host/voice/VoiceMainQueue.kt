@@ -1,0 +1,31 @@
+package com.nice.mm.runtime.host.voice
+
+import android.os.Handler
+import android.os.Looper
+import com.nice.mm.core.feature.FeatureContext
+import com.nice.mm.core.feature.VoicePreviewSettings
+import com.nice.mm.core.feature.VoiceToTextSettings
+import com.nice.mm.core.lifecycle.KeyedCallbacks
+import com.nice.mm.core.lifecycle.ResourceBudget
+
+
+/** Three business callbacks plus one cleanup slot per feature, retained until actual exit. */
+internal class VoiceMainQueue(private val feature: FeatureContext, active: () -> Boolean) {
+    private val handler = Handler(Looper.getMainLooper())
+    private val dispatcher = object : KeyedCallbacks.Dispatcher {
+        override fun enqueue(callback: Runnable, delayMillis: Long) = handler.postDelayed(callback, delayMillis)
+        override fun remove(callback: Runnable) = handler.removeCallbacks(callback)
+    }
+    private val updates = KeyedCallbacks(dispatcher, CALLBACKS, feature.id(), 3, active, feature::reportCleanup)
+    private val cleanup = KeyedCallbacks(dispatcher, CALLBACKS, feature.id(), 1, { true }, feature::reportCleanup)
+    fun post(key: String, delay: Long = 0, action: () -> Unit) = updates.post(key, delay, action)
+    fun stop() = updates.close()
+    fun cleanup(action: () -> Unit) {
+        if (Looper.myLooper() == Looper.getMainLooper()) action()
+        else check(cleanup.post("cleanup", 0, action)) { "Voice cleanup queue rejected" }
+    }
+    fun idle() = updates.outstandingCount() == 0 && cleanup.outstandingCount() == 0
+    companion object {
+        private val CALLBACKS = ResourceBudget(mapOf(VoiceToTextSettings.ID to 4L, VoicePreviewSettings.ID to 4L))
+    }
+}

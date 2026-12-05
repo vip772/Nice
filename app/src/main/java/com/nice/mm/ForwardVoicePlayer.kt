@@ -28,6 +28,7 @@ internal class ForwardVoicePlayer : AutoCloseable {
     var duration by mutableIntStateOf(0); private set
     var error by mutableStateOf(""); private set
     private var visible = true
+    private var autoPlay = true
     private val timeout = Runnable { if (!prepared) fail() }
     private val tick = object : Runnable {
         override fun run() {
@@ -71,7 +72,7 @@ internal class ForwardVoicePlayer : AutoCloseable {
                         main.removeCallbacks(timeout)
                         duration = it.duration.takeIf { value -> value > 0 } ?: duration
                         prepared = true
-                        if (visible) start()
+                        if (visible && autoPlay) start()
                     }
                 }
                 media.setOnCompletionListener { if (player === it) { pause(); seekTo(0) } }
@@ -87,9 +88,10 @@ internal class ForwardVoicePlayer : AutoCloseable {
         }
     }
 
-    fun load(descriptor: ParcelFileDescriptor, knownDuration: Int) {
+    fun load(descriptor: ParcelFileDescriptor, knownDuration: Int, autoPlay: Boolean = true) {
         if (closed) { runCatching { descriptor.close() }; return }
         clear()
+        this.autoPlay = autoPlay
         duration = knownDuration.coerceAtLeast(0)
         val next = SourceRequest(descriptor)
         request = next

@@ -1,0 +1,58 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+PASS reusing read-only production SDK: /tmp/nice-voice-extension-20261205/sdk-release/runtime
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS actual analysis installer and N-forward: both enable/close orders, inherited message fields/wrapper, native once, independent survivor, queued-close guard and 80 reopen cycles; platform/database doubles, no ART/UI acceptance
+PASS SNS shared 20 cycles both orders: native once/errors/independent close; production codec refresh idempotence and owner-type isolation
+PASS exact item/full bindings, both enable/close orders, stable nesting, single native execution and 160 reopen cycles
+PASS immutable after, original host exception, module pre/post failure, short circuit, cross-entry conflicts, failed install/unhook and retry
+PASS swipe/details/mention all six installation orders, both close directions, one native hook and survivor isolation
+PASS message text colour exact full binding, details coexistence, both close orders and 20 reopen cycles
+PASS production success-only text-colour subscription with details/mention/swipe: both enable/close orders, 20 binds and 20 reopen cycles per combination, original native failure and zero residue
+PASS four independent default-off activations, all 16 states, persistence/backup roundtrip and prior-schema migration
+PASS production completion gate and cross-sender/cross-generation outstanding work budget
+PASS full installer measured budget: direct=18/24 shared=8/8 owned=17/24 handles=46/64
+PASS real installer all four sources, 20 reopen cycles, swipe both enable/close orders, all 29 target failures and rollback; native/Android bodies are fixtures
+PASS inherited host onDestroy, existing owned lifecycle fallback, unrelated/duplicate/late events and no false delivery success
+PASS production custom/selected text to friend+group, paced steps, pre-start/running cancel, rejected admission, native completion/late duplicate and no second dispatch on ambiguous failure
+PASS production disk leases/native handoff/close cleanup and ephemeral picker 64-row pagination, invalid/late selection rejection
+PASS multi-moments real hook/worker/UI chain, ordered snapshots, UI exit, exit failure, queue refusal/close and 257-selection refusal without launch or pending flags
+PASS production contacts: 5002 rows/40 pages, no label dependency, friend/group filter, labels/cache/expiry/close
+PASS production contacts: unavailable labels isolated, null cursor refused, failed refresh preserves cache, late close cannot repopulate
+PASS menu transitions: root/channel/loading/contacts/labels share one window across 20 cycles, stale choices/old handles isolated, terminal completion once, disable and in-flight close cancel only current page
+PASS production picker: before/after-handshake transition, one window, revision isolation, early close, 20 reopen cycles, avatar byte pages and 256 selection boundary
+PASS production forward voice: UI Looper construction, worker-only network/file work, durations/CDN, queue/finish/rejection/interrupt rollback, original-message path and fallback
+PASS real abstract h5.H contract with concrete service dispatch
+PASS favorite old/new/top-search/legacy-search/filter menus, exact index/header binding, stale tags, settings path and duplicate identity
+PASS four selector click declarations, only voice selection consumed, confirmation/cancel, exact intent target and browsing/nonvoice preserved
+PASS full confirmation -> local/downloaded voice -> UI Looper upload, native duration, cancellation/60s deadline/disable and once-only completion
+PASS active preview transferred handles 18/24
+PASS active preview transferred handles 18/24
+PASS active preview transferred handles 18/24
+PASS active preview transferred handles 1/24
+PASS voice preview page, explicit download, cached reload, duration, action/revision isolation, cancel/disable and descriptor closure; Binder duplication and decoder remain platform boundaries
+PASS active favorite sender owns 12/24 transferred handles, with fixed 16 cross-generation pending limit
+PASS favorite callback/worker/budget refusal, 16+1 admission, download failure, blocked cancel/disable retains charge until exit, no late completion
+PASS owned favorite+text batch across friend/group, async pacing, network refusal, cancellation and disable finish once without late text
+PASS production SNS menus: discovery native handoff, friend fallback, nested dedup/binding, native icon/setIcon/missing-resource paths, owned clicks, wrong view, stale handoff and late close
+PASS SNS handoff cross-entry conflict and host exception propagation with call-scope cleanup; all 29 install failures covered by ForwardChecks
+PASS 3180 jp4 g/i vs int n/string q, unsigned SNS ID to getLocalid and native image enqueue result
+PASS immediate launch without worker/file/network wait; 9 images / 2 lanes, same-page refresh, native commit guard, unrelated post, preserved text/location and disable/file handoff lifetime
+PASS actual-exit billing under noninterruptible native reads, cancel/disable, bounded repeated close, stale results and new-transaction isolation
+PASS SNS image local VFS ENOENT/ENOTDIR fallback to loopback HTTP without error logging; EACCES, ordinary IOException and an already-open stream's ENOENT preserve logger throwable identity
+PASS video opens before local VFS wait, j7.p fallback and snsLocalId, same-page sight+thumb, partial native reset retains files until Activity destruction
+PASS real loopback HTTP: two requests/third refusal, token-specific cancel, survivor, redirect, bytes, pre-cancel/closed and permit reuse; Android networking remains untested
+PASS all three shared forward targets, both install/close orders, 240 reopen cycles, fixed argument visibility/nesting, short circuit, native/pre/post exceptions and cross-entry conflict
+PASS actual PluginMenus plus forward installers, real PluginOwner/BeanShell callbacks, both enable/close orders, native menu/click once and surviving feature behavior
+PASS edit-message/forward shared context-menu targets, both registration and close orders, one native call and survivor behavior
+PASS actual editor launch: all media handed off, disable retains, Activity terminal releases, launch/closed/capacity failures roll back atomically
+PASS fold listeners: main-thread restoration, immediate model release, dispatch/setter failure retains ownership, isolated retry, no overwrite of another owner
+PASS nine-feature production installer graph: 115 physical targets, both enable/close orders, config stability, 80 full reopens, independent handles/contexts/files/activity listeners
+PASS forward/related-feature reverse install failure rollback and retry preserve unrelated native handles
+PASS real share store incomplete writes, publication, restart, 24h access expiry/unlink, revocation, 32-file/256MiB reservations, invalid paths/symlinks and idempotent abort
+PASS text real installer/scope/native arguments/row recycling/download-network gates/16-512 boundaries/20 generations
+PASS preview real menu/installers/MP3 preparation/preview-only action/20 generations/late window/failed FD close retains budget then retry
+PASS all six direct menu consumers/both install-close orders/80 shared generations/native once and every installer failure point rolls back
+PASS actual cache-admission refusal, unaccepted state rollback, blocked worker cancel/reopen charge, late result isolation and oversize original rejection
+PASS empty/null account WAITING/resource-free recovery/account replacement cancels both generations and late audio/new account dedup and preview
+PASS voice extension and all forward bridge consumers; JVM doubles, no ART/codec/UI/performance acceptance

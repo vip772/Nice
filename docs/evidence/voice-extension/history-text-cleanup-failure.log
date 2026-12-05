@@ -1,0 +1,11 @@
+Exception in thread "main" java.lang.AssertionError: voice_to_text installed: {swipe_quote=DISABLED, message_forward=DISABLED, voice_to_text=FAILED, voice_preview=DISABLED}[]
+	at com.nice.mm.runtime.ForwardChecks.check(ForwardChecks.java:27)
+	at com.nice.mm.runtime.VoiceExtensionRuntimeChecks.enabled(VoiceExtensionRuntimeChecks.java:41)
+	at com.nice.mm.runtime.VoiceExtensionRuntimeChecks.text(VoiceExtensionRuntimeChecks.java:64)
+	at com.nice.mm.runtime.VoiceExtensionRuntimeChecks.main(VoiceExtensionRuntimeChecks.java:178)
+	Suppressed: java.lang.AssertionError: General handles released
+		at com.nice.mm.runtime.PaymentInstallationBudgetChecks.check(PaymentInstallationBudgetChecks.java:182)
+		at com.nice.mm.runtime.PaymentInstallationBudgetChecks.released(PaymentInstallationBudgetChecks.java:113)
+		at com.nice.mm.runtime.ForwardChecks$Session.close(ForwardChecks.java:59)
+		at com.nice.mm.runtime.VoiceExtensionRuntimeChecks.text(VoiceExtensionRuntimeChecks.java:58)
+		... 1 more

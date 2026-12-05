@@ -69,6 +69,10 @@ internal fun FeaturesPage(model: com.nice.mm.SettingsModel, enabledCount: Int, r
         HomeContactSelection(model, navigate, modifier)
         return
     }
+    if (route == VoiceExtensionNavigation.CHATS) {
+        VoiceToTextChatSelection(model, navigate, modifier)
+        return
+    }
     if (route == MediaFeatureNavigation.CACHE_CHATS_ROUTE) {
         AutoCacheChatSelectionPage(model, navigate, modifier)
         return
