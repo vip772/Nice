@@ -196,7 +196,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
                 handles, errors, SharedViewGroupTouchTargets::accepts, 3);
         floatingTargets = new SharedChatBindings(
                 (method, callback) -> modifyExclusive(method, "floating_surface_sharing", callback),
-                handles, errors, SharedFloatingTargets::accepts, 3, SharedFloatingTargets::order);
+                handles, errors, SharedFloatingTargets::accepts, SharedFloatingTargets.CAPACITY, SharedFloatingTargets::order);
         entryLifecycleTargets = new SharedChatBindings(
                 (method, callback) -> modifyExclusive(method, "entry_lifecycle_sharing", callback),
                 handles, errors, SharedEntryLifecycleTargets::acceptsAfter,

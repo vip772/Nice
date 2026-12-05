@@ -1,0 +1,14 @@
+{
+  "result": "PASS",
+  "fresh_inputs": {
+    "core/src/main/java/com/nice/mm/core/config/BackupPolicy.java": "350eed6f11730650f8d7eba93d330907f4800a64b10132d4ee047c8f970c4be9",
+    "core/src/main/java/com/nice/mm/core/config/SettingKey.java": "af297b85af2d5945afc738059721ff1b8003d55a855bcdb29e4890031e0509f0",
+    "core/src/main/java/com/nice/mm/core/feature/ChatToolbarSettings.java": "3e34b1b6de8643517ff25d9ca4219cbb0662e0d5a559c66925cadac1a3bdd1d3",
+    "app/src/main/java/com/nice/mm/ui/ChatToolbarPage.kt": "41d723626d394bf8c1233ad5df3bffaa7ad2ebf5c8cadb1e2ef9e1cbd0c18278",
+    "app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorControls.kt": "33ced935c0453e3834117b2fddc1da30a644f70181c7bea1144e96d9ecdef7ae",
+    "app/src/main/java/com/nice/mm/ui/GroupLeaveMonitorVariables.kt": "ed0d879f1c299d5f58ba53d5083db3fde58b6d3f3c144c945101c96915e4fa68",
+    "app/src/main/java/com/nice/mm/ui/PaymentControls.kt": "5b7105add40c462b653f9517c6103eb38a7b35c39b836a7c44199f25bcab0eab"
+  },
+  "reused_dependencies": "/tmp/nice-group-leave-sdk-final-20261203-r1/sdk",
+  "boundary": "Actual SDK36/Compose, fresh actual settings and UI/shared-control sources. SettingsModel, Categories and unrelated classes reused from prior SDK output. Not final full-app navigation compilation; no Gradle/APK/R8/ART/device acceptance."
+}

@@ -1,0 +1,13 @@
+{
+  "result": "PASS",
+  "production_inputs": [
+    "app/src/main/java/com/nice/mm/HostSession.java",
+    "core/src/main/java/com/nice/mm/core/feature/GameEmojiResults.java",
+    "core/src/main/java/com/nice/mm/core/feature/ChatToolbarSettings.java",
+    "core/src/main/java/com/nice/mm/core/config/SettingKey.java",
+    "core/src/main/java/com/nice/mm/core/config/BackupPolicy.java",
+    "app/src/main/java/com/nice/mm/ui/choice/CapsuleChoices.kt",
+    "app/src/main/java/com/nice/mm/ChatToolbarChoiceActivity.kt"
+  ],
+  "boundary": "Real Activity/HostSession/model sources with Android/Compose boundary doubles reused from check_choice_ui.py. No Binder/task/layout/rendering or device acceptance."
+}

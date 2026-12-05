@@ -89,6 +89,9 @@ public record FeatureDefinition(String id, String title, String keywords, String
     }
     /** Local records need restoration/protection even after the visible feature is disabled. */
     public boolean requiresInstallation(java.util.Map<String, ?> values) {
+        // The toolbar keeps its footer positioning and base constructor hooks alive while its
+        // visible buttons are disabled. Its runtime applies the setting hot without reinstalling.
+        if (ChatToolbarSettings.ID.equals(id)) return true;
         if (enabledIn(values)) return true;
         if (!SnsFakeSettings.owns(id)) return false;
         var keys = SnsFakeSettings.keys(id);

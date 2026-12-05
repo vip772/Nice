@@ -1,0 +1,7 @@
+{
+  "approved_dependency_directory": "/tmp/nice-chat-toolbar-full-sdk-20261205-r2/sdk/runtime",
+  "current_core_shared_runtime_and_all_toolbar_recompiled": true,
+  "runtime_source": "/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/chattoolbar/ChatToolbarRuntime.kt",
+  "production_substitutions": false,
+  "boundary": "Explicit JVM Android/host/API102 bodies; no APK/ART/R8/pixels/network/performance acceptance"
+}

@@ -1,0 +1,1 @@
+PASS production footer coordinator: bm4/bm2 geometry, top-gravity/native ownership, toolbar-off/keyboard bounds, 10000 stable frames; 20 observer-removal failure/retry cycles, 20 single-chip restore failure/retry cycles, 20 generation-gate cycles with stale callbacks and zero writes; synthetic containers only

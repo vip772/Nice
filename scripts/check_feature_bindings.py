@@ -108,15 +108,25 @@ public final class FeatureBindingChecks {
                     "home-bar registration order changed");
             check(StubCalls.count() == 0, "register executed an installer");
 
-            registry.apply(ConfigSchema.standard().defaults(), 3180L);
-            List<String> defaultOn = FeatureDefinitions.all().stream()
-                    .filter(definition -> definition.enabledIn(ConfigSchema.standard().defaults()))
+            Map<String,Object> defaults = ConfigSchema.standard().defaults();
+            registry.apply(defaults, 3180L);
+            List<String> required = FeatureDefinitions.all().stream()
+                    .filter(definition -> definition.requiresInstallation(defaults))
                     .map(FeatureDefinition::id).toList();
-            check(StubCalls.count() == defaultOn.size(), "default-on installer count differs");
-            check(registry.states().entrySet().stream().allMatch(entry -> (defaultOn.contains(entry.getKey()) ? "ENABLED" : "DISABLED").equals(entry.getValue())),
-                    "default-off state was not disabled");
+            List<String> visible = FeatureDefinitions.all().stream()
+                    .filter(definition -> definition.enabledIn(defaults))
+                    .map(FeatureDefinition::id).toList();
+            check(StubCalls.count() == required.size(), "required base/default-on installer count differs");
+            check(registry.states().entrySet().stream().allMatch(entry -> (required.contains(entry.getKey()) ? "ENABLED" : "DISABLED").equals(entry.getValue())),
+                    "required base/default-on installation states differ");
+            check(visible.equals(List.of(com.nice.mm.core.feature.QuickSettingsSettings.ID)),
+                    "only the requested settings shortcut is visibly default-on");
+            FeatureDefinition toolbar = FeatureDefinitions.all().stream()
+                    .filter(definition -> definition.id().equals(com.nice.mm.core.feature.ChatToolbarSettings.ID)).findFirst().orElseThrow();
+            check(!toolbar.enabledIn(defaults) && toolbar.requiresInstallation(defaults),
+                    "toolbar retains source base footer hooks while visible buttons remain default-off");
             checkEnvelope();
-            System.out.println("PASS real RuntimeFeatures.register: definitions/installers exact, DPI before home-bar, remaining order preserved, only declared default-on installers execute");
+            System.out.println("PASS real RuntimeFeatures.register: definitions/installers exact, DPI before home-bar, remaining order preserved, required source base hooks and declared default-on installers execute");
         } finally {
             registry.close();
         }

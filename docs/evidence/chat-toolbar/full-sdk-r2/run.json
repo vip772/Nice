@@ -1,0 +1,14 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_payment_page_sdk.py"
+  ],
+  "cwd": "/root/Nice",
+  "output": "/tmp/nice-chat-toolbar-full-sdk-20261205-r2/sdk",
+  "log": "/tmp/nice-chat-toolbar-full-sdk-20261205-r2/sdk.log",
+  "started_at_utc": "2026-12-05T06:59:57.117567+00:00",
+  "status": "completed",
+  "returncode": 0,
+  "finished_at_utc": "2026-12-05T07:01:51.587671+00:00",
+  "validation_result": "PASS"
+}

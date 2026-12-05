@@ -32,6 +32,10 @@ internal fun FeaturesPage(model: com.nice.mm.SettingsModel, enabledCount: Int, r
         Categories.entries.filter { it.title.contains(normalizedQuery, ignoreCase = true) }
     }
 
+    if (ChatToolbarNavigation.owns(route)) {
+        ChatToolbarPage(model, requireNotNull(route), navigate, modifier)
+        return
+    }
     if (route == "group-leave-monitor" || route?.startsWith("group-leave-monitor/") == true) {
         GroupLeaveMonitorPage(model, requireNotNull(route), navigate, modifier)
         return

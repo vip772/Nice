@@ -294,9 +294,80 @@ public final class EntryLifecycleSharingChecks {
         System.out.println("PASS install rollback, every direct consumer last-unhook charged retry, poisoned-target refusal, retired callback suppression, duplicate/unknown/interface exclusions and after/handle quota refusal");
     }
 
+    private static void toolbarConstructors() throws Throwable {
+        Class<?> footer = com.tencent.mm.pluginsdk.ui.chat.ChatFooter.class;
+        List<Constructor<?>> constructors = List.of(
+                footer.getDeclaredConstructor(android.content.Context.class, android.util.AttributeSet.class),
+                footer.getDeclaredConstructor(android.content.Context.class, android.util.AttributeSet.class, int.class));
+        String toolbar = "chat_toolbar", floatingFooter = "floating_chat_footer";
+        for (Constructor<?> target : constructors) for (boolean toolbarFirst : new boolean[]{false, true})
+            for (boolean closeToolbar : new boolean[]{false, true}) {
+                List<Throwable> errors = new ArrayList<>();
+                try (RuntimeServices services = new RuntimeServices(api(), errors::add)) {
+                    List<String> trace = new ArrayList<>();
+                    FeatureInterceptor a = call -> { trace.add(floatingFooter + ":before"); Object result = call.proceed(); trace.add(floatingFooter + ":after"); return result; };
+                    FeatureInterceptor b = call -> { trace.add(toolbar + ":before"); Object result = call.proceed(); trace.add(toolbar + ":after"); return result; };
+                    AutoCloseable first = services.modify(target, toolbarFirst ? toolbar : floatingFooter, toolbarFirst ? b : a);
+                    AutoCloseable second = services.exclusiveModification(target, toolbarFirst ? floatingFooter : toolbar, toolbarFirst ? a : b);
+                    AutoCloseable toolbarLease = toolbarFirst ? first : second, footerLease = toolbarFirst ? second : first;
+                    check(NATIVE.size() == 1 && physical(services).used("floating_surface_sharing") == 1,
+                            "modify and exclusiveModification route exact constructor through one actual RuntimeServices adapter");
+                    check(physical(services).used(toolbar) == 0 && physical(services).used(floatingFooter) == 0
+                                    && budget(services, "handles").used(toolbar) == 1
+                                    && budget(services, "handles").used(floatingFooter) == 1
+                                    && budget(services, "handles").used("floating_surface_sharing") == 1,
+                            "actual constructor physical and per-owner subscriptions charged separately");
+                    XposedInterface.Hooker retired = NATIVE.get(target);
+                    Object receiver = target.getParameterCount() == 2 ? constructors.get(0).newInstance(null, null)
+                            : constructors.get(1).newInstance(null, null, 0);
+                    AtomicInteger calls = new AtomicInteger();
+                    invokeConstructor(target, retired, receiver, calls, trace, null);
+                    check(calls.get() == 1 && trace.equals(List.of(floatingFooter + ":before", toolbar + ":before", "host", toolbar + ":after", floatingFooter + ":after")),
+                            "actual constructor order independent of installation API and order");
+                    trace.clear(); RuntimeException expected = new IllegalStateException("fixture native constructor failure");
+                    try { invokeConstructor(target, retired, receiver, calls, trace, expected); throw new AssertionError("constructor failure swallowed"); }
+                    catch (RuntimeException actual) { check(actual == expected, "actual constructor error identity retained"); }
+                    check(calls.get() == 2 && trace.equals(List.of(floatingFooter + ":before", toolbar + ":before", "host")),
+                            "failed constructor executes once without post-success callbacks");
+                    (closeToolbar ? toolbarLease : footerLease).close(); trace.clear();
+                    invokeConstructor(target, NATIVE.get(target), receiver, calls, trace, null);
+                    String remaining = closeToolbar ? floatingFooter : toolbar;
+                    check(NATIVE.size() == 1 && trace.equals(List.of(remaining + ":before", "host", remaining + ":after")),
+                            "actual constructor peer survives independent owner close");
+                    (closeToolbar ? footerLease : toolbarLease).close(); trace.clear();
+                    invokeConstructor(target, retired, receiver, calls, trace, null);
+                    check(trace.equals(List.of("host")) && NATIVE.isEmpty() && physical(services).size() == 0
+                                    && budget(services, "handles").used() == 0 && errors.isEmpty(),
+                            "actual constructor retired callback is inert and all subscriptions release");
+                }
+            }
+        System.out.println("PASS actual RuntimeServices exact constructors through modify/exclusive APIs: both enable/close orders, host identity/once/error, peer survival and retired passthrough");
+    }
+    private static void invokeConstructor(Constructor<?> target, XposedInterface.Hooker hook, Object receiver,
+                                          AtomicInteger calls, List<String> trace, RuntimeException failure) throws Throwable {
+        List<Object> arguments = new ArrayList<>(Arrays.asList(target.getParameterCount() == 2
+                ? new Object[]{null, null} : new Object[]{null, null, 0}));
+        var chain = (XposedInterface.Chain) proxy(XposedInterface.Chain.class, (self, method, values) -> {
+            switch (method.getName()) {
+                case "getThisObject": return receiver;
+                case "getExecutable": return target;
+                case "getArgs": return arguments;
+                case "proceedWith": check(values[0] == receiver, "constructor native receiver identity retained"); break;
+                case "proceed": break;
+                default: throw new AssertionError(method);
+            }
+            calls.incrementAndGet(); trace.add("host");
+            if (failure != null) throw failure;
+            return null;
+        });
+        check(hook.intercept(chain) == null, "constructor native result retained");
+    }
+
     public static void reserveA() { }
     public static void reserveB() { }
     public static void reserveC() { }
+    public static void reserveD() { }
+    public static void reserveE() { }
 
     private static void sharedCapacity() throws Exception {
         List<Throwable> errors = new ArrayList<>();
@@ -308,9 +379,25 @@ public final class EntryLifecycleSharingChecks {
                     leases.add(services.after(target, IMMERSIVE, call -> {}));
                 }
                 leases.add(services.after(mainResume, "pinned_groups", call -> {}));
-                check(NATIVE.size() == 4 && physical(services).size() == 4, "all three lifecycle targets plus attached coexist");
+                Class<?> footer = com.tencent.mm.pluginsdk.ui.chat.ChatFooter.class;
+                for (Constructor<?> constructor : List.of(
+                        footer.getDeclaredConstructor(android.content.Context.class, android.util.AttributeSet.class),
+                        footer.getDeclaredConstructor(android.content.Context.class, android.util.AttributeSet.class, int.class))) {
+                    leases.add(services.modify(constructor, "chat_toolbar", FeatureInvocation::proceed));
+                    leases.add(services.exclusiveModification(constructor, "floating_chat_footer", FeatureInvocation::proceed));
+                }
+                leases.add(services.modify(com.tencent.mm.ui.KeyboardLinearLayout.class.getDeclaredMethod("onLayout",
+                        boolean.class, int.class, int.class, int.class, int.class), "floating_chat_header", FeatureInvocation::proceed));
+                leases.add(services.modify(com.tencent.mm.pluginsdk.ui.chat.ChattingUILayout.class.getDeclaredMethod("fitSystemWindows",
+                        android.graphics.Rect.class), "floating_chat_footer", FeatureInvocation::proceed));
+                check(NATIVE.size() == 8 && physical(services).size() == 8, "all three lifecycle and five floating targets coexist");
                 check(physical(services).used("entry_lifecycle_sharing") == 3
-                        && physical(services).used("floating_surface_sharing") == 1, "separate physical partitions charged exactly");
+                        && physical(services).used("floating_surface_sharing") == 5, "separate physical partitions charged exactly");
+                check(budget(services, "handles").used("floating_surface_sharing") == 5
+                                && budget(services, "handles").used("chat_toolbar") == 2
+                                && budget(services, "handles").used("floating_chat_footer") == 3
+                                && budget(services, "handles").used() == 23,
+                        "five physical floating handles and fifteen independent caller subscriptions total 23 with entry adapter");
                 check(budget(services, "handles").used(HIDDEN) == 4
                         && budget(services, "afterSubscriptions").used(IMMERSIVE) == 4, "per-feature subscriptions separate from physical targets");
                 check(physical(services).used(HIDDEN) == 0 && physical(services).observationSize() == 0, "shared calls spend no exclusive feature slots or generic targets");
@@ -328,9 +415,26 @@ public final class EntryLifecycleSharingChecks {
                 check(NATIVE.size() == 1, "capacity refusal is retryable after physical slots return");
             }
             check(NATIVE.isEmpty() && physical(services).size() == 0 && budget(services, "handles").used() == 0, "capacity test leaves zero residue");
+            Constructor<?> toolbarTarget = com.tencent.mm.pluginsdk.ui.chat.ChatFooter.class.getDeclaredConstructor(
+                    android.content.Context.class, android.util.AttributeSet.class);
+            var physicalReservations = new ArrayList<AutoCloseable>();
+            try {
+                for (String name : List.of("reserveA", "reserveB", "reserveC", "reserveD", "reserveE"))
+                    physicalReservations.add(physical(services).reserve(EntryLifecycleSharingChecks.class.getDeclaredMethod(name),
+                            "floating_surface_sharing"));
+                rejected(() -> services.modify(toolbarTarget, "chat_toolbar", FeatureInvocation::proceed), "full physical floating partition bypassed");
+                check(NATIVE.isEmpty() && budget(services, "handles").used() == 0,
+                        "actual floating physical quota rejection rolls back caller permit before installation");
+            } finally { for (AutoCloseable lease : physicalReservations) lease.close(); }
+            try (AutoCloseable retried = services.modify(toolbarTarget, "chat_toolbar", FeatureInvocation::proceed)) {
+                check(NATIVE.size() == 1 && physical(services).used("floating_surface_sharing") == 1,
+                        "actual floating physical refusal retries after exact capacity returns");
+            }
+            check(NATIVE.isEmpty() && physical(services).size() == 0 && budget(services, "handles").used() == 0,
+                    "floating capacity test leaves zero residue");
             check(errors.isEmpty(), "capacity failures do not hide callback errors");
         }
-        System.out.println("PASS three entry targets plus attached concurrent, physical/subscriber quotas separate, physical capacity refusal rollback and retry");
+        System.out.println("PASS three entry plus five floating targets concurrent, physical/subscriber quotas separate, both physical partition refusal rollback and retry");
     }
 
     private static void contracts() throws Exception {
@@ -357,8 +461,10 @@ public final class EntryLifecycleSharingChecks {
         var plan = new FeatureResourcePlan(FeatureDefinitions.all());
         check(plan.modifyingPartitions().get("entry_lifecycle_sharing") == 3 && plan.handlePartitions().get("entry_lifecycle_sharing") == 3L,
                 "three entry physical and physical handle slots");
-        check(plan.modifyingPartitions().get("floating_surface_sharing") == 3 && plan.modifyingPartitions().get("home_surface_sharing") == 5,
-                "existing physical partitions unchanged");
+        check(plan.modifyingPartitions().get("floating_surface_sharing") == 5
+                        && plan.handlePartitions().get("floating_surface_sharing") == 5L
+                        && SharedFloatingTargets.CAPACITY == 5 && plan.modifyingPartitions().get("home_surface_sharing") == 5,
+                "five audited floating physical/handle slots and existing home partition");
         var key = new com.nice.mm.core.config.SettingKey<>("entry_lifecycle_sharing.enabled", "entry_lifecycle_sharing",
                 Boolean.class, false, 1, com.nice.mm.core.config.BackupPolicy.INCLUDE, value -> true);
         FeatureDefinition sample = definition(HIDDEN);
@@ -373,7 +479,7 @@ public final class EntryLifecycleSharingChecks {
         resume = com.tencent.mm.ui.MoreTabUI.class.getDeclaredMethod("onResume");
         mainResume = com.tencent.mm.ui.conversation.MainUI.class.getDeclaredMethod("onResume");
         attached = com.tencent.mm.pluginsdk.ui.chat.ChatFooter.class.getDeclaredMethod("onAttachedToWindow");
-        try { contracts(); lifecycle(); failures(); sharedCapacity(); }
+        try { contracts(); lifecycle(); failures(); toolbarConstructors(); sharedCapacity(); }
         catch (Exception | Error failure) { throw failure; }
         catch (Throwable failure) { throw new AssertionError(failure); }
         System.out.println("PASS " + assertions + " manager assertions; current RuntimeServices/FeatureRegistry and audited exact predicates.");

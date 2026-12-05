@@ -1,0 +1,11 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_payment_page_sdk.py"
+  ],
+  "sdk_output": "/tmp/nice-chat-toolbar-integrated-sdk-20261205-r1",
+  "started_at_utc": "2026-12-05T06:32:47.910715+00:00",
+  "finished_at_utc": "2026-12-05T06:38:56.789484+00:00",
+  "exit_code": 1,
+  "boundary": "Full working-tree SDK36/API102/Compose compilation only; no Gradle/APK/R8/ART/device acceptance"
+}

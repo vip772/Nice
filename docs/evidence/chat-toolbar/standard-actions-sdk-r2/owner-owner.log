@@ -1,0 +1,6 @@
+PASS actual cached Footer detach/reattach: 20 rounds, no resume/reconstruct/reinstall, late action gate and destroy cleanup
+PASS actual worker close idempotence: 20 repeated closes, cancelled callback replay and zero queued cleanup
+PASS actual owner limits: 32/33 footer+panel slots including failed retirement, explicit retry, real 8MiB cache charge and 104/105 callback refusal
+PASS actual owner deferred cleanup: failed listener removal keeps cache/owned charge and blocks replacement until retry completes
+PASS actual partial installation rollback: every native hook position, lifecycle register-then-throw and bootstrap refusal; zero resources then explicit retry
+PASS 894 actual ChatToolbarRuntime owner assertions; Android/host/API102 bodies are explicit JVM doubles, no ART/R8/pixels/sends/performance acceptance

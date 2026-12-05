@@ -42,6 +42,7 @@ public final class FloatingGroupStatisticsSettingChecks {
         check(FeatureResourcePlan.MAX_CACHE_BYTES == 528L * 1024 * 1024
                 + GroupMemberHistorySettings.STATE_BYTES + FloatingGroupStatisticsSettings.FRIEND_DIRECT_STATE_BYTES
                 + 6L * 1024 * 1024 + GroupLeaveMonitorSettings.STATE_BYTES + GroupRenameMonitorSettings.STATE_BYTES
+                + ChatToolbarSettings.STATE_BYTES
                 && plan.total(FeatureBudget::cacheBytes) <= FeatureResourcePlan.MAX_CACHE_BYTES,
                 "Audited whole directory admission includes independent friend-direct and real-tail claims");
         check(plan.partitions(FeatureBudget::cacheBytes).get(definition.id()) == FloatingGroupStatisticsSettings.STATE_BYTES, "Generated owner partition matches definition");

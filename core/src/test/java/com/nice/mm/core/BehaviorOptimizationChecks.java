@@ -184,6 +184,6 @@ public final class BehaviorOptimizationChecks {
     }
     public static void main(String[] args) throws Exception {
         config(args); allOwners(); reentrant(); concurrent(); cleanupFailure();
-        System.out.println("PASS behavior equivalence: " + checks + " assertions; 52 real definition owners x20 cycles; JVM only");
+        System.out.println("PASS behavior equivalence: " + checks + " assertions; " + com.nice.mm.core.feature.FeatureDefinitions.all().size() + " real definition owners x20 cycles; JVM only");
     }
 }

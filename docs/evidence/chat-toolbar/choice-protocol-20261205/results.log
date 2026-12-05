@@ -1,0 +1,3 @@
+PASS duplicate-preserving indices, complete Unicode/long labels, 256 options and existing six-color palette
+PASS blank/back/remote/destroy/range cancellation, missing/dead host, touch/key/resume guards, recreation, late callbacks and post refusal
+PASS strict UTF-8/wire/JSON validation, empty/over-count/over-length rejection, exact 512KiB admission and one-byte overflow cancellation

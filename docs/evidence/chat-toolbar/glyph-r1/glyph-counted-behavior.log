@@ -1,0 +1,1 @@
+PASS full production 16 glyphs; nonempty geometry, 16000 draws without rebuilding, alpha/filter invalidation and empty bounds; graphics doubles, no pixel claim

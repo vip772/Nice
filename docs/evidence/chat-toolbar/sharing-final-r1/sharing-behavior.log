@@ -1,0 +1,1 @@
+PASS toolbar production sharing: 505 assertions; exact constructors, dual owners, seven attached consumers, two enable/close orders, host identity/once/error, quota, partial rollback, late passthrough, retry and 20 cycles; no ART

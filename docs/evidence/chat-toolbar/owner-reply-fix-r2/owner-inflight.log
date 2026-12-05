@@ -1,0 +1,2 @@
+PASS conditional real owner ordering: index then resume then same-chat a1/c1 before actual worker entry sends once, changed target refuses and never replays; real 3180 ordering remains unverified
+PASS 66 actual ChatToolbarRuntime owner assertions; Android/host/API102 bodies are explicit JVM doubles, no ART/R8/pixels/sends/performance acceptance

@@ -11,7 +11,8 @@ public final class FeatureResourcePlan {
     // These are admission weights, not measured process RAM; owner partitions remain independent.
     public static final long MAX_CACHE_BYTES = (98L + 4L + 128L + 136L + 52L + 33L + 28L + 32L + 17L) * 1024 * 1024
             + GroupMemberHistorySettings.STATE_BYTES + FloatingGroupStatisticsSettings.FRIEND_DIRECT_STATE_BYTES
-            + 6L * 1024 * 1024 + GroupLeaveMonitorSettings.STATE_BYTES + GroupRenameMonitorSettings.STATE_BYTES;
+            + 6L * 1024 * 1024 + GroupLeaveMonitorSettings.STATE_BYTES + GroupRenameMonitorSettings.STATE_BYTES
+            + ChatToolbarSettings.STATE_BYTES;
     private final Map<String, FeatureBudget> budgets;
     public FeatureResourcePlan(Collection<FeatureDefinition> definitions) {
         if (definitions.isEmpty() || definitions.size() > MAX_FEATURES)
@@ -74,7 +75,8 @@ public final class FeatureResourcePlan {
         addAdapter(result, "home_surface_sharing", 5);
         addAdapter(result, "view_group_touch_sharing", 3);
         addAdapter(result, "event_dispatch_sharing", 1);
-        addAdapter(result, "floating_surface_sharing", 3);
+        // Three existing layout methods plus the two exact shared ChatFooter constructors.
+        addAdapter(result, "floating_surface_sharing", 5);
         // MoreTabUI create/resume and MainUI resume; existing observers share the same native call.
         addAdapter(result, "entry_lifecycle_sharing", 3);
         addAdapter(result, "home_bar_sharing", 5);

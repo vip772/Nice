@@ -1,21 +1,31 @@
 package com.nice.mm.runtime;
 
-import java.lang.reflect.Executable;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Member;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
 
-/** Only the three audited 3180 chat layout contracts share floating mutations and success observers. */
+/** Only the five audited 3180 chat layout contracts share floating mutations and success observers. */
 final class SharedFloatingTargets {
+    static final int CAPACITY = 5;
     private SharedFloatingTargets() { }
 
-    static int order(Executable executable, String feature) {
+    static int order(Member member, String feature) {
+        if (member instanceof Constructor<?>) return feature.equals("floating_chat_footer") ? 1 : 3;
         // Only the exact attached contract admits this owner; existing consumers keep their order.
         return feature.equals(SharedEntryLifecycleTargets.OWNER) ? -1 : SharedChatBindings.order(feature);
     }
 
-    static boolean accepts(Executable executable, String feature) {
-        if (!(executable instanceof Method method) || Modifier.isStatic(method.getModifiers())
+    static boolean accepts(Member member, String feature) {
+        if (member instanceof Constructor<?> constructor) {
+            if (!constructor.getDeclaringClass().getName().equals("com.tencent.mm.pluginsdk.ui.chat.ChatFooter")
+                    || !(feature.equals("floating_chat_footer") || feature.equals("chat_toolbar"))) return false;
+            Class<?>[] parameters = constructor.getParameterTypes();
+            return Arrays.equals(parameters, new Class<?>[]{android.content.Context.class, android.util.AttributeSet.class})
+                    || Arrays.equals(parameters, new Class<?>[]{android.content.Context.class, android.util.AttributeSet.class, int.class});
+        }
+        if (!(member instanceof Method method) || Modifier.isStatic(method.getModifiers())
                 || Modifier.isAbstract(method.getModifiers())) return false;
         String owner = method.getDeclaringClass().getName();
         boolean header = feature.equals("floating_chat_header");

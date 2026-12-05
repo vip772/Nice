@@ -26,7 +26,11 @@ FIXTURES = {
     'com/tencent/mm/ui/conversation/MainUI.java': '''package com.tencent.mm.ui.conversation;
         public class MainUI { public void onResume() {} public void onPause() {} }''',
     'com/tencent/mm/pluginsdk/ui/chat/ChatFooter.java': '''package com.tencent.mm.pluginsdk.ui.chat;
-        public class ChatFooter { public void onAttachedToWindow() {} public void onDetachedFromWindow() {} }''',
+        public class ChatFooter {
+            public ChatFooter(android.content.Context context, android.util.AttributeSet attrs) {}
+            public ChatFooter(android.content.Context context, android.util.AttributeSet attrs, int style) {}
+            public void onAttachedToWindow() {} public void onDetachedFromWindow() {}
+        }''',
     'com/tencent/mm/pluginsdk/ui/chat/ChattingUILayout.java': '''package com.tencent.mm.pluginsdk.ui.chat;
         public class ChattingUILayout { public boolean fitSystemWindows(android.graphics.Rect value) { return true; } }''',
     'com/tencent/mm/ui/KeyboardLinearLayout.java': '''package com.tencent.mm.ui;

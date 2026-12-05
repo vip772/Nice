@@ -1,0 +1,23 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_floating_install.py",
+    "--sdk",
+    "/tmp/nice-chat-toolbar-full-sdk-20261205-r2/sdk/runtime",
+    "--work",
+    "/tmp/nice-chat-toolbar-floating-install-sdk-r2"
+  ],
+  "cwd": "/root/Nice",
+  "started_at_utc": "2026-12-05T07:04:26.112315+00:00",
+  "finished_at_utc": "2026-12-05T07:05:14.677344+00:00",
+  "exit_code": 0,
+  "sdk_validation": "/tmp/nice-chat-toolbar-full-sdk-20261205-r2/sdk/validation.json",
+  "sdk_result": "PASS",
+  "sdk_validation_sha256": "0ec59c6d4bb2f9e8a69618e6729c6a0d36e47b8b3f46070b10dfc71d3f60740e",
+  "sdk_changed_inputs": [],
+  "work": "/tmp/nice-chat-toolbar-floating-install-sdk-r2",
+  "actions_inputs_changed_before_floating": [],
+  "actions_inputs_changed_after_floating": [],
+  "floating_source_stability": "Original floating driver compares selected source/fixture/compiler-script fingerprints before and after all four suites; copied on success",
+  "boundary": "Real floating production installers; explicit JVM Android/host/API102 bodies, no ART/R8/pixels/network or performance acceptance"
+}

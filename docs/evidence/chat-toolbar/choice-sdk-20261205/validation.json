@@ -1,0 +1,16 @@
+{
+  "result": "PASS",
+  "fresh_inputs": [
+    "core/src/main/java/com/nice/mm/core/config/BackupPolicy.java",
+    "core/src/main/java/com/nice/mm/core/config/SettingKey.java",
+    "core/src/main/java/com/nice/mm/core/feature/ChatToolbarSettings.java",
+    "core/src/main/java/com/nice/mm/core/feature/GameEmojiResults.java",
+    "runtime/src/main/java/com/nice/mm/runtime/config/ReceiverTransport.java",
+    "app/src/main/java/com/nice/mm/HostSession.java",
+    "app/src/main/java/com/nice/mm/ChatToolbarChoiceActivity.kt",
+    "app/src/main/java/com/nice/mm/ui/choice/CapsuleChoices.kt",
+    "app/src/main/java/com/nice/mm/ui/choice/CapsuleChoiceOverlay.kt"
+  ],
+  "reused_dependencies": "/tmp/nice-group-leave-sdk-final-20261203-r1/sdk",
+  "boundary": "SDK36/Compose compilation of real Activity/HostSession/ReceiverTransport/core models/shared overlay. NiceTheme, MonetUiTheme and unrelated dependencies reused from prior SDK output. No full app/Gradle/APK/R8/ART or device layout/Binder acceptance."
+}

@@ -1,0 +1,11 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_project.py"
+  ],
+  "cwd": "/root/Nice",
+  "started_at_utc": "2026-12-05T07:10:17.261533+00:00",
+  "finished_at_utc": "2026-12-05T07:12:46.023596+00:00",
+  "exit_code": 0,
+  "boundary": "Final current working-tree JDK/source/project checks; does not replace Android/R8/ART/device acceptance"
+}

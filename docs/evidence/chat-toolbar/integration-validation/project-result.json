@@ -1,0 +1,10 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_project.py"
+  ],
+  "started_at_utc": "2026-12-05T06:32:47.910612+00:00",
+  "finished_at_utc": "2026-12-05T06:38:53.367783+00:00",
+  "exit_code": 0,
+  "boundary": "Actual merged working-tree project/JDK/source checks; Android/ART/rendering/performance not covered"
+}

@@ -14,6 +14,8 @@ final class RuntimeFeatures {
         Map<String, FeatureRegistry.Installer> installers = Map.ofEntries(
                 Map.entry(com.nice.mm.core.feature.FakeScanCameraSettings.ID,
                         context -> com.nice.mm.runtime.features.scan.FakeScanCameraFeature.install(context)),
+                Map.entry(com.nice.mm.core.feature.ChatToolbarSettings.ID,
+                        context -> com.nice.mm.runtime.features.chattoolbar.ChatToolbarFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.DpiSettings.ID,
                         context -> com.nice.mm.runtime.features.dpi.DpiFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.HalfScreenAlbumSettings.ID,

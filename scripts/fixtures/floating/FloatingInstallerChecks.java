@@ -184,15 +184,15 @@ public final class FloatingInstallerChecks {
                     session.set(first, true); session.enabled(first);
                     check(hooks.size() == (first.equals(HEADER) ? 11 : 13), "Exact single native count");
                     check(session.handles().used(first) == (first.equals(HEADER) ? 13 : 16), "Exact single per-owner handles");
-                    check(session.handles().used("floating_surface_sharing") == (first.equals(HEADER) ? 3 : 2)
-                            && session.handles().used() == (first.equals(HEADER) ? 16 : 18),
+                    check(session.handles().used("floating_surface_sharing") == (first.equals(HEADER) ? 3 : 4)
+                            && session.handles().used() == (first.equals(HEADER) ? 16 : 20),
                         "Single owner handles plus exact shared physical handles");
                     session.set(second, true); session.enabled(second);
                     check(hooks.size() == 22, "Combined Header11+Footer13-2shared =22 physical hooks");
                     check(session.handles().used(HEADER) == 13 && session.handles().used(FOOTER) == 16,
                         "Actual production Header13/Footer16 owner handle reservations");
-                    check(session.handles().used("floating_surface_sharing") == 3 && session.handles().used() == 32,
-                        "Three shared physical handles plus29 owner handles");
+                    check(session.handles().used("floating_surface_sharing") == 5 && session.handles().used() == 34,
+                        "Five shared physical handles plus29 owner handles");
                     String closes = firstClosesFirst ? first : second, remains = closes.equals(HEADER) ? FOOTER : HEADER;
                     session.set(closes, false); Handler.drain(); session.set(closes, false);
                     check(hooks.size() == (remains.equals(HEADER) ? 11 : 13), "Closing one owner retains exact other target set");
@@ -201,7 +201,7 @@ public final class FloatingInstallerChecks {
                 }
             }
         }
-        System.out.println("PASS actual installers:80 combined two-enable/two-close order cycles; Header11 physical/13 owner+3 shared=16 general handles; Footer13 physical/16 owner+2 shared=18 general handles; combined22 physical/29 owner+3 shared=32 general handles");
+        System.out.println("PASS actual installers:80 combined two-enable/two-close order cycles; Header11 physical/13 owner+3 shared=16 general handles; Footer13 physical/16 owner+4 shared=20 general handles; combined22 physical/29 owner+5 shared=34 general handles");
     }
     private static void installationFailures() throws Exception {
         for (String id : List.of(HEADER, FOOTER)) for (int failure = 1; failure <= (id.equals(HEADER) ? 11 : 13); failure++) {

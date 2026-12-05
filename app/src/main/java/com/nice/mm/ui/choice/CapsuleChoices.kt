@@ -27,6 +27,10 @@ internal object CapsuleChoices {
         option(result.value(), if (type == GameEmojiResults.DICE) result.value().toString() else result.label(), index)
     }
 
+    fun quickReplies(replies: List<String>): List<CapsuleChoice> = replies.mapIndexed { index, label ->
+        option(index, label, index % palette.size)
+    }
+
     private fun option(value: Int, label: String, color: Int): CapsuleChoice {
         val (container, content) = palette[color]
         return CapsuleChoice(value, label, container, content)

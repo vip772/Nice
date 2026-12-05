@@ -1,0 +1,4 @@
+Exception in thread "main" java.lang.AssertionError: same native Activity/Footer/talker a1/c1 after selected reply was queued preserves the in-flight send
+	at fixture.NativeActionChecks.check(NativeActionChecks.java:41)
+	at fixture.NativeActionChecks.replyInFlightTransition(NativeActionChecks.java:517)
+	at fixture.NativeActionChecks.main(NativeActionChecks.java:530)

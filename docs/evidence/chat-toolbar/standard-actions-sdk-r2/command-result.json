@@ -1,0 +1,26 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_chat_toolbar.py",
+    "--suite",
+    "actions",
+    "--sdk-output",
+    "/tmp/nice-chat-toolbar-full-sdk-20261205-r2/sdk",
+    "--work",
+    "/tmp/nice-chat-toolbar-standard-actions-sdk-r2",
+    "--report-dir",
+    "/root/Nice/docs/evidence/chat-toolbar/standard-actions-sdk-r2"
+  ],
+  "cwd": "/root/Nice",
+  "started_at_utc": "2026-12-05T07:03:17.135684+00:00",
+  "finished_at_utc": "2026-12-05T07:03:51.196185+00:00",
+  "exit_code": 0,
+  "sdk_validation": "/tmp/nice-chat-toolbar-full-sdk-20261205-r2/sdk/validation.json",
+  "sdk_result": "PASS",
+  "sdk_validation_sha256": "0ec59c6d4bb2f9e8a69618e6729c6a0d36e47b8b3f46070b10dfc71d3f60740e",
+  "sdk_changed_inputs": [],
+  "work": "/tmp/nice-chat-toolbar-standard-actions-sdk-r2",
+  "per_step_results": "/root/Nice/docs/evidence/chat-toolbar/standard-actions-sdk-r2/results.json",
+  "source_stability": "Owner driver checks actual core/shared/runtime/toolbar/fixture input fingerprints before and after; copied on success",
+  "boundary": "Real production owners compiled; Android/host/API102 bodies are JVM doubles; no ART/R8/device pixels/network or performance acceptance"
+}
