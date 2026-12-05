@@ -1,0 +1,21 @@
+{
+  "result": "PASS",
+  "production_changed": [
+    "app/src/main/java/com/nice/mm/ui/FeatureScreens.kt",
+    "app/src/main/java/com/nice/mm/ui/VoiceExtensionPage.kt"
+  ],
+  "source_review": [
+    "Two direct PaymentSwitchRow controls identical to N转发 component",
+    "Group, catalog search and enabled-feature routes all render the same page",
+    "List is hidden when conversion is disabled; no config clearing",
+    "List save, cancel, system back and disabled-route fallback return to voice-extension",
+    "Group and catalog alias back return to category-chat",
+    "Unchanged SettingsModel persists original independent keys and updates enabled catalog",
+    "No runtime/core/codec/Hook/shared-adapter/budget/version changes"
+  ],
+  "diff_check_exit_code": 0,
+  "scope": "Current worktree source and navigation review only; not Compose rendering or device acceptance",
+  "sdk_input_count": 983,
+  "sdk_inputs_changed_after_compile": [],
+  "jdk": "17 /usr/lib/jvm/java-17-openjdk-arm64"
+}

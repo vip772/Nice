@@ -42,7 +42,7 @@ internal object FeatureScreens {
             return
         }
         if (VoiceExtensionNavigation.owns(route)) {
-            VoiceExtensionPage(model, route, navigate)
+            VoiceExtensionPage(model, navigate)
             return
         }
         if (route == com.nice.mm.core.feature.MessageBubbleSettings.ROUTE || route.startsWith(com.nice.mm.core.feature.MessageBubbleSettings.ROUTE + "/")) {
