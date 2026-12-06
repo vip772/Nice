@@ -7,7 +7,7 @@ import java.nio.file.*;
 import java.util.*;
 
 /** Compiled separately with each revision's real store/archive/media code. Platform APIs are doubles. */
-public final class StoreArchiveTool {
+public final class StoreArchiveTool { private static final String FEATURE = System.getProperty("nice.compat.feature", "disable_hot_update.enabled");
     private static void check(boolean condition) {
         if (!condition) throw new AssertionError("Historical store/archive round trip");
     }
@@ -17,7 +17,7 @@ public final class StoreArchiveTool {
         String action = args[0];
         if (action.equals("create")) {
             var values = new TreeMap<String,Object>(ConfigStore.SCHEMA.defaults());
-            values.put("disable_hot_update.enabled", Boolean.valueOf(args[3]));
+            values.put(FEATURE, Boolean.valueOf(args[3]));
             values.put(ConfigSchema.LOGGING_ENABLED.id(), true);
             values.put("input_hint.template", "规则${totalMsg}\n名单😀");
             for (var slot : FloatingHomeBarSettings.SLOTS) {
@@ -33,14 +33,14 @@ public final class StoreArchiveTool {
             values.put(FloatingHomeBarSettings.CUSTOM_ICONS.id(), false);
             store.updateAll(values);
         } else {
-            try (var input = Files.newInputStream(Path.of(args[2]))) { store.restore(input); }
-            if (action.equals("edit")) {
-                check(ConfigStore.SCHEMA.keys().stream().noneMatch(key -> key.id().equals("disable_hot_update.enabled")));
+            if (!action.endsWith("-local")) try (var input = Files.newInputStream(Path.of(args[2]))) { store.restore(input); }
+            if ((action.equals("edit") || action.equals("edit-local"))) {
+                check(ConfigStore.SCHEMA.keys().stream().noneMatch(key -> key.id().equals(FEATURE)));
                 store.update(ConfigSchema.LOGGING_ENABLED.id(), false);
                 store.update(FloatingHomeBarSettings.SLOTS.get(0).label().id(), "旧版已编辑");
-            } else if (action.equals("verify")) {
+            } else if ((action.equals("verify") || action.equals("verify-local"))) {
                 var values = store.read();
-                check(Boolean.valueOf(args[4]).equals(values.get("disable_hot_update.enabled")));
+                check(Boolean.valueOf(args[4]).equals(values.get(FEATURE)));
                 check(Boolean.FALSE.equals(values.get(ConfigSchema.LOGGING_ENABLED.id())));
                 check("规则${totalMsg}\n名单😀".equals(values.get("input_hint.template")));
                 check("旧版已编辑".equals(values.get(FloatingHomeBarSettings.SLOTS.get(0).label().id())));

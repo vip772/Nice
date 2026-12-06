@@ -1,0 +1,52 @@
+PASS new group mute settings 17 assertions
+PASS configuration forward compatibility 88 assertions
+PASS hot-update schema/backup/upgrade/process-family/optional DEX/strict API/error/capacity: 39 assertions; no ART acceptance
+RESOURCE_TOTAL features=63 modifying=523 handles=1320 owned=498 capabilities=66 tasks=147 entries=22463 cacheBytes=777748480
+PASS voice transfer independent defaults, all eight combinations, persistence/backup, old schema, existing scope and catalog
+PASS fake voice settings, eight independent states, 1/5/60 bounds, persistence/backup, prior-schema migration and catalog
+RESOURCE_TOTAL features=63 modifying=522->523 handles=1318->1320 owned=497->498 leases=65->66 cacheBytes=777748480 cacheLimit=777781248
+PASS voice defaults, scope boundaries, persistence/backup, old schema and search
+RESOURCE_TOTAL modifying=523 handles=1320 cacheBytes=777748480 cacheLimit=777781248
+PASS ChatToolbarSettingChecks: 176 assertions; pure Java settings/JSON/backup boundaries
+PASS fake scan default-off/category/search/one activation/persistence/backup/old-schema migration and exact resource declaration
+PASS exact multi DEX query identity/signatures/split dedup/cache/unique ambiguity/capacity/negative cache/worker/close-race; backend is a double
+PASS DPI schema/backup/migration/invalid rejection/process restart latch: 301 assertions
+CONFIG keys=556 encoded bytes=23007
+REENTRANT [a:next, c:next] errors=3
+PASS behavior equivalence: 688 assertions; 63 real definition owners x20 cycles; JVM only
+PASS group rename config/schema/catalog/local+backup/old migration/declared budget
+PASS group rename configuration validation, round-trip semantics and capacity refusal
+PASS source template/group/global precedence, null vs empty, all send modes/orders and four activation combinations
+PASS group rename member/roomdata parser, displayname fallback and unsafe alignment refusal
+PASS group rename baseline, roomdata changes, 15s warmup, bulk suppression, five-second dedup and cleanup
+PASS exact room/byte/dedup limits, unchanged state on refusal, expiration and 9/10 rename threshold
+PASS membership monitor real schema/catalog, eight independent switch combinations, full persistence/backup, old-schema migration and corrupt/type refusal
+friend_direct_cache_bytes=17825792 declared_cache_bytes=777748480 ceiling_bytes=777781248 remaining_bytes=32768
+PASS friend direct: default-off INCLUDE key, independent activation/catalog, persistence/backup/old migration and exact resource partition with one-byte overflow refusal
+PASS history default-off, persistence/backup round trips, old backup migration, corrupt/oversize/type rejection and real catalogs
+PASS group history identity ordering, invalid profiles, and native row anchors
+PASS group nickname width definition, default-off backup, search, route and resource admission
+PLAN features=63, exclusiveModifying=523, handles=1320, owned=498, tasks=147, cacheEntries=22463, cacheBytes=777748480/777781248, after=244, leases=66, sessionObjects=1614; declarations, not measured RAM
+PASS message-menu-grid core: 342 assertions; 24 settings states, local/backup migration, real declaration quotas, pending cleanup, rollback, late callbacks and 20 generations; no native/UI acceptance
+PASS hidden entries: seven default-off INCLUDE switches, 128 activation/mapping states, retained hot-update owner, all-off cleanup, local+backup round trips, old/missing fields and invalid types
+notification_member_fixture_count=1000 member_chars=29999 dual_list_json_bytes=60425 max_rules=1024 compact_rule_limit=1024
+notification_cache_before_bytes=744194048 after_bytes=777748480 ceiling_bytes=777781248 remaining_bytes=32768
+PASS notification settings: 390 assertions; 23-field source fixtures/defaults, exact-disabled precedence, 3 templates, legacy fallback, strict bounded JSON/UTF-8, first-rule precedence, 1024/1025 rule and 1000/1001 member capacity, dual full-group lists/member text limits, member/time semantics; INCLUDE backup and corrupt-input refusal, catalog/resource metadata
+PASS round avatar: 41 values/config+backup, old config defaults, invalid type/range, exact shared partition and resource totals
+PASS avatar settings: 12 INCLUDE fields, source defaults, canonical mappings, identity validation, no-truncation 128/129 boundary, replace/remove, and config/backup round-trips
+PASS leaf bubble model: 14 source slots, 16 INCLUDE settings, default-off, all 32 mode/direction/category combinations, same-kind fallback and config binary round-trip
+Boundary: not attachment archive, feature registration, Hook installation, UI or device acceptance
+PASS homepage colors: source grammar/native defaults, independent activation, backup/migration, catalog and 5+2 target/shared-contact-preference/4MiB declaration
+PASS system time style independent default-off switch x three modes, preserved style, complete backup/restore, old backup defaults, validation and catalog
+PASS floating home bar settings: 18 live INCLUDE keys, fixed four-page identity, retired page settings read-and-discard from old local/backup formats, invalid/corrupt input rejection, independent activation and catalog
+PASS floating extension: 14 registered settings, numeric/type/layout validation, complete persistence/backup and old-config restore, four independent activation states, search/routes
+Exception in thread "main" java.lang.AssertionError: Audited whole directory admission includes independent friend-direct and real-tail claims
+	at com.nice.mm.core.FloatingGroupStatisticsSettingChecks.check(FloatingGroupStatisticsSettingChecks.java:10)
+	at com.nice.mm.core.FloatingGroupStatisticsSettingChecks.main(FloatingGroupStatisticsSettingChecks.java:42)
+PASS: business feature resource guardrails and prohibited-code fixtures
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_project.py", line 37, in <module>
+    subprocess.run(['java','-cp',output,'com.nice.mm.core.'+suite],check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-cp', '/tmp/nice-check-ogpc4vf1', 'com.nice.mm.core.FloatingGroupStatisticsSettingChecks']' returned non-zero exit status 1.

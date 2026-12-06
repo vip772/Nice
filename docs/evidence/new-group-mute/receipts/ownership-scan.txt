@@ -1,0 +1,14 @@
+runtime/src/main/java/com/nice/mm/runtime/host/groupmute/NativeGroupMute.java:38:        contactSync = method(type(loader, "com.tencent.mm.plugin.messenger.foundation.v"), "b",
+runtime/src/main/java/com/nice/mm/runtime/host/groupmute/NativeGroupMute.java:42:        members = method(type(loader, "b41.u1"), "m", List.class, true, String.class);
+runtime/src/main/java/com/nice/mm/runtime/host/groupmute/NativeGroupMute.java:43:        createdMembers = method(type(loader, "b41.u1"), "t", boolean.class, true,
+runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java:20:        memberName = HostReflection.findMethod(Class.forName("b41.u1", false, loader), "l", String.class, String.class);
+21: * Generation-owned chatroom write journal. Wrapper writes and raw SQL statements are copied as
+171:        if (!"chatroom".equalsIgnoreCase(table)) return null;
+185:        boolean members = inserted || deleted || values != null && values.containsKey("memberlist");
+188:        String room = value(values, "chatroomname");
+189:        if (room.isBlank() && where != null) room = PaymentWhereIdentity.find(where, args, "chatroomname");
+481:        boolean deleted = lower.startsWith("delete ") && lower.contains("chatroom");
+483:                && lower.contains("chatroom");
+484:        boolean updated = lower.startsWith("update ") && lower.contains("chatroom");
+486:        boolean members = inserted || deleted || updated && lower.contains("memberlist");
+607:                && (value.endsWith("@chatroom") || value.endsWith("@im.chatroom"));

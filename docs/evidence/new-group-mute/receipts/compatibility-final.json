@@ -1,0 +1,34 @@
+{
+  "previous": "28f5a6cd20451b54cc1e5d90671c905c92b6ed7c",
+  "current": "worktree",
+  "feature": "new_group_mute.enabled",
+  "formats": [
+    3,
+    3
+  ],
+  "minimum_published_compatible_baseline": null,
+  "cases": [
+    {
+      "enabled": false,
+      "path": "retained storage -> previous edit -> current",
+      "result": "PASS"
+    },
+    {
+      "enabled": false,
+      "path": "backup -> previous import/edit/export -> current import",
+      "result": "PASS"
+    },
+    {
+      "enabled": true,
+      "path": "retained storage -> previous edit -> current",
+      "result": "PASS"
+    },
+    {
+      "enabled": true,
+      "path": "backup -> previous import/edit/export -> current import",
+      "result": "PASS"
+    }
+  ],
+  "attachments_per_case": 4,
+  "boundary": "Real historical/current core, store/archive/media; Android/SQLite/AtomicFile/PNG/IPC doubles. Not coverage-install or device acceptance."
+}

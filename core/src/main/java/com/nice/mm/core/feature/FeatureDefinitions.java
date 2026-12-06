@@ -237,6 +237,12 @@ public final class FeatureDefinitions {
             RemoveRestrictionsSettings.ROUTE, RemoveRestrictionsSettings.TYPING,
             List.copyOf(RemoveRestrictionsSettings.SWITCHES), Set.of("com.tencent.mm"), Set.of(3180L), 20,
             RemoveRestrictionsSettings.SWITCHES, new FeatureBudget(14, 15, 0, 0, 0, 0, 0, 0, 1, 0)), new FeatureDefinition(FeatureCategory.GROUP,
+            NewGroupMuteSettings.ID, NewGroupMuteSettings.TITLE,
+            "群聊功能 新加群免打扰 自动群聊免打扰 新加入群聊 静音",
+            NewGroupMuteSettings.ROUTE, NewGroupMuteSettings.ENABLED, NewGroupMuteSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 4,
+            // Contact sync + successful create-members update; one deferred, bounded state owner.
+            new FeatureBudget(2, 3, 1, 0, 0, 1, NewGroupMuteSettings.STATE_BYTES, 0, 0, 0)), new FeatureDefinition(FeatureCategory.GROUP,
             GroupMemberHistorySettings.ID, GroupMemberHistorySettings.TITLE,
             "群聊功能 历史发言记录 群成员历史发言 群成员资料 消息历史",
             GroupMemberHistorySettings.ROUTE, GroupMemberHistorySettings.ENABLED, GroupMemberHistorySettings.ALL_SETTINGS,

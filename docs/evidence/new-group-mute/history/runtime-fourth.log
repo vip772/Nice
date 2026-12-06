@@ -1,0 +1,15 @@
+PASS retained SDK input identity: 1006 current production files; reused compilation, not a fresh build
+java.lang.IllegalArgumentException: Host DEX sources
+	at com.nice.mm.core.host.HostIdentity.<init>(HostIdentity.java:13)
+	at com.nice.mm.runtime.host.HostEnvironment.capture(HostEnvironment.java:4)
+	at com.nice.mm.runtime.features.groupmute.NewGroupMuteFeature.install(NewGroupMuteFeature.java:14)
+	at com.nice.mm.runtime.NewGroupMuteRuntimeChecks.lambda$registry$1(NewGroupMuteRuntimeChecks.java:30)
+	at com.nice.mm.core.feature.FeatureRegistry.lambda$apply$3(FeatureRegistry.java:84)
+	at com.nice.mm.core.feature.FeatureController.enable(FeatureController.java:78)
+	at com.nice.mm.core.feature.FeatureRegistry.apply(FeatureRegistry.java:84)
+	at com.nice.mm.runtime.NewGroupMuteRuntimeChecks.semantics(NewGroupMuteRuntimeChecks.java:50)
+	at com.nice.mm.runtime.NewGroupMuteRuntimeChecks.main(NewGroupMuteRuntimeChecks.java:165)
+Exception in thread "main" java.lang.AssertionError: exact real peak admitted
+	at com.nice.mm.runtime.NewGroupMuteRuntimeChecks.check(NewGroupMuteRuntimeChecks.java:20)
+	at com.nice.mm.runtime.NewGroupMuteRuntimeChecks.semantics(NewGroupMuteRuntimeChecks.java:52)
+	at com.nice.mm.runtime.NewGroupMuteRuntimeChecks.main(NewGroupMuteRuntimeChecks.java:165)

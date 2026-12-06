@@ -88,3 +88,6 @@ with tempfile.TemporaryDirectory(prefix='nice-restore-') as tmp:
     from check_config_store_compatibility import check_store_archives
     check_store_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android),
                          os.environ.get('NICE_CONFIG_STORE_COMPAT_REPORT'))
+    from check_new_group_mute_compatibility import check_direct_store_archives
+    check_direct_store_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android),
+                                os.environ.get('NICE_NEW_GROUP_MUTE_COMPAT_REPORT'))

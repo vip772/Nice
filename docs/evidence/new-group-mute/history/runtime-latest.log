@@ -1,0 +1,5 @@
+PASS retained SDK input identity: 1006 current production files; reused compilation, not a fresh build
+Exception in thread "main" java.lang.IllegalArgumentException: Invalid feature resource declaration
+	at com.nice.mm.core.feature.FeatureBudget.<init>(FeatureBudget.java:12)
+	at com.nice.mm.runtime.NewGroupMuteRuntimeChecks.lifecycle(NewGroupMuteRuntimeChecks.java:141)
+	at com.nice.mm.runtime.NewGroupMuteRuntimeChecks.main(NewGroupMuteRuntimeChecks.java:165)

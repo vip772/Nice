@@ -13,7 +13,8 @@ public final class FeatureResourcePlan {
             + GroupMemberHistorySettings.STATE_BYTES + FloatingGroupStatisticsSettings.FRIEND_DIRECT_STATE_BYTES
             + 6L * 1024 * 1024 + GroupLeaveMonitorSettings.STATE_BYTES + GroupRenameMonitorSettings.STATE_BYTES
             + ChatToolbarSettings.STATE_BYTES + VoiceToTextSettings.STATE_BYTES + VoicePreviewSettings.STATE_BYTES + GroupNicknameWidthSettings.STATE_BYTES
-            + ChatVoiceSaveSettings.STATE_BYTES + MultiVoiceForwardSettings.STATE_BYTES + MultiVoiceMergeSettings.STATE_BYTES;
+            + ChatVoiceSaveSettings.STATE_BYTES + MultiVoiceForwardSettings.STATE_BYTES + MultiVoiceMergeSettings.STATE_BYTES
+            + NewGroupMuteSettings.STATE_BYTES;
     private final Map<String, FeatureBudget> budgets;
     public FeatureResourcePlan(Collection<FeatureDefinition> definitions) {
         if (definitions.isEmpty() || definitions.size() > MAX_FEATURES)

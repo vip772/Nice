@@ -172,6 +172,10 @@ internal object FeatureScreens {
             GroupLeaveMonitorPage(model, route, navigate)
             return
         }
+        if (route == com.nice.mm.core.feature.NewGroupMuteSettings.ROUTE) {
+            NewGroupMutePage(model)
+            return
+        }
         if (route == GroupMemberHistorySettings.ROUTE) {
             GroupMemberHistoryPage(model)
             return
@@ -302,6 +306,12 @@ internal object FeatureScreens {
                 OutlinedCard(onClick = { navigate(MemberTitleSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text(MemberTitleSettings.TITLE, style = MaterialTheme.typography.titleMedium)
+                    }
+                }
+                OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.NewGroupMuteSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                    Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp),
+                        contentAlignment = androidx.compose.ui.Alignment.CenterStart) {
+                        Text(com.nice.mm.core.feature.NewGroupMuteSettings.TITLE, style = MaterialTheme.typography.titleMedium)
                     }
                 }
                 OutlinedCard(onClick = { navigate(GroupNicknameWidthSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {

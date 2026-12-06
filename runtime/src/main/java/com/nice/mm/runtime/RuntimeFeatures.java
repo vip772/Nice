@@ -24,6 +24,8 @@ final class RuntimeFeatures {
                         context -> com.nice.mm.runtime.features.media.HalfScreenAlbumFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.MessageMenuGridSettings.ID,
                         context -> com.nice.mm.runtime.features.menugrid.MessageMenuGridFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.NewGroupMuteSettings.ID,
+                        context -> com.nice.mm.runtime.features.groupmute.NewGroupMuteFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.GroupMemberHistorySettings.ID,
                         context -> com.nice.mm.runtime.features.grouphistory.GroupMemberHistoryFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.MeEntryVisibilitySettings.ID,

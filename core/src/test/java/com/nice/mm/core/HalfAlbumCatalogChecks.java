@@ -15,8 +15,8 @@ public final class HalfAlbumCatalogChecks {
         check(definition.budget().equals(new FeatureBudget(5, 5, 0, 0, 0, 0, 0, 0, 0, 0)), "Five targets/handles only");
         var plan = new FeatureResourcePlan(FeatureDefinitions.all());
         check(plan.total(FeatureBudget::cacheBytes) <= FeatureResourcePlan.MAX_CACHE_BYTES, "Global admission");
-        check(FeatureCatalog.all().size() == 62 && FeatureCatalog.all().stream().map(FeatureCatalog.Entry::id).distinct().count() == 62, "Unique catalog");
-        var totals = Map.of(FeatureCategory.CHAT, 25, FeatureCategory.APPEARANCE, 12, FeatureCategory.GROUP, 7,
+        check(FeatureCatalog.all().size() == 63 && FeatureCatalog.all().stream().map(FeatureCatalog.Entry::id).distinct().count() == 63, "Unique catalog");
+        var totals = Map.of(FeatureCategory.CHAT, 25, FeatureCategory.APPEARANCE, 12, FeatureCategory.GROUP, 8,
                 FeatureCategory.TRANSFER, 3, FeatureCategory.MOMENTS, 4, FeatureCategory.ADVANCED, 10, FeatureCategory.PLUGINS, 1);
         for (var category : FeatureCategory.values()) {
             check(FeatureCatalog.count(category) == totals.get(category), "Explicit membership " + category);

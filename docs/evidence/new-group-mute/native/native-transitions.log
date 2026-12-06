@@ -1,0 +1,24 @@
++------------------+------+--------------------------------------------------------------------------+-------------+
+| class_descriptor | name | descriptor                                                               | method_kind |
++------------------+------+--------------------------------------------------------------------------+-------------+
+| Lpe5/f;          | h    | Lpe5/f;->h(Ljava/lang/String;II)Lcom/tencent/mm/roomsdk/model/factory/a; | NULL        |
+| Lln/a;           | h    | Lln/a;->h(Ljava/lang/String;II)Lcom/tencent/mm/roomsdk/model/factory/a;  | virtual     |
+| Lpe5/g;          | h    | Lpe5/g;->h(Ljava/lang/String;II)Lcom/tencent/mm/roomsdk/model/factory/a; | virtual     |
+| Lr81/a;          | h    | Lr81/a;->h(Ljava/lang/String;II)Lcom/tencent/mm/roomsdk/model/factory/a; | virtual     |
+| Lpe5/f;          | h    | Lpe5/f;->h(Ljava/lang/String;II)Lcom/tencent/mm/roomsdk/model/factory/a; | virtual     |
++------------------+------+--------------------------------------------------------------------------+-------------+
++--------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------+
+| method                                                                               | callee                                                                                                                   |
++--------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------+
+| Lcom/tencent/mm/plugin/messenger/foundation/v;->b(Lpc5/yt4;Ljava/lang/String;[BZZI)V | Lcom/tencent/mm/plugin/messenger/foundation/a0;->R0(Lcom/tencent/mm/storage/y3;Lcom/tencent/mm/storage/y3;Lpc5/yt4;[BZ)V |
+| Lcom/tencent/mm/plugin/messenger/foundation/v;->b(Lpc5/yt4;Ljava/lang/String;[BZZI)V | Ltn3/t4;->R0(Lcom/tencent/mm/storage/y3;Lcom/tencent/mm/storage/y3;Lpc5/yt4;[BZ)V                                        |
+| Lcom/tencent/mm/plugin/messenger/foundation/z;->a(Ljava/lang/Object;)V               | Ltn3/u3;->R0(Lcom/tencent/mm/storage/y3;Lcom/tencent/mm/storage/y3;Lpc5/yt4;[BZ)V                                        |
++--------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------------------------------+
++------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------+
+| method                                                                                   | value                                                                                   |
++------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------+
+| Lb41/u1;->N(Ljava/lang/String;Ljava/lang/String;Lpc5/zz;IIILjava/lang/String;Lso/a;ZZI)Z | chatroomJoinInfo source:ModContact room:%s AddChatRoomScene:%d JoinTime:%d              |
+| Lpc5/a00;->toJSON()Ljava/lang/Object;                                                    | JoinTime                                                                                |
+| Lqn/w;->onGYNetEnd(IIILjava/lang/String;Lcom/tencent/mm/network/y0;[B)V                  | chatroomJoinInfo source:GetChatroomMemberDetail room:%s AddChatRoomScene:%d JoinTime:%d |
+| Lso/b;->toJSON()Ljava/lang/Object;                                                       | joinTime                                                                                |
++------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------+

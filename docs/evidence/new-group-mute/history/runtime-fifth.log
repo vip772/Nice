@@ -1,0 +1,6 @@
+PASS retained SDK input identity: 1006 current production files; reused compilation, not a fresh build
+Exception in thread "main" java.lang.AssertionError: released cacheBytes
+	at com.nice.mm.runtime.NewGroupMuteRuntimeChecks.check(NewGroupMuteRuntimeChecks.java:20)
+	at com.nice.mm.runtime.NewGroupMuteRuntimeChecks.released(NewGroupMuteRuntimeChecks.java:39)
+	at com.nice.mm.runtime.NewGroupMuteRuntimeChecks.semantics(NewGroupMuteRuntimeChecks.java:101)
+	at com.nice.mm.runtime.NewGroupMuteRuntimeChecks.main(NewGroupMuteRuntimeChecks.java:165)

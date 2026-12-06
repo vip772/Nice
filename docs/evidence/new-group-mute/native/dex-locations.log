@@ -1,0 +1,10 @@
++------------------+---------------+
+| class_descriptor | entry_name    |
++------------------+---------------+
+| Lpe5/f;          | classes.dex   |
+| Lpe5/f;          | classes13.dex |
+| Lt81/c;          | classes3.dex  |
+| Lpe5/f;          | classes8.dex  |
+| Lt81/c;          | classes8.dex  |
+| Lvu1/e;          | classes8.dex  |
++------------------+---------------+

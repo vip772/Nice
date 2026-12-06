@@ -1,0 +1,55 @@
+BRANCH dev
+HEAD 28f5a6cd20451b54cc1e5d90671c905c92b6ed7c
+ M app/src/main/java/com/nice/mm/ui/FeatureScreens.kt
+ M app/src/main/java/com/nice/mm/ui/NiceApp.kt
+ M core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java
+ M core/src/main/java/com/nice/mm/core/feature/FeatureResourcePlan.java
+ M core/src/test/java/com/nice/mm/core/CustomNotificationSettingChecks.java
+ M core/src/test/java/com/nice/mm/core/DisableHotUpdateChecks.java
+ M core/src/test/java/com/nice/mm/core/FloatingGroupStatisticsSettingChecks.java
+ M core/src/test/java/com/nice/mm/core/GroupNicknameWidthChecks.java
+ M core/src/test/java/com/nice/mm/core/HalfAlbumCatalogChecks.java
+ M core/src/test/java/com/nice/mm/core/UiFoundationChecks.java
+ M core/src/test/java/com/nice/mm/core/VoiceTransferSettingChecks.java
+ M runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java
+ M scripts/check_payment_restore_runtime.py
+ M scripts/check_project.py
+ M scripts/config_compat/StoreArchiveTool.java
+?? app/src/main/java/com/nice/mm/ui/NewGroupMutePage.kt
+?? core/src/main/java/com/nice/mm/core/feature/NewGroupMuteSettings.java
+?? core/src/test/java/com/nice/mm/core/NewGroupMuteChecks.java
+?? docs/NEW_GROUP_MUTE.md
+?? runtime/src/main/java/com/nice/mm/runtime/features/groupmute/
+?? runtime/src/main/java/com/nice/mm/runtime/host/groupmute/
+?? scripts/check_new_group_mute.py
+?? scripts/check_new_group_mute_compatibility.py
+?? scripts/fixtures/groupmute/
+?? scripts/new_group_mute_coexistence_fixtures.py
+?? scripts/new_group_mute_fixtures.py
+DIFF_RC 0
+
+EVIDENCE DIRECTORY
+ls: cannot access 'docs/evidence/new-group-mute': No such file or directory
+
+ROOT FILES
+.
+..
+.git
+.github
+.gitignore
+AGENTS.md
+README.md
+app
+build.gradle.kts
+core
+docs
+examples
+gradle
+gradle.properties
+gradlew
+gradlew.bat
+runtime
+script-engine
+scripts
+settings.gradle.kts
+tests

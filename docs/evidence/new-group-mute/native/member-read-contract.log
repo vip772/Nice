@@ -1,0 +1,11 @@
++---------+---------------------------------------------------------------------+-------------+
+| file_id | descriptor                                                          | method_kind |
++---------+---------------------------------------------------------------------+-------------+
+| 2       | Lcom/tencent/mm/storage/a3;->K1(Ljava/lang/String;)Ljava/util/List; | NULL        |
+| 4       | Lcom/tencent/mm/storage/a3;->K1(Ljava/lang/String;)Ljava/util/List; | NULL        |
+| 7       | Lcom/tencent/mm/storage/a3;->K1(Ljava/lang/String;)Ljava/util/List; | NULL        |
+| 10      | Lcom/tencent/mm/storage/a3;->K1(Ljava/lang/String;)Ljava/util/List; | NULL        |
+| 13      | Lcom/tencent/mm/storage/a3;->K1(Ljava/lang/String;)Ljava/util/List; | NULL        |
+| 14      | Lcom/tencent/mm/storage/a3;->K1(Ljava/lang/String;)Ljava/util/List; | NULL        |
+| 15      | Lcom/tencent/mm/storage/a3;->K1(Ljava/lang/String;)Ljava/util/List; | virtual     |
++---------+---------------------------------------------------------------------+-------------+

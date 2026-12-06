@@ -42,7 +42,7 @@ public final class GroupNicknameWidthChecks {
                         && definition.budget().equals(new FeatureBudget(1, 2, 1, 0, 0, 1,
                                 GroupNicknameWidthSettings.STATE_BYTES, 0, 0, 0)),
                 "One shared subscription, one owned state, and one bounded ledger are declared");
-        check(FeatureCatalog.count(FeatureCategory.GROUP) == 7
+        check(FeatureCatalog.count(FeatureCategory.GROUP) == 8
                         && FeatureCatalog.search("解除群成员昵称长度上限").stream()
                                 .anyMatch(item -> item.id().equals(definition.id())
                                         && item.route().equals(definition.route())),
@@ -53,7 +53,7 @@ public final class GroupNicknameWidthChecks {
                 "The existing two physical chat-name targets keep their partition");
         check(plan.total(FeatureBudget::cacheBytes) <= FeatureResourcePlan.MAX_CACHE_BYTES
                         && FeatureResourcePlan.MAX_CACHE_BYTES - plan.total(FeatureBudget::cacheBytes) == 32L * 1024,
-                "The 64 KiB ledger is included in the ceiling with the existing 32 KiB headroom preserved");
+                "The 64 KiB ledger and new group native working set retain 32 KiB headroom");
 
         var oldSchema = FeatureDefinitions.schema(FeatureDefinitions.all().stream()
                 .filter(item -> !item.id().equals(definition.id())).toList());

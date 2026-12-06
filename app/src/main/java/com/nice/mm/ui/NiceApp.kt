@@ -72,7 +72,8 @@ fun NiceApp(model: SettingsModel, initialRoute: String? = null) {
             featureRoute == com.nice.mm.core.feature.InputHintSettings.ROUTE || featureRoute == com.nice.mm.core.feature.EditMessageSettings.ROUTE || featureRoute == com.nice.mm.core.feature.ChatTimeStyleSettings.ROUTE || featureRoute == QuickReadSettings.ROUTE || featureRoute == RemoveRestrictionsSettings.ROUTE -> Categories.CHAT.route
             featureRoute == com.nice.mm.core.feature.HalfScreenAlbumSettings.ROUTE -> Categories.CHAT.route
             featureRoute == "swipe-quote" || featureRoute == "message-details" || MediaFeatureNavigation.isSettingsPage(featureRoute) -> Categories.CHAT.route
-            featureRoute == com.nice.mm.core.feature.GroupMemberHistorySettings.ROUTE ||
+            featureRoute == com.nice.mm.core.feature.NewGroupMuteSettings.ROUTE ||
+                featureRoute == com.nice.mm.core.feature.GroupMemberHistorySettings.ROUTE ||
                 featureRoute == GroupNicknameWidthSettings.ROUTE ||
                 featureRoute == GroupRealNameTailSettings.ROUTE ||
                 featureRoute == MemberTitleSettings.ROUTE ||
