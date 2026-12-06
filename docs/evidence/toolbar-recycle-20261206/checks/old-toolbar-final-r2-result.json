@@ -1,0 +1,22 @@
+{
+  "name": "old-toolbar-final-r2",
+  "command": [
+    "python3",
+    "scripts/check_chat_toolbar_runtime.py",
+    "--sdk",
+    "/tmp/nice-toolbar-recycle-20261206/sdk-final-r2/runtime",
+    "--runtime-source",
+    "/tmp/nice-toolbar-recycle-20261206/old/ChatToolbarRuntime.kt",
+    "--work",
+    "/tmp/nice-toolbar-recycle-20261206/old-toolbar-final-r2",
+    "--report-dir",
+    "/tmp/nice-toolbar-recycle-20261206/old-toolbar-final-r2-report",
+    "--suite",
+    "recovery"
+  ],
+  "environment": {},
+  "cwd": "/root/Nice",
+  "returncode": 1,
+  "seconds": 18.43,
+  "log": "/tmp/nice-toolbar-recycle-20261206/old-toolbar-final-r2.log"
+}

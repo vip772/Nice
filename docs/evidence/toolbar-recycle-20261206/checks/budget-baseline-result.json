@@ -1,0 +1,14 @@
+{
+  "name": "budget-baseline",
+  "command": [
+    "/usr/lib/jvm/java-17-openjdk-arm64/bin/java",
+    "-cp",
+    "/tmp/nice-toolbar-recycle-20261206/budget-final/baseline:/tmp/nice-toolbar-recycle-20261206/budget-final/current",
+    "BudgetDump"
+  ],
+  "cwd": "/root/Nice",
+  "returncode": 0,
+  "expected": 0,
+  "seconds": 0.42,
+  "log": "/tmp/nice-toolbar-recycle-20261206/budget-baseline.log"
+}

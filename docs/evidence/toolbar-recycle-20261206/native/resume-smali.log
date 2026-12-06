@@ -1,0 +1,225 @@
+# file_id=0 method_idx=25079 source="/tmp/wechat8078_dex/classes11.dex" entry="classes11.dex" descriptor="Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V"
+.method public L0()V
+    .registers 21
+
+    move-object/from16 v1, v20
+    const-string v0, "com/tencent/mm/ui/chatting/ChattingUIFragment"
+    const-string v2, "doResume"
+    const-string v3, "()V"
+    invoke-static {v0, v0, v2, v3, v1}, Lym0/a;->a(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;)V
+    invoke-super/range {v20 .. v20}, Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;->L0()V
+    invoke-virtual/range {v20 .. v20}, Lcom/tencent/mm/ui/FragmentActivitySupport;->getWindow()Landroid/view/Window;
+    move-result-object v4
+    if-eqz v4, :label_001e
+    invoke-virtual/range {v20 .. v20}, Lcom/tencent/mm/ui/FragmentActivitySupport;->getWindow()Landroid/view/Window;
+    move-result-object v4
+    const v5, 0x7f0609c8
+    invoke-virtual {v4, v5}, Landroid/view/Window;->setBackgroundDrawableResource(I)V
+    :label_001e
+    iget-object v4, v1, Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;->f:Lgk5/d;
+    iget-object v5, v4, Lgk5/d;->c:Lcom/tencent/mm/ui/chatting/manager/c;
+    const-class v6, Lak5/e1;
+    invoke-virtual {v5, v6}, Lcom/tencent/mm/ui/chatting/manager/c;->a(Ljava/lang/Class;)Leo/e;
+    move-result-object v5
+    check-cast v5, Lak5/e1;
+    if-eqz v5, :label_0032
+    check-cast v5, Lcom/tencent/mm/ui/chatting/component/qi;
+    iget v5, v5, Lcom/tencent/mm/ui/chatting/component/qi;->f:I
+    iput v5, v1, Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->x:I
+    :label_0032
+    iget-boolean v5, v4, Lgk5/d;->i:Z
+    const-string v6, "MicroMsg.ChattingUIFragment"
+    const/4 v7, 0x1
+    const/4 v8, 0x0
+    if-nez v5, :label_0084
+    invoke-virtual/range {v20 .. v20}, Lcom/tencent/mm/ui/MMFragment;->getContentView()Landroid/view/View;
+    move-result-object v4
+    if-eqz v4, :label_004c
+    invoke-virtual/range {v20 .. v20}, Lcom/tencent/mm/ui/MMFragment;->getContentView()Landroid/view/View;
+    move-result-object v4
+    invoke-virtual {v4}, Landroid/view/View;->isShown()Z
+    move-result v4
+    if-eqz v4, :label_004c
+    move v4, v7
+    goto :label_004d
+    :label_004c
+    move v4, v8
+    :label_004d
+    invoke-virtual/range {v20 .. v20}, Landroidx/fragment/app/Fragment;->getView()Landroid/view/View;
+    move-result-object v5
+    if-eqz v5, :label_005f
+    invoke-virtual/range {v20 .. v20}, Landroidx/fragment/app/Fragment;->getView()Landroid/view/View;
+    move-result-object v5
+    invoke-virtual {v5}, Landroid/view/View;->isShown()Z
+    move-result v5
+    if-eqz v5, :label_005f
+    move v5, v7
+    goto :label_0060
+    :label_005f
+    move v5, v8
+    :label_0060
+    iget-object v9, v1, Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->t:Lcom/tencent/mm/pluginsdk/ui/tools/u3;
+    invoke-interface {v9}, Lcom/tencent/mm/pluginsdk/ui/tools/u3;->getVisibility()I
+    move-result v9
+    if-nez v9, :label_0069
+    goto :label_006a
+    :label_0069
+    move v7, v8
+    :label_006a
+    invoke-static {v4}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v4
+    invoke-static {v5}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v5
+    invoke-static {v7}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v7
+    filled-new-array {v4, v5, v7}, [Ljava/lang/Object;
+    move-result-object v4
+    const-string/jumbo v5, "onResume fragment not foreground, return,  chatting contentview is show %b, viewShow %b listviewShow:%b"
+    invoke-static {v6, v5, v4}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    invoke-static {v1, v0, v0, v2, v3}, Lym0/a;->h(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    return-void
+    :label_0084
+    invoke-static {}, Lgp0/j1;->a()Z
+    move-result v5
+    if-nez v5, :label_0096
+    const-string v4, "account not ready, mabey not call onDestroy!!!"
+    invoke-static {v6, v4}, Lcom/tencent/mars/xlog/Log;->w(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-virtual/range {v20 .. v20}, Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->finish()V
+    invoke-static {v1, v0, v0, v2, v3}, Lym0/a;->h(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    return-void
+    :label_0096
+    iget-object v5, v1, Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->K:Lcom/tencent/mm/sdk/event/IListener;
+    invoke-virtual {v5}, Lcom/tencent/mm/sdk/event/IListener;->alive()V
+    iget-object v5, v1, Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L:Lcom/tencent/mm/sdk/event/IListener;
+    invoke-virtual {v5}, Lcom/tencent/mm/sdk/event/IListener;->alive()V
+    iget-object v5, v1, Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->s:Lak5/z;
+    check-cast v5, Lcom/tencent/mm/ui/chatting/adapter/k;
+    iput-boolean v7, v5, Lcom/tencent/mm/ui/chatting/adapter/k;->x1:Z
+    const-string v6, "MicroMsg.ChattingDataAdapterV3"
+    const-string v7, "adapter resume"
+    invoke-static {v6, v7}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-static {}, Lb41/h9;->b()Lb41/e;
+    move-result-object v6
+    invoke-virtual {v6}, Lb41/e;->v()Lvn3/m0;
+    move-result-object v6
+    iget-object v7, v5, Lcom/tencent/mm/ui/chatting/adapter/k;->Z1:Lvn3/h0;
+    invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
+    move-result-object v9
+    check-cast v6, Lcom/tencent/mm/storage/f9;
+    invoke-virtual {v6, v7, v9}, Lcom/tencent/mm/storage/f9;->b1(Lvn3/h0;Landroid/os/Looper;)V
+    const-class v6, Ldh0/u;
+    invoke-static {v6}, Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;
+    move-result-object v6
+    check-cast v6, Ldh0/u;
+    iget-object v7, v5, Lcom/tencent/mm/ui/chatting/adapter/k;->V1:Lcom/tencent/mm/pluginsdk/ui/span/z;
+    check-cast v6, Lch0/e;
+    invoke-virtual {v6, v7}, Lch0/e;->bj(Lcom/tencent/mm/pluginsdk/ui/span/z;)V
+    iget-object v6, v5, Lcom/tencent/mm/ui/chatting/adapter/k;->Y1:Lcom/tencent/mm/sdk/platformtools/e4;
+    const-wide/32 v9, 0x493e0
+    invoke-virtual {v6, v9, v10, v9, v10}, Lcom/tencent/mm/sdk/platformtools/e4;->c(JJ)V
+    iget-object v6, v5, Lcom/tencent/mm/ui/chatting/adapter/k;->Z:Ltm5/f0;
+    if-eqz v6, :label_00ef
+    new-instance v6, Landroid/os/Bundle;
+    invoke-direct {v6}, Landroid/os/Bundle;-><init>()V
+    const-string v7, "SCENE"
+    const/4 v9, 0x3
+    invoke-virtual {v6, v7, v9}, Landroid/os/BaseBundle;->putInt(Ljava/lang/String;I)V
+    iget-object v7, v5, Lcom/tencent/mm/ui/chatting/adapter/k;->Z:Ltm5/f0;
+    if-eqz v7, :label_00ef
+    sget-object v9, Lql5/n;->f:Lql5/n;
+    invoke-interface {v7, v9, v8, v6}, Ltm5/f0;->a(Lql5/n;ZLandroid/os/Bundle;)V
+    :label_00ef
+    iget-object v6, v5, Lcom/tencent/mm/ui/chatting/adapter/k;->a2:Lcom/tencent/mm/sdk/event/IListener;
+    if-eqz v6, :label_00f6
+    invoke-virtual {v6}, Lcom/tencent/mm/sdk/event/IListener;->alive()V
+    :label_00f6
+    iget-object v6, v5, Lcom/tencent/mm/ui/chatting/adapter/k;->W1:Lcom/tencent/mm/ui/chatting/adapter/ChattingDataAdapter$chatMsgChange$1;
+    invoke-virtual {v6}, Lcom/tencent/mm/sdk/event/IListener;->alive()V
+    invoke-virtual {v5}, Lcom/tencent/mm/view/recyclerview/WxRecyclerAdapter;->onResume()V
+    iget-object v11, v1, Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->s:Lak5/z;
+    if-nez v11, :label_0103
+    goto :label_013f
+    :label_0103
+    const-class v5, La53/mb;
+    invoke-static {v5}, Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;
+    move-result-object v5
+    check-cast v5, La53/mb;
+    iget-object v6, v1, Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->t:Lcom/tencent/mm/pluginsdk/ui/tools/u3;
+    invoke-interface {v6}, Lcom/tencent/mm/pluginsdk/ui/tools/u3;->c()Landroid/view/ViewGroup;
+    move-result-object v10
+    sget-object v6, Lra2/g;->d:Lra2/g;
+    const/4 v12, 0x2
+    const/4 v13, -0x1
+    const/4 v14, -0x1
+    const-wide/16 v15, 0x2
+    const-string/jumbo v17, "temp_6"
+    const/16 v18, 0x2
+    const/16 v19, 0x0
+    move-object v9, v5
+    check-cast v9, Lca1/h9;
+    invoke-virtual/range {v9 .. v19}, Lca1/h9;->jj(Landroid/view/View;Ljava/lang/Object;IIIJLjava/lang/String;IZ)V
+    invoke-virtual/range {v20 .. v20}, Lcom/tencent/mm/ui/MMFragment;->getContext()Landroid/app/Activity;
+    move-result-object v5
+    invoke-static {v5}, Lcom/tencent/mm/ui/report/KV17560Reporter;->c(Landroid/app/Activity;)Lcom/tencent/mm/ui/report/KV17560Reporter;
+    move-result-object v5
+    sget-object v6, Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->M:Ljava/lang/String;
+    iput-object v6, v5, Lcom/tencent/mm/ui/report/KV17560Reporter;->d:Ljava/lang/String;
+    iget-object v6, v4, Lgk5/d;->q:Ljava/lang/String;
+    iput-object v6, v5, Lcom/tencent/mm/ui/report/KV17560Reporter;->g:Ljava/lang/String;
+    invoke-virtual {v4}, Lgk5/d;->k()I
+    move-result v6
+    invoke-static {v6}, Lrk0/m2;->a(I)I
+    move-result v6
+    iput v6, v5, Lcom/tencent/mm/ui/report/KV17560Reporter;->f:I
+    :label_013f
+    sget-object v5, Lb41/h2;->a:Lb41/h2;
+    invoke-virtual {v4}, Lgk5/d;->x()Ljava/lang/String;
+    move-result-object v4
+    monitor-enter v5
+    :label_0146
+    sput-object v4, Lb41/h2;->b:Ljava/lang/String;
+    :label_0148
+    monitor-exit v5
+    iget-object v4, v1, Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->B:Lcom/tencent/mm/ui/chatting/view/MMChattingListView;
+    invoke-virtual {v4}, Lcom/tencent/mm/ui/chatting/view/MMChattingListView;->getListView()Lcom/tencent/mm/pluginsdk/ui/tools/u3;
+    move-result-object v4
+    instance-of v4, v4, Landroidx/recyclerview/widget/RecyclerView;
+    if-eqz v4, :label_0160
+    iget-object v4, v1, Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->G:Landroidx/recyclerview/widget/w2;
+    iget-object v5, v1, Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->B:Lcom/tencent/mm/ui/chatting/view/MMChattingListView;
+    invoke-virtual {v5}, Lcom/tencent/mm/ui/chatting/view/MMChattingListView;->getListView()Lcom/tencent/mm/pluginsdk/ui/tools/u3;
+    move-result-object v5
+    check-cast v5, Landroidx/recyclerview/widget/RecyclerView;
+    invoke-virtual {v4, v5, v8, v8}, Landroidx/recyclerview/widget/w2;->onScrolled(Landroidx/recyclerview/widget/RecyclerView;II)V
+    :label_0160
+    new-instance v4, Lcom/tencent/mm/ui/chatting/k9;
+    invoke-direct {v4, v1}, Lcom/tencent/mm/ui/chatting/k9;-><init>(Lcom/tencent/mm/ui/chatting/ChattingUIFragment;)V
+    iput-object v4, v1, Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->y:Lcom/tencent/mm/sdk/platformtools/j7;
+    invoke-virtual/range {v20 .. v20}, Lcom/tencent/mm/ui/MMFragment;->thisActivity()Landroidx/fragment/app/FragmentActivity;
+    move-result-object v4
+    instance-of v4, v4, Lcom/tencent/mm/ui/LauncherUI;
+    if-nez v4, :label_0177
+    invoke-virtual/range {v20 .. v20}, Lcom/tencent/mm/ui/MMFragment;->thisActivity()Landroidx/fragment/app/FragmentActivity;
+    move-result-object v4
+    instance-of v4, v4, Lcom/tencent/mm/ui/chatting/ChattingUI;
+    if-eqz v4, :label_018a
+    :label_0177
+    const-class v4, Lbg0/i;
+    invoke-static {v4}, Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;
+    move-result-object v4
+    check-cast v4, Lbg0/i;
+    invoke-virtual/range {v20 .. v20}, Lcom/tencent/mm/ui/MMFragment;->thisActivity()Landroidx/fragment/app/FragmentActivity;
+    move-result-object v5
+    iget-object v6, v1, Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->y:Lcom/tencent/mm/sdk/platformtools/j7;
+    check-cast v4, Lcom/tencent/mm/ui/feature/api/screenshot/q;
+    invoke-virtual {v4, v5, v6}, Lcom/tencent/mm/ui/feature/api/screenshot/q;->bj(Landroid/content/Context;Lcom/tencent/mm/sdk/platformtools/j7;)V
+    :label_018a
+    invoke-static {v1, v0, v0, v2, v3}, Lym0/a;->h(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    return-void
+    :label_018e
+    move-exception v0
+    move-object v2, v0
+    monitor-exit v5
+    throw v2
+    .catchall {:label_0146 .. :label_0148} :label_018e
+.end method

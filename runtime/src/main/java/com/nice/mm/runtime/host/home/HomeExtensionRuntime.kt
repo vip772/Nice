@@ -67,6 +67,7 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
     fun activityDestroyed(activity: Activity) {
         val stale = sessions.entries.filter { it.key.context === activity }
         stale.forEach { (list, session) -> session.dispose(); list.removeHeaderView(session.root); sessions.remove(list) }
+        pruneAdapterObservers(null)
     }
     // Run once per enable, not on scroll: existing lists do not receive setAdapter again.
     fun attachVisibleLists() {
@@ -91,6 +92,8 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
     }
     private fun attach(list: ListView) {
         if (destroyed || !services.isActive()) return
+        // Refuse an unowned third list before registering any per-adapter resource.
+        if (sessions[list] == null && sessions.size >= 2) return
         runCatching { installRecycleGuard(list) }.onFailure {
             services.feature.report(it); services.feature.abortInstallation(); return
         }
@@ -106,12 +109,31 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
     }
     private val guardedAdapters = mutableSetOf<java.lang.reflect.Method>()
     private val adapterClasses = mutableSetOf<Class<*>>()
-    private val observedAdapters = java.util.Collections.newSetFromMap(WeakHashMap<BaseAdapter, Boolean>())
+    // Owned by this runtime through HomeServices; obsolete adapters must not consume lifetime slots.
+    private class AdapterObservation(adapter: BaseAdapter, val observer: android.database.DataSetObserver) : AutoCloseable {
+        val adapter = WeakReference(adapter)
+        override fun close() { adapter.get()?.unregisterDataSetObserver(observer) }
+    }
+    private val observedAdapters = ArrayList<AdapterObservation>(2)
+    private fun nativeAdapter(list: ListView): ListAdapter? {
+        var adapter = list.adapter
+        while (adapter is HeaderViewListAdapter) adapter = adapter.wrappedAdapter
+        return adapter
+    }
+    private fun pruneAdapterObservers(incoming: ListView?) {
+        for (entry in observedAdapters.toList()) {
+            val adapter = entry.adapter.get()
+            if (adapter != null && (incoming?.let(::nativeAdapter) === adapter || sessions.keys.any { nativeAdapter(it) === adapter })) continue
+            entry.close() // Keep a failed unregister in the same charged ledger for shutdown retry.
+            observedAdapters.remove(entry)
+        }
+    }
     private fun installRecycleGuard(list: ListView) {
         var adapter = list.adapter ?: return
         while (adapter is HeaderViewListAdapter) adapter = adapter.wrappedAdapter ?: return
         val adapterClass = adapter.javaClass
-        if (adapterClass in adapterClasses && (adapter !is BaseAdapter || adapter in observedAdapters)) return
+        pruneAdapterObservers(list)
+        if (adapterClass in adapterClasses && (adapter !is BaseAdapter || observedAdapters.any { it.adapter.get() === adapter })) return
         val method = com.nice.mm.core.host.HostReflection.findMethod(adapterClass, "getView", Integer.TYPE, View::class.java, android.view.ViewGroup::class.java)
         // 3180 MainUI creates jo5.y0 for its native ListView path.
         val ownerName = method.declaringClass.name
@@ -128,16 +150,18 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
         guardedAdapters += method
         }
         adapterClasses += adapterClass
-        if (adapter is BaseAdapter && adapter !in observedAdapters) {
+        if (adapter is BaseAdapter && observedAdapters.none { it.adapter.get() === adapter }) {
             val observer = object : android.database.DataSetObserver() {
-                override fun onChanged() { main.removeCallbacks(updateRecent); main.postDelayed(updateRecent, 600) }
+                override fun onChanged() {
+                    if (destroyed || !services.isActive()) return
+                    main.removeCallbacks(updateRecent)
+                    main.postDelayed(updateRecent, 600)
+                }
             }
             check(observedAdapters.size < 2) { "Homepage observer capacity" }
+            val entry = AdapterObservation(adapter, observer)
+            observedAdapters.add(entry) // Retain partial platform registration for owned cleanup.
             adapter.registerDataSetObserver(observer)
-            val reference = WeakReference(adapter)
-            try { services.feature.own(AutoCloseable { reference.get()?.unregisterDataSetObserver(observer) }) }
-            catch (failure: Throwable) { adapter.unregisterDataSetObserver(observer); throw failure }
-            observedAdapters.add(adapter)
         }
     }
     private var cleanupFailure: Throwable? = null
@@ -152,6 +176,10 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
         destroyed = true
         cleanupFailure = null
         releaseSafely { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+        observedAdapters.toList().forEach { entry -> releaseSafely {
+            entry.close()
+            observedAdapters.remove(entry)
+        } }
         guardedAdapters.clear()
         adapterClasses.clear()
         releaseSafely { main.removeCallbacksAndMessages(null) }

@@ -363,6 +363,43 @@ public final class EntryLifecycleSharingChecks {
         check(hook.intercept(chain) == null, "constructor native result retained");
     }
 
+    private static void toolbarAttachedRecovery() throws Throwable {
+        String toolbar="chat_toolbar";
+        var peers=new ArrayList<>(FLOATING);peers.add(HIDDEN);
+        for(String peer:peers)for(boolean firstToolbar:new boolean[]{false,true})for(boolean closeToolbar:new boolean[]{false,true})
+        for(int round=0;round<20;round++){
+            var errors=new ArrayList<Throwable>();
+            try(RuntimeServices services=new RuntimeServices(api(),errors::add)){
+                var trace=new ArrayList<String>();
+                var calls=new AtomicInteger();
+                AutoCloseable a=null,b=null;
+                try{
+                    for(String owner:firstToolbar?List.of(toolbar,peer):List.of(peer,toolbar)){
+                        AutoCloseable lease;
+                        if(owner.equals(toolbar)||OBSERVERS.contains(owner))lease=services.after(attached,owner,call->{
+                            trace.add(owner+":after");
+                            check(call.argumentCount()==0&&call.result()==null,"attached success observer sees exact void contract");
+                        });
+                        else lease=services.modify(attached,owner,call->{trace.add(owner+":before");Object result=call.proceed();trace.add(owner+":after");return result;});
+                        if(owner.equals(toolbar))a=lease;else b=lease;
+                    }
+                    check(NATIVE.size()==1&&physical(services).size()==1,"toolbar and every existing attached peer use one physical target");
+                    var hook=NATIVE.get(attached);var receiver=new Object();
+                    var chain=(XposedInterface.Chain)proxy(XposedInterface.Chain.class,(self,method,args)->switch(method.getName()){
+                        case "getThisObject" -> receiver;case "getExecutable" -> attached;case "getArgs" -> List.of();
+                        case "proceed","proceedWith" -> {calls.incrementAndGet();trace.add("host");yield null;}
+                        default -> throw new AssertionError(method);
+                    });
+                    hook.intercept(chain);check(calls.get()==1&&trace.contains(toolbar+":after")&&trace.contains(peer+":after"),"both actual adapter subscribers execute after one native body");
+                    (closeToolbar?a:b).close();trace.clear();hook.intercept(chain);
+                    check(calls.get()==2&&trace.contains((closeToolbar?peer:toolbar)+":after")&&!trace.contains((closeToolbar?toolbar:peer)+":after"),"closing either actual subscriber preserves only peer responsibility");
+                    (closeToolbar?b:a).close();
+                    check(NATIVE.isEmpty()&&budget(services,"handles").used()==0&&budget(services,"afterSubscriptions").used()==0&&errors.isEmpty(),"actual shared attached resources return to zero");
+                }finally{if(a!=null)a.close();if(b!=null)b.close();}
+            }
+        }
+        System.out.println("PASS actual RuntimeServices toolbar attached sharing with all seven peers, 560 two-order/two-close cycles, one native call and zero residual shares");
+    }
     public static void reserveA() { }
     public static void reserveB() { }
     public static void reserveC() { }
@@ -479,7 +516,7 @@ public final class EntryLifecycleSharingChecks {
         resume = com.tencent.mm.ui.MoreTabUI.class.getDeclaredMethod("onResume");
         mainResume = com.tencent.mm.ui.conversation.MainUI.class.getDeclaredMethod("onResume");
         attached = com.tencent.mm.pluginsdk.ui.chat.ChatFooter.class.getDeclaredMethod("onAttachedToWindow");
-        try { contracts(); lifecycle(); failures(); toolbarConstructors(); sharedCapacity(); }
+        try { contracts(); lifecycle(); failures(); toolbarConstructors(); toolbarAttachedRecovery();sharedCapacity(); }
         catch (Exception | Error failure) { throw failure; }
         catch (Throwable failure) { throw new AssertionError(failure); }
         System.out.println("PASS " + assertions + " manager assertions; current RuntimeServices/FeatureRegistry and audited exact predicates.");

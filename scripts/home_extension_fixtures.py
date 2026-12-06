@@ -13,7 +13,7 @@ public interface SharedPreferences {
     result['android/graphics/Color.java'] = result['android/graphics/Color.java'].replace('public static int parseColor', 'public static int rgb(int r,int g,int b){return 0xff000000|(r<<16)|(g<<8)|b;}public static int parseColor')
     result['android/view/ViewGroup.java'] = result['android/view/ViewGroup.java'].replace('public void setMarginStart(int value)', 'public void setMargins(int l,int t,int r,int b){leftMargin=l;topMargin=t;rightMargin=r;bottomMargin=b;}public void setMarginStart(int value)')
     result['android/widget/LinearLayout.java'] = result['android/widget/LinearLayout.java'].replace('public int getOrientation()', 'public void setGravity(int gravity){}public int getOrientation()').replace('public LayoutParams(int width, int height) {', 'public LayoutParams(int width,int height,float weight){this(width,height);this.weight=weight;}public LayoutParams(int width, int height) {')
-    result['android/widget/BaseAdapter.java'] = result['android/widget/BaseAdapter.java'].replace('class BaseAdapter {','class BaseAdapter implements ListAdapter {public final java.util.Set<android.database.DataSetObserver> observers=new java.util.HashSet<>();public void registerDataSetObserver(android.database.DataSetObserver o){observers.add(o);}public void unregisterDataSetObserver(android.database.DataSetObserver o){observers.remove(o);}')
+    result['android/widget/BaseAdapter.java'] = result['android/widget/BaseAdapter.java'].replace('class BaseAdapter {','class BaseAdapter implements ListAdapter {public final java.util.Set<android.database.DataSetObserver> observers=new java.util.HashSet<>();public boolean failObserverRegister,failObserverUnregister;public void registerDataSetObserver(android.database.DataSetObserver o){observers.add(o);if(failObserverRegister)throw new IllegalStateException("observer registered then failed");}public void unregisterDataSetObserver(android.database.DataSetObserver o){if(failObserverUnregister)throw new IllegalStateException("observer unregister failure");observers.remove(o);}')
     result['android/database/DataSetObserver.java'] = 'package android.database;public abstract class DataSetObserver {public void onChanged(){}public void onInvalidated(){}}'
     result['android/widget/HeaderViewListAdapter.java'] = 'package android.widget;public class HeaderViewListAdapter implements ListAdapter {private ListAdapter wrapped;public HeaderViewListAdapter(ListAdapter a){wrapped=a;}public ListAdapter getWrappedAdapter(){return wrapped;}}'
     result['android/widget/AbsListView.java'] = '''package android.widget;public abstract class AbsListView extends AdapterView<Object> {
@@ -105,4 +105,10 @@ public final class UnreviewedAdapter extends android.widget.BaseAdapter {
     result['com/tencent/mm/plugin/mall/ui/MallIndexUIv2.java'] = 'package com.tencent.mm.plugin.mall.ui;public class MallIndexUIv2 extends android.app.Activity {}'
     result['android/content/Intent.java'] = result['android/content/Intent.java'].replace('public Intent setClassName(String owner,String name)', 'public Intent setClassName(Context owner,String name){return setClassName(owner.getPackageName(),name);}public Intent setClassName(String owner,String name)')
     result['com/tencent/mm/ui/chatting/component/v2.java'] = 'package com.tencent.mm.ui.chatting.component;public class v2 {public void y0(){}}'
+    # EntryLifecycleSharingChecks is part of the existing home fixture graph.
+    # Reuse its exact native declarations without replacing existing functional bodies.
+    from check_entry_lifecycle_sharing import FIXTURES as entry_declarations
+    for name in ('com/tencent/mm/ui/MoreTabUI.java', 'com/tencent/mm/ui/conversation/MainUI.java',
+                 'com/tencent/mm/pluginsdk/ui/chat/ChattingUILayout.java', 'com/tencent/mm/ui/KeyboardLinearLayout.java'):
+        result.setdefault(name, entry_declarations[name])
     return result

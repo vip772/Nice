@@ -1,0 +1,8 @@
+PASS entry lifecycle + all six attached consumers: 320 cycles, both enable/close orders, owner reinstall, one native execution, exact exception identity, read-only observations, final hidden after, independent charged cleanup
+PASS install rollback, every direct consumer last-unhook charged retry, poisoned-target refusal, retired callback suppression, duplicate/unknown/interface exclusions and after/handle quota refusal
+PASS actual RuntimeServices exact constructors through modify/exclusive APIs: both enable/close orders, host identity/once/error, peer survival and retired passthrough
+PASS actual RuntimeServices toolbar attached sharing with all seven peers, 560 two-order/two-close cycles, one native call and zero residual shares
+PASS three entry plus five floating targets concurrent, physical/subscriber quotas separate, both physical partition refusal rollback and retry
+PASS 37507 manager assertions; current RuntimeServices/FeatureRegistry and audited exact predicates.
+Boundary: explicit JVM native/API102 bodies, not business renderer behavior, ART, pixels, R8 or device performance acceptance.
+Evidence directory: /tmp/nice-toolbar-recycle-20261206/current-entry-sharing

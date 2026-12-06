@@ -1,0 +1,4 @@
+Exception in thread "main" java.lang.AssertionError: successful native attached adopts late footer without resume/reconstruction
+	at fixture.NativeActionChecks.check(NativeActionChecks.java:41)
+	at fixture.NativeActionChecks.nativeRecovery(NativeActionChecks.java:320)
+	at fixture.NativeActionChecks.main(NativeActionChecks.java:611)

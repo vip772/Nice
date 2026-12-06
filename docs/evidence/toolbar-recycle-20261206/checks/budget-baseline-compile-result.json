@@ -1,0 +1,18 @@
+{
+  "name": "budget-baseline-compile",
+  "command": [
+    "/usr/lib/jvm/java-17-openjdk-arm64/bin/javac",
+    "--release",
+    "17",
+    "-cp",
+    "/tmp/nice-toolbar-recycle-20261206/budget-final/current",
+    "-d",
+    "/tmp/nice-toolbar-recycle-20261206/budget-final/baseline",
+    "/tmp/nice-toolbar-recycle-20261206/budget-final/FeatureDefinitions.java"
+  ],
+  "cwd": "/root/Nice",
+  "returncode": 0,
+  "expected": 0,
+  "seconds": 0.92,
+  "log": "/tmp/nice-toolbar-recycle-20261206/budget-baseline-compile.log"
+}

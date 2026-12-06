@@ -1,0 +1,17 @@
+{
+  "sdk": {
+    "manifest": "/tmp/nice-toolbar-recycle-20261206/sdk-final-r2/report/inputs.json",
+    "inputs": 1006,
+    "changed": []
+  },
+  "toolbar": {
+    "manifest": "/tmp/nice-toolbar-recycle-20261206/toolbar-final-r2/input-sha256.json",
+    "inputs": 172,
+    "changed": []
+  },
+  "floating": {
+    "manifest": "/tmp/nice-toolbar-recycle-20261206/floating-final/input-sha256.json",
+    "inputs": 177,
+    "changed": []
+  }
+}

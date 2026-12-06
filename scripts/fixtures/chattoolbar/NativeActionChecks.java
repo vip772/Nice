@@ -197,6 +197,7 @@ public final class NativeActionChecks {
         final AdapterView.OnItemClickListener click = (parent, item, position, id) -> { clicks++; seen[0]=parent;seen[1]=item;seen[2]=position;seen[3]=id; };
         final AdapterView.OnItemLongClickListener longClick = (parent, item, position, id) -> { longs++;seen[0]=parent;seen[1]=item;seen[2]=position;seen[3]=id;return true; };
         Tree() {
+            activity.fragment.root=layout;
             ((ViewGroup) activity.getWindow().getDecorView()).addView(layout);
             layout.addView(footer); LinearLayout shell = new LinearLayout(activity); footer.addView(shell);
             shell.addView(new View(activity)); shell.addView(host); shell.addView(panel);
@@ -281,6 +282,64 @@ public final class NativeActionChecks {
             check(row.getChildCount() == 1, "native album without long listener has no synthetic camera button");
         }
         System.out.println("PASS real rebuilt row system_camera to album long-click chain, with absent-long exclusion");
+    }
+    private static void nativeSignal(Method target, Object receiver) throws Throwable {
+        int[] calls={0};
+        var chain=(XposedInterface.Chain)proxy(XposedInterface.Chain.class,(self,method,args)->switch(method.getName()){
+            case "getThisObject" -> receiver;
+            case "getArgs" -> java.util.List.of();
+            case "proceed", "proceedWith" -> {check(++calls[0]==1,"native signal executes once");yield target.invoke(receiver);}
+            default -> throw new AssertionError(method);
+        });
+        var hook=HOOKS.get(target);
+        if(hook==null)target.invoke(receiver);else hook.intercept(chain);
+    }
+    private static void nativeRecovery() throws Throwable {
+        String scenario=System.getProperty("nice.recovery.case","all");
+        for(String path:scenario.equals("all")?List.of("resume","attached","remount"):List.of(scenario))
+        for(int round=0;round<20;round++)try(Session session=new Session(true)){
+            session.enable();Tree tree=new Tree();tree.adapter.count=1;
+            // Existing content becomes visible between native enter-begin and doResume, without Activity resume.
+            Method begin=tree.activity.fragment.getClass().getDeclaredMethod("a1");
+            Method enter=tree.activity.fragment.getClass().getDeclaredMethod("L0");
+            Method attached=ChatFooter.class.getDeclaredMethod("onAttachedToWindow");
+            mainThread(()->{tree.layout.setVisibility(View.GONE);nativeSignal(enter,tree.activity.fragment);});
+            check(list(session.owner,"bindings").isEmpty(),"hidden native resume cannot adopt a footer");
+            mainThread(()->{tree.layout.setVisibility(View.VISIBLE);tree.layout.fixtureAttach(false);nativeSignal(enter,tree.activity.fragment);});
+            check(list(session.owner,"bindings").isEmpty(),"detached native resume cannot adopt a footer");
+            mainThread(()->tree.layout.fixtureAttach(true));
+            nativeSignal(enter,tree.activity.fragment);
+            check(list(session.owner,"bindings").isEmpty(),"off-main native resume cannot adopt a footer");
+            if(path.equals("remount")) mainThread(()->tree.attach(session));
+            else if(path.equals("attached")) mainThread(()->nativeSignal(attached,tree.footer));
+            else mainThread(()->{
+                tree.layout.setVisibility(View.GONE);nativeSignal(begin,tree.activity.fragment);
+                tree.layout.setVisibility(View.VISIBLE);nativeSignal(enter,tree.activity.fragment);
+            });
+            Handler.drain();Handler.expire();Handler.expire();
+            check(tree.host.findViewWithTag(ChatToolbarRuntime.TOOLBAR_TAG)!=null,
+                    "successful native "+path+" adopts late footer without resume/reconstruction");
+            Object first=binding(session,tree.footer);View root=(View)field(first,"root");
+            // Native host recreation removes the Nice child; its old attach listener cannot reattach itself.
+            mainThread(()->{root.fixtureAttach(false);tree.host.removeView(root);nativeSignal(enter,tree.activity.fragment);});
+            Handler.drain();Handler.expire();Handler.expire();
+            check(root.getParent()==tree.host&&Boolean.FALSE.equals(field(first,"detached"))&&list(session.owner,"bindings").size()==1,
+                    "native enter remounts same owned root instead of retaining a detached binding");
+            LinearLayout row=(LinearLayout)field(first,"row");
+            check(row.getChildCount()==2&&root.getVisibility()==View.VISIBLE,"remounted row restores native album and camera actions");
+            mainThread(()->{session.app.pause(tree.activity);row.getChildAt(0).performClick();});
+            check(tree.clicks==0,"late recovery never grants actions to a paused Activity");
+            mainThread(()->{session.app.resume(tree.activity);row.getChildAt(0).performClick();});
+            check(tree.clicks==1,"recovered native row dispatches once after its own Activity resumes");
+            int installs=session.installs;mainThread(()->nativeSignal(enter,tree.activity.fragment));Handler.drain();
+            check(session.installs==installs&&list(session.owner,"bindings").size()==1,"repeated entry is idempotent with same owner");
+            session.configure(false);mainThread(()->nativeSignal(enter,tree.activity.fragment));
+            check(root.getVisibility()==View.GONE,"native recovery never re-enables user-disabled toolbar");
+            session.configure(true);Handler.expire();Handler.expire();
+            check(root.getVisibility()==View.VISIBLE,"same generation enables again without losing mounted footer");
+            check(session.errors.isEmpty(),"native recovery has no owner errors "+session.errors);
+        }
+        System.out.println("PASS native "+scenario+" recovery/remount and visibility/thread/Activity gates: "+(scenario.equals("all")?60:20)+" owner cycles; explicit native doubles only");
     }
     private static void cachedFooter() throws Throwable {
         for (int round = 0; round < 20; round++) try (Session session = new Session(true)) {
@@ -392,7 +451,7 @@ public final class NativeActionChecks {
         while (true) {
             Handler.drain();
             if (condition.getAsBoolean()) return;
-            if (System.nanoTime() >= end) throw new AssertionError("bounded actual worker/protocol condition timed out: " + session.errors);
+            if (System.nanoTime() >= end) { session.errors.forEach(Throwable::printStackTrace); throw new AssertionError("bounded actual worker/protocol condition timed out: " + session.errors); }
             java.util.concurrent.locks.LockSupport.parkNanos(1_000_000);
         }
     }
@@ -549,6 +608,7 @@ public final class NativeActionChecks {
         String suite=args.length==0?"all":args[0];
         switch(suite) {
             case "actions" -> {actions();systemCamera();}
+            case "recovery" -> nativeRecovery();
             case "cached" -> cachedFooter();
             case "close" -> closeOnce();
             case "replies" -> {replyOrders();replyRefusals();}

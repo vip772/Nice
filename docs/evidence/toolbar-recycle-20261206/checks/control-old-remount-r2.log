@@ -1,0 +1,4 @@
+Exception in thread "main" java.lang.AssertionError: native enter remounts same owned root instead of retaining a detached binding
+	at fixture.NativeActionChecks.check(NativeActionChecks.java:41)
+	at fixture.NativeActionChecks.nativeRecovery(NativeActionChecks.java:326)
+	at fixture.NativeActionChecks.main(NativeActionChecks.java:611)

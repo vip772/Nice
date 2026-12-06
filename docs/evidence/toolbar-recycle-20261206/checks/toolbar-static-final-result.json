@@ -1,0 +1,18 @@
+{
+  "name": "toolbar-static-final",
+  "command": [
+    "python3",
+    "scripts/check_chat_toolbar.py",
+    "--suite",
+    "core",
+    "--work",
+    "/tmp/nice-toolbar-recycle-20261206/toolbar-core-final",
+    "--report-dir",
+    "/tmp/nice-toolbar-recycle-20261206/toolbar-core-final-report"
+  ],
+  "environment": {},
+  "cwd": "/root/Nice",
+  "returncode": 0,
+  "seconds": 4.49,
+  "log": "/tmp/nice-toolbar-recycle-20261206/toolbar-static-final.log"
+}

@@ -40,6 +40,11 @@ def sources(root):
   for(var listener:java.util.List.copyOf(attaches))if(value)listener.onViewAttachedToWindow(this);else listener.onViewDetachedFromWindow(this);
  }
 ''')
+    result['android/view/ViewGroup.java'] = result['android/view/ViewGroup.java'].replace(
+        'children.add(index,value);value.parent(this);',
+        'children.add(index,value);value.parent(this);value.fixtureAttach(isAttachedToWindow());').replace(
+        'children.remove(value);value.parent(null);',
+        'if(children.remove(value)){value.fixtureAttach(false);value.parent(null);}')
     add('android/os/Handler.java', '''
  public static java.util.List<Runnable> allSnapshot(){var all=new java.util.ArrayList<Runnable>(immediate);all.addAll(delayed);return all;}
  public static int immediateCount(){return immediate.size();}
@@ -93,8 +98,9 @@ public class HorizontalScrollView extends FrameLayout {
         'com/tencent/mm/ui/MMFragment.java': 'package com.tencent.mm.ui;public class MMFragment {}',
         'com/tencent/mm/ui/chatting/ChattingUIFragment.java': '''package com.tencent.mm.ui.chatting;
 public class ChattingUIFragment extends com.tencent.mm.ui.MMFragment {
+ public android.view.View root;public android.view.View getContentView(){return root;}
  public String talker="fixture-room@chatroom";public String getStringExtra(String key){return key.equals("Chat_User")?talker:null;}
- public void a1(){}public void c1(){}
+ public void a1(){}public void c1(){}public void L0(){}
 }''',
         'com/tencent/mm/ui/LauncherUI.java': '''package com.tencent.mm.ui;
 public class LauncherUI extends android.app.Activity {

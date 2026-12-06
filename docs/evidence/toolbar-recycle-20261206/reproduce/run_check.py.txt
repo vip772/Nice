@@ -1,0 +1,32 @@
+import json,os,subprocess,sys,time
+from pathlib import Path
+W=Path('/tmp/nice-toolbar-recycle-20261206');R=Path('/root/Nice')
+name=sys.argv[1]
+sdk=W/'sdk-final-r2'
+commands={
+ 'sdk-final-r2':(['python3','scripts/check_payment_page_sdk.py'],660,{'NICE_SDK_OUTPUT':str(sdk)}),
+ 'project-final':(['python3','scripts/check_project.py'],300,{}),
+ 'toolbar-final':(['python3','scripts/check_chat_toolbar_runtime.py','--sdk',str(sdk/'runtime'),'--work',str(W/'toolbar-final'),'--report-dir',str(W/'toolbar-final-report'),'--suite','all'],360,{}),
+ 'home-final':(['python3','scripts/check_home_extension.py'],180,{'NICE_HOME_SDK':str(sdk),'NICE_HOME_WORK':str(W/'home-final')}),
+ 'floating-final':(['python3','scripts/check_floating_install.py','--sdk',str(sdk/'runtime'),'--work',str(W/'floating-final'),'--suite','all'],360,{}),
+ 'cold-final':(['python3','scripts/check_home_cold_start.py','--sdk-classes',str(sdk),'--work',str(W/'cold-final'),'--case','all'],180,{}),
+ 'toolbar-static-final':(['python3','scripts/check_chat_toolbar.py','--suite','core','--work',str(W/'toolbar-core-final'),'--report-dir',str(W/'toolbar-core-final-report')],120,{}),
+ 'old-toolbar-final':(['python3','scripts/check_chat_toolbar_runtime.py','--sdk',str(sdk/'runtime'),'--runtime-source',str(W/'old/ChatToolbarRuntime.kt'),'--work',str(W/'old-toolbar-final'),'--report-dir',str(W/'old-toolbar-final-report'),'--suite','recovery'],300,{}),
+}
+commands['home-final-r2']=(['python3','scripts/check_home_extension.py'],180,{'NICE_HOME_SDK':str(sdk),'NICE_HOME_WORK':str(W/'home-final-r2')})
+commands['toolbar-final-r2']=(['python3','scripts/check_chat_toolbar_runtime.py','--sdk',str(sdk/'runtime'),'--work',str(W/'toolbar-final-r2'),'--report-dir',str(W/'toolbar-final-r2-report'),'--suite','all'],360,{})
+commands['old-toolbar-final-r2']=(['python3','scripts/check_chat_toolbar_runtime.py','--sdk',str(sdk/'runtime'),'--runtime-source',str(W/'old/ChatToolbarRuntime.kt'),'--work',str(W/'old-toolbar-final-r2'),'--report-dir',str(W/'old-toolbar-final-r2-report'),'--suite','recovery'],300,{})
+commands['home-final-r3']=(['python3','scripts/check_home_extension.py'],180,{'NICE_HOME_SDK':str(sdk),'NICE_HOME_WORK':str(W/'home-final-r3')})
+commands['home-default-final']=(['python3','scripts/check_home_extension.py'],360,{'NICE_HOME_WORK':str(W/'home-default-final')})
+command,timeout,extra=commands[name]
+env=dict(os.environ,JAVA_HOME='/usr/lib/jvm/java-17-openjdk-arm64',PATH='/usr/lib/jvm/java-17-openjdk-arm64/bin:'+os.environ['PATH'],GIT_PAGER='cat',PAGER='cat',**extra)
+log=W/(name+'.log');receipt=W/(name+'-result.json');assert not receipt.exists(),receipt
+started=time.time()
+with log.open('w') as output:
+ try:r=subprocess.run(command,cwd=R,env=env,stdout=output,stderr=subprocess.STDOUT,timeout=timeout);rc=r.returncode
+ except subprocess.TimeoutExpired:rc=124
+receipt.write_text(json.dumps({'name':name,'command':command,'environment':extra,'cwd':str(R),'returncode':rc,'seconds':round(time.time()-started,2),'log':str(log)},indent=2)+'\n')
+print(name,'returncode',rc,'seconds',round(time.time()-started,2))
+lines=log.read_text(errors='replace').splitlines()
+for line in lines[-8:]:print(line[:320])
+sys.exit(rc)

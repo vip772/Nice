@@ -1,0 +1,18 @@
+{
+  "name": "floating-final",
+  "command": [
+    "python3",
+    "scripts/check_floating_install.py",
+    "--sdk",
+    "/tmp/nice-toolbar-recycle-20261206/sdk-final-r2/runtime",
+    "--work",
+    "/tmp/nice-toolbar-recycle-20261206/floating-final",
+    "--suite",
+    "all"
+  ],
+  "environment": {},
+  "cwd": "/root/Nice",
+  "returncode": 0,
+  "seconds": 51.52,
+  "log": "/tmp/nice-toolbar-recycle-20261206/floating-final.log"
+}

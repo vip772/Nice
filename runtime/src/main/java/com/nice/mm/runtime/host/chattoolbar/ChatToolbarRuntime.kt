@@ -99,6 +99,7 @@ class ChatToolbarRuntime private constructor(
     private lateinit var fragmentType: Class<*>
     private lateinit var launcherType: Class<*>
     private lateinit var chattingActivityType: Class<*>
+    private lateinit var fragmentContent: Method
     private lateinit var chatExtra: Method
     private lateinit var launcherFragment: Method
     private lateinit var activityFragment: Method
@@ -124,6 +125,7 @@ class ChatToolbarRuntime private constructor(
         launcherType = Class.forName("com.tencent.mm.ui.LauncherUI", false, loader)
         chattingActivityType = Class.forName("com.tencent.mm.ui.chatting.ChattingUI", false, loader)
         check(ViewGroup::class.java.isAssignableFrom(footerType) && View::class.java.isAssignableFrom(appPanelType))
+        fragmentContent = nativeMethod(fragmentType, "getContentView", View::class.java)
         chatExtra = nativeMethod(fragmentType, "getStringExtra", String::class.java, String::class.java)
         launcherFragment = nativeMethod(launcherType, "getCurrentFragmet", Class.forName("com.tencent.mm.ui.MMFragment", false, loader))
         activityFragment = nativeMethod(chattingActivityType, "o7", fragmentType)
@@ -144,6 +146,15 @@ class ChatToolbarRuntime private constructor(
         }
         // Read-only native session signals do not retain the host receiver outside their callback.
         feature.after(nativeMethod(fragmentType, "a1", Void.TYPE)) { onChatTransition() }
+        // 3180 a1 is onEnterBegin and can precede visible cached content. L0 is doResume.
+        feature.after(nativeMethod(fragmentType, "L0", Void.TYPE)) { call ->
+            if (active() && onMain()) safely("enter") {
+                (HostReflection.invoke(fragmentContent, call.receiver()) as? View)?.let(::recoverFooters)
+            }
+        }
+        feature.after(nativeMethod(footerType, "onAttachedToWindow", Void.TYPE)) { call ->
+            if (active() && onMain()) (call.receiver() as? ViewGroup)?.let { safely("footer-attach") { attachFooter(it) } }
+        }
         feature.after(nativeMethod(fragmentType, "c1", Void.TYPE)) { onChatTransition() }
         if (options.enabled) installDexHooks()
         // Publish ownership before external registration, including register-then-throw failures.
@@ -221,7 +232,20 @@ class ChatToolbarRuntime private constructor(
         if (!active() || !onMain()) return
         val existing = bindings.firstOrNull { it.footer.get() === footer }
         if (existing != null) {
-            if (!existing.retiring) { refreshPanel(existing); rebuild(existing) }
+            if (!existing.retiring) {
+                val host = findToolbarHost(footer) ?: return
+                if (existing.root.parent !== host) {
+                    val foreign = host.findViewWithTag<View>(TOOLBAR_TAG)
+                    check(foreign == null || foreign === existing.root) { "Chat toolbar host already owned" }
+                    (existing.root.parent as? ViewGroup)?.removeView(existing.root)
+                    host.addView(existing.root, 0, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT))
+                }
+                if (existing.root.isAttachedToWindow) existing.detached = false
+                refreshPanel(existing)
+                rebuild(existing)
+                existing.panel.get()?.let(::scheduleGridWatchdog)
+            }
             return
         }
         check(bindings.size < MAX_BINDINGS) { "Chat toolbar footer capacity exceeded" }
@@ -775,6 +799,21 @@ class ChatToolbarRuntime private constructor(
         panelStates.remove(state)
     }
 
+    /** A real native enter/resume is sufficient even if construction preceded owner installation. */
+    private fun recoverFooters(root: View) {
+        if (!active() || !onMain() || !root.isAttachedToWindow || !root.isShown) return
+        val found = ArrayList<ViewGroup>()
+        walk(root, skip = { !it.isAttachedToWindow || !it.isShown || recyclerType.isInstance(it) ||
+            it is AdapterView<*> || footerType.isInstance(it) }) { view ->
+            if (footerType.isInstance(view) && view is ViewGroup && view.isAttachedToWindow && view.isShown) {
+                check(found.size < MAX_BINDINGS)
+                found += view
+            }
+        }
+        found.forEach(::attachFooter)
+        if (options.enabled) initializeKnownPanels()
+    }
+
     override fun onActivityResumed(activity: Activity) {
         if (!active() || !onMain()) return
         resumed = WeakReference(activity)
@@ -787,15 +826,7 @@ class ChatToolbarRuntime private constructor(
         safely("resume") {
             bindings.filter { it.retiring }.toList().forEach(::retire)
             val decor = activity.window?.decorView ?: return@safely
-            val found = ArrayList<ViewGroup>()
-            walk(decor, skip = { recyclerType.isInstance(it) || it is AdapterView<*> || footerType.isInstance(it) }) { view ->
-                if (footerType.isInstance(view) && view is ViewGroup && view.isAttachedToWindow && view.isShown) {
-                    check(found.size < MAX_BINDINGS)
-                    found += view
-                }
-            }
-            found.forEach(::attachFooter)
-            if (options.enabled) initializeKnownPanels()
+            recoverFooters(decor)
         }
     }
     override fun onActivityPaused(activity: Activity) {

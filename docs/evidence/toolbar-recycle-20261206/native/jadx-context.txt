@@ -1,0 +1,79 @@
+// JADX context: public void a1()
+387:     public void a1() {
+388:         a.a("com/tencent/mm/ui/chatting/ChattingUIFragment", "com/tencent/mm/ui/chatting/ChattingUIFragment", "onEnterBegin", "()V", this);
+389:         super.a1();
+390:         h1();
+391:         String stringExtra = getStringExtra("Chat_User");
+392:         y3 n = b41.h9.b().r().n(stringExtra, true);
+393:         ((r) ph5.n0.c(r.class)).Tj(this);
+394:         y3 n3 = b41.h9.b().r().n(getStringExtra("Chat_User"), true);
+395:         gk5.d dVar = this.f;
+396:         int s7 = ChattingUI.s7(n3, dVar);
+397:         if (s7 == 6) {
+398:             e32.a hk = ((r) ph5.n0.c(r.class)).hk(this, c.n);
+399:             hk.Yj(this, k32.a.SingleChat);
+400:             hk.kk(this, "ChattingUI_Single");
+401:         } else if (s7 == 7) {
+402:             e32.a hk2 = ((r) ph5.n0.c(r.class)).hk(this, c.o);
+403:             hk2.Yj(this, k32.a.GroupChat);
+404:             hk2.kk(this, "ChattingUI_Group");
+405:         } else if (s7 == 9) {
+406:             e32.a hk3 = ((r) ph5.n0.c(r.class)).hk(this, c.y1);
+407:             hk3.Yj(this, k32.a.EnterpriseSingle);
+408:             hk3.kk(this, "ChattingUI_EnterpriseSingle");
+409:         } else if (s7 == 10) {
+410:             e32.a hk4 = ((r) ph5.n0.c(r.class)).hk(this, c.x1);
+
+// JADX context: public void L0()
+277:     public void L0() {
+278:         a.a("com/tencent/mm/ui/chatting/ChattingUIFragment", "com/tencent/mm/ui/chatting/ChattingUIFragment", "doResume", "()V", this);
+279:         super.L0();
+280:         if (getWindow() != null) {
+281:             getWindow().setBackgroundDrawableResource(2131102152);
+282:         }
+283:         gk5.d dVar = this.f;
+284:         e1 a = dVar.f4219c.a(e1.class);
+285:         if (a != null) {
+286:             this.x = ((qi) a).f;
+287:         }
+288:         if (!dVar.i) {
+289:             Log.i("MicroMsg.ChattingUIFragment", "onResume fragment not foreground, return,  chatting contentview is show %b, viewShow %b listviewShow:%b", Boolean.valueOf(getContentView() != null && getContentView().isShown()), Boolean.valueOf(getView() != null && getView().isShown()), Boolean.valueOf(this.t.getVisibility() == 0));
+290:             a.h(this, "com/tencent/mm/ui/chatting/ChattingUIFragment", "com/tencent/mm/ui/chatting/ChattingUIFragment", "doResume", "()V");
+291:             return;
+292:         }
+293:         if (!gp0.j1.a()) {
+294:             Log.w("MicroMsg.ChattingUIFragment", "account not ready, mabey not call onDestroy!!!");
+295:             finish();
+296:             a.h(this, "com/tencent/mm/ui/chatting/ChattingUIFragment", "com/tencent/mm/ui/chatting/ChattingUIFragment", "doResume", "()V");
+297:             return;
+298:         }
+299:         this.K.alive();
+300:         this.L.alive();
+301:         k kVar = (k) this.s;
+302:         kVar.x1 = true;
+303:         Log.i("MicroMsg.ChattingDataAdapterV3", "adapter resume");
+304:         ((f9) b41.h9.b().v()).b1(kVar.Z1, Looper.getMainLooper());
+305:         ((u) ph5.n0.c(u.class)).bj(kVar.V1);
+306:         kVar.Y1.c(300000L, 300000L);
+307:         if (kVar.Z != null) {
+308:             Bundle bundle = new Bundle();
+309:             bundle.putInt("SCENE", 3);
+310:             f0 f0Var = kVar.Z;
+311:             if (f0Var != null) {
+312:                 f0Var.a(n.ACTION_UPDATE, false, bundle);
+313:             }
+314:         }
+
+// JADX context: public void onAttachedToWindow()
+4487:     public void onAttachedToWindow() {
+4488:         Log.i("MicroMsg.ChatFooter", "[+] onAttachedToWindow called.");
+4489:         super.onAttachedToWindow();
+4490:         IListener iListener = this.M3;
+4491:         if (iListener != null) {
+4492:             iListener.alive();
+4493:         }
+4494:         G2("onAttachedToWindow");
+4495:         H0();
+4496:         C1(getKeyBordHeightPX());
+4497:     }
+4498:

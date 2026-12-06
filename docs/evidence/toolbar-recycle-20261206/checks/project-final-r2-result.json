@@ -1,0 +1,12 @@
+{
+  "name": "project-final-r2",
+  "command": [
+    "python3",
+    "scripts/check_project.py"
+  ],
+  "cwd": "/root/Nice",
+  "returncode": 0,
+  "expected": 0,
+  "seconds": 131.94,
+  "log": "/tmp/nice-toolbar-recycle-20261206/project-final-r2.log"
+}

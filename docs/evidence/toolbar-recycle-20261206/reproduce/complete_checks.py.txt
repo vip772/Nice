@@ -1,0 +1,72 @@
+import hashlib,json,os,subprocess,sys,time
+from pathlib import Path
+R=Path('/root/Nice');W=Path('/tmp/nice-toolbar-recycle-20261206')
+ENV=dict(os.environ,JAVA_HOME='/usr/lib/jvm/java-17-openjdk-arm64',PATH='/usr/lib/jvm/java-17-openjdk-arm64/bin:'+os.environ['PATH'],GIT_PAGER='cat',PAGER='cat')
+def run(name,cmd,expected=0,timeout=300):
+    receipt=W/(name+'-result.json');assert not receipt.exists(),receipt
+    start=time.time();log=W/(name+'.log')
+    with log.open('w') as out:
+        try:rc=subprocess.run(list(map(str,cmd)),cwd=R,env=ENV,stdout=out,stderr=subprocess.STDOUT,timeout=timeout).returncode
+        except subprocess.TimeoutExpired:rc=124
+    result=dict(name=name,command=list(map(str,cmd)),cwd=str(R),returncode=rc,expected=expected,seconds=round(time.time()-start,2),log=str(log))
+    receipt.write_text(json.dumps(result,indent=2)+'\n')
+    print(name,'returncode',rc,'expected',expected)
+    assert rc==expected,log
+    return log
+if sys.argv[1]=='recovery-controls':
+    for kind in ['old','current']:
+        report='old-toolbar-final-r2-report' if kind=='old' else 'toolbar-final-r2-report'
+        cmd=next(item['command'] for item in json.loads((W/report/'results.json').read_text()) if item['label']=='owner-recovery')
+        for path in ['resume','attached','remount']:
+            log=run('control-'+kind+'-'+path+'-r2',[cmd[0],'-Dnice.recovery.case='+path,*cmd[1:]],1 if kind=='old' else 0,90)
+            if kind=='old':
+                marker='native enter remounts same owned root' if path=='remount' else 'successful native '+path+' adopts late footer'
+                assert marker in log.read_text(),log
+            print(next((line for line in log.read_text().splitlines() if 'AssertionError' in line or 'PASS native' in line),'see log'))
+elif sys.argv[1]=='budget':
+    B=W/'budget-final';B.mkdir(exist_ok=False)
+    driver=B/'BudgetDump.java'
+    driver.write_text('''import com.nice.mm.core.feature.*;
+public class BudgetDump {
+ public static void main(String[] args) {
+  var p=new FeatureResourcePlan(FeatureDefinitions.all());
+  System.out.println("features="+p.features());
+  for(var c:FeatureBudget.class.getRecordComponents()) {
+   long sum=p.total(b -> {try{return ((Number)c.getAccessor().invoke(b)).longValue();}catch(Exception e){throw new RuntimeException(e);}});
+   System.out.println(c.getName()+"="+sum);
+  }
+  System.out.println("cacheBytesLimit="+FeatureResourcePlan.MAX_CACHE_BYTES);
+  System.out.println("physicalModifyingPartitions="+p.modifyingPartitions().values().stream().mapToInt(Integer::intValue).sum());
+  System.out.println("physicalHandlePartitions="+p.handlePartitions().values().stream().mapToLong(Long::longValue).sum());
+  System.out.println("floatingModifyingPartition="+p.modifyingPartitions().get("floating_surface_sharing"));
+  for(var id:new String[]{"chat_toolbar","home_extension"}) {
+   var d=FeatureDefinitions.all().stream().filter(x->x.id().equals(id)).findFirst().orElseThrow();
+   System.out.println(id+"="+d.budget()); System.out.println(id+".resourceLimit="+d.resourceLimit());
+  }
+ }
+}
+''')
+    current=B/'current';current.mkdir();baseline=B/'baseline';baseline.mkdir()
+    java='/usr/lib/jvm/java-17-openjdk-arm64/bin/java';javac='/usr/lib/jvm/java-17-openjdk-arm64/bin/javac'
+    run('budget-current-compile',[javac,'--release','17','-d',current,*sorted((R/'core/src/main/java').rglob('*.java')),driver])
+    old=B/'FeatureDefinitions.java';old.write_bytes(subprocess.check_output(['git','show','HEAD:core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java'],cwd=R))
+    run('budget-baseline-compile',[javac,'--release','17','-cp',current,'-d',baseline,old])
+    run('budget-current',[java,'-cp',current,'BudgetDump'])
+    run('budget-baseline',[java,'-cp',str(baseline)+':'+str(current),'BudgetDump'])
+    print((W/'budget-current.log').read_text())
+elif sys.argv[1]=='project':
+    run('project-final-r2',['python3','scripts/check_project.py'],timeout=360)
+elif sys.argv[1]=='identity':
+    receipts={}
+    for label,path in [('sdk',W/'sdk-final-r2/report/inputs.json'),('home-sdk',W/'home-final-r2/sdk-report/inputs.json'),('toolbar',W/'toolbar-final-r2/input-sha256.json')]:
+        if not path.exists():
+            if label=='home-sdk':continue
+            raise AssertionError(path)
+        d=json.loads(path.read_text());changed=[]
+        for name,expected in d.items():
+            p=Path(name);p=p if p.is_absolute() else R/p
+            if hashlib.sha256(p.read_bytes()).hexdigest()!=expected:changed.append(name)
+        assert not changed,changed
+        receipts[label]=dict(manifest=str(path),inputs=len(d),changed=changed)
+    (W/'final-input-identity.json').write_text(json.dumps(receipts,indent=2)+'\n');print(receipts)
+else:raise AssertionError(sys.argv[1])

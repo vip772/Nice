@@ -16,7 +16,7 @@ public final class ChatToolbarSharingChecks {
     private static final String TOOLBAR = "chat_toolbar";
     private static final String FOOTER = "floating_chat_footer";
     private static final List<String> ATTACHED = List.of("floating_chat_header", FOOTER,
-            "floating_group_statistics", "four_page_immersive", "swipe_quote", "input_hint", "me_entry_visibility");
+            "floating_group_statistics", "four_page_immersive", "swipe_quote", "input_hint", "me_entry_visibility", TOOLBAR);
     private static int assertions;
     private ChatToolbarSharingChecks() { }
     private static void check(boolean actual, String message) {
@@ -64,7 +64,7 @@ public final class ChatToolbarSharingChecks {
     }
     private static ResourceBudget budget(long toolbar) {
         Map<String, Long> limits = new HashMap<>(); limits.put(TOOLBAR, toolbar);
-        for (String owner : ATTACHED) limits.put(owner, 8L);
+        for (String owner : ATTACHED) if (!owner.equals(TOOLBAR)) limits.put(owner, 8L);
         return new ResourceBudget(limits);
     }
     private static SharedChatBindings manager(Native hooks, ResourceBudget budget, List<Throwable> errors) {
@@ -95,7 +95,7 @@ public final class ChatToolbarSharingChecks {
             check(SharedFloatingTargets.accepts(target, TOOLBAR), "toolbar exact constructor accepted");
             check(SharedFloatingTargets.accepts(target, FOOTER), "existing footer constructor accepted");
             check(!SharedFloatingTargets.accepts(target, "unknown"), "unknown constructor owner rejected");
-            for (String owner : ATTACHED) if (!owner.equals(FOOTER))
+            for (String owner : ATTACHED) if (!owner.equals(FOOTER) && !owner.equals(TOOLBAR))
                 check(!SharedFloatingTargets.accepts(target, owner), "constructor permission not broadened to " + owner);
             check(SharedFloatingTargets.order(target, FOOTER) < SharedFloatingTargets.order(target, TOOLBAR),
                     "existing floating-footer wrapper retains priority");
@@ -106,7 +106,7 @@ public final class ChatToolbarSharingChecks {
                 .getDeclaredConstructor(android.content.Context.class), TOOLBAR), "other overload rejected");
         Method attached = com.tencent.mm.pluginsdk.ui.chat.ChatFooter.class.getDeclaredMethod("onAttachedToWindow");
         for (String owner : ATTACHED) check(SharedFloatingTargets.accepts(attached, owner), "existing attached owner " + owner);
-        check(!SharedFloatingTargets.accepts(attached, TOOLBAR), "toolbar does not gain attached permission");
+        check(SharedFloatingTargets.accepts(attached, TOOLBAR), "toolbar recovery gains only exact native attached permission");
         check(SharedFloatingTargets.order(attached, "me_entry_visibility") == -1, "entry restoration remains outermost");
         for (String owner : ATTACHED) if (!owner.equals("me_entry_visibility"))
             check(SharedFloatingTargets.order(attached, owner) == SharedChatBindings.order(owner), "existing attached order " + owner);
@@ -148,7 +148,7 @@ public final class ChatToolbarSharingChecks {
     }
     private static void allAttachedConsumers() throws Throwable {
         Method target = com.tencent.mm.pluginsdk.ui.chat.ChatFooter.class.getDeclaredMethod("onAttachedToWindow");
-        for (boolean reverse : new boolean[]{false, true}) {
+        for (boolean reverse : new boolean[]{false, true}) for (int round=0;round<20;round++) {
             Native hooks = new Native(); ResourceBudget used = budget(2); List<Throwable> errors = new ArrayList<>();
             SharedChatBindings shared = manager(hooks, used, errors); List<String> seen = new ArrayList<>();
             List<String> owners = new ArrayList<>(ATTACHED); if (reverse) java.util.Collections.reverse(owners);
@@ -159,7 +159,7 @@ public final class ChatToolbarSharingChecks {
             List<String> expected = new ArrayList<>(); for (String owner : ordered) expected.add(owner + ":before");
             expected.add("host"); for (int i = ordered.size() - 1; i >= 0; i--) expected.add(ordered.get(i) + ":after");
             hooks.invoke(target, new com.tencent.mm.pluginsdk.ui.chat.ChatFooter(new android.content.Context()), new Object[0], seen, null);
-            check(seen.equals(expected) && hooks.installed == 1 && used.used() == ATTACHED.size(), "all seven attached consumers coexist");
+            check(seen.equals(expected) && hooks.installed == 1 && used.used() == ATTACHED.size(), "all eight attached consumers coexist");
             for (AutoCloseable lease : subscriptions) lease.close();
             check(used.used() == 0 && hooks.hooks.isEmpty() && errors.isEmpty(), "all attached subscriptions clean independently");
         }
@@ -230,6 +230,6 @@ public final class ChatToolbarSharingChecks {
     public static void main(String[] args) throws Throwable {
         Executable[] targets = constructors(); contracts(targets); constructorPairs(targets); allAttachedConsumers();
         allPhysicalTargets(targets); failuresAndCycles(targets);
-        System.out.println("PASS toolbar production sharing: " + assertions + " assertions; exact constructors, dual owners, seven attached consumers, two enable/close orders, host identity/once/error, quota, partial rollback, late passthrough, retry and 20 cycles; no ART");
+        System.out.println("PASS toolbar production sharing: " + assertions + " assertions; exact constructors, dual owners, eight attached consumers, two enable/close orders, host identity/once/error, quota, partial rollback, late passthrough, retry and 20 cycles; no ART");
     }
 }

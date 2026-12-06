@@ -1,0 +1,14 @@
+{
+  "name": "home-default-final",
+  "command": [
+    "python3",
+    "scripts/check_home_extension.py"
+  ],
+  "environment": {
+    "NICE_HOME_WORK": "/tmp/nice-toolbar-recycle-20261206/home-default-final"
+  },
+  "cwd": "/root/Nice",
+  "returncode": 0,
+  "seconds": 142.68,
+  "log": "/tmp/nice-toolbar-recycle-20261206/home-default-final.log"
+}

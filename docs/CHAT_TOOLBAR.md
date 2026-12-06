@@ -1,3 +1,5 @@
+> **2026-12-07 同版本恢复续修（1.0.139／148）**：补原生 `L0`（doResume）成功后的当前聊天子树恢复、`ChatFooter.onAttachedToWindow()`成功观察，以及同一owned root被移除后的重挂；保留原构造器／Activity恢复、16项原生动作和快捷回复链。预算仅按两新增观察增2句柄／2资源槽，缓存与任务不扩。最终编译、三条旧负例及新版各20轮、可见性／线程／暂停操作守卫和共享验证见[本轮审查](evidence/toolbar-recycle-20261206/REVIEW.md)。源码缺口已修正，用户所报延迟／消失尚无新版实机验收。
+
 # 聊天工具栏
 
 ## 实现与验证状态
@@ -119,12 +121,25 @@ safeBottom = min(anchorTop, footerTop, contentBottom) - 8dp
 
 [SwipeRepeatPresentation](<../runtime/src/main/java/com/nice/mm/runtime/host/swipe/SwipeRepeatPresentation.kt>)保留 Nice 的可见 ChatFooter 锚点和100dp间距。来源优先查 `Hchat:ChatToolbar` tag；Nice root 为 Footer 子视图，Footer 顶部在其上方，但真实布局仍需验证。此为呈现锚点差异，没有新增 Swipe Hook、依赖或预算，也未宣称像素一致。
 
+## 当前恢复事件
+
+新增两条均通过FeatureContext在原生成功后观察：
+
+```text
+com.tencent.mm.ui.chatting.ChattingUIFragment.L0():void
+com.tencent.mm.pluginsdk.ui.chat.ChatFooter.onAttachedToWindow():void
+```
+
+3180的a1是onEnterBegin，可能早于缓存内容可见；仅保留其原回复失效职责，不用其代替恢复。L0中通过预解析getContentView()读取当前root；仅主线程、有效代、附着可见子树进入既有1024节点／32binding边界，隐藏、脱离、列表分支剪枝。恢复不会写resumed身份；点击仍要求本Activity已resume。关闭仍保留基础owner但停止工具栏业务，无新轮询、定时循环、网络、线程或配置。原有有界网格watchdog保持而非新增延时重刷。
+
 ## 资源声明
 
-工具栏的[FeatureBudget](<../core/src/main/java/com/nice/mm/core/feature/FeatureBudget.java>)为 `(1,8,3,0,1,1,8388608,2,2,0)`，依次对应 modifyingTargets、handles、ownedHandles、observations、taskSlots、cacheEntries、cacheBytes、capabilityLeases、afterTargets、scopedTargets。独占修改目标为 AppPanel 初始化；两条构造器记入共享 adapter。DEX 与账号目录 capability 延迟获取，一个共享 worker 任务槽，无专用线程池或业务网络实现。
+工具栏的[FeatureBudget](<../core/src/main/java/com/nice/mm/core/feature/FeatureBudget.java>)为 `(1,10,3,0,1,1,8388608,2,4,0)`，依次对应 modifyingTargets、handles、ownedHandles、observations、taskSlots、cacheEntries、cacheBytes、capabilityLeases、afterTargets、scopedTargets。独占修改目标为 AppPanel 初始化；两条构造器记入共享 adapter。DEX 与账号目录 capability 延迟获取，一个共享 worker 任务槽，无专用线程池或业务网络实现。
 
 8MiB 是一个缓存条目的准入权重，对配置／解析回复、有限 View／listener 台账、任务元数据和清理债统一记账；它不是实测 RAM，也不能精确约束 native listener 间接引用的宿主对象图。主要逻辑上限为：32 binding、32 panel，每 panel 最多16个去重 NativeTool（合计512，256是一次扫描项目数）；每 binding 最多16个按钮子树，重建及失败清理沿用同一32槽，不能把512个按钮根当作总 View 数；104个可替换更新 callback、独立 cleanup 1槽、Work 1个；32种 Drawable 类型×64个 Field 引用。
 
 可算字符串部分：单份原始 JSON 不超过512KiB UTF-8，raw 与 parsed 的 Java UTF-16 payload 合计保守约2MiB；configure 当前值与排队 next 两份约4MiB字符串 payload，另计 List／对象开销。一个 request 可引用旧列表（共享引用，不深拷贝），选择器启动还可短暂并存最多512KiB的 ByteArray／Intent。这些公式没有计量 Android View、Drawable、listener 间接宿主图或真实堆峰值，不能据此宣称8MiB已证明容量充分。
 
 整合后的[项目输出](<evidence/chat-toolbar/integration-validation/project.log#L19>)记录54定义，缓存声明 `667844608 / 667877376` 字节，余32768字节；其余全局计数见审查表。这些是资源准入声明与 JVM 检查结果，真实 Android 资源峰值及长期性能仍待验收。
+
+当前63定义的预算与生成分区以[本轮前后表](evidence/toolbar-recycle-20261206/REVIEW.md#预算与所有权)为准；上述54定义的整合总额保留历史。当前resourceLimit为12，完整启用含1初始化独占＋2构造共享订阅＋4after＋3owned共10通用，另计1缓存与1任务资源槽。

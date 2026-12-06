@@ -1,0 +1,14 @@
+{
+  "name": "sdk-final-r2",
+  "command": [
+    "python3",
+    "scripts/check_payment_page_sdk.py"
+  ],
+  "environment": {
+    "NICE_SDK_OUTPUT": "/tmp/nice-toolbar-recycle-20261206/sdk-final-r2"
+  },
+  "cwd": "/root/Nice",
+  "returncode": 0,
+  "seconds": 197.72,
+  "log": "/tmp/nice-toolbar-recycle-20261206/sdk-final-r2.log"
+}

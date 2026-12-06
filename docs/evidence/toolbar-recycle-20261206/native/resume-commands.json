@@ -1,0 +1,32 @@
+[
+  {
+    "name": "resume-query",
+    "command": [
+      "/root/.local/share/dexsql/v0.1.1/dexsql",
+      "-t",
+      "1",
+      "query",
+      "-i",
+      "/tmp/wechat8078_dex/classes11.dex",
+      "-s",
+      "SELECT descriptor,access_flags FROM methods WHERE name='L0' AND class_descriptor='Lcom/tencent/mm/ui/chatting/ChattingUIFragment;'",
+      "-s",
+      "SELECT method,callee FROM method_calls WHERE method_class='Lcom/tencent/mm/ui/chatting/ChattingUIFragment;' AND method_name='L0'"
+    ],
+    "returncode": 0
+  },
+  {
+    "name": "resume-smali",
+    "command": [
+      "/root/.local/share/dexsql/v0.1.1/dexsql",
+      "-t",
+      "1",
+      "decode",
+      "-i",
+      "/tmp/wechat8078_dex/classes11.dex",
+      "--method",
+      "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V"
+    ],
+    "returncode": 0
+  }
+]

@@ -1,0 +1,65 @@
++--------------------------------------------------------+--------------+
+| descriptor                                             | access_flags |
++--------------------------------------------------------+--------------+
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | 1            |
++--------------------------------------------------------+--------------+
++--------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------+
+| method                                                 | callee                                                                                                            |
++--------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------+
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lym0/a;->a(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Object;)V           |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;->L0()V                                                        |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mm/ui/FragmentActivitySupport;->getWindow()Landroid/view/Window;                                     |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mm/ui/FragmentActivitySupport;->getWindow()Landroid/view/Window;                                     |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Landroid/view/Window;->setBackgroundDrawableResource(I)V                                                          |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mm/ui/chatting/manager/c;->a(Ljava/lang/Class;)Leo/e;                                                |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mm/ui/MMFragment;->getContentView()Landroid/view/View;                                               |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mm/ui/MMFragment;->getContentView()Landroid/view/View;                                               |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Landroid/view/View;->isShown()Z                                                                                   |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Landroidx/fragment/app/Fragment;->getView()Landroid/view/View;                                                    |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Landroidx/fragment/app/Fragment;->getView()Landroid/view/View;                                                    |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Landroid/view/View;->isShown()Z                                                                                   |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mm/pluginsdk/ui/tools/u3;->getVisibility()I                                                          |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;                                                                |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;                                                                |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;                                                                |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V                          |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lym0/a;->h(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V           |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lgp0/j1;->a()Z                                                                                                    |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mars/xlog/Log;->w(Ljava/lang/String;Ljava/lang/String;)V                                             |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->finish()V                                                        |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lym0/a;->h(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V           |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mm/sdk/event/IListener;->alive()V                                                                    |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mm/sdk/event/IListener;->alive()V                                                                    |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V                                             |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lb41/h9;->b()Lb41/e;                                                                                              |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lb41/e;->v()Lvn3/m0;                                                                                              |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;                                                           |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mm/storage/f9;->b1(Lvn3/h0;Landroid/os/Looper;)V                                                     |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;                                                                             |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lch0/e;->bj(Lcom/tencent/mm/pluginsdk/ui/span/z;)V                                                                |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mm/sdk/platformtools/e4;->c(JJ)V                                                                     |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Landroid/os/Bundle;-><init>()V                                                                                    |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Landroid/os/BaseBundle;->putInt(Ljava/lang/String;I)V                                                             |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Ltm5/f0;->a(Lql5/n;ZLandroid/os/Bundle;)V                                                                         |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mm/sdk/event/IListener;->alive()V                                                                    |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mm/sdk/event/IListener;->alive()V                                                                    |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mm/view/recyclerview/WxRecyclerAdapter;->onResume()V                                                 |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;                                                                             |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mm/pluginsdk/ui/tools/u3;->c()Landroid/view/ViewGroup;                                               |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lca1/h9;->jj(Landroid/view/View;Ljava/lang/Object;IIIJLjava/lang/String;IZ)V                                      |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mm/ui/MMFragment;->getContext()Landroid/app/Activity;                                                |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mm/ui/report/KV17560Reporter;->c(Landroid/app/Activity;)Lcom/tencent/mm/ui/report/KV17560Reporter;   |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lgk5/d;->k()I                                                                                                     |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lrk0/m2;->a(I)I                                                                                                   |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lgk5/d;->x()Ljava/lang/String;                                                                                    |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mm/ui/chatting/view/MMChattingListView;->getListView()Lcom/tencent/mm/pluginsdk/ui/tools/u3;         |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mm/ui/chatting/view/MMChattingListView;->getListView()Lcom/tencent/mm/pluginsdk/ui/tools/u3;         |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Landroidx/recyclerview/widget/w2;->onScrolled(Landroidx/recyclerview/widget/RecyclerView;II)V                     |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mm/ui/chatting/k9;-><init>(Lcom/tencent/mm/ui/chatting/ChattingUIFragment;)V                         |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mm/ui/MMFragment;->thisActivity()Landroidx/fragment/app/FragmentActivity;                            |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mm/ui/MMFragment;->thisActivity()Landroidx/fragment/app/FragmentActivity;                            |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;                                                                             |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mm/ui/MMFragment;->thisActivity()Landroidx/fragment/app/FragmentActivity;                            |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lcom/tencent/mm/ui/feature/api/screenshot/q;->bj(Landroid/content/Context;Lcom/tencent/mm/sdk/platformtools/j7;)V |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V | Lym0/a;->h(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V           |
++--------------------------------------------------------+-------------------------------------------------------------------------------------------------------------------+

@@ -92,6 +92,60 @@ public final class HomeExtensionChecks {
         }
         System.out.println("PASS inherited ListView hook identity, one header/observer, ordinary rows unchanged, host once, header removal failure charged and retried");
     }
+    static void adapterTurnover()throws Exception{
+        try(var s=new Session()){
+            s.enable(true);var activity=new android.app.Activity();activity.application=s.app;
+            var list=new com.tencent.mm.ui.conversation.ConversationListView(activity);
+            Method set=ListView.class.getDeclaredMethod("setAdapter",android.widget.ListAdapter.class);
+            var held=new ArrayList<com.tencent.mm.ui.conversation.o2>();
+            for(int i=0;i<25;i++){
+                var adapter=new com.tencent.mm.ui.conversation.o2();held.add(adapter);
+                QuickTerminateChecks.onMain(set,list,adapter);Handler.drain();
+                check(s.errors.isEmpty(),"replacement adapter must not abort owner at observer capacity: "+s.errors);
+                check(list.headers==1&&adapter.observers.size()==1,"replacement keeps one header and current observer");
+                check(held.stream().filter(a->!a.observers.isEmpty()).count()==1,"obsolete adapters unregister even when externally retained");
+            }
+            var second=new com.tencent.mm.ui.conversation.ConversationListView(activity);
+            var shared=held.get(held.size()-1);QuickTerminateChecks.onMain(set,second,shared);Handler.drain();
+            var next=new com.tencent.mm.ui.conversation.o2();QuickTerminateChecks.onMain(set,list,next);Handler.drain();
+            check(shared.observers.size()==1&&next.observers.size()==1,"two current lists retain independent shares");
+            QuickTerminateChecks.onMain(set,second,next);Handler.drain();
+            check(shared.observers.isEmpty()&&next.observers.size()==1,"last current-list reference releases obsolete adapter only");
+            Looper.onMain(()->List.copyOf(s.app.lifecycle).forEach(c->c.onActivityDestroyed(activity)));Handler.drain();
+            check(next.observers.isEmpty(),"Activity destruction releases current adapter shares without another attach");
+            s.enable(false);check(next.observers.isEmpty()&&held.stream().allMatch(a->a.observers.isEmpty()),"close unregisters every current observer");
+        }
+        System.out.println("PASS 25 real-owner adapter replacements with strongly retained old adapters, two-list sharing and independent final cleanup");
+    }
+    static void adapterObserverFailures()throws Exception{
+        try(var s=new Session()){
+            s.enable(true);var activity=new android.app.Activity();activity.application=s.app;
+            var list=new com.tencent.mm.ui.conversation.ConversationListView(activity);
+            var adapter=new com.tencent.mm.ui.conversation.o2();adapter.failObserverRegister=true;adapter.failObserverUnregister=true;
+            Method set=ListView.class.getDeclaredMethod("setAdapter",android.widget.ListAdapter.class);
+            QuickTerminateChecks.onMain(set,list,adapter);Handler.drain();s.registry.apply(s.values,3180);Handler.drain();
+            check(s.registry.states().get(HomeExtensionSettings.ID).equals("FAILED")&&!adapter.observers.isEmpty(),
+                    "register-then-throw and failed unregister preserve explicit failed owner and registered observer debt");
+            check(active()!=null,"failed observer cleanup retains original runtime ownership");
+            var lateObserver=adapter.observers.iterator().next();
+            adapter.failObserverUnregister=false;s.enable(false);
+            lateObserver.onChanged();
+            check(Handler.pending()==0,"late observer after failed-owner shutdown cannot requeue inactive work");
+            check(adapter.observers.isEmpty(),"explicit retry unregisters partially registered observer");s.errors.clear();
+        }
+        try(var s=new Session()){
+            s.enable(true);var activity=new android.app.Activity();activity.application=s.app;
+            var list=new com.tencent.mm.ui.conversation.ConversationListView(activity);
+            var old=new com.tencent.mm.ui.conversation.o2();var replacement=new com.tencent.mm.ui.conversation.o2();
+            Method set=ListView.class.getDeclaredMethod("setAdapter",android.widget.ListAdapter.class);
+            QuickTerminateChecks.onMain(set,list,old);Handler.drain();old.failObserverUnregister=true;
+            QuickTerminateChecks.onMain(set,list,replacement);Handler.drain();s.registry.apply(s.values,3180);Handler.drain();
+            check(!old.observers.isEmpty()&&replacement.observers.isEmpty()&&active()!=null,
+                    "failed stale unregister cannot consume another observer slot or hide cleanup debt");
+            old.failObserverUnregister=false;s.enable(false);check(old.observers.isEmpty(),"turnover cleanup retry releases original observer");s.errors.clear();
+        }
+        System.out.println("PASS observer partial-registration rollback and stale-unregister failure retain owner until explicit successful retry");
+    }
     static void nativeHomepageAdapter()throws Exception{
         try(var s=new Session()){
             s.enable(true);var activity=new android.app.Activity();activity.application=s.app;
@@ -277,5 +331,5 @@ public final class HomeExtensionChecks {
         }finally{failTarget=null;failAt=-1;}
         System.out.println("PASS homepage/existing reverse installation failure, retained physical handle identities and independent recovery/cleanup");
     }
-    public static void main(String[]args)throws Exception{HomeQueueRejectionChecks.main(new String[0]);HomeSurfaceSharingChecks.run();SideOwnerChecks.run();com.nice.mm.runtime.host.home.HomeWeatherCredentialChecks.run();HomeAttachmentChecks.run();HomeDataChecks.run();lifecycle();headers();nativeHomepageAdapter();photoCard();persistence();failures();musicTicks();locations();combinations();reverseFailures();}
+    public static void main(String[]args)throws Exception{HomeQueueRejectionChecks.main(new String[0]);HomeSurfaceSharingChecks.run();SideOwnerChecks.run();com.nice.mm.runtime.host.home.HomeWeatherCredentialChecks.run();HomeAttachmentChecks.run();HomeDataChecks.run();lifecycle();headers();adapterTurnover();adapterObserverFailures();nativeHomepageAdapter();photoCard();persistence();failures();musicTicks();locations();combinations();reverseFailures();}
 }

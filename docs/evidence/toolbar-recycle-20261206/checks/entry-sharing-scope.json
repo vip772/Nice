@@ -1,0 +1,11 @@
+{
+  "sdk_dependency_types": "/tmp/nice-toolbar-recycle-20261206/sdk-final/runtime",
+  "production_source_count": 158,
+  "current_core_and_shared_runtime_recompiled": true,
+  "production_substitutions": false,
+  "stages": {
+    "compile-java": 0,
+    "manager-checks": 0
+  },
+  "boundary": "JVM native/API102 bodies; not business renderers, ART/R8/pixels/performance"
+}

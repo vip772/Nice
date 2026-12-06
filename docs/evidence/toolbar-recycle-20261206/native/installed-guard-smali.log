@@ -1,0 +1,140 @@
+# file_id=0 method_idx=18160 source="/sdcard/Download/Operit/nice-toolbar-recycle-20261206/installed-Nice-1.0.139-148.apk" entry="classes.dex" descriptor="Lcom/nice/mm/runtime/host/home/HomeExtensionRuntime;->installRecycleGuard(Landroid/widget/ListView;)V"
+.method private final installRecycleGuard(Landroid/widget/ListView;)V
+    .registers 8
+
+    invoke-virtual {v7}, Landroid/widget/ListView;->getAdapter()Landroid/widget/ListAdapter;
+    move-result-object v7
+    if-nez v7, :label_0008
+    goto/16 :label_00ef
+    :label_0008
+    instance-of v0, v7, Landroid/widget/HeaderViewListAdapter;
+    if-eqz v0, :label_0016
+    check-cast v7, Landroid/widget/HeaderViewListAdapter;
+    invoke-virtual {v7}, Landroid/widget/HeaderViewListAdapter;->getWrappedAdapter()Landroid/widget/ListAdapter;
+    move-result-object v7
+    if-nez v7, :label_0008
+    goto/16 :label_00ef
+    :label_0016
+    invoke-virtual {v7}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    move-result-object v0
+    iget-object v1, v6, Lcom/nice/mm/runtime/host/home/HomeExtensionRuntime;->adapterClasses:Ljava/util/Set;
+    invoke-interface {v1, v0}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
+    move-result v1
+    if-eqz v1, :label_0030
+    instance-of v1, v7, Landroid/widget/BaseAdapter;
+    if-eqz v1, :label_00ef
+    iget-object v1, v6, Lcom/nice/mm/runtime/host/home/HomeExtensionRuntime;->observedAdapters:Ljava/util/Set;
+    invoke-interface {v1, v7}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
+    move-result v1
+    if-eqz v1, :label_0030
+    goto/16 :label_00ef
+    :label_0030
+    sget-object v1, Ljava/lang/Integer;->TYPE:Ljava/lang/Class;
+    const-class v2, Landroid/view/ViewGroup;
+    const-class v3, Landroid/view/View;
+    filled-new-array {v1, v3, v2}, [Ljava/lang/Class;
+    move-result-object v1
+    const-string v2, "getView"
+    invoke-static {v0, v2, v1}, Li31;->e(Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+    move-result-object v1
+    invoke-virtual {v1}, Ljava/lang/reflect/Method;->getDeclaringClass()Ljava/lang/Class;
+    move-result-object v2
+    invoke-virtual {v2}, Ljava/lang/Class;->getName()Ljava/lang/String;
+    move-result-object v2
+    const-string v4, "jo5.y0"
+    invoke-virtual {v2, v4}, Ljava/lang/Object;->equals(Ljava/lang/Object;)Z
+    move-result v4
+    if-nez v4, :label_0059
+    const-string v4, "com.tencent.mm.ui.conversation."
+    const/4 v5, 0x0
+    invoke-static {v2, v4, v5}, Lys2;->P(Ljava/lang/String;Ljava/lang/String;Z)Z
+    move-result v2
+    if-eqz v2, :label_00f0
+    :label_0059
+    invoke-virtual {v1}, Ljava/lang/reflect/Method;->getReturnType()Ljava/lang/Class;
+    move-result-object v2
+    invoke-static {v2, v3}, Lv81;->v(Ljava/lang/Object;Ljava/lang/Object;)Z
+    move-result v2
+    if-eqz v2, :label_00f0
+    invoke-virtual {v1}, Ljava/lang/reflect/Method;->getModifiers()I
+    move-result v2
+    invoke-static {v2}, Ljava/lang/reflect/Modifier;->isStatic(I)Z
+    move-result v2
+    if-nez v2, :label_00f0
+    invoke-virtual {v1}, Ljava/lang/reflect/Method;->getModifiers()I
+    move-result v2
+    invoke-static {v2}, Ljava/lang/reflect/Modifier;->isAbstract(I)Z
+    move-result v2
+    if-nez v2, :label_00f0
+    iget-object v2, v6, Lcom/nice/mm/runtime/host/home/HomeExtensionRuntime;->guardedAdapters:Ljava/util/Set;
+    invoke-interface {v2, v1}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
+    move-result v2
+    const/4 v3, 0x2
+    if-nez v2, :label_00a5
+    iget-object v2, v6, Lcom/nice/mm/runtime/host/home/HomeExtensionRuntime;->guardedAdapters:Ljava/util/Set;
+    invoke-interface {v2}, Ljava/util/Set;->size()I
+    move-result v2
+    if-ge v2, v3, :label_009f
+    iget-object v2, v6, Lcom/nice/mm/runtime/host/home/HomeExtensionRuntime;->services:Lcom/nice/mm/runtime/host/home/HomeServices;
+    invoke-virtual {v2}, Lcom/nice/mm/runtime/host/home/HomeServices;->getFeature$runtime()Lxg0;
+    move-result-object v2
+    new-instance v4, Lfg0;
+    const/4 v5, 0x1
+    invoke-direct {v4, v5}, Lfg0;-><init>(I)V
+    invoke-virtual {v2, v1, v4}, Lxg0;->i(Ljava/lang/reflect/Executable;Lch0;)V
+    iget-object v2, v6, Lcom/nice/mm/runtime/host/home/HomeExtensionRuntime;->guardedAdapters:Ljava/util/Set;
+    check-cast v2, Ljava/util/Collection;
+    invoke-interface {v2, v1}, Ljava/util/Collection;->add(Ljava/lang/Object;)Z
+    goto :label_00a5
+    :label_009f
+    const-string v6, "Homepage adapter capacity"
+    invoke-static {v6}, Lxa1;->p(Ljava/lang/String;)V
+    return-void
+    :label_00a5
+    iget-object v1, v6, Lcom/nice/mm/runtime/host/home/HomeExtensionRuntime;->adapterClasses:Ljava/util/Set;
+    check-cast v1, Ljava/util/Collection;
+    invoke-interface {v1, v0}, Ljava/util/Collection;->add(Ljava/lang/Object;)Z
+    instance-of v0, v7, Landroid/widget/BaseAdapter;
+    if-eqz v0, :label_00ef
+    iget-object v0, v6, Lcom/nice/mm/runtime/host/home/HomeExtensionRuntime;->observedAdapters:Ljava/util/Set;
+    invoke-interface {v0, v7}, Ljava/util/Set;->contains(Ljava/lang/Object;)Z
+    move-result v0
+    if-nez v0, :label_00ef
+    new-instance v0, Lcom/nice/mm/runtime/host/home/HomeExtensionRuntime$installRecycleGuard$observer$1;
+    invoke-direct {v0, v6}, Lcom/nice/mm/runtime/host/home/HomeExtensionRuntime$installRecycleGuard$observer$1;-><init>(Lcom/nice/mm/runtime/host/home/HomeExtensionRuntime;)V
+    iget-object v1, v6, Lcom/nice/mm/runtime/host/home/HomeExtensionRuntime;->observedAdapters:Ljava/util/Set;
+    invoke-interface {v1}, Ljava/util/Set;->size()I
+    move-result v1
+    if-ge v1, v3, :label_00ea
+    move-object v1, v7
+    check-cast v1, Landroid/widget/BaseAdapter;
+    invoke-virtual {v1, v0}, Landroid/widget/BaseAdapter;->registerDataSetObserver(Landroid/database/DataSetObserver;)V
+    new-instance v2, Ljava/lang/ref/WeakReference;
+    invoke-direct {v2, v7}, Ljava/lang/ref/WeakReference;-><init>(Ljava/lang/Object;)V
+    :label_00d0
+    iget-object v3, v6, Lcom/nice/mm/runtime/host/home/HomeExtensionRuntime;->services:Lcom/nice/mm/runtime/host/home/HomeServices;
+    invoke-virtual {v3}, Lcom/nice/mm/runtime/host/home/HomeServices;->getFeature$runtime()Lxg0;
+    move-result-object v3
+    new-instance v4, Luf;
+    const/4 v5, 0x5
+    invoke-direct {v4, v5, v2, v0}, Luf;-><init>(ILjava/lang/Object;Ljava/lang/Object;)V
+    invoke-virtual {v3, v4}, Lxg0;->k(Ljava/lang/AutoCloseable;)V
+    :label_00df
+    iget-object v6, v6, Lcom/nice/mm/runtime/host/home/HomeExtensionRuntime;->observedAdapters:Ljava/util/Set;
+    invoke-interface {v6, v7}, Ljava/util/Set;->add(Ljava/lang/Object;)Z
+    return-void
+    :label_00e5
+    move-exception v6
+    invoke-virtual {v1, v0}, Landroid/widget/BaseAdapter;->unregisterDataSetObserver(Landroid/database/DataSetObserver;)V
+    throw v6
+    :label_00ea
+    const-string v6, "Homepage observer capacity"
+    invoke-static {v6}, Lxa1;->p(Ljava/lang/String;)V
+    :label_00ef
+    return-void
+    :label_00f0
+    const-string v6, "Unsupported homepage adapter"
+    invoke-static {v6}, Lxa1;->p(Ljava/lang/String;)V
+    return-void
+    .catchall {:label_00d0 .. :label_00df} :label_00e5
+.end method

@@ -1,0 +1,27 @@
+[
+  {
+    "dex": "classes11.dex",
+    "class": "Ljo5/y0;",
+    "super": "Landroid/widget/BaseAdapter;"
+  },
+  {
+    "dex": "classes11.dex",
+    "class": "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;",
+    "super": "Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;"
+  },
+  {
+    "dex": "classes16.dex",
+    "class": "Lcom/tencent/mm/pluginsdk/ui/chat/AppPanel;",
+    "super": "Landroid/widget/LinearLayout;"
+  },
+  {
+    "dex": "classes3.dex",
+    "class": "Lcom/tencent/mm/pluginsdk/ui/chat/y0;",
+    "super": "Ljava/lang/Object;"
+  },
+  {
+    "dex": "classes3.dex",
+    "class": "Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;",
+    "super": "Landroid/widget/FrameLayout;"
+  }
+]

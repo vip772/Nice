@@ -1,0 +1,31 @@
+RUN owner-sdk-kotlin
+
+RUN owner-sdk-java
+
+RUN owner-platform-compile
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+RUN owner-driver-compile
+
+RUN owner-actions
+PASS real owner invokeNative: 20 rounds; captured listeners/current native adapter-view-itemId, visible/offscreen identities, errors, weak release, Activity and hot-disable gates
+PASS real rebuilt row system_camera to album long-click chain, with absent-long exclusion
+PASS 1066 actual ChatToolbarRuntime owner assertions; Android/host/API102 bodies are explicit JVM doubles, no ART/R8/pixels/sends/performance acceptance
+RUN owner-owner
+PASS actual cached Footer detach/reattach: 20 rounds, no resume/reconstruct/reinstall, late action gate and destroy cleanup
+PASS actual worker close idempotence: 20 repeated closes, cancelled callback replay and zero queued cleanup
+PASS actual owner limits: 32/33 footer+panel slots including failed retirement, explicit retry, real 8MiB cache charge and 104/105 callback refusal
+PASS actual owner deferred cleanup: failed listener removal keeps cache/owned charge and blocks replacement until retry completes
+PASS actual partial installation rollback: every native hook position, lifecycle register-then-throw and bootstrap refusal; zero resources then explicit retry
+PASS 927 actual ChatToolbarRuntime owner assertions; Android/host/API102 bodies are explicit JVM doubles, no ART/R8/pixels/sends/performance acceptance
+RUN owner-replies
+PASS real reply bridge: 40 result/resume order cycles, exact raw duplicate JSON, paused a1/c1 same-chat signals, one native-double text request and duplicate-index suppression
+PASS real reply bridge refusals: config/target/account/database/footer/destroy/cancel/close/launch, invalid and repeated indices, failed-dismiss charged retry, late dismiss handshakes and no replay after native outcome exception
+PASS 1712 actual ChatToolbarRuntime owner assertions; Android/host/API102 bodies are explicit JVM doubles, no ART/R8/pixels/sends/performance acceptance
+RUN owner-inflight
+PASS conditional real owner ordering: index then resume then same-chat a1/c1 before actual worker entry sends once, changed target refuses and never replays; real 3180 ordering remains unverified
+PASS 68 actual ChatToolbarRuntime owner assertions; Android/host/API102 bodies are explicit JVM doubles, no ART/R8/pixels/sends/performance acceptance
+RUN owner-recovery
+PASS native entry/attachment recovery and removed-root remount, 20 owner cycles; explicit native doubles only
+PASS 600 actual ChatToolbarRuntime owner assertions; Android/host/API102 bodies are explicit JVM doubles, no ART/R8/pixels/sends/performance acceptance
+PASS actual toolbar owner/actions; current target sources compiled, reused dependency scope in /tmp/nice-toolbar-recycle-20261206/current-toolbar-r3/scope.json

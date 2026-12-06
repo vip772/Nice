@@ -1,0 +1,25 @@
++------------------------------------------------------------------+--------------+
+| descriptor                                                       | access_flags |
++------------------------------------------------------------------+--------------+
+| Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;->L0()V       | 1            |
+| Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;->a1()V       | 1            |
+| Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;->b1()V       | 1            |
+| Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;->onResume()V | 17           |
++------------------------------------------------------------------+--------------+
++------------------------------------------------------------------------------------------------------+------------------------------------------------------------+
+| method                                                                                               | callee                                                     |
++------------------------------------------------------------------------------------------------------+------------------------------------------------------------+
+| Lcom/tencent/mm/ui/chatting/AppBrandServiceChattingUI$AppBrandServiceChattingFmUI;->L0()V            | Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V     |
+| Lcom/tencent/mm/ui/chatting/AppBrandServiceChattingUI$AppBrandServiceChattingFmUI;->a1()V            | Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->a1()V     |
+| Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;->onActivityCreated(Landroid/os/Bundle;)V         | Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;->a1()V |
+| Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;->w0()V                                           | Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;->L0()V |
+| Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;->w0()V                                           | Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;->b1()V |
+| Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;->y0()V                                           | Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;->L0()V |
+| Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;->y0()V                                           | Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;->b1()V |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->L0()V                                               | Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;->L0()V |
+| Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->a1()V                                               | Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;->a1()V |
+| Lcom/tencent/mm/ui/chatting/ChattingUIProxy;->onEnterBegin()V                                        | Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;->a1()V |
+| Lcom/tencent/mm/ui/chatting/ChattingUIProxy;->onEnterBegin()V                                        | Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;->a1()V |
+| Lcom/tencent/mm/ui/chatting/ChattingUIProxy;->onEnterEnd()V                                          | Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;->b1()V |
+| Lcom/tencent/mm/ui/conversation/OpenImKefuServiceConversationUI$OpenImKefuChattingUIFragment;->b1()V | Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;->b1()V |
++------------------------------------------------------------------------------------------------------+------------------------------------------------------------+

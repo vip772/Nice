@@ -1,0 +1,19 @@
+{
+  "name": "control-current-resume-r2",
+  "command": [
+    "java",
+    "-Dnice.recovery.case=resume",
+    "-ea",
+    "-Dnice.install.source=/root/Nice/scripts/check_chat_toolbar_runtime.py",
+    "-Dnice.install.files=/tmp/nice-toolbar-recycle-20261206/toolbar-final-r2/files",
+    "-cp",
+    "/tmp/nice-toolbar-recycle-20261206/toolbar-final-r2/platform:/tmp/nice-toolbar-recycle-20261206/toolbar-final-r2/tests:/tmp/nice-toolbar-recycle-20261206/toolbar-final-r2/current:/tmp/nice-toolbar-recycle-20261206/sdk-final-r2/runtime:/tmp/join-json-20240303.jar:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/tmp/pl-kotlin-libs/kotlin-stdlib-2.4.0.jar",
+    "fixture.NativeActionChecks",
+    "recovery"
+  ],
+  "cwd": "/root/Nice",
+  "returncode": 0,
+  "expected": 0,
+  "seconds": 0.88,
+  "log": "/tmp/nice-toolbar-recycle-20261206/control-current-resume-r2.log"
+}

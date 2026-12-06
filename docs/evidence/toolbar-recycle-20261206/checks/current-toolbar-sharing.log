@@ -1,0 +1,4 @@
+RUN sharing-compile
+
+RUN sharing-behavior
+PASS toolbar production sharing: 697 assertions; exact constructors, dual owners, eight attached consumers, two enable/close orders, host identity/once/error, quota, partial rollback, late passthrough, retry and 20 cycles; no ART

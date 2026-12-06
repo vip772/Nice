@@ -1,0 +1,78 @@
+[
+  {
+    "name": "installed-guard-query",
+    "command": [
+      "/root/.local/share/dexsql/v0.1.1/dexsql",
+      "-t",
+      "1",
+      "query",
+      "-i",
+      "/sdcard/Download/Operit/nice-toolbar-recycle-20261206/installed-Nice-1.0.139-148.apk",
+      "-s",
+      "SELECT descriptor,access_flags FROM methods WHERE class_descriptor='Lcom/nice/mm/runtime/host/home/HomeExtensionRuntime;' AND name='installRecycleGuard'"
+    ],
+    "rc": 0,
+    "seconds": 0.13
+  },
+  {
+    "name": "installed-guard-smali",
+    "command": [
+      "/root/.local/share/dexsql/v0.1.1/dexsql",
+      "-t",
+      "1",
+      "decode",
+      "-i",
+      "/sdcard/Download/Operit/nice-toolbar-recycle-20261206/installed-Nice-1.0.139-148.apk",
+      "--method",
+      "Lcom/nice/mm/runtime/host/home/HomeExtensionRuntime;->installRecycleGuard(Landroid/widget/ListView;)V"
+    ],
+    "rc": 0,
+    "seconds": 0.29
+  },
+  {
+    "name": "footer-attach-smali",
+    "command": [
+      "/root/.local/share/dexsql/v0.1.1/dexsql",
+      "-t",
+      "1",
+      "decode",
+      "-i",
+      "/tmp/wechat8078_dex/classes3.dex",
+      "--method",
+      "Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->onAttachedToWindow()V"
+    ],
+    "rc": 0,
+    "seconds": 0.18
+  },
+  {
+    "name": "fragment-enter-smali",
+    "command": [
+      "/root/.local/share/dexsql/v0.1.1/dexsql",
+      "-t",
+      "1",
+      "decode",
+      "-i",
+      "/tmp/wechat8078_dex/classes11.dex",
+      "--method",
+      "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->a1()V"
+    ],
+    "rc": 0,
+    "seconds": 0.29
+  },
+  {
+    "name": "footer-jadx",
+    "command": [
+      "jadx",
+      "-j",
+      "1",
+      "--no-res",
+      "--single-class",
+      "com.tencent.mm.pluginsdk.ui.chat.ChatFooter",
+      "--single-class-output",
+      "/tmp/nice-toolbar-recycle-20261206/ChatFooter.java",
+      "/tmp/wechat8078_dex/classes3.dex"
+    ],
+    "rc": 0,
+    "seconds": 5.73
+  }
+]

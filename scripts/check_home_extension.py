@@ -41,15 +41,21 @@ for name, signature in (
 print('PASS retained 3180 actual MainUI adapter jo5.y0, native Y(ListView) binding and concrete getView signature', flush=True)
 
 def run(work):
-    sdk = work / 'sdk'
-    sdk.mkdir(exist_ok=True)
-    cp = ':'.join(map(str, [sdk, *deps]))
-    subprocess.run(['java', '-Xmx640m', '-cp', ':'.join(map(str, libs.glob('*.jar'))),
-        'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect', '-jvm-target', '17',
-        '-classpath', cp, '-d', str(sdk), *map(str, kotlin + java)], check=True)
-    subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(sdk), *map(str, java)], check=True)
-    print('PASS all current production core/runtime/script SDK/API102 compilation; no production substitutions', flush=True)
-    cp = ':'.join(map(str, [work, sdk, *deps]))
+    sdk_deps = deps
+    if os.environ.get('NICE_HOME_SDK'):
+        from sdk_validation import load_sdk
+        sdk, sdk_deps = load_sdk(Path(os.environ['NICE_HOME_SDK']))
+        print('PASS exact current production inputs matched retained SDK; only platform and test bodies are compiled below', flush=True)
+    else:
+        sdk = work / 'sdk'
+        sdk.mkdir(exist_ok=True)
+        cp = ':'.join(map(str, [sdk, *sdk_deps]))
+        subprocess.run(['java', '-Xmx640m', '-cp', ':'.join(map(str, libs.glob('*.jar'))),
+            'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect', '-jvm-target', '17',
+            '-classpath', cp, '-d', str(sdk), *map(str, kotlin + java)], check=True)
+        subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(sdk), *map(str, java)], check=True)
+        print('PASS all current production core/runtime/script SDK/API102 compilation; no production substitutions', flush=True)
+    cp = ':'.join(map(str, [work, sdk, *sdk_deps]))
     paths = []
     for name, text in fixtures.items():
         path = work / 'fixtures' / name

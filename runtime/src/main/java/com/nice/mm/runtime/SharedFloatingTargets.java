@@ -36,7 +36,7 @@ final class SharedFloatingTargets {
                 && method.getReturnType() == void.class && method.getParameterCount() == 0;
         if (attached) return header || footer || statistics || feature.equals("four_page_immersive")
                 || feature.equals("swipe_quote") || feature.equals("input_hint")
-                || feature.equals(SharedEntryLifecycleTargets.OWNER);
+                || feature.equals(SharedEntryLifecycleTargets.OWNER) || feature.equals("chat_toolbar");
         if (!owner.equals("com.tencent.mm.pluginsdk.ui.chat.ChattingUILayout")) {
             boolean floatingLayout = owner.equals("com.tencent.mm.ui.KeyboardLinearLayout")
                     && method.getName().equals("onLayout") && method.getReturnType() == void.class

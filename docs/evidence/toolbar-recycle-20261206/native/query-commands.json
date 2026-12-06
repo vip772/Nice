@@ -1,0 +1,40 @@
+[
+  {
+    "name": "footer",
+    "command": [
+      "/root/.local/share/dexsql/v0.1.1/dexsql",
+      "-t",
+      "1",
+      "query",
+      "-i",
+      "/tmp/wechat8078_dex/classes3.dex",
+      "-s",
+      "SELECT descriptor,access_flags FROM methods WHERE class_descriptor='Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;' AND name IN ('<init>','onAttachedToWindow','onFinishInflate','C1')",
+      "-s",
+      "SELECT method,callee FROM method_calls WHERE method_class='Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;' AND (method_name IN ('<init>','onAttachedToWindow','onFinishInflate','C1') OR callee_name IN ('removeAllViews','removeView'))",
+      "-s",
+      "SELECT method,callee FROM method_calls WHERE callee_class='Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;' AND callee_name IN ('onAttachedToWindow','onFinishInflate','C1')"
+    ],
+    "rc": 0,
+    "seconds": 0.28
+  },
+  {
+    "name": "fragment",
+    "command": [
+      "/root/.local/share/dexsql/v0.1.1/dexsql",
+      "-t",
+      "1",
+      "query",
+      "-i",
+      "/tmp/wechat8078_dex/classes11.dex",
+      "-s",
+      "SELECT descriptor,access_flags FROM methods WHERE class_descriptor='Lcom/tencent/mm/ui/chatting/ChattingUIFragment;' AND name IN ('a1','c1','getView')",
+      "-s",
+      "SELECT method,callee FROM method_calls WHERE method_class='Lcom/tencent/mm/ui/chatting/ChattingUIFragment;' AND method_name IN ('a1','c1')",
+      "-s",
+      "SELECT method,callee FROM method_calls WHERE callee_class='Lcom/tencent/mm/ui/chatting/ChattingUIFragment;' AND callee_name IN ('a1','c1')"
+    ],
+    "rc": 0,
+    "seconds": 0.23
+  }
+]

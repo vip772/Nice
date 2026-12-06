@@ -1,0 +1,2 @@
+PASS native attached recovery/remount and visibility/thread/Activity gates: 20 owner cycles; explicit native doubles only
+PASS 800 actual ChatToolbarRuntime owner assertions; Android/host/API102 bodies are explicit JVM doubles, no ART/R8/pixels/sends/performance acceptance

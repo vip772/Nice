@@ -1,0 +1,19 @@
+features=63
+modifyingTargets=523
+handles=1322
+ownedHandles=498
+observations=32
+taskSlots=147
+cacheEntries=22463
+cacheBytes=777748480
+capabilityLeases=66
+afterTargets=246
+scopedTargets=6
+cacheBytesLimit=777781248
+physicalModifyingPartitions=616
+physicalHandlePartitions=1693
+floatingModifyingPartition=5
+chat_toolbar=FeatureBudget[modifyingTargets=1, handles=10, ownedHandles=3, observations=0, taskSlots=1, cacheEntries=1, cacheBytes=8388608, capabilityLeases=2, afterTargets=4, scopedTargets=0]
+chat_toolbar.resourceLimit=12
+home_extension=FeatureBudget[modifyingTargets=2, handles=24, ownedHandles=10, observations=0, taskSlots=0, cacheEntries=64, cacheBytes=8388608, capabilityLeases=1, afterTargets=3, scopedTargets=0]
+home_extension.resourceLimit=24

@@ -51,7 +51,7 @@ def run(checks, work, sdk, suite='all', runtime_source=None):
     checks.command(['javac', '--release', '17', '-encoding', 'UTF-8', '-cp', runtime_cp, '-d', tests,
                     FIXTURES / 'NativeActionChecks.java'], 'owner-driver-compile')
     selected = (suite,) if isinstance(suite, str) else tuple(suite)
-    selected = ('actions', 'owner', 'replies', 'inflight') if 'all' in selected else tuple(dict.fromkeys(selected))
+    selected = ('actions', 'owner', 'replies', 'inflight', 'recovery') if 'all' in selected else tuple(dict.fromkeys(selected))
     # Each suite gets an independent JVM/static budget domain. A failure remains a failure.
     for name in selected:
         checks.command(['java', '-ea', '-Dnice.install.source=' + str(Path(__file__)), '-Dnice.install.files=' + str(work / 'files'),
@@ -67,7 +67,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--sdk', type=Path, required=True)
     parser.add_argument('--work', type=Path, required=True)
-    parser.add_argument('--suite', choices=('all', 'actions', 'cached', 'close', 'owner', 'replies', 'inflight'), nargs='+', default=('all',))
+    parser.add_argument('--suite', choices=('all', 'actions', 'cached', 'close', 'owner', 'replies', 'inflight', 'recovery'), nargs='+', default=('all',))
     parser.add_argument('--runtime-source', type=Path)
     parser.add_argument('--report-dir', type=Path, required=True)
     args = parser.parse_args()

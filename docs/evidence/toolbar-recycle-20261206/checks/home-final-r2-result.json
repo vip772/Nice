@@ -1,0 +1,15 @@
+{
+  "name": "home-final-r2",
+  "command": [
+    "python3",
+    "scripts/check_home_extension.py"
+  ],
+  "environment": {
+    "NICE_HOME_SDK": "/tmp/nice-toolbar-recycle-20261206/sdk-final-r2",
+    "NICE_HOME_WORK": "/tmp/nice-toolbar-recycle-20261206/home-final-r2"
+  },
+  "cwd": "/root/Nice",
+  "returncode": 0,
+  "seconds": 46.06,
+  "log": "/tmp/nice-toolbar-recycle-20261206/home-final-r2.log"
+}

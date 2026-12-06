@@ -1,0 +1,28 @@
+{
+  "source": "read-only installed diagnostic and Android package update metadata; raw runtime-status.json excluded",
+  "historical_error": {
+    "epoch_millis": 1796563823873,
+    "local_time": "2026-12-06T21:30:23.873+08:00",
+    "stage": "feature.lifecycle.home_extension",
+    "type": "IllegalStateException",
+    "location": "com.nice.mm.runtime.host.home.HomeExtensionRuntime.installRecycleGuard:237"
+  },
+  "installed_apk_last_update_local": "2026-12-06T22:12:02+08:00",
+  "snapshot_session_start_local": "2026-12-06T22:12:17.911+08:00",
+  "snapshot_last_report_local": "2026-12-06T22:12:29.576+08:00",
+  "limitations": [
+    "Historical error predates installed APK update; source-line mapping cannot uniquely identify its branch.",
+    "Later ENABLED state is not proof of a mounted/ready toolbar.",
+    "Current APK static guard branches are not historical device causality."
+  ],
+  "excluded": [
+    "raw user configuration",
+    "chat content",
+    "contacts",
+    "screenshots",
+    "APKs",
+    "process environments",
+    "credentials",
+    "unvalidated installed_debug.py line-number attribution"
+  ]
+}

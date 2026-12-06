@@ -1,0 +1,20 @@
+# file_id=0 method_idx=20968 source="/tmp/wechat8078_dex/classes3.dex" entry="classes3.dex" descriptor="Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->onAttachedToWindow()V"
+.method public onAttachedToWindow()V
+    .registers 3
+
+    const-string v0, "MicroMsg.ChatFooter"
+    const-string v1, "[+] onAttachedToWindow called."
+    invoke-static {v0, v1}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-super {v2}, Landroid/view/View;->onAttachedToWindow()V
+    iget-object v0, v2, Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->M3:Lcom/tencent/mm/sdk/event/IListener;
+    if-eqz v0, :label_0011
+    invoke-virtual {v0}, Lcom/tencent/mm/sdk/event/IListener;->alive()V
+    :label_0011
+    const-string v0, "onAttachedToWindow"
+    invoke-virtual {v2, v0}, Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->G2(Ljava/lang/String;)V
+    invoke-virtual {v2}, Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->H0()V
+    invoke-virtual {v2}, Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->getKeyBordHeightPX()I
+    move-result v0
+    invoke-virtual {v2, v0}, Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->C1(I)V
+    return-void
+.end method
