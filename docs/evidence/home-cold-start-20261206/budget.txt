@@ -1,0 +1,14 @@
+features=63
+modifyingTargets=523/4096
+handles=1320/8192
+ownedHandles=498/8192
+observations=32/4096
+afterTargets=244/1024
+scopedTargets=6/1024
+taskSlots=147/2048
+cacheEntries=22463/65536
+cacheBytes=777748480/777781248
+capabilityLeases=66/1024
+home=FeatureBudget[modifyingTargets=2, handles=24, ownedHandles=10, observations=0, taskSlots=0, cacheEntries=64, cacheBytes=8388608, capabilityLeases=1, afterTargets=3, scopedTargets=0]
+immersive=FeatureBudget[modifyingTargets=64, handles=160, ownedHandles=8, observations=0, taskSlots=0, cacheEntries=8, cacheBytes=41943040, capabilityLeases=1, afterTargets=96, scopedTargets=0]
+Admission declarations, not measured RAM; unchanged by this repair.

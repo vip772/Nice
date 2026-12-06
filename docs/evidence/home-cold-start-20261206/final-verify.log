@@ -1,0 +1,7 @@
+PASS retained SDK input identity: 1006 current production files; reused compilation, not a fresh build
+PASS homebar final verified source/fixture inputs unchanged: 174
+PASS new Python script syntax
+PASS archived JSON receipts: 12
+PASS changed Markdown local link targets: 7
+Untracked trailing-whitespace lines: 0
+PASS tracked git diff --check

@@ -1,0 +1,8 @@
+PASS retained SDK input identity: 1006 current production files; reused compilation, not a fresh build
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+Emitted retained native relevant declarations: 82, descriptor-only doubles: 61
+PASS home cold late-install, future resume idempotence, invalid/missing launcher and queued-close/reopen boundaries, 20 cycles each: 500 assertions
+PASS immersive native homepage-chain late bootstrap and 20 cleanup cycles: 100 assertions
+PASS retained SDK input identity: 1006 current production files; reused compilation, not a fresh build
+PASS cold-start local contracts; no device-root-cause, ART, pixels or performance acceptance

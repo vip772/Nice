@@ -1,0 +1,18 @@
+{
+  "command": [
+    "/root/.local/share/dexsql/v0.1.1/dexsql",
+    "-t",
+    "2",
+    "query",
+    "-i",
+    "/tmp/wechat8078_dex/classes11.dex",
+    "-s",
+    "SELECT descriptor,access_flags FROM methods WHERE class_descriptor='Lcom/tencent/mm/ui/LauncherUI;' AND name IN ('getInstance','getCurrentTabIndex','getCurrentFragmet','getHomeUI','onCreate','onResume')",
+    "-s",
+    "SELECT method,callee FROM method_calls WHERE method_class IN ('Lcom/tencent/mm/ui/LauncherUI;','Lcom/tencent/mm/ui/MainTabUI;') AND (callee_name IN ('getCurrentTabIndex','getCurrentFragmet','getInstance','g') OR method_name IN ('getInstance','getCurrentTabIndex','getCurrentFragmet')) LIMIT 100",
+    "-s",
+    "SELECT method,field,using_type FROM method_field_accesses WHERE method_class IN ('Lcom/tencent/mm/ui/LauncherUI;','Lcom/tencent/mm/ui/MainTabUI;') AND method_name IN ('getInstance','getCurrentTabIndex','g') LIMIT 50"
+  ],
+  "rc": 0,
+  "seconds": 0.1721572919996106
+}

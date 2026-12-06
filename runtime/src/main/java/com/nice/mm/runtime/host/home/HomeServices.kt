@@ -195,7 +195,22 @@ class HomeServices private constructor(internal val feature: FeatureContext, int
         val next = HomeExtensionRuntime(this)
         runtime = next
         next.install()
-        main.post { next.attachVisibleLists() }
+        // Hooks can install after LauncherUI has already resumed, attached its list and set
+        // its adapter (notably with many enabled features / a cold APK code cache). Lifecycle
+        // callbacks are not replayed by Application. Adopt the existing native launcher once;
+        // future creation/resume/list events keep their normal ownership path. No polling.
+        val launcher = Class.forName("com.tencent.mm.ui.LauncherUI", false, hostClassLoader())
+        val currentLauncher = launcher.getDeclaredMethod("getInstance").apply { isAccessible = true }
+        check(currentLauncher.returnType == launcher && java.lang.reflect.Modifier.isStatic(currentLauncher.modifiers))
+        main.post {
+            if (isActive()) {
+                val current = currentActivity()?.takeIf { launcher.isInstance(it) }
+                    ?: (currentLauncher.invoke(null) as? Activity)
+                current?.takeUnless { it.isFinishing || it.isDestroyed }
+                    ?.takeIf { it.application === application }
+                    ?.let(::resumed)
+            }
+        }
     }
     override fun close() {
         if (closed.compareAndSet(false, true)) {

@@ -1,0 +1,467 @@
+# file_id=0 method_idx=27387 source="/tmp/wechat8078_dex/classes11.dex" entry="classes11.dex" descriptor="Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->w0(Landroid/os/Bundle;)V"
+.method public w0(Landroid/os/Bundle;)V
+    .registers 13
+
+    const-string v12, "MicroMsg.Mvvm.MvvmAddressUIFragment"
+    const-string/jumbo v0, "onTabCreate"
+    invoke-static {v12, v0}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+    iget-object v0, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->o:Lc96/g;
+    check-cast v0, Lc96/n;
+    invoke-virtual {v0}, Lc96/n;->getValue()Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Leo5/u0;
+    invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    invoke-static {}, Lb41/md;->c()J
+    move-result-wide v1
+    iput-wide v1, v0, Leo5/u0;->a:J
+    const-string v1, "MvvmAddressUI"
+    iput-object v1, v0, Leo5/u0;->b:Ljava/lang/String;
+    invoke-static {}, Ljava/util/UUID;->randomUUID()Ljava/util/UUID;
+    move-result-object v1
+    invoke-virtual {v1}, Ljava/util/UUID;->toString()Ljava/lang/String;
+    move-result-object v1
+    const-string/jumbo v2, "toString(...)"
+    invoke-static {v1, v2}, Lkotlin/jvm/internal/o;->g(Ljava/lang/Object;Ljava/lang/String;)V
+    iput-object v1, v0, Leo5/u0;->c:Ljava/lang/String;
+    invoke-virtual {v11}, Lcom/tencent/mm/ui/contact/address/BaseAddressUIFragment;->L0()V
+    invoke-virtual {v11}, Lcom/tencent/mm/ui/MMFragment;->getContext()Landroid/app/Activity;
+    move-result-object v0
+    if-eqz v0, :label_004e
+    invoke-static {v0}, Lcom/tencent/mm/ui/a4;->c(Landroid/content/Context;)Z
+    move-result v1
+    if-eqz v1, :label_004e
+    invoke-virtual {v11}, Landroidx/fragment/app/Fragment;->getView()Landroid/view/View;
+    move-result-object v1
+    if-eqz v1, :label_004e
+    const v2, 0x7f060055
+    invoke-virtual {v0, v2}, Landroid/content/Context;->getColor(I)I
+    move-result v0
+    invoke-virtual {v1, v0}, Landroid/view/View;->setBackgroundColor(I)V
+    :label_004e
+    invoke-virtual {v11}, Landroidx/fragment/app/Fragment;->getView()Landroid/view/View;
+    move-result-object v0
+    const/4 v1, 0x0
+    if-eqz v0, :label_005f
+    const v2, 0x7f0a0263
+    invoke-virtual {v0, v2}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    check-cast v0, Lcom/tencent/mm/view/recyclerview/WxRecyclerView;
+    goto :label_0060
+    :label_005f
+    move-object v0, v1
+    :label_0060
+    iput-object v0, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->p:Lcom/tencent/mm/view/recyclerview/WxRecyclerView;
+    const/4 v2, 0x1
+    if-eqz v0, :label_0068
+    invoke-virtual {v0, v2}, Landroidx/recyclerview/widget/RecyclerView;->setHasFixedSize(Z)V
+    :label_0068
+    iget-object v0, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->p:Lcom/tencent/mm/view/recyclerview/WxRecyclerView;
+    if-eqz v0, :label_0071
+    const/16 v3, 0x1e
+    invoke-virtual {v0, v3}, Landroidx/recyclerview/widget/RecyclerView;->setItemViewCacheSize(I)V
+    :label_0071
+    iget-object v0, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->p:Lcom/tencent/mm/view/recyclerview/WxRecyclerView;
+    if-eqz v0, :label_007a
+    iget-object v3, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->Q:Landroidx/recyclerview/widget/y2;
+    invoke-virtual {v0, v3}, Landroidx/recyclerview/widget/RecyclerView;->setRecycledViewPool(Landroidx/recyclerview/widget/y2;)V
+    :label_007a
+    iget-object v0, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->p:Lcom/tencent/mm/view/recyclerview/WxRecyclerView;
+    if-nez v0, :label_007f
+    goto :label_0086
+    :label_007f
+    invoke-virtual {v11}, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->O0()Lzs3/z1;
+    move-result-object v3
+    invoke-virtual {v0, v3}, Lcom/tencent/mm/view/recyclerview/WxRecyclerView;->setAdapter(Landroidx/recyclerview/widget/f2;)V
+    :label_0086
+    invoke-virtual {v11}, Lcom/tencent/mm/ui/MMFragment;->getContext()Landroid/app/Activity;
+    move-result-object v0
+    if-eqz v0, :label_009f
+    new-instance v3, Lcom/tencent/mm/view/recyclerview/WxLinearLayoutManager;
+    invoke-direct {v3, v0}, Lcom/tencent/mm/view/recyclerview/WxLinearLayoutManager;-><init>(Landroid/content/Context;)V
+    iput-object v3, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->R:Lcom/tencent/mm/view/recyclerview/WxLinearLayoutManager;
+    const/16 v0, 0x14
+    iput v0, v3, Landroidx/recyclerview/widget/LinearLayoutManager;->u:I
+    iget-object v0, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->p:Lcom/tencent/mm/view/recyclerview/WxRecyclerView;
+    if-nez v0, :label_009c
+    goto :label_009f
+    :label_009c
+    invoke-virtual {v0, v3}, Landroidx/recyclerview/widget/RecyclerView;->setLayoutManager(Landroidx/recyclerview/widget/RecyclerView$LayoutManager;)V
+    :label_009f
+    new-instance v5, Landroid/widget/LinearLayout;
+    invoke-virtual {v11}, Lcom/tencent/mm/ui/MMFragment;->getContext()Landroid/app/Activity;
+    move-result-object v0
+    invoke-direct {v5, v0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
+    const/4 v0, 0x2
+    invoke-virtual {v5, v0}, Landroid/view/View;->setImportantForAccessibility(I)V
+    invoke-virtual {v5, v2}, Landroid/widget/LinearLayout;->setOrientation(I)V
+    sget-object v3, Lcom/tencent/mm/ui/s7;->a:Lcom/tencent/mm/ui/s7;
+    invoke-virtual {v3}, Lcom/tencent/mm/ui/s7;->a()Z
+    move-result v4
+    if-eqz v4, :label_00d2
+    invoke-virtual {v11}, Landroidx/fragment/app/Fragment;->requireContext()Landroid/content/Context;
+    move-result-object v4
+    const-string/jumbo v6, "requireContext(...)"
+    invoke-static {v4, v6}, Lkotlin/jvm/internal/o;->g(Ljava/lang/Object;Ljava/lang/String;)V
+    invoke-static {}, Lcom/tencent/mm/ui/LauncherUI;->getInstance()Lcom/tencent/mm/ui/LauncherUI;
+    move-result-object v6
+    invoke-virtual {v6}, Lcom/tencent/mm/ui/LauncherUI;->v7()Lcom/tencent/mm/ui/MainTabUI;
+    move-result-object v6
+    invoke-virtual {v3, v4, v6}, Lcom/tencent/mm/ui/s7;->b(Landroid/content/Context;Lcom/tencent/mm/ui/MainTabUI;)Landroid/view/View;
+    move-result-object v3
+    iput-object v3, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->q:Landroid/view/View;
+    invoke-virtual {v5, v3}, Landroid/view/ViewGroup;->addView(Landroid/view/View;)V
+    :label_00d2
+    new-instance v3, Lcom/tencent/mm/ui/contact/g0;
+    invoke-virtual {v11}, Lcom/tencent/mm/ui/MMFragment;->getContext()Landroid/app/Activity;
+    move-result-object v4
+    sget-object v6, Lcom/tencent/mm/ui/contact/f0;->f:Lcom/tencent/mm/ui/contact/f0;
+    invoke-direct {v3, v4, v6}, Lcom/tencent/mm/ui/contact/g0;-><init>(Landroid/content/Context;Lcom/tencent/mm/ui/contact/f0;)V
+    iput-object v3, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->v:Lcom/tencent/mm/ui/contact/g0;
+    invoke-virtual {v5, v3}, Landroid/view/ViewGroup;->addView(Landroid/view/View;)V
+    iget-object v3, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->v:Lcom/tencent/mm/ui/contact/g0;
+    const/4 v10, 0x0
+    if-eqz v3, :label_00ea
+    invoke-virtual {v3, v10}, Lcom/tencent/mm/ui/contact/g0;->setVisible(Z)V
+    :label_00ea
+    new-instance v3, Lcom/tencent/mm/ui/contact/d4;
+    invoke-virtual {v11}, Lcom/tencent/mm/ui/MMFragment;->getContext()Landroid/app/Activity;
+    move-result-object v4
+    invoke-direct {v3, v4}, Lcom/tencent/mm/ui/contact/d4;-><init>(Landroid/content/Context;)V
+    iput-object v3, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->r:Lcom/tencent/mm/ui/contact/d4;
+    invoke-virtual {v5, v3}, Landroid/view/ViewGroup;->addView(Landroid/view/View;)V
+    sget-object v3, Lcom/tencent/mm/repairer/config/friend/RepairerConfigAddressHeaderRedesign;->a:Lvd5/c;
+    invoke-virtual {v3}, Lvd5/c;->a()Z
+    move-result v4
+    if-eqz v4, :label_0118
+    invoke-virtual {v11}, Lcom/tencent/mm/ui/MMFragment;->getContext()Landroid/app/Activity;
+    move-result-object v4
+    if-eqz v4, :label_0114
+    new-instance v6, Lcom/tencent/mm/ui/contact/k1;
+    invoke-direct {v6, v4}, Lcom/tencent/mm/ui/contact/k1;-><init>(Landroid/content/Context;)V
+    invoke-virtual {v5, v6}, Landroid/view/ViewGroup;->addView(Landroid/view/View;)V
+    const-string v4, "contactLabelPermissionEntryView created and added"
+    invoke-static {v12, v4}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+    goto :label_0115
+    :label_0114
+    move-object v6, v1
+    :label_0115
+    iput-object v6, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->D:Landroid/view/View;
+    goto :label_014b
+    :label_0118
+    new-instance v4, Lcom/tencent/mm/ui/contact/g0;
+    invoke-virtual {v11}, Lcom/tencent/mm/ui/MMFragment;->getContext()Landroid/app/Activity;
+    move-result-object v6
+    sget-object v7, Lcom/tencent/mm/ui/contact/f0;->g:Lcom/tencent/mm/ui/contact/f0;
+    invoke-direct {v4, v6, v7}, Lcom/tencent/mm/ui/contact/g0;-><init>(Landroid/content/Context;Lcom/tencent/mm/ui/contact/f0;)V
+    iput-object v4, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->x:Lcom/tencent/mm/ui/contact/g0;
+    invoke-virtual {v5, v4}, Landroid/view/ViewGroup;->addView(Landroid/view/View;)V
+    invoke-static {}, Lgp0/j1;->x()Lgp0/b0;
+    move-result-object v4
+    invoke-virtual {v4}, Lgp0/b0;->c()Lcom/tencent/mm/storage/q3;
+    move-result-object v4
+    sget-object v6, Lcom/tencent/mm/storage/t3;->ku:Lcom/tencent/mm/storage/t3;
+    invoke-virtual {v4, v6, v10}, Lcom/tencent/mm/storage/q3;->p(Lcom/tencent/mm/storage/t3;Z)Z
+    move-result v4
+    if-nez v4, :label_0144
+    sget-object v6, Le36/t0;->d:Le36/u0;
+    new-instance v7, Leo5/a0;
+    invoke-direct {v7, v11}, Leo5/a0;-><init>(Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;)V
+    check-cast v6, Le36/t0;
+    invoke-virtual {v6, v7}, Le36/t0;->q(Ljava/lang/Runnable;)Lq36/c;
+    :label_0144
+    iget-object v6, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->x:Lcom/tencent/mm/ui/contact/g0;
+    if-eqz v6, :label_014b
+    invoke-virtual {v6, v4}, Lcom/tencent/mm/ui/contact/g0;->setVisible(Z)V
+    :label_014b
+    new-instance v4, Lcom/tencent/mm/ui/contact/g0;
+    invoke-virtual {v11}, Lcom/tencent/mm/ui/MMFragment;->getContext()Landroid/app/Activity;
+    move-result-object v6
+    sget-object v7, Lcom/tencent/mm/ui/contact/f0;->d:Lcom/tencent/mm/ui/contact/f0;
+    invoke-direct {v4, v6, v7}, Lcom/tencent/mm/ui/contact/g0;-><init>(Landroid/content/Context;Lcom/tencent/mm/ui/contact/f0;)V
+    iput-object v4, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->u:Lcom/tencent/mm/ui/contact/g0;
+    invoke-virtual {v5, v4}, Landroid/view/ViewGroup;->addView(Landroid/view/View;)V
+    iget-object v4, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->u:Lcom/tencent/mm/ui/contact/g0;
+    if-eqz v4, :label_0162
+    invoke-virtual {v4, v2}, Lcom/tencent/mm/ui/contact/g0;->setVisible(Z)V
+    :label_0162
+    invoke-virtual {v3}, Lvd5/c;->a()Z
+    move-result v4
+    if-nez v4, :label_017f
+    new-instance v4, Lcom/tencent/mm/ui/contact/g0;
+    invoke-virtual {v11}, Lcom/tencent/mm/ui/MMFragment;->getContext()Landroid/app/Activity;
+    move-result-object v6
+    sget-object v7, Lcom/tencent/mm/ui/contact/f0;->e:Lcom/tencent/mm/ui/contact/f0;
+    invoke-direct {v4, v6, v7}, Lcom/tencent/mm/ui/contact/g0;-><init>(Landroid/content/Context;Lcom/tencent/mm/ui/contact/f0;)V
+    iput-object v4, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->w:Lcom/tencent/mm/ui/contact/g0;
+    invoke-virtual {v5, v4}, Landroid/view/ViewGroup;->addView(Landroid/view/View;)V
+    iget-object v4, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->w:Lcom/tencent/mm/ui/contact/g0;
+    if-eqz v4, :label_017f
+    invoke-virtual {v4, v2}, Lcom/tencent/mm/ui/contact/g0;->setVisible(Z)V
+    :label_017f
+    invoke-virtual {v3}, Lvd5/c;->a()Z
+    move-result v4
+    const/16 v6, 0x8
+    if-eqz v4, :label_01f4
+    const-string v4, "initHeaderView redesign enable"
+    invoke-static {v12, v4}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-virtual {v11}, Lcom/tencent/mm/ui/MMFragment;->getContext()Landroid/app/Activity;
+    move-result-object v4
+    if-eqz v4, :label_019e
+    new-instance v7, Lcom/tencent/mm/ui/contact/cd;
+    invoke-direct {v7, v4}, Lcom/tencent/mm/ui/contact/cd;-><init>(Landroid/content/Context;)V
+    invoke-virtual {v7, v6}, Landroid/view/View;->setVisibility(I)V
+    invoke-virtual {v5, v7}, Landroid/view/ViewGroup;->addView(Landroid/view/View;)V
+    goto :label_019f
+    :label_019e
+    move-object v7, v1
+    :label_019f
+    iput-object v7, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->B:Landroid/view/View;
+    sget-object v4, Le36/t0;->d:Le36/u0;
+    new-instance v7, Leo5/c0;
+    invoke-direct {v7, v11}, Leo5/c0;-><init>(Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;)V
+    check-cast v4, Le36/t0;
+    invoke-virtual {v4, v7}, Le36/t0;->q(Ljava/lang/Runnable;)Lq36/c;
+    invoke-virtual {v11}, Lcom/tencent/mm/ui/MMFragment;->getContext()Landroid/app/Activity;
+    move-result-object v4
+    if-eqz v4, :label_01c4
+    new-instance v7, Lcom/tencent/mm/ui/contact/n0;
+    invoke-direct {v7, v4}, Lcom/tencent/mm/ui/contact/n0;-><init>(Landroid/content/Context;)V
+    invoke-virtual {v7, v6}, Landroid/view/View;->setVisibility(I)V
+    invoke-virtual {v5, v7}, Landroid/view/ViewGroup;->addView(Landroid/view/View;)V
+    const-string v4, "bizMergeEntryView created and added"
+    invoke-static {v12, v4}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+    goto :label_01c5
+    :label_01c4
+    move-object v7, v1
+    :label_01c5
+    iput-object v7, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->C:Landroid/view/View;
+    if-nez v7, :label_01ce
+    const-string v4, "bizMergeEntryView create failed, context is null?"
+    invoke-static {v12, v4}, Lcom/tencent/mars/xlog/Log;->e(Ljava/lang/String;Ljava/lang/String;)V
+    :label_01ce
+    sget-object v12, Le36/t0;->d:Le36/u0;
+    new-instance v4, Leo5/e0;
+    invoke-direct {v4, v11}, Leo5/e0;-><init>(Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;)V
+    check-cast v12, Le36/t0;
+    invoke-virtual {v12, v4}, Le36/t0;->q(Ljava/lang/Runnable;)Lq36/c;
+    new-instance v12, Lcom/tencent/mm/ui/contact/j8;
+    invoke-virtual {v11}, Lcom/tencent/mm/ui/MMFragment;->getContext()Landroid/app/Activity;
+    move-result-object v4
+    new-instance v7, Leo5/w;
+    invoke-direct {v7, v11}, Leo5/w;-><init>(Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;)V
+    invoke-direct {v12, v4, v7}, Lcom/tencent/mm/ui/contact/j8;-><init>(Landroid/content/Context;Lcom/tencent/mm/ui/contact/h8;)V
+    iput-object v12, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->z:Lcom/tencent/mm/ui/contact/j8;
+    invoke-virtual {v12, v6}, Lcom/tencent/mm/ui/contact/j8;->setVisibility(I)V
+    iget-object v12, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->z:Lcom/tencent/mm/ui/contact/j8;
+    invoke-virtual {v5, v12}, Landroid/view/ViewGroup;->addView(Landroid/view/View;)V
+    goto/16 :label_0289
+    :label_01f4
+    const-string v12, "brandservice"
+    invoke-static {v12}, Lhc5/l;->g(Ljava/lang/String;)Z
+    new-instance v12, Lcom/tencent/mm/ui/contact/BizContactEntranceView;
+    invoke-virtual {v11}, Lcom/tencent/mm/ui/MMFragment;->getContext()Landroid/app/Activity;
+    move-result-object v4
+    invoke-direct {v12, v4, v10}, Lcom/tencent/mm/ui/contact/BizContactEntranceView;-><init>(Landroid/content/Context;I)V
+    iput-object v12, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->s:Lcom/tencent/mm/ui/contact/BizContactEntranceView;
+    invoke-virtual {v5, v12}, Landroid/view/ViewGroup;->addView(Landroid/view/View;)V
+    iget-object v12, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->s:Lcom/tencent/mm/ui/contact/BizContactEntranceView;
+    if-eqz v12, :label_020e
+    invoke-virtual {v12, v2}, Lcom/tencent/mm/ui/contact/BizContactEntranceView;->setVisible(Z)V
+    :label_020e
+    new-instance v12, Lcom/tencent/mm/ui/contact/BizContactEntranceView;
+    invoke-virtual {v11}, Lcom/tencent/mm/ui/MMFragment;->getContext()Landroid/app/Activity;
+    move-result-object v4
+    invoke-direct {v12, v4, v2}, Lcom/tencent/mm/ui/contact/BizContactEntranceView;-><init>(Landroid/content/Context;I)V
+    iput-object v12, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->t:Lcom/tencent/mm/ui/contact/BizContactEntranceView;
+    invoke-virtual {v5, v12}, Landroid/view/ViewGroup;->addView(Landroid/view/View;)V
+    iget-object v12, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->t:Lcom/tencent/mm/ui/contact/BizContactEntranceView;
+    if-eqz v12, :label_0223
+    invoke-virtual {v12, v2}, Lcom/tencent/mm/ui/contact/BizContactEntranceView;->setVisible(Z)V
+    :label_0223
+    new-instance v12, Leo5/f0;
+    invoke-direct {v12, v11}, Leo5/f0;-><init>(Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;)V
+    new-instance v4, Lcom/tencent/mm/ui/contact/j8;
+    invoke-virtual {v11}, Lcom/tencent/mm/ui/MMFragment;->getContext()Landroid/app/Activity;
+    move-result-object v7
+    new-instance v8, Leo5/x;
+    invoke-direct {v8, v11}, Leo5/x;-><init>(Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;)V
+    invoke-direct {v4, v7, v8}, Lcom/tencent/mm/ui/contact/j8;-><init>(Landroid/content/Context;Lcom/tencent/mm/ui/contact/h8;)V
+    iput-object v4, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->z:Lcom/tencent/mm/ui/contact/j8;
+    invoke-virtual {v4, v12}, Lcom/tencent/mm/ui/contact/j8;->setOnVisibilityChangeListener(Lcom/tencent/mm/ui/contact/i8;)V
+    iget-object v4, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->z:Lcom/tencent/mm/ui/contact/j8;
+    if-eqz v4, :label_0244
+    invoke-virtual {v4}, Lcom/tencent/mm/ui/contact/j8;->getOpenIMCount()I
+    move-result v4
+    goto :label_0245
+    :label_0244
+    move v4, v10
+    :label_0245
+    if-gtz v4, :label_0253
+    invoke-virtual {v12, v10}, Leo5/f0;->a(Z)V
+    iget-object v12, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->z:Lcom/tencent/mm/ui/contact/j8;
+    if-nez v12, :label_024f
+    goto :label_0256
+    :label_024f
+    invoke-virtual {v12, v6}, Lcom/tencent/mm/ui/contact/j8;->setVisibility(I)V
+    goto :label_0256
+    :label_0253
+    invoke-virtual {v12, v2}, Leo5/f0;->a(Z)V
+    :label_0256
+    iget-object v12, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->z:Lcom/tencent/mm/ui/contact/j8;
+    invoke-virtual {v5, v12}, Landroid/view/ViewGroup;->addView(Landroid/view/View;)V
+    new-instance v12, Lcom/tencent/mm/ui/contact/t3;
+    invoke-virtual {v11}, Lcom/tencent/mm/ui/MMFragment;->getContext()Landroid/app/Activity;
+    move-result-object v4
+    new-instance v7, Leo5/y;
+    invoke-direct {v7, v11}, Leo5/y;-><init>(Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;)V
+    invoke-direct {v12, v4, v7}, Lcom/tencent/mm/ui/contact/t3;-><init>(Landroid/content/Context;Lcom/tencent/mm/ui/contact/s3;)V
+    iput-object v12, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->A:Lcom/tencent/mm/ui/contact/t3;
+    invoke-virtual {v12}, Lcom/tencent/mm/ui/contact/t3;->getEnterpriseFriendCount()I
+    move-result v12
+    if-gtz v12, :label_0279
+    iget-object v12, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->A:Lcom/tencent/mm/ui/contact/t3;
+    if-nez v12, :label_0276
+    goto :label_0279
+    :label_0276
+    invoke-virtual {v12, v6}, Landroid/view/View;->setVisibility(I)V
+    :label_0279
+    invoke-static {}, Lq41/q3;->mj()Lq41/x;
+    move-result-object v12
+    iget-object v4, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->A:Lcom/tencent/mm/ui/contact/t3;
+    iget-object v12, v12, Lq41/x;->d:Lqf5/v0;
+    invoke-virtual {v12, v4, v1}, Lqf5/v0;->a(Ljava/lang/Object;Landroid/os/Looper;)V
+    iget-object v12, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->A:Lcom/tencent/mm/ui/contact/t3;
+    invoke-virtual {v5, v12}, Landroid/view/ViewGroup;->addView(Landroid/view/View;)V
+    :label_0289
+    invoke-virtual {v11}, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->O0()Lzs3/z1;
+    move-result-object v4
+    invoke-virtual {v5}, Ljava/lang/Object;->hashCode()I
+    move-result v6
+    const/4 v7, 0x0
+    const/4 v8, 0x4
+    const/4 v9, 0x0
+    invoke-static/range {v4 .. v9}, Lvv5/n0;->c0(Lvv5/n0;Landroid/view/View;IZILjava/lang/Object;)Lvv5/w;
+    invoke-virtual {v11}, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->O0()Lzs3/z1;
+    move-result-object v12
+    iget-object v4, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->W:Lc96/g;
+    check-cast v4, Lc96/n;
+    invoke-virtual {v4}, Lc96/n;->getValue()Ljava/lang/Object;
+    move-result-object v4
+    check-cast v4, Leo5/h0;
+    iput-object v4, v12, Lcom/tencent/mm/view/recyclerview/WxRecyclerAdapter;->B:Lvv5/u;
+    iput-boolean v2, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->E:Z
+    iget-object v12, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->G:Ljava/util/Set;
+    invoke-interface {v12}, Ljava/util/Set;->clear()V
+    invoke-virtual {v3}, Lvd5/c;->a()Z
+    move-result v12
+    if-eqz v12, :label_02c9
+    iput v0, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->F:I
+    iget-object v12, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->G:Ljava/util/Set;
+    const-string/jumbo v0, "wework_init"
+    const-string v2, "bizMerge_init"
+    filled-new-array {v0, v2}, [Ljava/lang/String;
+    move-result-object v0
+    invoke-static {v0}, Ld96/c0;->i([Ljava/lang/Object;)Ljava/util/List;
+    move-result-object v0
+    invoke-interface {v12, v0}, Ljava/util/Set;->addAll(Ljava/util/Collection;)Z
+    goto :label_02f1
+    :label_02c9
+    invoke-static {}, Lgp0/j1;->x()Lgp0/b0;
+    move-result-object v12
+    invoke-virtual {v12}, Lgp0/b0;->c()Lcom/tencent/mm/storage/q3;
+    move-result-object v12
+    sget-object v0, Lcom/tencent/mm/storage/t3;->ku:Lcom/tencent/mm/storage/t3;
+    invoke-virtual {v12, v0, v10}, Lcom/tencent/mm/storage/q3;->p(Lcom/tencent/mm/storage/t3;Z)Z
+    move-result v12
+    if-eqz v12, :label_02dc
+    iput v10, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->F:I
+    goto :label_02f1
+    :label_02dc
+    iput v2, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->F:I
+    iget-object v12, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->G:Ljava/util/Set;
+    const-string/jumbo v0, "onlyChat"
+    const-string/jumbo v2, "onlyChat_empty"
+    filled-new-array {v0, v2}, [Ljava/lang/String;
+    move-result-object v0
+    invoke-static {v0}, Ld96/c0;->i([Ljava/lang/Object;)Ljava/util/List;
+    move-result-object v0
+    invoke-interface {v12, v0}, Ljava/util/Set;->addAll(Ljava/util/Collection;)Z
+    :label_02f1
+    invoke-virtual {v11}, Landroidx/fragment/app/Fragment;->getView()Landroid/view/View;
+    move-result-object v12
+    if-eqz v12, :label_0301
+    const v0, 0x7f0a0273
+    invoke-virtual {v12, v0}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+    move-result-object v12
+    check-cast v12, Lcom/tencent/mm/ui/base/AlphabetScrollBar;
+    goto :label_0302
+    :label_0301
+    move-object v12, v1
+    :label_0302
+    iput-object v12, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->H:Lcom/tencent/mm/ui/base/AlphabetScrollBar;
+    if-eqz v12, :label_030e
+    new-instance v0, Leo5/j0;
+    invoke-direct {v0, v11}, Leo5/j0;-><init>(Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;)V
+    invoke-virtual {v12, v0}, Lcom/tencent/mm/ui/base/VerticalScrollBar;->setOnScrollBarTouchListener(Lkj5/q9;)V
+    :label_030e
+    new-instance v12, Leu5/s0;
+    invoke-virtual {v11}, Lcom/tencent/mm/ui/MMFragment;->getContext()Landroid/app/Activity;
+    move-result-object v0
+    invoke-direct {v12, v0}, Leu5/s0;-><init>(Landroid/content/Context;)V
+    iput-object v12, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->I:Leu5/s0;
+    iget-object v12, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->L:Lc96/g;
+    check-cast v12, Lc96/n;
+    invoke-virtual {v12}, Lc96/n;->getValue()Ljava/lang/Object;
+    move-result-object v12
+    check-cast v12, Leo5/b;
+    invoke-virtual {v11}, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->P0()Lcom/tencent/mm/ui/contact/address/AddressLiveList;
+    move-result-object v0
+    iput-object v0, v12, Leo5/b;->f:Lcom/tencent/mm/plugin/mvvmlist/MvvmList;
+    iget-object v12, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->M:Lc96/g;
+    check-cast v12, Lc96/n;
+    invoke-virtual {v12}, Lc96/n;->getValue()Ljava/lang/Object;
+    move-result-object v12
+    check-cast v12, Leo5/d;
+    invoke-virtual {v11}, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->P0()Lcom/tencent/mm/ui/contact/address/AddressLiveList;
+    move-result-object v0
+    iput-object v0, v12, Leo5/d;->f:Lcom/tencent/mm/plugin/mvvmlist/MvvmList;
+    iget-object v12, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->L:Lc96/g;
+    check-cast v12, Lc96/n;
+    invoke-virtual {v12}, Lc96/n;->getValue()Ljava/lang/Object;
+    move-result-object v12
+    check-cast v12, Leo5/b;
+    sget-object v0, Lim/f2;->N2:Ltf5/e;
+    invoke-virtual {v0, v11, v12}, Ljf5/g;->observe(Landroidx/lifecycle/y;Ljf5/a;)V
+    iget-object v12, v11, Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->M:Lc96/g;
+    check-cast v12, Lc96/n;
+    invoke-virtual {v12}, Lc96/n;->getValue()Ljava/lang/Object;
+    move-result-object v12
+    check-cast v12, Leo5/d;
+    invoke-virtual {v0, v11, v12}, Ljf5/g;->observe(Landroidx/lifecycle/y;Ljf5/a;)V
+    invoke-static {v11}, Landroidx/lifecycle/z;->a(Landroidx/lifecycle/y;)Landroidx/lifecycle/q;
+    move-result-object v2
+    const/4 v3, 0x0
+    const/4 v4, 0x0
+    new-instance v5, Leo5/o0;
+    invoke-direct {v5, v11, v1}, Leo5/o0;-><init>(Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;Lkotlin/coroutines/Continuation;)V
+    const/4 v6, 0x3
+    const/4 v7, 0x0
+    invoke-static/range {v2 .. v7}, Lkotlinx/coroutines/l;->d(Lkotlinx/coroutines/y0;Lh96/l;Lkotlinx/coroutines/a1;Lr96/p;ILjava/lang/Object;)Lkotlinx/coroutines/r2;
+    invoke-virtual {v11}, Lcom/tencent/mm/ui/MMFragment;->getBounceView()Lhu5/k;
+    move-result-object v12
+    if-eqz v12, :label_0379
+    invoke-virtual {v11}, Landroidx/fragment/app/Fragment;->getResources()Landroid/content/res/Resources;
+    move-result-object v0
+    const v1, 0x7f06000c
+    invoke-virtual {v0, v1}, Landroid/content/res/Resources;->getColor(I)I
+    move-result v0
+    invoke-interface {v12, v0}, Lhu5/k;->setEnd2StartBgColor(I)V
+    :label_0379
+    sget-object v1, Lu44/f;->e:Lu44/f;
+    const-wide/16 v2, 0x6c0
+    const-wide/16 v4, 0x0
+    const-wide/16 v6, 0x1
+    const/4 v8, 0x0
+    invoke-virtual/range {v1 .. v8}, Lu44/f;->idkeyStat(JJJZ)V
+    return-void
+.end method

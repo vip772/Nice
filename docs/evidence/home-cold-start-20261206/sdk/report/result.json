@@ -1,0 +1,13 @@
+{
+  "returncode": 0,
+  "kotlin_returncode": 0,
+  "java_returncode": 0,
+  "content_target_verified": true,
+  "input_count": 1006,
+  "changed_inputs": [],
+  "dependency_count": 80,
+  "duplicate_classes": 0,
+  "gradle": false,
+  "apk": false,
+  "scope": "All app/runtime/core/script-engine Java source symbols and all Kotlin sources; real Android SDK/API102/Compose compiler"
+}

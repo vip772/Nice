@@ -1,0 +1,112 @@
+diff --git a/runtime/src/main/java/com/nice/mm/runtime/HostRuntime.java b/runtime/src/main/java/com/nice/mm/runtime/HostRuntime.java
+index 88e243d..211d019 100644
+--- a/runtime/src/main/java/com/nice/mm/runtime/HostRuntime.java
++++ b/runtime/src/main/java/com/nice/mm/runtime/HostRuntime.java
+@@ -37,6 +37,8 @@ public final class HostRuntime implements AutoCloseable {
+     private volatile boolean reportPending = true;
+     private android.content.pm.PackageInfo hostInfo;
+     private String paymentEpoch;
++    private final com.nice.mm.core.feature.DpiProcessConfiguration dpiConfiguration =
++            new com.nice.mm.core.feature.DpiProcessConfiguration();
+     private final String reportSession = java.util.UUID.randomUUID().toString();
+     private final long reportStartedAt = System.currentTimeMillis();
+     private final long reportStartedElapsed = android.os.SystemClock.elapsedRealtimeNanos();
+@@ -159,7 +161,7 @@ public final class HostRuntime implements AutoCloseable {
+             if (bytes == null) throw new IllegalStateException("Configuration absent");
+             boolean groupLeaveCleanupPending = reply.getBoolean("groupLeaveCleanupPending", false);
+             if (closed.get()) return false;
+-            var configuration = new java.util.TreeMap<String, Object>(ConfigCodec.decode(ConfigStore.SCHEMA, bytes, true));
++            var configuration = new java.util.TreeMap<String, Object>(ConfigStore.SCHEMA.knownValues(ConfigCodec.decode(ConfigStore.SCHEMA, bytes, true)));
+             // Bind callbacks to this exact snapshot; never fetch a fresh epoch inside a late callback.
+             var inviteEpoch = com.nice.mm.core.feature.GroupLeaveMonitorSettings.COUNT_EPOCH;
+             String nextInviteEpoch = reply.getString("groupLeaveEpoch", inviteEpoch.defaultValue());
+@@ -179,12 +181,14 @@ public final class HostRuntime implements AutoCloseable {
+                 reportError("monet.ui", failure);
+             }
+             if (closed.get()) { com.nice.mm.runtime.host.monet.MonetUiTheme.clear(); return false; }
++            dpiConfiguration.latch(configuration);
+             features.apply(configuration, version);
+             com.nice.mm.runtime.host.menugrid.MessageMenuGridRuntime.configure(configuration);
+             com.nice.mm.runtime.host.entryvisibility.EntryVisibilityRuntime.configure(configuration);
+             if (version == 3180L) com.nice.mm.runtime.host.monet.MonetServices.configurePalette(context, configuration);
+             com.nice.mm.runtime.host.homebar.HomeBarOwner.configure(configuration);
+             com.nice.mm.runtime.host.chattime.ChatTimeStyleRuntime.configure(configuration);
++            com.nice.mm.runtime.host.chattoolbar.ChatToolbarRuntime.configure(configuration);
+             com.nice.mm.runtime.host.inputhint.InputHintRuntime.configure(configuration);
+             com.nice.mm.runtime.host.membertitle.MemberTitleServices.configure(configuration);
+             com.nice.mm.runtime.host.groupbar.GroupBarServices.configure(configuration);
+diff --git a/runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java b/runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java
+index 57a3c84..c2e1763 100644
+--- a/runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java
++++ b/runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java
+@@ -12,10 +12,20 @@ final class RuntimeFeatures {
+     private RuntimeFeatures() { }
+     static void register(FeatureRegistry registry, android.app.Application application) {
+         Map<String, FeatureRegistry.Installer> installers = Map.ofEntries(
++                Map.entry(com.nice.mm.core.feature.DisableHotUpdateSettings.ID,
++                        context -> com.nice.mm.runtime.features.hotupdate.DisableHotUpdateFeature.install(context, application)),
++                Map.entry(com.nice.mm.core.feature.FakeScanCameraSettings.ID,
++                        context -> com.nice.mm.runtime.features.scan.FakeScanCameraFeature.install(context)),
++                Map.entry(com.nice.mm.core.feature.ChatToolbarSettings.ID,
++                        context -> com.nice.mm.runtime.features.chattoolbar.ChatToolbarFeature.install(context, application)),
++                Map.entry(com.nice.mm.core.feature.DpiSettings.ID,
++                        context -> com.nice.mm.runtime.features.dpi.DpiFeature.install(context, application)),
+                 Map.entry(com.nice.mm.core.feature.HalfScreenAlbumSettings.ID,
+                         context -> com.nice.mm.runtime.features.media.HalfScreenAlbumFeature.install(context, application)),
+                 Map.entry(com.nice.mm.core.feature.MessageMenuGridSettings.ID,
+                         context -> com.nice.mm.runtime.features.menugrid.MessageMenuGridFeature.install(context, application)),
++                Map.entry(com.nice.mm.core.feature.NewGroupMuteSettings.ID,
++                        context -> com.nice.mm.runtime.features.groupmute.NewGroupMuteFeature.install(context, application)),
+                 Map.entry(com.nice.mm.core.feature.GroupMemberHistorySettings.ID,
+                         context -> com.nice.mm.runtime.features.grouphistory.GroupMemberHistoryFeature.install(context, application)),
+                 Map.entry(com.nice.mm.core.feature.MeEntryVisibilitySettings.ID,
+@@ -86,6 +96,8 @@ final class RuntimeFeatures {
+                         context -> com.nice.mm.runtime.features.restrictions.RemoveRestrictionsFeature.install(context, application.getClassLoader())),
+                 Map.entry(com.nice.mm.core.feature.MemberTitleSettings.ID,
+                         context -> com.nice.mm.runtime.features.membertitle.MemberTitleFeature.install(context, application)),
++                Map.entry(com.nice.mm.core.feature.GroupNicknameWidthSettings.ID,
++                        context -> com.nice.mm.runtime.features.nicknamewidth.GroupNicknameWidthFeature.install(context, application)),
+                 Map.entry(com.nice.mm.core.feature.GroupRenameMonitorSettings.ID,
+                         context -> com.nice.mm.runtime.features.grouprename.GroupRenameMonitorFeature.install(context, application)),
+                 Map.entry(com.nice.mm.core.feature.GroupRealNameTailSettings.ID,
+@@ -98,6 +110,18 @@ final class RuntimeFeatures {
+                         context -> com.nice.mm.runtime.features.plugin.ScriptPluginFeature.install(context, application)),
+                 Map.entry(com.nice.mm.core.feature.ProfileExtensionSettings.ID,
+                         context -> com.nice.mm.runtime.features.profile.ProfileExtensionFeature.install(context, application)),
++                Map.entry(com.nice.mm.core.feature.FakeVoiceDurationSettings.ID,
++                        context -> com.nice.mm.runtime.features.voice.FakeVoiceDurationFeature.install(context)),
++                Map.entry(com.nice.mm.core.feature.VoiceToTextSettings.ID,
++                        context -> com.nice.mm.runtime.features.voice.VoiceToTextFeature.install(context, application)),
++                Map.entry(com.nice.mm.core.feature.ChatVoiceSaveSettings.ID,
++                        context -> com.nice.mm.runtime.features.voice.VoiceTransferFeature.install(context, application)),
++                Map.entry(com.nice.mm.core.feature.MultiVoiceForwardSettings.ID,
++                        context -> com.nice.mm.runtime.features.voice.VoiceTransferFeature.install(context, application)),
++                Map.entry(com.nice.mm.core.feature.MultiVoiceMergeSettings.ID,
++                        context -> com.nice.mm.runtime.features.voice.VoiceTransferFeature.install(context, application)),
++                Map.entry(com.nice.mm.core.feature.VoicePreviewSettings.ID,
++                        context -> com.nice.mm.runtime.features.voice.VoicePreviewFeature.install(context, application)),
+                 Map.entry(com.nice.mm.core.feature.InputHintSettings.ID,
+                         context -> com.nice.mm.runtime.features.inputhint.InputHintFeature.install(context, application)),
+                 Map.entry(com.nice.mm.core.feature.EditMessageSettings.ID,
+@@ -116,15 +140,19 @@ final class RuntimeFeatures {
+                         context -> com.nice.mm.runtime.features.media.AutoViewOriginalFeature.install(context, application)));
+         Set<String> expected = FeatureDefinitions.all().stream().map(FeatureDefinition::id).collect(Collectors.toSet());
+         if (!installers.keySet().equals(expected)) throw new IllegalStateException("Feature bindings incomplete");
+-        // First-visible navigation must not queue behind chat binding/resource discovery.
++        // Restart-bound density is a resource prerequisite; first-visible navigation follows immediately,
++        // ahead of chat binding/resource discovery.
+         // Change installation order only: metadata/catalog order and all other relative order stay intact.
+         var definitions = FeatureDefinitions.all();
+         var homeBar = definitions.stream()
+                 .filter(definition -> definition.id().equals(com.nice.mm.core.feature.FloatingHomeBarSettings.ID))
+                 .findFirst().orElseThrow();
++        var dpi = definitions.stream().filter(definition -> definition.id().equals(com.nice.mm.core.feature.DpiSettings.ID))
++                .findFirst().orElseThrow();
++        registry.register(dpi, installers.get(dpi.id()));
+         registry.register(homeBar, installers.get(homeBar.id()));
+         for (FeatureDefinition definition : definitions)
+-            if (!definition.id().equals(homeBar.id()))
++            if (!definition.id().equals(homeBar.id()) && !definition.id().equals(dpi.id()))
+                 registry.register(definition, installers.get(definition.id()));
+     }
+ }

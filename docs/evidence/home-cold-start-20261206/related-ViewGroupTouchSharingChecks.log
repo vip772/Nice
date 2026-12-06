@@ -1,0 +1,2 @@
+PASS exact touch order/event/result/host exception identity, module pre/post isolation, 80 reopen cycles and independent handle-preserving closes
+PASS touch cross-entry/unknown/duplicate refusal, caller/physical quota rollback, native install failure, concurrent install exclusion and failed-unhook quarantine/charged retry

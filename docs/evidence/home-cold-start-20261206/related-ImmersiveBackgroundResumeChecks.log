@@ -1,0 +1,3 @@
+PASS actual immersive/message/side/swipe/mention/recall installers with inherited native dispatch: both install/close orders, 80 cycles and zero managed residue
+PASS touch sharing limited to exact ViewGroup dispatch and two reviewed owners
+PASS 40 background/return cycles with four native-named page/list opaque rewrites, recycled bitmap reload, images on all four tabs, unchanged owner and message-details state; Android elapsed time/pixels remain device-only

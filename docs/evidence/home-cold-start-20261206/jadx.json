@@ -1,0 +1,32 @@
+[
+  {
+    "command": [
+      "jadx",
+      "--single-class",
+      "com.tencent.mm.ui.LauncherUI",
+      "--single-class-output",
+      "/tmp/nice-home-cold-start-20261206/LauncherUI.java",
+      "--no-res",
+      "-j",
+      "1",
+      "/tmp/wechat8078_dex/classes11.dex"
+    ],
+    "rc": 0,
+    "exists": true
+  },
+  {
+    "command": [
+      "jadx",
+      "--single-class",
+      "com.tencent.mm.ui.MainTabUI",
+      "--single-class-output",
+      "/tmp/nice-home-cold-start-20261206/MainTabUI.java",
+      "--no-res",
+      "-j",
+      "1",
+      "/tmp/wechat8078_dex/classes9.dex"
+    ],
+    "rc": 0,
+    "exists": true
+  }
+]

@@ -1,0 +1,22 @@
+{
+  "command": [
+    "/root/.local/share/dexsql/v0.1.1/dexsql",
+    "-t",
+    "2",
+    "query",
+    "-i",
+    "/tmp/wechat8078_dex/classes11.dex",
+    "-i",
+    "/tmp/wechat8078_dex/classes9.dex",
+    "-s",
+    "SELECT descriptor,access_flags FROM methods WHERE class_descriptor='Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;' AND access_flags IS NOT NULL",
+    "-s",
+    "SELECT method,callee FROM method_calls WHERE method_class='Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;' AND (callee_name IN ('addView','onCreateView','post','postDelayed','setContentView','inflate','getView') OR callee_class LIKE '%WxRecyclerView;%') LIMIT 100",
+    "-s",
+    "SELECT method,callee FROM method_calls WHERE callee_class='Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;' AND callee_name IN ('onCreateView','onViewCreated','getLayoutView','C0','B0') LIMIT 70",
+    "-s",
+    "SELECT method,field,using_type FROM method_field_accesses WHERE method_class='Lcom/tencent/mm/ui/MainTabUI;' AND method_name IN ('g','h') LIMIT 20"
+  ],
+  "rc": 0,
+  "seconds": 0.27948927100078436
+}

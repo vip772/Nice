@@ -1,0 +1,5 @@
+{
+  "scripts/check_home_cold_start.py": "6893b434d6f3caa4a094de4553cda3429646a5d1d2d1b5c3ab314c7abaebdbf3",
+  "scripts/fixtures/coldstart/HomeColdStartChecks.java": "910c8283cd05b54ec7b4a6ecadf215e6d7dffba8f11c89a8168b2c4936be4b75",
+  "scripts/fixtures/home_bar/HomeBarRuntimeChecks.java": "fb20c59ba9cea5ac2772bdfbd81ea22c48d77cdc535db64d179a532a15918748"
+}

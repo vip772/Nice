@@ -1,0 +1,25 @@
+# file_id=0 method_idx=24221 source="/tmp/wechat8078_dex/classes11.dex" entry="classes11.dex" descriptor="Lcom/tencent/mm/ui/LauncherUI;->getInstance()Lcom/tencent/mm/ui/LauncherUI;"
+.method public static getInstance()Lcom/tencent/mm/ui/LauncherUI;
+    .registers 3
+
+    sget-object v0, Lcom/tencent/mm/ui/LauncherUI;->y:Ljava/util/ArrayList;
+    invoke-virtual {v0}, Ljava/util/ArrayList;->isEmpty()Z
+    move-result v1
+    if-eqz v1, :label_001c
+    sget-boolean v0, Lcom/tencent/mm/sdk/platformtools/y8;->a:Z
+    new-instance v0, Lcom/tencent/mm/sdk/platformtools/c4;
+    invoke-direct {v0}, Lcom/tencent/mm/sdk/platformtools/c4;-><init>()V
+    filled-new-array {v0}, [Ljava/lang/Object;
+    move-result-object v0
+    const-string v1, "MicroMsg.LauncherUI"
+    const-string v2, "LauncherUI instances should not be empty. %s"
+    invoke-static {v1, v2, v0}, Lcom/tencent/mars/xlog/Log;->e(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    const/4 v0, 0x0
+    return-object v0
+    :label_001c
+    const/4 v1, 0x0
+    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Lcom/tencent/mm/ui/LauncherUI;
+    return-object v0
+.end method

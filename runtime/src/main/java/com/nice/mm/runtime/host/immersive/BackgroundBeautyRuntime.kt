@@ -4960,13 +4960,9 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     }
 
     private fun currentFragment(activity: Activity): Any? {
-        KavaReflector.findMethodRecursive(activity.javaClass, "getCurrentFragmet")
-            ?.takeIf { it.parameterTypes.isEmpty() }
-            ?.let { method -> KavaReflector.invoke(method, activity) }
-            ?.takeIf { it.javaClass.name.contains("chatting", ignoreCase = true) }
-            ?.let {
-                return it
-            }
+        // LauncherUI.getCurrentFragmet can return a retained chattingTabUI.o even when
+        // the four-page homepage is visible. resolveTarget already checks actual visible
+        // chat containers; homepage preparation must use HomeUI's selected native tab.
         val home =
             KavaReflector.findMethodRecursive(activity.javaClass, "getHomeUI")?.let {
                 KavaReflector.invoke(it, activity)

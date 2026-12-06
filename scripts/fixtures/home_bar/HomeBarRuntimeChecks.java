@@ -1482,7 +1482,8 @@ public final class HomeBarRuntimeChecks {
                 expected.remove(OWNER); expected.add(0, OWNER);
                 expected.remove(com.nice.mm.core.feature.DpiSettings.ID);
                 expected.add(0, com.nice.mm.core.feature.DpiSettings.ID);
-                Map<String, ?> definitions = (Map<String, ?>) field(registry, "definitions");
+                Map<String, com.nice.mm.core.feature.FeatureDefinition> definitions =
+                        (Map<String, com.nice.mm.core.feature.FeatureDefinition>) field(registry, "definitions");
                 check(new ArrayList<>(definitions.keySet()).equals(expected),
                         "Density prerequisite precedes first-visible navigation, preserving every other relative order");
                 check(FeatureDefinitions.all().stream().map(item -> item.id()).toList().equals(catalog),
@@ -1492,12 +1493,20 @@ public final class HomeBarRuntimeChecks {
                         (Map<String, FeatureRegistry.Installer>) field(registry, "installers");
                 List<String> events = new ArrayList<>();
                 Map<String, Object> config = new HashMap<>(fixture.schema.defaults());
-                for (var definition : FeatureDefinitions.all()) if (selected.contains(definition.id())) {
-                    definition.activationSwitches().forEach(key -> config.put(key.id(), true));
+                for (var definition : FeatureDefinitions.all()) {
+                    if (selected.contains(definition.id()))
+                        definition.activationSwitches().forEach(key -> config.put(key.id(), true));
+                    // This suite tests registry order, not unrelated native installers. Include
+                    // always-installed base hooks and the default-on shortcut in the same trace.
                     installers.put(definition.id(), context -> events.add(definition.id()));
                 }
-                List<String> enabled = expected.stream().filter(selected::contains).toList();
-                check(enabled.size() == 5, "DPI prerequisite and all three existing preceding features are included");
+                List<String> enabled = expected.stream()
+                        .filter(id -> definitions.get(id).requiresInstallation(config)).toList();
+                check(selected.size() == 5 && enabled.containsAll(selected),
+                        "DPI prerequisite and all three existing preceding features are included");
+                check(enabled.contains(com.nice.mm.core.feature.ChatToolbarSettings.ID)
+                                && enabled.contains(com.nice.mm.core.feature.QuickSettingsSettings.ID),
+                        "Production base toolbar hooks and default-on shortcut remain in the registration trace");
                 registry.apply(config, 3180L);
                 check(events.equals(enabled), "Real registry apply honors first-visible installation order");
                 registry.apply(config, 3180L);

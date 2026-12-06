@@ -1,0 +1,29 @@
+728d216b (vip772 2026-11-15 14:48:38 +0000 4962)     private fun currentFragment(activity: Activity): Any? {
+728d216b (vip772 2026-11-15 14:48:38 +0000 4963)         KavaReflector.findMethodRecursive(activity.javaClass, "getCurrentFragmet")
+728d216b (vip772 2026-11-15 14:48:38 +0000 4964)             ?.takeIf { it.parameterTypes.isEmpty() }
+728d216b (vip772 2026-11-15 14:48:38 +0000 4965)             ?.let { method -> KavaReflector.invoke(method, activity) }
+728d216b (vip772 2026-11-15 14:48:38 +0000 4966)             ?.takeIf { it.javaClass.name.contains("chatting", ignoreCase = true) }
+728d216b (vip772 2026-11-15 14:48:38 +0000 4967)             ?.let {
+728d216b (vip772 2026-11-15 14:48:38 +0000 4968)                 return it
+728d216b (vip772 2026-11-15 14:48:38 +0000 4969)             }
+728d216b (vip772 2026-11-15 14:48:38 +0000 4970)         val home =
+728d216b (vip772 2026-11-15 14:48:38 +0000 4971)             KavaReflector.findMethodRecursive(activity.javaClass, "getHomeUI")?.let {
+728d216b (vip772 2026-11-15 14:48:38 +0000 4972)                 KavaReflector.invoke(it, activity)
+728d216b (vip772 2026-11-15 14:48:38 +0000 4973)             }
+728d216b (vip772 2026-11-15 14:48:38 +0000 4974)         val mainTab =
+728d216b (vip772 2026-11-15 14:48:38 +0000 4975)             home?.let { owner ->
+728d216b (vip772 2026-11-15 14:48:38 +0000 4976)                 KavaReflector.findMethodRecursive(owner.javaClass, "getMainTabUI")?.let {
+728d216b (vip772 2026-11-15 14:48:38 +0000 4977)                     KavaReflector.invoke(it, owner)
+728d216b (vip772 2026-11-15 14:48:38 +0000 4978)                 } ?: findFieldValueByClassName(owner, MAIN_TAB_CLASS)
+728d216b (vip772 2026-11-15 14:48:38 +0000 4979)             } ?: findFieldValueByClassName(activity, MAIN_TAB_CLASS) ?: return null
+728d216b (vip772 2026-11-15 14:48:38 +0000 4980)         return KavaReflector.findMethodRecursive(mainTab.javaClass, "g")
+728d216b (vip772 2026-11-15 14:48:38 +0000 4981)             ?.takeIf { it.parameterTypes.isEmpty() }
+728d216b (vip772 2026-11-15 14:48:38 +0000 4982)             ?.let { method -> KavaReflector.invoke(method, mainTab) }
+728d216b (vip772 2026-11-15 14:48:38 +0000 4983)     }
+728d216b (vip772 2026-11-15 14:48:38 +0000 4984)
+728d216b (vip772 2026-11-15 14:48:38 +0000 4985)     private fun fragmentView(fragment: Any): View? {
+728d216b (vip772 2026-11-15 14:48:38 +0000 4986)         synchronized(fragmentRoots) {
+728d216b (vip772 2026-11-15 14:48:38 +0000 4987)             fragmentRoots[fragment]?.get()?.let {
+728d216b (vip772 2026-11-15 14:48:38 +0000 4988)                 return it
+728d216b (vip772 2026-11-15 14:48:38 +0000 4989)             }
+728d216b (vip772 2026-11-15 14:48:38 +0000 4990)         }

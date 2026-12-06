@@ -1,0 +1,54 @@
+VALIDATION KEYS ['result', 'inputs', 'dependencies', 'changed_inputs', 'classes_dir', 'report_dir', 'compiler_result', 'boundary']
+sdk-final rc=0
+before-r2 rc=1
+after rc=0
+cold-final rc=0
+homebar-final rc=0
+related-HomeExtensionChecks: PASS real 3180 jo5.y0 native binding, HeaderViewListAdapter unwrap/idempotence, own-header isolation, ordinary rows/exception identity, 20 reopens, unknown adapter rejection and dynamic installation failure/recovery
+related-HomeExtensionChecks: PASS enabled photo card visible placeholder, live disable/hide and re-enable/render on the mounted native header
+related-HomeExtensionChecks: PASS production serial persistence retains failed batches, latest edit wins, complete batch and no idle write loop
+related-HomeExtensionChecks: PASS all three physical observation install failures rollback/recovery and platform unregister failure retained/retried
+related-HomeExtensionChecks: PASS production classic music progress: no paused/hidden/unfocused polling, visible/focus resume, one tick and detach observer cleanup
+related-HomeExtensionChecks: PASS location unregister failure retains generation, retry releases the original listener
+related-HomeExtensionChecks: PASS homepage plus eleven related consumers including game/termination: 121 physical targets with native jo5.y0 header mounted, both enable/close orders and 80 full graph reopens with zero residual resources
+related-HomeExtensionChecks: PASS homepage/existing reverse installation failure, retained physical handle identities and independent recovery/cleanup
+related-ImmersiveRuntimeRegressionChecks: PASS 40 production live image configuration changes retain same owner/renderer; monotonic revision, 20 no-op snapshots and zero residual resources
+related-ImmersiveRuntimeRegressionChecks: PASS actual Application resume/destroy forwards to renderer, independently of cold singleton timing
+related-ImmersiveRuntimeRegressionChecks: PASS exact native chat/footer observers share with full immersive installer: both enable/close orders, 80 cycles, no conflict or owner cleanup interference
+related-ImmersiveRuntimeRegressionChecks: PASS actual immersive/side/swipe production installers: both start/close orders, 80 cycles, real bound-row left quote and footer/chat lifecycle; full right-repeat media suite checked separately
+related-ImmersiveRuntimeRegressionChecks: PASS 40 queued image cancellations retain only running work and cannot exhaust task capacity
+related-ImmersiveRuntimeRegressionChecks: PASS production PNG read/decode/drawable path: cold existing launcher, 20 replacements, old-frame retention, stale-result rejection, mid-load tab switch, 20 page returns and disable restoration; codec/platform bodies are JVM fixtures
+related-ImmersiveRuntimeRegressionChecks: PASS resources registered after close release immediately; failed cleanup remains retryable
+related-ImmersiveRuntimeRegressionChecks: PASS first image late-install failure reports original cause, fails only immersive, preserves side owner and recovers with same configuration
+related-ImmersiveBackgroundResumeChecks: PASS actual immersive/message/side/swipe/mention/recall installers with inherited native dispatch: both install/close orders, 80 cycles and zero managed residue
+related-ImmersiveBackgroundResumeChecks: PASS touch sharing limited to exact ViewGroup dispatch and two reviewed owners
+related-ImmersiveBackgroundResumeChecks: PASS 40 background/return cycles with four native-named page/list opaque rewrites, recycled bitmap reload, images on all four tabs, unchanged owner and message-details state; Android elapsed time/pixels remain device-only
+related-ImmersiveFirstChatChecks: PASS 20 cold owners preheat distinct home/chat before entry; occupied worker cannot delay synchronous chat component/layout attachment; no native-image blanking before host readiness; opacity/no-op reference reuse and independent close
+related-ImmersiveFirstChatChecks: PASS CHAT cold-read nonblocking fallback, newer image/close/exit late-result isolation and identical-reference decode deduplication
+related-FloatingImmersiveBackgroundHandoffChecks: PASS JVM main/worker/queued Looper contract, off-main rejection and writable API27/28/29/30/36 Window restoration
+related-FloatingImmersiveBackgroundHandoffChecks: PASS actual header visuals + immersive setter callback: both enable/close orders, 80 stable style applications, zero setter dispatch through live marker, exact native restore and no residual claims; JVM bodies, not device flicker proof
+related-FloatingImmersiveBackgroundHandoffChecks: PASS actual immersive apply/restoreSystemBars plus header/footer ledgers: 1440 cycles, all enable/close permutations, later native flags and final cleanup
+related-FloatingImmersiveBackgroundHandoffChecks: PASS exact production PhoneWindow source-31 callback plus both status owners:160 cycles, enable/close orders, opaque/transparent native writes and final setter bypass
+related-FloatingImmersiveBackgroundHandoffChecks: PASS actual immersive clearActivity retains failed status/layout before/after-write restore states for retry
+related-FloatingImmersiveBackgroundHandoffChecks: PASS actual immersive destroy before/after setter failures retain exact state for second destroy retry
+related-FloatingImmersiveBackgroundHandoffChecks: PASS actual immersive runtime snapshot, background/drawable/color setter after and floating ledger: 20 cycles of both enable/close orders, native/null baselines, live layers and later native writes; Android setter dispatch is an explicit JVM double, not ART/pixels
+related-ViewGroupTouchSharingChecks: PASS exact touch order/event/result/host exception identity, module pre/post isolation, 80 reopen cycles and independent handle-preserving closes
+related-ViewGroupTouchSharingChecks: PASS touch cross-entry/unknown/duplicate refusal, caller/physical quota rollback, native install failure, concurrent install exclusion and failed-unhook quarantine/charged retry
+dpi: PASS DPI native sizing: 558 assertions; cached dimensions, legacy/modern SVG, unscaled/scaled/native branches, 18 density pairs, host cache ownership, exception and physical baseline; explicit doubles, not ART/pixel acceptance
+dpi: PASS DPI startup baseline/persisted predicate: 1188 assertions; 600 device vs 120/500/960 UI, empty/clean/stale state, mini cache, exception scope and real device change; explicit native predicate doubles, not ART/device acceptance
+dpi: PASS DPI production installer/RuntimeServices: 1401 assertions; 16 targets, 20 cycles, all 16 install failures, cleanup debt/retry, capacity, 11 registry process domains and 80 two-owner/both-close-order cycles; Android/WeChat/API dispatch doubles, not ART/device acceptance
+dpi: PASS real HostChildRuntime/config grant/lifecycle/managed installer: 246 assertions; snapshot/Binder/platform doubles, not real Android subprocess or IPC acceptance
+dpi: PASS current-source DPI installer, native dispatch doubles, schema and budgets; no Android/ART/real visual or performance acceptance
+entry-sharing: PASS entry lifecycle + all six attached consumers: 320 cycles, both enable/close orders, owner reinstall, one native execution, exact exception identity, read-only observations, final hidden after, independent charged cleanup
+entry-sharing: PASS install rollback, every direct consumer last-unhook charged retry, poisoned-target refusal, retired callback suppression, duplicate/unknown/interface exclusions and after/handle quota refusal
+entry-sharing: PASS actual RuntimeServices exact constructors through modify/exclusive APIs: both enable/close orders, host identity/once/error, peer survival and retired passthrough
+entry-sharing: PASS three entry plus five floating targets concurrent, physical/subscriber quotas separate, both physical partition refusal rollback and retry
+entry-sharing: PASS 33507 manager assertions; current RuntimeServices/FeatureRegistry and audited exact predicates.
+project-jdk17: PASS selected message-menu-grid checks; actual core/geometry/sharing/runtime with explicit boundary doubles, no real PopupWindow layout, ART, R8 or long-run device acceptance
+project-jdk17: PASS source routes, Nice components, hot configuration and managed hook boundaries
+project-jdk17: PASS selected message-menu-grid checks; actual core/geometry/sharing/runtime with explicit boundary doubles, no real PopupWindow layout, ART, R8 or long-run device acceptance
+project-jdk17: PASS friend direct production query: 34 assertions; SQLite reads=22; cursors=22/22; identity barriers=44
+project-jdk17: PASS targeted friend-direct query compilation and real SQLite/JVM regression.
+project-jdk17: PASS: business feature resource guardrails and prohibited-code fixtures
+project-jdk17: PASS: XML, application identity and initial source boundary guardrails
+project-jdk17: PASS: no launcher or LSP settings entry, retired sample feature

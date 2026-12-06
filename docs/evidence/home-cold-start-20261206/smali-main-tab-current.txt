@@ -1,0 +1,13 @@
+# file_id=0 method_idx=22758 source="/tmp/wechat8078_dex/classes9.dex" entry="classes9.dex" descriptor="Lcom/tencent/mm/ui/MainTabUI;->g()Lcom/tencent/mm/ui/MMFragment;"
+.method public g()Lcom/tencent/mm/ui/MMFragment;
+    .registers 3
+
+    iget-object v0, v2, Lcom/tencent/mm/ui/MainTabUI;->o:Ljava/util/HashMap;
+    iget v1, v2, Lcom/tencent/mm/ui/MainTabUI;->e:I
+    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v1
+    invoke-virtual {v0, v1}, Ljava/util/HashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Lcom/tencent/mm/ui/MMFragment;
+    return-object v0
+.end method

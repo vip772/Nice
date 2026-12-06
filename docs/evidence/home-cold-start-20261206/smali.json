@@ -1,0 +1,54 @@
+[
+  {
+    "command": [
+      "/root/.local/share/dexsql/v0.1.1/dexsql",
+      "-t",
+      "2",
+      "decode",
+      "-i",
+      "/tmp/wechat8078_dex/classes11.dex",
+      "--method",
+      "Lcom/tencent/mm/ui/LauncherUI;->getInstance()Lcom/tencent/mm/ui/LauncherUI;"
+    ],
+    "rc": 0
+  },
+  {
+    "command": [
+      "/root/.local/share/dexsql/v0.1.1/dexsql",
+      "-t",
+      "2",
+      "decode",
+      "-i",
+      "/tmp/wechat8078_dex/classes11.dex",
+      "--method",
+      "Lcom/tencent/mm/ui/LauncherUI;->getCurrentFragmet()Lcom/tencent/mm/ui/MMFragment;"
+    ],
+    "rc": 0
+  },
+  {
+    "command": [
+      "/root/.local/share/dexsql/v0.1.1/dexsql",
+      "-t",
+      "2",
+      "decode",
+      "-i",
+      "/tmp/wechat8078_dex/classes9.dex",
+      "--method",
+      "Lcom/tencent/mm/ui/MainTabUI;->g()Lcom/tencent/mm/ui/MMFragment;"
+    ],
+    "rc": 0
+  },
+  {
+    "command": [
+      "/root/.local/share/dexsql/v0.1.1/dexsql",
+      "-t",
+      "2",
+      "decode",
+      "-i",
+      "/tmp/wechat8078_dex/classes11.dex",
+      "--method",
+      "Lcom/tencent/mm/ui/contact/address/MvvmAddressUIFragment;->w0(Landroid/os/Bundle;)V"
+    ],
+    "rc": 0
+  }
+]

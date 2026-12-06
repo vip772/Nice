@@ -1,0 +1,18 @@
+# file_id=0 method_idx=24218 source="/tmp/wechat8078_dex/classes11.dex" entry="classes11.dex" descriptor="Lcom/tencent/mm/ui/LauncherUI;->getCurrentFragmet()Lcom/tencent/mm/ui/MMFragment;"
+.method public getCurrentFragmet()Lcom/tencent/mm/ui/MMFragment;
+    .registers 3
+
+    iget-object v0, v2, Lcom/tencent/mm/ui/LauncherUI;->chattingTabUI:Lcom/tencent/mm/ui/NewChattingTabUI;
+    iget-boolean v1, v0, Lcom/tencent/mm/ui/NewChattingTabUI;->k:Z
+    if-nez v1, :label_0009
+    iget-object v0, v0, Lcom/tencent/mm/ui/NewChattingTabUI;->o:Lcom/tencent/mm/ui/chatting/BaseChattingUIFragment;
+    goto :label_000a
+    :label_0009
+    const/4 v0, 0x0
+    :label_000a
+    if-nez v0, :label_0010
+    invoke-super {v2}, Lcom/tencent/mm/ui/MMFragmentActivity;->getCurrentFragmet()Lcom/tencent/mm/ui/MMFragment;
+    move-result-object v0
+    :label_0010
+    return-object v0
+.end method

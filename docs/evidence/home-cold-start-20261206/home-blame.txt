@@ -1,0 +1,15 @@
+ca3f438a (vip772 2026-11-15 11:26:43 +0000 185)     private fun start() {
+ca3f438a (vip772 2026-11-15 11:26:43 +0000 186)         feature.listen {
+ca3f438a (vip772 2026-11-15 11:26:43 +0000 187)             application.registerActivityLifecycleCallbacks(lifecycle)
+ca3f438a (vip772 2026-11-15 11:26:43 +0000 188)             AutoCloseable { application.unregisterActivityLifecycleCallbacks(lifecycle) }
+ca3f438a (vip772 2026-11-15 11:26:43 +0000 189)         }
+ca3f438a (vip772 2026-11-15 11:26:43 +0000 190)         feature.after(Activity::class.java.getDeclaredMethod("onResume")) { call ->
+ca3f438a (vip772 2026-11-15 11:26:43 +0000 191)             (call.receiver() as? Activity)?.takeIf { it.application === application }?.let { resumed ->
+ca3f438a (vip772 2026-11-15 11:26:43 +0000 192)                 lifecycle.onActivityResumed(resumed)
+ca3f438a (vip772 2026-11-15 11:26:43 +0000 193)             }
+ca3f438a (vip772 2026-11-15 11:26:43 +0000 194)         }
+ca3f438a (vip772 2026-11-15 11:26:43 +0000 195)         val next = HomeExtensionRuntime(this)
+ca3f438a (vip772 2026-11-15 11:26:43 +0000 196)         runtime = next
+ca3f438a (vip772 2026-11-15 11:26:43 +0000 197)         next.install()
+ca3f438a (vip772 2026-11-15 11:26:43 +0000 198)         main.post { next.attachVisibleLists() }
+ca3f438a (vip772 2026-11-15 11:26:43 +0000 199)     }

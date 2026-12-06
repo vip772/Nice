@@ -1,0 +1,86 @@
++-----------------------------------------------------------------------------------+--------------+
+| descriptor                                                                        | access_flags |
++-----------------------------------------------------------------------------------+--------------+
+| Lcom/tencent/mm/ui/LauncherUI;->getCurrentFragmet()Lcom/tencent/mm/ui/MMFragment; | 1            |
+| Lcom/tencent/mm/ui/LauncherUI;->getCurrentTabIndex()I                             | 9            |
+| Lcom/tencent/mm/ui/LauncherUI;->getHomeUI()Lcom/tencent/mm/ui/HomeUI;             | 1            |
+| Lcom/tencent/mm/ui/LauncherUI;->getInstance()Lcom/tencent/mm/ui/LauncherUI;       | 9            |
+| Lcom/tencent/mm/ui/LauncherUI;->onCreate(Landroid/os/Bundle;)V                    | 1            |
+| Lcom/tencent/mm/ui/LauncherUI;->onResume()V                                       | 1            |
++-----------------------------------------------------------------------------------+--------------+
++-------------------------------------------------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------+
+| method                                                                                                                  | callee                                                                                    |
++-------------------------------------------------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------+
+| Lcom/tencent/mm/ui/LauncherUI;->D7()V                                                                                   | Lcom/tencent/mm/sdk/platformtools/f2;->g(Landroid/content/Intent;Ljava/lang/String;I)I    |
+| Lcom/tencent/mm/ui/LauncherUI;->D7()V                                                                                   | Lcom/tencent/mm/sdk/platformtools/f2;->g(Landroid/content/Intent;Ljava/lang/String;I)I    |
+| Lcom/tencent/mm/ui/LauncherUI;->D7()V                                                                                   | Lcom/tencent/mm/sdk/platformtools/f2;->g(Landroid/content/Intent;Ljava/lang/String;I)I    |
+| Lcom/tencent/mm/ui/LauncherUI;->D7()V                                                                                   | Lcom/tencent/mm/sdk/platformtools/f2;->g(Landroid/content/Intent;Ljava/lang/String;I)I    |
+| Lcom/tencent/mm/ui/LauncherUI;->dispatchKeyEvent(Landroid/view/KeyEvent;)Z                                              | Lcom/tencent/mm/ui/MainTabUI;->g()Lcom/tencent/mm/ui/MMFragment;                          |
+| Lcom/tencent/mm/ui/LauncherUI;->dispatchKeyEvent(Landroid/view/KeyEvent;)Z                                              | Lcom/tencent/mm/ui/widget/dialog/i0;->g(I)Lcom/tencent/mm/ui/widget/dialog/i0;            |
+| Lcom/tencent/mm/ui/LauncherUI;->dispatchKeyEvent(Landroid/view/KeyEvent;)Z                                              | Lcom/tencent/mm/ui/widget/dialog/i0;->g(I)Lcom/tencent/mm/ui/widget/dialog/i0;            |
+| Lcom/tencent/mm/ui/LauncherUI;->getCurrentFragmet()Lcom/tencent/mm/ui/MMFragment;                                       | Lcom/tencent/mm/ui/MMFragmentActivity;->getCurrentFragmet()Lcom/tencent/mm/ui/MMFragment; |
+| Lcom/tencent/mm/ui/LauncherUI;->getCurrentTabIndex()I                                                                   | Lcom/tencent/mm/ui/LauncherUI;->getInstance()Lcom/tencent/mm/ui/LauncherUI;               |
+| Lcom/tencent/mm/ui/LauncherUI;->getCurrentTabIndex()I                                                                   | Lcom/tencent/mm/ui/LauncherUI;->getInstance()Lcom/tencent/mm/ui/LauncherUI;               |
+| Lcom/tencent/mm/ui/LauncherUI;->getCurrentTabIndex()I                                                                   | Lcom/tencent/mm/ui/LauncherUI;->getHomeUI()Lcom/tencent/mm/ui/HomeUI;                     |
+| Lcom/tencent/mm/ui/LauncherUI;->getCurrentTabIndex()I                                                                   | Lcom/tencent/mm/ui/LauncherUI;->getInstance()Lcom/tencent/mm/ui/LauncherUI;               |
+| Lcom/tencent/mm/ui/LauncherUI;->getCurrentTabIndex()I                                                                   | Lcom/tencent/mm/ui/LauncherUI;->getHomeUI()Lcom/tencent/mm/ui/HomeUI;                     |
+| Lcom/tencent/mm/ui/LauncherUI;->getCurrentTabIndex()I                                                                   | Lcom/tencent/mm/ui/HomeUI;->getMainTabUI()Lcom/tencent/mm/ui/MainTabUI;                   |
+| Lcom/tencent/mm/ui/LauncherUI;->getCurrentTabIndex()I                                                                   | Lcom/tencent/mm/ui/LauncherUI;->getInstance()Lcom/tencent/mm/ui/LauncherUI;               |
+| Lcom/tencent/mm/ui/LauncherUI;->getCurrentTabIndex()I                                                                   | Lcom/tencent/mm/ui/LauncherUI;->getHomeUI()Lcom/tencent/mm/ui/HomeUI;                     |
+| Lcom/tencent/mm/ui/LauncherUI;->getCurrentTabIndex()I                                                                   | Lcom/tencent/mm/ui/HomeUI;->getMainTabUI()Lcom/tencent/mm/ui/MainTabUI;                   |
+| Lcom/tencent/mm/ui/LauncherUI;->getInstance()Lcom/tencent/mm/ui/LauncherUI;                                             | Ljava/util/ArrayList;->isEmpty()Z                                                         |
+| Lcom/tencent/mm/ui/LauncherUI;->getInstance()Lcom/tencent/mm/ui/LauncherUI;                                             | Lcom/tencent/mm/sdk/platformtools/c4;-><init>()V                                          |
+| Lcom/tencent/mm/ui/LauncherUI;->getInstance()Lcom/tencent/mm/ui/LauncherUI;                                             | Lcom/tencent/mars/xlog/Log;->e(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V  |
+| Lcom/tencent/mm/ui/LauncherUI;->getInstance()Lcom/tencent/mm/ui/LauncherUI;                                             | Ljava/util/ArrayList;->get(I)Ljava/lang/Object;                                           |
+| Lcom/tencent/mm/ui/LauncherUI;->l7()V                                                                                   | Lcom/tencent/mm/ui/LauncherUI;->getCurrentTabIndex()I                                     |
+| Lcom/tencent/mm/ui/LauncherUI;->l7()V                                                                                   | Lcom/tencent/mm/ui/LauncherUI;->getCurrentFragmet()Lcom/tencent/mm/ui/MMFragment;         |
+| Lcom/tencent/mm/ui/LauncherUI;->m7()V                                                                                   | Lcom/tencent/mm/ui/LauncherUI;->getCurrentFragmet()Lcom/tencent/mm/ui/MMFragment;         |
+| Lcom/tencent/mm/ui/LauncherUI;->m7()V                                                                                   | Llb2/e;->g()Llb2/e;                                                                       |
+| Lcom/tencent/mm/ui/LauncherUI;->m7()V                                                                                   | Lcom/tencent/mm/ui/LauncherUI;->getCurrentTabIndex()I                                     |
+| Lcom/tencent/mm/ui/LauncherUI;->n7()Z                                                                                   | Llb2/e;->g()Llb2/e;                                                                       |
+| Lcom/tencent/mm/ui/LauncherUI;->o7()V                                                                                   | Lsi5/c;->g(Z)Z                                                                            |
+| Lcom/tencent/mm/ui/LauncherUI;->onActivityResult(IILandroid/content/Intent;)V                                           | Lcom/tencent/mm/modelbase/r1;->g(Lcom/tencent/mm/modelbase/m1;)Z                          |
+| Lcom/tencent/mm/ui/LauncherUI;->onActivityResult(IILandroid/content/Intent;)V                                           | Lcom/tencent/mm/modelbase/r1;->g(Lcom/tencent/mm/modelbase/m1;)Z                          |
+| Lcom/tencent/mm/ui/LauncherUI;->onActivityResult(IILandroid/content/Intent;)V                                           | Lcom/tencent/mm/modelbase/r1;->g(Lcom/tencent/mm/modelbase/m1;)Z                          |
+| Lcom/tencent/mm/ui/LauncherUI;->onAttachedToWindow()V                                                                   | Llb2/e;->g()Llb2/e;                                                                       |
+| Lcom/tencent/mm/ui/LauncherUI;->onCreate(Landroid/os/Bundle;)V                                                          | Llb2/e;->g()Llb2/e;                                                                       |
+| Lcom/tencent/mm/ui/LauncherUI;->onCreate(Landroid/os/Bundle;)V                                                          | Lcom/tencent/mm/modelbase/r1;->g(Lcom/tencent/mm/modelbase/m1;)Z                          |
+| Lcom/tencent/mm/ui/LauncherUI;->onCreateOptionsMenu(Landroid/view/Menu;)Z                                               | Lcom/tencent/mm/ui/HomeUI;->g()V                                                          |
+| Lcom/tencent/mm/ui/LauncherUI;->onOptionsItemSelected(Landroid/view/MenuItem;)Z                                         | Lcom/tencent/mm/ui/MMFragmentActivity;->getCurrentFragmet()Lcom/tencent/mm/ui/MMFragment; |
+| Lcom/tencent/mm/ui/LauncherUI;->onPause()V                                                                              | Lcom/tencent/mm/ui/LauncherUI;->getCurrentFragmet()Lcom/tencent/mm/ui/MMFragment;         |
+| Lcom/tencent/mm/ui/LauncherUI;->onRequestPermissionsResult(I[Ljava/lang/String;[I)V                                     | Lcom/tencent/mm/ui/MainTabUI;->g()Lcom/tencent/mm/ui/MMFragment;                          |
+| Lcom/tencent/mm/ui/LauncherUI;->onResume()V                                                                             | Le36/t0;->g(Ljava/lang/Runnable;)Lq36/c;                                                  |
+| Lcom/tencent/mm/ui/LauncherUI;->onResume()V                                                                             | Lcom/tencent/mm/ui/MainTabUI;->g()Lcom/tencent/mm/ui/MMFragment;                          |
+| Lcom/tencent/mm/ui/LauncherUI;->onResume()V                                                                             | Lcom/tencent/mm/ui/LauncherUI;->getInstance()Lcom/tencent/mm/ui/LauncherUI;               |
+| Lcom/tencent/mm/ui/LauncherUI;->onResume()V                                                                             | Lcom/tencent/mm/plugin/multitask/v;->g(Landroid/view/ViewGroup;)V                         |
+| Lcom/tencent/mm/ui/LauncherUI;->onResume()V                                                                             | Lcom/tencent/mm/sdk/platformtools/f2;->g(Landroid/content/Intent;Ljava/lang/String;I)I    |
+| Lcom/tencent/mm/ui/LauncherUI;->onResume()V                                                                             | Lcom/tencent/mm/ui/LauncherUI;->getInstance()Lcom/tencent/mm/ui/LauncherUI;               |
+| Lcom/tencent/mm/ui/LauncherUI;->onResume()V                                                                             | Lsu1/c;->g(Ljava/lang/String;)Ljava/lang/String;                                          |
+| Lcom/tencent/mm/ui/LauncherUI;->onResume()V                                                                             | Lq41/z;->g(Ljava/lang/String;)Z                                                           |
+| Lcom/tencent/mm/ui/LauncherUI;->onResume()V                                                                             | Lcom/tencent/mm/ui/LauncherUI;->getInstance()Lcom/tencent/mm/ui/LauncherUI;               |
+| Lcom/tencent/mm/ui/LauncherUI;->onResume()V                                                                             | Lcom/tencent/mm/ui/LauncherUI;->getInstance()Lcom/tencent/mm/ui/LauncherUI;               |
+| Lcom/tencent/mm/ui/LauncherUI;->onResume()V                                                                             | Le36/t0;->g(Ljava/lang/Runnable;)Lq36/c;                                                  |
+| Lcom/tencent/mm/ui/LauncherUI;->onSaveInstanceState(Landroid/os/Bundle;)V                                               | Lcom/tencent/mm/ui/LauncherUI;->getCurrentFragmet()Lcom/tencent/mm/ui/MMFragment;         |
+| Lcom/tencent/mm/ui/LauncherUI;->onSaveInstanceState(Landroid/os/Bundle;)V                                               | Lcom/tencent/mm/ui/LauncherUI;->getCurrentTabIndex()I                                     |
+| Lcom/tencent/mm/ui/LauncherUI;->onWindowStartingActionMode(Landroid/view/ActionMode$Callback;)Landroid/view/ActionMode; | Lti5/b;->g(Landroid/view/ActionMode$Callback;)Landroid/view/ActionMode;                   |
+| Lcom/tencent/mm/ui/LauncherUI;->w7()Z                                                                                   | Lcom/tencent/mm/sdk/platformtools/f2;->g(Landroid/content/Intent;Ljava/lang/String;I)I    |
+| Lcom/tencent/mm/ui/LauncherUI;->x7(Landroid/content/Intent;)V                                                           | Lcom/tencent/mm/sdk/platformtools/f2;->g(Landroid/content/Intent;Ljava/lang/String;I)I    |
+| Lcom/tencent/mm/ui/LauncherUI;->x7(Landroid/content/Intent;)V                                                           | Lcom/tencent/mm/sdk/platformtools/f2;->g(Landroid/content/Intent;Ljava/lang/String;I)I    |
+| Lcom/tencent/mm/ui/LauncherUI;->x7(Landroid/content/Intent;)V                                                           | Lcom/tencent/mm/ui/LauncherUI;->getInstance()Lcom/tencent/mm/ui/LauncherUI;               |
+| Lcom/tencent/mm/ui/LauncherUI;->x7(Landroid/content/Intent;)V                                                           | Lq41/z;->g(Ljava/lang/String;)Z                                                           |
+| Lcom/tencent/mm/ui/LauncherUI;->x7(Landroid/content/Intent;)V                                                           | Lcom/tencent/mm/ui/LauncherUI;->getInstance()Lcom/tencent/mm/ui/LauncherUI;               |
+| Lcom/tencent/mm/ui/LauncherUI;->x7(Landroid/content/Intent;)V                                                           | Lq41/z;->g(Ljava/lang/String;)Z                                                           |
+| Lcom/tencent/mm/ui/LauncherUI;->x7(Landroid/content/Intent;)V                                                           | Lcom/tencent/mm/ui/LauncherUI;->getInstance()Lcom/tencent/mm/ui/LauncherUI;               |
+| Lcom/tencent/mm/ui/LauncherUI;->x7(Landroid/content/Intent;)V                                                           | Lq41/z;->g(Ljava/lang/String;)Z                                                           |
+| Lcom/tencent/mm/ui/LauncherUI;->x7(Landroid/content/Intent;)V                                                           | Lcom/tencent/mm/ui/LauncherUI;->getInstance()Lcom/tencent/mm/ui/LauncherUI;               |
+| Lcom/tencent/mm/ui/LauncherUI;->x7(Landroid/content/Intent;)V                                                           | Lcom/tencent/mm/ui/LauncherUI;->getInstance()Lcom/tencent/mm/ui/LauncherUI;               |
+| Lcom/tencent/mm/ui/LauncherUI;->x7(Landroid/content/Intent;)V                                                           | Lcom/tencent/mm/sdk/platformtools/f2;->g(Landroid/content/Intent;Ljava/lang/String;I)I    |
+| Lcom/tencent/mm/ui/LauncherUI;->x7(Landroid/content/Intent;)V                                                           | Lkotlin/jvm/internal/o;->g(Ljava/lang/Object;Ljava/lang/String;)V                         |
++-------------------------------------------------------------------------------------------------------------------------+-------------------------------------------------------------------------------------------+
++-----------------------------------------------------------------------------+---------------------------------------------------------+------------+
+| method                                                                      | field                                                   | using_type |
++-----------------------------------------------------------------------------+---------------------------------------------------------+------------+
+| Lcom/tencent/mm/ui/LauncherUI;->getCurrentTabIndex()I                       | Lcom/tencent/mm/ui/MainTabUI;->e:I                      | get        |
+| Lcom/tencent/mm/ui/LauncherUI;->getInstance()Lcom/tencent/mm/ui/LauncherUI; | Lcom/tencent/mm/ui/LauncherUI;->y:Ljava/util/ArrayList; | get        |
+| Lcom/tencent/mm/ui/LauncherUI;->getInstance()Lcom/tencent/mm/ui/LauncherUI; | Lcom/tencent/mm/sdk/platformtools/y8;->a:Z              | get        |
++-----------------------------------------------------------------------------+---------------------------------------------------------+------------+

@@ -1,0 +1,19 @@
+PASS custom home-bar appearance: four-slot preservation, disabled PNG I/O, 20 live on/off cycles, stable owner/hooks/native pages and zero cleanup debt; explicit renderer/platform doubles
+PASS HomeBarIconLoader empty-reference pump: stale first-window completion delivers second-window pending result; explicit JVM Handler/Owner doubles
+PASS real HomeBarIconLoader: feature-wide task/delivery backpressure, latest peer and late isolation, close waits for exit, rejected recycle retains graphics until same-object retry; synthetic descriptor/codec bodies only
+PASS real full immersive + home-bar installers: both enable/close orders x20 (80 cycles), exact taskbar m/n success observations, single host execution and physical identity, independent cleanup and zero quotas; JVM platform bodies, not ART/pixels
+java.lang.IllegalStateException: Check failed.
+	at com.nice.mm.runtime.host.chattoolbar.ChatToolbarRuntime.start(ChatToolbarRuntime.kt:126)
+	at com.nice.mm.runtime.host.chattoolbar.ChatToolbarRuntime.access$start(ChatToolbarRuntime.kt:61)
+	at com.nice.mm.runtime.host.chattoolbar.ChatToolbarRuntime$Companion.install(ChatToolbarRuntime.kt:1010)
+	at com.nice.mm.runtime.features.chattoolbar.ChatToolbarFeature.install(ChatToolbarFeature.kt:10)
+	at com.nice.mm.runtime.RuntimeFeatures.lambda$register$2(RuntimeFeatures.java:20)
+	at com.nice.mm.core.feature.FeatureRegistry.lambda$apply$3(FeatureRegistry.java:84)
+	at com.nice.mm.core.feature.FeatureController.enable(FeatureController.java:78)
+	at com.nice.mm.core.feature.FeatureRegistry.apply(FeatureRegistry.java:84)
+	at com.nice.mm.runtime.HomeBarRuntimeChecks.coldRegistrationOrder(HomeBarRuntimeChecks.java:1501)
+	at com.nice.mm.runtime.HomeBarRuntimeChecks.main(HomeBarRuntimeChecks.java:2190)
+Exception in thread "main" java.lang.AssertionError: Priority introduces no registration or capacity failure
+	at com.nice.mm.runtime.HomeBarRuntimeChecks.check(HomeBarRuntimeChecks.java:52)
+	at com.nice.mm.runtime.HomeBarRuntimeChecks.coldRegistrationOrder(HomeBarRuntimeChecks.java:1509)
+	at com.nice.mm.runtime.HomeBarRuntimeChecks.main(HomeBarRuntimeChecks.java:2190)

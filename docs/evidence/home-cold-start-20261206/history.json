@@ -1,0 +1,36 @@
+{
+  "runtime/src/main/java/com/nice/mm/runtime/host/home/HomeServices.kt": {
+    "same_as_before_dpi": true,
+    "changes_in_reported_range": [],
+    "last_before_dpi": "c0dbde8 修复莫奈首帧与完整界面取色"
+  },
+  "runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt": {
+    "same_as_before_dpi": true,
+    "changes_in_reported_range": [],
+    "last_before_dpi": "0507f1e 修复悬浮标题栏背景交接及玻璃采样与消息避让"
+  },
+  "runtime/src/main/java/com/nice/mm/runtime/HostRuntime.java": {
+    "same_as_before_dpi": false,
+    "changes_in_reported_range": [
+      "28f5a6c 移植屏蔽热更新并完善配置前向兼容与历史转换",
+      "c15152c 移植聊天工具栏并整合远端修复",
+      "77506f4 新增微信进程内Dpi调节并接入显示子进程与重启配置"
+    ],
+    "last_before_dpi": "47799a7 移植进退群监控至群聊功能"
+  },
+  "runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java": {
+    "same_as_before_dpi": false,
+    "changes_in_reported_range": [
+      "70f601e 新增新加群免打扰并接入原生静音与资源管理",
+      "28f5a6c 移植屏蔽热更新并完善配置前向兼容与历史转换",
+      "f0dd46c 移植聊天语音保存及多选语音转发合并",
+      "4f06ba3 移植伪造语音时长并按功能整理语音扩展配置",
+      "45e8a36 移植解除群成员昵称长度上限并整合远端语音扩展",
+      "fbdf898 移植语音转文字和语音消息预览并适配受管理生命周期",
+      "c15152c 移植聊天工具栏并整合远端修复",
+      "b2fc6f5 移植模拟相机扫码并修复资料页实名缓存满额写入失败",
+      "77506f4 新增微信进程内Dpi调节并接入显示子进程与重启配置"
+    ],
+    "last_before_dpi": "0bf32ad 新增半屏相册并按真实功能统计分类数量"
+  }
+}
