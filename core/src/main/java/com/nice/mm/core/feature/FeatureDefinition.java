@@ -82,6 +82,13 @@ public record FeatureDefinition(String id, String title, String keywords, String
                 throw new IllegalArgumentException("Foreign or duplicate feature setting");
         }
     }
+    /** Explicit private-process families; an exact declaration keeps its existing meaning. */
+    public boolean supportsProcess(String process) {
+        if (processes.contains(process)) return true;
+        return processes.stream().anyMatch(allowed -> allowed.endsWith(":*")
+                && process.length() > allowed.length() - 1
+                && process.startsWith(allowed.substring(0, allowed.length() - 1)));
+    }
     public boolean enabledIn(java.util.Map<String, ?> values) {
         for (SettingKey<Boolean> key : activationSwitches)
             if (Boolean.TRUE.equals(values.get(key.id()))) return true;

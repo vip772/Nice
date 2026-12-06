@@ -368,6 +368,12 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
 
     init { reload() }
 
+    // Independent of configuration loading; never includes exception messages or setting values.
+    private fun readDiagnostics(): Bundle? = try {
+        getApplication<Application>().contentResolver
+            .call(ConfigStore.URI, "status", null, null)?.takeIf { it.getBoolean("ok") }
+    } catch (_: Exception) { null }
+
     private fun operate(
         success: String,
         blocking: Boolean = true,
@@ -393,13 +399,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
                         catch (_: RuntimeException) { null }
                     }
                     val activeFeatures = configuration?.let { FeatureCatalog.enabled(ConfigStore.SCHEMA, it) }.orEmpty()
-                    // Diagnostics are optional after a successful action/configuration read.
-                    val snapshot = if (status) try {
-                        getApplication<Application>().contentResolver
-                            .call(ConfigStore.URI, "status", null, null)?.takeIf { it.getBoolean("ok") }
-                    } catch (_: Exception) {
-                        null
-                    } else null
+                    val snapshot = if (status) readDiagnostics() else null
                     val statusUnavailable = status && snapshot == null
                     if (!cleared) main.post {
                         if (!cleared) {
@@ -436,13 +436,20 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
                         }
                     }
                 } catch (_: Exception) {
+                    val snapshot = if (refreshConfiguration) readDiagnostics() else null
                     if (!cleared) main.post {
                         if (!cleared) {
+                            if (snapshot != null) diagnostics = snapshot
+                            if (refreshConfiguration) diagnosticsUnavailable = snapshot == null
                             monetThemeResolved = true
                             pluginDeletePending = null
                             configuration = confirmedConfiguration + pendingUpdates
                             enabledFeatures = FeatureCatalog.enabled(ConfigStore.SCHEMA, configuration)
-                            message = "操作失败，文件可能损坏或无法访问，请检查后重试。"
+                            message = if (!refreshConfiguration)
+                                "操作失败，文件可能损坏或无法访问，请检查后重试。"
+                            else if (snapshot != null)
+                                "配置操作失败，可能为格式不兼容、文件损坏或存储不可用；已有配置未重置，已读取可用运行状态。"
+                            else "配置操作失败，可能为格式不兼容、文件损坏或存储不可用；已有配置未重置，运行状态也暂不可用。"
                             busy = false
                             operating = false
                             drainUpdates()

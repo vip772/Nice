@@ -29,7 +29,7 @@ with tempfile.TemporaryDirectory(prefix='nice-dpi-check-') as tmp:
     sources = list((ROOT / 'core/src/main/java').rglob('*.java'))
     runtime = ROOT / 'runtime/src/main/java/com/nice/mm/runtime'
     # Recompile the real managers and target callbacks from this worktree, not a Git revision.
-    sources += [runtime / 'RuntimeServices.java', runtime / 'DpiChildRuntime.java', *runtime.glob('Shared*.java')]
+    sources += [runtime / 'RuntimeServices.java', runtime / 'HostChildRuntime.java', *runtime.glob('Shared*.java')]
     sources += [runtime / 'platform/HostRecoverySignals.java', runtime / 'config/ConfigConnectionReceiver.java']
     sources += list((runtime / 'host/dpi').glob('*.java'))
     sources += list((runtime / 'features/dpi').glob('*.java'))

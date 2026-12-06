@@ -1,0 +1,16 @@
+{
+  "result": "PASS_LOCAL_ONLY",
+  "production_inputs": 1001,
+  "changed_production_inputs": [],
+  "python_syntax_files": 272,
+  "new_document_links": "PASS",
+  "diff_check": "PASS",
+  "branch": "dev",
+  "head": "f1cc2623b3c3e22e573d0099d09bf25bac7b0081",
+  "index_empty": true,
+  "version_name": "1.0.139",
+  "version_code": 148,
+  "source_head": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "source_feature_matches_source_head": true,
+  "scope": "SDK source identity, Python syntax, docs, Git and existing local receipts; not Android/R8/ART/device acceptance"
+}

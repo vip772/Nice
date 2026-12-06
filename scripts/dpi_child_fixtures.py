@@ -1,4 +1,4 @@
-"""Configuration/Android lifecycle boundaries for the real DpiChildRuntime, not Binder/process tests."""
+"""Configuration/Android lifecycle boundaries for the real HostChildRuntime, not Binder/process tests."""
 FIXTURES = {
 'android/net/Uri.java': 'package android.net; public class Uri {public final String text; private Uri(String s){text=s;} public static Uri parse(String s){return new Uri(s);} }',
 'android/os/Build.java': 'package android.os;public class Build {public static class VERSION {public static final int SDK_INT=36;} }',
@@ -25,8 +25,13 @@ FIXTURES = {
 'android/content/pm/PackageInfo.java': 'package android.content.pm;public class PackageInfo {public int versionCode=3180;public long getLongVersionCode(){return versionCode;} }',
 'android/content/pm/PackageManager.java': '''package android.content.pm;public class PackageManager {public static final int PERMISSION_GRANTED=0;
  public final PackageInfo info=new PackageInfo();public PackageInfo getPackageInfo(String name,int flags){if(!name.equals("com.tencent.mm"))throw new AssertionError();return info;} }''',
+'android/database/ContentObserver.java': '''package android.database; public abstract class ContentObserver {public ContentObserver(android.os.Handler h){} public void onChange(boolean selfChange){} }''',
 'android/content/ContentResolver.java': '''package android.content;import android.net.Uri;import android.os.Bundle;
 public class ContentResolver {public volatile Bundle snapshot;public int calls;
+ public final java.util.List<android.database.ContentObserver> observers=new java.util.ArrayList<>();
+ public void registerContentObserver(Uri uri,boolean descendants,android.database.ContentObserver observer){if(!observers.add(observer))throw new AssertionError();}
+ public void unregisterContentObserver(android.database.ContentObserver observer){observers.remove(observer);}
+ public void notifyConfig(){for(var observer:java.util.List.copyOf(observers))observer.onChange(false);}
  public Bundle call(Uri uri,String method,String arg,Bundle extras){calls++;if(!method.equals("snapshot"))throw new AssertionError("child must not publish main-process status");return snapshot;}
 }''',
 'android/content/Context.java': '''package android.content;

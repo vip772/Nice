@@ -77,7 +77,10 @@ public final class AvatarRestoreChecks {
             List<SettingKey<?>> unknownKeys=new ArrayList<>(ConfigStore.SCHEMA.keys());
             var unknownSetting=new SettingKey<>("avatar_unknown.enabled","avatar_unknown",Boolean.class,false,1,BackupPolicy.INCLUDE,value->true);
             unknownKeys.add(unknownSetting);var unknownConfig=new TreeMap<String,Object>(values);unknownConfig.put(unknownSetting.id(),true);
-            rejectRestore(restored,ConfigCodec.encode(new ConfigSchema(unknownKeys),unknownConfig,true));
+            restored.restore(new ByteArrayInputStream(ConfigCodec.encode(new ConfigSchema(unknownKeys),unknownConfig,true)));
+            check(!(restored.read().get(unknownSetting.id()) instanceof Boolean), "future avatar scalar is opaque");
+            check(Boolean.TRUE.equals(ConfigCodec.decode(new ConfigSchema(unknownKeys),
+                    ConfigCodec.encode(ConfigStore.SCHEMA,restored.read(),true),true).get(unknownSetting.id())), "future field survives restore/save");
             List<SettingKey<?>> permissiveKeys=new ArrayList<>();
             for(var key:ConfigStore.SCHEMA.keys())if(!key.id().equals(CustomFriendAvatarSettings.ENTRIES.id()))permissiveKeys.add(key);
             permissiveKeys.add(new SettingKey<>(CustomFriendAvatarSettings.ENTRIES.id(),CustomFriendAvatarSettings.ID,String.class,"",1,BackupPolicy.INCLUDE,value->true));

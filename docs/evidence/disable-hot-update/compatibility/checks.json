@@ -1,0 +1,166 @@
+{
+  "scope": "Current worktree source and local checks only; no Gradle/APK/R8/ART/device acceptance",
+  "associated_chain": "ALL COMPLETE",
+  "checks": {
+    "compat-project-final": {
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "returncode": 0,
+      "seconds": 153.11,
+      "log": "/storage/emulated/0/1-Nice备份/disable-hot-update-20261206/evidence/compatibility-run/compat-project-final.log"
+    },
+    "compat-model": {
+      "command": [
+        "python3",
+        "scripts/check_log_clear_model.py"
+      ],
+      "returncode": 0,
+      "seconds": 23.56,
+      "log": "/storage/emulated/0/1-Nice备份/disable-hot-update-20261206/evidence/compatibility-run/compat-model.log"
+    },
+    "compat-restore-complete": {
+      "command": [
+        "python3",
+        "scripts/check_payment_restore_runtime.py"
+      ],
+      "returncode": 0,
+      "seconds": 51.82,
+      "log": "/storage/emulated/0/1-Nice备份/disable-hot-update-20261206/evidence/compatibility-run/compat-restore-complete.log"
+    },
+    "compat-hot": {
+      "command": [
+        "python3",
+        "scripts/check_disable_hot_update.py",
+        "--sdk-classes",
+        "/tmp/nice-disable-hot-update-20261206/compat-sdk"
+      ],
+      "returncode": 0,
+      "seconds": 10.82,
+      "log": "/storage/emulated/0/1-Nice备份/disable-hot-update-20261206/evidence/compatibility-run/compat-hot.log"
+    },
+    "compat-dpi": {
+      "command": [
+        "python3",
+        "scripts/check_dpi.py",
+        "--sdk-classes",
+        "/tmp/nice-disable-hot-update-20261206/compat-sdk"
+      ],
+      "returncode": 0,
+      "seconds": 10.69,
+      "log": "/storage/emulated/0/1-Nice备份/disable-hot-update-20261206/evidence/compatibility-run/compat-dpi.log"
+    },
+    "compat-host-status": {
+      "command": [
+        "python3",
+        "scripts/check_host_runtime_status.py"
+      ],
+      "returncode": 0,
+      "seconds": 7.38,
+      "log": "/storage/emulated/0/1-Nice备份/disable-hot-update-20261206/evidence/compatibility-run/compat-host-status.log"
+    },
+    "compat-payment": {
+      "command": [
+        "python3",
+        "scripts/check_payment_joint_sdk.py",
+        "--sdk-classes",
+        "/tmp/nice-disable-hot-update-20261206/compat-sdk"
+      ],
+      "returncode": 0,
+      "seconds": 10.1,
+      "log": "/storage/emulated/0/1-Nice备份/disable-hot-update-20261206/evidence/compatibility-run/compat-payment.log"
+    },
+    "compat-balance": {
+      "command": [
+        "python3",
+        "scripts/check_balance_coexistence.py",
+        "--sdk-classes",
+        "/tmp/nice-disable-hot-update-20261206/compat-sdk"
+      ],
+      "returncode": 0,
+      "seconds": 28.04,
+      "log": "/storage/emulated/0/1-Nice备份/disable-hot-update-20261206/evidence/compatibility-run/compat-balance.log"
+    },
+    "compat-plugin-script": {
+      "command": [
+        "python3",
+        "scripts/check_plugin_script.py"
+      ],
+      "returncode": 0,
+      "seconds": 7.48,
+      "log": "/storage/emulated/0/1-Nice备份/disable-hot-update-20261206/evidence/compatibility-run/compat-plugin-script.log"
+    },
+    "compat-plugin-services": {
+      "command": [
+        "python3",
+        "scripts/check_plugin_services.py"
+      ],
+      "returncode": 0,
+      "seconds": 21.69,
+      "log": "/storage/emulated/0/1-Nice备份/disable-hot-update-20261206/evidence/compatibility-run/compat-plugin-services.log"
+    },
+    "compat-payment-codec": {
+      "command": [
+        "python3",
+        "scripts/check_payment_config_codec.py"
+      ],
+      "returncode": 0,
+      "seconds": 5.66,
+      "log": "/storage/emulated/0/1-Nice备份/disable-hot-update-20261206/evidence/compatibility-run/compat-payment-codec.log"
+    },
+    "compat-amount-sql": {
+      "command": [
+        "python3",
+        "scripts/check_payment_amount_sql.py"
+      ],
+      "returncode": 0,
+      "seconds": 19.31,
+      "log": "/storage/emulated/0/1-Nice备份/disable-hot-update-20261206/evidence/compatibility-run/compat-amount-sql.log"
+    },
+    "compat-conversion": {
+      "command": [
+        "python3",
+        "scripts/check_config_compatibility.py",
+        "--report",
+        "/tmp/nice-disable-hot-update-20261206/compat-conversion-report.json"
+      ],
+      "returncode": 0,
+      "seconds": 83.65,
+      "log": "/storage/emulated/0/1-Nice备份/disable-hot-update-20261206/evidence/compatibility-run/compat-conversion.log"
+    },
+    "compat-direct": {
+      "command": [
+        "python3",
+        "scripts/check_hot_update_compatibility.py",
+        "--report",
+        "/tmp/nice-disable-hot-update-20261206/compat-direct-report.json"
+      ],
+      "returncode": 0,
+      "seconds": 17.8,
+      "log": "/storage/emulated/0/1-Nice备份/disable-hot-update-20261206/evidence/compatibility-run/compat-direct.log"
+    },
+    "production-sdk": {
+      "returncode": 0,
+      "kotlin_returncode": 0,
+      "java_returncode": 0,
+      "content_target_verified": true,
+      "input_count": 1001,
+      "changed_inputs": [],
+      "dependency_count": 80,
+      "duplicate_classes": 0,
+      "gradle": false,
+      "apk": false,
+      "scope": "All app/runtime/core/script-engine Java source symbols and all Kotlin sources; real Android SDK/API102/Compose compiler",
+      "command": [
+        "python3",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "environment": {
+        "NICE_SDK_OUTPUT": "/tmp/nice-disable-hot-update-20261206/compat-sdk"
+      },
+      "log": "/storage/emulated/0/1-Nice备份/disable-hot-update-20261206/evidence/compatibility-run/compat-sdk.log",
+      "result": "Fresh production compilation; reuse checks do not recompile production"
+    }
+  }
+}

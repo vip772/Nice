@@ -33,7 +33,10 @@ public final class ConfigProvider extends ContentProvider {
                 case "status":
                     if (!self) throw new SecurityException("Private status");
                     Bundle status = new RuntimeDiagnostics(context).snapshot();
-                    status.putBundle("transferRecords", new ConfigStore(context).transferRecords());
+                    try { status.putBundle("transferRecords", new ConfigStore(context).transferRecords()); }
+                    catch (android.database.sqlite.SQLiteException failure) {
+                        status.putBoolean("transferRecordsUnavailable", true);
+                    }
                     status.putBoolean("ok", true); return status;
                 case "group-leave-real-tail-text":
                     if (extras != null && extras.size() != 0)
@@ -119,7 +122,11 @@ public final class ConfigProvider extends ContentProvider {
                 default: throw new IllegalArgumentException("Unsupported method");
             }
         } catch (IOException | android.database.sqlite.SQLiteException | java.util.concurrent.RejectedExecutionException failure) {
-            Bundle result = new Bundle(); result.putBoolean("ok", false); return result;
+            Bundle result = new Bundle();
+            result.putBoolean("ok", false);
+            result.putString("error", failure instanceof java.util.concurrent.RejectedExecutionException
+                    ? "WORKER_REQUIRED" : "CONFIGURATION_OR_STORAGE_UNAVAILABLE");
+            return result;
         }
     }
     @Override public ParcelFileDescriptor openFile(Uri uri, String mode) throws java.io.FileNotFoundException {

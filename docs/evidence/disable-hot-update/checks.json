@@ -1,0 +1,172 @@
+{
+  "baseline": "f1cc2623b3c3e22e573d0099d09bf25bac7b0081",
+  "version": "1.0.139 (148)",
+  "state": "Local implementation and checks recorded; downgrade compatibility BLOCKED; device acceptance pending",
+  "checklist_accepted": "2/4; item 3 compatibility blocked; item 4 evidence prepared, not overall acceptance",
+  "completed_checks": {
+    "sdk-final": {
+      "command": [
+        "python3",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "returncode": 0,
+      "seconds": 202.73
+    },
+    "project-second": {
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "returncode": 0,
+      "seconds": 215.1
+    },
+    "hot-input-checked": {
+      "command": [
+        "python3",
+        "scripts/check_disable_hot_update.py",
+        "--sdk-classes",
+        "/tmp/nice-disable-hot-update-20261206/sdk-final"
+      ],
+      "returncode": 0,
+      "seconds": 10.66
+    },
+    "dpi": {
+      "command": [
+        "python3",
+        "scripts/check_dpi.py",
+        "--sdk-classes",
+        "/tmp/nice-disable-hot-update-20261206/sdk"
+      ],
+      "returncode": 0,
+      "seconds": 15.94
+    },
+    "host-status-second": {
+      "command": [
+        "python3",
+        "scripts/check_host_runtime_status.py"
+      ],
+      "returncode": 0,
+      "seconds": 7.98
+    },
+    "payment-reuse": {
+      "command": [
+        "python3",
+        "scripts/check_payment_joint_sdk.py",
+        "--sdk-classes",
+        "/tmp/nice-disable-hot-update-20261206/sdk-final"
+      ],
+      "returncode": 0,
+      "seconds": 8.22
+    },
+    "balance": {
+      "command": [
+        "python3",
+        "scripts/check_balance_coexistence.py",
+        "--sdk-classes",
+        "/tmp/nice-disable-hot-update-20261206/sdk-final"
+      ],
+      "returncode": 0,
+      "seconds": 21.81
+    },
+    "plugin-script": {
+      "command": [
+        "python3",
+        "scripts/check_plugin_script.py"
+      ],
+      "returncode": 0,
+      "seconds": 12.29
+    },
+    "plugin-services": {
+      "command": [
+        "python3",
+        "scripts/check_plugin_services.py"
+      ],
+      "returncode": 0,
+      "seconds": 19.85
+    }
+  },
+  "associated_chain": "ALL COMPLETE",
+  "environment": {
+    "JAVA_HOME": "/usr/lib/jvm/java-17-openjdk-arm64",
+    "payment-reuse.NICE_PAYMENT_RUNTIME_CHECKS": "1"
+  },
+  "sdk_compilation": {
+    "production_inputs": 1000,
+    "classpath_entries": 82,
+    "changed_inputs": [],
+    "compiler_result": {
+      "returncode": 0,
+      "kotlin_returncode": 0,
+      "java_returncode": 0,
+      "content_target_verified": true,
+      "input_count": 1000,
+      "changed_inputs": [],
+      "dependency_count": 80,
+      "duplicate_classes": 0,
+      "gradle": false,
+      "apk": false,
+      "scope": "All app/runtime/core/script-engine Java source symbols and all Kotlin sources; real Android SDK/API102/Compose compiler"
+    }
+  },
+  "final_static": {
+    "result": "PASS",
+    "production_inputs_unchanged": 1000,
+    "stale_sdk_rejections": [
+      "failed-compiler",
+      "changed-inputs",
+      "missing-source-membership",
+      "stale-source-digest"
+    ],
+    "python_syntax_files": 269,
+    "boundary": "Current-source identity, retained compiler receipt refusal and Python syntax only"
+  },
+  "compatibility_audit_process": {
+    "command": [
+      "python3",
+      "scripts/check_hot_update_compatibility.py",
+      "--report",
+      "/tmp/nice-disable-hot-update-20261206/config-compatibility.json"
+    ],
+    "returncode": 0,
+    "seconds": 48.24
+  },
+  "compatibility_result": "BLOCKED: previous production codec rejects new field, including disabled default",
+  "prior_failures_preserved": {
+    "project": {
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "returncode": 1,
+      "seconds": 10.69
+    },
+    "hot-first": {
+      "command": [
+        "python3",
+        "scripts/check_disable_hot_update.py",
+        "--sdk-classes",
+        "/tmp/nice-disable-hot-update-20261206/sdk"
+      ],
+      "returncode": 1,
+      "seconds": 0.14
+    },
+    "host-status": {
+      "command": [
+        "python3",
+        "scripts/check_host_runtime_status.py"
+      ],
+      "returncode": 1,
+      "seconds": 5.64
+    },
+    "payment-joint": {
+      "command": [
+        "python3",
+        "scripts/check_payment_joint_sdk.py"
+      ],
+      "returncode": 1,
+      "seconds": 175.42
+    }
+  },
+  "raw_evidence_backup": "/storage/emulated/0/1-Nice备份/disable-hot-update-20261206/evidence",
+  "boundary": "No Gradle/APK/R8, native ART, phone UI operation or device/performance acceptance; no staging/commit/push"
+}

@@ -10,7 +10,12 @@ import java.util.Set;
 
 /** Register real feature metadata here once; runtime binds installers by the same ID. */
 public final class FeatureDefinitions {
-    private static final List<FeatureDefinition> ALL = List.of(new FeatureDefinition(FeatureCategory.CHAT,
+    private static final List<FeatureDefinition> ALL = List.of(new FeatureDefinition(FeatureCategory.ADVANCED,
+            DisableHotUpdateSettings.ID, DisableHotUpdateSettings.TITLE, "黑科技 屏蔽热更新 禁用热更新 Tinker 补丁 热补丁",
+            DisableHotUpdateSettings.ROUTE, DisableHotUpdateSettings.ENABLED, DisableHotUpdateSettings.ALL_SETTINGS,
+            DisableHotUpdateSettings.PROCESSES, Set.of(3180L), DisableHotUpdateSettings.MAX_TARGETS + 1,
+            new FeatureBudget(DisableHotUpdateSettings.MAX_TARGETS, DisableHotUpdateSettings.MAX_TARGETS + 1,
+                    1, 0, 0, 0, 0, 1, 0, 0)), new FeatureDefinition(FeatureCategory.CHAT,
             ChatVoiceSaveSettings.ID, ChatVoiceSaveSettings.TITLE, "聊天功能 语音扩展 长按消息 保存 MP3",
             ChatVoiceSaveSettings.ROUTE, ChatVoiceSaveSettings.ENABLED, ChatVoiceSaveSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 6,

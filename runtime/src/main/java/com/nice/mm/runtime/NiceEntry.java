@@ -18,7 +18,7 @@ public final class NiceEntry extends XposedModule {
         mainProcess = "com.tencent.mm".equals(process);
     }
     @Override public synchronized void onPackageReady(XposedModuleInterface.PackageReadyParam param) {
-        if ((!mainProcess && !com.nice.mm.core.feature.DpiSettings.childProcess(process)) || installed || !"com.tencent.mm".equals(param.getPackageName())) return;
+        if ((!mainProcess && !com.nice.mm.core.feature.DisableHotUpdateSettings.childProcess(process)) || installed || !"com.tencent.mm".equals(param.getPackageName())) return;
         installed=true;
         AtomicReference<XposedInterface.HookHandle> bootstrap=new AtomicReference<>();
         java.util.concurrent.atomic.AtomicBoolean launched = new java.util.concurrent.atomic.AtomicBoolean();
@@ -43,7 +43,7 @@ public final class NiceEntry extends XposedModule {
                     Application app=(Application)chain.getThisObject();
                     try {
                         if (mainProcess) new HostRuntime(app, NiceEntry.this).start();
-                        else new DpiChildRuntime(app, NiceEntry.this, process).start();
+                        else new HostChildRuntime(app, NiceEntry.this, process).start();
                     } catch (Exception failure) {
                         log(Log.ERROR,"Nice","Runtime initialization failed: " + failure.getClass().getSimpleName());
                     }

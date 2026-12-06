@@ -25,7 +25,7 @@ def section(source, start, end):
 
 app = 'app/src/main/java/com/nice/mm/'
 source = production(app + 'SettingsModel.kt')
-operate = section(source, '    private fun operate(', '    fun connectionFailed()')
+operate = section(source, '    private fun readDiagnostics()' if '    private fun readDiagnostics()' in source else '    private fun operate(', '    fun connectionFailed()')
 reload = section(source, '    private fun drainReload()', '    fun savePaymentSettings(')
 logs = section(source, '    fun updateLoggingEnabled(', '    fun restore(')
 fixture = (root / 'scripts/fixtures/settings/LogClearModelChecks.kt').read_text()

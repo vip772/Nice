@@ -1,0 +1,45 @@
+{
+  "baseline": "f1cc2623b3c3e22e573d0099d09bf25bac7b0081",
+  "current": "worktree",
+  "format": 2,
+  "minimum_compatible_baseline": null,
+  "cases": [
+    {
+      "backup": false,
+      "enabled": false,
+      "old_to_new": "PASS",
+      "new_to_old": "REJECTED",
+      "old_modify_then_reupgrade": "BLOCKED at old decode",
+      "old_reader_exit": 3,
+      "old_reader_output": "REJECTED IOException"
+    },
+    {
+      "backup": false,
+      "enabled": true,
+      "old_to_new": "PASS",
+      "new_to_old": "REJECTED",
+      "old_modify_then_reupgrade": "BLOCKED at old decode",
+      "old_reader_exit": 3,
+      "old_reader_output": "REJECTED IOException"
+    },
+    {
+      "backup": true,
+      "enabled": false,
+      "old_to_new": "PASS",
+      "new_to_old": "REJECTED",
+      "old_modify_then_reupgrade": "BLOCKED at old decode",
+      "old_reader_exit": 3,
+      "old_reader_output": "REJECTED IOException"
+    },
+    {
+      "backup": true,
+      "enabled": true,
+      "old_to_new": "PASS",
+      "new_to_old": "REJECTED",
+      "old_modify_then_reupgrade": "BLOCKED at old decode",
+      "old_reader_exit": 3,
+      "old_reader_output": "REJECTED IOException"
+    }
+  ],
+  "status": "BLOCKED: previous production codec rejects new field, including disabled default"
+}

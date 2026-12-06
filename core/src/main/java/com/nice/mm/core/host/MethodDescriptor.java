@@ -53,7 +53,7 @@ public final class MethodDescriptor {
     }
     public static boolean matches(Method method, DexQuery query) {
         if ((!query.owner().isEmpty() && !method.getDeclaringClass().getName().equals(query.owner())) ||
-                !method.getReturnType().getName().equals(query.returns()) ||
+                (!"*".equals(query.returns()) && !method.getReturnType().getName().equals(query.returns())) ||
                 (method.getModifiers() & query.modifiers()) != query.modifiers() ||
                 (!query.anyParameters() && method.getParameterCount() != query.parameters().size())) return false;
         Class<?>[] types = method.getParameterTypes();

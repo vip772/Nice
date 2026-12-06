@@ -252,7 +252,7 @@ public final class PaymentSettingChecks {
             check(restored.get(AutoRedPacketSettings.PRESENT.id()).equals(""));
             AutoRedPacketSettings.snapshot(restored);
         }
-        // The exact allowlist must not swallow unknown settings, invalid old values or malformed presence.
+        // Retired values and presence remain strict; format-3 future fields stay opaque, never retired.
         for (Map.Entry<String, Object> invalid : java.util.List.of(
                 Map.entry("auto_redpacket.hb_wish_unknown", (Object) true),
                 Map.entry("auto_redpacket.hb_wish_enable", (Object) "wrong type"),
@@ -273,6 +273,14 @@ public final class PaymentSettingChecks {
             var fixture = new com.nice.mm.core.config.ConfigSchema(permissiveKeys);
             byte[] bytes = com.nice.mm.core.config.ConfigCodec.encode(fixture,
                     Map.of(invalid.getKey(), invalid.getValue()), true);
+            if (invalid.getKey().equals("auto_redpacket.hb_wish_unknown")) {
+                var forward = com.nice.mm.core.config.ConfigCodec.decode(schema, bytes, true);
+                check(forward.containsKey(invalid.getKey()) && !(forward.get(invalid.getKey()) instanceof Boolean));
+                check(!schema.knownValues(forward).containsKey(invalid.getKey()));
+                check(Boolean.TRUE.equals(com.nice.mm.core.config.ConfigCodec.decode(fixture,
+                        com.nice.mm.core.config.ConfigCodec.encode(schema, forward, true), true).get(invalid.getKey())));
+                continue;
+            }
             try {
                 com.nice.mm.core.config.ConfigCodec.decode(schema, bytes, true);
                 throw new AssertionError("Invalid retired configuration accepted: " + invalid.getKey());

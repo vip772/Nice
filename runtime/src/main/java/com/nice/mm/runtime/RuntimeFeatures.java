@@ -12,6 +12,8 @@ final class RuntimeFeatures {
     private RuntimeFeatures() { }
     static void register(FeatureRegistry registry, android.app.Application application) {
         Map<String, FeatureRegistry.Installer> installers = Map.ofEntries(
+                Map.entry(com.nice.mm.core.feature.DisableHotUpdateSettings.ID,
+                        context -> com.nice.mm.runtime.features.hotupdate.DisableHotUpdateFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.FakeScanCameraSettings.ID,
                         context -> com.nice.mm.runtime.features.scan.FakeScanCameraFeature.install(context)),
                 Map.entry(com.nice.mm.core.feature.ChatToolbarSettings.ID,

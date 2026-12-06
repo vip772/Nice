@@ -138,7 +138,7 @@ public final class ConfigStore {
         if (!exists(file)) {
             if (exists(legacy)) {
                 try (InputStream input = legacy.openRead()) {
-                    ConfigCodec.decode(ConfigSchema.legacy(), ConfigCodec.readBounded(input), false);
+                    ConfigCodec.decodeRetiredLegacy(ConfigCodec.readBounded(input), false);
                 }
                 writeLocked(ConfigCodec.encode(SCHEMA, SCHEMA.defaults(), false));
                 legacy.delete();
@@ -499,7 +499,7 @@ public final class ConfigStore {
             catch (IOException failure) { cleanupPending = true; }
             result.putBoolean("groupLeaveCleanupPending", cleanupPending);
             result.putString("groupLeaveEpoch", (String) values.get(GroupLeaveMonitorSettings.COUNT_EPOCH.id()));
-            result.putByteArray("config", ConfigCodec.encode(SCHEMA, values, true));
+            result.putByteArray("config", ConfigCodec.encode(SCHEMA, SCHEMA.knownValues(values), true));
             var enabled = com.nice.mm.core.feature.ConversationAnalysisSettings.ENABLED;
             if (Boolean.TRUE.equals(values.get(enabled.id()))) {
                 android.os.Bundle analysis = new android.os.Bundle();
@@ -529,9 +529,9 @@ public final class ConfigStore {
             Map<String,Object> values = readLocked();
             try (PaymentAmountStore amounts = new PaymentAmountStore(context)) {
                 android.os.Bundle result = new android.os.Bundle();
-                var paymentValues = new TreeMap<>(values);
-                paymentValues.remove(com.nice.mm.core.feature.ConversationAnalysisSettings.KEY_1.id());
-                paymentValues.remove(com.nice.mm.core.feature.ConversationAnalysisSettings.KEY_2.id());
+                var paymentValues = new TreeMap<>(SCHEMA.knownValues(values));
+                for (SettingKey<?> key : SCHEMA.keys())
+                    if (key.backupPolicy() == BackupPolicy.EXCLUDE_SENSITIVE) paymentValues.remove(key.id());
                 result.putByteArray("config", ConfigCodec.encode(SCHEMA, paymentValues, false));
                 result.putString("epoch", amounts.epoch());
                 result.putBoolean("ok", true);
@@ -660,6 +660,7 @@ public final class ConfigStore {
             boolean invitationReset;
             synchronized (LOCK) {
                 Map<String, Object> current = readLocked();
+                committed = new TreeMap<>(SCHEMA.preserveUnknown(current, committed));
                 if (!removedInvitationRooms(current, committed).isEmpty()) retryInvitationCleanupLocked(current);
                 invitationReset = stageInvitationReset(current, committed);
                 byte[] bytes = ConfigCodec.encode(SCHEMA, committed, false);

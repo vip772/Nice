@@ -47,6 +47,13 @@ public final class DexLocator implements AutoCloseable {
         if (!query.exactAnchors()) throw new IllegalArgumentException("Multiple targets require exact anchors");
         return locateCandidates(query, true);
     }
+    /** Optional source queries: no matches is an empty, bounded negative-cache entry; errors still fail. */
+    public List<Method> findAll(DexQuery query) throws Exception {
+        checkWorker.run();
+        if (!query.exactAnchors() && !(query.anyParameters() && query.anchors().size() >= 2))
+            throw new IllegalArgumentException("Multiple targets require bounded string anchors");
+        return locateCandidates(query, true, true);
+    }
     private List<Method> resolve(List<String> candidates, boolean multiple) throws Exception {
         if (!multiple && candidates.size() != 1) throw new IllegalStateException("Ambiguous DEX query");
         var methods = new java.util.ArrayList<Method>(candidates.size());
@@ -54,11 +61,17 @@ public final class DexLocator implements AutoCloseable {
         return List.copyOf(methods);
     }
     private List<Method> locateCandidates(DexQuery query, boolean multiple) throws Exception {
+        return locateCandidates(query, multiple, false);
+    }
+    private List<Method> locateCandidates(DexQuery query, boolean multiple, boolean optional) throws Exception {
         if (closed) throw new RejectedExecutionException("DEX locator closed");
         synchronized (this) {
             List<String> cached = descriptors.get(query);
             if (cached != null) return resolve(cached, multiple);
-            if (failures.containsKey(query)) throw new IllegalStateException("DEX query previously failed");
+            if (failures.containsKey(query)) {
+                if (optional && !failures.get(query)) return List.of();
+                throw new IllegalStateException("DEX query previously failed");
+            }
             if (descriptorCount + failures.size() >= capacity) throw new RejectedExecutionException("DEX cache full");
         }
         if (!scanning.compareAndSet(false, true)) throw new RejectedExecutionException("DEX scan busy");
@@ -67,7 +80,10 @@ public final class DexLocator implements AutoCloseable {
                 if (closed) throw new RejectedExecutionException("DEX locator closed");
                 List<String> cached = descriptors.get(query);
                 if (cached != null) return resolve(cached, multiple);
-                if (failures.containsKey(query)) throw new IllegalStateException("DEX query previously failed");
+                if (failures.containsKey(query)) {
+                    if (optional && !failures.get(query)) return List.of();
+                    throw new IllegalStateException("DEX query previously failed");
+                }
                 if (descriptorCount + failures.size() >= capacity)
                     throw new RejectedExecutionException("DEX cache full");
             }
@@ -88,7 +104,15 @@ public final class DexLocator implements AutoCloseable {
                     }
                 }
             }
-            if (candidates.isEmpty()) throw new NoSuchMethodException("DEX query unmatched");
+            if (candidates.isEmpty()) {
+                synchronized (this) {
+                    if (closed) throw new RejectedExecutionException("DEX locator closed");
+                    if (descriptorCount + failures.size() >= capacity) throw new RejectedExecutionException("DEX cache full");
+                    failures.put(query, Boolean.FALSE);
+                }
+                if (optional) return List.of();
+                throw new NoSuchMethodException("DEX query unmatched");
+            }
             List<String> found = List.copyOf(candidates);
             synchronized (this) {
                 if (closed) throw new RejectedExecutionException("DEX locator closed");
@@ -100,7 +124,7 @@ public final class DexLocator implements AutoCloseable {
             return resolve(found, multiple);
         } catch (InterruptedException failure) { Thread.currentThread().interrupt(); throw failure; }
         catch (Exception | LinkageError failure) {
-            synchronized (this) { if (!closed && descriptorCount + failures.size() < capacity) failures.put(query, Boolean.TRUE); }
+            synchronized (this) { if (!closed && descriptorCount + failures.size() < capacity) failures.putIfAbsent(query, Boolean.TRUE); }
             throw failure;
         } finally { scanning.set(false); }
     }

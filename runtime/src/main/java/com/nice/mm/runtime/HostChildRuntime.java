@@ -10,6 +10,7 @@ import com.nice.mm.core.config.ConfigCodec;
 import com.nice.mm.core.config.ConfigSchema;
 import com.nice.mm.core.feature.DpiProcessConfiguration;
 import com.nice.mm.core.feature.DpiSettings;
+import com.nice.mm.core.feature.DisableHotUpdateSettings;
 import com.nice.mm.core.feature.FeatureDefinitions;
 import com.nice.mm.core.feature.FeatureRegistry;
 import com.nice.mm.core.lifecycle.ControlScheduler;
@@ -21,21 +22,28 @@ import com.nice.mm.runtime.config.ReceiverTransport;
 import com.nice.mm.runtime.features.dpi.DpiFeature;
 import com.nice.mm.runtime.platform.HostRecoverySignals;
 import io.github.libxposed.api.XposedInterface;
-import java.util.List;
 import java.util.TreeMap;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** DPI only: never starts the main-process feature table, settings entry or status publisher.
- * One coalesced control lane (2 ordinary/2 keyed slots, idle timeout 15 s), no observer/polling.
- * Configuration is authenticated by the existing fixed-package URI grant and provider.
+/** Minimal private-process controller: only applicable DPI and hot-update definitions.
+ * One coalesced control lane (2 ordinary/2 keyed slots, idle timeout 15 s); no main UI/status.
+ * Disabled startup exits. Active hot-update blocking observes configuration for managed cleanup;
+ * enabling in a previously exited child requires the full restart stated on the settings page.
  */
-final class DpiChildRuntime implements AutoCloseable {
+final class HostChildRuntime implements AutoCloseable {
     private final Application application;
     private final XposedInterface api;
     private final ControlScheduler control;
     private final FeatureRegistry features;
+    private final RuntimeServices services;
+    private final boolean supportsDpi;
+    private boolean hostInitialized;
+    private AutoCloseable observerLease;
+    private final android.database.ContentObserver observer = new android.database.ContentObserver(null) {
+        @Override public void onChange(boolean selfChange) { request(); }
+    };
     private final ResourceScope resources;
     private final DpiProcessConfiguration configuration = new DpiProcessConfiguration();
     private final AtomicBoolean closed = new AtomicBoolean(), started = new AtomicBoolean(), connecting = new AtomicBoolean();
@@ -43,18 +51,24 @@ final class DpiChildRuntime implements AutoCloseable {
     private volatile boolean unavailable = true, logging;
     private long version;
 
-    DpiChildRuntime(Application application, XposedInterface api, String process) {
-        if (!DpiSettings.childProcess(process)) throw new IllegalArgumentException("Unsupported DPI process");
+    HostChildRuntime(Application application, XposedInterface api, String process) {
+        if (!DisableHotUpdateSettings.childProcess(process)) throw new IllegalArgumentException("Unsupported host child process");
+        supportsDpi = DpiSettings.childProcess(process);
         this.application = application;
         this.api = api;
         control = new ControlScheduler(2, this::cleanup, this::error);
-        resources = new ResourceScope(2, this::error); // DPI service domain + lifecycle recovery.
-        var definition = FeatureDefinitions.all().stream().filter(d -> d.id().equals(DpiSettings.ID)).findFirst().orElseThrow();
-        RuntimeServices services = new RuntimeServices(api, this::error, List.of(definition));
+        resources = new ResourceScope(3, this::error); // Service domain, lifecycle recovery and optional config observer.
+        var definitions = FeatureDefinitions.all().stream().filter(d ->
+                d.id().equals(DisableHotUpdateSettings.ID) || supportsDpi && d.id().equals(DpiSettings.ID)).toList();
+        services = new RuntimeServices(api, this::error, definitions);
         services.setRecovery(this::request);
         resources.own(services);
         features = new FeatureRegistry(ConfigStore.SCHEMA, services, process, this::error);
-        features.register(definition, context -> DpiFeature.install(context, application));
+        for (var definition : definitions) {
+            if (definition.id().equals(DpiSettings.ID)) features.register(definition, context -> DpiFeature.install(context, application));
+            else features.register(definition, context ->
+                    com.nice.mm.runtime.features.hotupdate.DisableHotUpdateFeature.install(context, application));
+        }
     }
     void start() {
         if (!started.compareAndSet(false, true) || closed.get()) return;
@@ -82,7 +96,7 @@ final class DpiChildRuntime implements AutoCloseable {
         java.util.function.IntConsumer complete = code -> {
             if (!delivered.compareAndSet(false, true)) return;
             connecting.set(false);
-            submit("refresh", () -> { if (code == 0) refresh(); else error(new IllegalStateException("DPI configuration grant unavailable")); });
+            submit("refresh", () -> { if (code == 0) refresh(); else error(new IllegalStateException("Child configuration grant unavailable")); });
         };
         ResultReceiver receiver = new ResultReceiver(null) {
             @Override protected void onReceiveResult(int code, Bundle data) { complete.accept(code); }
@@ -102,21 +116,34 @@ final class DpiChildRuntime implements AutoCloseable {
         try {
             Bundle reply = application.getContentResolver().call(ConfigStore.URI, "snapshot", null, null);
             if (reply == null || !reply.getBoolean("ok") || reply.getByteArray("config") == null)
-                throw new IllegalStateException("DPI configuration unavailable");
-            var values = new TreeMap<String, Object>(ConfigCodec.decode(ConfigStore.SCHEMA, reply.getByteArray("config"), true));
+                throw new IllegalStateException("Child configuration unavailable");
+            var values = new TreeMap<String, Object>(ConfigStore.SCHEMA.knownValues(ConfigCodec.decode(ConfigStore.SCHEMA, reply.getByteArray("config"), true)));
             logging = (Boolean) values.get(ConfigSchema.LOGGING_ENABLED.id());
             configuration.latch(values);
             if (closed.get()) return false;
+            boolean hotUpdate = Boolean.TRUE.equals(values.get(DisableHotUpdateSettings.ENABLED.id()));
+            if (hotUpdate && !hostInitialized) { services.initializeHost(application); hostInitialized = true; }
+            if (hotUpdate && observerLease == null) {
+                observerLease = resources.lease(() -> {
+                    application.getContentResolver().registerContentObserver(ConfigStore.URI, false, observer);
+                    return () -> application.getContentResolver().unregisterContentObserver(observer);
+                });
+            }
             features.apply(values, version);
             unavailable = false;
-            if (!DpiSettings.ENABLED.type().cast(values.get(DpiSettings.ENABLED.id()))) close();
+            if (!hotUpdate && !features.needsRecovery() && observerLease != null) {
+                observerLease.close();
+                observerLease = null;
+            }
+            if (!hotUpdate && !(supportsDpi && Boolean.TRUE.equals(values.get(DpiSettings.ENABLED.id())))
+                    && !features.needsRecovery()) close();
             return true;
         } catch (Exception failure) { unavailable = true; error(failure); return false; }
     }
     private void error(Throwable failure) {
         // Never overwrite the main runtime's state/session; no arbitrary exception message/user data.
         if (!logging || !errors.acquire(System.nanoTime())) return;
-        try { api.log(android.util.Log.ERROR, "Nice", "dpi.child: " + failure.getClass().getSimpleName()); }
+        try { api.log(android.util.Log.ERROR, "Nice", "host.child: " + failure.getClass().getSimpleName()); }
         catch (RuntimeException | LinkageError ignored) { }
     }
     @Override public void close() { if (closed.compareAndSet(false, true)) control.close(); }

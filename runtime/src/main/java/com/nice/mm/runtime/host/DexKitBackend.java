@@ -35,7 +35,8 @@ final class DexKitBackend implements DexLocator.Backend {
         }
     }
     public List<String> methods(DexQuery query) {
-        MethodMatcher matcher = MethodMatcher.create().returnType(query.returns());
+        MethodMatcher matcher = MethodMatcher.create();
+        if (!"*".equals(query.returns())) matcher.returnType(query.returns());
         if (!query.anyParameters()) matcher.paramTypes(query.parameters().toArray(String[]::new));
         if (!query.anchors().isEmpty()) {
             if (query.exactAnchors()) matcher.usingEqStrings(query.anchors().toArray(String[]::new));

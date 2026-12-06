@@ -72,6 +72,7 @@ class Resolver {
 }
 
 class Application(val contentResolver: Resolver)
+object MonetUiTheme { fun resolve(application: Application, configuration: Map<String, Any>) = "fixture-theme" }
 
 class ConfigStore {
     companion object {
@@ -107,6 +108,8 @@ class Model(val resolver: Resolver) {
 
     var configuration = store.config
     var enabledFeatures: List<FeatureCatalog.Entry> = FeatureCatalog.enabled(ConfigStore.SCHEMA, configuration)
+    var monetTheme: String? = null
+    var monetThemeResolved = false
     var loggingEnabled = true
     var diagnostics = resolver.snapshot()
     var diagnosticsUnavailable = false
@@ -229,15 +232,39 @@ fun main() {
         check(!model.operating && !model.busy && model.message.contains("操作失败"))
         check(resolver.statusCalls == 0)
     }
-    regression("failed configuration action still rolls back and skips optional status") {
+    regression("failed configuration action retains settings and reads independent status") {
         val resolver = Resolver()
         val model = Model(resolver)
         model.store.failUpdate = true
         model.updateLoggingEnabled(false)
         model.idle()
         check(model.configuration == model.confirmedConfiguration && model.loggingEnabled)
-        check(model.store.updates == 0 && resolver.statusCalls == 0)
+        check(model.store.updates == 0 && resolver.statusCalls == 1)
+        check(!model.diagnosticsUnavailable && model.diagnostics.getString("state") == "已加载")
         check(!model.operating && !model.busy && model.message.contains("操作失败"))
+    }
+    for (mode in listOf("", "throw", "null", "not-ok")) {
+        regression("configuration read failure keeps independent diagnostics: $mode") {
+            val resolver = Resolver().apply { statusFailure = mode }
+            val model = Model(resolver)
+            val confirmed = model.confirmedConfiguration
+            resolver.logs = listOf("fresh independent status")
+            model.store.failRead = true
+            model.reload()
+            model.idle()
+            check(model.store.reads == 1 && model.store.updates == 0 && resolver.statusCalls == 1)
+            check(model.configuration == confirmed && model.confirmedConfiguration == confirmed)
+            check(model.diagnosticsUnavailable == mode.isNotEmpty())
+            if (mode.isEmpty()) check(model.diagnostics.logs() == resolver.logs)
+            check(model.message.contains("配置操作失败") && model.message.contains("未重置"))
+            check(!model.message.contains("fixture") && !model.operating && !model.busy)
+            model.store.failRead = false
+            resolver.statusFailure = ""
+            model.reload()
+            model.idle()
+            check(!model.diagnosticsUnavailable && model.message.isBlank())
+            check(model.store.reads == 2 && resolver.statusCalls == 2)
+        }
     }
     regression("clear success with unavailable status remains successful and refresh recovers") {
         val resolver = Resolver().apply { statusFailure = "throw" }

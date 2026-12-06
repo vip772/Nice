@@ -23,6 +23,7 @@ fixtures['android/os/Bundle.java'] = fixtures['android/os/Bundle.java'].replace(
     public byte[] getByteArray(String key) {return (byte[])values.get(key);}
     public void putBoolean''')
 fixtures.update({
+ 'com/nice/mm/runtime/host/chattoolbar/ChatToolbarRuntime.java': 'package com.nice.mm.runtime.host.chattoolbar;public final class ChatToolbarRuntime {public static void configure(java.util.Map<String,Object> configuration){}}',
  # Feature configuration services are outside this HostRuntime/status fixture's behavior boundary.
  'com/nice/mm/runtime/host/menugrid/MessageMenuGridRuntime.java': 'package com.nice.mm.runtime.host.menugrid;public final class MessageMenuGridRuntime {public static void configure(java.util.Map<String,Object> configuration){}}',
  'com/nice/mm/runtime/host/entryvisibility/EntryVisibilityRuntime.java': 'package com.nice.mm.runtime.host.entryvisibility;public final class EntryVisibilityRuntime {public static void configure(java.util.Map<String,Object> configuration){}}',

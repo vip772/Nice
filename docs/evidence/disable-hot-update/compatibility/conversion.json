@@ -1,0 +1,118 @@
+{
+  "format": 3,
+  "historical_target": "f1cc2623b3c3e22e573d0099d09bf25bac7b0081",
+  "current": "worktree",
+  "minimum_released_baseline": null,
+  "candidate": "f1cc2623 core + current Schema/Codec/ForwardSetting compatibility patch (unpublished)",
+  "cases": [
+    {
+      "backup": false,
+      "enabled": false,
+      "archive": false,
+      "historical_conversion_roundtrip": "PASS",
+      "all_supported_fields_equal": true,
+      "candidate_edit_roundtrip": "PASS",
+      "unpatched_direct_read": "EXPECTED_REJECTION"
+    },
+    {
+      "backup": false,
+      "enabled": true,
+      "archive": false,
+      "historical_conversion_roundtrip": "PASS",
+      "all_supported_fields_equal": true,
+      "candidate_edit_roundtrip": "PASS",
+      "unpatched_direct_read": "EXPECTED_REJECTION"
+    },
+    {
+      "backup": true,
+      "enabled": false,
+      "archive": false,
+      "historical_conversion_roundtrip": "PASS",
+      "all_supported_fields_equal": true,
+      "candidate_edit_roundtrip": "PASS",
+      "unpatched_direct_read": "EXPECTED_REJECTION"
+    },
+    {
+      "backup": true,
+      "enabled": false,
+      "archive": true,
+      "historical_conversion_roundtrip": "PASS",
+      "all_supported_fields_equal": true,
+      "candidate_edit_roundtrip": "PASS",
+      "unpatched_direct_read": "EXPECTED_REJECTION"
+    },
+    {
+      "backup": true,
+      "enabled": true,
+      "archive": false,
+      "historical_conversion_roundtrip": "PASS",
+      "all_supported_fields_equal": true,
+      "candidate_edit_roundtrip": "PASS",
+      "unpatched_direct_read": "EXPECTED_REJECTION"
+    },
+    {
+      "backup": true,
+      "enabled": true,
+      "archive": true,
+      "historical_conversion_roundtrip": "PASS",
+      "all_supported_fields_equal": true,
+      "candidate_edit_roundtrip": "PASS",
+      "unpatched_direct_read": "EXPECTED_REJECTION"
+    }
+  ],
+  "negative_cases": [
+    {
+      "case": "case-False-False/binary",
+      "rejected": "existing-output"
+    },
+    {
+      "case": "case-False-False/binary",
+      "rejected": "wrong-mode"
+    },
+    {
+      "case": "case-False-True/binary",
+      "rejected": "existing-output"
+    },
+    {
+      "case": "case-False-True/binary",
+      "rejected": "wrong-mode"
+    },
+    {
+      "case": "case-True-False/binary",
+      "rejected": "existing-output"
+    },
+    {
+      "case": "case-True-False/binary",
+      "rejected": "wrong-mode"
+    },
+    {
+      "case": "case-True-False/archive",
+      "rejected": "existing-output"
+    },
+    {
+      "case": "case-True-False/archive",
+      "rejected": "wrong-mode"
+    },
+    {
+      "case": "case-True-True/binary",
+      "rejected": "existing-output"
+    },
+    {
+      "case": "case-True-True/binary",
+      "rejected": "wrong-mode"
+    },
+    {
+      "case": "case-True-True/archive",
+      "rejected": "existing-output"
+    },
+    {
+      "case": "case-True-True/archive",
+      "rejected": "wrong-mode"
+    },
+    {
+      "rejected": "corrupt-input-preserved"
+    }
+  ],
+  "result": "PASS_LOCAL_ONLY",
+  "boundary": "Real production core readers/writers and offline tool; archive media transport synthetic, not media validity or Android/SQLite/ART/device acceptance; patched candidate is not a released baseline"
+}

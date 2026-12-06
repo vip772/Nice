@@ -161,7 +161,7 @@ public final class HostRuntime implements AutoCloseable {
             if (bytes == null) throw new IllegalStateException("Configuration absent");
             boolean groupLeaveCleanupPending = reply.getBoolean("groupLeaveCleanupPending", false);
             if (closed.get()) return false;
-            var configuration = new java.util.TreeMap<String, Object>(ConfigCodec.decode(ConfigStore.SCHEMA, bytes, true));
+            var configuration = new java.util.TreeMap<String, Object>(ConfigStore.SCHEMA.knownValues(ConfigCodec.decode(ConfigStore.SCHEMA, bytes, true)));
             // Bind callbacks to this exact snapshot; never fetch a fresh epoch inside a late callback.
             var inviteEpoch = com.nice.mm.core.feature.GroupLeaveMonitorSettings.COUNT_EPOCH;
             String nextInviteEpoch = reply.getString("groupLeaveEpoch", inviteEpoch.defaultValue());

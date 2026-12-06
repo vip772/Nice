@@ -5,6 +5,8 @@ No Gradle, APK, R8 or device acceptance.
 """
 from pathlib import Path
 import ast
+import argparse
+from sdk_validation import load_sdk
 import subprocess
 import tempfile
 from balance_coexistence_fixtures import extend
@@ -13,6 +15,9 @@ from message_details_fixtures import extend as message_extend
 from swipe_quote_fixtures import extend as swipe_extend
 
 root = Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--sdk-classes', type=Path, help='Reuse a verified full SDK compilation for runtime checks')
+args = parser.parse_args()
 source = root / 'scripts/check_custom_balance.py'
 nodes = []
 for node in ast.parse(source.read_text()).body:
@@ -29,14 +34,17 @@ for name in ('gp0/j1.java', 'com/tencent/mm/modelbase/r1.java'):
 java, kotlin, libs, deps = (namespace[key] for key in ('java', 'kotlin', 'libs', 'deps'))
 with tempfile.TemporaryDirectory(prefix='nice-full-coexistence-') as temporary:
     work = Path(temporary)
-    sdk = work / 'sdk'
-    sdk.mkdir()
-    sdk_cp = ':'.join(map(str, [sdk, *deps]))
-    subprocess.run(['java', '-Xmx512m', '-cp', ':'.join(map(str, libs.glob('*.jar'))),
-                    'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect',
-                    '-jvm-target', '17', '-classpath', sdk_cp, '-d', str(sdk),
-                    *map(str, kotlin), *map(str, java)], check=True)
-    subprocess.run(['javac', '--release', '17', '-cp', sdk_cp, '-d', str(sdk), *map(str, java)], check=True)
+    if args.sdk_classes:
+        sdk, deps = load_sdk(args.sdk_classes)
+    else:
+        sdk = work / 'sdk'
+        sdk.mkdir()
+        sdk_cp = ':'.join(map(str, [sdk, *deps]))
+        subprocess.run(['java', '-Xmx512m', '-cp', ':'.join(map(str, libs.glob('*.jar'))),
+                        'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect',
+                        '-jvm-target', '17', '-classpath', sdk_cp, '-d', str(sdk),
+                        *map(str, kotlin), *map(str, java)], check=True)
+        subprocess.run(['javac', '--release', '17', '-cp', sdk_cp, '-d', str(sdk), *map(str, java)], check=True)
     graphs = (
         ('payment', fixtures, ('ModificationBudgetChecks', 'CustomBalanceRuntimeChecks',
                                'PaymentInstallationBudgetChecks', 'ScriptPluginInstallationChecks')),
