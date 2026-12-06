@@ -1,3 +1,5 @@
+> **2026-12-06 冷启动已有我页补接管**：配置未丢失，冷态未登记adapter；仅前台resume即恢复的同对象证据已保存。安装后在既有合并主线程刷新中单次读取已有Launcher／HomeUI／MainTabUI.o[3]，不创建页面或合成resume；原生q一次与临时隐藏集、关闭恢复和额度保持。旧生产负例成立，当前716断言、SDK及共享管理器检查通过；新版实机未验收，详见[续修审查](evidence/contacts-cold-start-20261206/REVIEW.md)。
+
 # 隐藏条目
 
 入口：功能 → 美化功能 → 隐藏条目。页面采用 Nice 当前 Material3 主题与共享开关行，分类入口最小高度 52dp，开关行沿用 `PaymentSwitchRow` 的 48dp；同页分三组，不增加总开关。

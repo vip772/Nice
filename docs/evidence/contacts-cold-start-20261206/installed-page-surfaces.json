@@ -1,0 +1,13 @@
+{
+  "command": [
+    "/root/.local/share/dexsql/v0.1.1/dexsql",
+    "-t",
+    "1",
+    "decode",
+    "-i",
+    "/tmp/nice-contacts-cold-20261206/installed-classes.dex",
+    "--method",
+    "Lcom/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime;->applyWhitelistedSurfaces(Lcom/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime$HostState;Landroid/view/View;Lcom/nice/mm/runtime/host/immersive/BackgroundBeautySettings$Slot;)V"
+  ],
+  "rc": 0
+}

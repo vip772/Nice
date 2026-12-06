@@ -6,6 +6,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import com.nice.mm.core.feature.*;
 import static com.nice.mm.runtime.PaymentInstallationBudgetChecks.*;
 import static com.nice.mm.runtime.ImmersiveRuntimeRegressionChecks.*;
@@ -119,7 +120,20 @@ public final class HomeColdStartChecks {
                 var list = new com.tencent.mm.view.recyclerview.WxRecyclerView(activity);
                 var opaqueList = new ColorDrawable(0xffeeddcc);
                 list.setBackground(opaqueList);
-                root.addView(list);
+                // Device-owned content chain: LinearLayout -> FrameLayout -> imk.
+                // The solid content color varies with host theme; icons/feedback are not surfaces.
+                var content = new LinearLayout(activity);
+                var opaqueContent = new ColorDrawable(round % 3 == 0 ? 0xfff2e1d4
+                        : round % 3 == 1 ? 0xff232323 : 0xffffffff);
+                content.setBackground(opaqueContent);
+                var inner = new FrameLayout(activity);
+                var marker = new LinearLayout(activity);
+                marker.setId(0x7f0a4330);
+                marker.setVisibility(android.view.View.GONE);
+                root.addView(content); content.addView(inner); inner.addView(list); inner.addView(marker);
+                var unrelated = new LinearLayout(activity);
+                var opaqueUnrelated = new ColorDrawable(0xfff2e1d4);
+                unrelated.setBackground(opaqueUnrelated); root.addView(unrelated);
                 list.addView(new FrameLayout(activity));
                 pager.addView(root);
                 var fragment = new com.tencent.mm.ui.contact.address.MvvmAddressUIFragment();
@@ -133,14 +147,19 @@ public final class HomeColdStartChecks {
                 Looper.onMain(() -> s.app.lifecycle.forEach(l -> l.onActivityResumed(activity)));
                 s.enable(true);
                 awaitWorker(s.owner);
-                require(shown(activity) == 91, "Contacts decor receives selected bitmap");
+                require(shown(activity) == 91, "Contacts decor receives selected bitmap; errors=" + s.errors);
                 require(root.getBackground() != opaqueRoot, "Cold contacts root must be adopted through MainTabUI, not cached chat");
                 require(list.getBackground() != opaqueList, "Cold contacts opaque inner list is prepared without settings return");
+                require(content.getBackground() != opaqueContent,
+                        "Cold contacts solid content container must be owned independent of theme color");
+                require(unrelated.getBackground() == opaqueUnrelated,
+                        "Same-color unrelated layout is not made transparent");
                 require(s.errors.isEmpty(), "Cold immersive has no errors: " + s.errors);
                 // Closing restores only this feature, including the pre-existing native root.
                 s.enable(false);
-                require(root.getBackground() == opaqueRoot && list.getBackground() == opaqueList,
-                        "Native page backgrounds restore on close");
+                require(root.getBackground() == opaqueRoot && list.getBackground() == opaqueList
+                                && content.getBackground() == opaqueContent,
+                        "Native page and content backgrounds restore on close");
                 com.tencent.mm.ui.LauncherUI.instance = null;
             } finally { com.tencent.mm.ui.LauncherUI.instance = null; }
         }

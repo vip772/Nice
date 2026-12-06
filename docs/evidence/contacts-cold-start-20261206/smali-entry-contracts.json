@@ -1,0 +1,28 @@
+[
+  {
+    "command": [
+      "/root/.local/share/dexsql/v0.1.1/dexsql",
+      "-t",
+      "2",
+      "decode",
+      "-i",
+      "/tmp/wechat8078_dex/classes9.dex",
+      "--method",
+      "Lcom/tencent/mm/ui/MoreTabUI;->onActivityCreated(Landroid/os/Bundle;)V"
+    ],
+    "rc": 0
+  },
+  {
+    "command": [
+      "/root/.local/share/dexsql/v0.1.1/dexsql",
+      "-t",
+      "2",
+      "decode",
+      "-i",
+      "/tmp/wechat8078_dex/classes9.dex",
+      "--method",
+      "Lcom/tencent/mm/ui/base/preference/g0;->q()V"
+    ],
+    "rc": 0
+  }
+]

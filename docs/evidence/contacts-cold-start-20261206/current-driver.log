@@ -1,0 +1,19 @@
+cold-final 0
+related-compile 0
+related-HomeExtensionChecks 0
+related-ImmersiveRuntimeRegressionChecks 0
+related-ImmersiveBackgroundResumeChecks 0
+related-ImmersiveFirstChatChecks 0
+related-FloatingImmersiveBackgroundHandoffChecks 0
+related-FloatingUnderlayPaddingChecks 0
+related-ViewGroupTouchSharingChecks 0
+entry-final 0
+entry-sharing 0
+home-side-static 0
+homebar 0
+host-status 0
+project-jdk17 0
+budget-compile 0
+budget 0
+PASS retained SDK input identity: 1006 current production files; reused compilation, not a fresh build
+FINISHED 17 groups; 0 failures

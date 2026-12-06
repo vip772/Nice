@@ -1,5 +1,6 @@
 package com.nice.mm.runtime.host.entryvisibility;
 
+import android.app.Activity;
 import android.content.Context;
 import android.os.Bundle;
 import android.util.AttributeSet;
@@ -8,6 +9,7 @@ import com.nice.mm.core.host.HostReflection;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.util.Map;
 import java.util.Set;
 
 /** Exact 8.0.78 declarations from the source port; resolved once on the installer worker. */
@@ -30,8 +32,8 @@ final class EntryVisibilityTargets {
 
     static final class Me {
         final Class<?> adapter, fragment;
-        final Method rebuild, created, resume;
-        final Field hidden, adapterField;
+        final Method rebuild, created, resume, currentLauncher, home, tabs;
+        final Field hidden, adapterField, pages;
         Me(ClassLoader loader) throws Exception {
             adapter = type(loader, "com.tencent.mm.ui.base.preference.g0");
             fragment = type(loader, ME);
@@ -42,6 +44,16 @@ final class EntryVisibilityTargets {
             require(!Modifier.isStatic(adapterField.getModifiers()) && adapterField.getType().isAssignableFrom(adapter));
             created = method(fragment, "onActivityCreated", void.class, Bundle.class);
             resume = method(fragment, "onResume", void.class);
+            Class<?> launcher = type(loader, "com.tencent.mm.ui.LauncherUI");
+            Class<?> homeUi = type(loader, "com.tencent.mm.ui.HomeUI");
+            Class<?> mainTabs = type(loader, "com.tencent.mm.ui.MainTabUI");
+            require(Activity.class.isAssignableFrom(launcher));
+            currentLauncher = HostReflection.findMethod(launcher, "getInstance");
+            require(Modifier.isStatic(currentLauncher.getModifiers()) && currentLauncher.getReturnType() == launcher);
+            home = method(launcher, "getHomeUI", homeUi);
+            tabs = method(homeUi, "getMainTabUI", mainTabs);
+            pages = HostReflection.findField(mainTabs, "o");
+            require(!Modifier.isStatic(pages.getModifiers()) && Map.class.isAssignableFrom(pages.getType()));
         }
     }
 

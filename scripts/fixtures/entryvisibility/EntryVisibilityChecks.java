@@ -45,6 +45,7 @@ public final class EntryVisibilityChecks {
         final ResourceBudget entries = new ResourceBudget(1, 1, 1);
         int installations, failAt, failUnhook;
         final Set<Executable> blockedUnhooks = new HashSet<>();
+        final Application application = new Application();
         final List<Throwable> failures = new ArrayList<>();
         Resources() { this(MeEntryVisibilitySettings.STATE_BYTES); }
         Resources(long maximum) { bytes = new ResourceBudget(maximum, maximum, 1); }
@@ -81,7 +82,7 @@ public final class EntryVisibilityChecks {
         }
         FeatureRegistry registry() {
             FeatureRegistry r = new FeatureRegistry(SCHEMA, this, "com.tencent.mm", failures::add);
-            r.register(DEF, feature -> MeEntryVisibilityFeature.install(feature, new Application()));
+            r.register(DEF, feature -> MeEntryVisibilityFeature.install(feature, application));
             return r;
         }
         void zero() {
@@ -396,8 +397,61 @@ public final class EntryVisibilityChecks {
         check(button.getVisibility() == View.INVISIBLE, "Independent later visibility write preserved");
         signals.close();
     }
+    static void coldMeBootstrap() throws Exception {
+        for (int round = 0; round < 20; round++) {
+            Resources resources = new Resources(); FeatureRegistry registry = resources.registry();
+            com.tencent.mm.ui.LauncherUI launcher = new com.tencent.mm.ui.LauncherUI();
+            launcher.application = resources.application;
+            MoreTabUI page = new MoreTabUI(); g0 adapter = (g0) page.s;
+            adapter.g.add("settings_emoji_store"); ui(adapter::q);
+            int calls = adapter.calls;
+            launcher.home.tabs.o.put(3, page); launcher.home.tabs.e = 1;
+            com.tencent.mm.ui.LauncherUI.instance = launcher;
+            com.tencent.mm.ui.LauncherUI.lookups = 0;
+            var config = values(false); config.put(MeEntryVisibilitySettings.FAVORITE.id(), true);
+            registry.apply(config, 3180L); Handler.drain();
+            check(!adapter.visible.contains("settings_mm_favorite"), "Existing cold page adopted without another native resume");
+            check(page.resumes == 0 && adapter.calls == calls + 1, "One native rebuild, no synthetic page lifecycle");
+            check(com.tencent.mm.ui.LauncherUI.lookups == 1, "Single main-thread existing-Launcher lookup, no polling");
+            check(adapter.g.equals(Set.of("settings_emoji_store")), "Cold bootstrap does not permanently alter native hidden set");
+            EntryVisibilityRuntime.configure(config); Handler.drain();
+            check(adapter.calls == calls + 1, "Unchanged configuration does not re-bootstrap");
+            config.put(MeEntryVisibilitySettings.MOMENTS.id(), true);
+            EntryVisibilityRuntime.configure(config); Handler.drain();
+            check(!adapter.visible.contains("settings_my_album") && !adapter.visible.contains("settings_mm_favorite"), "Live configuration preserves adoption");
+            com.tencent.mm.ui.LauncherUI.instance = null;
+            finish(resources, registry);
+            check(adapter.visible.contains("settings_mm_favorite") && !adapter.visible.contains("settings_emoji_store"), "Closing cold-adopted owner restores only its hidden keys");
+            Native.retired.clear();
+        }
+        for (String unavailable : List.of("absent", "no_page", "finishing", "destroyed", "foreign_app")) {
+            Resources resources = new Resources(); FeatureRegistry registry = resources.registry();
+            com.tencent.mm.ui.LauncherUI launcher = new com.tencent.mm.ui.LauncherUI();
+            launcher.application = unavailable.equals("foreign_app") ? new Application() : resources.application;
+            launcher.finishing = unavailable.equals("finishing"); launcher.destroyed = unavailable.equals("destroyed");
+            MoreTabUI page = new MoreTabUI(); g0 adapter = (g0) page.s; ui(adapter::q); int calls = adapter.calls;
+            if (!unavailable.equals("no_page")) launcher.home.tabs.o.put(3, page);
+            com.tencent.mm.ui.LauncherUI.instance = unavailable.equals("absent") ? null : launcher;
+            var config = values(false); config.put(MeEntryVisibilitySettings.FAVORITE.id(), true);
+            registry.apply(config, 3180L); Handler.drain();
+            check(adapter.calls == calls, unavailable + " does not create/adopt an invalid page");
+            check(resources.failures.isEmpty(), unavailable + " remains available for a future native lifecycle");
+            ui(page::onResume);
+            check(!adapter.visible.contains("settings_mm_favorite"), unavailable + " later native lifecycle still works");
+            com.tencent.mm.ui.LauncherUI.instance = null;
+            finish(resources, registry); Native.retired.clear();
+        }
+        Resources resources = new Resources(); FeatureRegistry registry = resources.registry();
+        com.tencent.mm.ui.LauncherUI launcher = new com.tencent.mm.ui.LauncherUI(); launcher.application = resources.application;
+        MoreTabUI page = new MoreTabUI(); g0 adapter = (g0) page.s; ui(adapter::q); int calls = adapter.calls;
+        launcher.home.tabs.o.put(3, page); com.tencent.mm.ui.LauncherUI.instance = launcher;
+        var config = values(false); config.put(MeEntryVisibilitySettings.FAVORITE.id(), true);
+        registry.apply(config, 3180L); registry.close(); Handler.drain(); registry.close();
+        check(adapter.calls == calls, "Closed queued bootstrap cannot mutate the native adapter");
+        resources.zero(); com.tencent.mm.ui.LauncherUI.instance = null; Native.retired.clear();
+    }
     public static void main(String[] args) throws Exception {
-        semantics(); lifecycle(); liveConfiguration(); dynamicInstallFailures(); dynamicUnhookFailures(); overlayFailures(); failures(); bootstrap();
+        coldMeBootstrap(); semantics(); lifecycle(); liveConfiguration(); dynamicInstallFailures(); dynamicUnhookFailures(); overlayFailures(); failures(); bootstrap();
         System.out.println("PASS hidden entries: "+assertions+" assertions; 10 initial and 7 dynamic install rollback points, 7 persistent dynamic unhook failures/reopens, backup-restored behavior, overlay/native outcomes, 20 generations and exact deferred budgets; Android/3180 are doubles");
     }
 }

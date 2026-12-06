@@ -68,6 +68,18 @@ public class CachedChatFragment extends com.tencent.mm.ui.MMFragment {}
 '''
 fixtures['com/tencent/mm/ui/KeyboardLinearLayout.java'] = 'package com.tencent.mm.ui;public class KeyboardLinearLayout extends android.view.ViewGroup {public KeyboardLinearLayout(android.content.Context c){super(c);}protected void onLayout(boolean b,int l,int t,int r,int d){}}'
 fixtures['com/tencent/mm/pluginsdk/ui/chat/ChattingUILayout.java'] = 'package com.tencent.mm.pluginsdk.ui.chat;public class ChattingUILayout extends android.widget.FrameLayout {public ChattingUILayout(android.content.Context c){super(c);}public boolean fitSystemWindows(android.graphics.Rect r){return true;}}'
+# Resolve the real 3180 content marker rather than the old always-zero resource double.
+key = 'android/content/res/Resources.java'
+text = fixtures[key]
+old = 'return name.equals("icons_filled_share")?shareIcon:0;'
+assert text.count(old) == 1
+fixtures[key] = text.replace(old, 'return name.equals("imk")?0x7f0a4330:name.equals("icons_filled_share")?shareIcon:0;')
+# Exercise the Android getColor contract missing from the older generic fixture.
+key = 'android/graphics/drawable/ColorDrawable.java'
+text = fixtures[key]
+assert text.count('public ColorDrawable(int c){}') == 1
+fixtures[key] = text.replace('public ColorDrawable(int c){}',
+                            'private final int color;public ColorDrawable(int c){color=c;}public int getColor(){return color;}')
 work = args.work.resolve()
 if work.exists() and any(work.iterdir()):
     parser.error('--work must be empty; do not reuse compiled platform/test bodies')

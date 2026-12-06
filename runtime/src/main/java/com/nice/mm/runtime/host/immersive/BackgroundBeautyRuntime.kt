@@ -4069,12 +4069,12 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                     setTransparentSurface(state, parent, slot, preserveFeedback = true)
             }
             if (slot == BackgroundBeautySettings.Slot.CONTACTS && view.id == resourceId("imk")) {
-                // 运行快照确认该页 imk 外层 LinearLayout 仍绘制 #FF232323。
+                // 3180 imk's two-level content parent is structural; its solid color varies by theme.
                 val parent = view.parent as? View
                 val container = parent?.parent as? View
                 if (
                     container is android.widget.LinearLayout &&
-                        (container.background as? ColorDrawable)?.color == 0xFF232323.toInt()
+                        container.background is ColorDrawable
                 ) {
                     setTransparentSurface(state, container, slot)
                 }

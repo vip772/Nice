@@ -27,6 +27,7 @@ public final class EntryVisibilityRuntime implements DeferredCleanup {
     private static final int MAX_OWNERS = 32, MAX_VIEWS = 128, MAX_DISCOVERY = 4096;
     private static volatile EntryVisibilityRuntime active;
     private final FeatureContext feature;
+    private final Application application;
     private final EntryVisibilityTargets targets;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final WeakReference<HostRecoverySignals> cleanupToken = HostRecoverySignals.uiCleanupToken();
@@ -40,7 +41,7 @@ public final class EntryVisibilityRuntime implements DeferredCleanup {
     private volatile Selection selection;
     private volatile boolean closed, cleaned;
     private boolean cleanupQueued;
-    private volatile boolean bootstrapPending;
+    private volatile boolean bootstrapPending, meBootstrapPending;
     private final Runnable refresh;
     private record Selection(Set<String> meKeys, boolean voice, boolean computer) {
         static Selection read(java.util.function.Function<com.nice.mm.core.config.SettingKey<Boolean>, Boolean> read) {
@@ -48,16 +49,17 @@ public final class EntryVisibilityRuntime implements DeferredCleanup {
                     read.apply(MeEntryVisibilitySettings.VOICE), read.apply(MeEntryVisibilitySettings.COMPUTER));
         }
     }
-    private EntryVisibilityRuntime(FeatureContext feature, ClassLoader loader) {
+    private EntryVisibilityRuntime(FeatureContext feature, Application application) {
         this.feature = feature;
-        targets = new EntryVisibilityTargets(loader);
+        this.application = application;
+        targets = new EntryVisibilityTargets(application.getClassLoader());
         selection = new Selection(Set.of(), false, false);
         refresh = feature.guard(this::refreshOnMain);
     }
     public static void install(FeatureContext feature, Application application) throws Exception {
         requireWorker();
         if (active != null) throw new IllegalStateException("Previous hidden entries generation still owned");
-        EntryVisibilityRuntime runtime = new EntryVisibilityRuntime(feature, application.getClassLoader());
+        EntryVisibilityRuntime runtime = new EntryVisibilityRuntime(feature, application);
         feature.own(runtime);
         // Reservation includes native metadata, all bounded weak ledgers and deferred restoration.
         feature.<String, EntryVisibilityRuntime>cache(runtime).put("entry-state", runtime, MeEntryVisibilitySettings.STATE_BYTES);
@@ -97,6 +99,7 @@ public final class EntryVisibilityRuntime implements DeferredCleanup {
         meHooks.add(feature.exclusiveModification(targets.me.rebuild, this::rebuild));
         meHooks.add(feature.exclusiveModification(targets.me.created, this::meLifecycle));
         meHooks.add(feature.exclusiveModification(targets.me.resume, this::meLifecycle));
+        meBootstrapPending = true;
     }
     private void installVoice() throws Exception {
         for (Method method : new Method[] {targets.voice.initialize, targets.voice.attached,
@@ -229,6 +232,10 @@ public final class EntryVisibilityRuntime implements DeferredCleanup {
     }
     private void refreshOnMain() {
         if (!activeOnMain()) return;
+        if (meBootstrapPending && !selection.meKeys.isEmpty()) {
+            meBootstrapPending = false;
+            bootstrapMe();
+        }
         for (Object adapter : new ArrayList<>(adapters.keySet())) safely(0, () -> HostReflection.invoke(targets.me.rebuild, adapter));
         if (selection.voice) {
             for (Object owner : new ArrayList<>(voiceOwners.keySet())) safely(1, () -> applyVoice(owner));
@@ -237,6 +244,24 @@ public final class EntryVisibilityRuntime implements DeferredCleanup {
         if (selection.computer) {
             for (Object owner : new ArrayList<>(computerOwners.keySet())) safely(2, () -> applyComputer(owner));
         } else restoreComputerState();
+    }
+    /** Adopt only the already-created tab; never create a page or replay native lifecycle. */
+    private void bootstrapMe() {
+        safely(0, () -> {
+            Object current = HostReflection.invoke(targets.me.currentLauncher, null);
+            if (!(current instanceof Activity activity) || activity.isFinishing()
+                    || activity.isDestroyed() || activity.getApplication() != application) return;
+            Object home = HostReflection.invoke(targets.me.home, current);
+            if (home == null) return;
+            Object tabs = HostReflection.invoke(targets.me.tabs, home);
+            if (tabs == null) return;
+            Object existing = targets.me.pages.get(tabs);
+            if (!(existing instanceof Map<?, ?> pages)) return;
+            Object fragment = pages.get(3);
+            if (!targets.me.fragment.isInstance(fragment)) return;
+            Object adapter = targets.me.adapterField.get(fragment);
+            if (targets.me.adapter.isInstance(adapter)) remember(adapters, adapter);
+        });
     }
     private void bootstrapVoice() {
         safely(1, () -> {

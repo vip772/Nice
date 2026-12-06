@@ -1,0 +1,17 @@
+{
+  "command": [
+    "/root/.local/share/dexsql/v0.1.1/dexsql",
+    "-t",
+    "1",
+    "query",
+    "-i",
+    "/tmp/wechat8078_dex/classes16.dex",
+    "-s",
+    "SELECT descriptor,access_flags FROM methods WHERE class_descriptor='Lcom/tencent/mm/ui/widget/pulldown/MMWeUIBounceView;' AND access_flags IS NOT NULL",
+    "-s",
+    "SELECT method,callee FROM method_calls WHERE method_class='Lcom/tencent/mm/ui/widget/pulldown/MMWeUIBounceView;' AND callee_name IN ('addView','setBackgroundColor','onFinishInflate','getChildAt')",
+    "-s",
+    "SELECT * FROM fields WHERE class_descriptor='Lcom/tencent/mm/ui/widget/pulldown/MMWeUIBounceView;' AND name='G'"
+  ],
+  "rc": 0
+}

@@ -1,0 +1,2 @@
+PASS hidden entries: 716 assertions; 10 initial and 7 dynamic install rollback points, 7 persistent dynamic unhook failures/reopens, backup-restored behavior, overlay/native outcomes, 20 generations and exact deferred budgets; Android/3180 are doubles
+PASS source logic, Nice generations/budgets, cleanup and native-failure boundaries; no Gradle/APK/device acceptance

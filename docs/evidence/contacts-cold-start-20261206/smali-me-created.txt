@@ -1,0 +1,100 @@
+# file_id=0 method_idx=22889 source="/tmp/wechat8078_dex/classes9.dex" entry="classes9.dex" descriptor="Lcom/tencent/mm/ui/MoreTabUI;->onActivityCreated(Landroid/os/Bundle;)V"
+.method public onActivityCreated(Landroid/os/Bundle;)V
+    .registers 4
+
+    const-string v0, "MicroMsg.MoreTabUI"
+    const-string/jumbo v1, "onActivityCreated"
+    invoke-static {v0, v1}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-super {v2, v3}, Lcom/tencent/mm/ui/AbstractTabChildPreference;->onActivityCreated(Landroid/os/Bundle;)V
+    iget-object v3, v2, Lcom/tencent/mm/ui/base/preference/MMPreferenceFragment;->d:Lcom/tencent/mm/ui/base/preference/g0;
+    iput-object v3, v2, Lcom/tencent/mm/ui/MoreTabUI;->s:Lcom/tencent/mm/ui/base/preference/q;
+    const-string/jumbo v0, "more_setting"
+    const/4 v1, 0x1
+    invoke-virtual {v3, v0, v1}, Lcom/tencent/mm/ui/base/preference/g0;->l(Ljava/lang/String;Z)Lcom/tencent/mm/ui/base/preference/CheckBoxPreference;
+    iget-object v3, v2, Lcom/tencent/mm/ui/MoreTabUI;->s:Lcom/tencent/mm/ui/base/preference/q;
+    const-string/jumbo v0, "settings_emoji_store"
+    check-cast v3, Lcom/tencent/mm/ui/base/preference/g0;
+    invoke-virtual {v3, v0, v1}, Lcom/tencent/mm/ui/base/preference/g0;->l(Ljava/lang/String;Z)Lcom/tencent/mm/ui/base/preference/CheckBoxPreference;
+    iget-object v3, v2, Lcom/tencent/mm/ui/MoreTabUI;->s:Lcom/tencent/mm/ui/base/preference/q;
+    const-string/jumbo v0, "settings_mm_wallet"
+    check-cast v3, Lcom/tencent/mm/ui/base/preference/g0;
+    invoke-virtual {v3, v0, v1}, Lcom/tencent/mm/ui/base/preference/g0;->l(Ljava/lang/String;Z)Lcom/tencent/mm/ui/base/preference/CheckBoxPreference;
+    iget-object v3, v2, Lcom/tencent/mm/ui/MoreTabUI;->s:Lcom/tencent/mm/ui/base/preference/q;
+    const-string/jumbo v0, "settings_mm_cardpackage"
+    check-cast v3, Lcom/tencent/mm/ui/base/preference/g0;
+    invoke-virtual {v3, v0, v1}, Lcom/tencent/mm/ui/base/preference/g0;->l(Ljava/lang/String;Z)Lcom/tencent/mm/ui/base/preference/CheckBoxPreference;
+    iget-object v3, v2, Lcom/tencent/mm/ui/MoreTabUI;->s:Lcom/tencent/mm/ui/base/preference/q;
+    const-string/jumbo v0, "settings_mm_favorite"
+    check-cast v3, Lcom/tencent/mm/ui/base/preference/g0;
+    invoke-virtual {v3, v0, v1}, Lcom/tencent/mm/ui/base/preference/g0;->l(Ljava/lang/String;Z)Lcom/tencent/mm/ui/base/preference/CheckBoxPreference;
+    iget-object v3, v2, Lcom/tencent/mm/ui/MoreTabUI;->s:Lcom/tencent/mm/ui/base/preference/q;
+    const-string/jumbo v0, "settings_my_album"
+    check-cast v3, Lcom/tencent/mm/ui/base/preference/g0;
+    invoke-virtual {v3, v0, v1}, Lcom/tencent/mm/ui/base/preference/g0;->l(Ljava/lang/String;Z)Lcom/tencent/mm/ui/base/preference/CheckBoxPreference;
+    iget-object v3, v2, Lcom/tencent/mm/ui/MoreTabUI;->s:Lcom/tencent/mm/ui/base/preference/q;
+    const-string/jumbo v0, "settings_my_finder_album"
+    check-cast v3, Lcom/tencent/mm/ui/base/preference/g0;
+    invoke-virtual {v3, v0, v1}, Lcom/tencent/mm/ui/base/preference/g0;->l(Ljava/lang/String;Z)Lcom/tencent/mm/ui/base/preference/CheckBoxPreference;
+    iget-object v3, v2, Lcom/tencent/mm/ui/MoreTabUI;->s:Lcom/tencent/mm/ui/base/preference/q;
+    const-string/jumbo v0, "settings_my_finder_and_biz"
+    check-cast v3, Lcom/tencent/mm/ui/base/preference/g0;
+    invoke-virtual {v3, v0, v1}, Lcom/tencent/mm/ui/base/preference/g0;->l(Ljava/lang/String;Z)Lcom/tencent/mm/ui/base/preference/CheckBoxPreference;
+    iget-object v3, v2, Lcom/tencent/mm/ui/MoreTabUI;->s:Lcom/tencent/mm/ui/base/preference/q;
+    const-string/jumbo v0, "settings_order_center_album"
+    check-cast v3, Lcom/tencent/mm/ui/base/preference/g0;
+    invoke-virtual {v3, v0, v1}, Lcom/tencent/mm/ui/base/preference/g0;->l(Ljava/lang/String;Z)Lcom/tencent/mm/ui/base/preference/CheckBoxPreference;
+    iget-object v3, v2, Lcom/tencent/mm/ui/MoreTabUI;->s:Lcom/tencent/mm/ui/base/preference/q;
+    const-string/jumbo v0, "settings_my_address"
+    check-cast v3, Lcom/tencent/mm/ui/base/preference/g0;
+    invoke-virtual {v3, v0, v1}, Lcom/tencent/mm/ui/base/preference/g0;->l(Ljava/lang/String;Z)Lcom/tencent/mm/ui/base/preference/CheckBoxPreference;
+    iget-object v3, v2, Lcom/tencent/mm/ui/MoreTabUI;->s:Lcom/tencent/mm/ui/base/preference/q;
+    const-string/jumbo v0, "more_tab_setting_personal_info"
+    check-cast v3, Lcom/tencent/mm/ui/base/preference/g0;
+    invoke-virtual {v3, v0, v1}, Lcom/tencent/mm/ui/base/preference/g0;->l(Ljava/lang/String;Z)Lcom/tencent/mm/ui/base/preference/CheckBoxPreference;
+    iget-object v3, v2, Lcom/tencent/mm/ui/MoreTabUI;->s:Lcom/tencent/mm/ui/base/preference/q;
+    const-string/jumbo v0, "more_uishow"
+    check-cast v3, Lcom/tencent/mm/ui/base/preference/g0;
+    invoke-virtual {v3, v0, v1}, Lcom/tencent/mm/ui/base/preference/g0;->l(Ljava/lang/String;Z)Lcom/tencent/mm/ui/base/preference/CheckBoxPreference;
+    iget-object v3, v2, Lcom/tencent/mm/ui/MoreTabUI;->s:Lcom/tencent/mm/ui/base/preference/q;
+    const-string/jumbo v0, "settings_privacy_agreements"
+    check-cast v3, Lcom/tencent/mm/ui/base/preference/g0;
+    invoke-virtual {v3, v0, v1}, Lcom/tencent/mm/ui/base/preference/g0;->l(Ljava/lang/String;Z)Lcom/tencent/mm/ui/base/preference/CheckBoxPreference;
+    invoke-virtual {v2}, Landroidx/fragment/app/Fragment;->getView()Landroid/view/View;
+    move-result-object v3
+    invoke-virtual {v3}, Landroid/view/View;->getRootView()Landroid/view/View;
+    move-result-object v3
+    const v0, 0x7f0a3e30
+    invoke-virtual {v3, v0}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+    move-result-object v3
+    iput-object v3, v2, Lcom/tencent/mm/ui/MoreTabUI;->x:Landroid/view/View;
+    const v3, 0x7f0a5403
+    invoke-virtual {v2, v3}, Lcom/tencent/mm/ui/FragmentActivitySupport;->findViewById(I)Landroid/view/View;
+    move-result-object v3
+    check-cast v3, Landroid/widget/RelativeLayout;
+    iput-object v3, v2, Lcom/tencent/mm/ui/MoreTabUI;->w:Landroid/widget/RelativeLayout;
+    const v3, 0x7f0a49b0
+    invoke-virtual {v2, v3}, Lcom/tencent/mm/ui/FragmentActivitySupport;->findViewById(I)Landroid/view/View;
+    move-result-object v3
+    check-cast v3, Lcom/tencent/mm/ui/FrostedContentView;
+    iget-object v3, v2, Lcom/tencent/mm/ui/base/preference/MMPreferenceFragment;->e:Landroid/widget/ListView;
+    check-cast v3, Lcom/tencent/mm/ui/widget/listview/PullDownListView;
+    iput-object v3, v2, Lcom/tencent/mm/ui/MoreTabUI;->u:Lcom/tencent/mm/ui/widget/listview/PullDownListView;
+    iget-object v0, v2, Lcom/tencent/mm/ui/MoreTabUI;->x:Landroid/view/View;
+    invoke-virtual {v3, v0}, Lcom/tencent/mm/ui/widget/listview/PullDownListView;->setTabView(Landroid/view/View;)V
+    invoke-virtual {v2}, Lcom/tencent/mm/ui/MMFragment;->thisActivity()Landroidx/fragment/app/FragmentActivity;
+    move-result-object v3
+    const-string v0, "context"
+    invoke-static {v3, v0}, Lkotlin/jvm/internal/o;->h(Ljava/lang/Object;Ljava/lang/String;)V
+    iget-object v3, v2, Lcom/tencent/mm/ui/MoreTabUI;->u:Lcom/tencent/mm/ui/widget/listview/PullDownListView;
+    invoke-virtual {v2}, Lcom/tencent/mm/ui/MMFragment;->getContext()Landroid/app/Activity;
+    move-result-object v0
+    const v1, 0x7f0403fb
+    invoke-static {v0, v1}, Lcom/tencent/mm/ui/el;->d(Landroid/content/Context;I)Landroid/graphics/drawable/Drawable;
+    move-result-object v0
+    invoke-virtual {v3, v0}, Landroid/view/View;->setBackground(Landroid/graphics/drawable/Drawable;)V
+    iget-object v3, v2, Lcom/tencent/mm/ui/MoreTabUI;->u:Lcom/tencent/mm/ui/widget/listview/PullDownListView;
+    new-instance v0, Lcom/tencent/mm/ui/MoreTabUI$7;
+    invoke-direct {v0, v2}, Lcom/tencent/mm/ui/MoreTabUI$7;-><init>(Lcom/tencent/mm/ui/MoreTabUI;)V
+    invoke-virtual {v3, v0}, Landroid/widget/AbsListView;->setOnScrollListener(Landroid/widget/AbsListView$OnScrollListener;)V
+    return-void
+.end method

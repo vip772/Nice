@@ -1,0 +1,12 @@
+Exception in thread "main" java.lang.AssertionError: Existing cold page adopted without another native resume
+	at fixture.EntryVisibilityChecks.check(EntryVisibilityChecks.java:31)
+	at fixture.EntryVisibilityChecks.coldMeBootstrap(EntryVisibilityChecks.java:413)
+	at fixture.EntryVisibilityChecks.main(EntryVisibilityChecks.java:454)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_entry_visibility.py", line 31, in <module>
+    main()
+  File "/root/Nice/scripts/check_entry_visibility.py", line 27, in main
+    subprocess.run(['java', '-cp', str(work), 'fixture.EntryVisibilityChecks'], check=True, timeout=60)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-cp', '/tmp/nice-hidden-entries-clqux8cj', 'fixture.EntryVisibilityChecks']' returned non-zero exit status 1.

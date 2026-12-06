@@ -1,0 +1,13 @@
+{
+  "command": [
+    "/root/.local/share/dexsql/v0.1.1/dexsql",
+    "-t",
+    "2",
+    "decode",
+    "-i",
+    "/tmp/wechat8078_dex/classes9.dex",
+    "--method",
+    "Lcom/tencent/mm/ui/MainTabUI;->h(I)Lcom/tencent/mm/ui/MMFragment;"
+  ],
+  "rc": 0
+}

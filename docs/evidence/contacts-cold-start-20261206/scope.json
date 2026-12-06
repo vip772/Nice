@@ -1,0 +1,32 @@
+{
+  "base": "53979bd5588328061a9cd03bc89b7f799fc79712",
+  "version": "1.0.139",
+  "versionCode": 148,
+  "device_acceptance": {
+    "home_extension": "user_confirmed_basic",
+    "contacts_immersive": "pending_new_source",
+    "hidden_entries": "pending_new_source"
+  },
+  "probe_cleanup": "user_advised_to_disable_not_confirmed",
+  "failures": {
+    "jdk21": "this-escape fixture warning before business assertions",
+    "contacts-old-r1-r2": "platform ColorDrawable getter missing; not target negatives",
+    "sdk-before": "tool wait cancelled process; KeyboardInterrupt; no success receipt"
+  },
+  "source_files": [
+    "runtime/src/main/java/com/nice/mm/runtime/host/entryvisibility/EntryVisibilityRuntime.java",
+    "runtime/src/main/java/com/nice/mm/runtime/host/entryvisibility/EntryVisibilityTargets.java",
+    "runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt",
+    "scripts/check_home_cold_start.py",
+    "scripts/entry_visibility_fixtures.py",
+    "scripts/fixtures/coldstart/HomeColdStartChecks.java",
+    "scripts/fixtures/entryvisibility/EntryVisibilityChecks.java"
+  ],
+  "local_checks": {
+    "sdk": 0,
+    "driver_commands": 17,
+    "nonzero": 0
+  },
+  "remote_before": "53979bd5588328061a9cd03bc89b7f799fc79712",
+  "scope": "Source and allowed local checks only; no Gradle/APK/R8/ART/device-performance acceptance"
+}
