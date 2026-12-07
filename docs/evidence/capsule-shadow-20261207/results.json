@@ -1,0 +1,113 @@
+{
+  "baseline": "2018ab9ddb61bf77a3a3b2983e2a6326bab589c6",
+  "branch": "dev",
+  "version": "1.0.139 (148)",
+  "checks": [
+    {
+      "name": "sdk-close",
+      "command": "NICE_SDK_OUTPUT=/tmp/nice-capsule-shadow-20261207/sdk-close python3 scripts/check_payment_page_sdk.py",
+      "returncode": 0,
+      "log": "logs/sdk-close.log",
+      "boundary": "1010 production inputs; SDK/API102/Compose only"
+    },
+    {
+      "name": "capsule-close",
+      "command": "python3 scripts/check_home_capsule.py --sdk-classes /tmp/nice-capsule-shadow-20261207/sdk-close --work /tmp/nice-capsule-shadow-20261207/runtime-close",
+      "returncode": 0,
+      "log": "logs/capsule-close.log",
+      "boundary": "33775 assertions; native/Android/Canvas boundary doubles, not pixels or GC measurement"
+    },
+    {
+      "name": "project-close",
+      "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH python3 scripts/check_project.py",
+      "returncode": 0,
+      "log": "logs/project-close.log",
+      "boundary": "Project/JVM checks including unchanged Monet/editor suite; no ART"
+    },
+    {
+      "name": "home-close",
+      "command": "NICE_HOME_SDK=/tmp/nice-capsule-shadow-20261207/sdk-close NICE_HOME_WORK=/tmp/nice-capsule-shadow-20261207/home-close python3 scripts/check_home_extension.py",
+      "returncode": 0,
+      "log": "logs/home-close.log",
+      "boundary": "11 related consumers/121 targets/80 graph reopens; boundary doubles"
+    },
+    {
+      "name": "cold-close",
+      "command": "python3 scripts/check_home_cold_start.py --sdk-classes /tmp/nice-capsule-shadow-20261207/sdk-close --work /tmp/nice-capsule-shadow-20261207/cold-close",
+      "returncode": 0,
+      "log": "logs/cold-close.log",
+      "boundary": "Home500/immersive140; not device root-cause proof"
+    }
+  ],
+  "old_production_negative": {
+    "returncode": 1,
+    "log": "logs/before.log",
+    "finding": "Actual old code changes native row Z"
+  },
+  "historical_fixture_failure": {
+    "returncode": 1,
+    "log": "logs/capsule-first.log",
+    "reason": "Missing Android Canvas.clipRect(int,int,int,int) in fixture; production SDK compile already passed"
+  },
+  "budget": {
+    "capsule_bytes": 532480,
+    "global_bytes": 778280960,
+    "global_limit": 778313728,
+    "change": 0,
+    "boundary": "Admission weights, not measured RAM"
+  },
+  "configuration_change": false,
+  "device_status": "New shadow still pending; prior user acceptance retained except failing shadow",
+  "not_run": [
+    "Gradle",
+    "APK",
+    "WeChat UI",
+    "CI polling"
+  ],
+  "fixed_backup": "/storage/emulated/0/1-Nice备份/capsule-shadow-20261207/",
+  "pre_close_checks": [
+    {
+      "name": "sdk-final",
+      "command": "NICE_SDK_OUTPUT=/tmp/nice-capsule-shadow-20261207/sdk-final python3 scripts/check_payment_page_sdk.py",
+      "returncode": 0,
+      "log": "logs/sdk-final.log",
+      "boundary": "1010 production inputs; SDK/API102/Compose only"
+    },
+    {
+      "name": "capsule-final",
+      "command": "python3 scripts/check_home_capsule.py --sdk-classes /tmp/nice-capsule-shadow-20261207/sdk-final --work /tmp/nice-capsule-shadow-20261207/runtime-final",
+      "returncode": 0,
+      "log": "logs/capsule-final.log",
+      "boundary": "33768 assertions; native/Android/Canvas boundary doubles, not pixels or GC measurement"
+    },
+    {
+      "name": "project-final",
+      "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH python3 scripts/check_project.py",
+      "returncode": 0,
+      "log": "logs/project-final.log",
+      "boundary": "Project/JVM checks including unchanged Monet/editor suite; no ART"
+    },
+    {
+      "name": "home-final",
+      "command": "NICE_HOME_SDK=/tmp/nice-capsule-shadow-20261207/sdk-final NICE_HOME_WORK=/tmp/nice-capsule-shadow-20261207/home-final python3 scripts/check_home_extension.py",
+      "returncode": 0,
+      "log": "logs/home-final.log",
+      "boundary": "11 related consumers/121 targets/80 graph reopens; boundary doubles"
+    },
+    {
+      "name": "cold-final",
+      "command": "python3 scripts/check_home_cold_start.py --sdk-classes /tmp/nice-capsule-shadow-20261207/sdk-final --work /tmp/nice-capsule-shadow-20261207/cold-final",
+      "returncode": 0,
+      "log": "logs/cold-final.log",
+      "boundary": "Home500/immersive140; not device root-cause proof"
+    }
+  ],
+  "pre_close_status": "Historical checks before final bounds/close invalidation patch; not the current production identity",
+  "close_regression_negative": {
+    "returncode": 1,
+    "log": "logs/capsule-close-before.log",
+    "finding": "Same-list viewport resize leaves shadow bounds unchanged before the final patch; not device pixel proof"
+  },
+  "current_production_inputs": "production-inputs.json",
+  "current_capsule_inputs": "capsule-inputs.json"
+}

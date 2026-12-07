@@ -7,6 +7,7 @@ import android.content.ContextWrapper;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.Outline;
+import android.graphics.Path;
 import android.graphics.LinearGradient;
 import android.graphics.Shader;
 import android.graphics.Paint;
@@ -40,8 +41,8 @@ import java.util.concurrent.RejectedExecutionException;
 /**
  * Decorates native conversation rows, never a replacement list or wrapper. Background,
  * foreground, content, geometry, native tags and touch handlers stay with their owners.
- * The outline supplies hardware elevation shadows; the overlay adds glass rim lighting
- * without filtering the content or taking background ownership from Monet/immersive.
+ * The outline only clips content; list overlays draw exterior shadows and row overlays draw glass rims
+ * without changing native Z, filtering content or taking background ownership from Monet/immersive.
  * No bitmap, software layer, draw hook, animation or per-frame traversal is used.
  */
 public final class HomeCapsuleRuntime implements DeferredCleanup {
@@ -63,6 +64,9 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
     // weak-map values: each row owns its state via ROW_TAG; indexes contain scalars.
     private final WeakHashMap<View, Boolean> rows = new WeakHashMap<>();
     private final WeakHashMap<ListView, Boolean> lists = new WeakHashMap<>();
+    // Overlay callbacks can reach a list/Activity. Only weak scalar indexes may outlive rows.
+    // Count orphan overlays too: row GC alone must not return their capacity.
+    private final WeakHashMap<Shadow, Boolean> shadows = new WeakHashMap<>();
     private final WeakReference<HostRecoverySignals> cleanupToken = HostRecoverySignals.uiCleanupToken();
     private final KeyedCallbacks updates;
     private final KeyedCallbacks cleanup;
@@ -115,7 +119,7 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
                 if (active() && Looper.myLooper() == Looper.getMainLooper()
                         && result instanceof View row && call.argument(2) instanceof ListView list
                         && LIST.equals(list.getClass().getName())) {
-                    try { if (trackList(list)) decorate(row); }
+                    try { if (trackList(list)) decorate(row, list); }
                     catch (RuntimeException failure) { fail(failure); }
                 }
                 return result;
@@ -187,22 +191,32 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
     private void decorateVisible(ListView list) {
         if (list.getChildCount() > HomeCapsuleSettings.MAX_ROWS)
             throw new RejectedExecutionException("Homepage capsule visible row capacity");
-        for (int i = 0; active() && i < list.getChildCount(); i++) decorate(list.getChildAt(i));
+        for (int i = 0; active() && i < list.getChildCount(); i++) decorate(list.getChildAt(i), list);
     }
 
-    private void decorate(View row) {
+    private void decorate(View row, ListView list) {
         if (!active() || row.getId() != ROW && row.getId() != FOLDER_ROW) return;
         Object current = row.getTag(ROW_TAG);
         if (current instanceof RowState state && state.owner.get() == this) {
-            state.apply(row);
+            state.apply(row, list);
             return;
         }
         if (rows.size() >= HomeCapsuleSettings.MAX_ROWS)
             throw new RejectedExecutionException("Homepage capsule row capacity");
+        if (shadow > 0 && shadows.size() >= HomeCapsuleSettings.MAX_ROWS) {
+            Iterator<Shadow> expired = shadows.keySet().iterator();
+            while (expired.hasNext()) {
+                Shadow old = expired.next();
+                if (old.row.get() == null) { old.close(); expired.remove(); }
+            }
+            if (shadows.size() >= HomeCapsuleSettings.MAX_ROWS)
+                throw new RejectedExecutionException("Homepage capsule shadow capacity");
+        }
         RowState state = new RowState(this, row);
+        if (state.shadow != null) shadows.put(state.shadow, Boolean.TRUE);
         rows.put(row, Boolean.TRUE);
         row.setTag(ROW_TAG, state); // Retain rollback obligation before any fallible UI writes.
-        state.install(row);
+        state.install(row, list);
     }
 
     private void releaseList(ListView list) {
@@ -227,7 +241,12 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
             try { releaseList(listIterator.next()); listIterator.remove(); }
             catch (RuntimeException error) { if (failure == null) failure = error; else failure.addSuppressed(error); }
         }
-        restored = rows.isEmpty() && lists.isEmpty();
+        Iterator<Shadow> shadowIterator = shadows.keySet().iterator();
+        while (shadowIterator.hasNext()) {
+            try { shadowIterator.next().close(); shadowIterator.remove(); }
+            catch (RuntimeException error) { if (failure == null) failure = error; else failure.addSuppressed(error); }
+        }
+        restored = rows.isEmpty() && lists.isEmpty() && shadows.isEmpty();
         if (failure != null) throw failure; // Failures stay indexed and charged until explicit retry.
     }
 
@@ -266,22 +285,21 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
         private MonetUiTheme.Snapshot palette;
         private int horizontal, vertical;
         private float radius;
-        private float originalElevation;
-        private float appliedElevation = Float.NaN;
+        private final Shadow shadow;
         RowState(HomeCapsuleRuntime owner, View row) {
             this.owner = new WeakReference<>(owner);
             originalOutline = row.getOutlineProvider();
             originalClip = row.getClipToOutline();
-            originalElevation = row.getElevation();
+            shadow = owner.shadow > 0 ? new Shadow(this.owner, row, owner.shadow) : null;
         }
 
-        void install(View row) {
+        void install(View row, ListView list) {
             row.addOnLayoutChangeListener(this);
             row.getOverlay().add(border);
-            apply(row);
+            apply(row, list);
         }
 
-        void apply(View row) {
+        void apply(View row, ListView list) {
             HomeCapsuleRuntime runtime = owner.get();
             if (runtime == null || !runtime.active()) return;
             float nextDensity = row.getResources().getDisplayMetrics().density;
@@ -298,13 +316,8 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
             }
             if (row.getOutlineProvider() != this) row.setOutlineProvider(this);
             if (!row.getClipToOutline()) row.setClipToOutline(true);
-            if (runtime.shadow > 0) {
-                float elevation = row.getElevation();
-                if (!Float.isNaN(appliedElevation) && elevation != appliedElevation) originalElevation = elevation;
-                appliedElevation = originalElevation + runtime.shadow * 2f * density;
-                if (elevation != appliedElevation) row.setElevation(appliedElevation);
-            }
             size(row);
+            if (shadow != null) shadow.attach(list);
         }
 
         private void size(View row) {
@@ -313,13 +326,15 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
                 border.setBounds(0, 0, row.getWidth(), row.getHeight());
                 row.invalidateOutline();
             }
+            if (shadow != null) shadow.geometry(row.getWidth(), row.getHeight(), horizontal, vertical, radius, density);
         }
 
         @Override public void getOutline(View row, Outline outline) {
             int x = Math.min(horizontal, row.getWidth() / 4), y = Math.min(vertical, row.getHeight() / 4);
             outline.setRoundRect(x, y, row.getWidth() - x, row.getHeight() - y,
                     Math.min(radius, (row.getHeight() - 2 * y) / 2f));
-            outline.setAlpha(1f); // Hardware shadow opacity, independent from background alpha.
+            // A clipping shape is not an opaque caster: immersive/native rows can be transparent.
+            outline.setAlpha(0f);
         }
 
         @Override public void onLayoutChange(View row, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
@@ -328,17 +343,109 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
         }
 
         void restore(View row) {
+            if (shadow != null) shadow.close();
             row.removeOnLayoutChangeListener(this);
             row.getOverlay().remove(border);
             if (row.getOutlineProvider() == this) {
                 row.setOutlineProvider(originalOutline);
                 if (row.getClipToOutline()) row.setClipToOutline(originalClip);
             }
-            // A native/foreign later Z write is not ours to undo. Keep translationZ untouched.
-            if (!Float.isNaN(appliedElevation) && row.getElevation() == appliedElevation)
-                row.setElevation(originalElevation);
             if (row.getTag(ROW_TAG) == this) row.setTag(ROW_TAG, null);
         }
+    }
+
+    /** Exterior-only decoration in list coordinates, never an elevated/opaque conversation row. */
+    private static final class Shadow extends Drawable {
+        private static final int LAYERS = 6;
+        private final WeakReference<HomeCapsuleRuntime> owner;
+        private final WeakReference<View> row;
+        private final int strength;
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path interior = new Path();
+        private final RectF card = new RectF();
+        private final RectF[] layers = new RectF[LAYERS];
+        private final float[] radii = new float[LAYERS];
+        private WeakReference<ListView> host = new WeakReference<>(null);
+        private boolean installed, closed;
+        private int width, height, drawableAlpha = 255;
+        private float radius = -1, density = -1;
+
+        Shadow(WeakReference<HomeCapsuleRuntime> owner, View row, int strength) {
+            this.owner = owner; this.row = new WeakReference<>(row); this.strength = strength;
+            paint.setColor(0xff000000); paint.setStyle(Paint.Style.FILL);
+            for (int i = 0; i < LAYERS; i++) layers[i] = new RectF();
+        }
+        void attach(ListView list) {
+            if (installed && host.get() == list) {
+                setBounds(0, 0, list.getWidth(), list.getHeight());
+                return;
+            }
+            remove();
+            host = new WeakReference<>(list);
+            setBounds(0, 0, list.getWidth(), list.getHeight());
+            installed = true; // add may mutate before throwing; retain exact removal responsibility.
+            list.getOverlay().add(this);
+        }
+        void geometry(int width, int height, int horizontal, int vertical, float radius, float density) {
+            float x = Math.min(horizontal, width / 4), y = Math.min(vertical, height / 4);
+            float rounded = Math.min(radius, (height - 2 * y) / 2f);
+            if (this.width == width && this.height == height && this.radius == rounded && this.density == density) return;
+            this.width = width; this.height = height; this.radius = rounded; this.density = density;
+            card.set(x, y, width - x, height - y);
+            interior.rewind(); interior.addRoundRect(card, rounded, rounded, Path.Direction.CW);
+            float spread = strength * .75f * density, offset = strength * .2f * density;
+            for (int i = 0; i < LAYERS; i++) {
+                float edge = spread * (LAYERS - i) / LAYERS;
+                layers[i].set(x - edge, y - edge + offset, width - x + edge, height - y + edge + offset);
+                radii[i] = rounded + edge;
+            }
+            ListView list = host.get();
+            if (list != null) setBounds(0, 0, list.getWidth(), list.getHeight());
+            invalidateSelf();
+        }
+        @Override public void draw(Canvas canvas) {
+            HomeCapsuleRuntime runtime = owner.get(); View view = row.get(); ListView list = host.get();
+            if (closed || !installed || runtime == null || !runtime.active() || view == null || list == null
+                    || view.getParent() != list || !view.isAttachedToWindow() || view.getVisibility() != View.VISIBLE
+                    || view.getAlpha() <= 0f || drawableAlpha == 0 || width <= 0 || height <= 0) return;
+            // Translation/scroll follow native coordinates. Unsupported transient transforms do not
+            // acquire background ownership or force another frame just for optional decoration.
+            if (view.getAnimation() != null || view.getScaleX() != 1f || view.getScaleY() != 1f
+                    || view.getRotation() != 0f || view.getRotationX() != 0f || view.getRotationY() != 0f) return;
+            int saved = canvas.save();
+            try {
+                int left = list.getClipToPadding() ? list.getPaddingLeft() : 0;
+                int top = list.getClipToPadding() ? list.getPaddingTop() : 0;
+                int right = list.getWidth() - (list.getClipToPadding() ? list.getPaddingRight() : 0);
+                int bottom = list.getHeight() - (list.getClipToPadding() ? list.getPaddingBottom() : 0);
+                if (!canvas.clipRect(list.getScrollX() + left, list.getScrollY() + top,
+                        list.getScrollX() + right, list.getScrollY() + bottom)) return;
+                canvas.translate(view.getLeft() + view.getTranslationX(), view.getTop() + view.getTranslationY());
+                // Never shade transparent content or neighbouring rows, including sticky native headers.
+                if (!canvas.clipRect(0, 0, width, height) || !canvas.clipOutPath(interior)) return;
+                float alpha = view.getAlpha() * drawableAlpha / 255f;
+                for (int i = 0; i < LAYERS; i++) {
+                    paint.setAlpha(Math.round((i + 1 + strength) * alpha));
+                    canvas.drawRoundRect(layers[i], radii[i], radii[i], paint);
+                }
+            } finally { canvas.restoreToCount(saved); }
+        }
+        private void remove() {
+            ListView list = host.get();
+            if (installed && list != null) list.getOverlay().remove(this);
+            installed = false; host.clear();
+        }
+        void close() {
+            if (!closed) {
+                closed = true;
+                invalidateSelf(); // Retire recorded commands even if overlay removal fails.
+            }
+            remove();
+        }
+        @Override public void setAlpha(int alpha) { drawableAlpha = Math.max(0, Math.min(255, alpha)); invalidateSelf(); }
+        @Override public void setColorFilter(ColorFilter filter) { paint.setColorFilter(filter); invalidateSelf(); }
+        @SuppressWarnings("deprecation")
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 
     private static final class Border extends Drawable {

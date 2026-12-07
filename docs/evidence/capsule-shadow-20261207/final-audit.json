@@ -1,0 +1,19 @@
+{
+  "baseline": "2018ab9ddb61bf77a3a3b2983e2a6326bab589c6",
+  "branch": "dev",
+  "result": "PASS",
+  "production_files_changed": [
+    "runtime/src/main/java/com/nice/mm/runtime/host/homecapsule/HomeCapsuleRuntime.java"
+  ],
+  "production_input_count": 1010,
+  "capsule_test_inputs_match": true,
+  "five_current_checks": "all exit 0; local only",
+  "local_links_checked": 9,
+  "json_files_parsed_before_receipt": 6,
+  "sensitive_pattern_findings": [],
+  "files_checked_before_receipt": 41,
+  "diff_check": "PASS",
+  "staged_before_delivery": [],
+  "device_acceptance": "Pending; not implied by this receipt",
+  "backup_and_git": "Final backup and actual remote/clean-tree receipt stored outside repository"
+}

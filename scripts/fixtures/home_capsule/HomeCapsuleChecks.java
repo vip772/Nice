@@ -224,8 +224,10 @@ public final class HomeCapsuleChecks {
             View row = run.row(); row.setElevation(3f);
             for (int round = 0; round < 24; round++) {
                 run.apply(true); run.bind("jo5.y0", row);
-                check(row.getElevation() == 3f + level * 2, "native baseline plus configured shadow, no accumulation");
+                check(row.getElevation() == 3f, "shadow never changes native elevation");
                 Object state = row.getTag(TAG), border = field(state, "border");
+                check(run.list.getOverlay().drawables.size() == (level == 0 ? 0 : 1), "zero shadow has no external overlay; other modes own exactly one");
+                int shadowAdds = run.list.getOverlay().adds;
                 Object lighting = field(border, "lighting");
                 check((lighting != null) == glass, "glass independent from shadow");
                 for (int bind = 0; bind < 12; bind++) {
@@ -233,6 +235,7 @@ public final class HomeCapsuleChecks {
                     ((android.graphics.drawable.Drawable) border).draw(new android.graphics.Canvas());
                 }
                 check(field(border, "lighting") == lighting, "stable binding/draw reuses gradient");
+                check(run.list.getOverlay().adds == shadowAdds, "stable bindings never reattach external shadow");
                 row.layout(0, 0, 800, 160);
                 ui(() -> row.layouts.forEach(listener -> listener.onLayoutChange(row, 0, 0, 800, 160, 0, 0, 400, 80)));
                 check(!glass || field(border, "lighting") != lighting, "geometry updates cached shader once");
@@ -246,7 +249,7 @@ public final class HomeCapsuleChecks {
             check(row.getElevation() == 19f, "foreign late elevation preserved on close");
             row.setElevation(3f); run.apply(true); run.bind("jo5.y0", row);
             row.setElevation(17f); run.bind("jo5.y0", row);
-            check(row.getElevation() == 17f + level * 2, "native rebound elevation becomes new baseline");
+            check(row.getElevation() == 17f, "native rebound elevation stays untouched");
             run.apply(false); check(row.getElevation() == 17f, "rebound baseline restored");
             check(run.errors.isEmpty(), "no shadow/glass errors after disable");
         }
@@ -256,10 +259,93 @@ public final class HomeCapsuleChecks {
             run.values.put(HomeCapsuleSettings.SHADOW.id(), 4);
             run.values.put(HomeCapsuleSettings.GLASS.id(), true); run.flush();
             run.bind("jo5.y0", row);
-            check(row.getTag(TAG) != old && row.getElevation() == 8f, "configuration replaces generation without Z stacking");
+            check(row.getTag(TAG) != old && row.getElevation() == 0f, "configuration replaces generation without changing native Z");
             check(field(field(row.getTag(TAG), "border"), "lighting") != null, "new generation glass active");
         }
         System.out.println("PASS all shadow/glass modes, 240 toggles, native/foreign Z, shader reuse/resize and config restart");
+    }
+    private static void transparentComposition() throws Throwable {
+        try (Run run = new Run()) {
+            View row = run.row(); row.setBackground(null); row.setElevation(3f); row.setTranslationZ(2f);
+            run.list.addView(row); run.apply(true); run.bind("jo5.y0", row);
+            check(row.getElevation() == 3f && row.getTranslationZ() == 2f,
+                    "shadow must not change native Z or reorder transparent rows");
+            Outline outline = new Outline(); row.getOutlineProvider().getOutline(row, outline);
+            check(outline.getAlpha() == 0f, "transparent content is never declared opaque to HWUI");
+            var shadow = (android.graphics.drawable.Drawable) field(row.getTag(TAG), "shadow");
+            check(run.list.getOverlay().drawables.contains(shadow), "external shadow owned by exact target list");
+            int shadowAdds = run.list.getOverlay().adds;
+            run.list.layout(0, 0, 600, 900); run.bind("jo5.y0", row);
+            check(shadow.getBounds().right == 600 && shadow.getBounds().bottom == 900,
+                    "same-list viewport resize refreshes shadow bounds even when row geometry is unchanged");
+            check(run.list.getOverlay().adds == shadowAdds, "viewport resize never reattaches an existing shadow");
+            var canvas = new android.graphics.Canvas(); shadow.draw(canvas);
+            check(canvas.rounds > 0 && canvas.rounds <= 6 && canvas.exclusions == 1,
+                    "bounded soft-edge drawing explicitly excludes transparent capsule interior");
+            check(canvas.excluded.left == 8 && canvas.excluded.top == 4 && canvas.excluded.right == 392
+                    && canvas.excluded.bottom == 76, "shadow exclusion equals actual capsule outline");
+            check(canvas.saves == canvas.restores, "clip/translation isolated from native content");
+            row.layout(0, 210, 400, 290); row.setTranslationX(7f); row.setTranslationY(3f);
+            canvas = new android.graphics.Canvas(); shadow.draw(canvas);
+            check(canvas.tx == 7f && canvas.ty == 213f, "ordinary scroll/swipe uses current row position without polling");
+            row.setVisibility(View.INVISIBLE); canvas = new android.graphics.Canvas(); shadow.draw(canvas);
+            check(canvas.rounds == 0, "hidden row cannot leave shadow behind");
+            row.setVisibility(View.VISIBLE); run.list.removeView(row); canvas = new android.graphics.Canvas(); shadow.draw(canvas);
+            check(canvas.rounds == 0, "recycled/detached row stops drawing without rebind");
+            run.list.addView(row);
+            int[] closeInvalidations = {0};
+            shadow.setCallback(new android.graphics.drawable.Drawable.Callback() {
+                @Override public void invalidateDrawable(android.graphics.drawable.Drawable changed) { closeInvalidations[0]++; }
+            });
+            run.list.getOverlay().failRemove = true; run.apply(false);
+            check(closeInvalidations[0] > 0, "closing invalidates recorded overlay commands even when removal fails");
+            check(budget(run.services, RuntimeServices.class, "cacheBytes") == HomeCapsuleSettings.STATE_BYTES,
+                    "external shadow removal debt retains original budget");
+            canvas = new android.graphics.Canvas(); shadow.draw(canvas);
+            check(canvas.rounds == 0, "stopped shadow stays hidden even if overlay removal fails");
+            run.list.getOverlay().failRemove = false; run.flush();
+            check(run.list.getOverlay().drawables.isEmpty() && row.getTag(TAG) == null, "explicit cleanup retry releases external overlay");
+            check(row.getElevation() == 3f && row.getTranslationZ() == 2f, "close leaves original Z unchanged");
+        }
+        try (Run run = new Run()) {
+            run.apply(true); run.list.getOverlay().failAddAfterAdd = true;
+            View row = run.row(); run.bind("jo5.y0", row);
+            check(!run.context.isActive() && run.list.getOverlay().drawables.isEmpty(),
+                    "partial external-overlay add rolls back after mutation");
+            run.list.getOverlay().failAddAfterAdd = false; run.errors.clear(); run.apply(true); run.healthy();
+        }
+        try (Run run = new Run()) {
+            run.apply(true); View row = run.row(); run.list.addView(row); run.bind("jo5.y0", row);
+            var shadow = (android.graphics.drawable.Drawable) field(row.getTag(TAG), "shadow");
+            var second = new com.tencent.mm.ui.conversation.ConversationListView(run.activity);
+            run.invoke(binding("jo5.y0"), new jo5.y0(), new Object[]{0,row,second}, () -> row);
+            check(run.list.getOverlay().drawables.isEmpty() && second.getOverlay().drawables.contains(shadow),
+                    "row migration retires exact former list overlay before new attachment");
+            run.list.removeView(row); second.addView(row);
+            var canvas = new android.graphics.Canvas(); shadow.draw(canvas);
+            check(canvas.rounds > 0, "migrated row uses only new list owner");
+        }
+        try (Run run = new Run()) {
+            run.apply(true);
+            java.util.List<android.graphics.drawable.Drawable> orphaned = new java.util.ArrayList<>();
+            Object owner = null;
+            for (int i = 0; i < HomeCapsuleSettings.MAX_ROWS; i++) {
+                View row = run.row(); run.bind("jo5.y0", row);
+                Object state = row.getTag(TAG);
+                owner = ((java.lang.ref.WeakReference<?>) field(state, "owner")).get();
+                var shadow = (android.graphics.drawable.Drawable) field(state, "shadow"); orphaned.add(shadow);
+                ((java.lang.ref.WeakReference<?>) field(shadow, "row")).clear();
+            }
+            // Explicit weak-index expiry boundary, not a GC timing or device-memory measurement.
+            ((java.util.Map<?,?>) field(owner, "rows")).clear();
+            check(run.list.getOverlay().drawables.size() == HomeCapsuleSettings.MAX_ROWS, "orphan overlays still consume exact capacity");
+            View next = run.row(); run.bind("jo5.y0", next);
+            check(run.context.isActive() && run.list.getOverlay().drawables.size() == 1,
+                    "capacity admission retires expired external overlays before accepting a new row");
+            run.apply(false);
+            check(run.list.getOverlay().drawables.isEmpty(), "close removes orphan and live overlays without requiring row references");
+        }
+        System.out.println("PASS transparent outline/unchanged native Z, exterior-only shadow, scroll/recycle, migration, partial-add rollback and retained cleanup debt");
     }
     private static void sharing() throws Throwable {
         for (String name : List.of("jo5.y0", "com.tencent.mm.ui.conversation.o2")) {
@@ -289,7 +375,7 @@ public final class HomeCapsuleChecks {
         System.out.println("PASS every directly admitted home-binding consumer, both enable/close orders, native once and independent subscriptions");
     }
     public static void main(String[] args) throws Throwable {
-        repeatAndRestore(); exactScopeAndForeignWrites(); replayAndFailure(); capacity(); listCapacityAndScope(); shadowAndGlass(); sharing();
+        transparentComposition(); repeatAndRestore(); exactScopeAndForeignWrites(); replayAndFailure(); capacity(); listCapacityAndScope(); shadowAndGlass(); sharing();
         System.out.println("PASS homepage capsule " + assertions + " assertions; ART/pixels/long-term performance unverified");
     }
 }

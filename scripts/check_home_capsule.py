@@ -17,6 +17,10 @@ parser.add_argument('--sdk-classes', type=Path, required=True)
 parser.add_argument('--work', type=Path, required=True)
 args = parser.parse_args()
 classes, dependencies = load_sdk(args.sdk_classes)
+implementation = (ROOT / 'runtime/src/main/java/com/nice/mm/runtime/host/homecapsule/HomeCapsuleRuntime.java').read_text()
+assert 'setElevation(' not in implementation and 'setTranslationZ(' not in implementation, 'Capsule shadow must preserve native Z'
+assert 'outline.setAlpha(0f)' in implementation, 'Transparent clipping outline must not promise opaque coverage'
+
 source = ROOT / 'scripts/check_immersive_first_chat.py'
 nodes = []
 for node in ast.parse(source.read_text()).body:
@@ -52,6 +56,13 @@ fixtures['android/graphics/Paint.java'] = fixtures['android/graphics/Paint.java'
 fixtures['android/graphics/drawable/Drawable.java'] = fixtures['android/graphics/drawable/Drawable.java'].replace(
     'bounds.set(a,b,c,d);', 'bounds.set(a,b,c,d);onBoundsChange(bounds);').replace(
     'public void draw(', 'protected void onBoundsChange(android.graphics.Rect bounds){}public void draw(')
+# Recording boundary only: verifies clip/translation calls, never simulates GPU pixels.
+fixtures['android/graphics/Canvas.java'] = fixtures['android/graphics/Canvas.java'].replace(
+    'public Canvas(){}', 'public boolean clipRect(int l,int t,int r,int b){return clipRect((float)l,(float)t,(float)r,(float)b);}public int rounds,exclusions,saves,restores;public float tx,ty;public final RectF excluded=new RectF();public Canvas(){}public void translate(float x,float y){tx+=x;ty+=y;}').replace(
+    'public int save(){return 1;}', 'public int save(){saves++;return 1;}').replace(
+    'public boolean clipOutPath(Path path){return true;}', 'public boolean clipOutPath(Path path){exclusions++;excluded.set(path.rect.left,path.rect.top,path.rect.right,path.rect.bottom);return true;}').replace(
+    'public void drawRoundRect(RectF r,float rx,float ry,Paint paint){}', 'public void drawRoundRect(RectF r,float rx,float ry,Paint paint){rounds++;}').replace(
+    'public void restoreToCount(int count){}', 'public void restoreToCount(int count){restores++;}')
 work = args.work.resolve()
 if work.exists() and any(work.iterdir()):
     parser.error('--work must be empty')
