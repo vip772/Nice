@@ -44,6 +44,14 @@ public class o2 {public android.view.View getView(int p,android.view.View v,andr
 # Observe real Android dispatch without turning a layout into a production draw hook.
 fixtures['android/view/View.java'] = fixtures['android/view/View.java'].replace(
     'public void invalidateOutline(){}', 'public int outlineInvalidations;public void invalidateOutline(){outlineInvalidations++;}')
+fixtures['android/graphics/Shader.java'] = 'package android.graphics;public class Shader {public enum TileMode{CLAMP}}'
+fixtures['android/graphics/LinearGradient.java'] = 'package android.graphics;\npublic class LinearGradient extends Shader {public static int created;\npublic LinearGradient(float x0,float y0,float x1,float y1,int[] colors,float[] positions,TileMode mode){\n if(y0==y1||colors.length!=positions.length)throw new IllegalArgumentException();created++;}}'
+fixtures['android/graphics/Paint.java'] = fixtures['android/graphics/Paint.java'].replace(
+    'public void setStyle', 'public Shader shader;public Shader setShader(Shader s){Shader old=shader;shader=s;return old;}public void setStyle')
+# Android Drawable.setBounds dispatches the protected onBoundsChange override.
+fixtures['android/graphics/drawable/Drawable.java'] = fixtures['android/graphics/drawable/Drawable.java'].replace(
+    'bounds.set(a,b,c,d);', 'bounds.set(a,b,c,d);onBoundsChange(bounds);').replace(
+    'public void draw(', 'protected void onBoundsChange(android.graphics.Rect bounds){}public void draw(')
 work = args.work.resolve()
 if work.exists() and any(work.iterdir()):
     parser.error('--work must be empty')

@@ -7,6 +7,8 @@ import android.content.ContextWrapper;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.Outline;
+import android.graphics.LinearGradient;
+import android.graphics.Shader;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
@@ -38,8 +40,9 @@ import java.util.concurrent.RejectedExecutionException;
 /**
  * Decorates native conversation rows, never a replacement list or wrapper. Background,
  * foreground, content, geometry, native tags and touch handlers stay with their owners.
- * The outline clips existing material; the overlay outlines transparent immersive rows
- * too. No bitmap, shadow layer, draw hook or per-frame tree traversal is necessary.
+ * The outline supplies hardware elevation shadows; the overlay adds glass rim lighting
+ * without filtering the content or taking background ownership from Monet/immersive.
+ * No bitmap, software layer, draw hook, animation or per-frame traversal is used.
  */
 public final class HomeCapsuleRuntime implements DeferredCleanup {
     private static final int ROW_TAG = 0x7e0f4e63;
@@ -53,6 +56,8 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
 
     private final FeatureContext context;
     private final Application application;
+    private final int shadow;
+    private final boolean glass;
     private final Handler main = new Handler(Looper.getMainLooper());
     // A Drawable's callback may reach ViewOverlay -> View. Do not retain RowState in
     // weak-map values: each row owns its state via ROW_TAG; indexes contain scalars.
@@ -67,6 +72,8 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
     private HomeCapsuleRuntime(FeatureContext context, Application application) {
         this.context = context;
         this.application = application;
+        shadow = context.setting(HomeCapsuleSettings.SHADOW);
+        glass = context.setting(HomeCapsuleSettings.GLASS);
         KeyedCallbacks.Dispatcher dispatcher = new KeyedCallbacks.Dispatcher() {
             @Override public boolean enqueue(Runnable work, long delay) { return main.postDelayed(work, delay); }
             @Override public void remove(Runnable work) { main.removeCallbacks(work); }
@@ -259,11 +266,13 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
         private MonetUiTheme.Snapshot palette;
         private int horizontal, vertical;
         private float radius;
-
+        private float originalElevation;
+        private float appliedElevation = Float.NaN;
         RowState(HomeCapsuleRuntime owner, View row) {
             this.owner = new WeakReference<>(owner);
             originalOutline = row.getOutlineProvider();
             originalClip = row.getClipToOutline();
+            originalElevation = row.getElevation();
         }
 
         void install(View row) {
@@ -273,6 +282,8 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
         }
 
         void apply(View row) {
+            HomeCapsuleRuntime runtime = owner.get();
+            if (runtime == null || !runtime.active()) return;
             float nextDensity = row.getResources().getDisplayMetrics().density;
             int nextMode = row.getResources().getConfiguration().uiMode;
             MonetUiTheme.Snapshot nextPalette = MonetUiTheme.snapshot();
@@ -281,11 +292,18 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
                 horizontal = Math.round(8 * density); vertical = Math.round(4 * density); radius = 24 * density;
                 boolean dark = (mode & 0x30) == 0x20;
                 border.configure(horizontal, vertical, radius, density,
-                        MonetUiTheme.color(row.getContext(), MonetPalette.Role.DIVIDER, dark ? 0x38ffffff : 0x22000000));
+                        MonetUiTheme.color(row.getContext(), MonetPalette.Role.DIVIDER, dark ? 0x38ffffff : 0x22000000),
+                        runtime.glass, dark);
                 row.invalidateOutline();
             }
             if (row.getOutlineProvider() != this) row.setOutlineProvider(this);
             if (!row.getClipToOutline()) row.setClipToOutline(true);
+            if (runtime.shadow > 0) {
+                float elevation = row.getElevation();
+                if (!Float.isNaN(appliedElevation) && elevation != appliedElevation) originalElevation = elevation;
+                appliedElevation = originalElevation + runtime.shadow * 2f * density;
+                if (elevation != appliedElevation) row.setElevation(appliedElevation);
+            }
             size(row);
         }
 
@@ -301,6 +319,7 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
             int x = Math.min(horizontal, row.getWidth() / 4), y = Math.min(vertical, row.getHeight() / 4);
             outline.setRoundRect(x, y, row.getWidth() - x, row.getHeight() - y,
                     Math.min(radius, (row.getHeight() - 2 * y) / 2f));
+            outline.setAlpha(1f); // Hardware shadow opacity, independent from background alpha.
         }
 
         @Override public void onLayoutChange(View row, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
@@ -315,6 +334,9 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
                 row.setOutlineProvider(originalOutline);
                 if (row.getClipToOutline()) row.setClipToOutline(originalClip);
             }
+            // A native/foreign later Z write is not ours to undo. Keep translationZ untouched.
+            if (!Float.isNaN(appliedElevation) && row.getElevation() == appliedElevation)
+                row.setElevation(originalElevation);
             if (row.getTag(ROW_TAG) == this) row.setTag(ROW_TAG, null);
         }
     }
@@ -322,24 +344,44 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
     private static final class Border extends Drawable {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF rectangle = new RectF();
-        private int horizontal, vertical;
-        private float radius;
+        private final RectF inner = new RectF();
+        private int horizontal, vertical, color;
+        private float radius, density;
+        private boolean glass, dark;
+        private Shader lighting;
         Border() { paint.setStyle(Paint.Style.STROKE); }
-        void configure(int horizontal, int vertical, float radius, float stroke, int color) {
+        void configure(int horizontal, int vertical, float radius, float density, int color, boolean glass, boolean dark) {
             this.horizontal = horizontal; this.vertical = vertical; this.radius = radius;
-            paint.setStrokeWidth(stroke); paint.setColor(color);
+            this.density = density; this.color = color; this.glass = glass; this.dark = dark;
             onBoundsChange(getBounds());
             invalidateSelf();
         }
         @Override protected void onBoundsChange(Rect bounds) {
-            float half = paint.getStrokeWidth() / 2f;
+            float half = density / 2f;
             int x = Math.min(horizontal, bounds.width() / 4), y = Math.min(vertical, bounds.height() / 4);
             rectangle.set(x + half, y + half, bounds.right - x - half, bounds.bottom - y - half);
+            inner.set(rectangle.left + 2 * density, rectangle.top + 2 * density,
+                    rectangle.right - 2 * density, rectangle.bottom - 2 * density);
+            // Only geometry/configuration changes allocate a shader, never bind/draw.
+            lighting = glass && !rectangle.isEmpty() ? new LinearGradient(0, rectangle.top, 0, rectangle.bottom,
+                    new int[]{dark ? 0xb3ffffff : 0xe6ffffff, 0x10ffffff, dark ? 0x70000000 : 0x48000000},
+                    new float[]{0, .45f, 1}, Shader.TileMode.CLAMP) : null;
         }
         @Override public void draw(Canvas canvas) {
-            if (!rectangle.isEmpty()) {
-                float rounded = Math.min(radius, rectangle.height() / 2f);
+            if (rectangle.isEmpty()) return;
+            float rounded = Math.min(radius, rectangle.height() / 2f);
+            paint.setShader(null); paint.setStrokeWidth(density); paint.setColor(color);
+            canvas.drawRoundRect(rectangle, rounded, rounded, paint);
+            if (lighting != null) {
+                // Edge-only optics leave labels, avatars, unread badges and native press state clear.
+                paint.setColor(0xffffffff); paint.setShader(lighting);
                 canvas.drawRoundRect(rectangle, rounded, rounded, paint);
+                if (!inner.isEmpty()) {
+                    paint.setAlpha(72); paint.setStrokeWidth(3 * density);
+                    float innerRadius = Math.max(0, rounded - 2 * density);
+                    canvas.drawRoundRect(inner, innerRadius, innerRadius, paint);
+                }
+                paint.setShader(null);
             }
         }
         @Override public void setAlpha(int alpha) { paint.setAlpha(alpha); invalidateSelf(); }

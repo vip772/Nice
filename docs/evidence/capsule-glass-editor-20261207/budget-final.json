@@ -1,0 +1,22 @@
+{
+  "features": 64,
+  "cache_bytes": 778280960,
+  "cache_limit": 778313728,
+  "cache_entries": 22464,
+  "modify": 523,
+  "handles": 1326,
+  "owned": 499,
+  "observe": 32,
+  "after": 247,
+  "scoped": 6,
+  "tasks": 147,
+  "capabilities": 66,
+  "capsule_bytes": 532480,
+  "head_before": "b1817cf6e4cce4269305926ab5e93a8f046352ba",
+  "previous_capsule_bytes": 270336,
+  "delta": 262144,
+  "previous_cache_bytes": 778018816,
+  "previous_cache_limit": 778051584,
+  "remaining": 32768,
+  "boundary": "Production FeatureDefinitions/FeatureResourcePlan through final SDK classes; admission weights, not measured RAM."
+}

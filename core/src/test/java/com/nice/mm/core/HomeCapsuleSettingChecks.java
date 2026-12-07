@@ -14,11 +14,23 @@ public final class HomeCapsuleSettingChecks {
         check(!definition.enabledIn(schema.defaults()));
         check(FeatureCatalog.search(HomeCapsuleSettings.TITLE).size() == 1);
         check(FeatureCatalog.search(HomeCapsuleSettings.TITLE).get(0).route().equals(HomeCapsuleSettings.ROUTE));
+        check(schema.defaults().get(HomeCapsuleSettings.SHADOW.id()).equals(2));
+        check(schema.defaults().get(HomeCapsuleSettings.GLASS.id()).equals(false));
+        for (int invalid : new int[]{-1, 5}) {
+            var values = new HashMap<String, Object>(schema.defaults());
+            values.put(HomeCapsuleSettings.SHADOW.id(), invalid);
+            try { ConfigCodec.encode(schema, values, false); throw new AssertionError("invalid shadow accepted"); }
+            catch (IllegalArgumentException expected) { }
+        }
         for (boolean enabled : new boolean[]{false, true}) for (boolean backup : new boolean[]{false, true}) {
             var input = new HashMap<String, Object>(schema.defaults());
             input.put(HomeCapsuleSettings.ENABLED.id(), enabled);
+            input.put(HomeCapsuleSettings.SHADOW.id(), 4);
+            input.put(HomeCapsuleSettings.GLASS.id(), true);
             var restored = ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(schema, input, backup), backup);
             check(definition.enabledIn(restored) == enabled);
+            check(restored.get(HomeCapsuleSettings.SHADOW.id()).equals(4));
+            check(restored.get(HomeCapsuleSettings.GLASS.id()).equals(true));
             for (var other : FeatureDefinitions.all()) if (!other.id().equals(definition.id()))
                 check(other.enabledIn(restored) == other.enabled().defaultValue());
         }

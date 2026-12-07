@@ -14,4 +14,15 @@ internal fun HomeCapsulePage(model: SettingsModel) {
             model.update(S.ENABLED, it)
         }
     }
+    if (model.value(S.ENABLED)) {
+        MonitorSection("外观调节") {
+            PaymentChoiceRow("阴影强度", model.value(S.SHADOW),
+                listOf("关闭", "轻微", "适中", "明显", "较强"), !model.busy) {
+                model.update(S.SHADOW, it)
+            }
+            MonitorSwitchRow("液态玻璃", model.value(S.GLASS), !model.busy) {
+                model.update(S.GLASS, it)
+            }
+        }
+    }
 }

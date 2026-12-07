@@ -214,6 +214,53 @@ public final class HomeCapsuleChecks {
         }
         System.out.println("PASS two-list boundary/third refusal, exact Launcher scope, folder rows and native exception identity");
     }
+    private static Object field(Object value, String name) throws Exception {
+        Field member = value.getClass().getDeclaredField(name); member.setAccessible(true); return member.get(value);
+    }
+    private static void shadowAndGlass() throws Throwable {
+        for (boolean glass : new boolean[]{false, true}) for (int level = 0; level <= 4; level++) try (Run run = new Run()) {
+            run.values.put(HomeCapsuleSettings.GLASS.id(), glass);
+            run.values.put(HomeCapsuleSettings.SHADOW.id(), level);
+            View row = run.row(); row.setElevation(3f);
+            for (int round = 0; round < 24; round++) {
+                run.apply(true); run.bind("jo5.y0", row);
+                check(row.getElevation() == 3f + level * 2, "native baseline plus configured shadow, no accumulation");
+                Object state = row.getTag(TAG), border = field(state, "border");
+                Object lighting = field(border, "lighting");
+                check((lighting != null) == glass, "glass independent from shadow");
+                for (int bind = 0; bind < 12; bind++) {
+                    run.bind("jo5.y0", row);
+                    ((android.graphics.drawable.Drawable) border).draw(new android.graphics.Canvas());
+                }
+                check(field(border, "lighting") == lighting, "stable binding/draw reuses gradient");
+                row.layout(0, 0, 800, 160);
+                ui(() -> row.layouts.forEach(listener -> listener.onLayoutChange(row, 0, 0, 800, 160, 0, 0, 400, 80)));
+                check(!glass || field(border, "lighting") != lighting, "geometry updates cached shader once");
+                row.layout(0, 0, 400, 80);
+                ui(() -> row.layouts.forEach(listener -> listener.onLayoutChange(row, 0, 0, 400, 80, 0, 0, 800, 160)));
+                run.apply(false);
+                check(row.getElevation() == 3f, "disable restores native elevation");
+            }
+            run.apply(true); run.bind("jo5.y0", row);
+            row.setElevation(19f); run.apply(false);
+            check(row.getElevation() == 19f, "foreign late elevation preserved on close");
+            row.setElevation(3f); run.apply(true); run.bind("jo5.y0", row);
+            row.setElevation(17f); run.bind("jo5.y0", row);
+            check(row.getElevation() == 17f + level * 2, "native rebound elevation becomes new baseline");
+            run.apply(false); check(row.getElevation() == 17f, "rebound baseline restored");
+            check(run.errors.isEmpty(), "no shadow/glass errors after disable");
+        }
+        try (Run run = new Run()) {
+            View row = run.row(); run.apply(true); run.bind("jo5.y0", row);
+            Object old = row.getTag(TAG);
+            run.values.put(HomeCapsuleSettings.SHADOW.id(), 4);
+            run.values.put(HomeCapsuleSettings.GLASS.id(), true); run.flush();
+            run.bind("jo5.y0", row);
+            check(row.getTag(TAG) != old && row.getElevation() == 8f, "configuration replaces generation without Z stacking");
+            check(field(field(row.getTag(TAG), "border"), "lighting") != null, "new generation glass active");
+        }
+        System.out.println("PASS all shadow/glass modes, 240 toggles, native/foreign Z, shader reuse/resize and config restart");
+    }
     private static void sharing() throws Throwable {
         for (String name : List.of("jo5.y0", "com.tencent.mm.ui.conversation.o2")) {
             Method target = binding(name);
@@ -242,7 +289,7 @@ public final class HomeCapsuleChecks {
         System.out.println("PASS every directly admitted home-binding consumer, both enable/close orders, native once and independent subscriptions");
     }
     public static void main(String[] args) throws Throwable {
-        repeatAndRestore(); exactScopeAndForeignWrites(); replayAndFailure(); capacity(); listCapacityAndScope(); sharing();
+        repeatAndRestore(); exactScopeAndForeignWrites(); replayAndFailure(); capacity(); listCapacityAndScope(); shadowAndGlass(); sharing();
         System.out.println("PASS homepage capsule " + assertions + " assertions; ART/pixels/long-term performance unverified");
     }
 }

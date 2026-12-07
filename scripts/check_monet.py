@@ -70,6 +70,7 @@ def main():
     suites.add_argument("--cached-mount", nargs="?", const="all", choices=("all", "launcher", "standalone", "quota", "boundaries", "traversal", "work"), help="verify cached post-layout chat mounts prepare before off-window display-list recording")
     suites.add_argument("--background-ownership", nargs="?", const="all", choices=("all", "native-first", "native-later", "tint-cleared", "selector-clear", "boundaries", "cached-detach", "null-generated"), help="verify actual Paint filters, selector leaves, native tint reset and compare-only restoration")
     suites.add_argument("--bubble-source", nargs="?", const="all", choices=("all", "xml", "transition", "bounds", "templates", "theme-key", "theme-publish"), help="verify device-evidenced XML background sources and cached patch reuse using JVM doubles")
+    suites.add_argument("--editor-palette", action="store_true", help="verify 3180 native photo-editor swatches and surrounding theme isolation")
     options = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="nice-monet-jvm-") as temporary:
         output = Path(temporary)
@@ -99,6 +100,8 @@ def main():
         subprocess.run(["javac", "--release", "17", "-encoding", "UTF-8", "-d", str(output),
                         "@" + str(arguments)], check=True)
         java = ["java", "-ea", "-cp", str(output)]
+        if options.editor_palette:
+            return subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetEditorPaletteChecks"]).returncode
         if options.gallery:
             return subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetGalleryChecks"]).returncode
         if options.edit_menu:
@@ -160,6 +163,7 @@ def main():
         if result.returncode:
             return result.returncode
         if not options.window_only:
+            subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetEditorPaletteChecks"], check=True)
             subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetGalleryChecks"], check=True)
             subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetEditMenuChecks"], check=True)
             subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetPerformanceChecks", "all"], check=True)

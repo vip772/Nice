@@ -1,0 +1,121 @@
+{
+  "baseline": "b1817cf6e4cce4269305926ab5e93a8f046352ba",
+  "branch": "dev",
+  "version_name": "1.0.139",
+  "version_code": 148,
+  "status": "Source and allowed local checks complete; actual Git publication is recorded outside the repository in the fixed backup receipt.",
+  "checks": [
+    {
+      "check": "sdk-final",
+      "command": "NICE_SDK_OUTPUT=/tmp/nice-capsule-glass-20261207/sdk-final python3 scripts/check_payment_page_sdk.py",
+      "returncode": 0,
+      "log": "logs/sdk-final.log",
+      "boundary": "1010 production inputs, 55 AAR requirements; SDK/API102/Compose only"
+    },
+    {
+      "check": "project-complete",
+      "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH python3 scripts/check_project.py",
+      "returncode": 0,
+      "log": "logs/project-complete.log",
+      "boundary": "JDK17 project checks and JVM guardrails, not Android/R8"
+    },
+    {
+      "check": "capsule-final",
+      "command": "python3 scripts/check_home_capsule.py --sdk-classes /tmp/nice-capsule-glass-20261207/sdk-final --work /tmp/nice-capsule-glass-20261207/runtime-final",
+      "returncode": 0,
+      "log": "logs/capsule-final.log",
+      "boundary": "32732 assertions; platform and native method bodies are JVM doubles"
+    },
+    {
+      "check": "monet-final",
+      "command": "python3 scripts/check_monet.py",
+      "returncode": 0,
+      "log": "logs/monet-final.log",
+      "boundary": "Full Monet JVM suite including 2930 editor-palette and 216 gallery assertions; no device pixels"
+    },
+    {
+      "check": "restore-complete",
+      "command": "NICE_HOME_CAPSULE_APPEARANCE_COMPAT_REPORT=/tmp/nice-capsule-glass-20261207/appearance-complete.json NICE_CONFIG_STORE_COMPAT_REPORT=/tmp/nice-capsule-glass-20261207/historical-complete.json NICE_NEW_GROUP_MUTE_COMPAT_REPORT=/tmp/nice-capsule-glass-20261207/group-complete.json python3 scripts/check_payment_restore_runtime.py",
+      "returncode": 0,
+      "log": "logs/restore-complete.log",
+      "boundary": "Real previous/current store/archive/media; AtomicFile/SQLite/PNG/IPC doubles"
+    },
+    {
+      "check": "home-final",
+      "command": "NICE_HOME_SDK=/tmp/nice-capsule-glass-20261207/sdk-final NICE_HOME_WORK=/tmp/nice-capsule-glass-20261207/home-final python3 scripts/check_home_extension.py",
+      "returncode": 0,
+      "log": "logs/home-final.log",
+      "boundary": "11 related consumers, 121 physical targets, 80 graph reopens; JVM/native doubles"
+    },
+    {
+      "check": "cold-final",
+      "command": "python3 scripts/check_home_cold_start.py --sdk-classes /tmp/nice-capsule-glass-20261207/sdk-final --work /tmp/nice-capsule-glass-20261207/cold-final",
+      "returncode": 0,
+      "log": "logs/cold-final.log",
+      "boundary": "Home 500 and immersive 140 assertions; not historical device root cause"
+    },
+    {
+      "check": "choice-final",
+      "command": "python3 scripts/check_choice_ui.py",
+      "returncode": 0,
+      "log": "logs/choice-final.log",
+      "boundary": "Production Activities/model and static layout protocol; Compose rendering/Binder/touch unverified"
+    }
+  ],
+  "historical_checks": [
+    {
+      "check": "editor-before",
+      "returncode": 1,
+      "status": "Expected old-production negative control",
+      "log": "logs/editor-before.log"
+    },
+    {
+      "check": "editor-after",
+      "returncode": 0,
+      "status": "Initial 2882 assertions, superseded by final full Monet 2930 assertions",
+      "log": "logs/editor-after.log"
+    },
+    {
+      "check": "project-final",
+      "returncode": null,
+      "status": "Cancelled by tool timeout (KeyboardInterrupt), not a pass; original retained in local backup"
+    }
+  ],
+  "configuration": {
+    "previous": "b1817cf6e4cce4269305926ab5e93a8f046352ba",
+    "formats": [
+      3,
+      3
+    ],
+    "minimum_published_compatible_baseline": null,
+    "reports": [
+      "appearance-complete-2.json",
+      "appearance-complete-4.json"
+    ],
+    "cases_per_report": 8,
+    "attachments_per_case": 4
+  },
+  "budget": "budget-final.json",
+  "device_status": {
+    "base_capsule_previous_round": "User accepted",
+    "new_shadow_glass": "Pending",
+    "editor_palette_fix": "Pending",
+    "Android_R8": "Not run locally",
+    "ART_touch_pixels": "Pending",
+    "same_condition_60min_performance": "Pending"
+  },
+  "fixed_backup": "/storage/emulated/0/1-Nice备份/capsule-glass-editor-20261207/",
+  "not_performed": [
+    "Gradle",
+    "APK build",
+    "WeChat UI operation",
+    "CI polling"
+  ],
+  "final_review": {
+    "command": "python3 /tmp/nice-capsule-glass-20261207/final-static.py",
+    "returncode": 0,
+    "receipt": "final-static.json",
+    "log": "logs/final-static.log",
+    "boundary": "Reference/evidence/current production input consistency only; not a new SDK compilation."
+  }
+}

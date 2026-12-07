@@ -98,3 +98,13 @@ with tempfile.TemporaryDirectory(prefix='nice-restore-') as tmp:
                                     capsule_report,
                                     baseline='9b13766743d5a8cee6d955bd00505438b255e390',
                                     feature='home_capsule_list.enabled')
+
+    appearance_report = os.environ.get('NICE_HOME_CAPSULE_APPEARANCE_COMPAT_REPORT')
+    if appearance_report:
+        for level in (2, 4):
+            report = Path(appearance_report).with_name(Path(appearance_report).stem + '-' + str(level) + '.json')
+            check_direct_store_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android),
+                                        report, baseline='b1817cf6e4cce4269305926ab5e93a8f046352ba',
+                                        feature='home_capsule_list.glass',
+                                        integer_feature='home_capsule_list.shadow', integer_value=level,
+                                        parent_feature='home_capsule_list.enabled')

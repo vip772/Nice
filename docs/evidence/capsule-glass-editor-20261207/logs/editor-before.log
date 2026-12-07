@@ -1,0 +1,6 @@
+Production sources: working tree
+Exception in thread "main" java.lang.AssertionError: all native swatches, including white/black/grey, remain exact
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)
+	at com.nice.mm.runtime.host.monet.MonetEditorPaletteChecks.check(MonetEditorPaletteChecks.java:19)
+	at com.nice.mm.runtime.host.monet.MonetEditorPaletteChecks.palette(MonetEditorPaletteChecks.java:53)
+	at com.nice.mm.runtime.host.monet.MonetEditorPaletteChecks.main(MonetEditorPaletteChecks.java:75)

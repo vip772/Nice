@@ -1,0 +1,2 @@
+Production sources: working tree
+PASS native editor palette 2882 assertions; 11 native colors, 48 cycles, theme coexistence, reuse/reattach/cleanup. Not device pixels.

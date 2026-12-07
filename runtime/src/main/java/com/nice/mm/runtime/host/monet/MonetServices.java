@@ -99,6 +99,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private static final String CHAT_FOOTER_HOST = "com.tencent.mm.pluginsdk.ui.chat.ChatFooter";
     private static final int CHAT_BACKGROUND_MASK_ID = 0x7f0a0867;
     private static final int GALLERY_PRESENTATION_ID = 0x7f0a17af; // 3180 bk6/cn9, ImageGalleryUI
+    private static final int EDITOR_COLOR_ID = 0x7f0a0b2b; // 3180 dco pu9
+    private static final int EDITOR_COLOR_RING_ID = 0x7f0a0b2c; // 3180 dco pu_
     private static final int ME_ROOT_ID = 0x7f0a5403;
     private static final int ME_LIST_HOST_ID = 0x7f0a6c40;
     private static final int ME_STORY_BACKDROP_ID = 0x7f0a55b9;
@@ -4957,6 +4959,12 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     }
 
     private boolean foreignNode(View view) {
+        // 3180 dco / n14.a,c: pu9 is the selected drawing color, pu_ its white ring.
+        // They are image-editing content, not chrome. IDs work before Recycler attach
+        // too: n14.c mutates the same GradientDrawable during native holder rebinds.
+        if ((view.getId() == EDITOR_COLOR_ID && view.getClass() == View.class)
+                || (view.getId() == EDITOR_COLOR_RING_ID && view.getClass() == android.widget.FrameLayout.class))
+            return true;
         if (view.getId() == CHAT_BACKGROUND_MASK_ID && inChat(view)) return true;
         // bk6 owns one media composition: black ght, dark masks and white cdk controls.
         // Its apparent "surfaces" are content backdrops, not independently themeable chrome.

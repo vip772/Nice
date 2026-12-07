@@ -1,0 +1,15 @@
+{
+  "result": "PASS",
+  "production_inputs": 1010,
+  "production_changed_files": [
+    "app/src/main/java/com/nice/mm/ui/HomeCapsulePage.kt",
+    "core/src/main/java/com/nice/mm/core/feature/HomeCapsuleSettings.java",
+    "runtime/src/main/java/com/nice/mm/runtime/host/homecapsule/HomeCapsuleRuntime.java",
+    "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java"
+  ],
+  "evidence_log_codes": "8 of 8 returncode 0",
+  "appearance_reports": "2 reports, 8 cases each",
+  "difference_check": 0,
+  "version": "1.0.139 (148)",
+  "boundary": "Static final identity/evidence/reference check; reuses prior SDK/JVM results, not a new compile or device acceptance."
+}
