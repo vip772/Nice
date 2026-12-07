@@ -1,0 +1,230 @@
+{
+  "baseline": "a78e3d02b829b2718558952096c658109cc1c1a5",
+  "current": "worktree",
+  "device_acceptance": false,
+  "checks": [
+    {
+      "name": "sdk-first",
+      "exit": 1,
+      "command": "historical attempt; full command retained with external log",
+      "summary": [
+        "/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/homecapsule/HomeCapsuleRuntime.java:226: error: row has private access in Shadow",
+        "PASS actual AAR manifest/metadata requirements: 55 libraries"
+      ]
+    },
+    {
+      "name": "sdk2",
+      "exit": 0,
+      "command": "historical attempt; full command retained with external log",
+      "summary": [
+        "PASS actual AAR manifest/metadata requirements: 55 libraries",
+        "PASS compiled renderer calls its own HomeBarContent; zero ComposeView.Content calls",
+        "PASS all app/runtime SDK/Compose compilation; 1026 unchanged inputs; no duplicate classes; /tmp/nice-sns-card-20261207/sdk2/report",
+        "PASS complete production SDK/API102/Compose check; compatibility receipt: /tmp/nice-sns-card-20261207/sdk2/validation.json"
+      ]
+    },
+    {
+      "name": "sdk3",
+      "exit": 0,
+      "command": "NICE_SDK_OUTPUT=<work>/sdk3 python3 scripts/check_payment_page_sdk.py",
+      "summary": [
+        "PASS actual AAR manifest/metadata requirements: 55 libraries",
+        "PASS compiled renderer calls its own HomeBarContent; zero ComposeView.Content calls",
+        "PASS all app/runtime SDK/Compose compilation; 1026 unchanged inputs; no duplicate classes; /tmp/nice-sns-card-20261207/sdk3/report",
+        "PASS complete production SDK/API102/Compose check; compatibility receipt: /tmp/nice-sns-card-20261207/sdk3/validation.json"
+      ]
+    },
+    {
+      "name": "project-first",
+      "exit": 1,
+      "command": "historical attempt; full command retained with external log",
+      "summary": [
+        "PASS configuration forward compatibility 88 assertions",
+        "PASS hot-update schema/backup/upgrade/process-family/optional DEX/strict API/error/capacity: 39 assertions; no ART acceptance",
+        "Exception in thread \"main\" java.lang.AssertionError: Catalog membership",
+        "PASS: business feature resource guardrails and prohibited-code fixtures"
+      ]
+    },
+    {
+      "name": "project-second",
+      "exit": 1,
+      "command": "historical attempt; full command retained with external log",
+      "summary": [
+        "PASS: cleanup order, failure isolation, idempotence, late handles, capacity, 100 ownership/close races, config validation",
+        "PASS: lifecycle rollback/reopen/generation, registry compatibility/safety, backup corruption/type/size/exclusion, task capacity/cancel/completion",
+        "Exception in thread \"main\" java.lang.AssertionError",
+        "PASS: business feature resource guardrails and prohibited-code fixtures"
+      ]
+    },
+    {
+      "name": "project-third",
+      "exit": 1,
+      "command": "historical attempt; full command retained with external log",
+      "summary": [
+        "PASS group real-name suffix core: 3929 assertions; 18 settings, 64 flag states, Kotlin text/color/weight semantics, local/backup round trips, missing-field migration and invalid/corrupt payload rejection; no native/UI acceptance",
+        "PASS: removed features/toggles absent, explicit legacy migration, corrupted backup rejection and opaque format-3 preservation, search catalog, logging and SNS defaults/persistence/backup/migration",
+        "Exception in thread \"main\" java.lang.AssertionError: Explicit membership MOMENTS",
+        "PASS: business feature resource guardrails and prohibited-code fixtures"
+      ]
+    },
+    {
+      "name": "project-final",
+      "exit": 0,
+      "command": "python3 scripts/check_project.py",
+      "summary": [
+        "PASS targeted friend-direct query compilation and real SQLite/JVM regression.",
+        "PASS: business feature resource guardrails and prohibited-code fixtures",
+        "PASS: XML, application identity and initial source boundary guardrails",
+        "PASS: no launcher or LSP settings entry, retired sample feature"
+      ]
+    },
+    {
+      "name": "card-first",
+      "exit": 1,
+      "command": "historical attempt; full command retained with external log",
+      "summary": [
+        "PASS retained SDK input identity: 1026 current production files; reused compilation, not a fresh build",
+        "Exception in thread \"main\" java.lang.AssertionError: active without errors"
+      ]
+    },
+    {
+      "name": "card-second",
+      "exit": 0,
+      "command": "historical attempt; full command retained with external log",
+      "summary": [
+        "PASS retained SDK input identity: 1026 current production files; reused compilation, not a fresh build",
+        "PASS Moments card 1572 assertions: grouping, memory list/header offset, reuse/recycle, hot-enable, geometry, 24 toggles, shared observer/home 20 rounds, failure/debt/capacity. No ART/pixel claim.",
+        "PASS retained SDK input identity: 1026 current production files; reused compilation, not a fresh build",
+        "PASS current-source Moments card checks; Android/native method bodies are doubles, not device acceptance"
+      ]
+    },
+    {
+      "name": "card-combined",
+      "exit": 1,
+      "command": "historical attempt; full command retained with external log",
+      "summary": [
+        "/tmp/nice-sns-card-20261207/card-combined/src/com/nice/mm/runtime/host/monet/MonetUiTheme.java:148: error: cannot find symbol",
+        "/tmp/nice-sns-card-20261207/card-combined/src/com/nice/mm/runtime/host/monet/MonetUiTheme.java:149: error: cannot find symbol",
+        "/tmp/nice-sns-card-20261207/card-combined/src/com/nice/mm/runtime/host/monet/MonetUiTheme.java:170: error: no suitable method found for putExtra(String,int[])",
+        "/tmp/nice-sns-card-20261207/card-combined/src/com/nice/mm/runtime/host/monet/MonetUiTheme.java:178: error: cannot find symbol"
+      ]
+    },
+    {
+      "name": "card-combined2",
+      "exit": 1,
+      "command": "historical attempt; full command retained with external log",
+      "summary": [
+        "PASS retained SDK input identity: 1026 current production files; reused compilation, not a fresh build",
+        "/tmp/nice-sns-card-20261207/card-combined2/src/com/tencent/mm/plugin/taskbar/ui/TaskBarContainer.java:1: error: cannot find symbol",
+        "/tmp/nice-sns-card-20261207/card-combined2/src/com/tencent/mm/plugin/taskbar/ui/TaskBarContainer.java:1: error: cannot find symbol"
+      ]
+    },
+    {
+      "name": "card-combined3",
+      "exit": 0,
+      "command": "historical attempt; full command retained with external log",
+      "summary": [
+        "PASS retained SDK input identity: 1026 current production files; reused compilation, not a fresh build",
+        "PASS Moments card 1572 assertions: grouping, memory list/header offset, reuse/recycle, hot-enable, geometry, 24 toggles, shared observer/home 20 rounds, failure/debt/capacity. No ART/pixel claim.",
+        "PASS retained SDK input identity: 1026 current production files; reused compilation, not a fresh build",
+        "PASS current-source Moments card checks; Android/native method bodies are doubles, not device acceptance"
+      ]
+    },
+    {
+      "name": "card-integration",
+      "exit": 0,
+      "command": "python3 scripts/check_sns_card.py --sdk-classes <work>/sdk3 --work <new-empty-path>",
+      "summary": [
+        "PASS Moments card 1572 assertions: grouping, memory list/header offset, reuse/recycle, hot-enable, geometry, 24 toggles, shared observer/home 20 rounds, failure/debt/capacity. No ART/pixel claim.",
+        "PASS Moments integration 179 assertions: real anti-recall installer 20 cycles/both orders, four install failures, weighted refusal, unhook/dispatch/cleanup debt, coalescing, late callbacks, two/three lists. Native/Android doubles; no device claim.",
+        "PASS retained SDK input identity: 1026 current production files; reused compilation, not a fresh build",
+        "PASS current-source Moments card checks; Android/native method bodies are doubles, not device acceptance"
+      ]
+    },
+    {
+      "name": "home-first",
+      "exit": 0,
+      "command": "python3 scripts/check_home_capsule.py --sdk-classes <work>/sdk2 --work <work>/home-first",
+      "summary": [
+        "PASS card actual pin groups, single/all/empty, offscreen/header/recycle/pin changes, both styles and 240 restarts; legacy card source unsupported explicitly",
+        "PASS card side-edge draw commands: both groups/head/middle/tail/single, unequal heights, five densities, five shadow levels and both glass states; not GPU pixels",
+        "PASS homepage capsule 59600 assertions; ART/pixels/long-term performance unverified",
+        "PASS actual capsule owner and shared managers; unchanged source inputs; JVM bodies, not device acceptance"
+      ]
+    },
+    {
+      "name": "config",
+      "exit": 0,
+      "command": "NICE_SNS_CARD_COMPAT_REPORT=<report> NICE_CONFIG_COMPAT_FEATURE=sns_card.enabled NICE_CONFIG_STORE_COMPAT_REPORT=<report2> python3 scripts/check_payment_restore_runtime.py",
+      "summary": [
+        "PASS HomeBar PNG import/restore: 18 settings, four icon + four label backup roundtrip, disabled customization preserves saved appearance and attachments, legacy defaults, icon-only attachment references, wrong type/missing/corrupt/oversized rejection preserves config, 256x128 aspect and ARGB alpha, worker scratch cleanup",
+        "PASS 2 actual historical/current ConfigStore import/edit/export/re-upgrade roundtrips; new feature on/off, old edits + Unicode preserved, 4 disabled icons byte-identical; explicit platform/SQLite/PNG doubles, not device acceptance",
+        "PASS direct previous/current retained storage and backup: 4 cases, 4 attachments each; no conversion required",
+        "PASS direct previous/current retained storage and backup: 8 cases, 4 attachments each; no conversion required"
+      ]
+    },
+    {
+      "name": "sns",
+      "exit": 0,
+      "command": "NICE_SDK_CLASSES=<work>/sdk3 NICE_SNS_WORK=<work>/sns python3 scripts/check_sns_recall.py",
+      "summary": [
+        "PASS installed mode=2 physical=4 sharedWrites=0 sharedQueries=0",
+        "PASS installed mode=3 physical=27 sharedWrites=3 sharedQueries=10",
+        "PASS real SNS ResourceScope peak 32/32 with first worker; 33rd object closed/rejected; install rollback and normal close release all budgets/hooks; no capacity-test Hook injected",
+        "PASS SNS production installer, reflection codec, deletion evidence and shared adapters; native bodies are explicit JVM doubles"
+      ]
+    },
+    {
+      "name": "payment",
+      "exit": 0,
+      "command": "NICE_PAYMENT_RUNTIME_CHECKS=1 python3 scripts/check_payment_joint_sdk.py --sdk-classes <work>/sdk3",
+      "summary": [
+        "PASS: shared scoped hooks: two owners, nesting, cross-thread isolation, finally cleanup, closed rejection, 20 reopen cycles, install rollback",
+        "PASS: real anti-recall installer/API102 chain blocks incoming, passes self/invalid, late generation falls through, 20 reopen cycles",
+        "PASS: API102 mutation, exclusive target, unhook/reopen, pre/post failure fallback executes native once, native failure propagation, install rollback",
+        "PASS verified retained SDK output and payment runtime checks; no fresh production compilation or device acceptance"
+      ]
+    },
+    {
+      "name": "balance",
+      "exit": 0,
+      "command": "python3 scripts/check_balance_coexistence.py --sdk-classes <work>/sdk3",
+      "summary": [
+        "PASS complete production installers: both install/close orders, existing=76 / balance=11 / combined=87 fixture targets (message adds 3 unique; swipe adds 7 unique; chat bindings shared), independent config, direct/nested Ticker, 80 full reopen cycles, no hook/cache/handle/listener residue",
+        "PASS each existing feature with balance: both enable orders, both isolated close paths and retained native-handle identities",
+        "PASS 11 balance install failures preserve full existing graph; all seven existing installer failures preserve active balance; successful explicit retry and zero residue",
+        "PASS full production coexistence and exact physical-owner budgets; SDK/API102 and JVM fixtures only, no device acceptance"
+      ]
+    },
+    {
+      "name": "host",
+      "exit": 0,
+      "command": "python3 scripts/check_host_runtime_status.py",
+      "summary": [
+        "PASS production HostRuntime + real control/registry + RuntimeDiagnostics: startup failure, failed-feature truth, event recovery, delayed error after recovery, unchanged-state suppression, config loss/reconnect, reset isolation, close, report failure/retry, persisted current error, out-of-order/session rejection; explicit platform/API/services/installers doubles, not device acceptance"
+      ]
+    },
+    {
+      "name": "plugin-script",
+      "exit": 0,
+      "command": "python3 scripts/check_plugin_script.py",
+      "summary": [
+        "PASS real BeanShell load/unload/message/resume/missing callbacks, local state, 20 reopen cycles, process/file/network/thread/reflection/internal-access denial",
+        "PASS non-cooperative real BeanShell loop terminates with its process; JVM process boundary is not Android isolated-service acceptance"
+      ]
+    },
+    {
+      "name": "plugin-services",
+      "exit": 0,
+      "command": "python3 scripts/check_plugin_services.py",
+      "summary": [
+        "PASS production management with platform off: list/delete and selected refusal; native file selector/wrapper intent, full attachment ZIP, four-archive cache refusal, lazy expiry and undelivered launch cancellation on close; explicit provider/OpenSDK/PendingIntent doubles, no sends",
+        "PASS production plugin broker/isolated services: UID/session authentication, four-slot cap, separate bindings, per-plugin stop/death isolation, shutdown acknowledgement after death, late/dead callbacks, 20 cycles, load/event/unload and watchdog cancellation (platform doubles)",
+        "PASS production isolated-service watchdog requests process exit for a real non-cooperative BeanShell loop; kill syscall is a platform double",
+        "PASS service-body regression with real interpreter; Android Binder/UID/SELinux/kill behavior remains pending device validation"
+      ]
+    }
+  ],
+  "final_suite_report": "../recall-enqueue-20261207/results.json",
+  "stage_note": "Historical card phase; latest SDK/current-source checks and unified Git delivery are in final_suite_report."
+}

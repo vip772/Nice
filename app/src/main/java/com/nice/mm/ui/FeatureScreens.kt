@@ -78,6 +78,10 @@ internal object FeatureScreens {
             SnsFakePage(model, route, navigate)
             return
         }
+        if (route == com.nice.mm.core.feature.SnsCardSettings.ROUTE) {
+            SnsCardPage(model)
+            return
+        }
         if (route == SnsAntiRecallSettings.ROUTE || route.startsWith(SnsAntiRecallSettings.ROUTE + "/")) {
             SnsAntiRecallPage(model)
             return
@@ -395,6 +399,10 @@ internal object FeatureScreens {
                         style = MaterialTheme.typography.titleMedium)
                 }
             } else if (category == Categories.MOMENTS) {
+                OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.SnsCardSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(com.nice.mm.core.feature.SnsCardSettings.TITLE, Modifier.padding(16.dp),
+                        style = MaterialTheme.typography.titleMedium)
+                }
                 SnsFakeNavigation.entries.forEach { (route, title) ->
                     OutlinedCard(onClick = { navigate(route) }, modifier = Modifier.fillMaxWidth()) {
                         Text(title, Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)

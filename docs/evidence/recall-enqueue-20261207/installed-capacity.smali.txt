@@ -1,0 +1,57 @@
+# Read-only installed Nice 1.0.139/148 APK; extracted RecallNotices.enqueue branch.
+    return-void
+
+    #@80
+    .line 129
+    :cond_80
+    iget-object v6, p0, Lcom/nice/mm/runtime/features/antirecall/RecallNotices;->pending:Ljava/util/Set;
+
+    .line 130
+    #@82
+    .line 131
+    invoke-interface {v6}, Ljava/util/Set;->size()I
+
+    .line 132
+    .line 133
+    #@85
+    .line 134
+    move-result v6
+
+    #@86
+    .line 135
+    const/4 v7, 0x4
+
+    #@87
+    .line 136
+    if-ge v6, v7, :cond_ba
+
+    .line 137
+    #@89
+
+    return-void
+
+    #@ba
+    .line 187
+    :cond_ba
+    new-instance p0, Ljava/util/concurrent/RejectedExecutionException;
+
+    .line 188
+    #@bc
+    .line 189
+    const-string p1, "Recall notice capacity"
+
+    .line 190
+    #@be
+    .line 191
+    invoke-direct {p0, p1}, Ljava/util/concurrent/RejectedExecutionException;-><init>(Ljava/lang/String;)V
+
+    .line 192
+    .line 193
+    #@c1
+    .line 194
+    throw p0
+
+    #@c2
+    .line 195
+    :cond_c2
+    new-instance p0, Ljava/lang/IllegalArgumentException;

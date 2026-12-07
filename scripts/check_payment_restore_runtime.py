@@ -116,6 +116,12 @@ with tempfile.TemporaryDirectory(prefix='nice-restore-') as tmp:
         check_home_list_style_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android),
                                        style_report)
 
+    sns_card_report = os.environ.get('NICE_SNS_CARD_COMPAT_REPORT')
+    if sns_card_report:
+        check_direct_store_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android),
+                                    sns_card_report,
+                                    baseline='a78e3d02b829b2718558952096c658109cc1c1a5',
+                                    feature='sns_card.enabled', check_upgrade=True)
     details_report = os.environ.get('NICE_RED_PACKET_DETAILS_COMPAT_REPORT')
     if details_report:
         check_direct_store_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android),

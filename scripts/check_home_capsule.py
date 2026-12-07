@@ -83,7 +83,7 @@ production = list((ROOT / 'core/src/main/java').rglob('*.java'))
 base = ROOT / 'runtime/src/main/java/com/nice/mm/runtime'
 production += [base / name for name in ('RuntimeServices.java', 'SharedHomeSurfaceTargets.java',
     'SharedChatBindings.java', 'host/homecapsule/HomeCapsuleRuntime.java', 'host/homecapsule/HomeConversationGroups.java',
-    'features/homecapsule/HomeCapsuleFeature.java', 'platform/FeatureUi.java', 'platform/HostRecoverySignals.java')]
+    'features/homecapsule/HomeCapsuleFeature.java', 'platform/ListCardVisuals.java', 'platform/FeatureUi.java', 'platform/HostRecoverySignals.java')]
 drivers = [ROOT / 'runtime/src/test/java/com/nice/mm/runtime/PaymentInstallationBudgetChecks.java',
            ROOT / 'runtime/src/test/java/com/nice/mm/runtime/TransferInstallationBudgetChecks.java',
            ROOT / 'scripts/fixtures/home_capsule/HomeCapsuleChecks.java']

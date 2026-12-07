@@ -26,7 +26,7 @@ public final class RecallSchedulingChecks {
         for (;;) { try { release.await(); break; } catch (InterruptedException ignored) { interrupted = true; } }
         if (interrupted) Thread.currentThread().interrupt();
     }
-    private static final class Harness implements AutoCloseable {
+    static final class Harness implements AutoCloseable {
         final List<Throwable> errors = new CopyOnWriteArrayList<>();
         final ThreadPoolExecutor executor = new ThreadPoolExecutor(1, 1, 1, TimeUnit.SECONDS,
                 new ArrayBlockingQueue<>(8), new ThreadPoolExecutor.AbortPolicy());
@@ -79,9 +79,10 @@ public final class RecallSchedulingChecks {
         }
     }
     public static void main(String[] ignored) throws Exception {
+        RecallBurstChecks.run();
         burstAndRecovery(); rejectionRollback(); runningClose(); failedInsertion(); completedBudget();
         for (int cycle = 0; cycle < 20; cycle++) prestartCancellation();
-        System.out.println("PASS recall scheduling: four notices + coalesced recovery use one task; explicit fifth/refused task rollback; retry; pre-start cancellation 20 cycles; running-close actual-exit accounting; 64 completed identities share one charged slot; failure releases identity");
+        System.out.println("PASS recall scheduling: 64 notices + coalesced recovery use one task; explicit count/bytes/refused task rollback; retry; pre-start cancellation 20 cycles; running-close actual-exit accounting; 64 completed identities share one charged slot; failure releases identity");
     }
     private static void burstAndRecovery() throws Exception {
         try (var h = new Harness()) {
@@ -90,19 +91,32 @@ public final class RecallSchedulingChecks {
             var notices = new RecallNotices(h.context, RecallSchedulingChecks.class.getClassLoader(), records, null);
             CountDownLatch release = h.blockWorker();
             try {
-                for (int i = 0; i < 4; i++) notices.enqueueLocal("room" + i, 42, "你撤回了一条消息");
+                for (int i = 0; i < 64; i++) notices.enqueueLocal("room" + i, 42, "你撤回了一条消息");
                 notices.loadRecords(); notices.loadRecords();
-                check(h.owner.size() == 1, "one admitted drain, not five owner tasks");
-                check(((Collection<?>) state(notices, "queue")).size() == 4, "four notices retained");
-                try { notices.enqueueLocal("overflow", 42, ""); throw new AssertionError("fifth admitted"); }
+                check(h.owner.size() == 1, "one admitted drain, not one task per notice");
+                check(((Collection<?>) state(notices, "queue")).size() == 64, "64 notices retained");
+                try { notices.enqueueLocal("overflow", 42, ""); throw new AssertionError("65th admitted"); }
                 catch (RejectedExecutionException expected) { }
             } finally { release.countDown(); }
             h.idle(notices);
-            check(db.inserts == 4 && records.contains("room0",42,91), "recovery and notices execute");
+            check(db.inserts == 64 && records.contains("room0",42,91), "recovery and notices execute");
             check(!((java.util.concurrent.atomic.AtomicBoolean) state(notices, "loadingRecords")).get(), "recovery flag reset");
-            check(h.errors.isEmpty(), "self-saturation diagnostics");
+            // A full 64-room digest cache must coexist with the notice state and unrelated slots.
+            check(h.entries.used() == 2 && h.bytes.used() == 764928, "record/scratch/digests and notice state use two charged slots");
+            var hashes = RecallRecords.class.getDeclaredField("hashes"); hashes.setAccessible(true);
+            check(((Map<?, ?>) hashes.get(records)).size() == 64, "64 room digests retained");
+            try (BudgetCache<String, Boolean> other = h.context.cache()) {
+                for (int i = 0; i < 62; i++) other.put("other" + i, true, 128);
+                check(records.contains("room63",42,91) && records.contains("room0",42,91), "records readable at shared slot cap");
+                check(!records.contains("new-room",42,91) && records.contains("room0",42,91), "digest cache rollover preserves records");
+                check(h.entries.used() == 64 && ((Map<?, ?>) hashes.get(records)).size() == 2, "digest cache bounded without per-room slots");
+                check(!records.contains("x".repeat(257),42,91) && ((Map<?, ?>) hashes.get(records)).size() == 2, "oversize room not retained");
+            }
+            check(h.errors.isEmpty(), "self-saturation diagnostics: " + h.errors);
             for (int i = 0; i < 20; i++) { notices.enqueueLocal("next" + i,42,""); h.idle(notices); }
-            check(db.inserts == 24 && h.errors.isEmpty(), "drain handoff/reuse");
+            check(db.inserts == 84 && h.errors.isEmpty(), "drain handoff/reuse");
+            records.close();
+            check(((Map<?, ?>) hashes.get(records)).isEmpty(), "digest cache cleared on close");
         }
     }
     private static void prestartCancellation() throws Exception {
@@ -114,7 +128,7 @@ public final class RecallSchedulingChecks {
                 notices.enqueueLocal("room",42,""); notices.loadRecords();
                 h.registry.close();
                 check(h.owner.size() == 0 && notices.cleanupComplete(), "cancelled task must signal afterExit");
-                check(((Collection<?>) state(notices, "pending")).isEmpty(), "cancelled pending identity");
+                check(((Collection<?>) state(notices, "pending")).isEmpty() && (long) state(notices, "pendingBytes") == 0, "cancelled pending identity/bytes");
                 check(!((java.util.concurrent.atomic.AtomicBoolean) state(notices, "loadingRecords")).get(), "cancelled recovery flag");
                 notices.enqueueLocal("late",42,""); notices.loadRecords();
                 check(h.owner.size() == 0 && h.errors.isEmpty(), "late callbacks do not resubmit");
@@ -133,7 +147,7 @@ public final class RecallSchedulingChecks {
                 notices.loadRecords();
                 check(h.errors.size() == 1 && h.errors.get(0) instanceof RejectedExecutionException, "real capacity failure remains visible");
                 check(((Collection<?>) state(notices, "pending")).isEmpty() && ((Collection<?>) state(notices, "queue")).isEmpty(), "rejected payload rolled back");
-                check(!((java.util.concurrent.atomic.AtomicBoolean) state(notices, "loadingRecords")).get(), "rejected recovery rolled back");
+                check(!((java.util.concurrent.atomic.AtomicBoolean) state(notices, "loadingRecords")).get() && (long) state(notices, "pendingBytes") == 0, "rejected recovery/bytes rolled back");
             } finally { release.countDown(); }
             until(() -> h.owner.size() == 0);
             notices.enqueueLocal("retry",42,""); notices.loadRecords(); h.idle(notices);
@@ -148,9 +162,9 @@ public final class RecallSchedulingChecks {
                 notices.enqueueLocal("room",42,""); check(entered.await(5, TimeUnit.SECONDS), "entered insertion");
                 notices.enqueueLocal("queued",42,""); h.registry.close();
                 check(!notices.cleanupComplete() && h.owner.size() == 1 && h.bytes.used() == 65536, "running cancellation must retain state and charge");
-                check(((Collection<?>) state(notices, "queue")).isEmpty(), "close discards queued work");
+                check(((Collection<?>) state(notices, "queue")).isEmpty() && ((Collection<?>) state(notices, "pending")).size() == 1 && (long) state(notices, "pendingBytes") == 264, "close discards queued work but retains executing identity/bytes");
             } finally { release.countDown(); }
-            h.idle(notices); check(notices.cleanupComplete() && h.bytes.used() == 0 && h.errors.isEmpty(), "actual exit releases state");
+            h.idle(notices); check(notices.cleanupComplete() && h.bytes.used() == 0 && (long) state(notices, "pendingBytes") == 0 && h.errors.isEmpty(), "actual exit releases state");
         }
     }
     private static void failedInsertion() throws Exception {
@@ -159,7 +173,7 @@ public final class RecallSchedulingChecks {
             var notices = new RecallNotices(h.context, (room,id,identity,local,text,time) -> { if (calls.incrementAndGet() == 1) throw new IllegalStateException("fixture"); });
             notices.enqueueLocal("room",42,""); h.idle(notices);
             notices.enqueueLocal("room",42,""); h.idle(notices);
-            check(calls.get() == 2 && h.errors.size() == 1 && ((Collection<?>) state(notices, "pending")).isEmpty(), "failed insertion not stranded");
+            check(calls.get() == 2 && h.errors.size() == 1 && (long) state(notices, "pendingBytes") == 0 && ((Collection<?>) state(notices, "pending")).isEmpty(), "failed insertion not stranded");
         }
     }
     private static void completedBudget() throws Exception {

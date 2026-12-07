@@ -1,0 +1,8 @@
+PASS Moments card default-off/catalog/backup/legacy/independence/resource declaration
+PASS red packet details settings 15 assertions; definitions=66 cache=779862016 max=779894784 headroom=32768
+PASS homepage capsule defaults/catalog/backup/legacy/independence and bounded declaration
+PASS new group mute settings 17 assertions
+PASS configuration forward compatibility 88 assertions
+PASS hot-update schema/backup/upgrade/process-family/optional DEX/strict API/error/capacity: 39 assertions; no ART acceptance
+Exception in thread "main" java.lang.AssertionError: Catalog membership
+PASS: business feature resource guardrails and prohibited-code fixtures

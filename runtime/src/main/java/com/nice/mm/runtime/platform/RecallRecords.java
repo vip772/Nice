@@ -12,7 +12,7 @@ public final class RecallRecords implements AutoCloseable {
     private static final int CAPACITY = 8192, MAGIC = 0x4e524331;
     private final FeatureContext context;
     private final java.util.function.Supplier<File> directory;
-    private final BudgetCache<String, long[]> hashes;
+    private final java.util.Map<String, long[]> hashes = new java.util.HashMap<>();
     private final long[] first = new long[CAPACITY], second = new long[CAPACITY];
     private final long[] local = new long[CAPACITY], server = new long[CAPACITY];
     private long[] index = new long[0];
@@ -25,10 +25,13 @@ public final class RecallRecords implements AutoCloseable {
         this(context, () -> application.getDir("nice_recall_records", 0));
     }
     public RecallRecords(FeatureContext context, java.util.function.Supplier<File> directory) throws Exception {
-        this.context = context; this.directory = directory; hashes = context.cache();
-        // Charge retained arrays through the standard cache budget for this feature generation.
+        this.context = context; this.directory = directory;
+        // One charged state slot: 4 retained arrays + 2 index arrays + 4 load/persist scratch arrays.
+        // Also reserve 64 bounded talker digests and map overhead within the original feature budget.
+        // Per-room slots used to compete with the notice state and content schema at 64 rooms.
         BudgetCache<String, Object> memory = context.cache();
-        memory.put("recall-record-arrays", this, 6L * CAPACITY * Long.BYTES + 1024);
+        memory.put("recall-record-arrays", this, 10L * CAPACITY * Long.BYTES + 1024
+                + 64L * (128 + 2 * 256) + 2048);
         context.own(this);
     }
     private static long[] digest(String value) {
@@ -42,10 +45,11 @@ public final class RecallRecords implements AutoCloseable {
         long[] value = hashes.get(talker);
         if (value != null) return value;
         value = digest(talker);
-        try {
-            if (hashes.size() >= 64) hashes.removeIf((key, ignored) -> true);
-            hashes.put(talker, value, 128L + talker.length() * 2L);
-        } catch (Exception failure) { context.report(failure); }
+        // All production callers bound talkers to 256; do not retain larger external inputs.
+        if (talker.length() <= 256) {
+            if (hashes.size() >= 64) hashes.clear();
+            hashes.put(talker, value);
+        }
         return value;
     }
     public void account(String username) throws IOException {
@@ -145,5 +149,5 @@ public final class RecallRecords implements AutoCloseable {
     private void clear() {
         Arrays.fill(first, 0); Arrays.fill(second, 0); Arrays.fill(local, 0); Arrays.fill(server, 0); size = next = 0; index = new long[0];
     }
-    @Override public synchronized void close() { closed = true; clear(); file = null; account = ""; }
+    @Override public synchronized void close() { closed = true; clear(); hashes.clear(); file = null; account = ""; }
 }

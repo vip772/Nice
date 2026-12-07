@@ -64,6 +64,8 @@ final class RuntimeFeatures {
                         context -> com.nice.mm.runtime.features.snsfake.SnsFakeFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.SnsFakeSettings.FORWARD_ID,
                         context -> com.nice.mm.runtime.features.snsfake.SnsFakeFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.SnsCardSettings.ID,
+                        context -> com.nice.mm.runtime.features.snscard.SnsCardFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.SnsAntiRecallSettings.ID,
                         context -> com.nice.mm.runtime.features.sns.SnsAntiRecallFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.PinnedGroupSettings.ID,

@@ -1,0 +1,216 @@
+package com.nice.mm.runtime;
+
+import static com.nice.mm.runtime.PaymentInstallationBudgetChecks.*;
+import android.app.Application;
+import android.graphics.Outline;
+import android.graphics.Rect;
+import android.graphics.drawable.ColorDrawable;
+import android.os.Handler;
+import android.os.Looper;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
+import com.nice.mm.core.config.ConfigSchema;
+import com.nice.mm.core.feature.*;
+import com.nice.mm.runtime.features.snscard.SnsCardFeature;
+import com.nice.mm.runtime.features.homecapsule.HomeCapsuleFeature;
+import com.nice.mm.runtime.platform.HostRecoverySignals;
+import com.tencent.mm.plugin.sns.ui.improve.component.*;
+import com.tencent.mm.plugin.sns.ui.improve.view.ImproveRecyclerView;
+import io.github.libxposed.api.XposedInterface;
+import java.lang.reflect.*;
+import java.util.*;
+
+/** Executes real controller/owner/source/visuals. Native and Android bodies alone are doubles. */
+public final class SnsCardChecks {
+    private static final int TAG = 0x7e0f4e65;
+    private static final String ID = SnsCardSettings.ID;
+    private static int assertions;
+    private static void check(boolean value, String message) {
+        assertions++;
+        if (!value) throw new AssertionError(message);
+    }
+    private static void ui(Runnable action) { Looper.onMain(action); }
+    private static Object field(Object value, String name) throws Exception {
+        Field field = value.getClass().getDeclaredField(name); field.setAccessible(true); return field.get(value);
+    }
+    static final class Run implements AutoCloseable {
+        final Application app = new Application();
+        final com.tencent.mm.plugin.sns.ui.improve.ImproveSnsTimelineUI activity =
+                new com.tencent.mm.plugin.sns.ui.improve.ImproveSnsTimelineUI();
+        final ImproveMainUIC main = new ImproveMainUIC();
+        final y0 converter = new y0(main);
+        final ImproveRecyclerView list = new ImproveRecyclerView(activity);
+        final List<Throwable> errors = new ArrayList<>();
+        final RuntimeServices services = new RuntimeServices(api(), errors::add);
+        final ConfigSchema schema = ConfigSchema.standard();
+        final FeatureRegistry registry = new FeatureRegistry(schema, services, "com.tencent.mm", errors::add);
+        final Map<String, Object> values = new HashMap<>(schema.defaults());
+        final HostRecoverySignals recovery;
+        final Method bind = y0.class.getDeclaredMethod("h", vv5.s0.class, vv5.c.class, int.class, int.class, boolean.class, List.class);
+        final Method recycle = y0.class.getDeclaredMethod("l", vv5.s0.class);
+        final Method committed = h2.class.getDeclaredMethod("q", zs3.s1.class);
+        FeatureContext context;
+        int observer;
+        Run() throws Exception {
+            activity.application = app;
+            list.adapter = main.adapter; list.layout(0, 0, 400, 1800);
+            ((ViewGroup) activity.getWindow().getDecorView()).addView(list);
+            recovery = HostRecoverySignals.open(app, () -> false, () -> { });
+            recovery.onActivityResumed(activity);
+            register(ID, feature -> { context = feature; SnsCardFeature.install(feature, app); });
+        }
+        void register(String id, FeatureRegistry.Installer installer) {
+            registry.register(FeatureDefinitions.all().stream().filter(d -> d.id().equals(id)).findFirst().orElseThrow(), installer);
+        }
+        void flush() { for (int i = 0; i < 3; i++) { registry.apply(values, 3180L); Handler.drain(); } }
+        void apply(boolean enabled) { values.put(SnsCardSettings.ENABLED.id(), enabled); flush(); }
+        lk4.b item(String name) { return new lk4.b(name); }
+        void data(vv5.c... items) { main.adapter.items(List.of(items)); }
+        vv5.s0 row(vv5.c item, int position) {
+            View row = new android.widget.LinearLayout(activity); row.layout(0, 100 * position, 400, 100 * position + 160);
+            row.setBackground(new ColorDrawable(0xffeeeeee));
+            vv5.s0 holder = new vv5.s0(row); holder.i = item; holder.m = list; holder.position = position + main.adapter.headers;
+            list.holders.put(row, holder); list.addView(row); return holder;
+        }
+        Object invoke(Method method, Object receiver, Object[] args, java.util.concurrent.Callable<Object> nativeBody) throws Throwable {
+            int[] calls = {0}; Object[] result = {null}; Throwable[] failure = {null};
+            var chain = (XposedInterface.Chain) Proxy.newProxyInstance(getClass().getClassLoader(),
+                    new Class<?>[]{XposedInterface.Chain.class}, (self, operation, parameters) -> switch (operation.getName()) {
+                        case "getThisObject" -> receiver;
+                        case "getArgs" -> Arrays.asList(args);
+                        case "proceed", "proceedWith" -> { check(++calls[0] == 1, "host at most once"); yield nativeBody.call(); }
+                        default -> throw new AssertionError(operation);
+                    });
+            var hook = nativeHooks.get(method); check(hook != null, "physical hook " + method);
+            ui(() -> { try { result[0] = hook.intercept(chain); } catch (Throwable error) { failure[0] = error; } });
+            check(calls[0] == 1, "host executed once");
+            if (failure[0] != null) throw failure[0];
+            return result[0];
+        }
+        void bind(vv5.s0 holder, int position, vv5.c item) throws Throwable {
+            invoke(bind, converter, new Object[]{holder, item, position, 1, false, null}, () -> {
+                holder.i = item; holder.position = position + main.adapter.headers; return null;
+            });
+        }
+        void commit() throws Throwable { invoke(committed, main.adapter, new Object[]{new zs3.s1()}, () -> { main.adapter.commits++; return null; }); Handler.drain(); }
+        int edges(vv5.s0 holder) throws Exception { return (int) field(holder.itemView.getTag(TAG), "edges"); }
+        void healthy() { for (Throwable e : errors) e.printStackTrace(); check(context.isActive() && errors.isEmpty(), "active without errors"); }
+        @Override public void close() throws Exception {
+            failTarget = null; failUnhookTarget = null;
+            registry.close(); Handler.drain(); registry.close(); Handler.drain(); registry.close();
+            recovery.close(); services.close(); released(services);
+            check(budget(services, RuntimeServices.class, "cacheBytes") == 0, "all cache released");
+        }
+    }
+    private static void groupingAndReuse() throws Throwable {
+        try (Run run = new Run()) {
+            lk4.b a = run.item("author-a"), a2 = run.item("author-a"), b = run.item("author-b"), a3 = run.item("author-a");
+            run.data(a, a2, b, a3); run.main.adapter.headers = 2;
+            vv5.s0 first = run.row(a, 0), second = run.row(a2, 1), third = run.row(b, 2), fourth = run.row(a3, 3);
+            View cover = new View(run.activity); run.list.addView(cover);
+            run.apply(true); run.healthy();
+            check(run.edges(first) == 1 && run.edges(second) == 2, "same author continuous group");
+            check(run.edges(third) == 3 && run.edges(fourth) == 3, "intervening author splits same name");
+            check(cover.getTag(TAG) == null && cover.getOverlay().drawables.isEmpty(), "header untouched");
+            Object state = first.itemView.getTag(TAG), background = first.itemView.getBackground();
+            int invalidations = first.itemView.outlineInvalidations, overlays = run.list.getOverlay().adds;
+            for (int i = 0; i < 300; i++) run.bind(first, 0, a);
+            check(first.itemView.getTag(TAG) == state && first.itemView.outlineInvalidations == invalidations, "stable bind reuses state/outline");
+            check(first.itemView.getBackground() == background && run.list.getOverlay().adds == overlays, "native background/overlay identity preserved");
+            check(run.main.adapter.getData().size() == 4 && run.main.adapter.getData().get(1) == a2, "models and ordering unchanged");
+            run.data(a, b, a2, a3); second.i = b; third.i = a2;
+            run.commit();
+            check(run.edges(first) == 3 && run.edges(second) == 3 && run.edges(third) == 1 && run.edges(fourth) == 2, "committed list change repaints unbound neighbours");
+            first.itemView.layout(0, 0, 400, 400);
+            ui(() -> first.itemView.layouts.forEach(l -> l.onLayoutChange(first.itemView, 0, 0, 400, 400, 0, 0, 400, 160)));
+            Outline outline = new Outline(); first.itemView.getOutlineProvider().getOutline(first.itemView, outline); Rect rect = new Rect(); outline.getRect(rect);
+            check(rect.bottom == 396 && outline.getRadius() == 24 && outline.getAlpha() == 0f, "expanded content geometry with transparent outline");
+            var shadow = (android.graphics.drawable.Drawable) field(first.itemView.getTag(TAG), "shadow");
+            var canvas = new android.graphics.Canvas(); shadow.draw(canvas);
+            check(canvas.rounds == 6 && canvas.exclusions == 1 && canvas.saves == canvas.restores, "shared exterior-only six-layer shadow");
+            for (int round = 0; round < 24; round++) {
+                run.apply(false); check(first.itemView.getTag(TAG) == null && run.list.getOverlay().drawables.isEmpty(), "off restores");
+                run.apply(true); check(first.itemView.getTag(TAG) != null, "hot-enable takes over existing rows");
+            }
+            run.healthy();
+        }
+    }
+    private static void boundariesAndRecycle() throws Throwable {
+        try (Run run = new Run()) {
+            vv5.c unknown = new vv5.c() {};
+            lk4.b empty = run.item(""), missing = run.item(null), a = run.item("a"), a2 = run.item("a");
+            run.data(a, unknown, a2, empty, missing);
+            vv5.s0 row = run.row(a, 0); run.apply(true);
+            check(run.edges(row) == 3, "unknown rows break runs");
+            run.bind(row, 3, empty); check(run.edges(row) == 3, "empty author never merges");
+            run.bind(row, 4, missing); check(run.edges(row) == 3, "null author never merges");
+            var old = row.itemView.getTag(TAG);
+            run.invoke(run.recycle, run.converter, new Object[]{row}, () -> null);
+            check(row.itemView.getTag(TAG) == null && row.itemView.getOverlay().drawables.isEmpty(), "recycle drops outline/overlay/listeners");
+            run.bind(row, 2, a2); check(row.itemView.getTag(TAG) != old, "new item generation on recycled row");
+            run.bind(row, 8, a); check(row.itemView.getTag(TAG) == null, "invalid positions cannot retain old grouping");
+            run.bind(row, 0, a);
+            RuntimeException original = new IllegalStateException("fixture native failure");
+            try { run.invoke(run.bind, run.converter, new Object[]{row, a, 0, 1, false, null}, () -> { throw original; }); throw new AssertionError(); }
+            catch (RuntimeException expected) { check(expected == original, "native exception identity"); }
+            ViewOutlineProvider foreign = new ViewOutlineProvider() { public void getOutline(View v, Outline o) {} };
+            row.itemView.setOutlineProvider(foreign); run.apply(false);
+            check(row.itemView.getOutlineProvider() == foreign, "foreign late outline preserved");
+            check(run.errors.isEmpty(), "boundaries preserve native behavior");
+        }
+    }
+    private static void cleanupDebtAndCapacity() throws Throwable {
+        try (Run run = new Run()) {
+            lk4.b a = run.item("a"); run.data(a); vv5.s0 row = run.row(a, 0); run.apply(true);
+            run.list.getOverlay().failRemove = true; run.values.put(SnsCardSettings.ENABLED.id(), false);
+            run.registry.apply(run.values, 3180L); Handler.drain();
+            check(budget(run.services, RuntimeServices.class, "cacheBytes") == SnsCardSettings.STATE_BYTES, "failed cleanup retains reservation");
+            var shadow = (android.graphics.drawable.Drawable) field(row.itemView.getTag(TAG), "shadow");
+            var canvas = new android.graphics.Canvas(); shadow.draw(canvas); check(canvas.rounds == 0, "failed removal never draws old generation");
+            run.list.getOverlay().failRemove = false; run.flush();
+            check(row.itemView.getTag(TAG) == null && budget(run.services, RuntimeServices.class, "cacheBytes") == 0, "cleanup retry releases debt");
+        }
+        try (Run run = new Run()) {
+            lk4.b a = run.item("a"); run.data(a); run.apply(true);
+            List<vv5.s0> retained = new ArrayList<>();
+            for (int i = 0; i < SnsCardSettings.MAX_ROWS; i++) {
+                vv5.s0 row = run.row(a, 0); retained.add(row); run.bind(row, 0, a);
+            }
+            check(retained.get(127).itemView.getTag(TAG) != null && run.context.isActive(), "128th row admitted");
+            vv5.s0 rejected = run.row(a, 0); run.bind(rejected, 0, a);
+            check(!run.context.isActive(), "129th row aborts affected feature");
+            run.flush(); run.values.put(SnsCardSettings.ENABLED.id(), false); run.flush();
+            check(rejected.itemView.getTag(TAG) == null, "rejected row never mutated");
+            check(budget(run.services, RuntimeServices.class, "cacheBytes") == 0, "capacity rollback releases all");
+        }
+    }
+    private static void sharedObserversAndHomepage() throws Throwable {
+        try (Run run = new Run()) {
+            run.register(SnsAntiRecallSettings.ID, c -> c.after(run.committed, call -> run.observer++));
+            run.register(HomeCapsuleSettings.ID, c -> HomeCapsuleFeature.install(c, run.app));
+            lk4.b a = run.item("a"); run.data(a); vv5.s0 row = run.row(a, 0);
+            for (int round = 0; round < 20; round++) {
+                boolean otherFirst = round % 2 == 0;
+                run.values.put(SnsAntiRecallSettings.ENABLED.id(), otherFirst); run.flush();
+                run.apply(true); run.values.put(SnsAntiRecallSettings.ENABLED.id(), true); run.flush();
+                run.values.put(HomeCapsuleSettings.ENABLED.id(), true); run.values.put(HomeCapsuleSettings.STYLE.id(), 1); run.flush();
+                int previous = run.observer; run.commit(); check(run.observer == previous + 1, "one shared observer per native commit");
+                check(row.itemView.getTag(TAG) != null, "home enabled cannot disable Moments");
+                if (otherFirst) {
+                    run.apply(false); previous = run.observer; run.commit(); check(run.observer == previous + 1, "card off keeps anti-recall observer");
+                    run.values.put(SnsAntiRecallSettings.ENABLED.id(), false); run.flush();
+                } else {
+                    run.values.put(SnsAntiRecallSettings.ENABLED.id(), false); run.flush();
+                    run.commit(); check(row.itemView.getTag(TAG) != null, "other owner off keeps card"); run.apply(false);
+                }
+                run.values.put(HomeCapsuleSettings.ENABLED.id(), false); run.flush();
+            }
+            check(run.errors.isEmpty(), "bidirectional hooks/owners remain isolated");
+        }
+    }
+    public static void main(String[] args) throws Throwable {
+        groupingAndReuse(); boundariesAndRecycle(); cleanupDebtAndCapacity(); sharedObserversAndHomepage();
+        System.out.println("PASS Moments card " + assertions + " assertions: grouping, memory list/header offset, reuse/recycle, hot-enable, geometry, 24 toggles, shared observer/home 20 rounds, failure/debt/capacity. No ART/pixel claim.");
+    }
+}

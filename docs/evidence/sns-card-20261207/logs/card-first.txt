@@ -1,0 +1,2 @@
+PASS retained SDK input identity: 1026 current production files; reused compilation, not a fresh build
+Exception in thread "main" java.lang.AssertionError: active without errors

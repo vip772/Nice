@@ -31,12 +31,15 @@ public final class RecallNoticeChecks {
     /** Restart with persisted marks, account unavailable at install, then ready on resume. */
     public static void recovery(FeatureContext context) throws Exception {
         var directory = java.nio.file.Files.createTempDirectory("nice-recall-recovery-").toFile();
-        var records = new com.nice.mm.runtime.platform.RecallRecords(context, () -> directory);
         var db = gp0.j1.store.f;
         db.reset();
-        records.account("one");
-        records.mark("room", 42, 91);
-        records.close();
+        // Persist in a genuinely closed generation; a manual records.close() does not release
+        // its context-owned cache reservation, and two full owners are not a production path.
+        try (var seed = new RecallSchedulingChecks.Harness()) {
+            var records = new com.nice.mm.runtime.platform.RecallRecords(seed.context, () -> directory);
+            records.account("one");
+            records.mark("room", 42, 91);
+        }
         var restored = new com.nice.mm.runtime.platform.RecallRecords(context, () -> directory);
         var recovery = new RecallNotices(context, RecallNoticeChecks.class.getClassLoader(), restored, null);
         var state = RecallNotices.class.getDeclaredField("loadingRecords");

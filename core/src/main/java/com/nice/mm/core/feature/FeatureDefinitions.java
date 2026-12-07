@@ -160,6 +160,10 @@ public final class FeatureDefinitions {
             Set.of("com.tencent.mm"), Set.of(3180L), 32, SnsAntiRecallSettings.ACTIVATION_SWITCHES,
             // Improve row binding replaces one lazy-reader observer: same physical/handle envelope.
             new FeatureBudget(11, 31, 2, 0, 2, 128, 32768, 0, 3, 0)), new FeatureDefinition(FeatureCategory.MOMENTS,
+            SnsCardSettings.ID, SnsCardSettings.TITLE, "朋友圈 动态 卡片 同一人 连续 合并 圆角 阴影",
+            SnsCardSettings.ROUTE, SnsCardSettings.ENABLED, SnsCardSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 6,
+            new FeatureBudget(2, 5, 1, 0, 0, 1, SnsCardSettings.STATE_BYTES, 0, 2, 0)), new FeatureDefinition(FeatureCategory.MOMENTS,
             SnsFakeSettings.LIKE_ID, SnsFakeSettings.LIKE_TITLE,
             "朋友圈 伪集赞 点赞 虚拟点赞 随机点赞 好友 排除名单 长按菜单",
             SnsFakeSettings.LIKE_ROUTE, SnsFakeSettings.LIKE_ENABLED, SnsFakeSettings.LIKE_SETTINGS,

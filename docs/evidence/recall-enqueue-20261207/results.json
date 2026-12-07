@@ -1,0 +1,216 @@
+{
+  "baseline": "a78e3d02b829b2718558952096c658109cc1c1a5",
+  "versionName": "1.0.139",
+  "versionCode": 148,
+  "current": "worktree at unified delivery; Git receipt retained outside repository",
+  "latest_sdk": "sdk-final3",
+  "production_inputs": 1026,
+  "changed_inputs": [],
+  "current_pass_checks": [
+    "sdk-final3",
+    "recall-payment-final4",
+    "card-final3",
+    "home-final3",
+    "balance-final3",
+    "sns-final3",
+    "config-final",
+    "project-close",
+    "staged-check-final"
+  ],
+  "checks": [
+    {
+      "name": "balance-final",
+      "exit": 0,
+      "command": "python3 scripts/check_balance_coexistence.py --sdk-classes /tmp/nice-recall-enqueue-20261207/sdk-final2",
+      "expected_negative": false,
+      "log": "logs/balance-final.txt"
+    },
+    {
+      "name": "balance-final3",
+      "exit": 0,
+      "command": "python3 scripts/check_balance_coexistence.py --sdk-classes /tmp/nice-recall-enqueue-20261207/sdk-final3",
+      "expected_negative": false,
+      "log": "logs/balance-final3.txt"
+    },
+    {
+      "name": "burst-old",
+      "exit": 1,
+      "command": "NICE_PAYMENT_RUNTIME_CHECKS=1 python3 scripts/check_payment_joint_sdk.py --sdk-classes /tmp/nice-sns-card-20261207/sdk3",
+      "expected_negative": true,
+      "log": "logs/burst-old.txt"
+    },
+    {
+      "name": "card-final",
+      "exit": 0,
+      "command": "python3 scripts/check_sns_card.py --sdk-classes /tmp/nice-recall-enqueue-20261207/sdk-final2 --work /tmp/nice-recall-enqueue-20261207/card-final",
+      "expected_negative": false,
+      "log": "logs/card-final.txt"
+    },
+    {
+      "name": "card-final3",
+      "exit": 0,
+      "command": "python3 scripts/check_sns_card.py --sdk-classes /tmp/nice-recall-enqueue-20261207/sdk-final3 --work /tmp/nice-recall-enqueue-20261207/card-final3",
+      "expected_negative": false,
+      "log": "logs/card-final3.txt"
+    },
+    {
+      "name": "config-final",
+      "exit": 0,
+      "command": "NICE_SNS_CARD_COMPAT_REPORT=<work>/config-direct.json NICE_CONFIG_COMPAT_FEATURE=sns_card.enabled NICE_CONFIG_STORE_COMPAT_REPORT=<work>/config-format2.json python3 scripts/check_payment_restore_runtime.py",
+      "expected_negative": false,
+      "log": "logs/config-final.txt"
+    },
+    {
+      "name": "fetch-final",
+      "exit": 0,
+      "command": "git fetch origin dev",
+      "expected_negative": false,
+      "log": "logs/fetch-final.txt"
+    },
+    {
+      "name": "home-final3",
+      "exit": 0,
+      "command": "python3 scripts/check_home_capsule.py --sdk-classes /tmp/nice-recall-enqueue-20261207/sdk-final3 --work /tmp/nice-recall-enqueue-20261207/home-final3",
+      "expected_negative": false,
+      "log": "logs/home-final3.txt"
+    },
+    {
+      "name": "jadx",
+      "exit": 0,
+      "command": "See retained raw check log",
+      "expected_negative": false,
+      "log": "logs/jadx.txt"
+    },
+    {
+      "name": "project-final",
+      "exit": 0,
+      "command": "python3 scripts/check_project.py",
+      "expected_negative": false,
+      "log": "logs/project-final.txt"
+    },
+    {
+      "name": "recall-payment-final",
+      "exit": 1,
+      "command": "NICE_PAYMENT_RUNTIME_CHECKS=1 python3 scripts/check_payment_joint_sdk.py --sdk-classes /tmp/nice-recall-enqueue-20261207/sdk-final",
+      "expected_negative": false,
+      "log": "logs/recall-payment-final.txt"
+    },
+    {
+      "name": "recall-payment-final2",
+      "exit": 0,
+      "command": "NICE_PAYMENT_RUNTIME_CHECKS=1 python3 scripts/check_payment_joint_sdk.py --sdk-classes /tmp/nice-recall-enqueue-20261207/sdk-final2",
+      "expected_negative": false,
+      "log": "logs/recall-payment-final2.txt"
+    },
+    {
+      "name": "recall-payment-final3",
+      "exit": 1,
+      "command": "NICE_PAYMENT_RUNTIME_CHECKS=1 python3 scripts/check_payment_joint_sdk.py --sdk-classes /tmp/nice-recall-enqueue-20261207/sdk-final3",
+      "expected_negative": false,
+      "log": "logs/recall-payment-final3.txt"
+    },
+    {
+      "name": "recall-payment-final4",
+      "exit": 0,
+      "command": "NICE_PAYMENT_RUNTIME_CHECKS=1 python3 scripts/check_payment_joint_sdk.py --sdk-classes /tmp/nice-recall-enqueue-20261207/sdk-final3",
+      "expected_negative": false,
+      "log": "logs/recall-payment-final4.txt"
+    },
+    {
+      "name": "records-slots-old",
+      "exit": 1,
+      "command": "NICE_PAYMENT_RUNTIME_CHECKS=1 python3 scripts/check_payment_joint_sdk.py --sdk-classes /tmp/nice-recall-enqueue-20261207/sdk-final",
+      "expected_negative": true,
+      "log": "logs/records-slots-old.txt"
+    },
+    {
+      "name": "sdk-final",
+      "exit": 0,
+      "command": "NICE_SDK_OUTPUT=/tmp/nice-recall-enqueue-20261207/sdk-final python3 scripts/check_payment_page_sdk.py",
+      "expected_negative": false,
+      "log": "logs/sdk-final.txt"
+    },
+    {
+      "name": "sdk-final2",
+      "exit": 0,
+      "command": "NICE_SDK_OUTPUT=/tmp/nice-recall-enqueue-20261207/sdk-final2 python3 scripts/check_payment_page_sdk.py",
+      "expected_negative": false,
+      "log": "logs/sdk-final2.txt"
+    },
+    {
+      "name": "sdk-final3",
+      "exit": 0,
+      "command": "NICE_SDK_OUTPUT=/tmp/nice-recall-enqueue-20261207/sdk-final3 python3 scripts/check_payment_page_sdk.py",
+      "expected_negative": false,
+      "log": "logs/sdk-final3.txt"
+    },
+    {
+      "name": "sns-final",
+      "exit": 0,
+      "command": "NICE_SDK_CLASSES=/tmp/nice-recall-enqueue-20261207/sdk-final2 NICE_SNS_WORK=/tmp/nice-recall-enqueue-20261207/sns-final python3 scripts/check_sns_recall.py",
+      "expected_negative": false,
+      "log": "logs/sns-final.txt"
+    },
+    {
+      "name": "sns-final3",
+      "exit": 0,
+      "command": "NICE_SDK_CLASSES=/tmp/nice-recall-enqueue-20261207/sdk-final3 NICE_SNS_WORK=/tmp/nice-recall-enqueue-20261207/sns-final3 python3 scripts/check_sns_recall.py",
+      "expected_negative": false,
+      "log": "logs/sns-final3.txt"
+    },
+    {
+      "name": "project-close",
+      "exit": 0,
+      "command": "python3 scripts/check_project.py",
+      "expected_negative": false,
+      "log": "logs/project-close.txt"
+    },
+    {
+      "name": "staged-check-first",
+      "exit": 2,
+      "command": "git diff --cached --check",
+      "expected_negative": false,
+      "log": "logs/staged-check-first.txt",
+      "resolution": "Trimmed an extra trailing blank line in the new Smali evidence excerpt; production unchanged."
+    },
+    {
+      "name": "staged-check-final",
+      "exit": 0,
+      "command": "git diff --cached --check; git diff --check",
+      "expected_negative": false,
+      "log": "logs/staged-check-final.txt"
+    }
+  ],
+  "device_acceptance": false,
+  "boundaries": [
+    "No Gradle or APK build",
+    "No Android/R8 or ART acceptance",
+    "No WeChat operation or restart",
+    "No CI tracking",
+    "No measured long-term RAM/GC/frame improvement"
+  ],
+  "reuse": {
+    "host_plugin_checks": "../sns-card-20261207/results.json",
+    "reason": "No HostRuntime, plugin, ConfigProvider or shared task/hook manager production changes in recall repair; complete SDK and payment/balance regressions cover changed consumers."
+  },
+  "budget": {
+    "notice_state_bytes_before": 65536,
+    "notice_state_bytes_after": 65536,
+    "pending_count_before": 4,
+    "pending_count_after": 64,
+    "pending_bytes_after": 20480,
+    "completed_identities": 64,
+    "record_state_old_base": 394240,
+    "record_state_new_envelope": 699392,
+    "record_digest_capacity": 64,
+    "record_and_notice_envelope": 764928,
+    "anti_recall_feature_limit": 1048576,
+    "feature_limit_delta": 0,
+    "global_limit_delta_for_recall": 0,
+    "moments_delta": 532480,
+    "global_declared": 779862016,
+    "global_limit": 779894784,
+    "not_ram_measurement": true
+  },
+  "final_input_validation": "PASS: 1026 current production inputs unchanged after final checks"
+}

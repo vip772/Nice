@@ -1,0 +1,3 @@
+PASS retained SDK input identity: 1026 current production files; reused compilation, not a fresh build
+/tmp/nice-sns-card-20261207/card-combined2/src/com/tencent/mm/plugin/taskbar/ui/TaskBarContainer.java:1: error: cannot find symbol
+/tmp/nice-sns-card-20261207/card-combined2/src/com/tencent/mm/plugin/taskbar/ui/TaskBarContainer.java:1: error: cannot find symbol

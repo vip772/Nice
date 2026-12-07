@@ -1,0 +1,11 @@
+PASS retained SDK input identity: 1026 current production files; reused compilation, not a fresh build
+/tmp/nice-sns-card-20261207/card-combined/src/am5/d.java:1: error: no interface expected here
+/tmp/nice-sns-card-20261207/card-combined/src/com/tencent/mm/plugin/taskbar/ui/TaskBarBottomView.java:5: error: cannot find symbol
+/tmp/nice-sns-card-20261207/card-combined/src/com/tencent/mm/ui/chatting/adapter/k.java:5: error: method does not override or implement a method from a supertype
+/tmp/nice-sns-card-20261207/card-combined/src/com/tencent/mm/ui/chatting/adapter/k.java:5: error: cannot find symbol
+/tmp/nice-sns-card-20261207/card-combined/src/com/tencent/mm/plugin/mvvmlist/MvvmList.java:38: error: constructor s0 in class s0 cannot be applied to given types;
+/tmp/nice-sns-card-20261207/card-combined/src/com/tencent/mm/plugin/taskbar/ui/TaskBarBottomView.java:20: error: cannot find symbol
+/tmp/nice-sns-card-20261207/card-combined/src/com/nice/mm/runtime/host/monet/MonetUiTheme.java:148: error: cannot find symbol
+/tmp/nice-sns-card-20261207/card-combined/src/com/nice/mm/runtime/host/monet/MonetUiTheme.java:149: error: cannot find symbol
+/tmp/nice-sns-card-20261207/card-combined/src/com/nice/mm/runtime/host/monet/MonetUiTheme.java:170: error: no suitable method found for putExtra(String,int[])
+/tmp/nice-sns-card-20261207/card-combined/src/com/nice/mm/runtime/host/monet/MonetUiTheme.java:178: error: cannot find symbol

@@ -1,0 +1,36 @@
+{
+  "installed": {
+    "version": "1.0.139",
+    "versionCode": 148,
+    "lastUpdateLocal": "2026-12-07 19:37:22 +0800",
+    "apkBytes": 5773508
+  },
+  "host": {
+    "version": "8.0.78",
+    "versionCode": 3180,
+    "api": 102,
+    "sdk": 36
+  },
+  "status": {
+    "sequence": 3,
+    "startedAt": 1796644665145,
+    "lastReport": 1796651409998,
+    "anti_recall": "ENABLED"
+  },
+  "events": [
+    {
+      "epochMillis": 1796650348034,
+      "localTime": "2026-12-07T21:32:28.034000+08:00",
+      "stage": "feature.lifecycle.anti_recall",
+      "type": "RejectedExecutionException",
+      "site": "com.nice.mm.runtime.features.antirecall.RecallNotices.enqueue:191"
+    },
+    {
+      "epochMillis": 1796651409998,
+      "localTime": "2026-12-07T21:50:09.998000+08:00",
+      "stage": "feature.lifecycle.anti_recall",
+      "type": "RejectedExecutionException",
+      "site": "com.nice.mm.runtime.features.antirecall.RecallNotices.enqueue:191"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+/root/Nice/runtime/src/main/java/com/nice/mm/runtime/host/homecapsule/HomeCapsuleRuntime.java:226: error: row has private access in Shadow
+PASS actual AAR manifest/metadata requirements: 55 libraries

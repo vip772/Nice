@@ -19,15 +19,19 @@ final class RecallNotices implements com.nice.mm.core.lifecycle.DeferredCleanup 
         void insert(String talker, long id, String identity, boolean local, String replacement, long recalled) throws Exception;
     }
     private final InsertOperation insertion;
-    private final java.util.Set<String> pending = new java.util.HashSet<>(), handled = new java.util.HashSet<>();
+    private static final int MAX_PENDING = 64;
+    private static final long MAX_PENDING_BYTES = 20L * 1024;
+    private record Identity(String talker, long id, boolean local) { }
+    private final java.util.Set<Identity> pending = new java.util.HashSet<>(), handled = new java.util.HashSet<>();
     private BudgetCache<String, Object> memory;
-    private record Notice(String key, String talker, long id, String identity, boolean local, String replacement, long recalled) { }
+    private record Notice(Identity key, String replacement, long recalled, long bytes) { }
+    private long pendingBytes;
     private final Object queueLock = new Object();
     private final java.util.ArrayDeque<Notice> queue = new java.util.ArrayDeque<>();
     // One shared-pool task drains both notice work and coalesced record recovery.
     private boolean draining, recoveryQueued, closed;
-    // Four admitted notices (including the executing one); 64 completed canonical identities.
-    private final java.util.ArrayDeque<String> recent = new java.util.ArrayDeque<>();
+    // Pending count/bytes include the executing notice, independently of the single task slot.
+    private final java.util.ArrayDeque<Identity> recent = new java.util.ArrayDeque<>();
     private String account = "";
     private final java.util.concurrent.atomic.AtomicBoolean loadingRecords = new java.util.concurrent.atomic.AtomicBoolean();
     private final Method coreStorage, tableName, query;
@@ -70,8 +74,9 @@ final class RecallNotices implements com.nice.mm.core.lifecycle.DeferredCleanup 
     private void register() throws Exception {
         context.own(this);
         memory = context.cache(this);
-        // <=4 bounded payloads + 64 canonical keys + collection/account overhead; one shared cache slot.
-        // Separate per-key caches formerly competed with each other and the persisted-record caches.
+        // 20KiB pending + 64 * (128 + 2*256) completed identities + 4KiB shared/scratch = 64KiB.
+        // Tuple keys avoid duplicate talker/canonical strings; only the bounded sender prefix is kept.
+        // Weights are conservative admission bounds, not measured ART heap sizes.
         memory.put("recall-notice-state", this, 64L * 1024);
     }
     /** Startup may precede the account database; resume coalesces without polling or row-bind I/O. */
@@ -107,14 +112,15 @@ final class RecallNotices implements com.nice.mm.core.lifecycle.DeferredCleanup 
             if (closed || !context.isActive()) return;
             if (talker == null || talker.isBlank() || talker.length() > 256 || id <= 0)
                 throw new IllegalArgumentException("Recall notice identity");
-            String identity = local ? "Nice_anti_recall_local_" + id : AntiRecallPolicy.noticeIdentity(id);
-            String key = talker + ":" + identity;
+            Identity key = new Identity(talker, id, local);
             if (pending.contains(key)) return;
-            if (pending.size() >= 4) throw new RejectedExecutionException("Recall notice capacity");
-            // Only recallName's <=256-character sender prefix is consumed; never retain full host content.
-            String prefix = replacement == null ? "" : replacement.substring(0, Math.min(512, replacement.length()));
+            String prefix = recallPrefix(replacement);
+            long bytes = 256L + 2L * (talker.length() + prefix.length());
+            if (pending.size() >= MAX_PENDING || bytes > MAX_PENDING_BYTES - pendingBytes)
+                throw new RejectedExecutionException("Recall notice capacity");
             pending.add(key);
-            queue.addLast(new Notice(key, talker, id, identity, local, prefix, System.currentTimeMillis()));
+            pendingBytes += bytes;
+            queue.addLast(new Notice(key, prefix, System.currentTimeMillis(), bytes));
             schedule();
         }
     }
@@ -143,14 +149,16 @@ final class RecallNotices implements com.nice.mm.core.lifecycle.DeferredCleanup 
             try {
                 if (recovery) recover();
                 else synchronized (insertionLock) {
-                    if (context.isActive()) insertion.insert(notice.talker(), notice.id(), notice.identity(),
-                            notice.local(), notice.replacement(), notice.recalled());
+                    Identity key = notice.key();
+                    String identity = key.local() ? "Nice_anti_recall_local_" + key.id() : AntiRecallPolicy.noticeIdentity(key.id());
+                    if (context.isActive()) insertion.insert(key.talker(), key.id(), identity,
+                            key.local(), notice.replacement(), notice.recalled());
                 }
             } catch (Exception failure) { context.report(failure); }
             finally {
                 synchronized (queueLock) {
                     if (recovery) loadingRecords.set(false);
-                    else removePending(notice.key());
+                    else removePending(notice);
                 }
             }
         }
@@ -167,15 +175,15 @@ final class RecallNotices implements com.nice.mm.core.lifecycle.DeferredCleanup 
             }
         }
     }
-    private void removePending(String key) {
-        pending.remove(key);
+    private void removePending(Notice notice) {
+        if (pending.remove(notice.key())) pendingBytes -= notice.bytes();
     }
     private void clearQueued() {
-        for (Notice notice : queue) removePending(notice.key());
+        for (Notice notice : queue) removePending(notice);
         queue.clear(); recoveryQueued = false; loadingRecords.set(false);
     }
     private void releaseCaches() {
-        pending.clear(); handled.clear();
+        pending.clear(); pendingBytes = 0; handled.clear();
         if (memory != null) memory.close();
         recent.clear(); account = "";
     }
@@ -205,7 +213,7 @@ final class RecallNotices implements com.nice.mm.core.lifecycle.DeferredCleanup 
             if (username == null || username.isBlank() || username.length() > 256) throw new IllegalStateException("Recall account unavailable");
             if (!account.equals(username)) {
                 synchronized (queueLock) {
-                    for (String completed : recent) handled.remove(completed);
+                    for (Identity completed : recent) handled.remove(completed);
                     recent.clear(); account = username;
                 }
             }
@@ -232,7 +240,7 @@ final class RecallNotices implements com.nice.mm.core.lifecycle.DeferredCleanup 
         String serverIdentity = nativeServer > 0 ? AntiRecallPolicy.noticeIdentity(nativeServer) : identity;
         String localIdentity = localId > 0 ? "Nice_anti_recall_local_" + localId : identity;
         // Local identity is stable even if native msgSvrId changes after the callback.
-        String completedKey = "done:" + talker + ":" + localIdentity;
+        Identity completedKey = new Identity(talker, localId > 0 ? localId : serverId, localId > 0 || local);
         synchronized (queueLock) { if (handled.contains(completedKey)) return; }
         try (Cursor cursor = (Cursor) invoke(query, db,
                 "SELECT 1 FROM " + quoted + " WHERE talker=? AND type=10000 AND (reserved=? OR reserved=?) LIMIT 1",
@@ -275,12 +283,20 @@ final class RecallNotices implements com.nice.mm.core.lifecycle.DeferredCleanup 
     }
 
 
-    private void completed(String key) {
+    private void completed(Identity key) {
         synchronized (queueLock) {
             if (handled.contains(key) || !context.isActive()) return;
             if (recent.size() >= 64) handled.remove(recent.removeFirst());
             handled.add(key); recent.addLast(key);
         }
+    }
+    /** Preserve the old 512-character parser result, without retaining the rest of the event. */
+    private static String recallPrefix(String replacement) {
+        if (replacement == null) return "";
+        String value = replacement.substring(0, Math.min(512, replacement.length()));
+        int end = value.indexOf("撤回"), length = 2;
+        if (end < 0) { end = value.indexOf(" recalled"); length = 9; }
+        return end <= 0 || end > 256 ? "" : value.substring(0, end + length);
     }
     private static String recallName(String replacement) {
         if (replacement == null) return "";

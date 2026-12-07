@@ -1,0 +1,4 @@
+PASS retained SDK input identity: 1026 current production files; reused compilation, not a fresh build
+PASS Moments card 1572 assertions: grouping, memory list/header offset, reuse/recycle, hot-enable, geometry, 24 toggles, shared observer/home 20 rounds, failure/debt/capacity. No ART/pixel claim.
+PASS retained SDK input identity: 1026 current production files; reused compilation, not a fresh build
+PASS current-source Moments card checks; Android/native method bodies are doubles, not device acceptance

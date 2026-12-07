@@ -1,0 +1,4 @@
+PASS actual AAR manifest/metadata requirements: 55 libraries
+PASS compiled renderer calls its own HomeBarContent; zero ComposeView.Content calls
+PASS all app/runtime SDK/Compose compilation; 1026 unchanged inputs; no duplicate classes; /tmp/nice-recall-enqueue-20261207/sdk-final/report
+PASS complete production SDK/API102/Compose check; compatibility receipt: /tmp/nice-recall-enqueue-20261207/sdk-final/validation.json
