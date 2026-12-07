@@ -54,7 +54,11 @@ public final class DisableHotUpdateChecks {
             check(Boolean.FALSE.equals(migrated.get(DisableHotUpdateSettings.ENABLED.id())), "Prior schema upgrades with default off");
         }
         var plan = new FeatureResourcePlan(FeatureDefinitions.all());
-        check(plan.total(FeatureBudget::cacheBytes) == 744194048L + NewGroupMuteSettings.STATE_BYTES + HomeCapsuleSettings.STATE_BYTES && FeatureResourcePlan.MAX_CACHE_BYTES == 744226816L + NewGroupMuteSettings.STATE_BYTES + HomeCapsuleSettings.STATE_BYTES, "Group native working-set weight added; hot update declaration unchanged");
+        var withoutHotUpdate = new FeatureResourcePlan(FeatureDefinitions.all().stream()
+                .filter(value -> !value.id().equals(DisableHotUpdateSettings.ID)).toList());
+        check(plan.total(FeatureBudget::cacheBytes) == withoutHotUpdate.total(FeatureBudget::cacheBytes)
+                && FeatureResourcePlan.MAX_CACHE_BYTES - plan.total(FeatureBudget::cacheBytes) == 32768L,
+                "Hot update adds no cache; reviewed directory headroom retained");
         var query = DexQuery.stringMethods("hot.test", 1, List.of("prefix", "suffix"));
         check(!query.exactAnchors() && query.anyParameters() && query.returns().equals("*"), "Source contains-string semantics");
         var method = DisableHotUpdateChecks.class.getMethod("candidate", String.class);

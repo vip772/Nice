@@ -1,0 +1,16 @@
+PASS red packet details settings 15 assertions; definitions=65 cache=779329536 max=779362304 headroom=32768
+PASS homepage capsule defaults/catalog/backup/legacy/independence and bounded declaration
+PASS new group mute settings 17 assertions
+PASS configuration forward compatibility 88 assertions
+PASS hot-update schema/backup/upgrade/process-family/optional DEX/strict API/error/capacity: 39 assertions; no ART acceptance
+RESOURCE_TOTAL features=65 modifying=527 handles=1332 owned=501 capabilities=67 tasks=147 entries=22465 cacheBytes=779329536
+Exception in thread "main" java.lang.AssertionError: Catalog membership
+	at com.nice.mm.core.VoiceTransferSettingChecks.check(VoiceTransferSettingChecks.java:10)
+	at com.nice.mm.core.VoiceTransferSettingChecks.main(VoiceTransferSettingChecks.java:37)
+PASS: business feature resource guardrails and prohibited-code fixtures
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_project.py", line 37, in <module>
+    subprocess.run(['java','-cp',output,'com.nice.mm.core.'+suite],check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-cp', '/tmp/nice-check-upwo7gcc', 'com.nice.mm.core.VoiceTransferSettingChecks']' returned non-zero exit status 1.

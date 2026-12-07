@@ -1,0 +1,79 @@
+{
+  "Lvv5/s0;": {
+    "chain": [
+      {
+        "descriptor": "Lvv5/s0;",
+        "file": "classes2.dex",
+        "super": "Lvv5/r0;",
+        "fields": 6,
+        "methods": 11
+      },
+      {
+        "descriptor": "Lvv5/r0;",
+        "file": "classes2.dex",
+        "super": "Landroidx/recyclerview/widget/k3;",
+        "fields": 1,
+        "methods": 5
+      },
+      {
+        "descriptor": "Landroidx/recyclerview/widget/k3;",
+        "file": "classes17.dex",
+        "super": "Ljava/lang/Object;",
+        "fields": 34,
+        "methods": 41
+      }
+    ],
+    "total_fields": 41,
+    "total_methods": 57,
+    "unresolved": "Ljava/lang/Object;"
+  },
+  "Lvv5/c;": {
+    "chain": [
+      {
+        "descriptor": "Lvv5/c;",
+        "file": "classes2.dex",
+        "super": "Ljava/lang/Object;",
+        "fields": 0,
+        "methods": 2
+      }
+    ],
+    "total_fields": 0,
+    "total_methods": 2,
+    "unresolved": "Ljava/lang/Object;"
+  },
+  "Lcom/tencent/mm/plugin/luckymoney/ui/p3;": {
+    "chain": [
+      {
+        "descriptor": "Lcom/tencent/mm/plugin/luckymoney/ui/p3;",
+        "file": "classes13.dex",
+        "super": "Ljava/lang/Object;",
+        "fields": 1,
+        "methods": 3
+      }
+    ],
+    "total_fields": 1,
+    "total_methods": 3,
+    "unresolved": "Ljava/lang/Object;"
+  },
+  "Lcom/tencent/mm/plugin/luckymoney/model/j5;": {
+    "chain": [
+      {
+        "descriptor": "Lcom/tencent/mm/plugin/luckymoney/model/j5;",
+        "file": "classes13.dex",
+        "super": "Lcom/tencent/mm/protobuf/f;",
+        "fields": 11,
+        "methods": 3
+      },
+      {
+        "descriptor": "Lcom/tencent/mm/protobuf/f;",
+        "file": "classes11.dex",
+        "super": "Ljava/lang/Object;",
+        "fields": 7,
+        "methods": 19
+      }
+    ],
+    "total_fields": 18,
+    "total_methods": 22,
+    "unresolved": "Ljava/lang/Object;"
+  }
+}

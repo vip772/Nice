@@ -87,7 +87,8 @@ with tempfile.TemporaryDirectory(prefix='nice-restore-') as tmp:
     subprocess.run(['java', '-Xmx256m', '-cp', tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android), 'HomeBarIconRestoreChecks'], check=True, timeout=45)
     from check_config_store_compatibility import check_store_archives
     check_store_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android),
-                         os.environ.get('NICE_CONFIG_STORE_COMPAT_REPORT'))
+                         os.environ.get('NICE_CONFIG_STORE_COMPAT_REPORT'),
+                         feature=os.environ.get('NICE_CONFIG_COMPAT_FEATURE', 'disable_hot_update.enabled'))
     from check_new_group_mute_compatibility import check_direct_store_archives
     check_direct_store_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android),
                                 os.environ.get('NICE_NEW_GROUP_MUTE_COMPAT_REPORT'))
@@ -114,3 +115,10 @@ with tempfile.TemporaryDirectory(prefix='nice-restore-') as tmp:
         from check_home_list_style_compatibility import check_home_list_style_archives
         check_home_list_style_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android),
                                        style_report)
+
+    details_report = os.environ.get('NICE_RED_PACKET_DETAILS_COMPAT_REPORT')
+    if details_report:
+        check_direct_store_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android),
+                                    details_report,
+                                    baseline='5b447be0280eecb00fc9e438eb5db406e81ccc84',
+                                    feature='red_packet_details.enabled', check_upgrade=True)

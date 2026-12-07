@@ -43,8 +43,8 @@ public final class StoreArchiveTool { private static final String FEATURE = Syst
             if (action.startsWith("verify-upgrade")) {
                 var values = store.read();
                 check(Boolean.FALSE.equals(values.get(FEATURE)));
-                check(Integer.valueOf(2).equals(values.get(INTEGER_FEATURE)));
-                check(Boolean.valueOf(args[4]).equals(values.get(PARENT_FEATURE)));
+                if (!INTEGER_FEATURE.isEmpty()) check(Integer.valueOf(2).equals(values.get(INTEGER_FEATURE)));
+                if (!PARENT_FEATURE.isEmpty()) check(Boolean.valueOf(args[4]).equals(values.get(PARENT_FEATURE)));
                 check(Boolean.TRUE.equals(values.get(ConfigSchema.LOGGING_ENABLED.id())));
                 check("图标0".equals(values.get(FloatingHomeBarSettings.SLOTS.get(0).label().id())));
                 check(new PaymentMediaStore(context).referenced(values).size() == 4);

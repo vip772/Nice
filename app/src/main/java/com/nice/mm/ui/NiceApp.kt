@@ -67,7 +67,7 @@ fun NiceApp(model: SettingsModel, initialRoute: String? = null) {
                 FLOATING_EXTENSION_ROUTE, com.nice.mm.core.feature.MonetSettings.ROUTE,
                 MeEntryVisibilitySettings.ROUTE) -> Categories.APPEARANCE.route
             featureRoute == "auto-redpacket" || featureRoute == "auto-transfer" ||
-                featureRoute == "custom-balance" -> Categories.TRANSFER.route
+                featureRoute == "custom-balance" || featureRoute == com.nice.mm.core.feature.RedPacketDetailsSettings.ROUTE -> Categories.TRANSFER.route
             featureRoute == com.nice.mm.core.feature.MessageTextColorSettings.GROUP_ROUTE -> Categories.CHAT.route
             featureRoute == com.nice.mm.core.feature.InputHintSettings.ROUTE || featureRoute == com.nice.mm.core.feature.EditMessageSettings.ROUTE || featureRoute == com.nice.mm.core.feature.ChatTimeStyleSettings.ROUTE || featureRoute == QuickReadSettings.ROUTE || featureRoute == RemoveRestrictionsSettings.ROUTE -> Categories.CHAT.route
             featureRoute == com.nice.mm.core.feature.HalfScreenAlbumSettings.ROUTE -> Categories.CHAT.route

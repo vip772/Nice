@@ -129,6 +129,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     private final SharedChatBindings plusMenuTargets;
     private final SharedChatBindings databaseQueries;
     private final SharedPaymentMessages paymentMessages;
+    private final SharedChatBindings redPacketScenes;
     private final SharedChatNameBindings chatNameBindings;
     private final SharedBeforeTransferQueries beforeTransferQueries;
     private final SharedChatBindings chatBindings;
@@ -208,6 +209,10 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
                 (method, callback) -> modifyExclusive(method, "event_dispatch_sharing", callback),
                 handles, errors, (method, owner) -> SharedEventDispatch.acceptsModify(method, owner)
                         || SharedEventDispatch.acceptsAfter(method, owner), 1);
+        redPacketScenes = new SharedChatBindings(
+                (method, callback) -> modifyExclusive(method, "red_packet_scene_sharing", callback),
+                handles, errors, SharedRedPacketSceneTargets::accepts,
+                SharedRedPacketSceneTargets.CAPACITY, SharedRedPacketSceneTargets::order);
         paymentMessages = new SharedPaymentMessages(
                 (method, callback) -> modifyExclusive(method, "payment_message_sharing", callback),
                 handles, paymentTargets, errors);
@@ -307,6 +312,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         if (SharedBeforeTransferQueries.accepts(method, feature))
             return beforeTransferQueries.subscribe(method, feature, callback);
         if (SharedChatBindings.accepts(method, feature)) return chatBindings.subscribe(method, feature, callback);
+        if (SharedRedPacketSceneTargets.accepts(method, feature)) return subscribeRedPacketScene(method, feature, callback);
         if (SharedPaymentMessages.accepts(method, feature)) return paymentMessages.subscribe(method, feature, callback);
         if (SharedDatabaseWrites.acceptsAfter(method, feature))
             throw new IllegalArgumentException("Shared database writes are observation only");
@@ -333,6 +339,17 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         if (SharedDatabaseWrites.acceptsAfter(method, feature))
             throw new IllegalArgumentException("Shared database writes are observation only");
         return modifyExclusive(method, feature, callback);
+    }
+    private AutoCloseable subscribeRedPacketScene(Executable method, String feature,
+            com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {
+        AutoCloseable paymentPermit = feature.equals("auto_redpacket") ? paymentTargets.reserve(feature, 1) : null;
+        try {
+            AutoCloseable subscription = redPacketScenes.subscribe(method, feature, callback);
+            return () -> { subscription.close(); if (paymentPermit != null) paymentPermit.close(); };
+        } catch (Exception | Error failure) {
+            if (paymentPermit != null) paymentPermit.close();
+            throw failure;
+        }
     }
     /** Reserve before installing; unreviewed modifying adapters cannot overwrite each other. */
     private AutoCloseable modifyExclusive(Executable method, String feature,

@@ -7,7 +7,7 @@ import zipfile
 import config_compat as tool
 
 
-def check_store_archives(current_classes, classpath, report=None):
+def check_store_archives(current_classes, classpath, report=None, *, feature='disable_hot_update.enabled'):
     helper = tool.ROOT / 'scripts/config_compat/StoreArchiveTool.java'
     with tempfile.TemporaryDirectory(prefix='nice-store-compat-') as temporary:
         work = Path(temporary)
@@ -36,28 +36,28 @@ def check_store_archives(current_classes, classpath, report=None):
             case.mkdir()
             incoming = case / 'new.zip'
             flag = str(enabled).lower()
-            tool.run(['java', '-cp', classpath, 'StoreArchiveTool', 'create', case / 'source', incoming, flag])
+            tool.run(['java', '-Dnice.compat.feature=' + feature, '-cp', classpath, 'StoreArchiveTool', 'create', case / 'source', incoming, flag])
             prepare = case / 'prepare'
             prepare.mkdir()
             old_document = case / 'old.zip'
             recovery = case / 'recovery'
             tool.transfer('prepare', incoming, old_document, recovery, True, prepare, classes)
             old_edited = case / 'old-edited.zip'
-            tool.run(['java', '-cp', str(old_output) + ':' + classpath, 'StoreArchiveTool',
+            tool.run(['java', '-Dnice.compat.feature=' + feature, '-cp', str(old_output) + ':' + classpath, 'StoreArchiveTool',
                       'edit', case / 'historical-install', old_document, old_edited])
             restore = case / 'restore'
             restore.mkdir()
             new_document = case / 'new-restored.zip'
             tool.transfer('restore', old_edited, new_document, recovery, True, restore, classes)
             exported = case / 'new-exported.zip'
-            tool.run(['java', '-cp', classpath, 'StoreArchiveTool',
+            tool.run(['java', '-Dnice.compat.feature=' + feature, '-cp', classpath, 'StoreArchiveTool',
                       'verify', case / 'new-install', new_document, exported, flag])
             with zipfile.ZipFile(incoming) as source, zipfile.ZipFile(exported) as restored:
                 original = {name: source.read(name) for name in source.namelist() if name.startswith('media/')}
                 actual = {name: restored.read(name) for name in restored.namelist() if name.startswith('media/')}
                 assert len(original) == 4 and actual == original
             rows.append({'new_feature_enabled': enabled, 'result': 'PASS', 'attachments': 4})
-        result = {'historical_target': tool.TARGET, 'current': 'worktree', 'cases': rows,
+        result = {'historical_target': tool.TARGET, 'current': 'worktree', 'feature': feature, 'cases': rows,
                   'result': 'PASS_LOCAL_ONLY',
                   'boundary': 'Real historical/current ConfigStore, codecs, archive and media owners; explicit AtomicFile/SQLite/PNG/IPC doubles; not Android storage, real PNG codec, covering install or device acceptance'}
         if report is not None:

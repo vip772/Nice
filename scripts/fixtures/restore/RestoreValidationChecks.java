@@ -53,6 +53,13 @@ public final class RestoreValidationChecks {
             String id = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(oldMedia)) + ".png";
             Files.write(mediaDirectory.resolve(id), oldMedia);
             store.update(HomeExtensionSettings.HOME_EXTENSION_PHOTO.id(), "nice-media:" + id);
+            var wrongKeys = new ArrayList<SettingKey<?>>(schema.keys());
+            wrongKeys.removeIf(k -> k.id().equals(RedPacketDetailsSettings.ENABLED.id()));
+            wrongKeys.add(new SettingKey<>(RedPacketDetailsSettings.ENABLED.id(), RedPacketDetailsSettings.ID,
+                    String.class, "invalid", 1, BackupPolicy.INCLUDE, value -> true));
+            var wrongSchema = new ConfigSchema(wrongKeys);
+            for (boolean zip : new boolean[] {false, true})
+                reject(store, root, backup(wrongSchema, wrongSchema.defaults(), zip), "details illegal type");
             for (boolean zip : new boolean[] {false, true}) {
                 for (Map.Entry<String, String> invalid : List.of(
                         Map.entry(AutoRedPacketSettings.PRESENT.id(), "hb_unknown"),

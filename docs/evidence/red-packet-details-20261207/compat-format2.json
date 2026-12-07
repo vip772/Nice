@@ -1,0 +1,19 @@
+{
+  "historical_target": "f1cc2623b3c3e22e573d0099d09bf25bac7b0081",
+  "current": "worktree",
+  "feature": "red_packet_details.enabled",
+  "cases": [
+    {
+      "new_feature_enabled": false,
+      "result": "PASS",
+      "attachments": 4
+    },
+    {
+      "new_feature_enabled": true,
+      "result": "PASS",
+      "attachments": 4
+    }
+  ],
+  "result": "PASS_LOCAL_ONLY",
+  "boundary": "Real historical/current ConfigStore, codecs, archive and media owners; explicit AtomicFile/SQLite/PNG/IPC doubles; not Android storage, real PNG codec, covering install or device acceptance"
+}

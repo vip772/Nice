@@ -75,6 +75,8 @@ public final class VoiceTransferRuntimeChecks {
                 var owner=capture(page,List.of(VoiceExtensionRuntimeChecks.message(1,"friend"),VoiceExtensionRuntimeChecks.message(2,"friend")));
                 var m=menu(owner);
                 check(m.findItem(0x4E43564D)!=null&&m.findItem(0x4E43564E)!=null,"Both all-voice actions coexist");
+                check("N逐条转发语音".contentEquals(m.findItem(0x4E43564D).getTitle()),"Forward exact N title");
+                check("N合并语音".contentEquals(m.findItem(0x4E43564E).getTitle()),"Merge exact N title");
                 check(m.d.stream().noneMatch(i->i.getTitle().toString().contains("[H]")),"No old menu marker");
                 var one=menu(capture(page,List.of(VoiceExtensionRuntimeChecks.message(3,"friend"))));
                 check(one.findItem(0x4E43564D)!=null&&one.findItem(0x4E43564E)==null,"Merge needs two");

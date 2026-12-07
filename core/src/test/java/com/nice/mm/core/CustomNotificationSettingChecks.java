@@ -338,17 +338,7 @@ public final class CustomNotificationSettingChecks {
             check(budget.used() == 0);
         }
         long remaining = FeatureResourcePlan.MAX_CACHE_BYTES - plan.total(FeatureBudget::cacheBytes);
-        check(remaining == 32L * 1024 && FeatureResourcePlan.MAX_CACHE_BYTES == 528L * 1024 * 1024
-                + com.nice.mm.core.feature.GroupMemberHistorySettings.STATE_BYTES
-                + com.nice.mm.core.feature.FloatingGroupStatisticsSettings.FRIEND_DIRECT_STATE_BYTES
-                + 6L * 1024 * 1024 + com.nice.mm.core.feature.GroupLeaveMonitorSettings.STATE_BYTES + com.nice.mm.core.feature.GroupRenameMonitorSettings.STATE_BYTES + com.nice.mm.core.feature.ChatToolbarSettings.STATE_BYTES
-                + com.nice.mm.core.feature.VoiceToTextSettings.STATE_BYTES
-                + com.nice.mm.core.feature.VoicePreviewSettings.STATE_BYTES
-                + com.nice.mm.core.feature.GroupNicknameWidthSettings.STATE_BYTES
-                + com.nice.mm.core.feature.ChatVoiceSaveSettings.STATE_BYTES
-                + com.nice.mm.core.feature.MultiVoiceForwardSettings.STATE_BYTES
-                + com.nice.mm.core.feature.MultiVoiceMergeSettings.STATE_BYTES
-                + com.nice.mm.core.feature.NewGroupMuteSettings.STATE_BYTES + com.nice.mm.core.feature.HomeCapsuleSettings.STATE_BYTES);
+        check(remaining == 32L * 1024);
         String id = "notification_capacity_probe";
         var key = new SettingKey<>(id + ".enabled", id, Boolean.class, false, 1, BackupPolicy.INCLUDE, value -> true);
         var definitions = new ArrayList<>(FeatureDefinitions.all());

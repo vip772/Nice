@@ -1,0 +1,165 @@
+{
+  "baseline": "5b447be0280eecb00fc9e438eb5db406e81ccc84",
+  "source_read_only": "678d1bf887926c077eceacdd17f0989f3bd402dc",
+  "branch": "dev",
+  "versionName": "1.0.139",
+  "versionCode": 148,
+  "workdir": "/tmp/nice-red-packet-details-20261207",
+  "command_environment": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH; W=/tmp/nice-red-packet-details-20261207",
+  "local_result": "PASS_LOCAL_ONLY",
+  "checks": [
+    {
+      "id": "sdk-2",
+      "command": "NICE_SDK_OUTPUT=$W/sdk-2 timeout 240s python3 scripts/check_payment_page_sdk.py",
+      "returncode": 0,
+      "log": "logs/sdk-2.log",
+      "exit_evidence": "logs/sdk-2.exit"
+    },
+    {
+      "id": "details-5",
+      "command": "timeout 150s python3 scripts/check_red_packet_details.py --sdk-classes $W/sdk-2",
+      "returncode": 0,
+      "log": "logs/details-5.log",
+      "exit_evidence": "logs/details-5.exit"
+    },
+    {
+      "id": "details-joint-2",
+      "command": "timeout 150s python3 scripts/check_red_packet_details_joint.py --sdk-classes $W/sdk-2",
+      "returncode": 0,
+      "log": "logs/details-joint-2.log",
+      "exit_evidence": "logs/details-joint-2.exit"
+    },
+    {
+      "id": "project-5",
+      "command": "timeout 240s python3 scripts/check_project.py",
+      "returncode": 0,
+      "log": "logs/project-5.log",
+      "exit_evidence": "logs/project-5.exit"
+    },
+    {
+      "id": "restore-1",
+      "command": "NICE_CONFIG_COMPAT_FEATURE=red_packet_details.enabled NICE_CONFIG_STORE_COMPAT_REPORT=$W/compat-format2.json NICE_RED_PACKET_DETAILS_COMPAT_REPORT=$W/compat-direct.json timeout 240s python3 scripts/check_payment_restore_runtime.py",
+      "returncode": 0,
+      "log": "logs/restore-1.log",
+      "exit_evidence": "logs/restore-1.exit"
+    },
+    {
+      "id": "voice-1",
+      "command": "timeout 240s python3 scripts/check_voice_extension.py --sdk $W/sdk-2/runtime --work $W/voice-1",
+      "returncode": 0,
+      "log": "logs/voice-1.log",
+      "exit_evidence": "logs/voice-1.exit"
+    },
+    {
+      "id": "payment-joint-1",
+      "command": "NICE_PAYMENT_RUNTIME_CHECKS=1 python3 scripts/check_payment_joint_sdk.py --sdk-classes $W/sdk-2",
+      "returncode": 0,
+      "log": "logs/payment-joint-1.log",
+      "exit_evidence": "logs/payment-joint-1.exit"
+    },
+    {
+      "id": "host-status-1",
+      "command": "python3 scripts/check_host_runtime_status.py",
+      "returncode": 0,
+      "log": "logs/host-status-1.log",
+      "exit_evidence": "logs/host-status-1.exit"
+    },
+    {
+      "id": "balance-1",
+      "command": "python3 scripts/check_balance_coexistence.py --sdk-classes $W/sdk-2",
+      "returncode": 0,
+      "log": "logs/balance-1.log",
+      "exit_evidence": "logs/balance-1.exit"
+    },
+    {
+      "id": "plugin-script-1",
+      "command": "python3 scripts/check_plugin_script.py",
+      "returncode": 0,
+      "log": "logs/plugin-script-1.log",
+      "exit_evidence": "logs/plugin-script-1.exit"
+    },
+    {
+      "id": "plugin-services-1",
+      "command": "python3 scripts/check_plugin_services.py",
+      "returncode": 0,
+      "log": "logs/plugin-services-1.log",
+      "exit_evidence": "logs/plugin-services-1.exit"
+    },
+    {
+      "id": "budget",
+      "command": "javac --release 17 -cp $W/sdk-2/runtime $W/BudgetReport.java && java -cp $W:$W/sdk-2/runtime BudgetReport",
+      "returncode": 0,
+      "log": "budget.csv",
+      "exit_evidence": "logs/budget.exit"
+    },
+    {
+      "id": "project-final",
+      "command": "timeout 240s python3 scripts/check_project.py",
+      "returncode": 0,
+      "log": "logs/project-final.log",
+      "exit_evidence": "logs/project-final.exit",
+      "reason": "Final worktree after documentation and added admission fixture"
+    }
+  ],
+  "historical_nonzero_runs_retained": [
+    {
+      "id": "details-1",
+      "returncode": 1,
+      "log": "logs/details-1.log"
+    },
+    {
+      "id": "details-joint-1",
+      "returncode": 1,
+      "log": "logs/details-joint-1.log"
+    },
+    {
+      "id": "project-1",
+      "returncode": 1,
+      "log": "logs/project-1.log"
+    },
+    {
+      "id": "project-2",
+      "returncode": 1,
+      "log": "logs/project-2.log"
+    },
+    {
+      "id": "project-3",
+      "returncode": 1,
+      "log": "logs/project-3.log"
+    },
+    {
+      "id": "project-4",
+      "returncode": 1,
+      "log": "logs/project-4.log"
+    }
+  ],
+  "sdk": {
+    "production_inputs": 1020,
+    "changed_inputs": 0,
+    "dependency_count": 80,
+    "aar_count": 55,
+    "gradle": false,
+    "apk": false,
+    "scope": "Complete production SDK/API102/Compose; later behavior runs reuse verified classes"
+  },
+  "details_assertions": 1239,
+  "automatic_joint_assertions": 1000,
+  "automatic_joint_physical_targets": 31,
+  "direct_store_backup_cases": 8,
+  "explicit_format2_conversion_cases": 2,
+  "attachments_per_case": 4,
+  "minimum_published_compatible_baseline": null,
+  "device_basic_acceptance": {
+    "passed": 0,
+    "total": 2
+  },
+  "pending": [
+    "Android/R8",
+    "ART/native Hook",
+    "actual red-packet display and voice menu",
+    "retained-data covering install and platform storage/IPC",
+    "same-condition >=60min performance and memory"
+  ],
+  "git_evidence": "/storage/emulated/0/1-Nice备份/red-packet-details-20261207/git-close.json",
+  "privacy": "Logs are local checks with synthetic data; no user chat/red-packet/screenshot or credentials collected."
+}

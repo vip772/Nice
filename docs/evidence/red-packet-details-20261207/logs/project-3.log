@@ -1,0 +1,14 @@
+PASS red packet details settings 15 assertions; definitions=65 cache=779329536 max=779362304 headroom=32768
+PASS homepage capsule defaults/catalog/backup/legacy/independence and bounded declaration
+PASS new group mute settings 17 assertions
+PASS configuration forward compatibility 88 assertions
+Exception in thread "main" java.lang.AssertionError: Group native working-set weight added; hot update declaration unchanged
+	at com.nice.mm.core.DisableHotUpdateChecks.check(DisableHotUpdateChecks.java:13)
+	at com.nice.mm.core.DisableHotUpdateChecks.main(DisableHotUpdateChecks.java:57)
+PASS: business feature resource guardrails and prohibited-code fixtures
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_project.py", line 37, in <module>
+    subprocess.run(['java','-cp',output,'com.nice.mm.core.'+suite],check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-cp', '/tmp/nice-check-drd5nbll', 'com.nice.mm.core.DisableHotUpdateChecks']' returned non-zero exit status 1.

@@ -1,0 +1,3 @@
+PASS retained SDK input identity: 1020 current production files; reused compilation, not a fresh build
+PASS full production automatic installers + details: both install/close orders x20, 31 physical targets, original request consumed once, independent charging/cleanup; 1000 assertions
+PASS full automatic-redpacket and details direct consumers, SDK receipt current; explicit platform/native bodies

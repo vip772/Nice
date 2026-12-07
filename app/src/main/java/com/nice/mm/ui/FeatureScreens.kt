@@ -155,6 +155,10 @@ internal object FeatureScreens {
             AutoRedPacketPage(model, route.substringAfter('/', ""), navigate)
             return
         }
+        if (route == com.nice.mm.core.feature.RedPacketDetailsSettings.ROUTE) {
+            RedPacketDetailsPage(model)
+            return
+        }
         if (route == "auto-transfer" || route.startsWith("auto-transfer/")) {
             AutoTransferPage(model, route.substringAfter('/', ""), navigate)
             return
@@ -405,6 +409,10 @@ internal object FeatureScreens {
                     Column(Modifier.padding(16.dp)) {
                         Text("自动抢红包", style = MaterialTheme.typography.titleMedium)
                     }
+                }
+                OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.RedPacketDetailsSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(com.nice.mm.core.feature.RedPacketDetailsSettings.TITLE, Modifier.padding(16.dp),
+                        style = MaterialTheme.typography.titleMedium)
                 }
                 OutlinedCard(onClick = { navigate("auto-transfer") }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {

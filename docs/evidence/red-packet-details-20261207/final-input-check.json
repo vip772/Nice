@@ -1,0 +1,33 @@
+{
+  "result": "PASS_LOCAL_ONLY",
+  "baseline": "5b447be0280eecb00fc9e438eb5db406e81ccc84",
+  "production_inputs": 1020,
+  "production_input_changes_since_sdk": [],
+  "modified_or_new_production_files": [
+    "app/src/main/java/com/nice/mm/ui/FeatureScreens.kt",
+    "app/src/main/java/com/nice/mm/ui/NiceApp.kt",
+    "app/src/main/java/com/nice/mm/ui/RedPacketDetailsPage.kt",
+    "core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java",
+    "core/src/main/java/com/nice/mm/core/feature/FeatureResourcePlan.java",
+    "core/src/main/java/com/nice/mm/core/feature/RedPacketDetailsSettings.java",
+    "runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java",
+    "runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java",
+    "runtime/src/main/java/com/nice/mm/runtime/SharedRedPacketSceneTargets.java",
+    "runtime/src/main/java/com/nice/mm/runtime/features/redpacketdetails/RedPacketDetailsFeature.java",
+    "runtime/src/main/java/com/nice/mm/runtime/host/forward/VoiceTransferRuntime.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/redpacketdetails/RedPacketDetailsLogic.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/redpacketdetails/RedPacketDetailsMetadata.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/redpacketdetails/RedPacketDetailsQueue.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/redpacketdetails/RedPacketDetailsRuntime.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/redpacketdetails/RedPacketDetailsTargets.kt"
+  ],
+  "voice_runtime_only_one_title_line_changed": true,
+  "home_and_sns_production_unchanged": true,
+  "source_repo_clean": true,
+  "diff_check_returncode": 0,
+  "new_or_changed_python_ast_pass": true,
+  "document_links_pass": true,
+  "possible_secret_pattern_hits": [],
+  "final_project_exit": 0,
+  "scope": "Current worktree identity and source/static validation; no Gradle/APK/R8/ART/device/performance acceptance"
+}

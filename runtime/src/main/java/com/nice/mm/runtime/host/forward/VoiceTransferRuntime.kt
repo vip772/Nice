@@ -374,7 +374,7 @@ class VoiceTransferRuntime private constructor(
     override fun cleanupComplete() = uiCleaned && main.idle() && !executing.get() && files.clean()
 
     private fun menuId() = when (mode) { Mode.SAVE -> SAVE_MENU_ID; Mode.FORWARD -> FORWARD_MENU_ID; Mode.MERGE -> MERGE_MENU_ID }
-    private fun menuTitle() = when (mode) { Mode.SAVE -> "保存语音"; Mode.FORWARD -> "逐条转发语音"; Mode.MERGE -> "合并语音" }
+    private fun menuTitle() = when (mode) { Mode.SAVE -> "保存语音"; Mode.FORWARD -> "N逐条转发语音"; Mode.MERGE -> "N合并语音" }
     private fun addMenu(menu: Menu, id: Int, title: String, group: Int = 0, row: View? = null,
         iconName: String = "icons_filled_share"): MenuItem {
         menu.findItem(id)?.let { return it }

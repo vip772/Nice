@@ -11,7 +11,7 @@ BASELINE = '28f5a6cd20451b54cc1e5d90671c905c92b6ed7c'
 FEATURE = 'new_group_mute.enabled'
 
 
-def check_direct_store_archives(current_classes, classpath, report=None, *, baseline=BASELINE, feature=FEATURE, integer_feature=None, integer_value=4, parent_feature=None):
+def check_direct_store_archives(current_classes, classpath, report=None, *, baseline=BASELINE, feature=FEATURE, integer_feature=None, integer_value=4, parent_feature=None, check_upgrade=False):
     helper = ROOT / 'scripts/config_compat/StoreArchiveTool.java'
     names = ['ConfigStore', 'CustomAvatarMedia', 'HomeBarIconMedia', 'PaymentMediaStore',
              'PaymentBackupArchive', 'MemberTitleConfigProtocol', 'GroupLeaveMonitorConfig',
@@ -53,7 +53,7 @@ def check_direct_store_archives(current_classes, classpath, report=None, *, base
             incoming, edited, exported = (case / n for n in ['new.zip', 'edited.zip', 'restored.zip'])
             local = case / 'same-install'
             flag = str(enabled).lower()
-            if parent_feature:
+            if parent_feature or check_upgrade:
                 old_local = case / 'old-install'
                 old_archive = case / 'old.zip'
                 run('previous', 'create-previous', old_local, old_archive, flag)

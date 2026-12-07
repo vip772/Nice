@@ -1,0 +1,11 @@
+PASS homepage capsule defaults/catalog/backup/legacy/independence and bounded declaration
+Exception in thread "main" java.lang.AssertionError: Includes bounded native working set
+	at com.nice.mm.core.NewGroupMuteChecks.check(NewGroupMuteChecks.java:19)
+	at com.nice.mm.core.NewGroupMuteChecks.main(NewGroupMuteChecks.java:45)
+PASS: business feature resource guardrails and prohibited-code fixtures
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_project.py", line 37, in <module>
+    subprocess.run(['java','-cp',output,'com.nice.mm.core.'+suite],check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-cp', '/tmp/nice-check-arj23rjj', 'com.nice.mm.core.NewGroupMuteChecks']' returned non-zero exit status 1.

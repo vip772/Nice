@@ -15,9 +15,9 @@ public final class HalfAlbumCatalogChecks {
         check(definition.budget().equals(new FeatureBudget(5, 5, 0, 0, 0, 0, 0, 0, 0, 0)), "Five targets/handles only");
         var plan = new FeatureResourcePlan(FeatureDefinitions.all());
         check(plan.total(FeatureBudget::cacheBytes) <= FeatureResourcePlan.MAX_CACHE_BYTES, "Global admission");
-        check(FeatureCatalog.all().size() == 64 && FeatureCatalog.all().stream().map(FeatureCatalog.Entry::id).distinct().count() == 64, "Unique catalog");
+        check(FeatureCatalog.all().size() == 65 && FeatureCatalog.all().stream().map(FeatureCatalog.Entry::id).distinct().count() == 65, "Unique catalog");
         var totals = Map.of(FeatureCategory.CHAT, 25, FeatureCategory.APPEARANCE, 13, FeatureCategory.GROUP, 8,
-                FeatureCategory.TRANSFER, 3, FeatureCategory.MOMENTS, 4, FeatureCategory.ADVANCED, 10, FeatureCategory.PLUGINS, 1);
+                FeatureCategory.TRANSFER, 4, FeatureCategory.MOMENTS, 4, FeatureCategory.ADVANCED, 10, FeatureCategory.PLUGINS, 1);
         for (var category : FeatureCategory.values()) {
             check(FeatureCatalog.count(category) == totals.get(category), "Explicit membership " + category);
             check(FeatureCatalog.count(category) == FeatureCatalog.all().stream().filter(e -> e.category() == category).count(), "Derived counts " + category);
@@ -33,7 +33,7 @@ public final class HalfAlbumCatalogChecks {
             check(Boolean.FALSE.equals(migrated.get(HalfScreenAlbumSettings.ENABLED.id())) && Boolean.TRUE.equals(migrated.get(ConfigSchema.LOGGING_ENABLED.id())), "Old schema defaults off");
         }
         for (var category : totals.keySet()) check(FeatureCatalog.count(category) == totals.get(category), "Independent of enabled/configuration");
-        System.out.println("PASS half album default-off/backup/old schema; six category counts 25/13/8/3/4/10 plus separate plugin; 64 definitions");
+        System.out.println("PASS half album default-off/backup/old schema; six category counts 25/13/8/4/4/10 plus separate plugin; 65 definitions");
         System.out.println("RESOURCE_TOTAL modifying=" + plan.total(FeatureBudget::modifyingTargets) + " handles=" + plan.total(FeatureBudget::handles)
                 + " cacheBytes=" + plan.total(FeatureBudget::cacheBytes) + " cacheLimit=" + FeatureResourcePlan.MAX_CACHE_BYTES);
     }
