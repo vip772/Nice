@@ -21,6 +21,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import android.widget.ListView;
+import android.widget.ListAdapter;
+import android.widget.HeaderViewListAdapter;
 import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.feature.HomeCapsuleSettings;
 import com.nice.mm.core.feature.MonetPalette;
@@ -59,6 +61,8 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
     private final Application application;
     private final int shadow;
     private final boolean glass;
+    private final boolean card;
+    private HomeConversationGroups groups;
     private final Handler main = new Handler(Looper.getMainLooper());
     // A Drawable's callback may reach ViewOverlay -> View. Do not retain RowState in
     // weak-map values: each row owns its state via ROW_TAG; indexes contain scalars.
@@ -78,6 +82,7 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
         this.application = application;
         shadow = context.setting(HomeCapsuleSettings.SHADOW);
         glass = context.setting(HomeCapsuleSettings.GLASS);
+        card = context.setting(HomeCapsuleSettings.STYLE) == HomeCapsuleSettings.CARD;
         KeyedCallbacks.Dispatcher dispatcher = new KeyedCallbacks.Dispatcher() {
             @Override public boolean enqueue(Runnable work, long delay) { return main.postDelayed(work, delay); }
             @Override public void remove(Runnable work) { main.removeCallbacks(work); }
@@ -108,6 +113,7 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
     private boolean active() { return !stopped && context.isActive(); }
 
     private void start() throws Exception {
+        if (card) groups = new HomeConversationGroups(application.getClassLoader());
         for (String name : new String[]{"jo5.y0", "com.tencent.mm.ui.conversation.o2"}) {
             Method method = Class.forName(name, false, application.getClassLoader()).getDeclaredMethod(
                     "getView", int.class, View.class, ViewGroup.class);
@@ -119,7 +125,7 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
                 if (active() && Looper.myLooper() == Looper.getMainLooper()
                         && result instanceof View row && call.argument(2) instanceof ListView list
                         && LIST.equals(list.getClass().getName())) {
-                    try { if (trackList(list)) decorate(row, list); }
+                    try { if (trackList(list)) decorate(row, list, call.receiver(), ((Number) call.argument(0)).intValue()); }
                     catch (RuntimeException failure) { fail(failure); }
                 }
                 return result;
@@ -191,14 +197,30 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
     private void decorateVisible(ListView list) {
         if (list.getChildCount() > HomeCapsuleSettings.MAX_ROWS)
             throw new RejectedExecutionException("Homepage capsule visible row capacity");
-        for (int i = 0; active() && i < list.getChildCount(); i++) decorate(list.getChildAt(i), list);
+        ListAdapter adapter = null;
+        int offset = 0;
+        if (card) {
+            adapter = list.getAdapter();
+            offset = list.getFirstVisiblePosition();
+            if (adapter instanceof HeaderViewListAdapter wrapper) {
+                offset -= wrapper.getHeadersCount();
+                adapter = wrapper.getWrappedAdapter();
+            }
+        }
+        for (int i = 0; active() && i < list.getChildCount(); i++)
+            decorate(list.getChildAt(i), list, adapter, offset + i);
     }
 
-    private void decorate(View row, ListView list) {
+    private void decorate(View row, ListView list, Object adapter, int position) {
         if (!active() || row.getId() != ROW && row.getId() != FOLDER_ROW) return;
+        int edges = HomeConversationGroups.SINGLE;
+        if (card) {
+            try { edges = groups.edges(adapter, position); }
+            catch (IllegalAccessException failure) { throw new IllegalStateException("Homepage card source access", failure); }
+        }
         Object current = row.getTag(ROW_TAG);
         if (current instanceof RowState state && state.owner.get() == this) {
-            state.apply(row, list);
+            state.apply(row, list, edges);
             return;
         }
         if (rows.size() >= HomeCapsuleSettings.MAX_ROWS)
@@ -216,7 +238,7 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
         if (state.shadow != null) shadows.put(state.shadow, Boolean.TRUE);
         rows.put(row, Boolean.TRUE);
         row.setTag(ROW_TAG, state); // Retain rollback obligation before any fallible UI writes.
-        state.install(row, list);
+        state.install(row, list, edges);
     }
 
     private void releaseList(ListView list) {
@@ -285,6 +307,7 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
         private MonetUiTheme.Snapshot palette;
         private int horizontal, vertical;
         private float radius;
+        private int edges = HomeConversationGroups.SINGLE;
         private final Shadow shadow;
         RowState(HomeCapsuleRuntime owner, View row) {
             this.owner = new WeakReference<>(owner);
@@ -293,25 +316,25 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
             shadow = owner.shadow > 0 ? new Shadow(this.owner, row, owner.shadow) : null;
         }
 
-        void install(View row, ListView list) {
+        void install(View row, ListView list, int edges) {
             row.addOnLayoutChangeListener(this);
             row.getOverlay().add(border);
-            apply(row, list);
+            apply(row, list, edges);
         }
-
-        void apply(View row, ListView list) {
+        void apply(View row, ListView list, int edges) {
             HomeCapsuleRuntime runtime = owner.get();
             if (runtime == null || !runtime.active()) return;
             float nextDensity = row.getResources().getDisplayMetrics().density;
             int nextMode = row.getResources().getConfiguration().uiMode;
             MonetUiTheme.Snapshot nextPalette = MonetUiTheme.snapshot();
-            if (density != nextDensity || mode != nextMode || palette != nextPalette) {
+            if (density != nextDensity || mode != nextMode || palette != nextPalette || this.edges != edges) {
+                this.edges = edges;
                 density = nextDensity; mode = nextMode; palette = nextPalette;
                 horizontal = Math.round(8 * density); vertical = Math.round(4 * density); radius = 24 * density;
                 boolean dark = (mode & 0x30) == 0x20;
                 border.configure(horizontal, vertical, radius, density,
                         MonetUiTheme.color(row.getContext(), MonetPalette.Role.DIVIDER, dark ? 0x38ffffff : 0x22000000),
-                        runtime.glass, dark);
+                        runtime.glass, dark, edges);
                 row.invalidateOutline();
             }
             if (row.getOutlineProvider() != this) row.setOutlineProvider(this);
@@ -326,13 +349,15 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
                 border.setBounds(0, 0, row.getWidth(), row.getHeight());
                 row.invalidateOutline();
             }
-            if (shadow != null) shadow.geometry(row.getWidth(), row.getHeight(), horizontal, vertical, radius, density);
+            if (shadow != null) shadow.geometry(row.getWidth(), row.getHeight(), horizontal, vertical, radius, density, edges);
         }
 
         @Override public void getOutline(View row, Outline outline) {
             int x = Math.min(horizontal, row.getWidth() / 4), y = Math.min(vertical, row.getHeight() / 4);
-            outline.setRoundRect(x, y, row.getWidth() - x, row.getHeight() - y,
-                    Math.min(radius, (row.getHeight() - 2 * y) / 2f));
+            float rounded = Math.min(radius, (row.getHeight() - 2 * y) / 2f);
+            outline.setRoundRect(x, (edges & HomeConversationGroups.FIRST) != 0 ? y : -Math.round(rounded),
+                    row.getWidth() - x, (edges & HomeConversationGroups.LAST) != 0
+                            ? row.getHeight() - y : row.getHeight() + Math.round(rounded), rounded);
             // A clipping shape is not an opaque caster: immersive/native rows can be transparent.
             outline.setAlpha(0f);
         }
@@ -367,7 +392,7 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
         private final float[] radii = new float[LAYERS];
         private WeakReference<ListView> host = new WeakReference<>(null);
         private boolean installed, closed;
-        private int width, height, drawableAlpha = 255;
+        private int width, height, drawableAlpha = 255, edges = -1;
         private float radius = -1, density = -1;
 
         Shadow(WeakReference<HomeCapsuleRuntime> owner, View row, int strength) {
@@ -386,12 +411,14 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
             installed = true; // add may mutate before throwing; retain exact removal responsibility.
             list.getOverlay().add(this);
         }
-        void geometry(int width, int height, int horizontal, int vertical, float radius, float density) {
+        void geometry(int width, int height, int horizontal, int vertical, float radius, float density, int edges) {
             float x = Math.min(horizontal, width / 4), y = Math.min(vertical, height / 4);
             float rounded = Math.min(radius, (height - 2 * y) / 2f);
-            if (this.width == width && this.height == height && this.radius == rounded && this.density == density) return;
-            this.width = width; this.height = height; this.radius = rounded; this.density = density;
-            card.set(x, y, width - x, height - y);
+            if (this.width == width && this.height == height && this.radius == rounded && this.density == density && this.edges == edges) return;
+            this.width = width; this.height = height; this.radius = rounded; this.density = density; this.edges = edges;
+            float top = (edges & HomeConversationGroups.FIRST) != 0 ? y : -rounded;
+            float bottom = (edges & HomeConversationGroups.LAST) != 0 ? height - y : height + rounded;
+            card.set(x, top, width - x, bottom);
             interior.rewind(); interior.addRoundRect(card, rounded, rounded, Path.Direction.CW);
             float spread = strength * .75f * density, offset = strength * .2f * density;
             for (int i = 0; i < LAYERS; i++) {
@@ -455,18 +482,22 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
         private int horizontal, vertical, color;
         private float radius, density;
         private boolean glass, dark;
+        private int edges;
         private Shader lighting;
         Border() { paint.setStyle(Paint.Style.STROKE); }
-        void configure(int horizontal, int vertical, float radius, float density, int color, boolean glass, boolean dark) {
+        void configure(int horizontal, int vertical, float radius, float density, int color, boolean glass, boolean dark, int edges) {
             this.horizontal = horizontal; this.vertical = vertical; this.radius = radius;
-            this.density = density; this.color = color; this.glass = glass; this.dark = dark;
+            this.density = density; this.color = color; this.glass = glass; this.dark = dark; this.edges = edges;
             onBoundsChange(getBounds());
             invalidateSelf();
         }
         @Override protected void onBoundsChange(Rect bounds) {
             float half = density / 2f;
             int x = Math.min(horizontal, bounds.width() / 4), y = Math.min(vertical, bounds.height() / 4);
-            rectangle.set(x + half, y + half, bounds.right - x - half, bounds.bottom - y - half);
+            float rounded = Math.min(radius, (bounds.height() - 2 * y) / 2f);
+            rectangle.set(x + half, (edges & HomeConversationGroups.FIRST) != 0 ? y + half : -rounded,
+                    bounds.right - x - half, (edges & HomeConversationGroups.LAST) != 0
+                            ? bounds.bottom - y - half : bounds.bottom + rounded);
             inner.set(rectangle.left + 2 * density, rectangle.top + 2 * density,
                     rectangle.right - 2 * density, rectangle.bottom - 2 * density);
             // Only geometry/configuration changes allocate a shader, never bind/draw.
@@ -476,7 +507,9 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
         }
         @Override public void draw(Canvas canvas) {
             if (rectangle.isEmpty()) return;
-            float rounded = Math.min(radius, rectangle.height() / 2f);
+            float rounded = Math.min(radius, edges == HomeConversationGroups.SINGLE
+                    ? rectangle.height() / 2f
+                    : (getBounds().height() - 2 * Math.min(vertical, getBounds().height() / 4)) / 2f);
             paint.setShader(null); paint.setStrokeWidth(density); paint.setColor(color);
             canvas.drawRoundRect(rectangle, rounded, rounded, paint);
             if (lighting != null) {

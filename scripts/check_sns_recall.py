@@ -24,6 +24,11 @@ exec(compile(ast.Module(prefix, type_ignores=[]), str(source), 'exec'), ns)
 java, kotlin, libs, deps = (ns[key] for key in ('java', 'kotlin', 'libs', 'deps'))
 
 def run(work):
+    if os.environ.get('NICE_SDK_CLASSES'):
+        from sdk_validation import load_sdk
+        sdk, checked_deps = load_sdk(Path(os.environ['NICE_SDK_CLASSES']))
+        run_suites(work, sdk, checked_deps)
+        return
     sdk, tests, install = (work / name for name in ('sdk', 'runtime-tests', 'install'))
     fingerprint = {str(path): hashlib.sha256(path.read_bytes()).hexdigest()
                    for path in sorted([*java, *kotlin, *deps])}
@@ -50,6 +55,11 @@ def run(work):
     else:
         assert (sdk / 'com/nice/mm/runtime/RuntimeServices.class').is_file(), 'SDK reuse requires previous full compile'
         print('REUSE SDK with matching production/dependency SHA256; not a fresh production compile', flush=True)
+    run_suites(work, sdk, deps)
+def run_suites(work, sdk, deps):
+    tests, install = work / 'runtime-tests', work / 'install'
+    tests.mkdir(parents=True, exist_ok=True); install.mkdir(parents=True, exist_ok=True)
+    cp = ':'.join(map(str, [sdk, *deps]))
     paths = [p for p in (root / 'runtime/src/test/java').rglob('*.java')
              if p.parent.name != 'plugin' and p.name not in ('TransferInstallationBudgetChecks.java',
                  'PaymentInstallationBudgetChecks.java', 'PluginServiceChecks.java', 'PluginHostChecks.java')]

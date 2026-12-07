@@ -1,0 +1,62 @@
+PASS retained SDK input identity: 1011 current production files; reused compilation, not a fresh build
+Note: /root/Nice/runtime/src/main/java/com/nice/mm/runtime/platform/FeatureUi.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+/root/Nice/scripts/fixtures/home_capsule/HomeCapsuleChecks.java:389: error: cannot find symbol
+                    check((o.top == 4) == (i == 0), "one real group head, independent of pin class");
+                            ^
+  symbol:   variable top
+  location: variable o of type Outline
+/root/Nice/scripts/fixtures/home_capsule/HomeCapsuleChecks.java:390: error: cannot find symbol
+                    check((o.bottom == 76) == (i + 1 == count), "one real group tail");
+                            ^
+  symbol:   variable bottom
+  location: variable o of type Outline
+/root/Nice/scripts/fixtures/home_capsule/HomeCapsuleChecks.java:410: error: cannot find symbol
+                        check((o.top == 4) == (i == 0 || i == 2), "top at actual pin transition, not recycled visible head");
+                                ^
+  symbol:   variable top
+  location: variable o of type Outline
+/root/Nice/scripts/fixtures/home_capsule/HomeCapsuleChecks.java:411: error: cannot find symbol
+                        check((o.bottom == 76) == (i == 1 || i == 4), "tail at actual transition/end");
+                                ^
+  symbol:   variable bottom
+  location: variable o of type Outline
+/root/Nice/scripts/fixtures/home_capsule/HomeCapsuleChecks.java:430: error: cannot find symbol
+                    check(o.top == 4 && o.bottom == 76, "switch restores accepted individual capsule");
+                           ^
+  symbol:   variable top
+  location: variable o of type Outline
+/root/Nice/scripts/fixtures/home_capsule/HomeCapsuleChecks.java:430: error: cannot find symbol
+                    check(o.top == 4 && o.bottom == 76, "switch restores accepted individual capsule");
+                                         ^
+  symbol:   variable bottom
+  location: variable o of type Outline
+/root/Nice/scripts/fixtures/home_capsule/HomeCapsuleChecks.java:439: error: cannot find symbol
+                check(o.top < 0 && o.bottom > 80, "replay unwraps native headers and retains offscreen group continuation");
+                       ^
+  symbol:   variable top
+  location: variable o of type Outline
+/root/Nice/scripts/fixtures/home_capsule/HomeCapsuleChecks.java:439: error: cannot find symbol
+                check(o.top < 0 && o.bottom > 80, "replay unwraps native headers and retains offscreen group continuation");
+                                    ^
+  symbol:   variable bottom
+  location: variable o of type Outline
+/root/Nice/scripts/fixtures/home_capsule/HomeCapsuleChecks.java:443: error: cannot find symbol
+                check(o.top == 4 && o.bottom == 76, "native changed pin states read fresh, no stale classification cache");
+                       ^
+  symbol:   variable top
+  location: variable o of type Outline
+/root/Nice/scripts/fixtures/home_capsule/HomeCapsuleChecks.java:443: error: cannot find symbol
+                check(o.top == 4 && o.bottom == 76, "native changed pin states read fresh, no stale classification cache");
+                                     ^
+  symbol:   variable bottom
+  location: variable o of type Outline
+10 errors
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_home_capsule.py", line 103, in <module>
+    subprocess.run(['javac', '--release', '17', '-cp', runtime_cp, '-d', str(tests), *map(str, drivers)], check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['javac', '--release', '17', '-cp', '/tmp/nice-home-list-style-20261207/runtime-first/tests:/tmp/nice-home-list-style-20261207/runtime-first/platform:/tmp/nice-home-list-style-20261207/runtime-first/current:/tmp/nice-home-list-style-20261207/sdk-first/runtime:/tmp/join-json-20240303.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/activity-1.10.1.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/activity-compose-1.10.1.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/activity-ktx-1.10.1.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/annotation-experimental-1.4.1.aar.jar:/tmp/nice-homebar-sdk-deps/androidx/annotation/annotation-jvm/1.9.1/annotation-jvm-1.9.1.jar:/tmp/nice-homebar-sdk-deps/androidx/arch/core/core-common/2.2.0/core-common-2.2.0.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/core-runtime-2.2.0.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/autofill-1.0.0.aar.jar:/tmp/nice-homebar-sdk-deps/androidx/collection/collection-jvm/1.5.0/collection-jvm-1.5.0.jar:/tmp/nice-homebar-sdk-deps/androidx/collection/collection-ktx/1.5.0/collection-ktx-1.5.0.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/animation-android-1.12.1.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/animation-core-android-1.12.1.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/foundation-android-1.12.1.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/foundation-layout-android-1.12.1.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/material-icons-core-android-1.7.8.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/material-icons-extended-android-1.7.8.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/material-ripple-android-1.12.1.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/material3-android-1.4.0.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/runtime-android-1.12.1.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/runtime-annotation-android-1.12.1.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/runtime-retain-android-1.12.1.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/runtime-saveable-android-1.12.1.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/ui-android-1.12.1.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/ui-geometry-android-1.12.1.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/ui-graphics-android-1.12.1.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/ui-text-android-1.12.1.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/ui-unit-android-1.12.1.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/ui-util-android-1.12.1.aar.jar:/tmp/nice-homebar-sdk-deps/androidx/concurrent/concurrent-futures/1.1.0/concurrent-futures-1.1.0.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/core-1.16.0.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/core-ktx-1.16.0.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/core-viewtree-1.0.0.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/customview-poolingcontainer-1.0.0.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/emoji2-1.4.0.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/graphics-path-1.0.1.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/interpolator-1.0.0.aar.jar:/tmp/nice-homebar-sdk-deps/androidx/lifecycle/lifecycle-common-java8/2.9.4/lifecycle-common-java8-2.9.4.jar:/tmp/nice-homebar-sdk-deps/androidx/lifecycle/lifecycle-common-jvm/2.9.4/lifecycle-common-jvm-2.9.4.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/lifecycle-livedata-core-2.9.4.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/lifecycle-process-2.9.4.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/lifecycle-runtime-android-2.9.4.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/lifecycle-runtime-compose-android-2.9.4.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/lifecycle-runtime-ktx-android-2.9.4.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/lifecycle-viewmodel-android-2.9.4.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/lifecycle-viewmodel-ktx-2.9.4.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/lifecycle-viewmodel-savedstate-android-2.9.4.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/profileinstaller-1.4.0.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/savedstate-android-1.3.2.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/savedstate-compose-android-1.3.2.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/savedstate-ktx-1.3.2.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/startup-runtime-1.1.1.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/tracing-1.2.0.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/versionedparcelable-1.1.1.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/window-1.5.0.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/window-core-android-1.5.0.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/icons-material-symbols-cmp-android-2.2.1.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/icons-material-symbols-outlined-cmp-android-2.2.1.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/icons-material-symbols-outlined-filled-cmp-android-2.2.1.aar.jar:/tmp/nice-homebar-sdk-deps/com/google/flatbuffers/flatbuffers-java/23.5.26/flatbuffers-java-23.5.26.jar:/tmp/nice-homebar-sdk-deps/com/google/guava/listenablefuture/1.0/listenablefuture-1.0.jar:/tmp/nice-homebar-sdk-deps/com/jakewharton/android/repackaged/dalvik-dx/9.0.0_r3/dalvik-dx-9.0.0_r3.jar:/tmp/nice-homebar-sdk-deps/com/linkedin/dexmaker/dexmaker/2.28.3/dexmaker-2.28.3.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/cxx-1.2.0.aar.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/annotations/23.0.0/annotations-23.0.0.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-build-tools-api/2.4.20/kotlin-build-tools-api-2.4.20.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-compiler-embeddable/2.4.20/kotlin-compiler-embeddable-2.4.20.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-compose-compiler-plugin-embeddable/2.4.20/kotlin-compose-compiler-plugin-embeddable-2.4.20.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-daemon-embeddable/2.4.20/kotlin-daemon-embeddable-2.4.20.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-reflect/1.6.10/kotlin-reflect-1.6.10.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-script-runtime/2.4.20/kotlin-script-runtime-2.4.20.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-stdlib/2.4.20/kotlin-stdlib-2.4.20.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-stdlib-jdk7/1.8.20/kotlin-stdlib-jdk7-1.8.20.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-stdlib-jdk8/1.8.20/kotlin-stdlib-jdk8-1.8.20.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlinx/kotlinx-coroutines-android/1.9.0/kotlinx-coroutines-android-1.9.0.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.9.0/kotlinx-coroutines-core-jvm-1.9.0.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlinx/kotlinx-serialization-core-jvm/1.7.3/kotlinx-serialization-core-jvm-1.7.3.jar:/tmp/nice-homebar-sdk-deps/org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/dexkit-2.0.1.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/miuix-blur-android-0.9.4-rc01.aar.jar:/tmp/nice-home-list-style-20261207/sdk-first/runtime/miuix-shader-android-0.9.4-rc01.aar.jar:/tmp/nice-android37-sdk/android.jar:/tmp/nice-stage2/api102.jar', '-d', '/tmp/nice-home-list-style-20261207/runtime-first/tests', '/root/Nice/runtime/src/test/java/com/nice/mm/runtime/PaymentInstallationBudgetChecks.java', '/root/Nice/runtime/src/test/java/com/nice/mm/runtime/TransferInstallationBudgetChecks.java', '/root/Nice/scripts/fixtures/home_capsule/HomeCapsuleChecks.java']' returned non-zero exit status 1.

@@ -45,6 +45,16 @@ fixtures['android/content/res/Resources.java'] = fixtures['android/content/res/R
 fixtures['com/tencent/mm/ui/conversation/o2.java'] = '''package com.tencent.mm.ui.conversation;
 public class o2 {public android.view.View getView(int p,android.view.View v,android.view.ViewGroup g){return v;}}
 '''
+# Native 3180 fields are explicit memory-only fixtures; getItem must not be consulted.
+fixtures['jo5/y0.java'] = fixtures['jo5/y0.java'].replace(
+    'public final class y0 extends android.widget.BaseAdapter {',
+    'public final class y0 extends android.widget.BaseAdapter {public f q=new f();')
+fixtures['jo5/f.java'] = 'package jo5;public final class f {public java.util.List<z> d=new java.util.ArrayList<>();}'
+fixtures['jo5/z.java'] = 'package jo5;public final class z {public boolean q;public z(boolean top){q=top;}}'
+fixtures['android/widget/HeaderViewListAdapter.java'] = fixtures['android/widget/HeaderViewListAdapter.java'].replace(
+    'private ListAdapter wrapped;', 'public int headers;public int getHeadersCount(){return headers;}private ListAdapter wrapped;')
+fixtures['android/widget/ListView.java'] = fixtures['android/widget/ListView.java'].replace(
+    'public int headers,sets;', 'public int first;public int getFirstVisiblePosition(){return first;}public int headers,sets;')
 # Observe real Android dispatch without turning a layout into a production draw hook.
 fixtures['android/view/View.java'] = fixtures['android/view/View.java'].replace(
     'public void invalidateOutline(){}', 'public int outlineInvalidations;public void invalidateOutline(){outlineInvalidations++;}')
@@ -72,7 +82,7 @@ for folder in (platform, current, tests):
 production = list((ROOT / 'core/src/main/java').rglob('*.java'))
 base = ROOT / 'runtime/src/main/java/com/nice/mm/runtime'
 production += [base / name for name in ('RuntimeServices.java', 'SharedHomeSurfaceTargets.java',
-    'SharedChatBindings.java', 'host/homecapsule/HomeCapsuleRuntime.java',
+    'SharedChatBindings.java', 'host/homecapsule/HomeCapsuleRuntime.java', 'host/homecapsule/HomeConversationGroups.java',
     'features/homecapsule/HomeCapsuleFeature.java', 'platform/FeatureUi.java', 'platform/HostRecoverySignals.java')]
 drivers = [ROOT / 'runtime/src/test/java/com/nice/mm/runtime/PaymentInstallationBudgetChecks.java',
            ROOT / 'runtime/src/test/java/com/nice/mm/runtime/TransferInstallationBudgetChecks.java',

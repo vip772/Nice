@@ -488,6 +488,92 @@ public final class SnsWriteChecks {
         check(RuntimeHookChecks.hooks.isEmpty(), "priority queue leaked hooks");
         System.out.println("PASS full 64-ID retained-publication queue admits another ID's confirmed deletion without expansion, unconfirmed marking or extra CAS");
     }
+    private static void queuePublicationBurst() throws Throwable {
+        var store = store();
+        try (var h = new Harness()) {
+            configure(h); h.apply(true, false);
+            var entered = new CountDownLatch(1); var release = new CountDownLatch(1);
+            store.beforeRead = () -> {
+                entered.countDown();
+                try { check(release.await(2, TimeUnit.SECONDS), "burst worker release"); }
+                catch (InterruptedException e) { throw new AssertionError(e); }
+            };
+            persist(store, cache(store, 5000), null);
+            check(entered.await(2, TimeUnit.SECONDS), "burst worker entry");
+            try {
+                // Positive native writes already persisted the captions. Publications are
+                // repeatable UI refreshes, not new deletion/availability evidence.
+                for (int i = 0; i < 96; i++) persist(store, cache(store, 5100 + i), null);
+            } finally { store.beforeRead = null; release.countDown(); }
+            idle(h); android.os.Handler.drain();
+            check(h.errors.isEmpty(), "ordinary publication burst reported a deletion refusal " + h.errors);
+            check(lk4.g.posted == 65, "worker did not retain exactly its bounded latest publication window");
+            for (int i = 0; i < 96; i++)
+                check(text(store.d.contents.get(5100L + i)).equals(CUSTOM + " 测试"), "native saved caption lost");
+            for (int i = 32; i < 96; i++)
+                check(shown(store, 5100 + i).equals(CUSTOM + " 测试"), "latest UI publication lost");
+            check(store.writes.get() == 0 && store.d.attempts.get() == 0,
+                    "read-only burst invented a content write/deletion decision");
+        }
+        System.out.println("PASS native 96-write burst conflated to existing 64 publication slots without rejection/extra CAS; all native captions intact");
+    }
+    private static void queueWorkerExit() throws Throwable {
+        var store = store();
+        try (var h = new Harness()) {
+            configure(h); h.apply(true, false);
+            cache(store, 6200); cache(store, 6201);
+            var entered = new CountDownLatch(1); var release = new CountDownLatch(1);
+            store.beforeRead = () -> {
+                entered.countDown();
+                try { check(release.await(2, TimeUnit.SECONDS), "exit worker release"); }
+                catch (InterruptedException e) { throw new AssertionError(e); }
+            };
+            call(signal("R"), new com.tencent.mm.plugin.sns.model.f3(), signalArgs(11, 0, 6200), args -> true);
+            check(entered.await(2, TimeUnit.SECONDS), "exit worker entry");
+            TaskOwner owner = taskOwner(h.services);
+            Field tasks = TaskOwner.class.getDeclaredField("tasks"); tasks.setAccessible(true);
+            synchronized (owner) {
+                var active = (java.util.concurrent.Future<?>) ((java.util.Set<?>) tasks.get(owner)).iterator().next();
+                store.beforeRead = null; release.countDown();
+                // FutureTask sets done before done()/run-finally can reenter this owner lock.
+                // Thus the body has exited but accounting still owns exactly one slot.
+                await(active::isDone, "worker did not reach accounting tail");
+                call(signal("R"), new com.tencent.mm.plugin.sns.model.f3(), signalArgs(11, 0, 6201), args -> true);
+                check(owner.size() == 1, "producer opened an overlapping worker before actual owner exit");
+            }
+            await(() -> store.writes.get() == 2, "after-exit work was stranded");
+            idle(h); android.os.Handler.drain();
+            check(shown(store, 6201).equals(CUSTOM + " 测试") && h.errors.isEmpty(), "after-exit decision lost");
+        }
+        System.out.println("PASS real TaskOwner completion tail admits no overlapping worker; queued decision resumes only after accounting exit");
+    }
+    private static void queueDecisionBoundary() throws Throwable {
+        var store = store();
+        try (var h = new Harness()) {
+            configure(h); h.apply(true, false);
+            var entered = new CountDownLatch(1); var release = new CountDownLatch(1);
+            store.beforeRead = () -> {
+                entered.countDown();
+                try { check(release.await(2, TimeUnit.SECONDS), "decision boundary release"); }
+                catch (InterruptedException e) { throw new AssertionError(e); }
+            };
+            cache(store, 6300);
+            call(signal("R"), new com.tencent.mm.plugin.sns.model.f3(), signalArgs(11, 0, 6300), args -> true);
+            check(entered.await(2, TimeUnit.SECONDS), "decision boundary entry");
+            try {
+                for (int i = 0; i < 65; i++) {
+                    cache(store, 6400 + i);
+                    call(signal("R"), new com.tencent.mm.plugin.sns.model.f3(), signalArgs(11, 0, 6400 + i), args -> true);
+                }
+                check(h.errors.size() == 1 && h.errors.get(0) instanceof java.util.concurrent.RejectedExecutionException,
+                        "65th decision must still be explicitly refused");
+            } finally { store.beforeRead = null; release.countDown(); }
+            idle(h); android.os.Handler.drain();
+            check(store.writes.get() == 65, "admitted decisions were evicted or overflow admitted");
+            for (int i = 0; i < 64; i++) check(shown(store, 6400 + i).equals(CUSTOM + " 测试"), "admitted decision lost");
+        }
+        System.out.println("PASS exactly 64 pending decisions kept; 65th explicitly refused, no capacity expansion or admitted evidence eviction");
+    }
     private static void installAndLate() throws Throwable {
         var target = com.tencent.mm.plugin.sns.storage.f2.class.getMethod("Y4", long.class, SnsInfo.class);
         XposedInterface base = RuntimeHookChecks.api();
@@ -658,6 +744,7 @@ public final class SnsWriteChecks {
             check(RuntimeHookChecks.hooks.isEmpty(), "source-mask refresh final hooks");
             return;
         }
+        if (args.length == 1 && args[0].equals("queue-burst")) { queuePublicationBurst(); return; }
         if (args.length == 1 && args[0].equals("queue-priority")) {
             queueDecisionPriority();
             return;
@@ -678,7 +765,7 @@ public final class SnsWriteChecks {
         if (args.length == 0) boundaries();
         if (args.length == 0 || args[0].equals("native")) nativeBoundary();
         if (args.length == 0 || args[0].equals("page")) page();
-        if (args.length == 0) { sourceMaskRefresh(); scopes(); dirtyAndConversionOnly(); publishBoundaries(); standaloneConvertedWrite(); queueCoalescing(); queueDecisionPriority(); installAndLate(); counts(); }
+        if (args.length == 0) { sourceMaskRefresh(); scopes(); dirtyAndConversionOnly(); publishBoundaries(); standaloneConvertedWrite(); queueCoalescing(); queueDecisionPriority(); queuePublicationBurst(); queueWorkerExit(); queueDecisionBoundary(); installAndLate(); counts(); }
         check(RuntimeHookChecks.hooks.isEmpty(), "write suite final hooks");
     }
 }

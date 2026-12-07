@@ -1,0 +1,117 @@
+{
+  "result": "PASS_LOCAL_ONLY",
+  "historical_target": "f1cc2623b3c3e22e573d0099d09bf25bac7b0081",
+  "current": "worktree",
+  "cases": [
+    {
+      "enabled": false,
+      "style": 0,
+      "backup": false,
+      "zip": false,
+      "unmodified_direct_read": "EXPECTED_REJECTION",
+      "prepare_old_edit_restore": "PASS",
+      "all_supported_fields_equal": true
+    },
+    {
+      "enabled": false,
+      "style": 1,
+      "backup": false,
+      "zip": false,
+      "unmodified_direct_read": "EXPECTED_REJECTION",
+      "prepare_old_edit_restore": "PASS",
+      "all_supported_fields_equal": true
+    },
+    {
+      "enabled": true,
+      "style": 0,
+      "backup": false,
+      "zip": false,
+      "unmodified_direct_read": "EXPECTED_REJECTION",
+      "prepare_old_edit_restore": "PASS",
+      "all_supported_fields_equal": true
+    },
+    {
+      "enabled": true,
+      "style": 1,
+      "backup": false,
+      "zip": false,
+      "unmodified_direct_read": "EXPECTED_REJECTION",
+      "prepare_old_edit_restore": "PASS",
+      "all_supported_fields_equal": true
+    },
+    {
+      "enabled": false,
+      "style": 0,
+      "backup": true,
+      "zip": false,
+      "unmodified_direct_read": "EXPECTED_REJECTION",
+      "prepare_old_edit_restore": "PASS",
+      "all_supported_fields_equal": true
+    },
+    {
+      "enabled": false,
+      "style": 0,
+      "backup": true,
+      "zip": true,
+      "unmodified_direct_read": "EXPECTED_REJECTION",
+      "prepare_old_edit_restore": "PASS",
+      "all_supported_fields_equal": true
+    },
+    {
+      "enabled": false,
+      "style": 1,
+      "backup": true,
+      "zip": false,
+      "unmodified_direct_read": "EXPECTED_REJECTION",
+      "prepare_old_edit_restore": "PASS",
+      "all_supported_fields_equal": true
+    },
+    {
+      "enabled": false,
+      "style": 1,
+      "backup": true,
+      "zip": true,
+      "unmodified_direct_read": "EXPECTED_REJECTION",
+      "prepare_old_edit_restore": "PASS",
+      "all_supported_fields_equal": true
+    },
+    {
+      "enabled": true,
+      "style": 0,
+      "backup": true,
+      "zip": false,
+      "unmodified_direct_read": "EXPECTED_REJECTION",
+      "prepare_old_edit_restore": "PASS",
+      "all_supported_fields_equal": true
+    },
+    {
+      "enabled": true,
+      "style": 0,
+      "backup": true,
+      "zip": true,
+      "unmodified_direct_read": "EXPECTED_REJECTION",
+      "prepare_old_edit_restore": "PASS",
+      "all_supported_fields_equal": true
+    },
+    {
+      "enabled": true,
+      "style": 1,
+      "backup": true,
+      "zip": false,
+      "unmodified_direct_read": "EXPECTED_REJECTION",
+      "prepare_old_edit_restore": "PASS",
+      "all_supported_fields_equal": true
+    },
+    {
+      "enabled": true,
+      "style": 1,
+      "backup": true,
+      "zip": true,
+      "unmodified_direct_read": "EXPECTED_REJECTION",
+      "prepare_old_edit_restore": "PASS",
+      "all_supported_fields_equal": true
+    }
+  ],
+  "minimum_published_compatible_baseline": null,
+  "boundary": "Real unmodified format-2/current codecs and existing offline prepare/restore. Not direct downgrade or device acceptance."
+}

@@ -16,6 +16,10 @@ internal fun HomeCapsulePage(model: SettingsModel) {
     }
     if (model.value(S.ENABLED)) {
         MonitorSection("外观调节") {
+            PaymentChoiceRow("列表样式", model.value(S.STYLE),
+                listOf("胶囊", "卡片"), !model.busy) {
+                model.update(S.STYLE, it)
+            }
             PaymentChoiceRow("阴影强度", model.value(S.SHADOW),
                 listOf("关闭", "轻微", "适中", "明显", "较强"), !model.busy) {
                 model.update(S.SHADOW, it)

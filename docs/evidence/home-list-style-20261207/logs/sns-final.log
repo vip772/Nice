@@ -1,0 +1,45 @@
+PASS retained SDK input identity: 1011 current production files; reused compilation, not a fresh build
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS real codec: named fields, uf6 d/h/g/i/m/r/s, missing/count/renumber false positives, tombstone, two counts, byte/object isolation
+PASS f3.L native synchronous deletion scope, nested restoration, host exception identity, r2 successful operation4 and exit isolation
+PASS real installer default off, comments-only/moments-only/both each 20 cycles, closed-generation callback, fourth-install rollback and recovery
+PASS sourceType0 reference retention hint and native ContentValues copy isolation on three backends
+PASS f3.R action11 success off-thread content-only CAS, concurrent refresh wins, unrelated delay IDs preserved, failed/non-delete pass-through and storage replacement/close isolation
+PASS real SNS installer with anti_recall/auto_redpacket/pinned_groups on three backends: both install/close orders x20, deterministic native-once chain, independent close, exception identity
+PASS native T7 SQL retained through ten official rawQuery/factory signatures: selection identity, both install orders x20, independent SNS/pinned close, WCDB Object[] vs platform String[], cancellation types and wrong-array/owner refusal
+PASS write/query failed-install rollback, declared-handle quota, failed-unhook quarantine/retry, module exception restoration and native once
+PASS real empty/nonempty first-page refresh-only path without action11; owned detail/custom cache hints, native access matrix, access restore/transport/foreign/no-owner isolation; dedup, two in-flight, timeout and failed cancellation retry
+PASS deleted and unavailable hints republish to the active Improve row during cooldown, expired/new admission and pending requests without another CAS
+PASS wrapped 64-ID viewed ring verifies newest 32 registrations first; two in flight, repeat-refresh 60s cap and unconfirmed content preserved
+PASS raw response count scope across native local-comment prefill; native count-consistent replacement hints, custom/default, repeat/reappearance; partial/NoChange/local/renumber/nested/exception/lifecycle boundaries
+PASS native-gated RefreshAll/FirstCreate: old DB snapshot, dropped non-inserting UPDATE, successful h2.q commit and fresh rowid-matched classic/Improve bodies; comments already in snapshot, one CAS, no feedback loop
+PASS reload isolation for foreign data source, ordinary UPDATE, stale load/version, native C/adapter exceptions and closed-generation callback
+PASS native caption contracts: content/force diff, same identity m2.p=false, model versus displayed text, independent W0, recycle control and equal-text view cache
+PASS caption gate boundaries: unchanged/comment-only, ad/type/id0/cross-id, null/oversized bodies, original true/exception once and closed-generation callback
+PASS exact m2.p installation failure rolls back the partial generation and recovers without leaked hooks
+PASS visible media caption type=1: real CAS/Z7/reload continuation, native null notification, same-holder p/h/s/t and independent displayed text without scrolling
+PASS visible media caption type=15: real CAS/Z7/reload continuation, native null notification, same-holder p/h/s/t and independent displayed text without scrolling
+PASS Improve native-reader-only/detail/CAS/MVVM independent page; refusal/restore/ad/dedup, event/legacy failures, close/account/database/CAS races and 20 reopen cycles
+PASS SNS native account-not-ready, 20 cold starts/timer-only recoveries, custom moment hint through CAS/MVVM, readiness race, exact real-error identity, comments-only and disabled-owner isolation
+PASS all three backend writes synchronously persist custom moment caption, both aliases, native once/result, comments and input isolation
+PASS SnsInfo conversion writes caption with visibility retention; source bits for returned posts, unsent/type and native object boundaries
+PASS empty/media/unknown-field handling, invalid UTF-8/duplicate/wrong-wire/size preservation, dedup, partial/foreign writes and comments-only
+PASS Y4-only backend double: real installer observes successful Y4 only, synchronous caption/native-once, zero/throw result and exception identity, independent MVVM page without detail/CAS
+PASS 20 native refresh/removeSourceFlag/Y4/inherited-convertTo/p2/publisher cycles rotating three legacy backends and Y4-only backend double: caption reaches independent Improve page without action11/detail/CAS; comments both modes, owned close
+PASS w5.h source=2 success verifies source3->1/source130->128; no marking before owned tombstone; scope throw/outside scope/source2 remaining bit/source1+128 returned-row isolation
+PASS nested refresh merge, failed outer refresh drops publication, host exception identity and Y4 finally scope restoration
+PASS inherited convertTo/default dirty fields, conversion-only no publication, omitted type uses verified receiver, non-dirty content stays absent
+PASS retained publication account/storage/MVVM identity/closed generation/new-content boundaries, event failure recovery and independent legacy failure; no CAS
+PASS standalone converted/source-less legacy write publishes only on real positive update, no Y4 dependency or CAS
+PASS queued confirmed deletion/retained publication in both orders coalesces to one page update per ID without a second write
+PASS full 64-ID retained-publication queue admits another ID's confirmed deletion without expansion, unconfirmed marking or extra CAS
+PASS native 96-write burst conflated to existing 64 publication slots without rejection/extra CAS; all native captions intact
+PASS real TaskOwner completion tail admits no overlapping worker; queued decision resumes only after accounting exit
+PASS exactly 64 pending decisions kept; 65th explicitly refused, no capacity expansion or admitted evidence eviction
+PASS exact Y4 install failure rolls back, old removeSourceFlag target removed, closed-generation native result/count preserved
+PASS installed mode=1 physical=23 sharedWrites=3 sharedQueries=10
+PASS installed mode=2 physical=4 sharedWrites=0 sharedQueries=0
+PASS installed mode=3 physical=27 sharedWrites=3 sharedQueries=10
+PASS real SNS ResourceScope peak 32/32 with first worker; 33rd object closed/rejected; install rollback and normal close release all budgets/hooks; no capacity-test Hook injected
+PASS SNS production installer, reflection codec, deletion evidence and shared adapters; native bodies are explicit JVM doubles

@@ -108,3 +108,9 @@ with tempfile.TemporaryDirectory(prefix='nice-restore-') as tmp:
                                         feature='home_capsule_list.glass',
                                         integer_feature='home_capsule_list.shadow', integer_value=level,
                                         parent_feature='home_capsule_list.enabled')
+
+    style_report = os.environ.get('NICE_HOME_LIST_STYLE_COMPAT_REPORT')
+    if style_report:
+        from check_home_list_style_compatibility import check_home_list_style_archives
+        check_home_list_style_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android),
+                                       style_report)

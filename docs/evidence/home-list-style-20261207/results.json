@@ -1,0 +1,177 @@
+{
+  "baseline": "0742c8e673a9578ba7fb6e1edad7dd025484311f",
+  "branch": "dev",
+  "version": "1.0.139 (148)",
+  "result": "PASS_SOURCE_AND_LOCAL_CHECKS_ONLY",
+  "checks": [
+    {
+      "name": "sdk-final",
+      "command": "NICE_SDK_OUTPUT=/tmp/nice-home-list-style-20261207/sdk-final python3 scripts/check_payment_page_sdk.py",
+      "returncode": 0,
+      "log": "logs/sdk-final.log",
+      "exit_record": "logs/sdk-final.exit",
+      "boundary": "1011 production inputs; SDK/API102/Compose; not Gradle/APK/R8"
+    },
+    {
+      "name": "runtime-final",
+      "command": "python3 scripts/check_home_capsule.py --sdk-classes /tmp/nice-home-list-style-20261207/sdk-final --work /tmp/nice-home-list-style-20261207/runtime-final",
+      "returncode": 0,
+      "log": "logs/runtime-final.log",
+      "exit_record": "logs/runtime-final.exit",
+      "boundary": "53085 assertions; real owners/managers with Android/native/Canvas/Outline doubles, not pixels"
+    },
+    {
+      "name": "sns-final",
+      "command": "NICE_SDK_CLASSES=/tmp/nice-home-list-style-20261207/sdk-final NICE_SNS_WORK=/tmp/nice-home-list-style-20261207/sns-final python3 scripts/check_sns_recall.py",
+      "returncode": 0,
+      "log": "logs/sns-final.log",
+      "exit_record": "logs/sns-final.exit",
+      "boundary": "Real production SNS installer/sharing/TaskOwner/queue limits; native bodies are JVM doubles"
+    },
+    {
+      "name": "project-close",
+      "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH PYTHONUNBUFFERED=1 python3 scripts/check_project.py",
+      "returncode": 0,
+      "log": "logs/project-close.log",
+      "exit_record": "logs/project-close.exit",
+      "boundary": "Project/JVM checks; not Android/R8/ART or a complete semantic audit"
+    },
+    {
+      "name": "home-final",
+      "command": "NICE_HOME_SDK=/tmp/nice-home-list-style-20261207/sdk-final NICE_HOME_WORK=/tmp/nice-home-list-style-20261207/home-final python3 scripts/check_home_extension.py",
+      "returncode": 0,
+      "log": "logs/home-final.log",
+      "exit_record": "logs/home-final.exit",
+      "boundary": "Homepage + 11 related consumers; 121 physical targets/80 graph reopens; explicit platform/native doubles"
+    },
+    {
+      "name": "cold-final",
+      "command": "python3 scripts/check_home_cold_start.py --sdk-classes /tmp/nice-home-list-style-20261207/sdk-final --work /tmp/nice-home-list-style-20261207/cold-final",
+      "returncode": 0,
+      "log": "logs/cold-final.log",
+      "exit_record": "logs/cold-final.exit",
+      "boundary": "500 home/140 immersive cold-start assertions; not complete immersive-first-chat suite or device root cause"
+    },
+    {
+      "name": "config-final",
+      "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH NICE_HOME_LIST_STYLE_COMPAT_REPORT=/tmp/nice-home-list-style-20261207/config-style.json NICE_CONFIG_STORE_COMPAT_REPORT=/tmp/nice-home-list-style-20261207/config-historical.json NICE_NEW_GROUP_MUTE_COMPAT_REPORT=/tmp/nice-home-list-style-20261207/config-direct-existing.json PYTHONUNBUFFERED=1 python3 scripts/check_payment_restore_runtime.py",
+      "returncode": 0,
+      "log": "logs/config-final.log",
+      "exit_record": "logs/config-final.exit",
+      "boundary": "12 direct real previous/current HomeListStyle ConfigStore/backup cases; actual readers/writers, explicit platform/AtomicFile/SQLite/PNG/IPC doubles"
+    },
+    {
+      "name": "config-style-historical",
+      "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH PYTHONUNBUFFERED=1 python3 scripts/check_home_list_style_compatibility.py --historical-report /tmp/nice-home-list-style-20261207/config-style-historical.json",
+      "returncode": 0,
+      "log": "logs/config-style-historical.log",
+      "exit_record": "logs/config-style-historical.exit",
+      "boundary": "12 fixed format-2 offline prepare/old-edit/restore paths; direct read expected rejection, not direct downgrade"
+    },
+    {
+      "name": "choice-final",
+      "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH PYTHONUNBUFFERED=1 python3 scripts/check_choice_ui.py",
+      "returncode": 0,
+      "log": "logs/choice-final.log",
+      "exit_record": "logs/choice-final.exit",
+      "boundary": "Shared choice/UI Activity/model JVM checks; not Compose rendering, Binder or real layout"
+    },
+    {
+      "name": "budget-final",
+      "command": "/usr/lib/jvm/java-17-openjdk-arm64/bin/java --class-path /tmp/nice-home-list-style-20261207/sdk-final/runtime /tmp/nice-home-list-style-20261207/BudgetSnapshot.java",
+      "returncode": 0,
+      "log": "logs/budget-final.log",
+      "exit_record": "logs/budget-final.exit",
+      "boundary": "Actual compiled FeatureResourcePlan snapshot; admission declaration, not measured RAM"
+    },
+    {
+      "name": "project-delivery",
+      "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH PYTHONUNBUFFERED=1 python3 scripts/check_project.py",
+      "returncode": 0,
+      "log": "logs/project-delivery.log",
+      "exit_record": "logs/project-delivery.exit",
+      "boundary": "Final tests/helpers/docs worktree project check; not device acceptance"
+    },
+    {
+      "name": "input-final",
+      "command": "PYTHONPATH=scripts python3 -c \"from sdk_validation import load_sdk; load_sdk('/tmp/nice-home-list-style-20261207/sdk-final')\"",
+      "returncode": 0,
+      "log": "logs/input-final.log",
+      "exit_record": "logs/input-final.exit",
+      "boundary": "Existing retained SDK receipt matches all 1011 current production files; not a new compilation"
+    }
+  ],
+  "old_production_negative": {
+    "source": "SnsDeletedPosts.java before this change (baseline 0742c8e)",
+    "returncode": 1,
+    "log": "logs/sns-before.log",
+    "reason": "96 actual native-write publications before worker start cause 32 queue rejection reports in old production installer"
+  },
+  "failed_attempts": [
+    {
+      "name": "runtime-first",
+      "returncode": 1,
+      "log": "logs/runtime-first.log",
+      "reason": "Fixture used non-public SDK Outline fields; corrected fixture to getRect(Rect), not production API"
+    },
+    {
+      "name": "project-final",
+      "returncode": null,
+      "log": "logs/project-final.log",
+      "reason": "180s tool timeout/KeyboardInterrupt; no valid success receipt; project-close rerun returned 0"
+    }
+  ],
+  "configuration": {
+    "new_field": "home_capsule_list.style",
+    "type": "Integer",
+    "default": 0,
+    "allowed": [
+      0,
+      1
+    ],
+    "backup": "INCLUDE",
+    "previous": "0742c8e673a9578ba7fb6e1edad7dd025484311f",
+    "previous_current_format": [
+      3,
+      3
+    ],
+    "direct_store_backup_cases": 12,
+    "historical_format2": "f1cc2623b3c3e22e573d0099d09bf25bac7b0081",
+    "offline_conversion_cases": 12,
+    "minimum_published_compatible_baseline": null,
+    "database_version": 2,
+    "new_attachment_types": false,
+    "new_ipc_interface": false
+  },
+  "budget": {
+    "change": 0,
+    "global_cache_declared_bytes": 778280960,
+    "global_cache_maximum_bytes": 778313728,
+    "remaining_bytes": 32768,
+    "home_declared_bytes": 532480,
+    "home_rows": 128,
+    "home_lists": 2,
+    "sns_declared_bytes": 32768,
+    "sns_pending": 64,
+    "sns_task_declaration": 2,
+    "sns_actual_worker_limit": 1,
+    "measured_process_memory": false
+  },
+  "supported_card_source": "3180 jo5.y0 in-memory q -> jo5.f.d -> jo5.z.q",
+  "unsupported_or_unverified": [
+    "o2 card (fails closed; legacy capsule remains)",
+    "po5.u MainUI alternative (not adapted or validated)",
+    "Recycler conversation variants"
+  ],
+  "device_sns_log_cause": "Not uniquely determined from screenshot; reachable matching source defect reproduced and corrected",
+  "previous_user_acceptance": "0742c8e capsule shadow accepted; not acceptance of new card/SNS changes",
+  "not_run_or_not_accepted": [
+    "Gradle/APK/Android-R8",
+    "ART/real rendering/touch",
+    "device retained-data covering install/downgrade",
+    "60-minute same-condition CPU/GC/frame/memory measurements",
+    "new card device acceptance",
+    "new SNS device acceptance"
+  ],
+  "git_delivery": "Final real commit/push/ls-remote/clean-state/backup receipt will be stored outside repository at /storage/emulated/0/1-Nice备份/home-list-style-20261207/git-close.json"
+}

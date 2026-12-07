@@ -11,7 +11,7 @@ import java.util.Set;
 /** Register real feature metadata here once; runtime binds installers by the same ID. */
 public final class FeatureDefinitions {
     private static final List<FeatureDefinition> ALL = List.of(new FeatureDefinition(FeatureCategory.APPEARANCE,
-            HomeCapsuleSettings.ID, HomeCapsuleSettings.TITLE, "美化功能 首页 胶囊 列表 圆角 会话 联系人 群聊 间距",
+            HomeCapsuleSettings.ID, HomeCapsuleSettings.TITLE, "美化功能 首页 列表 样式 胶囊 卡片 置顶 普通 圆角 会话 联系人 群聊 间距",
             HomeCapsuleSettings.ROUTE, HomeCapsuleSettings.ENABLED, HomeCapsuleSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 5,
             // Two reviewed shared bindings, one resume observer and one deferred UI owner.

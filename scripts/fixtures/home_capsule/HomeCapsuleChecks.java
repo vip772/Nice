@@ -79,7 +79,10 @@ public final class HomeCapsuleChecks {
             return result[0];
         }
         void bind(String name, View row) throws Throwable {
-            check(invoke(binding(name), Class.forName(name).getConstructor().newInstance(),
+            Object adapter = Class.forName(name).getConstructor().newInstance();
+            if (adapter instanceof jo5.y0 current && values.get(HomeCapsuleSettings.STYLE.id()).equals(HomeCapsuleSettings.CARD))
+                current.q.d.add(new jo5.z(false));
+            check(invoke(binding(name), adapter,
                     new Object[]{0, row, list}, () -> row) == row, "same native row and result");
         }
         void healthy() { for (Throwable error : errors) error.printStackTrace(); check(errors.isEmpty(), "no errors: " + errors); check(context.isActive(), "active generation"); }
@@ -348,12 +351,18 @@ public final class HomeCapsuleChecks {
         System.out.println("PASS transparent outline/unchanged native Z, exterior-only shadow, scroll/recycle, migration, partial-add rollback and retained cleanup debt");
     }
     private static void sharing() throws Throwable {
+        sharingStyle(HomeCapsuleSettings.CAPSULE);
+        sharingStyle(HomeCapsuleSettings.CARD);
+    }
+    private static void sharingStyle(int style) throws Throwable {
         for (String name : List.of("jo5.y0", "com.tencent.mm.ui.conversation.o2")) {
+            if (style == HomeCapsuleSettings.CARD && !name.equals("jo5.y0")) continue;
             Method target = binding(name);
             for (String other : List.of("home_extension", "four_page_immersive", "home_text_color")) {
                 if (!SharedHomeSurfaceTargets.accepts(target, other)) continue;
                 for (boolean capsuleFirst : new boolean[]{true, false}) for (boolean closeCapsuleFirst : new boolean[]{true, false}) {
                     try (Run run = new Run()) {
+                        run.values.put(HomeCapsuleSettings.STYLE.id(), style);
                         int[] callbacks = {0};
                         var key = FeatureDefinitions.all().stream().filter(d -> d.id().equals(other)).findFirst().orElseThrow().enabled();
                         run.register(other, ctx -> ctx.modify(target, call -> { Object result = call.proceed(); callbacks[0]++; return result; }));
@@ -374,8 +383,87 @@ public final class HomeCapsuleChecks {
         check(!SharedHomeSurfaceTargets.accepts(View.class.getDeclaredMethod("setVisibility", int.class), ID), "no wildcard visibility admission");
         System.out.println("PASS every directly admitted home-binding consumer, both enable/close orders, native once and independent subscriptions");
     }
+    private static void cardGroups() throws Throwable {
+        for (boolean top : new boolean[]{false, true}) for (int count : new int[]{1, 2, 8}) {
+            try (Run run = new Run()) {
+                jo5.y0 adapter = new jo5.y0();
+                for (int i = 0; i < count; i++) adapter.q.d.add(new jo5.z(top));
+                run.list.setAdapter(adapter);
+                run.values.put(HomeCapsuleSettings.STYLE.id(), HomeCapsuleSettings.CARD);
+                run.apply(true);
+                for (int i = 0; i < count; i++) {
+                    View row = run.row(); run.list.addView(row);
+                    run.invoke(binding("jo5.y0"), adapter, new Object[]{i, row, run.list}, () -> row);
+                    Outline o = new Outline(); Rect rect = new Rect(); row.getOutlineProvider().getOutline(row, o); o.getRect(rect);
+                    check((rect.top == 4) == (i == 0), "one real group head, independent of pin class");
+                    check((rect.bottom == 76) == (i + 1 == count), "one real group tail");
+                    check(o.getAlpha() == 0 && row.getElevation() == 0, "card preserves transparent composition/native Z");
+                }
+                run.healthy();
+            }
+        }
+        for (int strength = 0; strength <= 4; strength++) for (boolean glass : new boolean[]{false, true}) {
+            try (Run run = new Run()) {
+                jo5.y0 adapter = new jo5.y0();
+                for (boolean pinned : new boolean[]{true, true, false, false, false}) adapter.q.d.add(new jo5.z(pinned));
+                run.list.setAdapter(adapter);
+                run.values.put(HomeCapsuleSettings.STYLE.id(), HomeCapsuleSettings.CARD);
+                run.values.put(HomeCapsuleSettings.SHADOW.id(), strength);
+                run.values.put(HomeCapsuleSettings.GLASS.id(), glass);
+                View row = run.row(); row.layout(0, 80, 400, 160); run.list.addView(row);
+                run.apply(true);
+                for (int round = 0; round < 24; round++) {
+                    for (int i = 0; i < adapter.q.d.size(); i++) {
+                        run.invoke(binding("jo5.y0"), adapter, new Object[]{i, row, run.list}, () -> row);
+                        Outline o = new Outline(); Rect rect = new Rect(); row.getOutlineProvider().getOutline(row, o); o.getRect(rect);
+                        check((rect.top == 4) == (i == 0 || i == 2), "top at actual pin transition, not recycled visible head");
+                        check((rect.bottom == 76) == (i == 1 || i == 4), "tail at actual transition/end");
+                        check(row.getBackground() instanceof ColorDrawable && row.getTag() == null, "native background and holder preserved");
+                        Object state = row.getTag(TAG);
+                        var shadow = (android.graphics.drawable.Drawable) field(state, "shadow");
+                        check((shadow != null) == (strength > 0), "shared shadow setting");
+                        if (shadow != null) {
+                            var canvas = new android.graphics.Canvas(); shadow.draw(canvas);
+                            check(canvas.exclusions == 1 && canvas.rounds == 6, "same exterior-only bounded drawing");
+                            check((canvas.excluded.top == 4) == (i == 0 || i == 2), "shadow matches group head");
+                            check((canvas.excluded.bottom == 76) == (i == 1 || i == 4), "shadow matches group tail");
+                        }
+                        check((field(field(state, "border"), "lighting") != null) == glass, "shared glass setting");
+                        int shaders = android.graphics.LinearGradient.created;
+                        run.invoke(binding("jo5.y0"), adapter, new Object[]{i, row, run.list}, () -> row);
+                        check(shaders == android.graphics.LinearGradient.created, "stable card bind allocates no shader");
+                    }
+                    run.values.put(HomeCapsuleSettings.STYLE.id(), HomeCapsuleSettings.CAPSULE); run.flush();
+                    run.invoke(binding("jo5.y0"), adapter, new Object[]{3, row, run.list}, () -> row);
+                    Outline o = new Outline(); Rect rect = new Rect(); row.getOutlineProvider().getOutline(row, o); o.getRect(rect);
+                    check(rect.top == 4 && rect.bottom == 76, "switch restores accepted individual capsule");
+                    run.values.put(HomeCapsuleSettings.STYLE.id(), HomeCapsuleSettings.CARD); run.flush();
+                }
+                // Header offsets and a viewport starting in a group must not create false corners.
+                run.list.first = 5;
+                android.widget.HeaderViewListAdapter wrapper = new android.widget.HeaderViewListAdapter(adapter);
+                wrapper.headers = 2; run.list.setAdapter(wrapper);
+                run.apply(false); run.apply(true);
+                Outline o = new Outline(); Rect rect = new Rect(); row.getOutlineProvider().getOutline(row, o); o.getRect(rect);
+                check(rect.top < 0 && rect.bottom > 80, "replay unwraps native headers and retains offscreen group continuation");
+                adapter.q.d.set(3, new jo5.z(true));
+                run.invoke(binding("jo5.y0"), adapter, new Object[]{3, row, run.list}, () -> row);
+                row.getOutlineProvider().getOutline(row, o); o.getRect(rect);
+                check(rect.top == 4 && rect.bottom == 76, "native changed pin states read fresh, no stale classification cache");
+                run.healthy();
+            }
+        }
+        try (Run run = new Run()) {
+            run.values.put(HomeCapsuleSettings.STYLE.id(), HomeCapsuleSettings.CARD);
+            run.apply(true); // Empty adapter: no row means no artificial group.
+            check(run.list.getOverlay().drawables.isEmpty(), "no empty group overlay");
+            run.bind("com.tencent.mm.ui.conversation.o2", run.row());
+            check(!run.context.isActive(), "unverified database adapter fails closed without getItem/I/O");
+        }
+        System.out.println("PASS card actual pin groups, single/all/empty, offscreen/header/recycle/pin changes, both styles and 240 restarts; legacy card source unsupported explicitly");
+    }
     public static void main(String[] args) throws Throwable {
-        transparentComposition(); repeatAndRestore(); exactScopeAndForeignWrites(); replayAndFailure(); capacity(); listCapacityAndScope(); shadowAndGlass(); sharing();
+        transparentComposition(); repeatAndRestore(); exactScopeAndForeignWrites(); replayAndFailure(); capacity(); listCapacityAndScope(); shadowAndGlass(); sharing(); cardGroups();
         System.out.println("PASS homepage capsule " + assertions + " assertions; ART/pixels/long-term performance unverified");
     }
 }

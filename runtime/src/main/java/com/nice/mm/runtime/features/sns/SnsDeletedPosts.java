@@ -9,7 +9,8 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayDeque;
 
-/** One coalesced worker, at most 64 pending IDs. No content or host rows escape the worker. */
+/** One owned worker and at most 64 pending IDs. Repeatable UI publications are conflated;
+ * deletion/availability decisions are never evicted. No host rows escape the worker. */
 final class SnsDeletedPosts implements AutoCloseable {
     private final FeatureContext context;
     private final String mark;
@@ -56,29 +57,39 @@ final class SnsDeletedPosts implements AutoCloseable {
     void unavailable(long id) { enqueue(id, 1); }
     void visible(long id) { enqueue(id, 0); }
     private void enqueue(long id, int status) {
+        boolean start = false, refused = false;
         synchronized (pending) {
             if (id == 0 || closed || !context.isActive()) return;
-            Update previous = pending.stream().filter(value -> value.id() == id).findFirst().orElse(null);
+            Update previous = null;
+            for (Update value : pending) if (value.id() == id) { previous = value; break; }
             if (previous != null) {
                 // Publication must not displace a queued availability/deletion decision.
                 if (previous.status() == 2 || previous.status() == status || status == 3) return;
                 pending.remove(previous);
             }
-            if (pending.size() >= 64 && status != 3) {
-                // Refresh publication is read-only and repeatable. It must not consume
-                // the last slot needed by a deletion or availability decision for another ID.
-                Update publication = pending.stream().filter(value -> value.status() == 3).findFirst().orElse(null);
+            if (pending.size() >= 64) {
+                // These captions are already committed by native writes. Keep the newest
+                // repeatable publications, reserving all decision entries. Reload/view
+                // registration can request the older captions again from current storage.
+                Update publication = null;
+                for (Update value : pending) if (value.status() == 3) { publication = value; break; }
                 if (publication != null) pending.remove(publication);
+                else if (status == 3) return; // A UI refresh cannot evict confirmed evidence.
+                else refused = true;
             }
-            if (pending.size() >= 64) { context.report(new java.util.concurrent.RejectedExecutionException("SNS deletion queue")); return; }
-            pending.addLast(new Update(id, status));
-            if (submitted) return;
-            submitted = true;
+            if (!refused) {
+                pending.addLast(new Update(id, status));
+                if (!submitted) { submitted = true; start = true; }
+            }
         }
-        try { context.submit(this::drain); }
+        if (refused) context.report(new java.util.concurrent.RejectedExecutionException("SNS decision capacity"));
+        else if (start) submit();
+    }
+    private void submit() {
+        try { context.submit(this::drain, this::workerExited); }
         catch (RuntimeException failure) {
             synchronized (pending) { submitted = false; pending.clear(); }
-            context.report(failure);
+            if (context.isActive()) context.report(failure);
         }
     }
     private void drain() {
@@ -86,11 +97,22 @@ final class SnsDeletedPosts implements AutoCloseable {
             Update value;
             synchronized (pending) {
                 value = closed ? null : pending.pollFirst();
-                if (value == null) { submitted = false; return; }
+                if (value == null) return;
             }
             try { mark(value.id(), value.status()); } catch (Exception failure) { context.report(failure); }
         }
-        synchronized (pending) { pending.clear(); submitted = false; }
+        synchronized (pending) { pending.clear(); }
+    }
+    private void workerExited() {
+        boolean start;
+        synchronized (pending) {
+            // TaskOwner releases its slot before this callback. Do not let a producer
+            // create overlapping workers in the FutureTask completion/error-report tail.
+            submitted = false;
+            start = !closed && context.isActive() && !pending.isEmpty();
+            if (start) submitted = true;
+        }
+        if (start) submit();
     }
     private void mark(long id, int status) throws Exception {
         Object db = identity.get();

@@ -1,0 +1,88 @@
+{
+  "result": "PASS_LOCAL_ONLY",
+  "previous": "0742c8e673a9578ba7fb6e1edad7dd025484311f",
+  "current": "worktree",
+  "formats": [
+    3,
+    3
+  ],
+  "minimum_published_compatible_baseline": null,
+  "new_field": "home_capsule_list.style",
+  "cases": [
+    {
+      "enabled": false,
+      "style": "default capsule (0)",
+      "path": "previous -> current local",
+      "result": "PASS"
+    },
+    {
+      "enabled": false,
+      "style": "default capsule (0)",
+      "path": "previous -> current backup",
+      "result": "PASS"
+    },
+    {
+      "enabled": false,
+      "style": 0,
+      "path": "current -> previous edit -> current local",
+      "result": "PASS"
+    },
+    {
+      "enabled": false,
+      "style": 0,
+      "path": "current -> previous edit -> current backup",
+      "result": "PASS"
+    },
+    {
+      "enabled": false,
+      "style": 1,
+      "path": "current -> previous edit -> current local",
+      "result": "PASS"
+    },
+    {
+      "enabled": false,
+      "style": 1,
+      "path": "current -> previous edit -> current backup",
+      "result": "PASS"
+    },
+    {
+      "enabled": true,
+      "style": "default capsule (0)",
+      "path": "previous -> current local",
+      "result": "PASS"
+    },
+    {
+      "enabled": true,
+      "style": "default capsule (0)",
+      "path": "previous -> current backup",
+      "result": "PASS"
+    },
+    {
+      "enabled": true,
+      "style": 0,
+      "path": "current -> previous edit -> current local",
+      "result": "PASS"
+    },
+    {
+      "enabled": true,
+      "style": 0,
+      "path": "current -> previous edit -> current backup",
+      "result": "PASS"
+    },
+    {
+      "enabled": true,
+      "style": 1,
+      "path": "current -> previous edit -> current local",
+      "result": "PASS"
+    },
+    {
+      "enabled": true,
+      "style": 1,
+      "path": "current -> previous edit -> current backup",
+      "result": "PASS"
+    }
+  ],
+  "attachments_per_case": 4,
+  "rejection_checks": "style -1/2 rejected without changing stored values",
+  "boundary": "Unmodified historical/current core, ConfigStore, codec/archive/media code; explicit Android, SQLite, AtomicFile, PNG and IPC doubles. Not covering-install, ART or device acceptance."
+}
