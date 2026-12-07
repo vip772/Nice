@@ -1,0 +1,121 @@
+{
+  "baseline": "98632dab929b967561438d4eddd94474d39de73d",
+  "branch": "dev",
+  "version": "1.0.139 (148)",
+  "result": "PASS_SOURCE_AND_LOCAL_CHECKS_ONLY",
+  "checks": [
+    {
+      "name": "sdk-final",
+      "command": "NICE_SDK_OUTPUT=/tmp/nice-card-edges-20261207/sdk-final python3 scripts/check_payment_page_sdk.py",
+      "returncode": 0,
+      "log": "logs/sdk-final.log",
+      "exit_record": "logs/sdk-final.exit",
+      "boundary": "1011 inputs; real SDK/API102/Compose; not Gradle/APK/R8"
+    },
+    {
+      "name": "runtime-close",
+      "command": "python3 scripts/check_home_capsule.py --sdk-classes /tmp/nice-card-edges-20261207/sdk-final --work /tmp/nice-card-edges-20261207/runtime-close",
+      "returncode": 0,
+      "log": "logs/runtime-close.log",
+      "exit_record": "logs/runtime-close.exit",
+      "boundary": "59600 assertions; actual owners/managers/draw commands, explicit platform/native doubles, not GPU pixels"
+    },
+    {
+      "name": "project-final",
+      "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH PYTHONUNBUFFERED=1 python3 scripts/check_project.py",
+      "returncode": 0,
+      "log": "logs/project-final.log",
+      "exit_record": "logs/project-final.exit",
+      "boundary": "Project/JDK17 and JVM checks; not ART or a full semantic audit"
+    },
+    {
+      "name": "home-final",
+      "command": "NICE_HOME_SDK=/tmp/nice-card-edges-20261207/sdk-final NICE_HOME_WORK=/tmp/nice-card-edges-20261207/home-final python3 scripts/check_home_extension.py",
+      "returncode": 0,
+      "log": "logs/home-final.log",
+      "exit_record": "logs/home-final.exit",
+      "boundary": "121 physical targets/80 graph reopens; homepage plus 11 related consumers with explicit native doubles"
+    },
+    {
+      "name": "cold-final",
+      "command": "python3 scripts/check_home_cold_start.py --sdk-classes /tmp/nice-card-edges-20261207/sdk-final --work /tmp/nice-card-edges-20261207/cold-final",
+      "returncode": 0,
+      "log": "logs/cold-final.log",
+      "exit_record": "logs/cold-final.exit",
+      "boundary": "Home500/immersive140 assertions; not device acceptance or a full immersive-first-chat rerun"
+    },
+    {
+      "name": "budget-final",
+      "command": "/usr/lib/jvm/java-17-openjdk-arm64/bin/java --class-path /tmp/nice-card-edges-20261207/sdk-final/runtime docs/evidence/home-list-style-20261207/BudgetSnapshot.java",
+      "returncode": 0,
+      "log": "logs/budget-final.log",
+      "exit_record": "logs/budget-final.exit",
+      "boundary": "Actual compiled plan; declarations not measured RAM"
+    },
+    {
+      "name": "input-final",
+      "command": "PYTHONPATH=scripts python3 -c \"from sdk_validation import load_sdk; load_sdk('/tmp/nice-card-edges-20261207/sdk-final')\"",
+      "returncode": 0,
+      "log": "logs/input-final.log",
+      "exit_record": "logs/input-final.exit",
+      "boundary": "Input identity check of retained successful SDK compilation, not a fresh build"
+    }
+  ],
+  "production_files_changed": [
+    "runtime/src/main/java/com/nice/mm/runtime/host/homecapsule/HomeCapsuleRuntime.java"
+  ],
+  "negative_controls": [
+    {
+      "name": "before-source",
+      "returncode": 1,
+      "log": "logs/before-source.log",
+      "source": "Unmodified baseline production",
+      "reason": "Multirow glass restarts vertical brightness at each row seam; fixture tested same cases before final loop-order change"
+    },
+    {
+      "name": "before-shadow",
+      "returncode": 1,
+      "log": "logs/before-shadow.log",
+      "source": "Unmodified baseline HomeCapsuleRuntime compiled into first classpath entry; other production inputs byte-identical to baseline",
+      "reason": "Actual six shadow draw layers retain rounded capsule caps at internal row boundary",
+      "command_detail": "Compile/run commands recorded verbatim in log; CardEdgesOnly.java invokes actual continuity test"
+    }
+  ],
+  "failed_attempts": [
+    {
+      "name": "before",
+      "returncode": 1,
+      "log": "logs/before.log",
+      "reason": "Initial recording fixture missed LinearGradient coordinate fields; fixed fixture, no production API changed to accommodate it"
+    }
+  ],
+  "budget": {
+    "delta": 0,
+    "home_cache_bytes": 532480,
+    "home_rows": 128,
+    "home_lists": 2,
+    "home_shadow_layers": 6,
+    "global_declared_cache_bytes": 778280960,
+    "global_maximum_cache_bytes": 778313728,
+    "remaining_cache_bytes": 32768,
+    "new_hook_thread_queue_bitmap": false,
+    "measured_ram": false
+  },
+  "configuration_change": false,
+  "configuration_reason": "Schema/Store/Codec/Provider/protocols and all other production inputs unchanged; no new cross-version config/storage test required for geometry-only correction",
+  "minimum_published_compatible_baseline": null,
+  "previous_user_feedback": "User accepted preceding main functionality and reported card side-edge continuity defect; not proof of Android/R8 or measured long-term performance",
+  "supported_card_source": "3180 jo5.y0 only, existing scope unchanged",
+  "unsupported_card_sources": [
+    "o2",
+    "po5.u"
+  ],
+  "not_run_or_accepted": [
+    "Gradle/APK/Android-R8",
+    "ART/new real pixels or touch",
+    "retained-data covering install",
+    "same-condition 60-minute memory/CPU/GC/frame measurements",
+    "new edge-fix device acceptance"
+  ],
+  "delivery_receipt": "/storage/emulated/0/1-Nice备份/card-edges-20261207/git-close.json (write only after actual commit/push/ls-remote/clean-state/backup checks)"
+}

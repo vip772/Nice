@@ -1,0 +1,8 @@
+{
+  "baseline": "98632dab929b967561438d4eddd94474d39de73d",
+  "current_input_count": 1011,
+  "changed_production_files": [
+    "runtime/src/main/java/com/nice/mm/runtime/host/homecapsule/HomeCapsuleRuntime.java"
+  ],
+  "configuration_schema_store_provider_protocols_and_sns_unchanged": true
+}

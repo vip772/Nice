@@ -423,7 +423,14 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
             float spread = strength * .75f * density, offset = strength * .2f * density;
             for (int i = 0; i < LAYERS; i++) {
                 float edge = spread * (LAYERS - i) / LAYERS;
-                layers[i].set(x - edge, y - edge + offset, width - x + edge, height - y + edge + offset);
+                // Extend each painted layer too, not only its interior exclusion. At a
+                // joined edge the entire corner (including spread) must stay outside
+                // this row; a per-row vertical shadow offset would reopen the seam.
+                float layerTop = (edges & HomeConversationGroups.FIRST) != 0
+                        ? y - edge + offset : -rounded - edge;
+                float layerBottom = (edges & HomeConversationGroups.LAST) != 0
+                        ? height - y + edge + offset : height + rounded + edge;
+                layers[i].set(x - edge, layerTop, width - x + edge, layerBottom);
                 radii[i] = rounded + edge;
             }
             ListView list = host.get();
@@ -501,7 +508,12 @@ public final class HomeCapsuleRuntime implements DeferredCleanup {
             inner.set(rectangle.left + 2 * density, rectangle.top + 2 * density,
                     rectangle.right - 2 * density, rectangle.bottom - 2 * density);
             // Only geometry/configuration changes allocate a shader, never bind/draw.
-            lighting = glass && !rectangle.isEmpty() ? new LinearGradient(0, rectangle.top, 0, rectangle.bottom,
+            // Joined sides need the same light at both ends of every row. A vertical
+            // gradient restarting per row creates a bright/dark seam even without a gap.
+            boolean joined = edges != HomeConversationGroups.SINGLE;
+            lighting = glass && !rectangle.isEmpty() ? new LinearGradient(
+                    joined ? rectangle.left : 0, joined ? 0 : rectangle.top,
+                    joined ? rectangle.right : 0, joined ? 0 : rectangle.bottom,
                     new int[]{dark ? 0xb3ffffff : 0xe6ffffff, 0x10ffffff, dark ? 0x70000000 : 0x48000000},
                     new float[]{0, .45f, 1}, Shader.TileMode.CLAMP) : null;
         }

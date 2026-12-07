@@ -383,6 +383,70 @@ public final class HomeCapsuleChecks {
         check(!SharedHomeSurfaceTargets.accepts(View.class.getDeclaredMethod("setVisibility", int.class), ID), "no wildcard visibility admission");
         System.out.println("PASS every directly admitted home-binding consumer, both enable/close orders, native once and independent subscriptions");
     }
+    private static void continuousCardEdges() throws Throwable {
+        // Inspect the actual draw commands, not only the interior exclusion/Outline.
+        // These are geometry assertions, not Android/GPU pixel acceptance.
+        for (boolean glass : new boolean[]{false, true})
+                for (float density : new float[]{.75f, 1f, 1.25f, 2.75f, 3.5f})
+                for (int strength = 0; strength <= 4; strength++) {
+            try (Run run = new Run()) {
+                jo5.y0 adapter = new jo5.y0();
+                for (boolean pinned : new boolean[]{true, true, true, false, false, false, true})
+                    adapter.q.d.add(new jo5.z(pinned));
+                run.list.setAdapter(adapter);
+                run.values.put(HomeCapsuleSettings.STYLE.id(), HomeCapsuleSettings.CARD);
+                run.values.put(HomeCapsuleSettings.SHADOW.id(), strength);
+                run.values.put(HomeCapsuleSettings.GLASS.id(), glass);
+                run.apply(true);
+                View row = run.row();
+                row.getResources().getDisplayMetrics().density = density;
+                run.list.addView(row);
+                run.list.layout(0, 0, Math.round(400 * density), Math.round(1200 * density));
+                int previousHeight = 0;
+                for (int i = 0; i < 7; i++) {
+                    int height = Math.round((i % 2 == 0 ? 80 : 96) * density);
+                    row.layout(0, previousHeight, Math.round(400 * density), previousHeight + height);
+                    previousHeight += height;
+                    run.invoke(binding("jo5.y0"), adapter, new Object[]{i, row, run.list}, () -> row);
+                    boolean first = i == 0 || i == 3 || i == 6;
+                    boolean last = i == 2 || i == 5 || i == 6;
+                    Object state = row.getTag(TAG);
+                    var border = (android.graphics.drawable.Drawable) field(state, "border");
+                    var borderCanvas = new android.graphics.Canvas(); border.draw(borderCanvas);
+                    check(borderCanvas.roundRects.size() == (glass ? 3 : 1), "bounded border/glass draw count");
+                    for (float[] shape : borderCanvas.roundRects) {
+                        if (!first) check(shape[1] + shape[4] <= .001f, "joined border has no top rounded-cap break");
+                        if (!last) check(shape[3] - shape[4] >= height - .001f, "joined border has no bottom rounded-cap break");
+                    }
+                    Object lighting = field(border, "lighting");
+                    if (glass) {
+                        var gradient = (android.graphics.LinearGradient) lighting;
+                        if (first && last) check(gradient.x0 == gradient.x1 && gradient.y0 < gradient.y1,
+                                "single-row/capsule retains accepted vertical glass optics");
+                        else check(gradient.y0 == gradient.y1 && gradient.x0 < gradient.x1,
+                                "joined card glass does not restart vertical brightness at each row seam");
+                    }
+                    var shadow = (android.graphics.drawable.Drawable) field(state, "shadow");
+                    if (shadow != null) {
+                        var canvas = new android.graphics.Canvas(); shadow.draw(canvas);
+                        check(canvas.roundRects.size() == 6 && canvas.exclusions == 1, "six exterior-only shadow layers");
+                        for (float[] shape : canvas.roundRects) {
+                            if (!first) check(shape[1] + shape[4] <= .001f,
+                                    "joined shadow top arc must be outside the row, including offset");
+                            if (!last) check(shape[3] - shape[4] >= height - .001f,
+                                    "joined shadow bottom arc must be outside the row");
+                            if (first) check(shape[1] + shape[4] > 0, "real group head remains rounded/inset");
+                            if (last) check(shape[3] - shape[4] < height, "real group tail remains rounded/inset");
+                        }
+                    }
+                    check(field(border, "lighting") == lighting, "draw never recreates glass shader");
+                }
+                run.healthy();
+            }
+        }
+        System.out.println("PASS card side-edge draw commands: both groups/head/middle/tail/single, unequal heights, five densities, five shadow levels and both glass states; not GPU pixels");
+    }
+
     private static void cardGroups() throws Throwable {
         for (boolean top : new boolean[]{false, true}) for (int count : new int[]{1, 2, 8}) {
             try (Run run = new Run()) {
@@ -463,7 +527,7 @@ public final class HomeCapsuleChecks {
         System.out.println("PASS card actual pin groups, single/all/empty, offscreen/header/recycle/pin changes, both styles and 240 restarts; legacy card source unsupported explicitly");
     }
     public static void main(String[] args) throws Throwable {
-        transparentComposition(); repeatAndRestore(); exactScopeAndForeignWrites(); replayAndFailure(); capacity(); listCapacityAndScope(); shadowAndGlass(); sharing(); cardGroups();
+        transparentComposition(); repeatAndRestore(); exactScopeAndForeignWrites(); replayAndFailure(); capacity(); listCapacityAndScope(); shadowAndGlass(); sharing(); cardGroups(); continuousCardEdges();
         System.out.println("PASS homepage capsule " + assertions + " assertions; ART/pixels/long-term performance unverified");
     }
 }

@@ -1,0 +1,14 @@
+features=64
+home=FeatureBudget[modifyingTargets=0, handles=4, ownedHandles=1, observations=0, taskSlots=0, cacheEntries=1, cacheBytes=532480, capabilityLeases=0, afterTargets=1, scopedTargets=0]
+sns=FeatureBudget[modifyingTargets=11, handles=31, ownedHandles=2, observations=0, taskSlots=2, cacheEntries=128, cacheBytes=32768, capabilityLeases=0, afterTargets=3, scopedTargets=0]
+cacheTotal=778280960
+cacheMaximum=778313728
+cacheEntries=22464
+modifying=523
+handles=1326
+ownedHandles=499
+observations=32
+after=247
+scoped=6
+taskSlots=147
+capabilityLeases=66

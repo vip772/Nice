@@ -59,7 +59,7 @@ fixtures['android/widget/ListView.java'] = fixtures['android/widget/ListView.jav
 fixtures['android/view/View.java'] = fixtures['android/view/View.java'].replace(
     'public void invalidateOutline(){}', 'public int outlineInvalidations;public void invalidateOutline(){outlineInvalidations++;}')
 fixtures['android/graphics/Shader.java'] = 'package android.graphics;public class Shader {public enum TileMode{CLAMP}}'
-fixtures['android/graphics/LinearGradient.java'] = 'package android.graphics;\npublic class LinearGradient extends Shader {public static int created;\npublic LinearGradient(float x0,float y0,float x1,float y1,int[] colors,float[] positions,TileMode mode){\n if(y0==y1||colors.length!=positions.length)throw new IllegalArgumentException();created++;}}'
+fixtures['android/graphics/LinearGradient.java'] = 'package android.graphics;\npublic class LinearGradient extends Shader {public static int created;public final float x0,y0,x1,y1;\npublic LinearGradient(float x0,float y0,float x1,float y1,int[] colors,float[] positions,TileMode mode){\n if((x0==x1&&y0==y1)||colors.length!=positions.length)throw new IllegalArgumentException();this.x0=x0;this.y0=y0;this.x1=x1;this.y1=y1;created++;}}'
 fixtures['android/graphics/Paint.java'] = fixtures['android/graphics/Paint.java'].replace(
     'public void setStyle', 'public Shader shader;public Shader setShader(Shader s){Shader old=shader;shader=s;return old;}public void setStyle')
 # Android Drawable.setBounds dispatches the protected onBoundsChange override.
@@ -68,10 +68,10 @@ fixtures['android/graphics/drawable/Drawable.java'] = fixtures['android/graphics
     'public void draw(', 'protected void onBoundsChange(android.graphics.Rect bounds){}public void draw(')
 # Recording boundary only: verifies clip/translation calls, never simulates GPU pixels.
 fixtures['android/graphics/Canvas.java'] = fixtures['android/graphics/Canvas.java'].replace(
-    'public Canvas(){}', 'public boolean clipRect(int l,int t,int r,int b){return clipRect((float)l,(float)t,(float)r,(float)b);}public int rounds,exclusions,saves,restores;public float tx,ty;public final RectF excluded=new RectF();public Canvas(){}public void translate(float x,float y){tx+=x;ty+=y;}').replace(
+    'public Canvas(){}', 'public boolean clipRect(int l,int t,int r,int b){return clipRect((float)l,(float)t,(float)r,(float)b);}public final java.util.List<float[]> roundRects=new java.util.ArrayList<>();public int rounds,exclusions,saves,restores;public float tx,ty;public final RectF excluded=new RectF();public Canvas(){}public void translate(float x,float y){tx+=x;ty+=y;}').replace(
     'public int save(){return 1;}', 'public int save(){saves++;return 1;}').replace(
     'public boolean clipOutPath(Path path){return true;}', 'public boolean clipOutPath(Path path){exclusions++;excluded.set(path.rect.left,path.rect.top,path.rect.right,path.rect.bottom);return true;}').replace(
-    'public void drawRoundRect(RectF r,float rx,float ry,Paint paint){}', 'public void drawRoundRect(RectF r,float rx,float ry,Paint paint){rounds++;}').replace(
+    'public void drawRoundRect(RectF r,float rx,float ry,Paint paint){}', 'public void drawRoundRect(RectF r,float rx,float ry,Paint paint){rounds++;roundRects.add(new float[]{r.left,r.top,r.right,r.bottom,rx,ry});}').replace(
     'public void restoreToCount(int count){}', 'public void restoreToCount(int count){restores++;}')
 work = args.work.resolve()
 if work.exists() and any(work.iterdir()):

@@ -1,0 +1,1 @@
+class CardEdgesOnly {public static void main(String[] args) throws Throwable {var m=Class.forName("com.nice.mm.runtime.HomeCapsuleChecks").getDeclaredMethod("continuousCardEdges");m.setAccessible(true);try{m.invoke(null);}catch(java.lang.reflect.InvocationTargetException e){throw e.getCause();}}}
