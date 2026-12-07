@@ -1,0 +1,96 @@
+{
+  "apk": "/sdcard/Download/\u5fae\u4fe18078.apk",
+  "apk_bytes": 280614450,
+  "dex_matches": [
+    {
+      "name": "classes2.dex",
+      "bytes": 13123724,
+      "apk_crc32": "a5cd3980",
+      "retained_crc32": "a5cd3980",
+      "matches": true
+    },
+    {
+      "name": "classes3.dex",
+      "bytes": 11059772,
+      "apk_crc32": "59c46d46",
+      "retained_crc32": "59c46d46",
+      "matches": true
+    },
+    {
+      "name": "classes4.dex",
+      "bytes": 11879928,
+      "apk_crc32": "6b1f3234",
+      "retained_crc32": "6b1f3234",
+      "matches": true
+    },
+    {
+      "name": "classes12.dex",
+      "bytes": 12657288,
+      "apk_crc32": "da3216ed",
+      "retained_crc32": "da3216ed",
+      "matches": true
+    }
+  ],
+  "binary_xml": [
+    {
+      "name": "s3",
+      "command": [
+        "/opt/android-build-tools-arm64/37.0.0/aapt2",
+        "dump",
+        "xmltree",
+        "/sdcard/Download/\u5fae\u4fe18078.apk",
+        "--file",
+        "r/p/s3.xml"
+      ],
+      "returncode": 0,
+      "stdout": "/tmp/nice-notice-player-20261207/s3-apk-xml.txt",
+      "stderr_bytes": 505122,
+      "apk_crc32": "b50a3bb4"
+    },
+    {
+      "name": "s4",
+      "command": [
+        "/opt/android-build-tools-arm64/37.0.0/aapt2",
+        "dump",
+        "xmltree",
+        "/sdcard/Download/\u5fae\u4fe18078.apk",
+        "--file",
+        "r/p/s4.xml"
+      ],
+      "returncode": 0,
+      "stdout": "/tmp/nice-notice-player-20261207/s4-apk-xml.txt",
+      "stderr_bytes": 505122,
+      "apk_crc32": "0567f2ca"
+    },
+    {
+      "name": "bk6",
+      "command": [
+        "/opt/android-build-tools-arm64/37.0.0/aapt2",
+        "dump",
+        "xmltree",
+        "/sdcard/Download/\u5fae\u4fe18078.apk",
+        "--file",
+        "r/p/bk6.xml"
+      ],
+      "returncode": 0,
+      "stdout": "/tmp/nice-notice-player-20261207/bk6-apk-xml.txt",
+      "stderr_bytes": 505122,
+      "apk_crc32": "fb65a14b"
+    },
+    {
+      "name": "cdk",
+      "command": [
+        "/opt/android-build-tools-arm64/37.0.0/aapt2",
+        "dump",
+        "xmltree",
+        "/sdcard/Download/\u5fae\u4fe18078.apk",
+        "--file",
+        "r/p/cdk.xml"
+      ],
+      "returncode": 0,
+      "stdout": "/tmp/nice-notice-player-20261207/cdk-apk-xml.txt",
+      "stderr_bytes": 505122,
+      "apk_crc32": "fdd47f1e"
+    }
+  ]
+}

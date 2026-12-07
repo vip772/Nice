@@ -1,0 +1,42 @@
+[
+  {
+    "command": [
+      "/usr/lib/jvm/java-17-openjdk-arm64/bin/javac",
+      "--release",
+      "17",
+      "-cp",
+      "/tmp/nice-notice-player-20261207/sdk-release-final/runtime",
+      "-d",
+      "/tmp/nice-notice-player-20261207/budget-release",
+      "/tmp/nice-notice-player-20261207/budget-release/BudgetDump.java"
+    ],
+    "returncode": 0,
+    "seconds": 1.14,
+    "log": "/tmp/nice-notice-player-20261207/budget-release/0.log"
+  },
+  {
+    "command": [
+      "/usr/lib/jvm/java-17-openjdk-arm64/bin/java",
+      "-cp",
+      "/tmp/nice-notice-player-20261207/budget-release:/tmp/nice-notice-player-20261207/sdk-release-final/runtime",
+      "BudgetDump"
+    ],
+    "returncode": 0,
+    "seconds": 0.47,
+    "log": "/tmp/nice-notice-player-20261207/budget-release/1.log"
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "--exit-code",
+      "HEAD",
+      "--",
+      "core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java",
+      "core/src/main/java/com/nice/mm/core/feature/FeatureResourcePlan.java"
+    ],
+    "returncode": 0,
+    "seconds": 0.08,
+    "log": "/tmp/nice-notice-player-20261207/budget-release/2.log"
+  }
+]

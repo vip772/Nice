@@ -1,0 +1,19 @@
+features=63
+modifyingTargets=523
+handles=1322
+ownedHandles=498
+observations=32
+taskSlots=147
+cacheEntries=22463
+cacheBytes=777748480
+capabilityLeases=66
+afterTargets=246
+scopedTargets=6
+cacheBytesLimit=777781248
+physicalModifyingPartitions=616
+physicalHandlePartitions=1693
+floatingModifyingPartition=5
+monet_color=FeatureBudget[modifyingTargets=31, handles=60, ownedHandles=3, observations=0, taskSlots=1, cacheEntries=20480, cacheBytes=4194304, capabilityLeases=0, afterTargets=26, scopedTargets=0]
+monet_color.resourceLimit=62
+floating_chat_header=FeatureBudget[modifyingTargets=8, handles=13, ownedHandles=2, observations=0, taskSlots=0, cacheEntries=0, cacheBytes=0, capabilityLeases=1, afterTargets=0, scopedTargets=0]
+floating_chat_header.resourceLimit=13

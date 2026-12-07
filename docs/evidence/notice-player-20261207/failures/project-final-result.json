@@ -1,0 +1,8 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_project.py"
+  ],
+  "returncode": 1,
+  "seconds": 117.58767844400427
+}

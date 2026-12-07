@@ -1,0 +1,37 @@
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatFooter.kt:944:53: warning: cast is redundant.
+            if (current is Activity) return current as Activity
+                                                    ^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:639:30: warning: cast is redundant.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:642:30: warning: cast is redundant.
+            (call.receiver() as? Any)?.let(::animationGroup)?.let(::onTipsAnimationFrame)
+                             ^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:2251:77: warning: unnecessary safe call on a non-null receiver of type 'FloatingChatHeader.TipsBarCardOutline'.
+            visuals.refreshAnnouncementSurface(body, cornerRadiusDp, outline?.exteriorShadow == true)
+                                                                            ^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt:2688:53: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Field'.
+        if (policyChanged) writeField(wrapper, field!!, hidden, setter)
+                                                    ^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingStatusBarInsets.kt:14:20: warning: 'val systemWindowInsetTop: Int' is deprecated. Deprecated in Java.
+            insets.systemWindowInsetTop.coerceAtLeast(0)
+                   ^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/floating/HeaderVisuals.kt:137:25: warning: condition is always 'false'.
+        if (!neutral || nativeColor == null) return
+                        ^^^^^^^^^^^^^^^^^^^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+Exception in thread "main" java.lang.AssertionError: Transparent native s3 with only s4 pinned rows must suppress the platform interior shadow
+	at com.nice.mm.runtime.FloatingHeaderSeparatedChecks.check(FloatingHeaderSeparatedChecks.java:33)
+	at com.nice.mm.runtime.FloatingHeaderSeparatedChecks.pinnedTipsTransparency(FloatingHeaderSeparatedChecks.java:1330)
+	at com.nice.mm.runtime.FloatingHeaderSeparatedChecks.main(FloatingHeaderSeparatedChecks.java:1367)
+Traceback (most recent call last):
+  File "/root/Nice/scripts/check_floating_header.py", line 181, in <module>
+    run(args.work)
+  File "/root/Nice/scripts/check_floating_header.py", line 173, in run
+    subprocess.run(['java', '-ea', '-Djava.awt.headless=true', '-Dnice.install.source=' + str(ROOT / 'scripts/check_custom_balance.py'),
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['java', '-ea', '-Djava.awt.headless=true', '-Dnice.install.source=/root/Nice/scripts/check_custom_balance.py', '-Dnice.install.files=/tmp/nice-notice-player-20261207/header-old-control/files', '-cp', '/tmp/nice-notice-player-20261207/header-old-control/platform:/tmp/nice-notice-player-20261207/header-old-control/tests:/tmp/nice-notice-player-20261207/header-old-control/current:/tmp/nice-toolbar-recycle-20261206/sdk-final-r2/runtime:/tmp/join-json-20240303.jar:/usr/lib/android-sdk/platforms/android-36/android.jar:/tmp/nice-stage2/api102.jar:/root/.gradle/caches/modules-2/files-2.1/com.linkedin.dexmaker/dexmaker/2.28.3/d2696cdba886415498d09a039af92678783fc004/dexmaker-2.28.3.jar:/root/.gradle/caches/9.7.0/transforms/334a04a4802323995da78dd0a16e5f6c/transformed/dexkit-2.0.1/jars/classes.jar:/tmp/nice-homebar-sdk-deps/org/jetbrains/kotlin/kotlin-stdlib/2.4.20/kotlin-stdlib-2.4.20.jar', 'com.nice.mm.runtime.FloatingHeaderSeparatedChecks', 'pinned-shell']' returned non-zero exit status 1.

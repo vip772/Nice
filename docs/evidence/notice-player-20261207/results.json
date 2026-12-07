@@ -1,0 +1,136 @@
+{
+  "base": "df59d64b10eb24b35b4a3385558ee028c06022d4",
+  "branch": "dev",
+  "version": "1.0.139 (148)",
+  "production_files_changed": 2,
+  "test_files_changed": 4,
+  "final_checks": [
+    {
+      "name": "sdk-release-final",
+      "command": [
+        "python3",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "environment": {
+        "NICE_SDK_OUTPUT": "/tmp/nice-notice-player-20261207/sdk-release-final",
+        "JAVA_HOME": "/usr/lib/jvm/java-17-openjdk-arm64"
+      },
+      "cwd": "/root/Nice",
+      "returncode": 0,
+      "seconds": 125.09,
+      "input_count": 1880,
+      "changed_inputs": [],
+      "log": "/tmp/nice-notice-player-20261207/sdk-release-final.log"
+    },
+    {
+      "name": "header-release-final",
+      "command": [
+        "python3",
+        "scripts/check_floating_header.py",
+        "--sdk",
+        "/tmp/nice-notice-player-20261207/sdk-release-final/runtime",
+        "--work",
+        "/tmp/nice-notice-player-20261207/header-release-final",
+        "--case",
+        "all"
+      ],
+      "environment": {
+        "JAVA_HOME": "/usr/lib/jvm/java-17-openjdk-arm64"
+      },
+      "cwd": "/root/Nice",
+      "returncode": 0,
+      "seconds": 33.53,
+      "input_count": 1880,
+      "changed_inputs": [],
+      "log": "/tmp/nice-notice-player-20261207/header-release-final.log"
+    },
+    {
+      "name": "project-release-final",
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "environment": {
+        "JAVA_HOME": "/usr/lib/jvm/java-17-openjdk-arm64"
+      },
+      "cwd": "/root/Nice",
+      "returncode": 0,
+      "seconds": 181.31,
+      "input_count": 1880,
+      "changed_inputs": [],
+      "log": "/tmp/nice-notice-player-20261207/project-release-final.log"
+    }
+  ],
+  "negative_controls": [
+    {
+      "command": [
+        "python3",
+        "scripts/check_monet.py",
+        "--gallery"
+      ],
+      "returncode": 1,
+      "seconds": 6.864444840990473,
+      "production": "df59d64 working tree unchanged production",
+      "expected_returncode": 1
+    },
+    {
+      "command": [
+        "python3",
+        "scripts/check_floating_header.py",
+        "--sdk",
+        "/tmp/nice-toolbar-recycle-20261206/sdk-final-r2/runtime",
+        "--work",
+        "/tmp/nice-notice-player-20261207/header-old-control",
+        "--case",
+        "pinned-shell"
+      ],
+      "returncode": 1,
+      "seconds": 27.78527774999384,
+      "production": "df59d64 working tree unchanged production",
+      "expected_returncode": 1
+    },
+    {
+      "name": "header-claim-control",
+      "command": [
+        "python3",
+        "scripts/check_floating_header.py",
+        "--sdk",
+        "/tmp/nice-notice-player-20261207/sdk-release-final/runtime",
+        "--work",
+        "/tmp/nice-notice-player-20261207/header-claim-control",
+        "--case",
+        "pinned-shell",
+        "--header-source",
+        "/tmp/nice-notice-player-20261207/header-before-claim-watch.kt"
+      ],
+      "environment": {
+        "JAVA_HOME": "/usr/lib/jvm/java-17-openjdk-arm64"
+      },
+      "cwd": "/root/Nice",
+      "returncode": 1,
+      "seconds": 32.26,
+      "input_count": 1880,
+      "changed_inputs": [],
+      "log": "/tmp/nice-notice-player-20261207/header-claim-control.log",
+      "expected_returncode": 1
+    }
+  ],
+  "gallery_final": "project-release-final.log: 216 assertions, 24 mode/host cycles",
+  "header_final": "26 PASS lines; pinned shell 24 cycles/3 claims/480 native fills; announcement, legacy, shadow, capacity and cleanup debt regressions",
+  "budget": {
+    "features": 63,
+    "cache_bytes": 777748480,
+    "cache_limit_bytes": 777781248,
+    "cache_headroom_bytes": 32768,
+    "change": 0,
+    "measured_RAM": false
+  },
+  "device": {
+    "notice_and_player": "pending user acceptance; 0/2",
+    "toolbar": "user explicitly confirmed basic acceptance; APK identity/performance measurements not supplied",
+    "Android_R8_ART": "not verified in this task",
+    "long_term_performance": "pending same-condition >=60 minutes"
+  },
+  "prohibited_actions_performed": [],
+  "git": "Publish receipt is external to the commit: /storage/emulated/0/1-Nice备份/notice-player-20261207/git-close.json"
+}

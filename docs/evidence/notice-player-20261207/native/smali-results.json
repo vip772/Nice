@@ -1,0 +1,67 @@
+[
+  {
+    "command": [
+      "/root/.local/share/dexsql/v0.1.1/dexsql",
+      "-t",
+      "1",
+      "decode",
+      "-i",
+      "/tmp/wechat8078_dex/classes3.dex",
+      "--method",
+      "Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->c()V"
+    ],
+    "rc": 0
+  },
+  {
+    "command": [
+      "/root/.local/share/dexsql/v0.1.1/dexsql",
+      "-t",
+      "1",
+      "decode",
+      "-i",
+      "/tmp/wechat8078_dex/classes3.dex",
+      "--method",
+      "Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->d()V"
+    ],
+    "rc": 0
+  },
+  {
+    "command": [
+      "/root/.local/share/dexsql/v0.1.1/dexsql",
+      "-t",
+      "1",
+      "decode",
+      "-i",
+      "/tmp/wechat8078_dex/classes12.dex",
+      "--method",
+      "Ljs5/e0;->e()I"
+    ],
+    "rc": 0
+  },
+  {
+    "command": [
+      "/root/.local/share/dexsql/v0.1.1/dexsql",
+      "-t",
+      "1",
+      "decode",
+      "-i",
+      "/tmp/wechat8078_dex/classes2.dex",
+      "--method",
+      "Lcom/tencent/mm/pluginsdk/ui/tools/RedesignVideoPlayerSeekBar;->setIsPlay(Z)V"
+    ],
+    "rc": 0
+  },
+  {
+    "command": [
+      "/root/.local/share/dexsql/v0.1.1/dexsql",
+      "-t",
+      "1",
+      "decode",
+      "-i",
+      "/tmp/wechat8078_dex/classes4.dex",
+      "--method",
+      "Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->initView()V"
+    ],
+    "rc": 0
+  }
+]

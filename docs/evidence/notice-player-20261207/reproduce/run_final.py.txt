@@ -1,0 +1,26 @@
+import hashlib,json,os,subprocess,sys,time
+from pathlib import Path
+R=Path('/root/Nice');W=Path('/tmp/nice-notice-player-20261207');SDK=W/'sdk-release-final'
+commands={
+ 'sdk-release-final':(['python3','scripts/check_payment_page_sdk.py'],660,{'NICE_SDK_OUTPUT':str(SDK)}),
+ 'header-claim-control':(['python3','scripts/check_floating_header.py','--sdk',str(SDK/'runtime'),'--work',str(W/'header-claim-control'),'--case','pinned-shell','--header-source',str(W/'header-before-claim-watch.kt')],180,{}),
+ 'header-release-final':(['python3','scripts/check_floating_header.py','--sdk',str(SDK/'runtime'),'--work',str(W/'header-release-final'),'--case','all'],180,{}),
+ 'project-release-final':(['python3','scripts/check_project.py'],360,{}),
+}
+name=sys.argv[1];command,timeout,extra=commands[name]
+receipt=W/(name+'-result.json');log=W/(name+'.log');assert not receipt.exists(),receipt
+paths=[R/p for p in json.loads((W/'final-check-inputs.json').read_text())]
+def fingerprints():return {str(p.relative_to(R)):hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
+before=fingerprints()
+env=dict(os.environ,JAVA_HOME='/usr/lib/jvm/java-17-openjdk-arm64',PATH='/usr/lib/jvm/java-17-openjdk-arm64/bin:'+os.environ['PATH'],**extra)
+start=time.time()
+with log.open('w') as f:
+ try:rc=subprocess.run(command,cwd=R,env=env,stdout=f,stderr=subprocess.STDOUT,timeout=timeout).returncode
+ except subprocess.TimeoutExpired:rc=124
+after=fingerprints()
+changed=[p for p,v in before.items() if after[p]!=v]
+(W/(name+'-inputs.json')).write_text(json.dumps(before,indent=2)+'\n')
+receipt.write_text(json.dumps({'name':name,'command':command,'environment':dict(extra,JAVA_HOME=env['JAVA_HOME']),'cwd':str(R),'returncode':rc,'seconds':round(time.time()-start,2),'input_count':len(before),'changed_inputs':changed,'log':str(log)},indent=2)+'\n')
+print(name,'returncode',rc,'changed',len(changed),'seconds',round(time.time()-start,2))
+for line in log.read_text(errors='replace').splitlines()[-8:]:print(line[:280])
+sys.exit(rc)

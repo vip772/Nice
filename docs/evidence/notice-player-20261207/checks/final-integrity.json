@@ -1,0 +1,11 @@
+{
+  "xml_parsed": 11,
+  "relative_link_targets_checked": 11,
+  "production_scope": [
+    "runtime/src/main/java/com/nice/mm/runtime/host/floating/FloatingChatHeader.kt",
+    "runtime/src/main/java/com/nice/mm/runtime/host/monet/MonetServices.java"
+  ],
+  "evidence_files_before_this_receipt": 74,
+  "credential_pattern_hits": [],
+  "limits": "Pattern check only, not a complete security audit. All archived host data is static code/resource contracts or synthetic fixtures; user screenshots not included."
+}

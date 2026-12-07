@@ -1,0 +1,7 @@
+# file_id=0 method_idx=39840 source="/tmp/wechat8078_dex/classes12.dex" entry="classes12.dex" descriptor="Ljs5/e0;->e()I"
+.method public e()I
+    .registers 2
+
+    const v0, 0x7f0e02f5
+    return v0
+.end method

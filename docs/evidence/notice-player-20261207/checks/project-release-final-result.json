@@ -1,0 +1,16 @@
+{
+  "name": "project-release-final",
+  "command": [
+    "python3",
+    "scripts/check_project.py"
+  ],
+  "environment": {
+    "JAVA_HOME": "/usr/lib/jvm/java-17-openjdk-arm64"
+  },
+  "cwd": "/root/Nice",
+  "returncode": 0,
+  "seconds": 181.31,
+  "input_count": 1880,
+  "changed_inputs": [],
+  "log": "/tmp/nice-notice-player-20261207/project-release-final.log"
+}

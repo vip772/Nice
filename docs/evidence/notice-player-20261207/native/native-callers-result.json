@@ -1,0 +1,21 @@
+{
+  "command": [
+    "/root/.local/share/dexsql/v0.1.1/dexsql",
+    "-t",
+    "1",
+    "query",
+    "-i",
+    "/tmp/wechat8078_dex/classes3.dex",
+    "-i",
+    "/tmp/wechat8078_dex/classes4.dex",
+    "-i",
+    "/tmp/wechat8078_dex/classes2.dex",
+    "-s",
+    "SELECT descriptor,access_flags FROM methods WHERE class_descriptor IN ('Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;','Lcom/tencent/mm/pluginsdk/ui/tools/VideoPlayerSeekBar;','Lcom/tencent/mm/pluginsdk/ui/tools/RedesignVideoPlayerSeekBar;') AND name IN ('<init>','a','c','d','getLayoutId','init','initView','onFinishInflate')",
+    "-s",
+    "SELECT method,callee FROM method_calls WHERE callee_class IN ('Lcom/tencent/mm/pluginsdk/ui/tools/RedesignVideoPlayerSeekBar;','Lcom/tencent/mm/pluginsdk/ui/tools/VideoPlayerSeekBar;') AND method_class LIKE '%gallery%'",
+    "-s",
+    "SELECT method,callee FROM method_calls WHERE method_class='Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;' AND (callee_name IN ('setElevation','setAlpha','setBackground','setBackgroundColor','setOutlineProvider') OR method_name IN ('c','d'))"
+  ],
+  "rc": 0
+}

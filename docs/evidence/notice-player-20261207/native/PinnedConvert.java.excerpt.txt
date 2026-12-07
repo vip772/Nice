@@ -1,0 +1,58 @@
+# Decompiled context from PinnedConvert.java; original source lines retained, omissions explicit.
+
+# Lines 1-55
+1: package js5;
+2:
+3: import android.view.View;
+4: import android.widget.TextView;
+5: import androidx.recyclerview.widget.RecyclerView;
+6: import androidx.recyclerview.widget.k3;
+7: import b41.u1;
+8: import com.tencent.mm.storage.cb;
+9: import com.tencent.mm.ui.anim.content.AnimTextView;
+10: import gk5.d;
+11: import java.lang.ref.WeakReference;
+12: import java.util.ArrayList;
+13: import java.util.Collections;
+14: import java.util.List;
+15: import kc6.j0;
+16: import kotlin.jvm.internal.o;
+17: import ns5.g0;
+18: import ph5.n0;
+19: import vv5.c;
+20: import vv5.s0;
+21: import zr1.a;
+22:
+23: /* loaded from: /tmp/wechat8078_dex/classes12.dex */
+24: public final class e0 extends c {
+25:
+26:     /* renamed from: h, reason: collision with root package name */
+27:     public static WeakReference f1073h;
+28:     public final d e;
+29:     public final com.tencent.mm.ui.tipsbar.d f;
+30:     public final ls5.c0 g;
+31:
+32:     public e0(d dVar, com.tencent.mm.ui.tipsbar.d dVar2, ls5.c0 c0Var) {
+33:         o.h(dVar, "ui");
+34:         o.h(dVar2, "shareData");
+35:         o.h(c0Var, "processor");
+36:         this.e = dVar;
+37:         this.f = dVar2;
+38:         this.g = c0Var;
+39:     }
+40:
+41:     public int e() {
+42:         return 2131624693;
+43:     }
+44:
+45:     /* JADX WARN: Multi-variable type inference failed */
+46:     /* JADX WARN: Type inference failed for: r2v3, types: [android.view.View, com.tencent.mm.ui.anim.content.AnimTextView, java.lang.Object] */
+47:     public void h(s0 s0Var, c cVar, int i, int i2, boolean z, List list) {
+48:         ks5.n nVar = (ks5.n) cVar;
+49:         o.h(s0Var, "holder");
+50:         o.h(nVar, "item");
+51:         o(s0Var, nVar, i, i2, z, list);
+52:         TextView textView = (TextView) s0Var.s(2131389773);
+53:         View s = s0Var.s(2131364724);
+54:         ?? r2 = (AnimTextView) s0Var.s(2131389704);
+55:         g0 c = n0.c(g0.class);

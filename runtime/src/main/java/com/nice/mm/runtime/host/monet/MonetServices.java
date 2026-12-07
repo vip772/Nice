@@ -98,6 +98,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private static final int TRACE_SURFACE_APP = 1, TRACE_SURFACE_EMOJI = 2, TRACE_SURFACE_WALLET = 3;
     private static final String CHAT_FOOTER_HOST = "com.tencent.mm.pluginsdk.ui.chat.ChatFooter";
     private static final int CHAT_BACKGROUND_MASK_ID = 0x7f0a0867;
+    private static final int GALLERY_PRESENTATION_ID = 0x7f0a17af; // 3180 bk6/cn9, ImageGalleryUI
     private static final int ME_ROOT_ID = 0x7f0a5403;
     private static final int ME_LIST_HOST_ID = 0x7f0a6c40;
     private static final int ME_STORY_BACKDROP_ID = 0x7f0a55b9;
@@ -4957,6 +4958,11 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
 
     private boolean foreignNode(View view) {
         if (view.getId() == CHAT_BACKGROUND_MASK_ID && inChat(view)) return true;
+        // bk6 owns one media composition: black ght, dark masks and white cdk controls.
+        // Its apparent "surfaces" are content backdrops, not independently themeable chrome.
+        // Check the instance before the class cache: dialogs outside cn9 still follow Monet.
+        if (view.getId() == GALLERY_PRESENTATION_ID && view.getClass() == android.widget.RelativeLayout.class)
+            return true;
         Class<?> type = view.getClass();
         Boolean cached = foreignTypes.get(type);
         if (cached != null) return cached;

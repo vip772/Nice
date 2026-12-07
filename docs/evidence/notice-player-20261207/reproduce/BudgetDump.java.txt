@@ -1,0 +1,19 @@
+import com.nice.mm.core.feature.*;
+public class BudgetDump {
+ public static void main(String[] args) {
+  var p=new FeatureResourcePlan(FeatureDefinitions.all());
+  System.out.println("features="+p.features());
+  for(var c:FeatureBudget.class.getRecordComponents()) {
+   long sum=p.total(b -> {try{return ((Number)c.getAccessor().invoke(b)).longValue();}catch(Exception e){throw new RuntimeException(e);}});
+   System.out.println(c.getName()+"="+sum);
+  }
+  System.out.println("cacheBytesLimit="+FeatureResourcePlan.MAX_CACHE_BYTES);
+  System.out.println("physicalModifyingPartitions="+p.modifyingPartitions().values().stream().mapToInt(Integer::intValue).sum());
+  System.out.println("physicalHandlePartitions="+p.handlePartitions().values().stream().mapToLong(Long::longValue).sum());
+  System.out.println("floatingModifyingPartition="+p.modifyingPartitions().get("floating_surface_sharing"));
+  for(var id:new String[]{"monet_color","floating_chat_header"}) {
+   var d=FeatureDefinitions.all().stream().filter(x->x.id().equals(id)).findFirst().orElseThrow();
+   System.out.println(id+"="+d.budget()); System.out.println(id+".resourceLimit="+d.resourceLimit());
+  }
+ }
+}

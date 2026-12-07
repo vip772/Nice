@@ -1,0 +1,6 @@
+scripts/fixtures/floating_header/FloatingHeaderSeparatedChecks.java:86: error: cannot access AttributeSet
+        final ChattingUILayout layout = new ChattingUILayout(activity, null);
+                                        ^
+  class file for android.util.AttributeSet not found
+1 error
+printing javac parameters to: /root/Nice/javac.20261207_003624.args

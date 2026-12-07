@@ -1,0 +1,15 @@
+{
+  "command": [
+    "python3",
+    "scripts/check_floating_header.py",
+    "--sdk",
+    "/tmp/nice-toolbar-recycle-20261206/sdk-final-r2/runtime",
+    "--work",
+    "/tmp/nice-notice-player-20261207/header-old-control",
+    "--case",
+    "pinned-shell"
+  ],
+  "returncode": 1,
+  "seconds": 27.78527774999384,
+  "production": "df59d64 working tree unchanged production"
+}

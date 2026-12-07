@@ -1,0 +1,4 @@
+Exception in thread "main" java.lang.AssertionError: Disabling immersive first restores platform projection and releases only the pinned shadow: target=0,cycle=0,alpha=0.0,overlays=0
+	at com.nice.mm.runtime.FloatingHeaderSeparatedChecks.check(FloatingHeaderSeparatedChecks.java:33)
+	at com.nice.mm.runtime.FloatingHeaderSeparatedChecks.pinnedTipsTransparency(FloatingHeaderSeparatedChecks.java:1352)
+	at com.nice.mm.runtime.FloatingHeaderSeparatedChecks.main(FloatingHeaderSeparatedChecks.java:1367)

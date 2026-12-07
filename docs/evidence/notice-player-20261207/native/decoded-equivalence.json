@@ -1,0 +1,9 @@
+{
+  "normalization": "fill_parent==match_parent; dip==dp; attribute ordering and insignificant element whitespace ignored",
+  "layouts": {
+    "s3": true,
+    "s4": true,
+    "xr": true,
+    "xq": true
+  }
+}

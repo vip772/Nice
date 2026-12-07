@@ -1,0 +1,9 @@
+Exception in thread "main" java.lang.AssertionError: Installer enabled {floating_chat_header=FAILED, floating_chat_footer=DISABLED}[java.lang.NoClassDefFoundError: android/util/AttributeSet]
+	at com.nice.mm.runtime.FloatingInstallerChecks.check(FloatingInstallerChecks.java:35)
+	at com.nice.mm.runtime.FloatingInstallerChecks$Session.enabled(FloatingInstallerChecks.java:158)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at com.nice.mm.runtime.FloatingHeaderSeparatedChecks.call(FloatingHeaderSeparatedChecks.java:44)
+	at com.nice.mm.runtime.FloatingHeaderSeparatedChecks$Session.<init>(FloatingHeaderSeparatedChecks.java:66)
+	at com.nice.mm.runtime.FloatingHeaderSeparatedChecks.pinnedTipsTransparency(FloatingHeaderSeparatedChecks.java:1318)
+	at com.nice.mm.runtime.FloatingHeaderSeparatedChecks.main(FloatingHeaderSeparatedChecks.java:1367)

@@ -52,6 +52,7 @@ def main():
     suites = parser.add_mutually_exclusive_group()
     suites.add_argument("--scene-boundary", choices=("all", "stale", "draw", "windows", "controls"), help="record JVM display-list inputs after native pre-draw/on-draw, not pixels")
     suites.add_argument("--module-theme", action="store_true", help="run module theme source and intent transport checks")
+    suites.add_argument("--gallery", action="store_true", help="verify native3180 gallery composition boundary and independent dialogs")
     suites.add_argument("--edit-menu", action="store_true", help="verify the 3180 bon/boo text-selection menu contrast and restoration")
     suites.add_argument("--window-only", action="store_true", help="run only the window ownership regressions")
     suites.add_argument("--coverage-only", action="store_true", help="run only the native coverage and resource regressions")
@@ -98,6 +99,8 @@ def main():
         subprocess.run(["javac", "--release", "17", "-encoding", "UTF-8", "-d", str(output),
                         "@" + str(arguments)], check=True)
         java = ["java", "-ea", "-cp", str(output)]
+        if options.gallery:
+            return subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetGalleryChecks"]).returncode
         if options.edit_menu:
             return subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetEditMenuChecks"]).returncode
         if not options.window_only:
@@ -157,6 +160,7 @@ def main():
         if result.returncode:
             return result.returncode
         if not options.window_only:
+            subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetGalleryChecks"], check=True)
             subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetEditMenuChecks"], check=True)
             subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetPerformanceChecks", "all"], check=True)
             subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetFirstVisibleChecks", "all"], check=True)

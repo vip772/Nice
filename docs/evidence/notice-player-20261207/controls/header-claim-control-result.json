@@ -1,0 +1,24 @@
+{
+  "name": "header-claim-control",
+  "command": [
+    "python3",
+    "scripts/check_floating_header.py",
+    "--sdk",
+    "/tmp/nice-notice-player-20261207/sdk-release-final/runtime",
+    "--work",
+    "/tmp/nice-notice-player-20261207/header-claim-control",
+    "--case",
+    "pinned-shell",
+    "--header-source",
+    "/tmp/nice-notice-player-20261207/header-before-claim-watch.kt"
+  ],
+  "environment": {
+    "JAVA_HOME": "/usr/lib/jvm/java-17-openjdk-arm64"
+  },
+  "cwd": "/root/Nice",
+  "returncode": 1,
+  "seconds": 32.26,
+  "input_count": 1880,
+  "changed_inputs": [],
+  "log": "/tmp/nice-notice-player-20261207/header-claim-control.log"
+}

@@ -1,0 +1,22 @@
+{
+  "result": "PASS",
+  "checked_current_worktree": true,
+  "rows": [
+    {
+      "manifest": "identity/final-check-inputs.json",
+      "count": 1880,
+      "changed_inputs": []
+    },
+    {
+      "manifest": "identity/sdk-inputs.json",
+      "count": 1006,
+      "changed_inputs": []
+    },
+    {
+      "manifest": "identity/header-inputs.json",
+      "count": 175,
+      "changed_inputs": []
+    }
+  ],
+  "boundary": "Evidence/docs added after compiler run; every recorded production/test input remains unchanged. New XML/JSON/links checked separately."
+}

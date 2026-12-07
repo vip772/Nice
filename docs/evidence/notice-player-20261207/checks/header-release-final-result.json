@@ -1,0 +1,22 @@
+{
+  "name": "header-release-final",
+  "command": [
+    "python3",
+    "scripts/check_floating_header.py",
+    "--sdk",
+    "/tmp/nice-notice-player-20261207/sdk-release-final/runtime",
+    "--work",
+    "/tmp/nice-notice-player-20261207/header-release-final",
+    "--case",
+    "all"
+  ],
+  "environment": {
+    "JAVA_HOME": "/usr/lib/jvm/java-17-openjdk-arm64"
+  },
+  "cwd": "/root/Nice",
+  "returncode": 0,
+  "seconds": 33.53,
+  "input_count": 1880,
+  "changed_inputs": [],
+  "log": "/tmp/nice-notice-player-20261207/header-release-final.log"
+}

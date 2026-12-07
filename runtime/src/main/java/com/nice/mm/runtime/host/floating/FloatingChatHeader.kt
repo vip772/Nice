@@ -280,7 +280,7 @@ internal class FloatingChatHeader(
         override fun getOutline(view: View, outline: Outline) {
             val r = view.resources.displayMetrics.density * cornerRadiusDp
             outline.setRoundRect(0, 0, view.width, height.coerceAtLeast(1), r)
-            if (exteriorShadow) outline.alpha = 0f
+            outline.alpha = if (exteriorShadow) 0f else 1f
         }
     }
 
@@ -828,7 +828,7 @@ internal class FloatingChatHeader(
         tipsBarGroups[layout] = group
         tipsBarGroupLayouts[group] = layout
         observeTrackedView(tracker, group, RECONCILE_TIPS)
-        tipsBarRecycler(group)?.let { observeTrackedView(tracker, it, RECONCILE_TIPS) }
+        tipsBarRecycler(group)?.let { observeTrackedView(tracker, it, RECONCILE_TIPS, background = true) }
     }
 
     private fun observeTrackedView(tracker: LayoutTracker, view: View, flags: Int, background: Boolean = false) {
@@ -1737,10 +1737,24 @@ internal class FloatingChatHeader(
         return null
     }
 
-    private fun announcementTransparent(card: View): Boolean = announcementBody(card)?.let { body ->
-        com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.transparentChrome(card) ||
-            com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.transparentChrome(body)
-    } == true
+    private fun announcementTransparent(card: View): Boolean {
+        if (card.javaClass.name == TIPS_BAR_GROUP_CLASS) {
+            val rows = tipsBarRecycler(card) as? ViewGroup ?: return false
+            // s3 is the shared shell for s4 pinned messages as well as xr announcements.
+            // Its own immersive claim does not depend on an announcement being present.
+            if (rows.childCount == 0) return false
+            val body = tipsBarCardBody(card)
+            if (com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.transparentChrome(card) ||
+                com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.transparentChrome(rows) ||
+                body?.takeIf { it.id == TIPS_CARD_BODY_ID }?.let {
+                    com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.transparentChrome(it)
+                } == true) return true
+        }
+        return announcementBody(card)?.let { body ->
+            com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.transparentChrome(card) ||
+                com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.transparentChrome(body)
+        } == true
+    }
 
     private fun reserveAnnouncementVisual(layout: View, card: View): HeaderVisualSlot? {
         val host = card.parent as? ViewGroup ?: return null
@@ -1814,13 +1828,11 @@ internal class FloatingChatHeader(
         val body = announcementBody(group)
         val layout = ownerLayoutForTipsGroup(group)
         if (transparent && layout != null) reserveAnnouncementVisual(layout, group)
-        if (body != null) {
-            applyAnnouncementContent(body, transparent)
-            ownerLayoutForTipsGroup(group)?.let { layout -> layoutTrackers[layout]?.let { tracker ->
-                observeTrackedView(tracker, group, RECONCILE_TIPS, background = true)
-                observeTrackedView(tracker, body, RECONCILE_TIPS, background = true)
-            } }
-        }
+        if (body != null) applyAnnouncementContent(body, transparent)
+        layout?.let { layoutTrackers[it]?.let { tracker ->
+            observeTrackedView(tracker, group, RECONCILE_TIPS, background = true)
+            if (body != null) observeTrackedView(tracker, body, RECONCILE_TIPS, background = true)
+        } }
         if (transparent) visuals.applyAnnouncementSurface(group, cornerRadiusDp, true)
         else visuals.applyDarkSurface(group, cornerRadiusDp)
         val provider = group.outlineProvider as? TipsBarCardOutline
@@ -2157,11 +2169,11 @@ internal class FloatingChatHeader(
         if (announcement != null && body.id == TIPS_CARD_BODY_ID) {
             // 3180 c()/d() write a07/afn to this exact hyi, independently of xr's row fill.
             visuals.applyAnnouncementSurface(body, cornerRadiusDp, transparent, neutralOnly = true)
-            ownerLayoutForTipsGroup(group)?.let { layout -> layoutTrackers[layout]?.let { tracker ->
-                observeTrackedView(tracker, body, RECONCILE_TIPS, background = true)
-            } }
         } else if (transparent) visuals.applyAnnouncementSurface(body, cornerRadiusDp, true)
         else visuals.applyDarkSurface(body, cornerRadiusDp)
+        if (body.id == TIPS_CARD_BODY_ID) ownerLayoutForTipsGroup(group)?.let { layout ->
+            layoutTrackers[layout]?.let { observeTrackedView(it, body, RECONCILE_TIPS, background = true) }
+        }
         // 早退 2: 找不到内容列表 (MaxHeightWxRecyclerView), 保留原生布局。
         val recycler = tipsBarRecycler(group) ?: return false
         val expanded = tipsBarHandle(group)?.isVisible == true
@@ -2244,11 +2256,19 @@ internal class FloatingChatHeader(
         val body = tipsBarCardBodies[group]?.takeIf { it.parent != null } ?: return
         val outline = group.outlineProvider as? TipsBarCardOutline
         val announcement = outline?.announcementRow?.get()
-        if (body.id == TIPS_CARD_BODY_ID && announcement?.id == ANNOUNCEMENT_CARD_ID &&
-            announcement.parent === tipsBarRecyclers[group]) {
-            // c/d write the fill before g/j animate. Identity checks avoid tree scans and
-            // repeated writes; non-animated refreshes still use the existing layout events.
-            visuals.refreshAnnouncementSurface(body, cornerRadiusDp, outline?.exteriorShadow == true)
+        val transparent = outline?.exteriorShadow == true &&
+            (com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.transparentChrome(group) ||
+                com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.transparentChrome(body) ||
+                tipsBarRecyclers[group]?.let {
+                    com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.transparentChrome(it)
+                } == true || announcement?.let {
+                    com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.transparentChrome(it)
+                } == true)
+        if (body.id == TIPS_CARD_BODY_ID && (transparent ||
+                announcement?.id == ANNOUNCEMENT_CARD_ID && announcement.parent === tipsBarRecyclers[group])) {
+            // c/d write the shared hyi before g/j animate, including s4-only pinned groups.
+            // Only cached identities/claims are read here; no row traversal or new scheduling.
+            visuals.refreshAnnouncementSurface(body, cornerRadiusDp, transparent)
         }
         val handle = tipsBarHandles[group]?.takeIf { it.parent != null } ?: return
         val placeholder = tipsBarPlaceholders[group]?.takeIf { it.parent != null } ?: return

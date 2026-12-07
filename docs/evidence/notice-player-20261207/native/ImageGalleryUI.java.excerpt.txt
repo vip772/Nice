@@ -1,0 +1,18 @@
+# Decompiled context from ImageGalleryUI.java; original source lines retained, omissions explicit.
+
+# Lines 3490-3504
+3490:     }
+3491:
+3492:     public int getForceOrientation() {
+3493:         return 2;
+3494:     }
+3495:
+3496:     public int getLayoutId() {
+3497:         return 2131628645;
+3498:     }
+3499:
+3500:     public final ImageGalleryUI h8() {
+3501:         if (this.f132x1 == null) {
+3502:             View findViewById = findViewById(2131375245);
+3503:             this.f132x1 = findViewById;
+3504:             if (findViewById != null) {

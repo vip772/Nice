@@ -1,0 +1,922 @@
+# file_id=0 method_idx=24548 source="/tmp/wechat8078_dex/classes4.dex" entry="classes4.dex" descriptor="Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->initView()V"
+.method public initView()V
+    .registers 26
+
+    move-object/from16 v13, v25
+    new-instance v0, Lcom/tencent/mm/ui/tools/u4;
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/MMActivity;->getContext()Landroidx/appcompat/app/AppCompatActivity;
+    move-result-object v1
+    invoke-direct {v0, v1}, Lcom/tencent/mm/ui/tools/u4;-><init>(Landroid/content/Context;)V
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->t2:Lcom/tencent/mm/ui/tools/u4;
+    new-instance v0, Lcom/tencent/mm/ui/tools/c4;
+    invoke-direct {v0}, Lcom/tencent/mm/ui/tools/c4;-><init>()V
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->u2:Lcom/tencent/mm/ui/tools/c4;
+    const/4 v14, 0x0
+    iput-boolean v14, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->M2:Z
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getIntent()Landroid/content/Intent;
+    move-result-object v0
+    const-string v1, "img_gallery_talker"
+    invoke-virtual {v0, v1}, Landroid/content/Intent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v0
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->d:Ljava/lang/String;
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getIntent()Landroid/content/Intent;
+    move-result-object v0
+    const-string v1, "img_gallery_enter_from_grid"
+    invoke-virtual {v0, v1, v14}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
+    move-result v0
+    iput-boolean v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->J2:Z
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getIntent()Landroid/content/Intent;
+    move-result-object v0
+    const-string v1, "img_gallery_enter_from_chatting_ui"
+    invoke-virtual {v0, v1, v14}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
+    move-result v0
+    iput-boolean v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->K2:Z
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getIntent()Landroid/content/Intent;
+    move-result-object v0
+    const-string v1, "img_gallery_enter_from_appbrand_service_chatting_ui"
+    invoke-virtual {v0, v1, v14}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
+    move-result v0
+    iput-boolean v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->N2:Z
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getIntent()Landroid/content/Intent;
+    move-result-object v0
+    const-string v1, "show_search_chat_content_result"
+    invoke-virtual {v0, v1, v14}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
+    move-result v0
+    iput-boolean v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->v2:Z
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getIntent()Landroid/content/Intent;
+    move-result-object v0
+    const-string v1, "show_enter_grid"
+    const/4 v15, 0x1
+    invoke-virtual {v0, v1, v15}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
+    move-result v0
+    iput-boolean v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->I2:Z
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getIntent()Landroid/content/Intent;
+    move-result-object v0
+    const-string v1, "key_is_biz_chat"
+    invoke-virtual {v0, v1, v14}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
+    move-result v0
+    iput-boolean v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->w2:Z
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getIntent()Landroid/content/Intent;
+    move-result-object v0
+    const-string v1, "key_biz_chat_id"
+    const-wide/16 v2, -0x1
+    invoke-virtual {v0, v1, v2, v3}, Landroid/content/Intent;->getLongExtra(Ljava/lang/String;J)J
+    move-result-wide v0
+    iput-wide v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->h:J
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getIntent()Landroid/content/Intent;
+    move-result-object v0
+    const-string v1, "img_preview_only"
+    invoke-virtual {v0, v1, v14}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
+    move-result v0
+    iput-boolean v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->t:Z
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getIntent()Landroid/content/Intent;
+    move-result-object v0
+    const-string v1, "img_gallery_enter_from_scene"
+    invoke-virtual {v0, v1, v14}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
+    move-result v0
+    iput v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->Q2:I
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getIntent()Landroid/content/Intent;
+    move-result-object v0
+    const-string v1, "album_enter_from_scene"
+    const/4 v12, -0x1
+    invoke-virtual {v0, v1, v12}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
+    move-result v0
+    iput v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->R2:I
+    iget-boolean v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->t:Z
+    const-string v11, "MicroMsg.ImageGalleryUI"
+    if-nez v0, :label_00c2
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->d:Ljava/lang/String;
+    invoke-static {v0}, Lcom/tencent/mm/sdk/platformtools/y8;->J0(Ljava/lang/String;)Z
+    move-result v0
+    if-eqz v0, :label_00c2
+    new-instance v0, Ljava/lang/StringBuilder;
+    const-string v1, " initView, talker is null. intent: "
+    invoke-direct {v0, v1}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getIntent()Landroid/content/Intent;
+    move-result-object v1
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    invoke-static {v11, v0}, Lcom/tencent/mars/xlog/Log;->e(Ljava/lang/String;Ljava/lang/String;)V
+    :label_00c2
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getIntent()Landroid/content/Intent;
+    move-result-object v0
+    const-string v1, "img_gallery_chatroom_name"
+    invoke-virtual {v0, v1}, Landroid/content/Intent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v0
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->e:Ljava/lang/String;
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getIntent()Landroid/content/Intent;
+    move-result-object v0
+    const-string v1, "img_gallery_back_from_grid"
+    invoke-virtual {v0, v1, v14}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
+    move-result v0
+    iput-boolean v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->L2:Z
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getIntent()Landroid/content/Intent;
+    move-result-object v0
+    const-string v1, "img_gallery_enter_video_opcode"
+    invoke-virtual {v0, v1}, Landroid/content/Intent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v0
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->Z2:Ljava/lang/String;
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getIntent()Landroid/content/Intent;
+    move-result-object v0
+    const-string v1, "img_gallery_is_restransmit_after_download"
+    invoke-virtual {v0, v1, v14}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
+    move-result v8
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getIntent()Landroid/content/Intent;
+    move-result-object v0
+    const-string v1, "img_gallery_directly_send_name"
+    invoke-virtual {v0, v1}, Landroid/content/Intent;->getStringExtra(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v9
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->e:Ljava/lang/String;
+    invoke-static {v0}, Lcom/tencent/mm/sdk/platformtools/y8;->J0(Ljava/lang/String;)Z
+    move-result v0
+    if-eqz v0, :label_010d
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->d:Ljava/lang/String;
+    invoke-static {v0}, Lcom/tencent/mm/storage/y3;->V4(Ljava/lang/String;)Z
+    move-result v0
+    if-eqz v0, :label_010b
+    goto :label_010d
+    :label_010b
+    move v0, v14
+    goto :label_010e
+    :label_010d
+    move v0, v15
+    :label_010e
+    iput-boolean v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->f:Z
+    const v0, 0x7f0a5c83
+    invoke-virtual {v13, v0}, Lcom/tencent/mm/ui/vas/VASActivityJava;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    check-cast v0, Landroid/widget/ImageView;
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->c3:Landroid/widget/ImageView;
+    const v0, 0x7f0a5c81
+    invoke-virtual {v13, v0}, Lcom/tencent/mm/ui/vas/VASActivityJava;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    check-cast v0, Landroid/widget/ImageView;
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->d3:Landroid/widget/ImageView;
+    invoke-virtual {v0}, Landroid/view/View;->getLayoutParams()Landroid/view/ViewGroup$LayoutParams;
+    move-result-object v0
+    check-cast v0, Landroid/widget/FrameLayout$LayoutParams;
+    iget v1, v0, Landroid/widget/FrameLayout$LayoutParams;->bottomMargin:I
+    invoke-static/range {v25 .. v25}, Lcom/tencent/mm/ui/gl;->c(Landroid/content/Context;)I
+    move-result v2
+    add-int/2addr v1, v2
+    iput v1, v0, Landroid/widget/FrameLayout$LayoutParams;->bottomMargin:I
+    iget-object v1, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->d3:Landroid/widget/ImageView;
+    invoke-virtual {v1, v0}, Landroid/view/View;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->d3:Landroid/widget/ImageView;
+    new-instance v1, Lcom/tencent/mm/ui/chatting/gallery/v5;
+    invoke-direct {v1, v13}, Lcom/tencent/mm/ui/chatting/gallery/v5;-><init>(Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;)V
+    invoke-virtual {v0, v1}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+    const v0, 0x7f0a5c84
+    invoke-virtual {v13, v0}, Lcom/tencent/mm/ui/vas/VASActivityJava;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    check-cast v0, Landroid/widget/ImageView;
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->b3:Landroid/widget/ImageView;
+    const/4 v0, 0x2
+    new-array v1, v0, [F
+    fill-array-data v1, :payload_072c_0000
+    invoke-static {v1}, Landroid/animation/ValueAnimator;->ofFloat([F)Landroid/animation/ValueAnimator;
+    move-result-object v1
+    iput-object v1, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->e3:Landroid/animation/ValueAnimator;
+    const-wide/16 v2, 0x1388
+    invoke-virtual {v1, v2, v3}, Landroid/animation/ValueAnimator;->setDuration(J)Landroid/animation/ValueAnimator;
+    iget-object v1, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->e3:Landroid/animation/ValueAnimator;
+    new-instance v2, Lcom/tencent/mm/ui/chatting/gallery/l6;
+    invoke-direct {v2, v13}, Lcom/tencent/mm/ui/chatting/gallery/l6;-><init>(Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;)V
+    invoke-virtual {v1, v2}, Landroid/animation/Animator;->addListener(Landroid/animation/Animator$AnimatorListener;)V
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getWindowManager()Landroid/view/WindowManager;
+    move-result-object v1
+    invoke-interface {v1}, Landroid/view/WindowManager;->getDefaultDisplay()Landroid/view/Display;
+    move-result-object v1
+    invoke-virtual {v1}, Landroid/view/Display;->getHeight()I
+    move-result v1
+    iget-object v2, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->e3:Landroid/animation/ValueAnimator;
+    new-instance v3, Lcom/tencent/mm/ui/chatting/gallery/m6;
+    invoke-direct {v3, v13, v1}, Lcom/tencent/mm/ui/chatting/gallery/m6;-><init>(Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;I)V
+    invoke-virtual {v2, v3}, Landroid/animation/ValueAnimator;->addUpdateListener(Landroid/animation/ValueAnimator$AnimatorUpdateListener;)V
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getIntent()Landroid/content/Intent;
+    move-result-object v1
+    const-string v2, "img_gallery_msg_id"
+    const-wide/16 v6, 0x0
+    invoke-virtual {v1, v2, v6, v7}, Landroid/content/Intent;->getLongExtra(Ljava/lang/String;J)J
+    move-result-wide v1
+    iput-wide v1, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->Y2:J
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getIntent()Landroid/content/Intent;
+    move-result-object v1
+    const-string v2, "img_gallery_is_mp_video_without_msg"
+    invoke-virtual {v1, v2, v14}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
+    move-result v1
+    iput-boolean v1, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->O2:Z
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getIntent()Landroid/content/Intent;
+    move-result-object v1
+    const-string v2, "img_gallery_mp_video_click_from"
+    invoke-virtual {v1, v2, v0}, Landroid/content/Intent;->getIntExtra(Ljava/lang/String;I)I
+    move-result v0
+    iput v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->P2:I
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getIntent()Landroid/content/Intent;
+    move-result-object v0
+    const-string v1, "img_gallery_msg_svr_id"
+    invoke-virtual {v0, v1, v6, v7}, Landroid/content/Intent;->getLongExtra(Ljava/lang/String;J)J
+    move-result-wide v0
+    iget-boolean v2, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->O2:Z
+    if-nez v2, :label_0261
+    iget-wide v2, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->Y2:J
+    cmp-long v2, v2, v6
+    const-string v3, ", stack = "
+    const-string v4, ", msgSvrId = "
+    const-string v5, " initView, msgId is invalid, msgId = "
+    if-gtz v2, :label_01ea
+    cmp-long v10, v0, v6
+    if-nez v10, :label_01ea
+    new-instance v2, Ljava/lang/StringBuilder;
+    invoke-direct {v2, v5}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    iget-wide v5, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->Y2:J
+    invoke-virtual {v2, v5, v6}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, v0, v1}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    new-instance v0, Lcom/tencent/mm/sdk/platformtools/c4;
+    invoke-direct {v0}, Lcom/tencent/mm/sdk/platformtools/c4;-><init>()V
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    invoke-static {v11, v0}, Lcom/tencent/mars/xlog/Log;->e(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->finish()V
+    return-void
+    :label_01ea
+    if-nez v2, :label_0204
+    invoke-static {}, Lb41/h9;->b()Lb41/e;
+    move-result-object v2
+    invoke-virtual {v2}, Lb41/e;->v()Lvn3/m0;
+    move-result-object v2
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->V7()Ljava/lang/String;
+    move-result-object v10
+    check-cast v2, Lcom/tencent/mm/storage/f9;
+    invoke-virtual {v2, v10, v0, v1}, Lcom/tencent/mm/storage/f9;->O3(Ljava/lang/String;J)Lcom/tencent/mm/storage/e9;
+    move-result-object v2
+    invoke-virtual {v2}, Lim/c8;->getMsgId()J
+    move-result-wide v14
+    iput-wide v14, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->Y2:J
+    :label_0204
+    iget-object v2, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->e:Ljava/lang/String;
+    invoke-static {v2}, Lcom/tencent/mm/sdk/platformtools/y8;->J0(Ljava/lang/String;)Z
+    move-result v2
+    if-eqz v2, :label_020f
+    iget-object v2, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->d:Ljava/lang/String;
+    goto :label_0211
+    :label_020f
+    iget-object v2, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->e:Ljava/lang/String;
+    :label_0211
+    iget-wide v14, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->Y2:J
+    invoke-static {v2, v14, v15}, Lex0/k0;->yi(Ljava/lang/String;J)Lcom/tencent/mm/storage/e9;
+    move-result-object v2
+    invoke-virtual {v2}, Lim/c8;->getMsgId()J
+    move-result-wide v14
+    cmp-long v10, v14, v6
+    if-gtz v10, :label_0245
+    new-instance v2, Ljava/lang/StringBuilder;
+    invoke-direct {v2, v5}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    iget-wide v5, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->Y2:J
+    invoke-virtual {v2, v5, v6}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, v0, v1}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
+    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+    new-instance v0, Lcom/tencent/mm/sdk/platformtools/c4;
+    invoke-direct {v0}, Lcom/tencent/mm/sdk/platformtools/c4;-><init>()V
+    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
+    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v0
+    invoke-static {v11, v0}, Lcom/tencent/mars/xlog/Log;->e(Ljava/lang/String;Ljava/lang/String;)V
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->finish()V
+    return-void
+    :label_0245
+    invoke-virtual {v2}, Lcom/tencent/mm/storage/e9;->isVideo()Z
+    move-result v0
+    if-eqz v0, :label_0267
+    sget-object v0, Ls61/j3;->h:Ls61/i3;
+    invoke-virtual {v2}, Lcom/tencent/mm/storage/e9;->G0()Ljava/lang/String;
+    move-result-object v1
+    invoke-virtual {v0, v1}, Ls61/i3;->d(Ljava/lang/String;)Ls61/j3;
+    move-result-object v0
+    if-eqz v0, :label_025d
+    iget-boolean v0, v0, Ls61/j3;->b:Z
+    if-eqz v0, :label_025d
+    const/4 v0, 0x1
+    goto :label_025e
+    :label_025d
+    const/4 v0, 0x0
+    :label_025e
+    iput-boolean v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->Z:Z
+    goto :label_0267
+    :label_0261
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->d:Ljava/lang/String;
+    invoke-static {v0, v13}, Lcom/tencent/mm/ui/chatting/gallery/n1;->q(Ljava/lang/String;Landroid/app/Activity;)Lcom/tencent/mm/storage/e9;
+    move-result-object v2
+    :label_0267
+    move-object v14, v2
+    iget-wide v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->Y2:J
+    invoke-virtual {v13, v0, v1}, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->c8(J)I
+    move-result v0
+    const/4 v1, 0x3
+    if-ne v0, v1, :label_0273
+    const/4 v0, 0x1
+    goto :label_0274
+    :label_0273
+    const/4 v0, 0x0
+    :label_0274
+    iput-boolean v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->a3:Z
+    invoke-static {}, Lpq/b;->y()Z
+    move-result v0
+    if-eqz v0, :label_027f
+    const/4 v0, 0x1
+    iput-boolean v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->a3:Z
+    :label_027f
+    new-instance v15, Lcom/tencent/mm/ui/chatting/gallery/q1;
+    iget-wide v2, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->Y2:J
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->V7()Ljava/lang/String;
+    move-result-object v4
+    iget-boolean v5, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->w2:Z
+    iget-wide v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->h:J
+    iget-boolean v10, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->L2:Z
+    invoke-static {v10}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v10
+    iget v12, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->q2:I
+    move-object/from16 v16, v14
+    iget-object v14, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->o3:Lcom/tencent/mm/ui/chatting/gallery/x3;
+    move-wide/from16 v17, v0
+    move-object v0, v15
+    move-object/from16 v1, v25
+    move-wide/from16 v6, v17
+    move-object/from16 v21, v11
+    move v11, v12
+    move-object v12, v14
+    invoke-direct/range {v0 .. v12}, Lcom/tencent/mm/ui/chatting/gallery/q1;-><init>(Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;JLjava/lang/String;ZJZLjava/lang/String;Ljava/lang/Boolean;ILcom/tencent/mm/ui/chatting/gallery/x3;)V
+    iput-object v15, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->g:Lcom/tencent/mm/ui/chatting/gallery/q1;
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getIntent()Landroid/content/Intent;
+    move-result-object v0
+    const-string/jumbo v1, "start_chatting_ui"
+    const/4 v2, 0x1
+    invoke-virtual {v0, v1, v2}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
+    move-result v0
+    iput-boolean v0, v15, Lcom/tencent/mm/ui/chatting/gallery/q1;->m:Z
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->g:Lcom/tencent/mm/ui/chatting/gallery/q1;
+    new-instance v1, Lcom/tencent/mm/ui/chatting/gallery/w5;
+    invoke-direct {v1, v13}, Lcom/tencent/mm/ui/chatting/gallery/w5;-><init>(Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;)V
+    iput-object v1, v0, Lcom/tencent/mm/ui/chatting/gallery/q1;->r:Lcom/tencent/mm/ui/chatting/gallery/m2;
+    iget-object v1, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->w3:Lcom/tencent/mm/ui/chatting/gallery/zb;
+    iget-object v0, v0, Lcom/tencent/mm/ui/chatting/gallery/q1;->o:Lcom/tencent/mm/ui/chatting/gallery/z2;
+    if-eqz v0, :label_02c6
+    iput-object v1, v0, Lcom/tencent/mm/ui/chatting/gallery/z2;->f:Lcom/tencent/mm/ui/chatting/gallery/zb;
+    :label_02c6
+    new-instance v0, Lwk5/g0;
+    iget-boolean v1, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->t:Z
+    const/4 v2, 0x1
+    xor-int/2addr v1, v2
+    iget-object v2, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->d:Ljava/lang/String;
+    invoke-direct {v0, v13, v1, v2}, Lwk5/g0;-><init>(Landroid/app/Activity;ZLjava/lang/String;)V
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->F2:Lwk5/g0;
+    new-instance v0, Lwk5/m;
+    invoke-direct {v0}, Lwk5/m;-><init>()V
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->G2:Lwk5/m;
+    iget-boolean v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->t:Z
+    invoke-static {v0}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v0
+    iget-boolean v1, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->K2:Z
+    invoke-static {v1}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v1
+    iget-boolean v2, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->J2:Z
+    invoke-static {v2}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v2
+    filled-new-array {v0, v1, v2}, [Ljava/lang/Object;
+    move-result-object v0
+    const-string v1, "initScanCode isPreviewOnly: %b, isEnterFromChattingUI: %b, isEnterFromGrid: %b"
+    move-object/from16 v2, v21
+    invoke-static {v2, v1, v0}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    const/4 v0, 0x0
+    iput v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->z:I
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getResources()Landroid/content/res/Resources;
+    move-result-object v0
+    const v1, 0x7f0705d3
+    invoke-virtual {v0, v1}, Landroid/content/res/Resources;->getDimensionPixelSize(I)I
+    move-result v0
+    iput v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->A:I
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getResources()Landroid/content/res/Resources;
+    move-result-object v0
+    const v1, 0x7f0705d2
+    invoke-virtual {v0, v1}, Landroid/content/res/Resources;->getDimensionPixelSize(I)I
+    move-result v0
+    iput v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->B:I
+    const v0, 0x7f0a17b1
+    invoke-virtual {v13, v0}, Lcom/tencent/mm/ui/vas/VASActivityJava;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    check-cast v0, Landroid/widget/RelativeLayout;
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->q:Landroid/widget/RelativeLayout;
+    const v0, 0x7f0a17bd
+    invoke-virtual {v13, v0}, Lcom/tencent/mm/ui/vas/VASActivityJava;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    check-cast v0, Landroid/widget/RelativeLayout;
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->r:Landroid/widget/RelativeLayout;
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->q:Landroid/widget/RelativeLayout;
+    new-instance v1, Lcom/tencent/mm/ui/chatting/gallery/y5;
+    invoke-direct {v1, v13}, Lcom/tencent/mm/ui/chatting/gallery/y5;-><init>(Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;)V
+    invoke-virtual {v0, v1}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+    invoke-static {}, Lcom/tencent/mm/ui/chatting/gallery/db;->G()Z
+    move-result v0
+    if-eqz v0, :label_0340
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->q:Landroid/widget/RelativeLayout;
+    const/4 v1, 0x0
+    invoke-virtual {v0, v1}, Landroid/view/View;->setClickable(Z)V
+    :label_0340
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->r:Landroid/widget/RelativeLayout;
+    const v1, 0x7f0a02e3
+    invoke-virtual {v0, v1}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->U1:Landroid/view/View;
+    new-instance v1, Lcom/tencent/mm/ui/chatting/gallery/z5;
+    invoke-direct {v1, v13}, Lcom/tencent/mm/ui/chatting/gallery/z5;-><init>(Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;)V
+    invoke-virtual {v0, v1}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->r:Landroid/widget/RelativeLayout;
+    const v1, 0x7f0a0368
+    invoke-virtual {v0, v1}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    check-cast v0, Landroid/widget/FrameLayout;
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->r:Landroid/widget/RelativeLayout;
+    const v1, 0x7f0a02fe
+    invoke-virtual {v0, v1}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    check-cast v0, Landroid/widget/TextView;
+    const v0, 0x7f0a3d14
+    invoke-virtual {v13, v0}, Lcom/tencent/mm/ui/vas/VASActivityJava;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    check-cast v0, Landroid/widget/Button;
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->T:Landroid/widget/Button;
+    const v0, 0x7f0a70ac
+    invoke-virtual {v13, v0}, Lcom/tencent/mm/ui/vas/VASActivityJava;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    check-cast v0, Landroid/widget/Button;
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->P:Landroid/widget/Button;
+    invoke-virtual {v0, v13}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getResources()Landroid/content/res/Resources;
+    move-result-object v0
+    const/4 v1, 0x0
+    const v3, 0x7f11059c
+    invoke-static {v0, v3, v1}, Lth5/a;->a(Landroid/content/res/Resources;IF)Landroid/graphics/Bitmap;
+    move-result-object v0
+    new-instance v1, Landroid/graphics/Rect;
+    const v3, 0x7f070121
+    invoke-static {v13, v3}, Lke5/a;->f(Landroid/content/Context;I)I
+    move-result v4
+    invoke-static {v13, v3}, Lke5/a;->f(Landroid/content/Context;I)I
+    move-result v3
+    const/4 v5, 0x0
+    invoke-direct {v1, v5, v5, v4, v3}, Landroid/graphics/Rect;-><init>(IIII)V
+    new-instance v3, Landroid/graphics/PorterDuffColorFilter;
+    sget-object v4, Landroid/graphics/PorterDuff$Mode;->SRC_ATOP:Landroid/graphics/PorterDuff$Mode;
+    const/4 v5, -0x1
+    invoke-direct {v3, v5, v4}, Landroid/graphics/PorterDuffColorFilter;-><init>(ILandroid/graphics/PorterDuff$Mode;)V
+    if-eqz v0, :label_03c0
+    new-instance v4, Landroid/graphics/drawable/BitmapDrawable;
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getResources()Landroid/content/res/Resources;
+    move-result-object v6
+    invoke-direct {v4, v6, v0}, Landroid/graphics/drawable/BitmapDrawable;-><init>(Landroid/content/res/Resources;Landroid/graphics/Bitmap;)V
+    iput-object v4, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->N:Landroid/graphics/drawable/Drawable;
+    invoke-virtual {v4, v1}, Landroid/graphics/drawable/Drawable;->setBounds(Landroid/graphics/Rect;)V
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->N:Landroid/graphics/drawable/Drawable;
+    invoke-virtual {v0}, Landroid/graphics/drawable/Drawable;->mutate()Landroid/graphics/drawable/Drawable;
+    move-result-object v0
+    invoke-virtual {v0, v3}, Landroid/graphics/drawable/Drawable;->setColorFilter(Landroid/graphics/ColorFilter;)V
+    :label_03c0
+    const v0, 0x7f0a70ae
+    invoke-virtual {v13, v0}, Lcom/tencent/mm/ui/vas/VASActivityJava;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    check-cast v0, Landroid/widget/Button;
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->Q:Landroid/widget/Button;
+    invoke-virtual {v0, v13}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+    const v0, 0x7f0a70af
+    invoke-virtual {v13, v0}, Lcom/tencent/mm/ui/vas/VASActivityJava;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    check-cast v0, Landroid/widget/TextView;
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->R:Landroid/widget/TextView;
+    const v0, 0x7f0a70b0
+    invoke-virtual {v13, v0}, Lcom/tencent/mm/ui/vas/VASActivityJava;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->S:Landroid/view/View;
+    invoke-virtual {v0, v13}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+    const-class v0, Lab5/q;
+    invoke-static {v0}, Lph5/n0;->c(Ljava/lang/Class;)Lph5/m;
+    move-result-object v0
+    check-cast v0, Lab5/q;
+    invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    const v0, 0x7f0a70ad
+    invoke-virtual {v13, v0}, Lcom/tencent/mm/ui/vas/VASActivityJava;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->U:Landroid/view/View;
+    const v0, 0x7f0a70b1
+    invoke-virtual {v13, v0}, Lcom/tencent/mm/ui/vas/VASActivityJava;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    check-cast v0, Landroid/widget/TextView;
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->X:Landroid/widget/TextView;
+    const v0, 0x7f0a5023
+    invoke-virtual {v13, v0}, Lcom/tencent/mm/ui/vas/VASActivityJava;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->V:Landroid/view/View;
+    new-instance v1, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI$$c;
+    invoke-direct {v1, v13}, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI$$c;-><init>(Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;)V
+    invoke-virtual {v0, v1}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+    const v0, 0x7f0a5025
+    invoke-virtual {v13, v0}, Lcom/tencent/mm/ui/vas/VASActivityJava;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->W:Landroid/view/View;
+    new-instance v1, Lcom/tencent/mm/ui/chatting/gallery/a6;
+    invoke-direct {v1, v13}, Lcom/tencent/mm/ui/chatting/gallery/a6;-><init>(Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;)V
+    invoke-virtual {v0, v1}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->T:Landroid/widget/Button;
+    invoke-virtual {v0}, Landroid/widget/TextView;->getPaint()Landroid/text/TextPaint;
+    move-result-object v0
+    const/4 v1, 0x1
+    invoke-virtual {v0, v1}, Landroid/graphics/Paint;->setFakeBoldText(Z)V
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->P:Landroid/widget/Button;
+    invoke-virtual {v0}, Landroid/widget/TextView;->getPaint()Landroid/text/TextPaint;
+    move-result-object v0
+    invoke-virtual {v0, v1}, Landroid/graphics/Paint;->setFakeBoldText(Z)V
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->Q:Landroid/widget/Button;
+    invoke-virtual {v0}, Landroid/widget/TextView;->getPaint()Landroid/text/TextPaint;
+    move-result-object v0
+    invoke-virtual {v0, v1}, Landroid/graphics/Paint;->setFakeBoldText(Z)V
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->R:Landroid/widget/TextView;
+    invoke-virtual {v0}, Landroid/widget/TextView;->getPaint()Landroid/text/TextPaint;
+    move-result-object v0
+    invoke-virtual {v0, v1}, Landroid/graphics/Paint;->setFakeBoldText(Z)V
+    const/high16 v0, 0x3f900000
+    invoke-static/range {v25 .. v25}, Lke5/a;->q(Landroid/content/Context;)F
+    move-result v3
+    invoke-static {v0, v3}, Ljava/lang/Math;->min(FF)F
+    move-result v0
+    iget-object v3, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->P:Landroid/widget/Button;
+    const/high16 v4, 0x41400000
+    mul-float/2addr v0, v4
+    invoke-virtual {v3, v1, v0}, Landroid/widget/TextView;->setTextSize(IF)V
+    iget-object v3, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->Q:Landroid/widget/Button;
+    invoke-virtual {v3, v1, v0}, Landroid/widget/TextView;->setTextSize(IF)V
+    iget-object v3, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->R:Landroid/widget/TextView;
+    invoke-virtual {v3, v1, v0}, Landroid/widget/TextView;->setTextSize(IF)V
+    const v0, 0x7f0a6ffc
+    invoke-virtual {v13, v0}, Lcom/tencent/mm/ui/vas/VASActivityJava;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->M:Landroid/view/View;
+    invoke-virtual {v0, v13}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+    const v0, 0x7f0a5022
+    invoke-virtual {v13, v0}, Lcom/tencent/mm/ui/vas/VASActivityJava;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    check-cast v0, Lcom/tencent/mm/ui/chatting/gallery/view/FullScreenStatusMaskView;
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->Y:Lcom/tencent/mm/ui/chatting/gallery/view/FullScreenStatusMaskView;
+    const v0, 0x7f0a7055
+    invoke-virtual {v13, v0}, Lcom/tencent/mm/ui/vas/VASActivityJava;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->y0:Landroid/view/View;
+    iget-boolean v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->Z:Z
+    const/4 v1, 0x0
+    if-eqz v0, :label_0499
+    invoke-virtual {v13, v1}, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->L9(Ljava/lang/String;)V
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->M:Landroid/view/View;
+    new-instance v3, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI$$d;
+    invoke-direct {v3, v13}, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI$$d;-><init>(Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;)V
+    invoke-virtual {v0, v3}, Landroid/view/View;->addOnLayoutChangeListener(Landroid/view/View$OnLayoutChangeListener;)V
+    :label_0499
+    invoke-virtual {v13, v13}, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->Q8(Landroid/app/Activity;)Z
+    move-result v0
+    if-nez v0, :label_04cb
+    invoke-virtual/range {v25 .. v25}, Landroid/app/Activity;->getTaskId()I
+    move-result v0
+    invoke-static {v0}, Lcom/tencent/mm/ui/gk;->O(I)Z
+    move-result v0
+    if-nez v0, :label_04b2
+    invoke-static/range {v25 .. v25}, Lcom/tencent/mm/ui/gk;->Q(Landroid/content/Context;)Z
+    move-result v0
+    if-eqz v0, :label_04b0
+    goto :label_04b2
+    :label_04b0
+    const/4 v0, 0x0
+    goto :label_04b3
+    :label_04b2
+    const/4 v0, 0x1
+    :label_04b3
+    if-eqz v0, :label_04b6
+    goto :label_04cb
+    :label_04b6
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getWindow()Landroid/view/Window;
+    move-result-object v0
+    invoke-virtual {v0}, Landroid/view/Window;->getDecorView()Landroid/view/View;
+    move-result-object v0
+    invoke-virtual {v0}, Landroid/view/View;->getViewTreeObserver()Landroid/view/ViewTreeObserver;
+    move-result-object v3
+    new-instance v4, Lcom/tencent/mm/ui/chatting/gallery/x8;
+    invoke-direct {v4, v13, v0}, Lcom/tencent/mm/ui/chatting/gallery/x8;-><init>(Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;Landroid/view/View;)V
+    invoke-virtual {v3, v4}, Landroid/view/ViewTreeObserver;->addOnGlobalLayoutListener(Landroid/view/ViewTreeObserver$OnGlobalLayoutListener;)V
+    goto :label_04df
+    :label_04cb
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getWindow()Landroid/view/Window;
+    move-result-object v0
+    invoke-virtual {v0}, Landroid/view/Window;->getDecorView()Landroid/view/View;
+    move-result-object v0
+    invoke-virtual {v0}, Landroid/view/View;->getViewTreeObserver()Landroid/view/ViewTreeObserver;
+    move-result-object v3
+    new-instance v4, Lcom/tencent/mm/ui/chatting/gallery/w8;
+    invoke-direct {v4, v13, v0}, Lcom/tencent/mm/ui/chatting/gallery/w8;-><init>(Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;Landroid/view/View;)V
+    invoke-virtual {v3, v4}, Landroid/view/ViewTreeObserver;->addOnGlobalLayoutListener(Landroid/view/ViewTreeObserver$OnGlobalLayoutListener;)V
+    :label_04df
+    new-instance v0, Lcom/tencent/mm/ui/widget/TouchMediaPreviewLayout;
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/MMActivity;->getContext()Landroidx/appcompat/app/AppCompatActivity;
+    move-result-object v3
+    invoke-direct {v0, v3}, Lcom/tencent/mm/ui/widget/TouchMediaPreviewLayout;-><init>(Landroid/content/Context;)V
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->h2:Lcom/tencent/mm/ui/widget/TouchMediaPreviewLayout;
+    const v0, 0x7f0a348c
+    invoke-virtual {v13, v0}, Lcom/tencent/mm/ui/vas/VASActivityJava;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    check-cast v0, Landroid/widget/ImageView;
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->g2:Landroid/widget/ImageView;
+    const v0, 0x7f0a348b
+    invoke-virtual {v13, v0}, Lcom/tencent/mm/ui/vas/VASActivityJava;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    check-cast v0, Lcom/tencent/mm/ui/base/MMViewPager;
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->n:Lcom/tencent/mm/ui/base/MMViewPager;
+    const/4 v3, 0x0
+    iput-boolean v3, v0, Lcom/tencent/mm/ui/mogic/WxViewPager;->enableChildScroll:Z
+    const/4 v4, 0x1
+    invoke-virtual {v0, v4}, Lcom/tencent/mm/ui/base/MMViewPager;->setEnableGalleryPullToExitStrictly(Z)V
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->n:Lcom/tencent/mm/ui/base/MMViewPager;
+    invoke-virtual {v0, v3}, Landroid/view/View;->setVerticalFadingEdgeEnabled(Z)V
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->n:Lcom/tencent/mm/ui/base/MMViewPager;
+    invoke-virtual {v0, v3}, Landroid/view/View;->setHorizontalFadingEdgeEnabled(Z)V
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->g:Lcom/tencent/mm/ui/chatting/gallery/q1;
+    iget-object v0, v0, Lcom/tencent/mm/ui/chatting/gallery/q1;->x:Llq5/s;
+    new-instance v3, Llq5/k;
+    iget-object v4, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->n:Lcom/tencent/mm/ui/base/MMViewPager;
+    const v6, 0x7f0a758b
+    invoke-virtual {v13, v6}, Lcom/tencent/mm/ui/vas/VASActivityJava;->findViewById(I)Landroid/view/View;
+    move-result-object v6
+    check-cast v6, Lcom/tencent/mm/plugin/media/view/gesture/XGestureInterceptorView;
+    invoke-direct {v3, v4, v6}, Llq5/k;-><init>(Lcom/tencent/mm/ui/base/MMViewPager;Lcom/tencent/mm/plugin/media/view/gesture/XGestureInterceptorView;)V
+    invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    iput-object v0, v3, Llq5/k;->c:Llq5/s;
+    iput-object v3, v0, Llq5/s;->c:Llq5/k;
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->o3:Lcom/tencent/mm/ui/chatting/gallery/x3;
+    if-eqz v0, :label_0536
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->n:Lcom/tencent/mm/ui/base/MMViewPager;
+    const/4 v3, 0x1
+    invoke-virtual {v0, v3}, Lcom/tencent/mm/ui/base/MMViewPager;->setVideoDownNewLogic(Z)V
+    :label_0536
+    new-instance v0, Lcom/tencent/mm/ui/chatting/gallery/b6;
+    invoke-direct {v0, v13}, Lcom/tencent/mm/ui/chatting/gallery/b6;-><init>(Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;)V
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->q3:Lkj5/f8;
+    iget-object v3, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->n:Lcom/tencent/mm/ui/base/MMViewPager;
+    invoke-virtual {v3, v0}, Lcom/tencent/mm/ui/base/MMViewPager;->setSingleClickOverListener(Lkj5/f8;)V
+    sget-object v0, Lao5/z;->a:Lao5/z;
+    invoke-virtual {v0, v13}, Lao5/z;->a(Landroidx/appcompat/app/AppCompatActivity;)Lao5/v;
+    move-result-object v0
+    const-class v3, Llq5/n;
+    invoke-virtual {v0, v3}, Lao5/v;->c(Ljava/lang/Class;)Lao5/c;
+    move-result-object v0
+    check-cast v0, Llq5/n;
+    new-instance v3, Lcom/tencent/mm/ui/chatting/gallery/c6;
+    invoke-direct {v3, v13}, Lcom/tencent/mm/ui/chatting/gallery/c6;-><init>(Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;)V
+    check-cast v0, Llq5/e;
+    iput-object v3, v0, Llq5/e;->e:Llq5/d;
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->n:Lcom/tencent/mm/ui/base/MMViewPager;
+    new-instance v3, Lcom/tencent/mm/ui/chatting/gallery/d6;
+    invoke-direct {v3, v13}, Lcom/tencent/mm/ui/chatting/gallery/d6;-><init>(Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;)V
+    invoke-virtual {v0, v3}, Lcom/tencent/mm/ui/base/MMViewPager;->setDoubleClickListener(Lkj5/z7;)V
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->J8()Z
+    move-result v0
+    const/16 v3, 0x8
+    if-eqz v0, :label_0574
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->D8()V
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->g2:Landroid/widget/ImageView;
+    invoke-virtual {v0, v3}, Landroid/widget/ImageView;->setVisibility(I)V
+    goto :label_0598
+    :label_0574
+    iget-boolean v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->t:Z
+    if-eqz v0, :label_0581
+    iget-boolean v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->u:Z
+    if-eqz v0, :label_057d
+    goto :label_0581
+    :label_057d
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->D8()V
+    goto :label_0598
+    :label_0581
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->n:Lcom/tencent/mm/ui/base/MMViewPager;
+    iget-object v4, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->d4:Landroidx/viewpager/widget/ViewPager$OnPageChangeListener;
+    invoke-virtual {v0, v4}, Lcom/tencent/mm/ui/base/MMViewPager;->setOnPageChangeListener(Landroidx/viewpager/widget/ViewPager$OnPageChangeListener;)V
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->U7()Z
+    move-result v0
+    if-nez v0, :label_0598
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->n:Lcom/tencent/mm/ui/base/MMViewPager;
+    new-instance v4, Lcom/tencent/mm/ui/chatting/gallery/e6;
+    invoke-direct {v4, v13}, Lcom/tencent/mm/ui/chatting/gallery/e6;-><init>(Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;)V
+    invoke-virtual {v0, v4}, Lcom/tencent/mm/ui/base/MMViewPager;->setLongClickOverListener(Lkj5/c8;)V
+    :label_0598
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->n:Lcom/tencent/mm/ui/base/MMViewPager;
+    const/4 v4, 0x1
+    invoke-virtual {v0, v4}, Lcom/tencent/mm/ui/mogic/WxViewPager;->setOffscreenPageLimit(I)V
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->n:Lcom/tencent/mm/ui/base/MMViewPager;
+    iget-object v4, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->g:Lcom/tencent/mm/ui/chatting/gallery/q1;
+    invoke-virtual {v0, v4}, Lcom/tencent/mm/ui/base/MMViewPager;->setAdapter(Landroidx/viewpager/widget/a;)V
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->o3:Lcom/tencent/mm/ui/chatting/gallery/x3;
+    if-eqz v0, :label_05ee
+    sget v4, Lcom/tencent/mm/ui/chatting/gallery/j2;->o:I
+    iput v4, v0, Lcom/tencent/mm/ui/chatting/gallery/x3;->b:I
+    const-string v6, "MicroMsg.ImageGalleryOPLayer"
+    if-gez v4, :label_05b7
+    const-string v0, "checkCurrentAvailable: current idx not set"
+    invoke-static {v6, v0}, Lcom/tencent/mars/xlog/Log;->e(Ljava/lang/String;Ljava/lang/String;)V
+    goto :label_05e7
+    :label_05b7
+    iget-object v7, v0, Lcom/tencent/mm/ui/chatting/gallery/x3;->a:Landroid/util/SparseArray;
+    invoke-virtual {v7, v4}, Landroid/util/SparseArray;->get(I)Ljava/lang/Object;
+    move-result-object v4
+    if-eqz v4, :label_05c5
+    const-string v0, "checkCurrentAvailable: already created"
+    invoke-static {v6, v0}, Lcom/tencent/mars/xlog/Log;->i(Ljava/lang/String;Ljava/lang/String;)V
+    goto :label_05e7
+    :label_05c5
+    invoke-static/range {v25 .. v25}, Landroid/view/LayoutInflater;->from(Landroid/content/Context;)Landroid/view/LayoutInflater;
+    move-result-object v4
+    const v6, 0x7f0e1270
+    const/4 v8, 0x0
+    invoke-virtual {v4, v6, v1, v8}, Landroid/view/LayoutInflater;->inflate(ILandroid/view/ViewGroup;Z)Landroid/view/View;
+    move-result-object v1
+    invoke-static {v1}, Lmq/d;->a(Landroid/view/View;)Lmq/d;
+    move-result-object v4
+    iget v6, v0, Lcom/tencent/mm/ui/chatting/gallery/x3;->b:I
+    new-instance v8, Lcom/tencent/mm/ui/chatting/gallery/z4;
+    invoke-static {v1}, Lkotlin/jvm/internal/o;->e(Ljava/lang/Object;)V
+    new-instance v9, Lcom/tencent/mm/ui/chatting/gallery/t3;
+    invoke-direct {v9, v0}, Lcom/tencent/mm/ui/chatting/gallery/t3;-><init>(Ljava/lang/Object;)V
+    invoke-direct {v8, v4, v6, v1, v9}, Lcom/tencent/mm/ui/chatting/gallery/z4;-><init>(Lmq/d;ILandroid/view/View;Lr96/a;)V
+    invoke-virtual {v7, v6, v8}, Landroid/util/SparseArray;->put(ILjava/lang/Object;)V
+    :label_05e7
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->Y7()I
+    move-result v0
+    invoke-virtual {v13, v0}, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->n7(I)V
+    :label_05ee
+    sget v0, Lcom/tencent/mm/ui/chatting/gallery/j2;->o:I
+    iget-object v1, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->g:Lcom/tencent/mm/ui/chatting/gallery/q1;
+    invoke-virtual {v1, v0}, Lcom/tencent/mm/ui/chatting/gallery/q1;->x(I)Lcom/tencent/mm/storage/e9;
+    move-result-object v1
+    const/4 v4, 0x0
+    invoke-virtual {v13, v0, v1, v4}, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->U9(ILcom/tencent/mm/storage/e9;Z)V
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->n:Lcom/tencent/mm/ui/base/MMViewPager;
+    sget v1, Lcom/tencent/mm/ui/chatting/gallery/j2;->o:I
+    invoke-virtual {v0, v1}, Lcom/tencent/mm/ui/mogic/WxViewPager;->setCurrentItem(I)V
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->n:Lcom/tencent/mm/ui/base/MMViewPager;
+    new-instance v1, Lcom/tencent/mm/ui/chatting/gallery/f6;
+    invoke-direct {v1, v13}, Lcom/tencent/mm/ui/chatting/gallery/f6;-><init>(Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;)V
+    const-wide/16 v6, 0x0
+    invoke-virtual {v0, v1, v6, v7}, Landroid/view/View;->postDelayed(Ljava/lang/Runnable;J)Z
+    sget-object v0, Lcom/tencent/mm/ui/chatting/gallery/i5;->a:Lcom/tencent/mm/ui/chatting/gallery/k5;
+    iget-boolean v0, v0, Lcom/tencent/mm/ui/chatting/gallery/k5;->b:Z
+    if-eqz v0, :label_067e
+    const v0, 0x7f0a5e93
+    invoke-virtual {v13, v0}, Lcom/tencent/mm/ui/vas/VASActivityJava;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    check-cast v0, Landroid/view/ViewStub;
+    invoke-virtual {v0}, Landroid/view/ViewStub;->inflate()Landroid/view/View;
+    move-result-object v6
+    iput-object v6, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->F3:Landroid/view/View;
+    new-instance v0, Ljava/util/ArrayList;
+    invoke-direct {v0}, Ljava/util/ArrayList;-><init>()V
+    sget-object v1, Lzm0/c;->a:Ljava/lang/ThreadLocal;
+    const/4 v1, 0x0
+    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v4
+    invoke-virtual {v0, v4}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    invoke-static {v0}, Ljava/util/Collections;->reverse(Ljava/util/List;)V
+    invoke-virtual {v0}, Ljava/util/ArrayList;->toArray()[Ljava/lang/Object;
+    move-result-object v18
+    const-string v19, "com/tencent/mm/ui/chatting/gallery/ImageGalleryUI"
+    const-string v20, "initView"
+    const-string v21, "()V"
+    const-string v22, "android/view/View_EXEC_"
+    const-string v23, "setVisibility"
+    const-string v24, "(I)V"
+    move-object/from16 v17, v6
+    invoke-static/range {v17 .. v24}, Lym0/a;->d(Ljava/lang/Object;[Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    const/4 v1, 0x0
+    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Ljava/lang/Integer;
+    invoke-virtual {v0}, Ljava/lang/Integer;->intValue()I
+    move-result v0
+    invoke-virtual {v6, v0}, Landroid/view/View;->setVisibility(I)V
+    const-string v7, "com/tencent/mm/ui/chatting/gallery/ImageGalleryUI"
+    const-string v8, "initView"
+    const-string v9, "()V"
+    const-string v10, "android/view/View_EXEC_"
+    const-string v11, "setVisibility"
+    const-string v12, "(I)V"
+    invoke-static/range {v6 .. v12}, Lym0/a;->f(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->F3:Landroid/view/View;
+    const v1, 0x7f0a4821
+    invoke-virtual {v0, v1}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    check-cast v0, Landroid/widget/CheckBox;
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->G3:Landroid/widget/CheckBox;
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->F3:Landroid/view/View;
+    const v1, 0x7f0a4822
+    invoke-virtual {v0, v1}, Landroid/view/View;->findViewById(I)Landroid/view/View;
+    move-result-object v0
+    iput-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->H3:Landroid/view/View;
+    :label_067e
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/vas/VASActivity;->getIntent()Landroid/content/Intent;
+    move-result-object v0
+    const-string v1, "img_gallery_enter_PhotoEditUI"
+    const/4 v4, 0x0
+    invoke-virtual {v0, v1, v4}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
+    move-result v0
+    iput-boolean v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->p2:Z
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->g:Lcom/tencent/mm/ui/chatting/gallery/q1;
+    move-object/from16 v1, v16
+    const/4 v4, 0x1
+    invoke-virtual {v0, v1, v4}, Lcom/tencent/mm/ui/chatting/gallery/q1;->w(Lcom/tencent/mm/storage/e9;Z)Ll51/b0;
+    move-result-object v0
+    if-nez v0, :label_06a5
+    iget-boolean v1, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->p2:Z
+    invoke-static {v1}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
+    move-result-object v1
+    filled-new-array {v1}, [Ljava/lang/Object;
+    move-result-object v1
+    const-string v4, "[initView] imgInfo is null!!! isSoonEnterPhotoEdit:%s"
+    invoke-static {v2, v4, v1}, Lcom/tencent/mars/xlog/Log;->e(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
+    :label_06a5
+    iget-boolean v1, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->p2:Z
+    if-eqz v1, :label_06b8
+    if-eqz v0, :label_06b8
+    invoke-virtual {v0}, Ll51/b0;->l()Z
+    move-result v0
+    if-eqz v0, :label_06b8
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->w8()V
+    const/4 v0, 0x0
+    iput-boolean v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->p2:Z
+    goto :label_06c1
+    :label_06b8
+    iget-boolean v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->p2:Z
+    if-eqz v0, :label_06c1
+    const-string v0, "img not GetCompleted!"
+    invoke-static {v2, v0}, Lcom/tencent/mars/xlog/Log;->w(Ljava/lang/String;Ljava/lang/String;)V
+    :label_06c1
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->n:Lcom/tencent/mm/ui/base/MMViewPager;
+    new-instance v1, Lcom/tencent/mm/ui/chatting/gallery/g6;
+    invoke-direct {v1, v13}, Lcom/tencent/mm/ui/chatting/gallery/g6;-><init>(Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;)V
+    invoke-virtual {v0, v1}, Lcom/tencent/mm/ui/base/MMViewPager;->setOnTouchListener(Landroid/view/View$OnTouchListener;)V
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->U7()Z
+    move-result v0
+    if-eqz v0, :label_06f9
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->h2:Lcom/tencent/mm/ui/widget/TouchMediaPreviewLayout;
+    iget-object v1, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->n:Lcom/tencent/mm/ui/base/MMViewPager;
+    const/4 v2, 0x1
+    invoke-virtual {v0, v1, v2}, Lcom/tencent/mm/ui/widget/TouchMediaPreviewLayout;->c(Landroid/view/View;Z)V
+    new-instance v0, Landroid/widget/FrameLayout$LayoutParams;
+    invoke-direct {v0, v5, v5}, Landroid/widget/FrameLayout$LayoutParams;-><init>(II)V
+    iput v2, v0, Landroid/widget/FrameLayout$LayoutParams;->gravity:I
+    iget-object v1, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->n:Lcom/tencent/mm/ui/base/MMViewPager;
+    invoke-virtual {v1, v0}, Landroid/view/View;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->h2:Lcom/tencent/mm/ui/widget/TouchMediaPreviewLayout;
+    new-instance v1, Lcom/tencent/mm/ui/chatting/gallery/h6;
+    invoke-direct {v1, v13}, Lcom/tencent/mm/ui/chatting/gallery/h6;-><init>(Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;)V
+    invoke-virtual {v0, v1}, Lcom/tencent/mm/ui/widget/TouchMediaPreviewLayout;->setScaleListener(Lnt5/d4;)V
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->h2:Lcom/tencent/mm/ui/widget/TouchMediaPreviewLayout;
+    new-instance v1, Lcom/tencent/mm/ui/chatting/gallery/k6;
+    invoke-direct {v1, v13}, Lcom/tencent/mm/ui/chatting/gallery/k6;-><init>(Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;)V
+    invoke-virtual {v0, v1}, Lcom/tencent/mm/ui/widget/TouchMediaPreviewLayout;->setDoubleTapListener(Lnt5/b4;)V
+    :label_06f9
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->y7()V
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->W7()Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->m4:Landroid/view/View;
+    invoke-virtual {v0}, Landroid/view/View;->getLayoutParams()Landroid/view/ViewGroup$LayoutParams;
+    move-result-object v0
+    check-cast v0, Landroid/widget/RelativeLayout$LayoutParams;
+    iget v1, v0, Landroid/widget/RelativeLayout$LayoutParams;->topMargin:I
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/MMActivity;->getContext()Landroidx/appcompat/app/AppCompatActivity;
+    move-result-object v2
+    invoke-static {v2, v5}, Lcom/tencent/mm/ui/gl;->i(Landroid/content/Context;I)I
+    move-result v2
+    add-int/2addr v1, v2
+    iput v1, v0, Landroid/widget/RelativeLayout$LayoutParams;->topMargin:I
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->W7()Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;
+    iget-object v1, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->m4:Landroid/view/View;
+    invoke-virtual {v1, v0}, Landroid/view/View;->setLayoutParams(Landroid/view/ViewGroup$LayoutParams;)V
+    iget-object v0, v13, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->o3:Lcom/tencent/mm/ui/chatting/gallery/x3;
+    if-eqz v0, :label_072a
+    invoke-virtual/range {v25 .. v25}, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->Y7()I
+    move-result v0
+    invoke-virtual {v13, v0}, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->n7(I)V
+    invoke-virtual {v13, v3}, Lcom/tencent/mm/ui/chatting/gallery/ImageGalleryUI;->B9(I)V
+    :label_072a
+    return-void
+    nop
+    :payload_072c_0000
+    .array-data 4
+        0x0
+        0x3f800000
+    .end array-data
+.end method

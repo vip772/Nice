@@ -1,0 +1,58 @@
+[
+  {
+    "command": [
+      "/opt/jadx/bin/jadx",
+      "-j",
+      "1",
+      "--no-res",
+      "--single-class",
+      "com.tencent.mm.ui.tipsbar.ChatTipsBarGroup",
+      "--single-class-output",
+      "/tmp/nice-notice-player-20261207/ChatTipsBarGroup.java",
+      "/tmp/wechat8078_dex/classes3.dex"
+    ],
+    "rc": 0
+  },
+  {
+    "command": [
+      "/opt/jadx/bin/jadx",
+      "-j",
+      "1",
+      "--no-res",
+      "--single-class",
+      "com.tencent.mm.ui.chatting.gallery.ImageGalleryUI",
+      "--single-class-output",
+      "/tmp/nice-notice-player-20261207/ImageGalleryUI.java",
+      "/tmp/wechat8078_dex/classes4.dex"
+    ],
+    "rc": 0
+  },
+  {
+    "command": [
+      "/opt/jadx/bin/jadx",
+      "-j",
+      "1",
+      "--no-res",
+      "--single-class",
+      "com.tencent.mm.pluginsdk.ui.tools.RedesignVideoPlayerSeekBar",
+      "--single-class-output",
+      "/tmp/nice-notice-player-20261207/RedesignVideoPlayerSeekBar.java",
+      "/tmp/wechat8078_dex/classes2.dex"
+    ],
+    "rc": 0
+  },
+  {
+    "command": [
+      "/opt/jadx/bin/jadx",
+      "-j",
+      "1",
+      "--no-res",
+      "--single-class",
+      "js5.i",
+      "--single-class-output",
+      "/tmp/nice-notice-player-20261207/AnnouncementConvert.java",
+      "/tmp/wechat8078_dex/classes12.dex"
+    ],
+    "rc": 0
+  }
+]

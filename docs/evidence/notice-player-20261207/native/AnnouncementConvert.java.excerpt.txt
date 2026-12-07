@@ -1,0 +1,52 @@
+# Decompiled context from AnnouncementConvert.java; original source lines retained, omissions explicit.
+
+# Lines 1-49
+1: package js5;
+2:
+3: import android.view.View;
+4: import android.widget.TextView;
+5: import androidx.recyclerview.widget.RecyclerView;
+6: import androidx.recyclerview.widget.k3;
+7: import com.tencent.mm.autogen.mmdata.rpt.ViewRoomDescTipsStruct;
+8: import com.tencent.mm.sdk.platformtools.y8;
+9: import com.tencent.mm.storage.z2;
+10: import gk5.d;
+11: import im.y1;
+12: import java.util.ArrayList;
+13: import java.util.Collections;
+14: import java.util.List;
+15: import java.util.regex.Pattern;
+16: import kc6.o0;
+17: import kotlin.jvm.internal.o;
+18: import vv5.c;
+19: import vv5.s0;
+20: import ym0.a;
+21:
+22: /* loaded from: /tmp/wechat8078_dex/classes12.dex */
+23: public final class i extends c {
+24:     public final d e;
+25:     public final com.tencent.mm.ui.tipsbar.d f;
+26:     public final ls5.d g;
+27:
+28:     public i(d dVar, com.tencent.mm.ui.tipsbar.d dVar2, ls5.d dVar3) {
+29:         o.h(dVar, "ui");
+30:         o.h(dVar2, "tipsBarContext");
+31:         o.h(dVar3, "processor");
+32:         this.e = dVar;
+33:         this.f = dVar2;
+34:         this.g = dVar3;
+35:     }
+36:
+37:     public int e() {
+38:         return 2131624999;
+39:     }
+40:
+41:     public void h(s0 s0Var, c cVar, int i, int i2, boolean z, List list) {
+42:         long j;
+43:         ks5.c cVar2 = (ks5.c) cVar;
+44:         o.h(s0Var, "holder");
+45:         o.h(cVar2, "item");
+46:         o(s0Var, cVar2, i, i2, z, list);
+47:         TextView textView = (TextView) s0Var.s(2131362330);
+48:         View s = s0Var.s(2131385032);
+49:         z2 z2Var = cVar2.u;

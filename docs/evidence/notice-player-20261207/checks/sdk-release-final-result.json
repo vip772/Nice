@@ -1,0 +1,17 @@
+{
+  "name": "sdk-release-final",
+  "command": [
+    "python3",
+    "scripts/check_payment_page_sdk.py"
+  ],
+  "environment": {
+    "NICE_SDK_OUTPUT": "/tmp/nice-notice-player-20261207/sdk-release-final",
+    "JAVA_HOME": "/usr/lib/jvm/java-17-openjdk-arm64"
+  },
+  "cwd": "/root/Nice",
+  "returncode": 0,
+  "seconds": 125.09,
+  "input_count": 1880,
+  "changed_inputs": [],
+  "log": "/tmp/nice-notice-player-20261207/sdk-release-final.log"
+}

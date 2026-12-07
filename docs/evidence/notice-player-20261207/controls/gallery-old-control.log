@@ -1,0 +1,6 @@
+Production sources: working tree
+Exception in thread "main" java.lang.AssertionError: Native gallery black backdrop is content-owned, not a Monet SURFACE
+	at com.nice.mm.runtime.host.monet.MonetRuntimeChecks.check(MonetRuntimeChecks.java:32)
+	at com.nice.mm.runtime.host.monet.MonetGalleryChecks.check(MonetGalleryChecks.java:22)
+	at com.nice.mm.runtime.host.monet.MonetGalleryChecks.composition(MonetGalleryChecks.java:65)
+	at com.nice.mm.runtime.host.monet.MonetGalleryChecks.main(MonetGalleryChecks.java:94)

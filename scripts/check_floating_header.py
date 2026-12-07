@@ -22,7 +22,7 @@ parser.add_argument('--sdk', type=Path, required=True)
 parser.add_argument('--work', type=Path)
 parser.add_argument('--decoded', type=Path, default=Path('/sdcard/Download/wechat8078_decoded'))
 parser.add_argument('--header-source', type=Path, help='Explicit old production source for a negative control')
-parser.add_argument('--case', choices=('all', 'theme', 'unread', 'shadow', 'native-fill', 'frame', 'header-shadow', 'announcement'), default='all')
+parser.add_argument('--case', choices=('all', 'theme', 'unread', 'shadow', 'native-fill', 'frame', 'header-shadow', 'announcement', 'pinned-shell'), default='all')
 args = parser.parse_args()
 assert (args.sdk / 'com/nice/mm/runtime/RuntimeServices.class').is_file()
 
@@ -62,6 +62,20 @@ for name in ('xq', 'xr'):
     assert text is not None and text.tag == 'TextView'
     assert icon is not node and text is not node
 resource_hashes.update({'announcement_' + name: value for name, value in announcement_resources.items()})
+for name in ('s3', 's4'):
+    path = args.decoded / 'res/layout' / (name + '.xml')
+    node = ET.fromstring(path.read_bytes())
+    resource_hashes[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    assert node.tag == 'FrameLayout'
+    if name == 's3':
+        assert any(view.tag == 'RelativeLayout' and view.get(android + 'id') == '@id/hyi' for view in node.iter())
+        assert any(view.tag == 'com.tencent.mm.view.recyclerview.MaxHeightWxRecyclerView'
+                   and view.get(android + 'id') == '@id/m98' for view in node.iter())
+    else:
+        assert node.get(android + 'background') == '@drawable/bce'
+        assert any(view.get(android + 'src') == '@raw/icon_stick' for view in node.iter())
+        assert any(view.tag == 'TextView' and view.get(android + 'id') == '@id/omd'
+                   and view.get(android + 'layout_weight') == '1.0' for view in node.iter())
 public_path = args.decoded / 'res/values/public.xml'
 public = ET.fromstring(public_path.read_bytes())
 for name, value in (('osp', 0x7f0a6ec8), ('actionbar_up_indicator', 0x7f0a0158), ('a4p', 0x7f0a05f7),
@@ -78,6 +92,18 @@ for node in ast.parse(source.read_text()).body:
 ns = {'__file__': str(source)}
 exec(compile(ast.Module(nodes, type_ignores=[]), str(source), 'exec'), ns)
 fixtures, libs, deps = extend(ns['fixtures']), ns['libs'], ns['deps']
+compiler_jars = list(libs.glob('*.jar'))
+sdk_receipt = args.sdk.parent / 'validation.json'
+if sdk_receipt.is_file():
+    resolved = [Path(name) for name in json.loads(sdk_receipt.read_text())['dependencies']]
+    compiler_jars = [path for path in resolved if path.name.startswith((
+        'kotlin-compiler-embeddable-', 'kotlin-stdlib-', 'kotlin-script-runtime-',
+        'kotlin-reflect-', 'kotlinx-coroutines-core-jvm-', 'annotations-'))]
+    stdlib = [path for path in resolved if path.name.startswith('kotlin-stdlib-')
+              and not path.name.startswith(('kotlin-stdlib-jdk', 'kotlin-stdlib-common'))]
+    assert len(stdlib) == 1 and any(path.name.startswith('kotlin-compiler-embeddable-') for path in compiler_jars)
+    assert all(path.is_file() for path in compiler_jars)
+    deps = [path for path in deps if not path.name.startswith('kotlin-stdlib-')] + stdlib
 # Recycler ancestry uses this real Android interface method; the shared double is minimal.
 fixtures['android/view/ViewParent.java'] = fixtures['android/view/ViewParent.java'].replace(
     'public interface ViewParent {', 'public interface ViewParent {ViewParent getParent();')
@@ -130,7 +156,7 @@ def run(work):
         folder.mkdir(parents=True, exist_ok=True)
     before = fingerprints()
     sdk_cp = ':'.join(map(str, [overlay, args.sdk, *deps]))
-    subprocess.run(['java', '-Xmx512m', '-cp', ':'.join(map(str, libs.glob('*.jar'))),
+    subprocess.run(['java', '-Xmx512m', '-cp', ':'.join(map(str, compiler_jars)),
         'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect', '-jvm-target', '17',
         '-classpath', sdk_cp, '-d', str(overlay), *map(str, kotlin + java)], check=True)
     subprocess.run(['javac', '--release', '17', '-cp', sdk_cp, '-d', str(overlay), *map(str, java)], check=True)

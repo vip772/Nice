@@ -1,0 +1,220 @@
+# file_id=0 method_idx=23765 source="/tmp/wechat8078_dex/classes3.dex" entry="classes3.dex" descriptor="Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->c()V"
+.method public final c()V
+    .registers 28
+
+    move-object/from16 v0, v27
+    sget-object v1, Lcom/tencent/mm/ui/tipsbar/c;->e:Lcom/tencent/mm/ui/tipsbar/c;
+    iget-object v2, v0, Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->p:Lcom/tencent/mm/ui/tipsbar/d;
+    invoke-virtual {v2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    iput-object v1, v2, Lcom/tencent/mm/ui/tipsbar/d;->a:Lcom/tencent/mm/ui/tipsbar/c;
+    iget-object v1, v0, Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->d:Lcom/tencent/mm/view/recyclerview/MaxHeightWxRecyclerView;
+    invoke-virtual {v1}, Landroidx/recyclerview/widget/RecyclerView;->getAdapter()Landroidx/recyclerview/widget/f2;
+    move-result-object v1
+    if-eqz v1, :label_0016
+    invoke-virtual {v1}, Landroidx/recyclerview/widget/f2;->notifyDataSetChanged()V
+    :label_0016
+    invoke-virtual/range {v27 .. v27}, Landroid/view/View;->getContext()Landroid/content/Context;
+    move-result-object v1
+    invoke-virtual {v1}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
+    move-result-object v1
+    const v2, 0x7f060914
+    invoke-virtual {v1, v2}, Landroid/content/res/Resources;->getColor(I)I
+    move-result v1
+    iget-object v2, v0, Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->e:Landroid/widget/RelativeLayout;
+    invoke-virtual {v2, v1}, Landroid/view/View;->setBackgroundColor(I)V
+    const v1, 0x7f080dab
+    invoke-virtual {v2, v1}, Landroid/view/View;->setBackgroundResource(I)V
+    iget-object v1, v0, Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->f:Landroid/view/View;
+    new-instance v2, Ljava/util/ArrayList;
+    invoke-direct {v2}, Ljava/util/ArrayList;-><init>()V
+    sget-object v3, Lzm0/c;->a:Ljava/lang/ThreadLocal;
+    const/4 v11, 0x0
+    invoke-static {v11}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v3
+    invoke-virtual {v2, v3}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    invoke-static {v2}, Ljava/util/Collections;->reverse(Ljava/util/List;)V
+    invoke-virtual {v2}, Ljava/util/ArrayList;->toArray()[Ljava/lang/Object;
+    move-result-object v4
+    const-string v5, "com/tencent/mm/ui/tipsbar/ChatTipsBarGroup"
+    const-string v6, "toExpandMode"
+    const-string v7, "()V"
+    const-string v8, "android/view/View_EXEC_"
+    const-string v9, "setVisibility"
+    const-string v10, "(I)V"
+    move-object v3, v1
+    invoke-static/range {v3 .. v10}, Lym0/a;->d(Ljava/lang/Object;[Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    invoke-virtual {v2, v11}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+    move-result-object v2
+    check-cast v2, Ljava/lang/Integer;
+    invoke-virtual {v2}, Ljava/lang/Integer;->intValue()I
+    move-result v2
+    invoke-virtual {v1, v2}, Landroid/view/View;->setVisibility(I)V
+    const-string v4, "com/tencent/mm/ui/tipsbar/ChatTipsBarGroup"
+    const-string v5, "toExpandMode"
+    const-string v6, "()V"
+    const-string v7, "android/view/View_EXEC_"
+    const-string v8, "setVisibility"
+    const-string v9, "(I)V"
+    move-object v3, v1
+    invoke-static/range {v3 .. v9}, Lym0/a;->f(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    iget-object v1, v0, Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->g:Landroid/view/View;
+    new-instance v2, Ljava/util/ArrayList;
+    invoke-direct {v2}, Ljava/util/ArrayList;-><init>()V
+    const/16 v3, 0x8
+    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v4
+    invoke-virtual {v2, v4}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    invoke-static {v2}, Ljava/util/Collections;->reverse(Ljava/util/List;)V
+    invoke-virtual {v2}, Ljava/util/ArrayList;->toArray()[Ljava/lang/Object;
+    move-result-object v13
+    const-string v14, "com/tencent/mm/ui/tipsbar/ChatTipsBarGroup"
+    const-string v15, "toExpandMode"
+    const-string v16, "()V"
+    const-string v17, "android/view/View_EXEC_"
+    const-string v18, "setVisibility"
+    const-string v19, "(I)V"
+    move-object v12, v1
+    invoke-static/range {v12 .. v19}, Lym0/a;->d(Ljava/lang/Object;[Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    invoke-virtual {v2, v11}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+    move-result-object v2
+    check-cast v2, Ljava/lang/Integer;
+    invoke-virtual {v2}, Ljava/lang/Integer;->intValue()I
+    move-result v2
+    invoke-virtual {v1, v2}, Landroid/view/View;->setVisibility(I)V
+    const-string v13, "com/tencent/mm/ui/tipsbar/ChatTipsBarGroup"
+    const-string v14, "toExpandMode"
+    const-string v15, "()V"
+    const-string v16, "android/view/View_EXEC_"
+    const-string v17, "setVisibility"
+    const-string v18, "(I)V"
+    move-object v12, v1
+    invoke-static/range {v12 .. v18}, Lym0/a;->f(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    iget-object v4, v0, Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->h:Landroid/view/View;
+    new-instance v1, Ljava/util/ArrayList;
+    invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
+    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v2
+    invoke-virtual {v1, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    invoke-static {v1}, Ljava/util/Collections;->reverse(Ljava/util/List;)V
+    invoke-virtual {v1}, Ljava/util/ArrayList;->toArray()[Ljava/lang/Object;
+    move-result-object v20
+    const-string v21, "com/tencent/mm/ui/tipsbar/ChatTipsBarGroup"
+    const-string v22, "toExpandMode"
+    const-string v23, "()V"
+    const-string v24, "android/view/View_EXEC_"
+    const-string v25, "setVisibility"
+    const-string v26, "(I)V"
+    move-object/from16 v19, v4
+    invoke-static/range {v19 .. v26}, Lym0/a;->d(Ljava/lang/Object;[Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    invoke-virtual {v1, v11}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+    move-result-object v1
+    check-cast v1, Ljava/lang/Integer;
+    invoke-virtual {v1}, Ljava/lang/Integer;->intValue()I
+    move-result v1
+    invoke-virtual {v4, v1}, Landroid/view/View;->setVisibility(I)V
+    const-string v5, "com/tencent/mm/ui/tipsbar/ChatTipsBarGroup"
+    const-string v6, "toExpandMode"
+    const-string v7, "()V"
+    const-string v8, "android/view/View_EXEC_"
+    const-string v9, "setVisibility"
+    const-string v10, "(I)V"
+    invoke-static/range {v4 .. v10}, Lym0/a;->f(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    iget-object v1, v0, Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->i:Landroid/view/View;
+    new-instance v2, Ljava/util/ArrayList;
+    invoke-direct {v2}, Ljava/util/ArrayList;-><init>()V
+    invoke-static {v11}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v3
+    invoke-virtual {v2, v3}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    invoke-static {v2}, Ljava/util/Collections;->reverse(Ljava/util/List;)V
+    invoke-virtual {v2}, Ljava/util/ArrayList;->toArray()[Ljava/lang/Object;
+    move-result-object v13
+    const-string v14, "com/tencent/mm/ui/tipsbar/ChatTipsBarGroup"
+    const-string v15, "toExpandMode"
+    const-string v16, "()V"
+    const-string v17, "android/view/View_EXEC_"
+    const-string v18, "setVisibility"
+    const-string v19, "(I)V"
+    move-object v12, v1
+    invoke-static/range {v12 .. v19}, Lym0/a;->d(Ljava/lang/Object;[Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    invoke-virtual {v2, v11}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+    move-result-object v2
+    check-cast v2, Ljava/lang/Integer;
+    invoke-virtual {v2}, Ljava/lang/Integer;->intValue()I
+    move-result v2
+    invoke-virtual {v1, v2}, Landroid/view/View;->setVisibility(I)V
+    const-string v13, "com/tencent/mm/ui/tipsbar/ChatTipsBarGroup"
+    const-string v14, "toExpandMode"
+    const-string v15, "()V"
+    const-string v16, "android/view/View_EXEC_"
+    const-string v17, "setVisibility"
+    const-string v18, "(I)V"
+    move-object v12, v1
+    invoke-static/range {v12 .. v18}, Lym0/a;->f(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    iget-object v1, v0, Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->i:Landroid/view/View;
+    new-instance v10, Ljava/util/ArrayList;
+    invoke-direct {v10}, Ljava/util/ArrayList;-><init>()V
+    const/high16 v2, 0x3f800000
+    invoke-static {v2}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
+    move-result-object v2
+    invoke-virtual {v10, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+    invoke-static {v10}, Ljava/util/Collections;->reverse(Ljava/util/List;)V
+    invoke-virtual {v10}, Ljava/util/ArrayList;->toArray()[Ljava/lang/Object;
+    move-result-object v3
+    const-string v4, "com/tencent/mm/ui/tipsbar/ChatTipsBarGroup"
+    const-string v5, "toExpandMode"
+    const-string v6, "()V"
+    const-string v7, "android/view/View_EXEC_"
+    const-string v8, "setAlpha"
+    const-string v9, "(F)V"
+    move-object v2, v1
+    invoke-static/range {v2 .. v9}, Lym0/a;->d(Ljava/lang/Object;[Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    invoke-virtual {v10, v11}, Ljava/util/ArrayList;->get(I)Ljava/lang/Object;
+    move-result-object v2
+    check-cast v2, Ljava/lang/Float;
+    invoke-virtual {v2}, Ljava/lang/Float;->floatValue()F
+    move-result v2
+    invoke-virtual {v1, v2}, Landroid/view/View;->setAlpha(F)V
+    const-string v3, "com/tencent/mm/ui/tipsbar/ChatTipsBarGroup"
+    const-string v4, "toExpandMode"
+    const-string v5, "()V"
+    const-string v6, "android/view/View_EXEC_"
+    const-string v7, "setAlpha"
+    const-string v8, "(F)V"
+    move-object v2, v1
+    invoke-static/range {v2 .. v8}, Lym0/a;->f(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+    iget-object v1, v0, Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->r:Ljava/lang/ref/WeakReference;
+    const/4 v2, 0x1
+    if-eqz v1, :label_01a3
+    invoke-virtual {v1}, Ljava/lang/ref/Reference;->get()Ljava/lang/Object;
+    move-result-object v1
+    check-cast v1, Lgk5/d;
+    if-eqz v1, :label_01a3
+    iget-object v1, v1, Lgk5/d;->c:Lcom/tencent/mm/ui/chatting/manager/c;
+    const-class v3, Lak5/s0;
+    invoke-virtual {v1, v3}, Lcom/tencent/mm/ui/chatting/manager/c;->a(Ljava/lang/Class;)Leo/e;
+    move-result-object v1
+    check-cast v1, Lak5/s0;
+    if-eqz v1, :label_01a3
+    check-cast v1, Lcom/tencent/mm/ui/chatting/component/xc;
+    iget-object v1, v1, Lcom/tencent/mm/ui/chatting/component/xc;->e:Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;
+    if-eqz v1, :label_01a3
+    invoke-virtual {v1, v2}, Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->P0(Z)V
+    :label_01a3
+    invoke-virtual/range {v27 .. v27}, Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->e()V
+    iget-object v1, v0, Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;->t:Ljava/lang/String;
+    invoke-static {v1}, Lcom/tencent/mm/storage/y3;->X4(Ljava/lang/String;)Z
+    move-result v1
+    if-eqz v1, :label_01c2
+    sget-object v1, Lcom/tencent/mm/plugin/report/service/g0;->r:Lcom/tencent/mm/plugin/report/service/g0;
+    invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v2
+    const/4 v3, 0x4
+    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+    move-result-object v3
+    filled-new-array {v2, v3}, [Ljava/lang/Object;
+    move-result-object v2
+    const/16 v3, 0x6a39
+    invoke-virtual {v1, v3, v2}, Lcom/tencent/mm/plugin/report/service/g0;->c(I[Ljava/lang/Object;)V
+    :label_01c2
+    return-void
+.end method

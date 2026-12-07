@@ -1,0 +1,76 @@
+# Decompiled context from RedesignVideoPlayerSeekBar.java; original source lines retained, omissions explicit.
+
+# Lines 1-73
+1: package com.tencent.mm.pluginsdk.ui.tools;
+2:
+3: import android.content.Context;
+4: import android.util.AttributeSet;
+5: import android.widget.FrameLayout;
+6: import android.widget.ImageView;
+7: import com.tencent.mm.plugin.sight.decode.ui.AdVideoPlayerLoadingBar;
+8: import com.tencent.mm.ui.zk;
+9:
+10: /* loaded from: /tmp/wechat8078_dex/classes2.dex */
+11: public class RedesignVideoPlayerSeekBar extends VideoPlayerSeekBar {
+12:     public ImageView E;
+13:     public long F;
+14:     public long G;
+15:
+16:     public RedesignVideoPlayerSeekBar(Context context, AttributeSet attributeSet) {
+17:         super(context, attributeSet);
+18:         this.F = 0L;
+19:         this.G = 0L;
+20:     }
+21:
+22:     public void d(boolean z) {
+23:         setIsPlay(z);
+24:     }
+25:
+26:     public int getLayoutId() {
+27:         return 2131630201;
+28:     }
+29:
+30:     public void j() {
+31:         super.j();
+32:         this.E = (ImageView) ((AdVideoPlayerLoadingBar) this).e.findViewById(2131382967);
+33:     }
+34:
+35:     /* JADX WARN: Multi-variable type inference failed */
+36:     public void setIsPlay(boolean z) {
+37:         ((VideoPlayerSeekBar) this).z = z;
+38:         if (z) {
+39:             ((AdVideoPlayerLoadingBar) this).i.setImageDrawable(zk.e(getContext(), 2131822102, -1));
+40:             ((AdVideoPlayerLoadingBar) this).i.setContentDescription(getContext().getString(2131756217));
+41:         } else {
+42:             ((AdVideoPlayerLoadingBar) this).i.setImageDrawable(zk.e(getContext(), 2131822123, -1));
+43:             ((AdVideoPlayerLoadingBar) this).i.setContentDescription(getContext().getString(2131756236));
+44:         }
+45:     }
+46:
+47:     public boolean v(int i) {
+48:         int videoTotalTime = getVideoTotalTime();
+49:         if ((i == this.F && videoTotalTime == this.G) || System.currentTimeMillis() - 0 < 300 || i < 0 || videoTotalTime < 0) {
+50:             return false;
+51:         }
+52:         if (i > videoTotalTime) {
+53:             i = videoTotalTime;
+54:         }
+55:         int barLen = getBarLen();
+56:         if (barLen <= 0) {
+57:             return true;
+58:         }
+59:         int i3 = videoTotalTime != 0 ? (int) (barLen * ((i * 1.0d) / videoTotalTime)) : 0;
+60:         FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) this.E.getLayoutParams();
+61:         layoutParams.width = i3;
+62:         this.E.setLayoutParams(layoutParams);
+63:         this.F = i;
+64:         this.G = videoTotalTime;
+65:         return true;
+66:     }
+67:
+68:     public RedesignVideoPlayerSeekBar(Context context, AttributeSet attributeSet, int i) {
+69:         super(context, attributeSet, i);
+70:         this.F = 0L;
+71:         this.G = 0L;
+72:     }
+73: }

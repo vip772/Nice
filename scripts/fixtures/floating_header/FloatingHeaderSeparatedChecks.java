@@ -1288,8 +1288,89 @@ public final class FloatingHeaderSeparatedChecks {
         System.out.println("PASS integrated shadow removal failure: hidden debt retains slot, blocks cleanupComplete, explicit retry clears exact overlay");
     }
 
+
+    /** Native s3 shell with an s4 pinned row; deliberately contains no bkd announcement. */
+    private static void pinnedTipsTransparency() throws Exception {
+        for (int target = 0; target < 3; target++) for (int cycle = 0; cycle < 8; cycle++) {
+            Tree tree = new Tree();
+            var group = new com.tencent.mm.ui.tipsbar.ChatTipsBarGroup(tree.activity, null);
+            group.width = 360; group.height = 80;
+            FrameLayout inflated = new FrameLayout(tree.activity);
+            inflated.width = 360; inflated.height = 80;
+            RelativeLayout body = new RelativeLayout(tree.activity); body.setId(0x7f0a3ee3);
+            body.width = 360; body.height = 80; body.setBackground(new ColorDrawable(0xffededed));
+            var recycler = new com.tencent.mm.view.recyclerview.MaxHeightWxRecyclerView(tree.activity);
+            recycler.setId(0x7f0a5c00); recycler.width = 360; recycler.height = 56;
+            FrameLayout row = new FrameLayout(tree.activity); row.width = 360; row.height = 56;
+            LinearLayout line = new LinearLayout(tree.activity); line.setOrientation(LinearLayout.HORIZONTAL);
+            ImageView icon = new ImageView(tree.activity);
+            TextView label = new TextView(tree.activity); label.setId(0x7f0a6d4d); label.setText("Native pinned summary");
+            line.addView(icon, new LinearLayout.LayoutParams(24, 24));
+            line.addView(label, new LinearLayout.LayoutParams(0, 56, 1f));
+            row.addView(line, new FrameLayout.LayoutParams(360, 56));
+            recycler.addView(row, new ViewGroup.LayoutParams(360, 56));
+            body.addView(recycler, new RelativeLayout.LayoutParams(360, 56));
+            inflated.addView(body, new FrameLayout.LayoutParams(360, 80));
+            group.addView(inflated, new FrameLayout.LayoutParams(360, 80));
+            tree.layout.addView(group, new RelativeLayout.LayoutParams(360, 80));
+            View claimView = target == 0 ? group : target == 1 ? body : recycler;
+            MonetSurfaceHandoff.BackgroundRestore restore = transparentChrome();
+            try (Session session = new Session("INTEGRATED")) {
+                callOnMain(session.owner, "trackLayout", tree.layout);
+                callOnMain(session.owner, "registerTipsGroupOwnership", tree.layout, group);
+                check(callOnMain(session.owner, "announcementBody", group) == null,
+                    "Native s4 pinned row is not misidentified as xr/bkd announcement");
+                // Both orders: floating first / immersive claim first.
+                if (cycle % 2 == 0) callOnMain(session.owner, "applyTipsBarCardStyle", group);
+                main(() -> MonetSurfaceHandoff.bindBackgroundRestore(claimView, restore));
+                callOnMain(session.owner, "applyTipsBarCardStyle", group);
+                callOnMain(session.owner, "applyPinnedTipsBarLayout", group);
+                android.graphics.Outline outline = new android.graphics.Outline();
+                group.getOutlineProvider().getOutline(group, outline);
+                check(outline.getAlpha() == 0f,
+                    "Transparent native s3 with only s4 pinned rows must suppress the platform interior shadow");
+                check(backgroundColor(group) == 0 && backgroundColor(body) == 0,
+                    "Pinned shell obeys its own explicit transparent claim, independently of announcement presence");
+                Object tracker = ((Map<?, ?>) field(session.owner, "layoutTrackers")).get(tree.layout);
+                Object listeners = ((Map<?, ?>) field(tracker, "observedViews")).get(claimView);
+                check(listeners != null && field(listeners, "backgroundLease") != null,
+                    "Every accepted pinned claim layer observes bind/unbind through its existing tracker");
+                callOnMain(session.owner, "updateAnnouncementShadow", tree.layout, group, true, 56);
+                check(tree.layout.getOverlay().drawables.size() == 1,
+                    "Pinned group uses the same bounded exterior-only shadow owner");
+                for (int frame = 0; frame < 20; frame++) {
+                    // Verified native c/d write on hyi; the real existing animation entry handles it.
+                    body.setBackground(new ColorDrawable(0xffededed));
+                    callOnMain(session.owner, "onTipsAnimationFrame", group);
+                    check(backgroundColor(body) == 0,
+                        "Native pinned hyi rewrite is restored by the existing animation event, without bkd gating");
+                }
+                check(row.getParent() == recycler && label.getParent() == line &&
+                        label.getText().toString().equals("Native pinned summary"),
+                    "Pinned row identity/content and native layout ownership remain unchanged");
+                if (cycle % 2 == 0) {
+                    main(() -> MonetSurfaceHandoff.unbindBackgroundRestore(claimView, restore));
+                    callOnMain(session.owner, "applyTipsBarCardStyle", group);
+                    callOnMain(session.owner, "updateAnnouncementShadow", tree.layout, group, false, 56);
+                    group.getOutlineProvider().getOutline(group, outline);
+                    check(outline.getAlpha() == 1f && tree.layout.getOverlay().drawables.isEmpty(),
+                        "Disabling immersive first restores platform projection and releases only the pinned shadow: target=" + target + ",cycle=" + cycle + ",alpha=" + outline.getAlpha() + ",overlays=" + tree.layout.getOverlay().drawables.size());
+                } else {
+                    main(() -> call(session.owner, "close"));
+                    check(MonetSurfaceHandoff.transparentChrome(claimView) && tree.layout.getOverlay().drawables.isEmpty(),
+                        "Disabling floating first keeps the independent immersive claim");
+                    main(() -> MonetSurfaceHandoff.unbindBackgroundRestore(claimView, restore));
+                }
+            }
+            tree.restore();
+        }
+        System.out.println("PASS native s3/s4 pinned shell: 24 cycles, three explicit claim layers, both enable/disable orders, 480 native fill rewrites, no announcement dependency; JVM only");
+    }
+
     public static void main(String[] args) throws Exception {
+        if (args.length != 0 && args[0].equals("pinned-shell")) { pinnedTipsTransparency(); return; }
         if (args.length != 0 && args[0].equals("announcement")) {
+            pinnedTipsTransparency();
             announcementNativeLayers();
             announcementLegacyLayers();
             announcementTipGroupAndCapacity();
@@ -1315,7 +1396,7 @@ public final class FloatingHeaderSeparatedChecks {
         themedReentry(); defaultChromeSurface(); unreadCountPresentation(); immersiveChrome(); logicalImmersiveChrome(); nativeFillWithoutDrawing(); outerShadowContract(); firstFrameAdmission();
         integratedTransparentHeaderShadow(); integratedHeaderNeutralSurface(); splitHeaderParentRemovalDebt();
         integratedHeaderMigrationAndDetach(); integratedHeaderCapacityAndRemovalDebt(); integratedHeaderRemovalFailureDebt();
-        announcementNativeLayers(); announcementLegacyLayers();
+        pinnedTipsTransparency(); announcementNativeLayers(); announcementLegacyLayers();
         announcementTipGroupAndCapacity(); announcementSurfaceAndShadow(); announcementShellMigrationAndPartialAdd(); Handler.drain();
     }
 }

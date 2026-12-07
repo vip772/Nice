@@ -1,0 +1,13 @@
+{
+  "values": {
+    "BW_0": "#ff000000",
+    "BW_93": "#ffededed",
+    "an": "#ffffffff",
+    "f3": "@color/BW_0",
+    "a07": "@color/BW_93",
+    "ab0": "@color/an"
+  },
+  "values-night": {
+    "BW_93": "@color/u"
+  }
+}
