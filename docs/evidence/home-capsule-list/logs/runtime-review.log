@@ -1,0 +1,13 @@
+PASS retained SDK input identity: 1010 current production files; reused compilation, not a fresh build
+Note: /root/Nice/runtime/src/main/java/com/nice/mm/runtime/platform/FeatureUi.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+PASS two native bindings, 48 enable/disable cycles, 3888 binds, idempotence and restoration
+PASS exact row/header scope and foreign background/geometry/outline compare-restore
+PASS late install/cached rows, partial install rollback and cleanup-debt/re-enable recovery
+PASS 128-row boundary, overflow refusal and rollback; no live-state eviction
+PASS two-list boundary/third refusal, exact Launcher scope, folder rows and native exception identity
+PASS every directly admitted home-binding consumer, both enable/close orders, native once and independent subscriptions
+PASS homepage capsule 18871 assertions; ART/pixels/long-term performance unverified
+PASS actual capsule owner and shared managers; unchanged source inputs; JVM bodies, not device acceptance

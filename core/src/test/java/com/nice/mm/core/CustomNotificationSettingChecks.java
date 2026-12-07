@@ -348,7 +348,7 @@ public final class CustomNotificationSettingChecks {
                 + com.nice.mm.core.feature.ChatVoiceSaveSettings.STATE_BYTES
                 + com.nice.mm.core.feature.MultiVoiceForwardSettings.STATE_BYTES
                 + com.nice.mm.core.feature.MultiVoiceMergeSettings.STATE_BYTES
-                + com.nice.mm.core.feature.NewGroupMuteSettings.STATE_BYTES);
+                + com.nice.mm.core.feature.NewGroupMuteSettings.STATE_BYTES + com.nice.mm.core.feature.HomeCapsuleSettings.STATE_BYTES);
         String id = "notification_capacity_probe";
         var key = new SettingKey<>(id + ".enabled", id, Boolean.class, false, 1, BackupPolicy.INCLUDE, value -> true);
         var definitions = new ArrayList<>(FeatureDefinitions.all());

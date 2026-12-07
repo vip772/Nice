@@ -38,6 +38,8 @@ final class RuntimeFeatures {
                         context -> com.nice.mm.runtime.features.avatar.CustomAvatarFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.MessageBubbleSettings.ID,
                         context -> com.nice.mm.runtime.features.bubble.MessageBubbleFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.HomeCapsuleSettings.ID,
+                        context -> com.nice.mm.runtime.features.homecapsule.HomeCapsuleFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.HomeTextColorSettings.ID,
                         context -> com.nice.mm.runtime.features.homecolor.HomeTextColorFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.MessageTextColorSettings.ID,

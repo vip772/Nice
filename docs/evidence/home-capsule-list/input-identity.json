@@ -1,0 +1,15 @@
+{
+  "result": "PASS",
+  "production_files": 1010,
+  "capsule_check_files": 151,
+  "changed_production_inputs": [],
+  "changed_capsule_check_inputs": [],
+  "snapshot_files": [
+    "sdk-inputs.json",
+    "capsule-check-inputs.json"
+  ],
+  "branch": "dev",
+  "base": "9b13766743d5a8cee6d955bd00505438b255e390",
+  "diff_check": 0,
+  "gradle_apk": false
+}

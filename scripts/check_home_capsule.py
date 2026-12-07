@@ -1,0 +1,79 @@
+"""Actual capsule owner/registry/shared bindings; explicit Android and 3180 JVM bodies.
+Requires a fresh SDK compilation of the worktree. No Gradle, APK, ART or pixel claims.
+"""
+from pathlib import Path
+import argparse
+import ast
+import hashlib
+import json
+import os
+import subprocess
+from floating_install_fixtures import extend
+from sdk_validation import load_sdk
+
+ROOT = Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--sdk-classes', type=Path, required=True)
+parser.add_argument('--work', type=Path, required=True)
+args = parser.parse_args()
+classes, dependencies = load_sdk(args.sdk_classes)
+source = ROOT / 'scripts/check_immersive_first_chat.py'
+nodes = []
+for node in ast.parse(source.read_text()).body:
+    if isinstance(node, ast.FunctionDef) and node.name == 'sdk_inputs':
+        break
+    nodes.append(node)
+namespace = {'__file__': str(source)}
+exec(compile(ast.Module(nodes, type_ignores=[]), str(source), 'exec'), namespace)
+fixtures = extend(namespace['fixtures'])
+for name in ('com/tencent/mm/ui/conversation/ConversationListView.java', 'jo5/y0.java'):
+    fixtures[name] = namespace['fixtures'][name]
+fixtures['android/graphics/RectF.java'] = fixtures['android/graphics/RectF.java'].replace(
+    'public RectF(){}', 'public RectF(){}public float height(){return bottom-top;}')
+fixtures['android/graphics/Paint.java'] = fixtures['android/graphics/Paint.java'].replace(
+    'public void setStrokeWidth(float v){}', 'private float stroke;public void setStrokeWidth(float v){stroke=v;}public float getStrokeWidth(){return stroke;}')
+fixtures['android/content/Context.java'] = fixtures['android/content/Context.java'].replace(
+    'public android.content.res.Resources getResources(){return new android.content.res.Resources();}',
+    'private final android.content.res.Resources resources=new android.content.res.Resources();public android.content.res.Resources getResources(){return resources;}')
+fixtures['android/content/res/Resources.java'] = fixtures['android/content/res/Resources.java'].replace(
+    'public Configuration getConfiguration(){return new Configuration();}',
+    'private final Configuration config=new Configuration();public Configuration getConfiguration(){return config;}')
+fixtures['com/tencent/mm/ui/conversation/o2.java'] = '''package com.tencent.mm.ui.conversation;
+public class o2 {public android.view.View getView(int p,android.view.View v,android.view.ViewGroup g){return v;}}
+'''
+# Observe real Android dispatch without turning a layout into a production draw hook.
+fixtures['android/view/View.java'] = fixtures['android/view/View.java'].replace(
+    'public void invalidateOutline(){}', 'public int outlineInvalidations;public void invalidateOutline(){outlineInvalidations++;}')
+work = args.work.resolve()
+if work.exists() and any(work.iterdir()):
+    parser.error('--work must be empty')
+platform, current, tests = (work / name for name in ('platform', 'current', 'tests'))
+for folder in (platform, current, tests):
+    folder.mkdir(parents=True, exist_ok=True)
+production = list((ROOT / 'core/src/main/java').rglob('*.java'))
+base = ROOT / 'runtime/src/main/java/com/nice/mm/runtime'
+production += [base / name for name in ('RuntimeServices.java', 'SharedHomeSurfaceTargets.java',
+    'SharedChatBindings.java', 'host/homecapsule/HomeCapsuleRuntime.java',
+    'features/homecapsule/HomeCapsuleFeature.java', 'platform/FeatureUi.java', 'platform/HostRecoverySignals.java')]
+drivers = [ROOT / 'runtime/src/test/java/com/nice/mm/runtime/PaymentInstallationBudgetChecks.java',
+           ROOT / 'runtime/src/test/java/com/nice/mm/runtime/TransferInstallationBudgetChecks.java',
+           ROOT / 'scripts/fixtures/home_capsule/HomeCapsuleChecks.java']
+inputs = [*production, *drivers, Path(__file__), ROOT / 'scripts/floating_install_fixtures.py']
+before = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in inputs}
+cp = ':'.join(map(str, [current, classes, *dependencies]))
+subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(current), *map(str, production)], check=True)
+paths = []
+for name, text in fixtures.items():
+    path = platform / 'src' / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+    paths.append(path)
+runtime_cp = ':'.join(map(str, [tests, platform, current, classes,
+    Path(os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar')), *dependencies]))
+subprocess.run(['javac', '--release', '17', '-cp', runtime_cp, '-d', str(platform), *map(str, paths)], check=True)
+subprocess.run(['javac', '--release', '17', '-cp', runtime_cp, '-d', str(tests), *map(str, drivers)], check=True)
+subprocess.run(['java', '-ea', '-cp', runtime_cp, 'com.nice.mm.runtime.HomeCapsuleChecks'], check=True, timeout=120)
+assert before == {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in inputs}
+(work / 'inputs.json').write_text(json.dumps(before, indent=2) + '\n')
+(work / 'classpath.txt').write_text(runtime_cp)
+print('PASS actual capsule owner and shared managers; unchanged source inputs; JVM bodies, not device acceptance')

@@ -1,0 +1,63 @@
+{
+  "base": "9b13766743d5a8cee6d955bd00505438b255e390",
+  "current": "worktree",
+  "feature": "home_capsule_list",
+  "version_name": "1.0.139",
+  "version_code": 148,
+  "checks": [
+    {
+      "name": "SDK/API102/Compose",
+      "command": "NICE_SDK_OUTPUT=/tmp/nice-home-capsule-20261207/sdk-final python3 scripts/check_payment_page_sdk.py",
+      "returncode": 0,
+      "evidence": "logs/sdk-final.log",
+      "origin": "retained successful compiler receipt; production identity rechecked"
+    },
+    {
+      "name": "capsule-owner",
+      "command": "python3 scripts/check_home_capsule.py --sdk-classes /tmp/nice-home-capsule-20261207/sdk-final --work /tmp/nice-home-capsule-20261207/runtime-review",
+      "returncode": 0,
+      "assertions": 18871,
+      "evidence": "logs/runtime-review.log",
+      "origin": "executed during delivery review"
+    },
+    {
+      "name": "project",
+      "command": "PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH python3 scripts/check_project.py",
+      "returncode": 0,
+      "evidence": "logs/project-delivery.log",
+      "origin": "executed during delivery review"
+    },
+    {
+      "name": "home-related",
+      "command": "NICE_HOME_SDK=/tmp/nice-home-capsule-20261207/sdk-final NICE_HOME_WORK=<empty-directory> python3 scripts/check_home_extension.py",
+      "returncode": 0,
+      "evidence": "logs/home.log",
+      "origin": "retained successful check on same production inputs"
+    },
+    {
+      "name": "home-cold-related",
+      "command": "python3 scripts/check_home_cold_start.py --sdk-classes /tmp/nice-home-capsule-20261207/sdk-final --work <empty-directory>",
+      "returncode": 0,
+      "evidence": "logs/cold.log",
+      "origin": "retained successful check on same production inputs"
+    },
+    {
+      "name": "configuration-roundtrip",
+      "command": "NICE_HOME_CAPSULE_COMPAT_REPORT=/tmp/nice-home-capsule-20261207/compatibility-final.json python3 scripts/check_payment_restore_runtime.py",
+      "returncode": 0,
+      "evidence": "logs/restore-final.log",
+      "report": "compatibility-final.json",
+      "origin": "retained successful real previous/current store check"
+    }
+  ],
+  "boundary": {
+    "gradle": false,
+    "apk": false,
+    "ci_tracked": false,
+    "wechat_ui_operated": false,
+    "device_acceptance": "pending 0/1",
+    "android_r8_art": "unverified",
+    "long_term_performance": "unmeasured",
+    "minimum_published_compatible_baseline": null
+  }
+}

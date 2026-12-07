@@ -10,7 +10,12 @@ import java.util.Set;
 
 /** Register real feature metadata here once; runtime binds installers by the same ID. */
 public final class FeatureDefinitions {
-    private static final List<FeatureDefinition> ALL = List.of(new FeatureDefinition(FeatureCategory.ADVANCED,
+    private static final List<FeatureDefinition> ALL = List.of(new FeatureDefinition(FeatureCategory.APPEARANCE,
+            HomeCapsuleSettings.ID, HomeCapsuleSettings.TITLE, "美化功能 首页 胶囊 列表 圆角 会话 联系人 群聊 间距",
+            HomeCapsuleSettings.ROUTE, HomeCapsuleSettings.ENABLED, HomeCapsuleSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3180L), 5,
+            // Two reviewed shared bindings, one resume observer and one deferred UI owner.
+            new FeatureBudget(0, 4, 1, 0, 0, 1, HomeCapsuleSettings.STATE_BYTES, 0, 1, 0)), new FeatureDefinition(FeatureCategory.ADVANCED,
             DisableHotUpdateSettings.ID, DisableHotUpdateSettings.TITLE, "黑科技 屏蔽热更新 禁用热更新 Tinker 补丁 热补丁",
             DisableHotUpdateSettings.ROUTE, DisableHotUpdateSettings.ENABLED, DisableHotUpdateSettings.ALL_SETTINGS,
             DisableHotUpdateSettings.PROCESSES, Set.of(3180L), DisableHotUpdateSettings.MAX_TARGETS + 1,

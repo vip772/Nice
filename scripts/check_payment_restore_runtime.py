@@ -91,3 +91,10 @@ with tempfile.TemporaryDirectory(prefix='nice-restore-') as tmp:
     from check_new_group_mute_compatibility import check_direct_store_archives
     check_direct_store_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android),
                                 os.environ.get('NICE_NEW_GROUP_MUTE_COMPAT_REPORT'))
+
+    capsule_report = os.environ.get('NICE_HOME_CAPSULE_COMPAT_REPORT')
+    if capsule_report:
+        check_direct_store_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android),
+                                    capsule_report,
+                                    baseline='9b13766743d5a8cee6d955bd00505438b255e390',
+                                    feature='home_capsule_list.enabled')

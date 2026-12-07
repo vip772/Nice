@@ -8,6 +8,7 @@ import com.nice.mm.core.feature.FeatureCategory;
 import com.nice.mm.core.feature.FeatureDefinitions;
 import com.nice.mm.core.feature.FeatureResourcePlan;
 import com.nice.mm.core.feature.NewGroupMuteSettings;
+import com.nice.mm.core.feature.HomeCapsuleSettings;
 import java.util.TreeMap;
 
 /** Production setting, backup and catalog checks; native behavior is tested separately. */
@@ -41,8 +42,8 @@ public final class NewGroupMuteChecks {
         var upgraded = ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(previous, previous.defaults(), false), false);
         check(Boolean.FALSE.equals(upgraded.get(NewGroupMuteSettings.ENABLED.id())), "Old config adds default off");
         var plan = new FeatureResourcePlan(FeatureDefinitions.all());
-        check(plan.total(FeatureBudget::cacheBytes) == 744194048L + NewGroupMuteSettings.STATE_BYTES, "Includes bounded native working set");
-        check(FeatureResourcePlan.MAX_CACHE_BYTES == 744226816L + NewGroupMuteSettings.STATE_BYTES, "Reviewed working set added; existing headroom retained");
+        check(plan.total(FeatureBudget::cacheBytes) == 744194048L + NewGroupMuteSettings.STATE_BYTES + HomeCapsuleSettings.STATE_BYTES, "Includes bounded native working set");
+        check(FeatureResourcePlan.MAX_CACHE_BYTES == 744226816L + NewGroupMuteSettings.STATE_BYTES + HomeCapsuleSettings.STATE_BYTES, "Reviewed working set added; existing headroom retained");
         System.out.println("PASS new group mute settings " + checks + " assertions");
     }
 }

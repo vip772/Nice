@@ -11,7 +11,7 @@ BASELINE = '28f5a6cd20451b54cc1e5d90671c905c92b6ed7c'
 FEATURE = 'new_group_mute.enabled'
 
 
-def check_direct_store_archives(current_classes, classpath, report=None):
+def check_direct_store_archives(current_classes, classpath, report=None, *, baseline=BASELINE, feature=FEATURE):
     helper = ROOT / 'scripts/config_compat/StoreArchiveTool.java'
     names = ['ConfigStore', 'CustomAvatarMedia', 'HomeBarIconMedia', 'PaymentMediaStore',
              'PaymentBackupArchive', 'MemberTitleConfigProtocol', 'GroupLeaveMonitorConfig',
@@ -20,7 +20,7 @@ def check_direct_store_archives(current_classes, classpath, report=None):
         work = Path(temporary)
         previous = work / 'previous'
         previous.mkdir()
-        archive = subprocess.check_output(['git', '-C', str(ROOT), 'archive', BASELINE, 'core/src/main/java'])
+        archive = subprocess.check_output(['git', '-C', str(ROOT), 'archive', baseline, 'core/src/main/java'])
         sources = []
         with tarfile.open(fileobj=io.BytesIO(archive)) as stream:
             for member in stream.getmembers():
@@ -32,14 +32,14 @@ def check_direct_store_archives(current_classes, classpath, report=None):
         for name in names:
             path = work / 'source' / (name + '.java')
             relative = 'runtime/src/main/java/com/nice/mm/runtime/config/' + name + '.java'
-            path.write_bytes(subprocess.check_output(['git', '-C', str(ROOT), 'show', BASELINE + ':' + relative]))
+            path.write_bytes(subprocess.check_output(['git', '-C', str(ROOT), 'show', baseline + ':' + relative]))
             sources.append(path)
         subprocess.run(['javac', '--release', '17', '-cp', classpath, '-d', str(previous),
                         *map(str, sources), str(helper)], check=True)
         subprocess.run(['javac', '--release', '17', '-cp', classpath, '-d', str(current_classes), str(helper)], check=True)
         def run(version, *arguments):
             cp = str(previous) + ':' + classpath if version == 'previous' else classpath
-            subprocess.run(['java', '-Dnice.compat.feature=' + FEATURE, '-cp', cp,
+            subprocess.run(['java', '-Dnice.compat.feature=' + feature, '-cp', cp,
                             'StoreArchiveTool', *map(str, arguments)], check=True, timeout=45)
         rows = []
         for enabled in [False, True]:
@@ -56,7 +56,7 @@ def check_direct_store_archives(current_classes, classpath, report=None):
             run('previous', 'edit', case / 'old-backup', incoming, edited)
             run('current', 'verify', case / 'new-backup', edited, exported, flag)
             rows.append({'enabled': enabled, 'path': 'backup -> previous import/edit/export -> current import', 'result': 'PASS'})
-        result = {'previous': BASELINE, 'current': 'worktree', 'feature': FEATURE, 'formats': [3, 3],
+        result = {'previous': baseline, 'current': 'worktree', 'feature': feature, 'formats': [3, 3],
                   'minimum_published_compatible_baseline': None, 'cases': rows,
                   'attachments_per_case': 4,
                   'boundary': 'Real historical/current core, store/archive/media; Android/SQLite/AtomicFile/PNG/IPC doubles. Not coverage-install or device acceptance.'}
@@ -64,4 +64,4 @@ def check_direct_store_archives(current_classes, classpath, report=None):
             path = Path(report)
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
-        print('PASS direct previous/current new-group-mute retained storage and backup: 4 cases, 4 attachments each; no conversion required')
+        print('PASS direct previous/current retained storage and backup: 4 cases, 4 attachments each; no conversion required')

@@ -114,6 +114,10 @@ internal object FeatureScreens {
             FloatingExtensionPage(model, route.substringAfter('/', ""), navigate)
             return
         }
+        if (route == com.nice.mm.core.feature.HomeCapsuleSettings.ROUTE) {
+            HomeCapsulePage(model)
+            return
+        }
         if (route == com.nice.mm.core.feature.DisableHotUpdateSettings.ROUTE) {
             DisableHotUpdatePage(model)
             return
@@ -288,7 +292,8 @@ internal object FeatureScreens {
                 OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.CustomFriendAvatarSettings.GROUP_ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Text(CustomAvatarNavigation.GROUP_TITLE, Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
                 }
-                listOf(MonetSettings.ROUTE to MonetSettings.TITLE,
+                listOf(com.nice.mm.core.feature.HomeCapsuleSettings.ROUTE to com.nice.mm.core.feature.HomeCapsuleSettings.TITLE,
+                    MonetSettings.ROUTE to MonetSettings.TITLE,
                     "home-side-panel" to "首页侧屏", "four-page-immersive" to "四页沉浸").forEach { (route,title) ->
                     OutlinedCard(onClick = { navigate(route) }, modifier = Modifier.fillMaxWidth()) {
                         Text(title, Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
