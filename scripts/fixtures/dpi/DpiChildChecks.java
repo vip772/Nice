@@ -53,8 +53,19 @@ public final class DpiChildChecks {
         Application unavailable=new Application();unavailable.resolver.snapshot=null;
         HostChildRuntime recovering=new HostChildRuntime(unavailable,DensityHooks.api(),"com.tencent.mm:tools");recovering.start();drain(recovering);
         check(DensityHooks.hooks.isEmpty() && unavailable.callbacks.size()==1,"missing config not guessed/default-latched");
-        unavailable.resolver.snapshot=snapshot(true);unavailable.callbacks.get(0).onActivityResumed(null);drain(recovering);
-        check(DensityHooks.hooks.size()==16,"host lifecycle retries unavailable config without timer");close(recovering);
+        unavailable.resolver.snapshot=snapshot(true);
+        android.os.Handler.advance(250);drain(recovering);
+        check(DensityHooks.hooks.size()==16,"headless child recovers configuration on bounded retry without Activity resume");
+        check(unavailable.broadcasts==0 && unavailable.resolver.calls==2 && android.os.Handler.pending()==0,
+                "existing grant: one read per attempt, no broadcasts or idle callbacks");
+        close(recovering);
+        Application denied=new Application();denied.granted=false;denied.grantFailure=true;denied.resolver.snapshot=snapshot(true);
+        HostChildRuntime waiting=new HostChildRuntime(denied,DensityHooks.api(),"com.tencent.mm:tools");waiting.start();drain(waiting);
+        check(denied.broadcasts==1 && denied.resolver.calls==0 && DensityHooks.hooks.isEmpty(),"denied child must not read before grant");
+        denied.grantFailure=false;android.os.Handler.advance(250);drain(waiting);
+        check(denied.broadcasts==2 && denied.resolver.calls==1 && DensityHooks.hooks.size()==16,
+                "headless child retries denied grant and uses first valid snapshot");
+        close(waiting);check(android.os.Handler.pending()==0,"headless child cancels remaining config retry");
         // Controller-level recovery must retain the first valid restart snapshot after install failure.
         for (int position = 1; position <= 16; position++) {
             Application failed = new Application(); failed.resolver.snapshot = snapshot(true);

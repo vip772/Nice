@@ -1,0 +1,135 @@
+{
+  "baseline": "af59d415b9e01814876ba0278a76a97037aeed09",
+  "version": {
+    "name": "1.0.139",
+    "code": 148
+  },
+  "compiler_runtime": "JDK 17; real Android SDK/API102/Compose for production types",
+  "sdk_inputs": {
+    "app": 125,
+    "runtime": 614,
+    "core": 141,
+    "script-engine": 147,
+    "changed_during_final_check": 0
+  },
+  "configuration_jvm_rounds": 40,
+  "checks": [
+    {
+      "name": "startup-final",
+      "command": "python3 -u scripts/check_host_database_startup.py",
+      "exit_code": 0,
+      "result": "pass",
+      "evidence": "PASS bounded cold configuration recovery, one-shot grant/late disposal, ordered fallback and independent database wait window"
+    },
+    {
+      "name": "startup-old-final",
+      "command": "python3 -u scripts/check_host_database_startup.py --suite configuration --source-ref af59d41",
+      "exit_code": 1,
+      "result": "expected old-source behavior failure",
+      "evidence": "Exception in thread \"main\" java.lang.AssertionError: regression: cold config stayed inactive until the settings callback"
+    },
+    {
+      "name": "grant-current",
+      "command": "python3 -u scripts/check_config_connection.py",
+      "exit_code": 0,
+      "result": "pass",
+      "evidence": "PASS production config grant transport: process UID/URI, fixed read-only target, both delivery paths once, refusal, receiver unavailable and send failure"
+    },
+    {
+      "name": "host-status-current",
+      "command": "python3 -u scripts/check_host_runtime_status.py",
+      "exit_code": 0,
+      "result": "pass",
+      "evidence": "PASS production HostRuntime + real control/registry + RuntimeDiagnostics: startup failure, failed-feature truth, event recovery, delayed error after recovery, unchanged-state suppression, config loss/reconnect, reset isolation, close, report failure/retry, persisted current error, out-of-order/session rejection; explicit platform/API/services/installers doubles, not device acceptance"
+    },
+    {
+      "name": "recovery-final",
+      "command": "python3 -u scripts/check_host_recovery_signals.py",
+      "exit_code": 0,
+      "result": "pass",
+      "evidence": "PASS: weak runtime cleanup tokens, completion-before-FAILED registry race with coalesced successor, failure/recovery generations, idle gate, late callbacks, unregister retry, register rollback and 700 paired resume/cleanup events merged; Android lifecycle is substituted"
+    },
+    {
+      "name": "sdk-final",
+      "command": "NICE_SDK_OUTPUT=$WORK/sdk-final python3 -u scripts/check_payment_page_sdk.py",
+      "exit_code": 0,
+      "result": "pass",
+      "evidence": "PASS all app/runtime SDK/Compose compilation; 1027 unchanged inputs; no duplicate classes; /tmp/nice-cold-start-audit-20261208-r2Ybfz/sdk-final/report"
+    },
+    {
+      "name": "project-final",
+      "command": "python3 -u scripts/check_project.py",
+      "exit_code": 0,
+      "result": "pass",
+      "evidence": "PASS: business feature resource guardrails and prohibited-code fixtures"
+    },
+    {
+      "name": "dpi-final",
+      "command": "python3 -u scripts/check_dpi.py --sdk-classes $WORK/sdk-final",
+      "exit_code": 0,
+      "result": "pass",
+      "evidence": "PASS real HostChildRuntime/config grant/lifecycle/managed installer: 258 assertions; snapshot/Binder/platform doubles, not real Android subprocess or IPC acceptance"
+    },
+    {
+      "name": "hot-update-final",
+      "command": "python3 -u scripts/check_disable_hot_update.py --sdk-classes $WORK/sdk-final",
+      "exit_code": 0,
+      "result": "pass",
+      "evidence": "PASS production hot-update installer/return semantics/20 cycles/all install failures/late callback/cleanup debt/exact capacity/DPI both orders/child observer: 1021 assertions; explicit DEX/Android/native doubles, not ART or device acceptance"
+    },
+    {
+      "name": "child-old",
+      "command": "PYTHONPATH=$PWD/scripts python3 -u $WORK/check_child_old.py --sdk-classes $WORK/sdk-final",
+      "exit_code": 1,
+      "result": "expected old-source behavior failure",
+      "evidence": "Exception in thread \"main\" java.lang.AssertionError: headless child recovers configuration on bounded retry without Activity resume"
+    },
+    {
+      "name": "plugin-engine",
+      "command": "python3 -u scripts/check_plugin_script.py",
+      "exit_code": 0,
+      "result": "pass",
+      "evidence": "PASS non-cooperative real BeanShell loop terminates with its process; JVM process boundary is not Android isolated-service acceptance"
+    },
+    {
+      "name": "plugin-services",
+      "command": "python3 -u scripts/check_plugin_services.py",
+      "exit_code": 0,
+      "result": "pass",
+      "evidence": "PASS service-body regression with real interpreter; Android Binder/UID/SELinux/kill behavior remains pending device validation"
+    }
+  ],
+  "superseded_checks": [
+    {
+      "name": "initial fixture",
+      "status": "fixed fixture",
+      "reason": "Platform Bundle lacked getBoolean(String, boolean); initial runs did not reach behavior."
+    },
+    {
+      "name": "startup-current",
+      "exit_code": 1,
+      "status": "fixed fixture",
+      "reason": "The final incremental state report lacks UID by design; check UID on the single initial loaded report and health on the latest report."
+    },
+    {
+      "name": "sdk-current",
+      "exit_code": 1,
+      "status": "discarded non-final output",
+      "reason": "Compiler detected a concurrent HostChildRuntime change; fresh sdk-final validates the final tree."
+    }
+  ],
+  "device_acceptance": {
+    "passed": 0,
+    "scenarios": 4,
+    "status": "pending"
+  },
+  "not_run": [
+    "Gradle",
+    "local APK",
+    "Android/R8 build",
+    "real ART/Binder/profile",
+    "WeChat UI/long-run performance",
+    "CI tracking"
+  ],
+  "archive": "/storage/emulated/0/1-Nice备份/cold-configuration-startup-20261208/"
+}

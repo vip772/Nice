@@ -7,7 +7,7 @@ import java.lang.ref.WeakReference;
 import java.util.Objects;
 import java.util.function.BooleanSupplier;
 
-/** Runtime-owned lifecycle recovery and one bounded startup wait window; no retained Activity. */
+/** Runtime-owned lifecycle recovery with one bounded retry window at a time; no retained Activity. */
 public final class HostRecoverySignals implements Application.ActivityLifecycleCallbacks, AutoCloseable {
     private static WeakReference<HostRecoverySignals> runtimeOwner = new WeakReference<>(null);
     private static WeakReference<HostRecoverySignals> resumedOwner = new WeakReference<>(null);
@@ -85,9 +85,7 @@ public final class HostRecoverySignals implements Application.ActivityLifecycleC
         if (handler == null) return;
         synchronized (retryLock) {
             if (closed || !waiting.getAsBoolean()) {
-                if (pendingRetry != null) handler.removeCallbacks(pendingRetry);
-                pendingRetry = null;
-                retryCount = 0;
+                clearRetryWindow();
                 return;
             }
             if (pendingRetry != null || retryCount >= RETRY_DELAYS.length) return;
@@ -98,6 +96,15 @@ public final class HostRecoverySignals implements Application.ActivityLifecycleC
             pendingRetry = next;
             if (!handler.postDelayed(next, delay)) pendingRetry = null;
         }
+    }
+    /** Control worker ends an exhausted configuration window before starting a dependency window. */
+    public void resetRetryWindow() {
+        synchronized (retryLock) { clearRetryWindow(); }
+    }
+    private void clearRetryWindow() {
+        if (pendingRetry != null) handler.removeCallbacks(pendingRetry);
+        pendingRetry = null;
+        retryCount = 0;
     }
     private void retryDependencies(Runnable callback) {
         synchronized (retryLock) {
@@ -127,10 +134,7 @@ public final class HostRecoverySignals implements Application.ActivityLifecycleC
             if (runtimeOwner.get() == this) runtimeOwner.clear();
         }
         forgetResumed(null, true);
-        if (handler != null) synchronized (retryLock) {
-            if (pendingRetry != null) handler.removeCallbacks(pendingRetry);
-            pendingRetry = null;
-        }
+        resetRetryWindow();
         // Repeat unregister if the platform previously failed; retain runtime ownership on failure.
         application.unregisterActivityLifecycleCallbacks(this);
     }

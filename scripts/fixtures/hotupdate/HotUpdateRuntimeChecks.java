@@ -138,8 +138,13 @@ public final class HotUpdateRuntimeChecks {
             var r=new HostChildRuntime(app,DensityHooks.api(),process);r.start();drain(r);
             boolean dpi=process.endsWith(":tools");check(DensityHooks.hooks.size()==(dpi?27:11),"private process installs applicable definitions only");
             check(app.resolver.observers.size()==1,"one managed configuration observer");
-            app.resolver.snapshot=null;app.resolver.notifyConfig();drain(r);check(DensityHooks.hooks.size()==(dpi?27:11),"unavailable configuration preserves installed generation");
+            app.resolver.snapshot=null;app.resolver.notifyConfig();drain(r);
+            check(DensityHooks.hooks.size()==(dpi?27:11),"unavailable configuration preserves installed generation");
+            app.resolver.snapshot=snapshot(true,dpi);app.resolver.notifyConfig();drain(r);
+            app.granted=false;
             app.resolver.snapshot=snapshot(false,dpi);app.resolver.notifyConfig();drain(r);
+            check(app.broadcasts==1 && app.granted && android.os.Handler.pending()==0,
+                    "live child reconnects on grant loss without returning to startup timers");
             check(DensityHooks.hooks.size()==(dpi?16:0)&&app.resolver.observers.isEmpty(),"disabling hot-update removes only its hooks and observer");
             r.close();check(((ControlScheduler)field(r,"control")).awaitTermination(5,TimeUnit.SECONDS),"child closes");
             check(DensityHooks.hooks.isEmpty()&&app.callbacks.isEmpty(),"child releases hooks/recovery");

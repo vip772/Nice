@@ -1,6 +1,7 @@
 """Targeted JVM regressions for real directory/registry/controller/capabilities/recovery/runtime.
 
 Only Android, host fields, services and business installers are explicit fixtures.
+Cold config baseline: --suite configuration --source-ref af59d41 (expected behavior failure).
 No Gradle, SDK/Compose rebuild, APK or device. Handler.advance drives virtual time.
 Run: PATH=/usr/lib/jvm/java-17-openjdk/bin:$PATH python3 scripts/check_host_database_startup.py
 Baseline: same command with --source-ref 1743daa (expected behavioral assertion failure).
@@ -29,6 +30,7 @@ def literal_fixtures(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source-ref', help='read production sources from this Git ref, without checkout')
+    parser.add_argument('--suite', choices=('all', 'database', 'configuration'), default='all')
     parser.add_argument('--rounds', type=int, default=20, help='cold-start rounds, minimum 20')
     args = parser.parse_args()
     if args.rounds < 20:
@@ -40,14 +42,16 @@ def main():
     for name in ('com/nice/mm/runtime/platform/HostRecoverySignals.java',
                  'com/nice/mm/runtime/RuntimeServices.java', 'com/nice/mm/runtime/RuntimeFeatures.java',
                  'com/nice/mm/runtime/HostStatusChecks.java', 'android/content/ContentResolver.java',
-                 'android/app/Application.java'):
+                 'android/app/Application.java',
+                 'com/nice/mm/runtime/config/ConfigConnectionReceiver.java'):
         del platform[name]
     platform.update(literal_fixtures(fixture_root / 'platform.py'))
     extra = ['runtime/src/main/java/com/nice/mm/runtime/HostRuntime.java',
              'runtime/src/main/java/com/nice/mm/runtime/platform/HostRecoverySignals.java',
              'runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java',
              'runtime/src/main/java/com/nice/mm/runtime/host/RoomMemberNames.java',
-             'runtime/src/main/java/com/nice/mm/runtime/config/ContactDirectoryProtocol.java']
+             'runtime/src/main/java/com/nice/mm/runtime/config/ContactDirectoryProtocol.java',
+             'runtime/src/main/java/com/nice/mm/runtime/config/ConfigConnectionReceiver.java']
     if args.source_ref:
         tracked = subprocess.check_output(['git', 'ls-tree', '-r', '--name-only', args.source_ref,
                                           'core/src/main/java'], cwd=root, text=True).splitlines()
@@ -78,12 +82,16 @@ def main():
             paths.append(path)
         paths.extend(sorted((fixture_root / 'com').rglob('*.java')))
         subprocess.run(['javac', '--release', '17', '-d', str(classes), *map(str, paths)], check=True, timeout=60)
-        bad_signature = work / 'bad-signature'
-        bad_signature.mkdir()
-        subprocess.run(['javac', '--release', '17', '-d', str(bad_signature),
-                        *map(str, sorted((fixture_root / 'signature').rglob('*.java')))], check=True, timeout=30)
-        subprocess.run(['java', '-ea', '-cp', str(classes), 'com.nice.mm.runtime.DatabaseStartupChecks',
-                        str(args.rounds), str(bad_signature)], check=True, timeout=60)
+        if args.suite in ('all', 'database'):
+            bad_signature = work / 'bad-signature'
+            bad_signature.mkdir()
+            subprocess.run(['javac', '--release', '17', '-d', str(bad_signature),
+                            *map(str, sorted((fixture_root / 'signature').rglob('*.java')))], check=True, timeout=30)
+            subprocess.run(['java', '-ea', '-cp', str(classes), 'com.nice.mm.runtime.DatabaseStartupChecks',
+                            str(args.rounds), str(bad_signature)], check=True, timeout=60)
+        if args.suite in ('all', 'configuration'):
+            subprocess.run(['java', '-ea', '-cp', str(classes), 'com.nice.mm.runtime.ConfigurationStartupChecks',
+                            str(args.rounds)], check=True, timeout=60)
     if not args.source_ref:
         changed = [name for name, data in sources.items() if (root / name).read_bytes() != data]
         if changed:

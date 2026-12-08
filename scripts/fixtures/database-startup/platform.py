@@ -6,6 +6,7 @@ public class Bundle {
  public void putString(String k,String v){values.put(k,v);}public String getString(String k){return (String)values.get(k);}
  public String getString(String k,String fallback){String v=getString(k);return v==null?fallback:v;}
  public void putBoolean(String k,boolean v){values.put(k,v);}public boolean getBoolean(String k){return Boolean.TRUE.equals(values.get(k));}
+ public boolean getBoolean(String k,boolean fallback){Object value=values.get(k);return value instanceof Boolean flag?flag:fallback;}
  public void putByteArray(String k,byte[] v){values.put(k,v);}public byte[] getByteArray(String k){return (byte[])values.get(k);}
  public void putBundle(String k,Bundle v){values.put(k,v);}public Bundle getBundle(String k){return (Bundle)values.get(k);}
  public void putLong(String k,long v){values.put(k,v);}public long getLong(String k){Object v=values.get(k);return v instanceof Number n?n.longValue():0L;}
@@ -76,14 +77,67 @@ public class k0 {public Object a=new Object();public static String account="fixt
 'kh5/z.java':'package kh5;public class z extends qf5.k0 {}',
 'b83/l.java':'package b83;public class l extends qf5.k0 {}',
 'kh5/b0.java':'package kh5;public class b0 extends qf5.k0 {public Holder b;public static class Holder {public Object a,b;}}',
+'android/os/Process.java': 'package android.os;public class Process {public static int uid=10123;public static int myUid(){return uid;}public static int myPid(){return 9;}public static boolean is64Bit(){return true;}}',
+'android/content/pm/PackageManager.java': 'package android.content.pm;public class PackageManager {public static final int PERMISSION_GRANTED=0;public PackageInfo getPackageInfo(String name,int flags){return new PackageInfo();}}',
+'android/content/ComponentName.java': 'package android.content;public record ComponentName(String pkg,String name){}',
+'android/content/Intent.java': '''package android.content;
+public class Intent {
+ public static final int FLAG_GRANT_READ_URI_PERMISSION=1,FLAG_INCLUDE_STOPPED_PACKAGES=32,FLAG_RECEIVER_FOREGROUND=0x10000000;
+ public android.os.ResultReceiver callback;public ComponentName component;public int flags;
+ public void setComponent(ComponentName next){component=next;}public void addFlags(int bits){flags|=bits;}
+ public void putExtra(String key,android.os.ResultReceiver receiver){if(!key.equals("com.nice.mm.CONFIG_READY"))throw new AssertionError(key);callback=receiver;}
+ @SuppressWarnings("unchecked") public <T> T getParcelableExtra(String key){return (T)callback;}
+}''',
+'android/content/Context.java':'''package android.content;
+public class Context {
+ public ContentResolver resolver;
+ public int uid=10123;public volatile int broadcasts,settingsInstalls;
+ public volatile boolean allowGrant=true,deferGrant,grantCheckFailed,orderedOnly;
+ public volatile Runnable pendingGrant;
+ public java.util.function.Consumer<android.os.ResultReceiver> reconnect;
+ public android.content.pm.PackageManager getPackageManager(){return new android.content.pm.PackageManager();}
+ public android.content.pm.ApplicationInfo getApplicationInfo(){var a=new android.content.pm.ApplicationInfo();a.uid=uid;return a;}
+ public String getPackageName(){return "com.tencent.mm";}
+ public ClassLoader getClassLoader(){return getClass().getClassLoader();}
+ public ContentResolver getContentResolver(){return resolver;}
+ public int checkUriPermission(Object uri,int pid,int callerUid,int flags){
+  if(uri!=com.nice.mm.runtime.config.ConfigStore.URI||pid!=9||callerUid!=uid||flags!=1)throw new AssertionError("wrong profile/permission check");
+  if(grantCheckFailed)throw new SecurityException("fixture grant check");return resolver.granted?0:-1;
+ }
+ public void grantUriPermission(String pkg,Object uri,int flags){
+  if(!pkg.equals("com.tencent.mm")||uri!=com.nice.mm.runtime.config.ConfigStore.URI||flags!=1)throw new AssertionError("grant changed target/URI/flags");
+  if(!allowGrant)throw new SecurityException("fixture profile denial");resolver.granted=true;
+ }
+ public void sendOrderedBroadcast(Intent intent,String permission,BroadcastReceiver callback,Object handler,int initial,String data,android.os.Bundle extra){
+  if(android.os.Looper.myLooper()==android.os.Looper.getMainLooper())throw new AssertionError("grant requested on main");
+  if(!"com.nice.mm".equals(intent.component.pkg())||!"com.nice.mm.runtime.config.ConfigConnectionReceiver".equals(intent.component.name())
+    ||intent.flags!=(Intent.FLAG_INCLUDE_STOPPED_PACKAGES|Intent.FLAG_RECEIVER_FOREGROUND)||initial!=1)throw new AssertionError("wrong grant transport");
+  broadcasts++;Runnable finish=()->{
+   var receiver=new com.nice.mm.runtime.config.ConfigConnectionReceiver();
+   if(orderedOnly)intent.callback=null;
+   receiver.onReceive(this,intent);callback.result=receiver.getResultCode();callback.onReceive(this,intent);
+  };
+  if(deferGrant){if(pendingGrant!=null)throw new AssertionError("multiple broadcasts in flight");pendingGrant=finish;}
+  else finish.run();
+ }
+}''',
+'android/content/BroadcastReceiver.java': 'package android.content;public abstract class BroadcastReceiver {public int result=1;public abstract void onReceive(Context context,Intent intent);public int getResultCode(){return result;}public void setResultCode(int code){result=code;}public boolean isOrderedBroadcast(){return true;}}',
+'com/nice/mm/runtime/entry/SettingsEntry.java': '''package com.nice.mm.runtime.entry;public class SettingsEntry {
+ public static void install(android.app.Application app,io.github.libxposed.api.XposedInterface api,ClassLoader loader,com.nice.mm.core.lifecycle.ResourceScope resources,java.util.function.Consumer<Throwable> errors,java.util.function.Consumer<android.os.ResultReceiver> ready){app.settingsInstalls++;app.reconnect=ready;}
+}''',
 'android/content/ContentResolver.java':'''package android.content;
 public final class ContentResolver {
  public volatile java.util.Map<String,Object> configuration=com.nice.mm.core.config.ConfigSchema.standard().defaults();
- public volatile boolean configFail;public volatile int snapshots;public android.database.ContentObserver observer;
+ public volatile boolean configFail,granted,requireGrant;public volatile int snapshots;public android.database.ContentObserver observer;
  public final java.util.List<android.os.Bundle> reports=new java.util.concurrent.CopyOnWriteArrayList<>();
- public void registerContentObserver(Object uri,boolean descendants,android.database.ContentObserver next){observer=next;}
+ public void registerContentObserver(Object uri,boolean descendants,android.database.ContentObserver next){
+  if(android.os.Looper.myLooper()==android.os.Looper.getMainLooper())throw new AssertionError("observer registered on main");
+  if(requireGrant&&!granted)throw new SecurityException("no same-profile read grant");observer=next;
+ }
  public void unregisterContentObserver(android.database.ContentObserver previous){if(observer==previous)observer=null;}
  public android.os.Bundle call(Object uri,String method,String arg,android.os.Bundle request){
+  if(android.os.Looper.myLooper()==android.os.Looper.getMainLooper())throw new AssertionError("provider called on main");
+  if(requireGrant&&!granted)throw new SecurityException("no same-profile read grant");
   var reply=new android.os.Bundle();if(method.equals("report")){reports.add(request);reply.putBoolean("ok",true);return reply;}
   if(!method.equals("snapshot"))throw new AssertionError(method);snapshots++;if(configFail)throw new IllegalStateException("config fixture");
   try{reply.putByteArray("config",com.nice.mm.core.config.ConfigCodec.encode(com.nice.mm.core.config.ConfigSchema.standard(),configuration,true));}catch(java.io.IOException e){throw new IllegalStateException(e);}

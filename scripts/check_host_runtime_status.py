@@ -95,7 +95,7 @@ public final class ContentResolver {
  public int getApiVersion(){return 102;}public long getFrameworkProperties(){return 0;}public void log(int level,String tag,String text){}
 }''',
  'com/nice/mm/runtime/config/ConfigStore.java': 'package com.nice.mm.runtime.config;public class ConfigStore {public static final Object URI=new Object();public static final com.nice.mm.core.config.ConfigSchema SCHEMA=com.nice.mm.core.config.ConfigSchema.standard();}',
- 'com/nice/mm/runtime/config/ConfigConnectionReceiver.java': 'package com.nice.mm.runtime.config;public class ConfigConnectionReceiver {public static final String REPLY="reply";public static boolean connectIfGranted(android.content.Context context,java.util.function.BooleanSupplier connect){return false;}}',
+ 'com/nice/mm/runtime/config/ConfigConnectionReceiver.java': 'package com.nice.mm.runtime.config;public class ConfigConnectionReceiver {public static final String REPLY="reply";public static boolean hasReadGrant(android.content.Context context){return false;}public static void requestReadGrant(android.content.Context context,java.util.function.IntConsumer onComplete){onComplete.accept(0);}}',
  'com/nice/mm/runtime/config/ReceiverTransport.java': 'package com.nice.mm.runtime.config;public class ReceiverTransport {public static android.os.ResultReceiver remote(android.os.ResultReceiver receiver){return receiver;}}',
  'com/nice/mm/runtime/entry/SettingsEntry.java': '''package com.nice.mm.runtime.entry;public class SettingsEntry {
  public static void install(android.app.Application app,io.github.libxposed.api.XposedInterface api,ClassLoader loader,com.nice.mm.core.lifecycle.ResourceScope resources,java.util.function.Consumer<Throwable> errors,java.util.function.Consumer<android.os.ResultReceiver> ready){}
@@ -103,7 +103,7 @@ public final class ContentResolver {
  'com/nice/mm/runtime/platform/HostRecoverySignals.java': '''package com.nice.mm.runtime.platform;public class HostRecoverySignals implements AutoCloseable {
  public static java.util.function.BooleanSupplier needed,waiting;public static Runnable refresh;
  public static HostRecoverySignals open(android.app.Application app,java.util.function.BooleanSupplier needed,java.util.function.BooleanSupplier waiting,Runnable refresh){HostRecoverySignals.needed=needed;HostRecoverySignals.waiting=waiting;HostRecoverySignals.refresh=refresh;return new HostRecoverySignals();}
- public void dependenciesChanged(){}public void close(){}
+ public void dependenciesChanged(){}public void resetRetryWindow(){}public void close(){}
 }''',
  'com/nice/mm/runtime/RuntimeServices.java': '''package com.nice.mm.runtime;
 public class RuntimeServices implements com.nice.mm.core.feature.FeatureResources,AutoCloseable {

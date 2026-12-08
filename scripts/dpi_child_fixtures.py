@@ -1,5 +1,10 @@
 """Configuration/Android lifecycle boundaries for the real HostChildRuntime, not Binder/process tests."""
+from pathlib import Path
+from check_host_database_startup import literal_fixtures
+
+_clock = literal_fixtures(Path(__file__).resolve().parent / 'fixtures/database-startup/platform.py')
 FIXTURES = {
+**{name: _clock[name] for name in ('android/os/Looper.java', 'android/os/Handler.java')},
 'android/net/Uri.java': 'package android.net; public class Uri {public final String text; private Uri(String s){text=s;} public static Uri parse(String s){return new Uri(s);} }',
 'android/os/Build.java': 'package android.os;public class Build {public static class VERSION {public static final int SDK_INT=36;} }',
 'android/os/Process.java': 'package android.os;public class Process {public static int myPid(){return 1;}public static int myUid(){return 10001;} }',

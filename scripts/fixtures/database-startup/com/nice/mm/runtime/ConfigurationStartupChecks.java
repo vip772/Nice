@@ -1,0 +1,195 @@
+package com.nice.mm.runtime;
+
+import android.app.Activity;
+import android.app.Application;
+import android.content.ContentResolver;
+import android.os.Handler;
+import android.os.Looper;
+import java.util.List;
+import static com.nice.mm.runtime.DatabaseStartupChecks.check;
+
+/** Real host runtime/recovery, with per-context grants and provider readiness controlled by Android doubles. */
+public final class ConfigurationStartupChecks {
+    private static final List<Long> DELAYS = List.of(250L, 500L, 1000L, 2000L, 4000L);
+
+    private static final class Case implements AutoCloseable {
+        final Application app = new Application();
+        final ContentResolver resolver = new ContentResolver();
+        final HostRuntime runtime;
+        boolean closed;
+        Case(int uid) {
+            DatabaseStartupChecks.reset();
+            app.uid = uid;
+            android.os.Process.uid = uid;
+            app.resolver = resolver;
+            resolver.requireGrant = true;
+            resolver.configuration = DatabaseStartupChecks.config(false, true);
+            runtime = new HostRuntime(app, new io.github.libxposed.api.XposedInterface());
+        }
+        void start() throws Exception { Looper.onMain(runtime::start); flush(); }
+        void flush() throws Exception { DatabaseStartupChecks.flush(runtime); }
+        void resume() throws Exception {
+            Looper.onMain(() -> app.listener.onActivityResumed(new Activity())); flush();
+        }
+        void tick(long delay) throws Exception { Handler.advance(delay); flush(); }
+        void loaded() {
+            String id = RuntimeFeatures.HEALTHY;
+            check(RuntimeFeatures.successes(id) == 1 && RuntimeFeatures.attempts(id) == 1,
+                    "cold configuration enables the saved feature once without opening Nice");
+            var state = DatabaseStartupChecks.status(app);
+            check("ENABLED".equals(state.getString("feature." + id)) && "已加载".equals(state.getString("state")),
+                    "runtime status agrees with actual install");
+            var loaded = resolver.reports.stream().filter(report -> "loaded".equals(report.getString("event"))).toList();
+            check(loaded.size() == 1 && Integer.toString(app.uid).equals(loaded.get(0).getString("uid")),
+                    "initial load report keeps the current profile's UID");
+            check(app.settingsInstalls == 1 && Handler.pending() == 0, "entry installed once, no idle timer");
+        }
+        @Override public void close() throws Exception {
+            if (closed) return;
+            closed = true;
+            DatabaseStartupChecks.close(runtime);
+            check(app.listener == null && resolver.observer == null, "close unregisters runtime signals");
+        }
+    }
+
+    private static void coldProvider(int uid) throws Exception {
+        try (var c = new Case(uid)) {
+            c.resolver.granted = true;
+            c.resolver.configFail = true;
+            c.start(); c.resume(); // Last native resume has already occurred before the provider becomes ready.
+            check(RuntimeFeatures.attempts(RuntimeFeatures.HEALTHY) == 0, "no default activation without a snapshot");
+            c.resolver.configFail = false;
+            int beforeRetry = c.resolver.snapshots;
+            c.tick(250);
+            if (RuntimeFeatures.successes(RuntimeFeatures.HEALTHY) == 0) {
+                // Negative control: the identical runtime can load the same snapshot via settings.
+                var result = new java.util.concurrent.atomic.AtomicInteger(-1);
+                Looper.onMain(() -> c.app.reconnect.accept(new android.os.ResultReceiver(null) {
+                    @Override protected void onReceiveResult(int code, android.os.Bundle data) { result.set(code); }
+                }));
+                c.flush();
+                check(result.get() == 0 && RuntimeFeatures.successes(RuntimeFeatures.HEALTHY) == 1,
+                        "negative control must recover through the real runtime's settings callback");
+                throw new AssertionError("regression: cold config stayed inactive until the settings callback");
+            }
+            c.loaded();
+            check(c.app.broadcasts == 0 && c.resolver.snapshots == beforeRetry + 1,
+                    "visible grant: one snapshot per recovery, no repeated broadcast");
+            int snapshots = c.resolver.snapshots;
+            c.tick(100_000);
+            check(c.resolver.snapshots == snapshots, "healthy process does no idle config reads");
+        }
+    }
+
+    private static void transientGrant(int uid) throws Exception {
+        try (var c = new Case(uid)) {
+            c.app.allowGrant = false;
+            c.start(); c.resume();
+            check(!c.resolver.granted && c.resolver.snapshots == 0 && c.app.settingsInstalls == 1,
+                    "denied grant never reads config and leaves one recovery entry");
+            c.app.allowGrant = true;
+            c.tick(250);
+            c.loaded();
+        }
+    }
+
+    private static void lateReplyAndClose() throws Exception {
+        try (var c = new Case(10123)) {
+            c.app.deferGrant = true;
+            c.start(); c.resume(); c.tick(250);
+            check(c.app.broadcasts == 1 && c.app.pendingGrant != null, "outstanding ordered grant is not duplicated");
+            c.resolver.granted = true; // Android grant becomes visible before the result reaches the host.
+            c.tick(500); c.loaded();
+            int snapshots = c.resolver.snapshots;
+            c.app.pendingGrant.run(); c.flush();
+            check(c.resolver.snapshots == snapshots && c.app.settingsInstalls == 1,
+                    "both late completion paths cannot reapply a successful cold snapshot");
+        }
+        try (var c = new Case(10123)) {
+            c.app.deferGrant = true;
+            c.start();
+            var granted = c.app.pendingGrant;
+            var retry = Handler.captured();
+            c.close(); granted.run(); Looper.onMain(retry); Handler.advance(100_000);
+            check(c.app.settingsInstalls == 0 && c.resolver.snapshots == 0 && Handler.pending() == 0,
+                    "late grant and retry after close cannot reopen runtime");
+        }
+    }
+
+    private static void hardDenialStops() throws Exception {
+        try (var c = new Case(9910123)) {
+            c.app.allowGrant = false;
+            c.start();
+            for (long delay : DELAYS) {
+                check(Handler.pending() == 1 && Handler.nextDelay() == delay, "expected one bounded retry");
+                c.tick(delay);
+            }
+            check(c.app.broadcasts == 6 && c.resolver.snapshots == 0 && Handler.maximum == 1,
+                    "hard denial makes one initial plus five bounded requests with no privileged fallback");
+            c.tick(100_000);
+            check(Handler.pending() == 0 && c.app.broadcasts == 6, "exhaustion leaves no polling");
+            c.app.allowGrant = true;
+            c.resume(); c.loaded();
+        }
+    }
+
+    private static void existingGrantFastPath() throws Exception {
+        try (var c = new Case(10123)) {
+            c.resolver.granted = true;
+            c.start(); c.loaded();
+            check(c.app.broadcasts == 0 && c.resolver.snapshots == 1, "healthy existing grant uses one snapshot and no grant broadcast");
+        }
+    }
+
+    private static void orderedCompletion() throws Exception {
+        try (var c = new Case(9910123)) {
+            c.app.orderedOnly = true;
+            c.start(); c.loaded();
+            check(c.app.broadcasts == 1 && c.resolver.snapshots == 1,
+                    "ordered completion loads once when the explicit result is missing");
+        }
+    }
+
+    private static void independentDependencyWindow() throws Exception {
+        try (var c = new Case(10123)) {
+            c.resolver.granted = true;
+            c.resolver.configuration = DatabaseStartupChecks.config(true, true);
+            c.resolver.configFail = true;
+            c.start();
+            for (long delay : DELAYS.subList(0, DELAYS.size() - 1)) c.tick(delay);
+            c.resolver.configFail = false;
+            c.tick(DELAYS.get(DELAYS.size() - 1));
+            check(RuntimeFeatures.successes(RuntimeFeatures.HEALTHY) == 1 &&
+                    "WAITING".equals(DatabaseStartupChecks.status(c.app).getString("feature." + RuntimeFeatures.DATABASE)),
+                    "last configuration retry loads independent feature and reports cold database WAITING");
+            check(Handler.pending() == 1 && Handler.nextDelay() == 250,
+                    "configuration exhaustion must not consume the database's wait window");
+            gp0.j1.ready();
+            c.tick(250);
+            check(RuntimeFeatures.successes(RuntimeFeatures.DATABASE) == 1 && Handler.pending() == 0,
+                    "database becomes usable on its own retry without user interaction");
+            c.loaded();
+        }
+    }
+
+    private static void permissionCheckFailure() throws Exception {
+        try (var c = new Case(10123)) {
+            c.app.grantCheckFailed = true;
+            c.start(); c.loaded();
+            check(c.app.broadcasts == 1, "failed cached-grant check still takes the fixed-host handshake");
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        int rounds = Integer.parseInt(args[0]);
+        for (int round = 0; round < rounds; round++) {
+            int uid = round % 2 == 0 ? 10123 : 9910123;
+            coldProvider(uid);
+            transientGrant(uid);
+        }
+        System.out.println("PASS " + (rounds * 2) + " cold provider/grant rounds across distinct profile fixtures without a settings callback");
+        lateReplyAndClose(); hardDenialStops(); existingGrantFastPath(); permissionCheckFailure(); orderedCompletion();
+        independentDependencyWindow();
+        System.out.println("PASS bounded cold configuration recovery, one-shot grant/late disposal, ordered fallback and independent database wait window");
+    }
+}
