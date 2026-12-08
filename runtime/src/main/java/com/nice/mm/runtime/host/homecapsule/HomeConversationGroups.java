@@ -19,19 +19,24 @@ final class HomeConversationGroups {
             throw new NoSuchFieldException("Homepage render sequence");
     }
 
+    boolean supports(Object adapter) { return adapterType.isInstance(adapter); }
+
     int edges(Object adapter, int position) throws IllegalAccessException {
-        // Other adapters may read a live database cursor in getItem. Do not probe them on UI.
-        // Capsule mode retains its legacy adapter; card mode fails closed on an unverified source.
-        if (!adapterType.isInstance(adapter))
-            throw new IllegalStateException("Unsupported homepage card source");
+        // The adapter may be installed before its first snapshot, or layout may still
+        // expose positions from the previous snapshot. Neither invalidates the owner.
         Object data = source.get(adapter);
         Object value = data == null ? null : entries.get(data);
-        if (!(value instanceof List<?> rows) || position < 0 || position >= rows.size())
-            throw new IllegalStateException("Unavailable homepage card position");
-        boolean top = pinned.getBoolean(rows.get(position));
+        if (!(value instanceof List<?> rows) || position < 0 || position >= rows.size()) return SINGLE;
+        Object current = rows.get(position);
+        if (!pinned.getDeclaringClass().isInstance(current)) return SINGLE;
+        boolean top = pinned.getBoolean(current);
         int edges = 0;
-        if (position == 0 || pinned.getBoolean(rows.get(position - 1)) != top) edges |= FIRST;
-        if (position + 1 == rows.size() || pinned.getBoolean(rows.get(position + 1)) != top) edges |= LAST;
+        if (position == 0 || !sameGroup(rows.get(position - 1), top)) edges |= FIRST;
+        if (position + 1 == rows.size() || !sameGroup(rows.get(position + 1), top)) edges |= LAST;
         return edges;
+    }
+
+    private boolean sameGroup(Object entry, boolean top) throws IllegalAccessException {
+        return pinned.getDeclaringClass().isInstance(entry) && pinned.getBoolean(entry) == top;
     }
 }

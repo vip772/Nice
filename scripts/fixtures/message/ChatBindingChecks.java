@@ -209,8 +209,10 @@ public final class ChatBindingChecks {
     }
 
     private static void textColorSuccessObservers() throws Throwable {
-        Method target=full();
-        for(String related:List.of("message_details","mention_extension","swipe_quote"))
+        Method fullTarget = full();
+        for (Method target : List.of(fullTarget, payload()))
+        for (String related : target.equals(fullTarget)
+                ? List.of("message_details", "mention_extension", "swipe_quote") : List.of("message_details"))
             for(boolean colorFirst:new boolean[]{false,true}) for(boolean colorCloseFirst:new boolean[]{false,true})
                 try(var services=new RuntimeServices(api(),ignored->{})) {
                     int[] count={0,0};
@@ -236,7 +238,7 @@ public final class ChatBindingChecks {
                         (colorCloseFirst?c:p).close();(colorCloseFirst?p:c).close();released(services);
                     }
                 }
-        System.out.println("PASS production success-only text-colour subscription with details/mention/swipe: both enable/close orders, 20 binds and 20 reopen cycles per combination, original native failure and zero residue");
+        System.out.println("PASS production success-only text-colour subscription on full/payload with applicable details/mention/swipe: both enable/close orders, 20 binds and 20 reopen cycles per combination, original native failure and zero residue");
     }
 
     public static void main(String[] args) throws Throwable {orders();semantics();failures();threeOwners();textColorContract();textColorSuccessObservers();}

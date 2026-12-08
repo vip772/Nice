@@ -56,7 +56,8 @@ public final class MessageTextColorSettingChecks {
         var budget = new FeatureResourcePlan(FeatureDefinitions.all());
         check(budget.budget(MessageTextColorSettings.ID).cacheBytes() == MessageTextColorSettings.STATE_BYTES,
                 "state budget");
-        check(budget.budget(MessageTextColorSettings.ID).handles() == 4
+                check(budget.budget(MessageTextColorSettings.ID).handles() == 5
+                && budget.budget(MessageTextColorSettings.ID).afterTargets() == 2
                 && budget.budget(MessageTextColorSettings.ID).ownedHandles() == 3,
                 "lifecycle budget");
         System.out.println("PASS message text colour settings: default off, five INCLUDE settings, normalization, backup/migration, catalog and declared budget");

@@ -120,8 +120,11 @@ public final class HomeCapsuleRuntime implements DeferredCleanup, java.util.func
                 if (active() && Looper.myLooper() == Looper.getMainLooper()
                         && result instanceof View row && call.argument(2) instanceof ListView list
                         && LIST.equals(list.getClass().getName())) {
-                    try { if (trackList(list)) decorate(row, list, call.receiver(), ((Number) call.argument(0)).intValue()); }
-                    catch (RuntimeException failure) { fail(failure); }
+                    try {
+                        Object adapter = call.receiver();
+                        if (card && !groups.supports(adapter)) releaseRow(row);
+                        else if (trackList(list)) decorate(row, list, adapter, ((Number) call.argument(0)).intValue());
+                    } catch (RuntimeException failure) { fail(failure); }
                 }
                 return result;
             });
@@ -154,7 +157,7 @@ public final class HomeCapsuleRuntime implements DeferredCleanup, java.util.func
     private void visit(View view, int[] remaining, int depth) {
         if (!active() || depth > 32 || --remaining[0] < 0) return;
         if (view instanceof ListView list) {
-            if (LIST.equals(list.getClass().getName()) && trackList(list)) decorateVisible(list);
+            if (LIST.equals(list.getClass().getName())) decorateVisible(list);
             return; // Never scan message, contact or list-item subtrees.
         }
         if (view instanceof ViewGroup group)
@@ -202,12 +205,25 @@ public final class HomeCapsuleRuntime implements DeferredCleanup, java.util.func
                 adapter = wrapper.getWrappedAdapter();
             }
         }
+        if (card && !groups.supports(adapter)) {
+            // No grouping contract for a legacy or not-yet-installed adapter. Keep
+            // native visuals and clear only cards that this generation already owned.
+            if (lists.containsKey(list)) {
+                for (int i = 0; active() && i < list.getChildCount(); i++) releaseRow(list.getChildAt(i));
+            }
+            return;
+        }
+        if (!trackList(list)) return;
         for (int i = 0; active() && i < list.getChildCount(); i++)
             decorate(list.getChildAt(i), list, adapter, offset + i);
     }
 
     private void decorate(View row, ListView list, Object adapter, int position) {
-        if (!active() || row.getId() != ROW && row.getId() != FOLDER_ROW) return;
+        if (!active()) return;
+        if (row.getId() != ROW && row.getId() != FOLDER_ROW) {
+            releaseRow(row);
+            return;
+        }
         int edges = HomeConversationGroups.SINGLE;
         if (card) {
             try { edges = groups.edges(adapter, position); }
@@ -234,6 +250,14 @@ public final class HomeCapsuleRuntime implements DeferredCleanup, java.util.func
         rows.put(row, Boolean.TRUE);
         row.setTag(ROW_TAG, state); // Retain rollback obligation before any fallible UI writes.
         state.install(row, list, edges);
+    }
+
+    private void releaseRow(View row) {
+        if (row.getTag(ROW_TAG) instanceof RowState state && state.owner.get() == this) {
+            state.restore(row);
+            if (state.shadow != null) shadows.remove(state.shadow);
+            rows.remove(row);
+        }
     }
 
     private void releaseList(ListView list) {

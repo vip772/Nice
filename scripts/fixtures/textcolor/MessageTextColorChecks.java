@@ -38,6 +38,10 @@ public final class MessageTextColorChecks {
     private static Method target() throws Exception {
         return com.tencent.mm.ui.chatting.adapter.k.class.getMethod("E0", vv5.s0.class, int.class);
     }
+    private static Method payload() throws Exception {
+        return com.tencent.mm.view.recyclerview.WxRecyclerAdapter.class.getMethod(
+                "F0", vv5.s0.class, int.class, List.class);
+    }
     public static class FaultText extends TextView {
         public boolean failText, failLink, failRestore;
         public FaultText() { super(APP); }
@@ -85,19 +89,24 @@ public final class MessageTextColorChecks {
             registry.apply(values,3180); Handler.drain(); registry.apply(values,3180); Handler.drain();
         }
         void bind(Row row) throws Throwable {
-            var hook = nativeHooks.get(target()); check(hook != null,"exact full hook installed");
+            bind(row, row.adapter, target(), () -> {});
+        }
+        void bind(Row row, Object receiver, Method method, Runnable nativeBind) throws Throwable {
+            var hook = nativeHooks.get(method); check(hook != null,"exact bind hook installed: " + method.getName());
+            var args = method.getParameterCount() == 2 ? List.of(row.holder, 0)
+                    : List.of(row.holder, 0, List.of("fixture-payload"));
             int[] calls = {0};
             var chain = (XposedInterface.Chain) Proxy.newProxyInstance(getClass().getClassLoader(),
-                    new Class<?>[]{XposedInterface.Chain.class}, (self, method, args) -> switch (method.getName()) {
-                        case "getThisObject" -> row.adapter;
-                        case "getArgs" -> Arrays.asList(row.holder, 0);
-                        case "proceed", "proceedWith" -> { check(++calls[0] == 1,"host once"); yield null; }
-                        default -> throw new AssertionError(method);
+                    new Class<?>[]{XposedInterface.Chain.class}, (self, operation, unused) -> switch (operation.getName()) {
+                        case "getThisObject" -> receiver;
+                        case "getArgs" -> args;
+                        case "proceed", "proceedWith" -> { check(++calls[0] == 1,"host once"); nativeBind.run(); yield null; }
+                        default -> throw new AssertionError(operation);
                     });
             Throwable[] failure = {null};
             Looper.onMain(() -> { try { hook.intercept(chain); } catch(Throwable error) { failure[0] = error; } });
             if (failure[0] != null) throw failure[0];
-            check(calls[0] == 1,"native full binding executed");
+            check(calls[0] == 1,"native binding executed");
         }
         void healthy() {
             for (Throwable error : errors) error.printStackTrace();
@@ -162,6 +171,42 @@ public final class MessageTextColorChecks {
         com.tencent.mm.ui.gk.darkMode = false;
         Resources.CONFIG.uiMode = 16;
         System.out.println("PASS WeChat-owned dark mode takes precedence over mismatched platform uiMode");
+    }
+
+    private static void darkPayloadAndNativeRebind() throws Throwable {
+        Resources.CONFIG.uiMode = 16;
+        com.tencent.mm.ui.gk.darkMode = true;
+        try (var run = new Run()) {
+            int dark = 0xffeedd66, nativeText = 0xffd5d5d5, nativeLink = 0xff557899;
+            run.values.put(MessageTextColorSettings.LEFT_DARK.id(), "#FFEEDD66,#FFAA9944");
+            run.apply(true);
+            Row row = new Row(803);
+            run.bind(row, new com.tencent.mm.view.recyclerview.WxRecyclerAdapter(), payload(), () -> {});
+            check(row.text.getCurrentTextColor() == ORIGINAL, "inherited payload outside chat remains untouched");
+            run.bind(row, row.adapter, payload(), () -> {});
+            check(row.text.getCurrentTextColor() == dark && row.text.getPaint().getShader() instanceof LinearGradient,
+                    "first payload bind alone applies the WeChat dark colours");
+            Shader nativeShader = new Shader();
+            Runnable reset = () -> {
+                row.text.setTextColor(nativeText);
+                row.text.setLinkTextColor(nativeLink);
+                row.text.getPaint().setShader(nativeShader);
+            };
+            for (Method method : List.of(payload(), target())) {
+                run.bind(row, row.adapter, method, reset);
+                check(row.text.getCurrentTextColor() == dark && row.text.getPaint().linkColor == dark
+                                && row.text.getPaint().getShader() instanceof LinearGradient,
+                        "same row and message must be recoloured after native text/link/shader writes");
+            }
+            run.healthy();
+            run.apply(false);
+            check(row.text.getCurrentTextColor() == nativeText && row.text.getPaint().linkColor == nativeLink
+                            && row.text.getPaint().getShader() == nativeShader,
+                    "disable restores the most recent native baseline exactly");
+        } finally {
+            com.tencent.mm.ui.gk.darkMode = false;
+        }
+        System.out.println("PASS real text-colour owner covers dark payload and native same-message rebind without touching non-chat lists");
     }
 
     private static void failures() throws Throwable {
@@ -305,5 +350,5 @@ public final class MessageTextColorChecks {
         System.out.println("PASS production row scan 512/513 and depth 32/33, voice/quote/VoIP/record branches and positive/absent native metadata reuse");
     }
 
-    public static void main(String[] args) throws Throwable { boundedOptionalReflectionCache(); basic(); hostDarkModeOverridesSystemConfiguration(); failures(); capacity(); stateLimitsAndLateCallbacks(); neatWrapperOwnership(); boundedFallbacksAndBranches(); }
+    public static void main(String[] args) throws Throwable { boundedOptionalReflectionCache(); basic(); hostDarkModeOverridesSystemConfiguration(); darkPayloadAndNativeRebind(); failures(); capacity(); stateLimitsAndLateCallbacks(); neatWrapperOwnership(); boundedFallbacksAndBranches(); }
 }

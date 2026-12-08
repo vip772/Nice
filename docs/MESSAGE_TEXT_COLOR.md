@@ -12,11 +12,11 @@
 
 `MessageTextColorSettings` 五项配置（全部 INCLUDE 备份）→ `SettingsModel.update` / ConfigStore → 原有配置通知 → `HostRuntime.refresh` → `FeatureRegistry.apply` → `RuntimeFeatures` 的 `message_text_color` → `MessageTextColorFeature.install` → `MessageTextColorRuntime.install`。
 
-运行条件：受支持的微信 3180 主进程、宿主 Application/ClassLoader 已就绪、配置开启、资源准入成功。安装在工作线程，资源 ID、ColorStateList 元数据及宿主深色模式方法在安装期解析；精确目标为实例 `com.tencent.mm.ui.chatting.adapter.k.E0(vv5.s0,int):void`，通过原生 API102 的共享成功观察 `context.after` 安装。宿主失败不着色，原异常保持；非主线程回调不操作视图。本轮指定的 8078 APK 仅用于验证宿主深色方法的真实分支，不扩大本功能的版本支持声明。
+运行条件：受支持的微信 3180 主进程、宿主 Application/ClassLoader 已就绪、配置开启、资源准入成功。安装在工作线程，资源 ID、ColorStateList 元数据及宿主深色模式方法在安装期解析；完整绑定 `com.tencent.mm.ui.chatting.adapter.k.E0(vv5.s0,int):void` 与继承的局部绑定 `com.tencent.mm.view.recyclerview.WxRecyclerAdapter.F0(vv5.s0,int,List):void` 通过原生 API102 的共享成功观察 `context.after` 安装，仅接受聊天 adapter 接收者。宿主失败不着色，原异常保持；非主线程回调不操作视图。微信 8.0.78（3180）静态核查不扩大版本支持。
 
 深浅模式优先读取微信自身 `com.tencent.mm.ui.gk.D():boolean`（静态零参方法）；该判定覆盖微信“跟随系统”与独立深色设置。仅当宿主方法缺失、签名不符或调用失败时回退到当前行根视图 `Context.resources.configuration.uiMode`。反射方法只在安装期解析，绑定时不重复查找类／方法。
 
-正常定位使用来源的 full-bind 目标；DEX 备用定位复用 Nice 的能力租约和安装失败回滚，不独立创建定位线程。`MessageTargets.full()` 同时复用于原消息详情绑定，未改变其 full/payload 返回集合。
+通过既有 `MessageTargets.binds()` 定位两条绑定，完整绑定的 DEX 备用定位复用 Nice 能力租约和安装失败回滚，不独立创建线程。同一消息重绑只有在原目标、文字及链接颜色、Nice 所有的渐变均仍有效时才跳过；微信后写时重取原生基线后应用。
 
 ## 业务保留与 Nice 适配
 
@@ -32,7 +32,7 @@ Nice 必需适配：
 
 ## 生命周期与预算
 
-单功能申报 `FeatureBudget(0,4,3,0,0,1,2097152,1,1,0)`，会话槽5。正常4槽：平台回调资源、renderer、延迟缓存包装、成功观察；备用定位租约占第5槽。两个 own 和备用租约最多3个转交，连同after最多4个通用句柄。无私有线程和业务 submit，修改型Hook为0；共享物理Hook沿既有适配器计数。
+单功能申报 `FeatureBudget(0,5,3,0,0,1,2097152,1,2,0)`，会话槽6。正常5槽：平台回调资源、renderer、延迟缓存包装、两条成功观察；备用定位租约占第6槽。两个 own 和备用租约最多3个转交，连同 after 最多5个通用句柄。无私有线程和业务 submit，修改型 Hook 为0；共享适配器仍最多3个物理目标。
 
 - 恢复目标256、绑定根128、弱原生消息128；反射表／集合各256；原生 getter/field 元数据最多64个类，每类7个 getter 和12个 field，包括缺失项。
 - fallback 每次绑定累计512个节点、深度32；对象图最多128对象，集合最多128元素；源码原有3/4层对象图深度保留。资源 ID 的宿主 `findViewById` 内部遍历不计入自定义 fallback 额度，仍需实机评估。
@@ -40,12 +40,12 @@ Nice 必需适配：
 - shader每目标最多2次补测，无轮询；更新回调跨代静态额度256，清理回调1。关闭取消更新，主线程逐项归还。失败保留恢复债务和2MiB计费，下次控制事件重试。
 - `FeatureContext.cache(DeferredCleanup)` 仅在 owner 实际清理完成后释放权重，避免异步或失败清理提前计费归零。
 
-全局防误配缓存上限由96MiB调整为98MiB；新增固定2MiB权重，不缩减任何已有功能额度。按整合前工作树，已有声明100237312字节，加入后102334464字节；98MiB为102760448，余额425984字节。正式数值以本轮 `budget-report.txt` 为准，远端整合后需重新核算。
+初次移植曾将全局缓存上限由96MiB调整为98MiB（历史数值）。本次深色重绑修正不调整缓存，消息文本颜色保持2MiB；当前全局声明779862016B／上限779894784B，余32768B。
 
 2MiB为管理器的保守**权重准入值，不是进程RAM／深堆上界**：状态列表、元数据、回调和表结构的估算见审查。宿主原始 shader、共享 ColorStateList、ClassLoader 图只保存必要恢复引用，没有复制宿主位图；外部引用可能延长宿主资源寿命，因此长期内存／GC和实际 native shader 占用仍须同条件实机测量。
 
 ## 验证与交付边界
 
-验证命令、输入哈希、失败修正、预算和提交状态见 [审查](evidence/message-text-color/REVIEW.md) 与 [交付](evidence/message-text-color/DELIVERY.md)。不运行 Gradle、不构建本地 APK、不操作手机、不跟踪 CI。
+深色与重绑修复见[本次审查](evidence/ui-followup-20261208/REVIEW.md)，初次移植见[审查](evidence/message-text-color/REVIEW.md)与[交付](evidence/message-text-color/DELIVERY.md)。不运行 Gradle、不构建本地 APK、不操作手机、不跟踪 CI。
 
 本地 SDK/JVM 不替代 Android/R8、ART Hook、实际像素和至少60分钟性能验收。关闭／单开／与莫奈及关联功能同开、双向启停、深浅色、搜索／浮窗路径、嵌入会话、横竖屏／大字体和备份恢复后的实际显示，均列实机待验收。

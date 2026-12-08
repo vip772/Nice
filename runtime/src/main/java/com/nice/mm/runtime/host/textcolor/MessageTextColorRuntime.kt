@@ -88,10 +88,14 @@ class MessageTextColorRuntime private constructor(
         // Resolve resource names on the installation worker, never on the first scroll bind.
         messageBodyViewId; voipTextViewId; chatRecordTextViewIds
         hostDarkModeMethod
-        val method = MessageTargets(context, application.classLoader).full()
-        context.after(method) { call ->
-            if (active() && Looper.myLooper() == Looper.getMainLooper()) {
-                runCatching { applyTextColor(call) }.onFailure(context::report)
+        val targets = MessageTargets(context, application.classLoader)
+        val chatAdapter = targets.adapter()
+        for (method in targets.binds()) {
+            context.after(method) { call ->
+                // F0 is inherited by non-chat lists as well. Only the 3180 chat adapter owns this renderer.
+                if (active() && Looper.myLooper() == Looper.getMainLooper() && chatAdapter.isInstance(call.receiver())) {
+                    runCatching { applyTextColor(call) }.onFailure(context::report)
+                }
             }
         }
     }
@@ -171,7 +175,12 @@ class MessageTextColorRuntime private constructor(
         return state.targetViews.isNotEmpty() && state.targetViews.all { reference ->
             reference.get()?.let { view ->
                 val applied = synchronized(appliedViews) { appliedViews[view] }
-                applied != null && applied.complete && view.getTag(TAG_APPLIED) == true
+                val text = applied?.textView?.get()
+                // The native bind can rewrite the text in place while retaining Nice's tags.
+                applied != null && applied.complete && view.getTag(TAG_APPLIED) == true &&
+                    text != null && targetTextView(view) === text &&
+                    text.currentTextColor == applied.appliedColor && text.paint.linkColor == applied.appliedColor &&
+                    (applied.appliedShader == null || text.paint.shader === applied.appliedShader)
             } == true
         }
     }

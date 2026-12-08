@@ -518,13 +518,36 @@ public final class HomeCapsuleChecks {
             }
         }
         try (Run run = new Run()) {
+            var legacy = new com.tencent.mm.ui.conversation.o2();
+            var adapter = new jo5.y0();
+            var row = run.row();
+            run.list.addView(row);
+            run.list.setAdapter(legacy);
             run.values.put(HomeCapsuleSettings.STYLE.id(), HomeCapsuleSettings.CARD);
-            run.apply(true); // Empty adapter: no row means no artificial group.
-            check(run.list.getOverlay().drawables.isEmpty(), "no empty group overlay");
-            run.bind("com.tencent.mm.ui.conversation.o2", run.row());
-            check(!run.context.isActive(), "unverified database adapter fails closed without getItem/I/O");
+            run.apply(true);
+            run.bind("com.tencent.mm.ui.conversation.o2", row);
+            check(row.getTag(TAG) == null && run.list.getOverlay().drawables.isEmpty(),
+                    "unsupported adapter is native without invoking its data source");
+            run.healthy();
+
+            run.apply(false);
+            run.list.setAdapter(adapter);
+            run.list.first = 8;
+            run.apply(true); // Existing children can still expose old positions while the next snapshot is empty.
+            var outline = new Outline(); var rect = new Rect();
+            row.getOutlineProvider().getOutline(row, outline); outline.getRect(rect);
+            check(rect.top == 4 && rect.bottom == 76, "transient visible position uses a complete standalone card");
+            run.healthy();
+            adapter.q.d.addAll(List.of(new jo5.z(true), new jo5.z(true)));
+            run.invoke(binding("jo5.y0"), adapter, new Object[]{0, row, run.list}, () -> row);
+            row.getOutlineProvider().getOutline(row, outline); outline.getRect(rect);
+            check(rect.top == 4 && rect.bottom > 80, "the next valid native bind restores the verified group");
+            run.bind("com.tencent.mm.ui.conversation.o2", row);
+            check(row.getTag(TAG) == null && run.list.getOverlay().drawables.isEmpty(),
+                    "a recycled row on the legacy path releases only the owned card");
+            run.healthy();
         }
-        System.out.println("PASS card actual pin groups, single/all/empty, offscreen/header/recycle/pin changes, both styles and 240 restarts; legacy card source unsupported explicitly");
+        System.out.println("PASS card actual groups, header offsets, transient snapshot, unsupported adapter isolation and unchanged capsule/glass");
     }
     public static void main(String[] args) throws Throwable {
         transparentComposition(); repeatAndRestore(); exactScopeAndForeignWrites(); replayAndFailure(); capacity(); listCapacityAndScope(); shadowAndGlass(); sharing(); cardGroups(); continuousCardEdges();

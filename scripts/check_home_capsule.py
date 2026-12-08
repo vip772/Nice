@@ -48,7 +48,7 @@ fixtures['android/content/res/Resources.java'] = fixtures['android/content/res/R
     'public Configuration getConfiguration(){return new Configuration();}',
     'private final Configuration config=new Configuration();public Configuration getConfiguration(){return config;}')
 fixtures['com/tencent/mm/ui/conversation/o2.java'] = '''package com.tencent.mm.ui.conversation;
-public class o2 {public android.view.View getView(int p,android.view.View v,android.view.ViewGroup g){return v;}}
+public class o2 extends android.widget.BaseAdapter {public android.view.View getView(int p,android.view.View v,android.view.ViewGroup g){return v;}}
 '''
 # Native 3180 fields are explicit memory-only fixtures; getItem must not be consulted.
 fixtures['jo5/y0.java'] = fixtures['jo5/y0.java'].replace(

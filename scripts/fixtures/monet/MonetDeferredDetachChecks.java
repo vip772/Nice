@@ -5,10 +5,13 @@ import android.graphics.drawable.ColorDrawable;
 import android.os.Handler;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowManager;
 import android.view.WindowManagerGlobal;
 import android.view.WindowManagerImpl;
+import android.widget.TextView;
+import com.tencent.mm.ui.widget.imageview.WeImageView;
 import com.nice.mm.core.feature.MonetSettings;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -20,6 +23,8 @@ import static com.nice.mm.runtime.host.monet.MonetRuntimeChecks.color;
 /** Android remove success is not detach; listeners run before native AttachInfo is cleared. */
 public final class MonetDeferredDetachChecks {
     private static final int NATIVE = 0xffededed;
+    private static final int NATIVE_ICON = 0xff07c160;
+    private static final int TAG = 0x7e0f4e41;
     private static void settings(MonetRuntimeChecks.Case c) {
         c.configuration.put(MonetSettings.SOURCE.id(), MonetSettings.CUSTOM);
         c.configuration.put(MonetSettings.MODE.id(), MonetSettings.LIGHT);
@@ -35,6 +40,14 @@ public final class MonetDeferredDetachChecks {
         if (suite.equals("all") || suite.equals("bars")) barsIdentity();
         if (suite.equals("all") || suite.equals("ordinary-stop")) ordinaryStop();
         if (suite.equals("all") || suite.equals("weak-owner")) weakOwner();
+        if (suite.equals("all") || suite.equals("removed-child")) {
+            removedChild(false);
+            removedChild(true);
+        }
+        if (suite.equals("all") || suite.equals("view-limit")) {
+            viewLimit(false);
+            viewLimit(true);
+        }
     }
     private static MonetServices owner() throws Exception {
         Field field = MonetServices.class.getDeclaredField("installed"); field.setAccessible(true);
@@ -197,6 +210,8 @@ public final class MonetDeferredDetachChecks {
         try (var c = new MonetRuntimeChecks.Case()) {
             settings(c); c.enable(); c.app.resume(c.activity); c.pump();
             long baseline = c.resources.cacheBytes.used(); Page page = page(c);
+            View child = surface(page.activity()); page.root().addView(child); c.pump();
+            check(child.getTag(TAG) != null && color(child) != NATIVE, "old window owns a live child before weak owner expiry");
             int applied = color(page.root()); MonetServices service = owner();
             Field windows = MonetServices.class.getDeclaredField("windows"); windows.setAccessible(true);
             boolean found = false;
@@ -207,10 +222,14 @@ public final class MonetDeferredDetachChecks {
                 }
             }
             check(found, "exact old-window metadata exists before its weak Activity disappears");
-            Object state = page.root().getTag(0x7e0f4e41);
+            Object state = page.root().getTag(TAG);
             check(state != null, "exit root has a paid original-color journal"); clearActivity(state);
-            page.manager().removeView(page.root()); Handler.drain();
+            clearActivity(child.getTag(TAG));
+            page.manager().removeView(page.root());
+            page.root().removeView(child); Handler.drain();
             // This is explicit weak-reference expiry, not a claim of forced device GC timing.
+            check(child.getTag(TAG) == null && color(child) == NATIVE,
+                    "the removed child no longer belongs to the attached exit, even with an expired Activity");
             check(page.root().isAttachedToWindow() && color(page.root()) == applied,
                     "weak Activity expiry cannot restore a still-attached exit root early");
             page.manager().fixtureDetach(page.root()); Handler.drain();
@@ -224,6 +243,114 @@ public final class MonetDeferredDetachChecks {
         }
         System.out.println("PASS weak Activity expiry keeps exit frames and actual detach releases exact root/bar ownership");
     }
+    private static View surface(Activity activity) {
+        var view = new View(activity);
+        view.setBackground(new ColorDrawable(NATIVE));
+        return view;
+    }
+
+    private static void removedChild(boolean exiting) {
+        try (var c = new MonetRuntimeChecks.Case()) {
+            settings(c); c.enable(); c.app.resume(c.activity); c.pump();
+            long baseline = c.resources.cacheBytes.used();
+            Page page = page(c);
+            long pageOnly = c.resources.cacheBytes.used();
+            int applied = color(page.root());
+            var group = new ViewGroup(page.activity());
+            View leaf = surface(page.activity()); group.addView(leaf);
+            page.root().addView(group); c.pump();
+            check(color(leaf) != NATIVE && leaf.getTag(TAG) != null && c.resources.cacheBytes.used() > pageOnly,
+                    "subtree descendant has a retained original color and charge");
+            if (exiting) page.manager().removeView(page.root());
+            else c.app.stop(page.activity());
+            // The Decor's scheduled walk no longer contains this subtree.
+            page.root().removeView(group);
+            Handler.drain();
+            check(color(leaf) == NATIVE && leaf.getTag(TAG) == null, "removal retires a subtree from its stopped/exit window");
+            check(exiting ? color(page.root()) == applied : color(page.root()) == NATIVE,
+                    "ordinary stop restores attached content; a native exit preserves its own frames");
+            check(c.resources.cacheBytes.used() == (exiting ? pageOnly : baseline) && Handler.pending() == 0,
+                    "only actual native restoration frees the child's weighted journal, without polling");
+            if (!exiting) page.manager().removeView(page.root());
+            page.manager().fixtureDetach(page.root()); Handler.drain();
+            check(c.resources.cacheBytes.used() == baseline, "actual detach repays the remaining exit ownership");
+        }
+        System.out.println("PASS removed subtree from " + (exiting ? "deferred exit" : "ordinary stopped window"));
+    }
+
+    private static int journalSize(MonetServices service) throws Exception {
+        Field journal = MonetServices.class.getDeclaredField("journal"); journal.setAccessible(true);
+        return ((List<?>) journal.get(service)).size();
+    }
+
+    private static int viewLimitReports(MonetRuntimeChecks.Case c) {
+        return (int) c.resources.errors.stream().filter(error ->
+                error.getClass().getSimpleName().equals("ViewCapacityExceeded")).count();
+    }
+
+    private static void viewLimit(boolean failRestore) throws Exception {
+        try (var c = new MonetRuntimeChecks.Case()) {
+            settings(c); c.enable(); c.app.resume(c.activity); c.pump();
+            Page page = page(c);
+            var obsolete = new TextView(page.activity());
+            int nativeText = obsolete.getTextColors().getDefaultColor();
+            page.root().addView(obsolete); c.pump();
+            check(obsolete.getTag(TAG) != null && obsolete.getTextColors().getDefaultColor() != nativeText,
+                    "an old view has real restore work before reaching capacity");
+            MonetServices service = owner();
+            // Use genuinely painted small icon states so journal slots, not bytes or the per-frame batch limit, run out.
+            for (int remaining = MonetServices.MAX_VIEWS - journalSize(service); remaining > 0;) {
+                int count = Math.min(remaining, 160);
+                var group = new ViewGroup(c.activity);
+                for (int index = 0; index < count; index++) group.addView(new WeImageView(c.activity));
+                c.root.addView(group); ViewTreeObserver.drawAll();
+                remaining -= count;
+                check(journalSize(service) == MonetServices.MAX_VIEWS - remaining, "paint batch acquires actual journal entries");
+            }
+            var survivor = (WeImageView) ((ViewGroup) c.root.getChildAt(0)).getChildAt(0);
+            int survivorColor = survivor.getIconColor();
+            check(survivorColor != NATIVE_ICON && c.resources.errors.isEmpty() && Handler.pending() == 0,
+                    "exact slot limit is valid; visible native writes remain independently owned");
+
+            page.manager().removeView(page.root());
+            obsolete.failText = failRestore;
+            page.root().removeView(obsolete);
+            var replacement = new WeImageView(c.activity); c.root.addView(replacement);
+            ViewTreeObserver.drawAll();
+            check(journalSize(service) == MonetServices.MAX_VIEWS && replacement.getTag(TAG) == null
+                            && replacement.getIconColor() == NATIVE_ICON && viewLimitReports(c) == 0,
+                    "a full journal rejects the whole draw without claiming exhaustion before queued restoration");
+            Handler.drain();
+            if (failRestore) {
+                check(c.resources.errors.stream().anyMatch(IllegalStateException.class::isInstance)
+                                && viewLimitReports(c) == 1 && journalSize(service) == MonetServices.MAX_VIEWS
+                                && obsolete.getTag(TAG) != null && ViewTreeObserver.pending() == 0,
+                        "failed restore keeps the slot paid and reports genuine exhaustion, without firing a redraw");
+                obsolete.failText = false;
+            } else {
+                check(journalSize(service) == MonetServices.MAX_VIEWS - 1 && obsolete.getTag(TAG) == null
+                                && obsolete.getTextColors().getDefaultColor() == nativeText && ViewTreeObserver.pending() == 1,
+                        "successful compare-restore frees one slot and re-arms one active draw");
+                ViewTreeObserver.drawAll();
+                check(journalSize(service) == MonetServices.MAX_VIEWS && replacement.getIconColor() != NATIVE_ICON
+                                && c.resources.errors.isEmpty() && ViewTreeObserver.pending() == 0,
+                        "retry uses ordinary admission; recoverable capacity pressure is not logged as exhaustion");
+                var extra = new WeImageView(c.activity); c.root.addView(extra); ViewTreeObserver.drawAll();
+                check(extra.getTag(TAG) == null && extra.getIconColor() == NATIVE_ICON && viewLimitReports(c) == 1,
+                        "hard capacity refusal still reports when there is no retirement to free space");
+            }
+            check(survivor.getIconColor() == survivorColor && survivor.getTag(TAG) != null
+                            && Handler.pending() == 0 && ViewTreeObserver.pending() == 0,
+                    "no live state eviction and no repeated or delayed draw loop");
+            page.manager().fixtureDetach(page.root());
+            c.disable();
+            check(obsolete.getTag(TAG) == null && obsolete.getTextColors().getDefaultColor() == nativeText
+                            && survivor.getIconColor() == NATIVE_ICON && replacement.getIconColor() == NATIVE_ICON,
+                    "explicit feature close restores all remaining original values, including failed cleanup debt");
+        }
+        System.out.println("PASS full view journal: " + (failRestore ? "failure retains accounting" : "retire/re-admit and hard refusal"));
+    }
+
     private static void ordinaryStop() {
         try (var c = new MonetRuntimeChecks.Case()) {
             settings(c); c.enable(); c.app.resume(c.activity); c.pump(); c.app.stop(c.activity); c.pump();

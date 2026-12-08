@@ -255,6 +255,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         WeakReference<View> pendingChatMount;
         boolean chatShown, chatStructureDirty, boundaryDirty, completingPreDraw, mountDrawPending;
         boolean stopped, removed, exitDeferred;
+        int waitingViewSlots;
         int status, navigation, appliedStatus, appliedNavigation, originalLightFlags, appliedLightFlags;
         boolean applied, appliedDrawnStatus, appliedDrawnNavigation;
         WeakReference<View> drawnStatusFrame, drawnNavigationFrame;
@@ -772,8 +773,10 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             Object result = call.proceed();
             if (writing == 0 && active() && onMain() && call.receiver() instanceof View parent
                     && call.argument(0) instanceof View child) {
-                Bars owner = windowFor(parent);
-                if (owner != null && (ownedState(child) != null || child instanceof ViewGroup)) scheduleRetirement(child, owner);
+                if (ownedState(child) != null || child instanceof ViewGroup) {
+                    Bars owner = retirementWindowFor(parent);
+                    if (owner != null) scheduleRetirement(child, owner);
+                }
             }
             return result;
         });
@@ -2581,17 +2584,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         } catch (RuntimeException failure) { feature.report(failure); exitWatchRefused = true; }
         // AOSP notifies listeners before clearing AttachInfo. The existing posted retirement
         // runs after that native dispatch, never compare-restores in the detach callback itself.
-        if (active()) {
-            if (watch.bars.activity.get() != null) scheduleRetirement(decor, watch.bars);
-            else {
-                // Token-owned application-context windows can outlive their weak Activity.
-                // The exact detach event still owns a bounded journal sweep and old Window bars.
-                retirementDirty = true;
-                if (!retirementPending) {
-                    retirementPending = true; retirementPass++; main.post(retirement);
-                }
-            }
-        }
+        if (active()) scheduleRetirement(decor, watch.bars);
     }
 
     private void drainExitWatches() {
@@ -2619,14 +2612,13 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             if ((bars.removed || bars.exitDeferred) && (decor == null || !decor.isAttachedToWindow())) unregisterWindow(bars);
         }
         retirementDirty = true;
-        if (!retirementPending) {
-            retirementPending = true; retirementPass++; main.post(retirement);
-        }
+        enqueueRetirement();
     }
 
     private void unregisterWindow(Bars owner) {
         owner.stopped = true;
         owner.removed = true;
+        owner.waitingViewSlots = 0;
         clearAdapterParents(owner);
         unwatchWindowSize(owner);
         removeDraw(owner);
@@ -2694,6 +2686,15 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             if (bars.decor.get() == decor && validRegisteredWindow(activity, decor)) return bars;
         }
         return null;
+    }
+
+    private Bars retirementWindowFor(View parent) {
+        // A stopped or exiting window cannot paint, but native removals from it still
+        // own cleanup. The child may already be absent from the scheduled Decor walk.
+        View decor = parent.getRootView();
+        for (Bars owner : windows) if (owner.decor.get() == decor) return owner;
+        ExitWatch watch = exitWatch(decor);
+        return watch == null ? null : watch.bars;
     }
 
     private Bars resolveWindow(View view) {
@@ -2904,6 +2905,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         roots.removeIf(root -> !root.retiring && root.activity.get() == activity);
         for (Bars owner : windows) if (owner.activity.get() == activity) {
             owner.stopped = true;
+            owner.waitingViewSlots = 0;
             unwatchWindowSize(owner);
             View decor = owner.decor.get();
             if (decor != null) {
@@ -3073,6 +3075,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             traceBatch("invalid_owner", owner, 0, 0);
             return false;
         }
+        owner.waitingViewSlots = 0;
         drawingBatch = true;
         batchWindow = owner;
         try {
@@ -3167,7 +3170,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                 return false;
             }
             prune();
-            if (!admitBatch(visibleBatch)) {
+            if (!admitBatch(owner, visibleBatch)) {
                 traceBatch("rejected", owner, inspected, visibleBatch.size());
                 return false;
             }
@@ -3209,7 +3212,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         }
     }
 
-    private boolean admitBatch(List<View> batch) {
+    private boolean admitBatch(Bars owner, List<View> batch) {
         long bytes = 0;
         int views = 0;
         for (View view : batch) {
@@ -3256,7 +3259,13 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             if (surfaces && text && isChatFooterPanel(view, view.getBackground()))
                 bytes += missingNative(state, NativeColor.FOOTER_PANEL);
         }
-        if (journal.size() + views > MAX_VIEWS) { reportLimit(Limit.VIEWS); return false; }
+        if (views > MAX_VIEWS - journal.size()) {
+            owner.waitingViewSlots = views;
+            // A queued retirement already owns these slots until restore succeeds.
+            // Report exhaustion only if that bounded work cannot provide the space.
+            if (!retirementPending) reportLimit(Limit.VIEWS);
+            return false;
+        }
         if (retainedBytes + bytes > JOURNAL_BYTES) { reportLimit(Limit.BYTES); return false; }
         if (bytes == 0) return true;
         Object probe = new Object();
@@ -3438,9 +3447,16 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     }
 
     private void scheduleRetirement(View view, Bars owner) {
-        Activity activity = owner.activity.get();
         View decor = owner.decor.get();
-        if (activity == null || decor == null) return;
+        if (decor == null) return;
+        Activity activity = owner.activity.get();
+        if (activity == null) {
+            // Token-owned windows can outlive their weak Activity. Both child removal
+            // and Decor detach still use the existing bounded compare-restore sweep.
+            retirementDirty = true;
+            enqueueRetirement();
+            return;
+        }
         boolean queued = false;
         for (Root root : roots) if (root.retiring && root.windowRoot.get() == decor) {
             View previous = root.view.get();
@@ -3452,6 +3468,10 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             if (rootCount() < MAX_ROOTS) roots.addLast(new Root(view, activity, decor, true));
             else retirementDirty = true; // Rare queue overflow retains one event-driven fallback sweep.
         }
+        enqueueRetirement();
+    }
+
+    private void enqueueRetirement() {
         if (!retirementPending) {
             retirementPending = true;
             retirementPass++;
@@ -3527,6 +3547,25 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         boolean queued = roots.stream().anyMatch(root -> root.retiring);
         if (retiringRoot != null || queued || retirementCursor >= 0 || retirementDirty) main.postDelayed(retirement, 16);
         else retirementPending = false;
+        resumeViewAdmissions();
+    }
+
+    private void resumeViewAdmissions() {
+        int available = MAX_VIEWS - journal.size();
+        for (Bars owner : windows) {
+            if (owner.waitingViewSlots == 0 || owner.stopped || owner.removed) continue;
+            View decor = owner.decor.get();
+            if (!validRegisteredWindow(owner, owner.activity.get(), decor) || !decor.isAttachedToWindow()) continue;
+            if (owner.waitingViewSlots > available) {
+                if (!retirementPending) reportLimit(Limit.VIEWS);
+                continue;
+            }
+            // Re-arm the existing dirty batch once after room is actually available.
+            // No polling, eviction of live records or bypass of the admission check.
+            owner.waitingViewSlots = 0;
+            owner.boundaryDirty = true;
+            scheduleDraw(owner, decor);
+        }
     }
 
     private boolean attachedExit(View view, Activity activity, View decor) {
@@ -5097,11 +5136,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             // observer. Detached obsolete windows no longer need that final signal.
             windows.removeIf(bars -> bars.activity.get() == null || bars.activity.get() == activity
                     && (bars.decor.get() == null || !bars.decor.get().isAttachedToWindow()));
-            if (!retirementPending) {
-                retirementPending = true;
-                retirementPass++;
-                main.post(retirement);
-            }
+            enqueueRetirement();
         }
         prune();
     }

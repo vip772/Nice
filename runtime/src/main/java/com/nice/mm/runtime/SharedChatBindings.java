@@ -77,7 +77,7 @@ final class SharedChatBindings {
         boolean payload = owner.equals("com.tencent.mm.view.recyclerview.WxRecyclerAdapter") && target.getName().equals("F0")
                 && Arrays.equals(args, new String[]{"vv5.s0", "int", "java.util.List"});
         return feature.equals("message_details") && (item || full || payload)
-                || feature.equals("message_text_color") && full
+                || feature.equals("message_text_color") && (full || payload)
                 || feature.equals("message_bubble") && item
                 || feature.equals("chat_time_style") && item
                 || feature.equals("anti_recall") && item

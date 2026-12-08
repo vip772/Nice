@@ -1,0 +1,88 @@
+{
+  "baseline": "f15920f7a4f96d51f3ca87173f7502a59878a110",
+  "branch": "dev",
+  "version": "1.0.139 (148)",
+  "jdk": "/usr/lib/jvm/java-17-openjdk-arm64",
+  "backup": "/storage/emulated/0/1-Nice备份/ui-followup-20261208-ZnxR6h",
+  "checks": [
+    {
+      "command": "NICE_MESSAGE_WORK=$WORK/message python3 -u scripts/check_message_details.py",
+      "exit": 1,
+      "result": "中间记录：脚本的 512MiB Kotlin 堆不足；没有执行到行为断言",
+      "log": "checks/text.log"
+    },
+    {
+      "command": "PATH=$WORK/jdk-heap:$JDK17/bin:$PATH NICE_MESSAGE_WORK=$WORK/message-v2 python3 -u scripts/check_message_details.py && PATH=$WORK/jdk-heap:$JDK17/bin:$PATH python3 -u scripts/check_message_text_color.py --reuse-message-work $WORK/message-v2",
+      "exit": 0,
+      "result": "临时启动包装仅将 -Xmx512m 提为 832MiB；3180 目标、共享 Hook、深色局部绑定、同消息后写与恢复",
+      "log": "checks/text-v2.log"
+    },
+    {
+      "command": "python3 scripts/check_home_capsule.py --sdk-classes $WORK/sdk --work $WORK/home",
+      "exit": 1,
+      "result": "中间记录：旧 o2 JVM 替身未继承 BaseAdapter；修正替身，未放松生产条件或断言",
+      "log": "checks/home.log"
+    },
+    {
+      "command": "python3 -u scripts/check_monet.py --deferred-detach all",
+      "exit": 1,
+      "result": "中间记录：专项夹具改读现有替身中的 ColorStateList，不修改生产恢复条件",
+      "log": "checks/monet.log"
+    },
+    {
+      "command": "NICE_SDK_OUTPUT=$WORK/sdk-final python3 -u scripts/check_payment_page_sdk.py",
+      "exit": 0,
+      "result": "最终 1027 个生产输入；SDK/API102/Compose 编译，无输入漂移",
+      "log": "checks/sdk-final.log"
+    },
+    {
+      "command": "python3 -u scripts/check_home_capsule.py --sdk-classes $WORK/sdk-final --work $WORK/home-final",
+      "exit": 0,
+      "result": "最终首页 59615 条断言，覆盖已核实分组、暂态和不支持的 adapter 隔离",
+      "log": "checks/home-final.log"
+    },
+    {
+      "command": "python3 -u scripts/check_monet.py --deferred-detach all",
+      "exit": 0,
+      "result": "原生移除/实际 detach 回收、满额复准入、真超限及失败保留计费",
+      "log": "checks/monet-v2.log"
+    },
+    {
+      "command": "python3 -u scripts/check_project.py",
+      "exit": 0,
+      "result": "项目守卫、核心与关联 JVM 检查；包括莫奈完整回归及 80 轮前景交接",
+      "log": "checks/project.log"
+    },
+    {
+      "command": "python3 -u scripts/check_monet.py --production-revision f15920f --deferred-detach removed-child",
+      "exit": 1,
+      "result": "预期负例：基准源码丢失停止窗口已移除子树的恢复责任",
+      "log": "checks/monet-old-child.log"
+    },
+    {
+      "command": "python3 -u scripts/check_monet.py --production-revision f15920f --deferred-detach view-limit",
+      "exit": 1,
+      "result": "预期负例：基准满额时直接报告，未等待已经移除的旧视图回收",
+      "log": "checks/monet-old-limit.log"
+    },
+    {
+      "command": "javac --release 17 … BudgetDump.java; java -cp … BudgetDump (Git 基准 FeatureDefinitions 与工作树 SDK 产物)",
+      "exit": 0,
+      "result": "资源计划 ABI/声明核对；全局缓存和三个物理共享目标上限不变",
+      "log": "checks/budget.log"
+    },
+    {
+      "command": "git diff --check && git diff --cached --check",
+      "exit": 0,
+      "result": "工作树和暂存区差异格式通过",
+      "log": "checks/diff.log"
+    }
+  ],
+  "real_device_accepted": 0,
+  "real_device_items": 3,
+  "not_run": [
+    "Gradle/Android/R8/APK",
+    "ART 和真实像素",
+    "同条件 60 分钟内存和帧耗时"
+  ]
+}
