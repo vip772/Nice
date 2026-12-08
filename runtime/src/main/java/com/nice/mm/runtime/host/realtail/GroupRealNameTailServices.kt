@@ -132,9 +132,18 @@ internal class GroupRealNameTailServices private constructor(
             AutoCloseable { application.unregisterActivityLifecycleCallbacks(lifecycle) }
         }
         feature.modify(contract.binder) { call ->
+            // Tail wraps MemberTitle on this target. Retire the old member before the inner
+            // owner tries to attach the new identity to the same native nickname view.
+            val view = if (active() && Looper.myLooper() == Looper.getMainLooper()) {
+                try {
+                    contract.view(call.argument(0))?.also { current ->
+                        rows.binding(current)?.let { remove(current, it) }
+                    }
+                } catch (failure: Throwable) { feature.report(failure); null }
+            } else null
             val result = call.proceed()
-            if (active() && Looper.myLooper() == Looper.getMainLooper()) {
-                try { bound(call) } catch (failure: Throwable) { feature.report(failure) }
+            if (view != null && active()) {
+                try { bound(call, view) } catch (failure: Throwable) { feature.report(failure) }
             }
             result
         }
@@ -196,9 +205,7 @@ internal class GroupRealNameTailServices private constructor(
         verifyAccountSoon(force = false)
     }
 
-    private fun bound(call: com.nice.mm.core.feature.FeatureInvocation) {
-        val view = contract.view(call.argument(0)) ?: return
-        rows.binding(view)?.let { old -> remove(view, old) }
+    private fun bound(call: com.nice.mm.core.feature.FeatureInvocation, view: TextView) {
         val chat = call.argument(1) ?: return
         val room = contract.room(chat)
         val member = call.argument(3) as? String ?: return

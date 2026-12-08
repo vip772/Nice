@@ -37,10 +37,10 @@ internal class Row(val member:String="wxid_fixture_member") {
 internal fun spans(row:Row,name:String):List<Any> = (row.view.text as? android.text.Spanned)?.getSpans(0,row.view.text.length,Any::class.java)?.filter{it.javaClass.simpleName==name}.orEmpty()
 internal fun clicks(row:Row):List<ClickableSpan> = (row.view.text as? android.text.Spanned)?.getSpans(0,row.view.text.length,ClickableSpan::class.java)?.toList().orEmpty()
 internal fun hasNativeMarker(row:Row)= (row.view.text as? android.text.Spanned)?.getSpans(0,row.view.text.length,Any::class.java)?.any{it===row.nativeMarker}==true
-internal fun bind(h:RealTailInstallationHarness,row:Row) {
+internal fun bind(h:RealTailInstallationHarness,row:Row,member:String=row.member) {
  val result=Any()
- val call=h.nativeApi.call(binder,com.tencent.mm.ui.chatting.viewitems.b0(),arrayOf(row.holder,row.chat,row.message,row.member)){receiver,args->
-  expect(receiver is com.tencent.mm.ui.chatting.viewitems.b0 && args[0]===row.holder && args[1]===row.chat && args[2]===row.message && args[3]==row.member,"Native bind receiver/argument identity")
+ val call=h.nativeApi.call(binder,com.tencent.mm.ui.chatting.viewitems.b0(),arrayOf(row.holder,row.chat,row.message,member)){receiver,args->
+  expect(receiver is com.tencent.mm.ui.chatting.viewitems.b0 && args[0]===row.holder && args[1]===row.chat && args[2]===row.message && args[3]==member,"Native bind receiver/argument identity")
   row.view.text=row.nativeText();row.view.visibility=if(row.chat.component.e)android.view.View.VISIBLE else android.view.View.GONE;result
  }
  expect(call.invoke()===result && call.nativeCalls==1,"Shared binder native execution/result identity")
@@ -262,6 +262,9 @@ internal fun titleTailMatrix() {
   val failed=h.nativeApi.call(binder,com.tencent.mm.ui.chatting.viewitems.b0(),arrayOf(row.holder,row.chat,row.message,row.member)){_,_->throw nativeFailure}
   var observed:Throwable?=null;try{failed.invoke()}catch(failure:Throwable){observed=failure}
   expect(observed===nativeFailure && failed.nativeCalls==1 && failed.nativeFailure===nativeFailure,"Native exception identity/once through both interceptors")
+  expect(row.view.text.toString()=="Native nickname" && hasNativeMarker(row)
+      && spans(row,"MemberTitleBadgeSpan").isEmpty() && spans(row,"RealNameTailSpan").isEmpty(),
+      "Failed native rebind retires both old identities without reapplying a decorator")
   bind(h,row)
   disabled(h,W.ENABLED.id(),M.ENABLED.id(),T.ENABLED.id());h.assertRuntimeReleased(W.ID);h.assertRuntimeReleased(M.ID);assertTailReleased(h)
   expect(h.nativeApi.targets().isEmpty() && app.callbacks.isEmpty() && ManualMainQueue.pendingCount()==0,"Both owners have no Hook/lifecycle/main debt")

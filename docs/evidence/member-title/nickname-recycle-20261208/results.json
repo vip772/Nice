@@ -1,0 +1,19 @@
+{
+  "baseline": "75d39f02b747df3283e04e393303863e1d0c6caa",
+  "branch": "dev",
+  "nice_version": {"name": "1.0.139", "code": 148},
+  "native_input": {"package": "com.tencent.mm", "name": "8.0.78", "code": 3180, "dexsql_targets_exit": 0, "dexsql_callers_exit": 0, "smali_exit": 0, "jadx_binder": "context only; p not fully decompiled"},
+  "artifact_dir": "/tmp/nice-member-title-recycle-20261208-wzzxt4",
+  "evidence_backup": "/storage/emulated/0/1-Nice备份/member-title-recycle-20261208/",
+  "checks": [
+    {"command": "python3 -u scripts/check_real_name_tail.py --installation (baseline binder and current recycling fixture)", "exit_code": 1, "result": "expected behavior failure", "log": "old.log", "evidence": "recycled nickname loses its group title on first bind and restores it on the second"},
+    {"command": "NICE_SDK_OUTPUT=$WORK/sdk-final python3 -u scripts/check_payment_page_sdk.py", "exit_code": 0, "log": "sdk-final.log", "report": "sdk-final/validation.json", "production_inputs": 1027, "changed_inputs": 0, "jdk": 17},
+    {"command": "NICE_REALTAIL_SDK_CLASSES=$WORK/sdk-final/runtime NICE_REALTAIL_WORK=$WORK/integration-final python3 -u scripts/check_real_name_tail.py --installation", "exit_code": 0, "log": "integration-final.log", "assertions": 3065, "alternating_first_binds": 80, "enable_orders": 2, "sdk_input_identity": "sdk-inputs-final.log"},
+    {"command": "python3 -u scripts/check_real_name_tail.py", "exit_code": 0, "log": "surfaces.log", "evidence": "production tail/span/title/surface checks"},
+    {"command": "python3 -u scripts/check_member_title_installation.py", "exit_code": 0, "log": "title-install.log", "targets": 11, "reopen_cycles": 20},
+    {"command": "python3 -u scripts/check_chat_name_sharing.py", "exit_code": 0, "log": "sharing-final.log", "assertions": 2121},
+    {"command": "python3 -u scripts/check_project.py", "exit_code": 0, "log": "project-final.log", "jdk": 17}
+  ],
+  "budget": {"feature_definitions": 66, "cache_declared_bytes": 779862016, "cache_limit_bytes": 779894784, "cache_headroom_bytes": 32768, "delta_bytes": 0, "shared_chat_name_physical_targets": 2},
+  "validation_boundary": {"gradle": "not run", "apk": "not built", "android_r8": "not verified", "art_and_device_display": "pending user acceptance", "performance_60_min": "not measured", "ci": "not tracked"}
+}

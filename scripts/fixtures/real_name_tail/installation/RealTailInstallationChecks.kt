@@ -66,6 +66,7 @@ internal fun smoke() {
  println("PASS actual RuntimeFeatures + RuntimeServices group-tail installation smoke: $assertions assertions; explicit Android/native boundaries, no ART/pixel acceptance")
 }
 fun main() {
+ chatNameRecyclingChecks()
  smoke()
  patEventChecks()
   cachedMessageRefresh()
