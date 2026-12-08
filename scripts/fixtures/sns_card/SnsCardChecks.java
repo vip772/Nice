@@ -2,9 +2,11 @@ package com.nice.mm.runtime;
 
 import static com.nice.mm.runtime.PaymentInstallationBudgetChecks.*;
 import android.app.Application;
+import android.graphics.Canvas;
 import android.graphics.Outline;
 import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
@@ -24,7 +26,7 @@ import java.util.*;
 
 /** Executes real controller/owner/source/visuals. Native and Android bodies alone are doubles. */
 public final class SnsCardChecks {
-    private static final int TAG = 0x7e0f4e65;
+    private static final int TAG = 0x7e0f4e65, LIST_TAG = 0x7e0f4e66;
     private static final String ID = SnsCardSettings.ID;
     private static int assertions;
     private static void check(boolean value, String message) {
@@ -34,29 +36,6 @@ public final class SnsCardChecks {
     private static void ui(Runnable action) { Looper.onMain(action); }
     private static Object field(Object value, String name) throws Exception {
         Field field = value.getClass().getDeclaredField(name); field.setAccessible(true); return field.get(value);
-    }
-    private static void attach(Object state, View row) throws Exception {
-        Method method = state.getClass().getDeclaredMethod("onViewAttachedToWindow", View.class);
-        method.setAccessible(true);
-        try { method.invoke(state, row); }
-        catch (InvocationTargetException failure) {
-            Throwable cause = failure.getCause();
-            if (cause instanceof Exception exception) throw exception;
-            if (cause instanceof Error error) throw error;
-            throw new AssertionError(cause);
-        }
-    }
-    private static void layout(Object state, View row, int l, int t, int r, int b, int ol, int ot, int or, int ob) throws Exception {
-        Method method = state.getClass().getDeclaredMethod("onLayoutChange", View.class,
-                int.class, int.class, int.class, int.class, int.class, int.class, int.class, int.class);
-        method.setAccessible(true);
-        try { method.invoke(state, row, l, t, r, b, ol, ot, or, ob); }
-        catch (InvocationTargetException failure) {
-            Throwable cause = failure.getCause();
-            if (cause instanceof Exception exception) throw exception;
-            if (cause instanceof Error error) throw error;
-            throw new AssertionError(cause);
-        }
     }
     static final class Run implements AutoCloseable {
         final Application app = new Application();
@@ -72,7 +51,9 @@ public final class SnsCardChecks {
         final Map<String, Object> values = new HashMap<>(schema.defaults());
         final HostRecoverySignals recovery;
         final Method bind = y0.class.getDeclaredMethod("h", vv5.s0.class, vv5.c.class, int.class, int.class, boolean.class, List.class);
-        final Method recycle = y0.class.getDeclaredMethod("l", vv5.s0.class);
+        final Method childAdded = ImproveRecyclerView.class.getDeclaredMethod("onViewAdded", View.class);
+        final Method recycle = com.tencent.mm.view.recyclerview.WxRecyclerAdapter.class.getDeclaredMethod(
+                "onViewRecycled", androidx.recyclerview.widget.k3.class);
         final Method committed = h2.class.getDeclaredMethod("q", zs3.s1.class);
         FeatureContext context;
         int observer;
@@ -91,11 +72,22 @@ public final class SnsCardChecks {
         void apply(boolean enabled) { values.put(SnsCardSettings.ENABLED.id(), enabled); flush(); }
         lk4.b item(String name) { return new lk4.b(name); }
         void data(vv5.c... items) { main.adapter.items(List.of(items)); }
-        vv5.s0 row(vv5.c item, int position) {
+        vv5.s0 cachedRow(vv5.c item, int position) {
             View row = new android.widget.LinearLayout(activity); row.layout(0, 100 * position, 400, 100 * position + 160);
             row.setBackground(new ColorDrawable(0xffeeeeee));
             vv5.s0 holder = new vv5.s0(row); holder.i = item; holder.m = list; holder.position = position + main.adapter.headers;
-            list.holders.put(row, holder); list.addView(row); return holder;
+            list.holders.put(row, holder);
+            return holder;
+        }
+        vv5.s0 row(vv5.c item, int position) {
+            vv5.s0 holder = cachedRow(item, position);
+            list.addView(holder.itemView);
+            return holder;
+        }
+        void mount(ImproveRecyclerView parent, View row) throws Throwable {
+            // ViewGroup has assigned the parent before it calls the Improve override.
+            ui(() -> parent.addView(row));
+            invoke(childAdded, parent, new Object[]{row}, () -> null);
         }
         Object invoke(Method method, Object receiver, Object[] args, java.util.concurrent.Callable<Object> nativeBody) throws Throwable {
             int[] calls = {0}; Object[] result = {null}; Throwable[] failure = {null};
@@ -173,59 +165,65 @@ public final class SnsCardChecks {
             vv5.s0 row = run.row(item, 0);
             row.itemView.getResources().getConfiguration().uiMode = 0x20;
             run.apply(true); run.healthy();
-            Object state = row.itemView.getTag(TAG), border = field(state, "border");
-            check(field(border, "lighting") instanceof android.graphics.LinearGradient,
-                    "dark mode exposes the existing edge highlight");
+            Drawable border = (Drawable) field(row.itemView.getTag(TAG), "border");
+            Canvas firstFrame = draw(border);
+            Canvas secondFrame = draw(border);
+            int edgeAlpha = (Integer) field(border, "color") >>> 24;
+            check(firstFrame.drawAlphas.equals(List.of(edgeAlpha, 179, 51))
+                            && secondFrame.drawAlphas.equals(firstFrame.drawAlphas),
+                    "dark mode retains bright-edge strength on each draw");
+            check(firstFrame.drawWithShader.equals(List.of(false, false, false)),
+                    "no directional fade along any side of the dark ring");
+            float[] perimeter = firstFrame.roundRects.get(1), inner = firstFrame.roundRects.get(2);
+            check(Arrays.equals(perimeter, firstFrame.roundRects.get(0))
+                            && perimeter[0] < perimeter[2] && perimeter[1] < perimeter[3]
+                            && perimeter[4] > 0f && perimeter[5] > 0f,
+                    "the bright stroke follows the full rounded card perimeter");
+            check(inner[0] > perimeter[0] && inner[1] > perimeter[1]
+                            && inner[2] < perimeter[2] && inner[3] < perimeter[3],
+                    "the second highlight stays inside all four edges");
+            border.setAlpha(128);
+            check(draw(border).drawAlphas.equals(List.of(Math.round(edgeAlpha * 128 / 255f), 90, 25)),
+                    "Drawable alpha multiplies the edge and both ring strokes");
+            border.setAlpha(0);
+            check(draw(border).drawAlphas.equals(List.of(0, 0, 0)), "zero Drawable alpha hides every edge layer");
+            border.setAlpha(255);
+            check(draw(border).drawAlphas.equals(firstFrame.drawAlphas), "restoring alpha restores ring contrast");
             row.itemView.getResources().getConfiguration().uiMode = 0x10;
             run.bind(row, 0, item);
-            check(field(border, "lighting") == null, "light mode retains the original non-glass edge");
+            check(draw(border).drawWithShader.equals(List.of(false)), "light mode retains the original non-glass edge");
             row.itemView.getResources().getConfiguration().uiMode = 0x20;
             run.bind(row, 0, item);
-            check(field(border, "lighting") instanceof android.graphics.LinearGradient,
-                    "existing row refreshes edge contrast after mode change");
-            android.graphics.Canvas firstFrame = new android.graphics.Canvas();
-            ((android.graphics.drawable.Drawable) border).draw(firstFrame);
-            android.graphics.Canvas secondFrame = new android.graphics.Canvas();
-            ((android.graphics.drawable.Drawable) border).draw(secondFrame);
-            int edgeAlpha = (Integer) field(border, "color") >>> 24;
-            check(firstFrame.drawAlphas.equals(List.of(edgeAlpha, 255, 72))
-                            && secondFrame.drawAlphas.equals(List.of(edgeAlpha, 255, 72)),
-                    "each frame preserves color alpha and the configured glass highlight");
-            ((android.graphics.drawable.Drawable) border).setAlpha(128);
-            android.graphics.Canvas translucentFrame = new android.graphics.Canvas();
-            ((android.graphics.drawable.Drawable) border).draw(translucentFrame);
-            check(translucentFrame.drawAlphas.equals(List.of(Math.round(edgeAlpha * 128 / 255f), 128, 36)),
-                    "Drawable alpha multiplies color alpha and both glass highlights");
-            ((android.graphics.drawable.Drawable) border).setAlpha(0);
-            android.graphics.Canvas hiddenFrame = new android.graphics.Canvas();
-            ((android.graphics.drawable.Drawable) border).draw(hiddenFrame);
-            check(hiddenFrame.drawAlphas.equals(List.of(0, 0, 0)), "zero Drawable alpha hides every edge layer");
-            ((android.graphics.drawable.Drawable) border).setAlpha(255);
-            android.graphics.Canvas restoredFrame = new android.graphics.Canvas();
-            ((android.graphics.drawable.Drawable) border).draw(restoredFrame);
-            check(restoredFrame.drawAlphas.equals(firstFrame.drawAlphas), "restoring Drawable alpha preserves configured contrast");
+            check(draw(border).drawAlphas.equals(firstFrame.drawAlphas), "the existing row updates after switching back to dark");
         }
+    }
+    private static Canvas draw(Drawable drawable) {
+        Canvas canvas = new Canvas();
+        drawable.draw(canvas);
+        return canvas;
     }
     private static void transientIdentityRecoversBeforeDraw() throws Throwable {
         try (Run run = new Run()) {
-            lk4.b expected = run.item("author"), stale = run.item("author");
-            run.data(stale);
+            lk4.b expected = run.item("author"), stale = run.item("author"), next = run.item("author");
+            run.data(stale, next);
             vv5.s0 row = run.row(expected, 0);
             row.itemView.getResources().getConfiguration().uiMode = 0x20;
             run.apply(true); run.healthy();
-            Object listState = run.list.getTag(0x7e0f4e66);
+            Object listState = run.list.getTag(LIST_TAG);
             ViewTreeObserver.OnPreDrawListener retry = (ViewTreeObserver.OnPreDrawListener) field(listState, "retryListener");
-            check(retry != null && row.itemView.getTag(TAG) == null,
-                    "transient data identity queues one post-layout recovery without mutating stale row");
+            Object state = row.itemView.getTag(TAG);
+            Object border = field(state, "border");
+            check(retry != null && run.edges(row) == 3 && row.itemView.getOverlay().drawables.contains(border),
+                    "identity mismatch immediately shows a complete card for a known feed item");
             run.commit();
             check(field(listState, "retryListener") == retry && run.list.getViewTreeObserver().pre.size() == 1,
                     "repeated transient commits coalesce into the existing list callback");
-            run.data(expected);
+            run.data(expected, next);
             check(retry.onPreDraw(), "recovery does not cancel the native frame");
             run.healthy();
-            Object state = row.itemView.getTag(TAG);
-            check(state != null && row.itemView.getOverlay().drawables.contains(field(state, "border")),
-                    "stable feed identity restores the card before drawing");
+            check(row.itemView.getTag(TAG) == state && run.edges(row) == 1
+                            && row.itemView.getOverlay().drawables.contains(border),
+                    "stable feed identity rejoins consecutive authors without losing the card");
             check(field(listState, "retryListener") == null && run.list.getViewTreeObserver().pre.isEmpty(),
                     "one-shot recovery listener is unregistered after execution");
         }
@@ -234,11 +232,11 @@ public final class SnsCardChecks {
             run.data(stale);
             run.row(expected, 0);
             run.apply(true);
-            Object listState = run.list.getTag(0x7e0f4e66);
+            Object listState = run.list.getTag(LIST_TAG);
             ViewTreeObserver.OnPreDrawListener cancelled = (ViewTreeObserver.OnPreDrawListener) field(listState, "retryListener");
             check(cancelled != null, "active list owns one bounded recovery callback");
             run.apply(false);
-            check(run.list.getTag(0x7e0f4e66) == null && field(listState, "retryListener") == null,
+            check(run.list.getTag(LIST_TAG) == null && field(listState, "retryListener") == null,
                     "feature close removes pending pre-draw callback with list ownership");
             check(run.list.getViewTreeObserver().pre.isEmpty() && cancelled.onPreDraw(),
                     "close unregisters the callback and a late dispatch is inert");
@@ -247,7 +245,7 @@ public final class SnsCardChecks {
         try (Run run = new Run()) {
             lk4.b expected = run.item("author"), stale = run.item("author");
             run.data(stale); run.row(expected, 0); run.apply(true);
-            Object listState = run.list.getTag(0x7e0f4e66);
+            Object listState = run.list.getTag(LIST_TAG);
             ViewTreeObserver.OnPreDrawListener old = (ViewTreeObserver.OnPreDrawListener) field(listState, "retryListener");
             run.list.attached = false;
             ((View.OnAttachStateChangeListener) listState).onViewDetachedFromWindow(run.list);
@@ -267,6 +265,53 @@ public final class SnsCardChecks {
             run.healthy();
         }
     }
+    private static void cachedChildrenKeepCards() throws Throwable {
+        try (Run run = new Run()) {
+            lk4.b first = run.item("same"), second = run.item("same");
+            run.data(first, second);
+            run.main.adapter.headers = 2;
+            vv5.s0 cached = run.cachedRow(first, 0);
+            View row = cached.itemView;
+            run.apply(true);
+            check(row.getTag(TAG) == null, "feature discovery only checks mounted rows");
+            run.mount(run.list, row); // No bind hook: native may reuse this still-bound cached holder.
+            check(row.getTag(TAG) != null && run.edges(cached) == 1, "cached first mount gets the correct card without another bind");
+            Object state = row.getTag(TAG);
+            Drawable border = (Drawable) field(state, "border");
+            int overlayAdds = row.getOverlay().adds;
+            for (int mode : new int[]{0x10, 0x20}) {
+                row.getResources().getConfiguration().uiMode = mode;
+                for (int round = 0; round < 8; round++) {
+                    ui(() -> run.list.removeView(row));
+                    cached.position = -1;
+                    run.mount(run.list, row);
+                    check(row.getTag(TAG) == state && row.getOverlay().drawables.contains(border)
+                                    && run.edges(cached) == 3,
+                            "remount with NO_POSITION retains a complete card in either theme");
+                    check(draw(border).rounds == (mode == 0x20 ? 3 : 1), "remounted edge is present on its first draw");
+                    cached.position = run.main.adapter.headers;
+                    ui(() -> ((View.OnLayoutChangeListener) state).onLayoutChange(row, 0, 1, 400, 161, 0, 0, 400, 160));
+                    check(run.edges(cached) == 1 && row.getOverlay().adds == overlayAdds,
+                            "stable layout rejoins the author group without reinstalling the border");
+                    ViewTreeObserver observer = run.list.getViewTreeObserver();
+                    check(observer.pre.size() == 1, "pending mounts share one real-frame recheck");
+                    ViewTreeObserver.OnPreDrawListener retry = observer.pre.iterator().next();
+                    ui(() -> retry.onPreDraw());
+                    check(observer.pre.isEmpty(), "one-shot recheck leaves no ongoing observer");
+                }
+            }
+            ImproveRecyclerView other = new ImproveRecyclerView(run.activity);
+            other.adapter = run.main.adapter;
+            View unrelated = new View(run.activity);
+            vv5.s0 unrelatedHolder = new vv5.s0(unrelated);
+            unrelatedHolder.i = first;
+            other.holders.put(unrelated, unrelatedHolder);
+            run.mount(other, unrelated);
+            check(other.getTag(LIST_TAG) == null && unrelated.getTag(TAG) == null,
+                    "child hook never discovers or decorates an unowned list");
+            run.healthy();
+        }
+    }
     private static void boundariesAndRecycle() throws Throwable {
         try (Run run = new Run()) {
             vv5.c unknown = new vv5.c() {};
@@ -281,33 +326,24 @@ public final class SnsCardChecks {
             run.bind(row, 3, empty); check(run.edges(row) == 3, "empty author never merges");
             run.bind(row, 4, missing); check(run.edges(row) == 3, "null author never merges");
             var old = row.itemView.getTag(TAG);
-            run.invoke(run.recycle, run.converter, new Object[]{row}, () -> null);
-            check(row.itemView.getTag(TAG) == null && row.itemView.getOverlay().drawables.isEmpty(), "recycle drops outline/overlay/listeners");
+            row.position = -1; // Native WxRecyclerAdapter does not call the converter l in this case.
+            run.invoke(run.recycle, run.main.adapter, new Object[]{row}, () -> null);
+            check(row.itemView.getTag(TAG) == null && row.itemView.getOverlay().drawables.isEmpty()
+                            && row.itemView.getOutlineProvider() == originalOutline
+                            && row.itemView.getClipToOutline() == originalClip,
+                    "recycle restores the row even when its position is invalid");
             run.bind(row, 2, a2); check(row.itemView.getTag(TAG) != old, "new item generation on recycled row");
             Object recovered = row.itemView.getTag(TAG), border = field(recovered, "border");
             run.bind(row, 8, a);
-            check(row.itemView.getTag(TAG) == recovered, "unstable position retains row recovery owner");
-            check(!row.itemView.getOverlay().drawables.contains(border)
-                            && row.itemView.getOutlineProvider() == originalOutline
-                            && row.itemView.getClipToOutline() == originalClip,
-                    "identity mismatch suspends decoration and restores native outline");
-            var shadow = (android.graphics.drawable.Drawable) field(recovered, "shadow");
-            var canvas = new android.graphics.Canvas(); shadow.draw(canvas);
-            check(canvas.rounds == 0, "suspended row shadow is invisible");
+            check(row.itemView.getTag(TAG) == recovered && row.itemView.getOverlay().drawables.contains(border)
+                            && row.itemView.getOutlineProvider() == recovered && row.itemView.getClipToOutline()
+                            && run.edges(row) == 3,
+                    "out-of-range bind keeps a complete card without assigning stale neighbours");
+            check(draw((Drawable) field(recovered, "shadow")).rounds == 6,
+                    "the outer shadow stays present during a pending position");
             run.bind(row, 0, a);
             check(row.itemView.getTag(TAG) == recovered && row.itemView.getOverlay().drawables.contains(border),
-                    "stable bind resumes same row owner and decoration");
-            row.position = -1;
-            ui(() -> { try { attach(recovered, row.itemView); } catch (Exception failure) { throw new RuntimeException(failure); } });
-            check(row.itemView.getTag(TAG) == recovered && !row.itemView.getOverlay().drawables.contains(border),
-                    "NO_POSITION attach suspends without removing recovery listener");
-            row.position = 0;
-            ui(() -> { try { layout(recovered, row.itemView, 0, 200, 400, 360, 0, 0, 400, 160); }
-                catch (Exception failure) { throw new RuntimeException(failure); } });
-            check(row.itemView.getTag(TAG) == recovered && row.itemView.getOverlay().drawables.contains(border),
-                    "later stable layout restores the card");
-            check(field(border, "lighting") instanceof android.graphics.LinearGradient,
-                    "dark edge lighting survives temporary identity loss and recovery");
+                    "stable bind reuses the same decoration");
             RuntimeException original = new IllegalStateException("fixture native failure");
             try { run.invoke(run.bind, run.converter, new Object[]{row, a, 0, 1, false, null}, () -> { throw original; }); throw new AssertionError(); }
             catch (RuntimeException expected) { check(expected == original, "native exception identity"); }
@@ -367,7 +403,7 @@ public final class SnsCardChecks {
         }
     }
     public static void main(String[] args) throws Throwable {
-        groupingAndReuse(); darkAppearanceTracksConfiguration(); transientIdentityRecoversBeforeDraw(); boundariesAndRecycle(); cleanupDebtAndCapacity(); sharedObserversAndHomepage();
-        System.out.println("PASS Moments card " + assertions + " assertions: grouping, memory list/header offset, reuse/recycle, hot-enable, dark/light edge contrast and mode refresh, geometry, 24 toggles, shared observer/home 20 rounds, failure/debt/capacity. No ART/pixel claim.");
+        groupingAndReuse(); darkAppearanceTracksConfiguration(); transientIdentityRecoversBeforeDraw(); cachedChildrenKeepCards(); boundariesAndRecycle(); cleanupDebtAndCapacity(); sharedObserversAndHomepage();
+        System.out.println("PASS Moments card " + assertions + " assertions: grouping, memory list/header offset, cached mount/no-position reuse, true recycling, hot-enable, dark full ring and light mode, geometry, 24 toggles, shared observer/home 20 rounds, failure/debt/capacity. No ART/pixel claim.");
     }
 }

@@ -122,19 +122,24 @@ public final class ListCardVisuals {
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 
+    public enum Highlight { NONE, DIRECTIONAL, RING }
+
     public static final class Border extends Drawable {
+        private static final int DARK_GLASS_LIGHT = 0xb3ffffff;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF rectangle = new RectF();
         private final RectF inner = new RectF();
         private int horizontal, vertical, color, drawableAlpha = 255;
         private float radius, density;
-        private boolean glass, dark;
+        private Highlight highlight = Highlight.NONE;
+        private boolean dark;
         private int edges;
         private Shader lighting;
         public Border() { paint.setStyle(Paint.Style.STROKE); }
-        public void configure(int horizontal, int vertical, float radius, float density, int color, boolean glass, boolean dark, int edges) {
+        public void configure(int horizontal, int vertical, float radius, float density, int color,
+                              Highlight highlight, boolean dark, int edges) {
             this.horizontal = horizontal; this.vertical = vertical; this.radius = radius;
-            this.density = density; this.color = color; this.glass = glass; this.dark = dark; this.edges = edges;
+            this.density = density; this.color = color; this.highlight = highlight; this.dark = dark; this.edges = edges;
             onBoundsChange(getBounds());
             invalidateSelf();
         }
@@ -151,10 +156,10 @@ public final class ListCardVisuals {
             // Joined sides need the same light at both ends of every row. A vertical
             // gradient restarting per row creates a bright/dark seam even without a gap.
             boolean joined = edges != SINGLE;
-            lighting = glass && !rectangle.isEmpty() ? new LinearGradient(
+            lighting = highlight == Highlight.DIRECTIONAL && !rectangle.isEmpty() ? new LinearGradient(
                     joined ? rectangle.left : 0, joined ? 0 : rectangle.top,
                     joined ? rectangle.right : 0, joined ? 0 : rectangle.bottom,
-                    new int[]{dark ? 0xb3ffffff : 0xe6ffffff, 0x10ffffff, dark ? 0x70000000 : 0x48000000},
+                    new int[]{dark ? DARK_GLASS_LIGHT : 0xe6ffffff, 0x10ffffff, dark ? 0x70000000 : 0x48000000},
                     new float[]{0, .45f, 1}, Shader.TileMode.CLAMP) : null;
         }
         @Override public void draw(Canvas canvas) {
@@ -165,12 +170,15 @@ public final class ListCardVisuals {
             paint.setShader(null); paint.setStrokeWidth(density); paint.setColor(color);
             paint.setAlpha(Math.round((color >>> 24) * drawableAlpha / 255f));
             canvas.drawRoundRect(rectangle, rounded, rounded, paint);
-            if (lighting != null) {
-                // Edge-only optics leave labels, avatars, unread badges and native press state clear.
-                paint.setColor(0xffffffff); paint.setAlpha(drawableAlpha); paint.setShader(lighting);
+            if (lighting != null || highlight == Highlight.RING) {
+                // The ring uses the bright edge's tint along the whole perimeter, without a shader.
+                float lightAlpha = highlight == Highlight.RING ? (DARK_GLASS_LIGHT >>> 24) / 255f : 1f;
+                paint.setColor(0xffffffff);
+                paint.setAlpha(Math.round(lightAlpha * drawableAlpha));
+                paint.setShader(lighting);
                 canvas.drawRoundRect(rectangle, rounded, rounded, paint);
                 if (!inner.isEmpty()) {
-                    paint.setAlpha(Math.round(72 * drawableAlpha / 255f)); paint.setStrokeWidth(3 * density);
+                    paint.setAlpha(Math.round(72 * lightAlpha * drawableAlpha / 255f)); paint.setStrokeWidth(3 * density);
                     float innerRadius = Math.max(0, rounded - 2 * density);
                     canvas.drawRoundRect(inner, innerRadius, innerRadius, paint);
                 }

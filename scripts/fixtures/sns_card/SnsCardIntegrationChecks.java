@@ -75,12 +75,13 @@ public final class SnsCardIntegrationChecks {
         }
     }
     private static void failureRollback() throws Throwable {
-        for (int index = 0; index < 4; index++) {
+        for (int index = 0; index < 5; index++) {
             try (var run = new SnsCardChecks.Run()) {
                 Method target = switch (index) {
                     case 0 -> run.bind;
                     case 1 -> run.recycle;
-                    case 2 -> run.committed;
+                    case 2 -> run.childAdded;
+                    case 3 -> run.committed;
                     default -> android.app.Activity.class.getDeclaredMethod("onResume");
                 };
                 failTarget = target;
@@ -178,7 +179,7 @@ public final class SnsCardIntegrationChecks {
     }
     public static void main(String[] args) throws Throwable {
         realRecall(); failureRollback(); callbacks(); lists();
-        System.out.println("PASS Moments integration " + assertions + " assertions: real anti-recall installer 20 cycles/both orders, four install failures, weighted refusal, unhook/dispatch/cleanup debt, coalescing, late callbacks, two/three lists. Native/Android doubles; no device claim.");
+        System.out.println("PASS Moments integration " + assertions + " assertions: real anti-recall installer 20 cycles/both orders, five install failures, weighted refusal, unhook/dispatch/cleanup debt, coalescing, late callbacks, two/three lists. Native/Android doubles; no device claim.");
     }
     private SnsCardIntegrationChecks() { }
 }

@@ -23,6 +23,7 @@ import com.nice.mm.core.lifecycle.KeyedCallbacks;
 import com.nice.mm.core.lifecycle.ResourceBudget;
 import com.nice.mm.runtime.host.monet.MonetUiTheme;
 import com.nice.mm.runtime.platform.ListCardVisuals.Border;
+import com.nice.mm.runtime.platform.ListCardVisuals.Highlight;
 import com.nice.mm.runtime.platform.ListCardVisuals.Shadow;
 import com.nice.mm.runtime.platform.FeatureUi;
 import com.nice.mm.runtime.platform.HostRecoverySignals;
@@ -328,7 +329,7 @@ public final class HomeCapsuleRuntime implements DeferredCleanup, java.util.func
                 boolean dark = (mode & 0x30) == 0x20;
                 border.configure(horizontal, vertical, radius, density,
                         MonetUiTheme.color(row.getContext(), MonetPalette.Role.DIVIDER, dark ? 0x38ffffff : 0x22000000),
-                        runtime.glass, dark, edges);
+                        runtime.glass ? Highlight.DIRECTIONAL : Highlight.NONE, dark, edges);
                 row.invalidateOutline();
             }
             if (row.getOutlineProvider() != this) row.setOutlineProvider(this);

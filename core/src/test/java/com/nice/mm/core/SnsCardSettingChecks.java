@@ -28,7 +28,7 @@ public final class SnsCardSettingChecks {
         check(!feature.enabledIn(ConfigCodec.decode(schema, ConfigCodec.encode(previous, previous.defaults(), false), false)));
         var plan = new FeatureResourcePlan(FeatureDefinitions.all());
         var budget = plan.budget(SnsCardSettings.ID);
-        check(budget.modifyingTargets() == 2 && budget.afterTargets() == 2 && budget.handles() == 5);
+        check(budget.modifyingTargets() == 3 && budget.afterTargets() == 2 && budget.handles() == 6);
         check(budget.ownedHandles() == 1 && budget.taskSlots() == 0 && budget.capabilityLeases() == 0);
         check(budget.cacheEntries() == 1 && budget.cacheBytes() == SnsCardSettings.STATE_BYTES);
         check(FeatureResourcePlan.MAX_CACHE_BYTES - plan.total(FeatureBudget::cacheBytes) == 32768);

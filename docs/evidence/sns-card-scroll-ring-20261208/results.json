@@ -1,0 +1,38 @@
+{
+  "baseline": "54579559079c17bdaf1d066be53cb2bce5547602",
+  "branch": "dev",
+  "jdk": "/usr/lib/jvm/java-17-openjdk-arm64",
+  "backup": "/storage/emulated/0/1-Nice备份/sns-card-scroll-ring-20261208-zy9vBh",
+  "checks": [
+    {
+      "command": "NICE_SDK_OUTPUT=/tmp/nice-sns-card-ring-20261208-J4keBV/sdk python3 -u scripts/check_payment_page_sdk.py",
+      "exit": 0,
+      "result": "1027 production inputs; SDK/API102/Compose, no input drift",
+      "log": "sdk.log"
+    },
+    {
+      "command": "python3 -u scripts/check_sns_card.py --sdk-classes /tmp/nice-sns-card-ring-20261208-J4keBV/sdk --work /tmp/nice-sns-card-ring-20261208-J4keBV/sns",
+      "exit": 0,
+      "result": "1756 Moments assertions; 182 real anti-recall integration assertions",
+      "log": "sns.log"
+    },
+    {
+      "command": "python3 -u scripts/check_home_capsule.py --sdk-classes /tmp/nice-sns-card-ring-20261208-J4keBV/sdk --work /tmp/nice-sns-card-ring-20261208-J4keBV/home",
+      "exit": 0,
+      "result": "59600 homepage assertions",
+      "log": "home.log"
+    },
+    {
+      "command": "python3 -u scripts/check_project.py",
+      "exit": 0,
+      "result": "Project guardrails and JVM checks; 66 feature definitions",
+      "log": "project.log"
+    },
+    {
+      "command": "git diff --check",
+      "exit": 0,
+      "result": "working-tree whitespace check"
+    }
+  ],
+  "device_acceptance": "pending: scrolling in both themes and the dark perimeter; no ART, pixel, or performance claim"
+}

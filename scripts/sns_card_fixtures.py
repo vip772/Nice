@@ -33,13 +33,15 @@ public class RecyclerView extends android.view.ViewGroup {
         'com/tencent/mm/view/recyclerview/WxRecyclerAdapter.java': '''package com.tencent.mm.view.recyclerview;
 public class WxRecyclerAdapter extends androidx.recyclerview.widget.f2 {
  private java.util.ArrayList<vv5.c> data=new java.util.ArrayList<>();
+ public void onViewRecycled(androidx.recyclerview.widget.k3 holder){}
  public int headers;public final int m0(){return headers;}public final java.util.List<vv5.c> getData(){return data;}
  public void items(java.util.Collection<? extends vv5.c> values){data.clear();data.addAll(values);}}''',
         'zs3/s1.java': 'package zs3; public final class s1 {}',
         'com/tencent/mm/plugin/sns/ui/improve/component/h2.java': '''package com.tencent.mm.plugin.sns.ui.improve.component;
 public final class h2 extends com.tencent.mm.view.recyclerview.WxRecyclerAdapter {public int commits;public void q(zs3.s1 change){commits++;}}''',
         'com/tencent/mm/plugin/sns/ui/improve/view/ImproveRecyclerView.java': '''package com.tencent.mm.plugin.sns.ui.improve.view;
-public class ImproveRecyclerView extends androidx.recyclerview.widget.RecyclerView {public ImproveRecyclerView(android.content.Context c){super(c);}}''',
+public class ImproveRecyclerView extends androidx.recyclerview.widget.RecyclerView {public ImproveRecyclerView(android.content.Context c){super(c);}
+ public void onViewAdded(android.view.View child){}}''',
         'com/tencent/mm/plugin/sns/ui/improve/ImproveSnsTimelineUI.java': 'package com.tencent.mm.plugin.sns.ui.improve; public class ImproveSnsTimelineUI extends android.app.Activity {}',
         'com/tencent/mm/plugin/sns/ui/improve/component/ImproveMainUIC.java': '''package com.tencent.mm.plugin.sns.ui.improve.component;
 public final class ImproveMainUIC {public h2 adapter=new h2();public final h2 L7(){return adapter;}}''',
@@ -62,13 +64,13 @@ public final class y0 {public final ImproveMainUIC e;public y0(ImproveMainUIC ow
                  'com/tencent/wcdb/database/SQLiteDatabase.java',
                  'com/tencent/wcdb/compat/SQLiteDatabase.java'):
         combined[name] = sns[name]
-    # Record draw-call alpha using the shared Android Paint contract double.
+    # Record draw-call alpha and shaders using the shared Android Paint contract double.
     # This verifies command composition, not native rasterization or device pixels.
     combined['android/graphics/Canvas.java'] = combined['android/graphics/Canvas.java'].replace(
             'public int rounds,exclusions,saves,restores;',
-            'public final java.util.List<Integer> drawAlphas=new java.util.ArrayList<>();public int rounds,exclusions,saves,restores;').replace(
+            'public final java.util.List<Integer> drawAlphas=new java.util.ArrayList<>();public final java.util.List<Boolean> drawWithShader=new java.util.ArrayList<>();public int rounds,exclusions,saves,restores;').replace(
             'rounds++;roundRects.add(new float[]{r.left,r.top,r.right,r.bottom,rx,ry});',
-            'rounds++;drawAlphas.add(paint.getAlpha());roundRects.add(new float[]{r.left,r.top,r.right,r.bottom,rx,ry});')
+            'rounds++;drawAlphas.add(paint.getAlpha());drawWithShader.add(paint.shader!=null);roundRects.add(new float[]{r.left,r.top,r.right,r.bottom,rx,ry});')
     combined['im/t6.java'] = sns['im/t6.java'].replace(
             'public class t6 {', 'public class t6 {public String field_userName;')
     combined['jk4/p.java'] = sns['jk4/p.java']

@@ -84,14 +84,23 @@ public final class SnsCardRuntime implements DeferredCleanup, BooleanSupplier {
                     if (list != null && source.isList(list) && trackList(list, adapter)
                             && decorate(source.row(holder), list, source.rows(adapter),
                                     ((Number) call.argument(2)).intValue(), call.argument(1)))
-                        scheduleReplay(false);
+                        scheduleRetryAfterLayout(list);
                 } catch (Exception failure) { fail(failure); }
+            }
+            return result;
+        });
+        context.modify(source.childAdded, call -> {
+            Object result = call.proceed();
+            if (getAsBoolean() && Looper.myLooper() == Looper.getMainLooper()) {
+                // A bound child from the RecyclerView cache may enter without another converter bind.
+                refreshChild((ViewGroup) call.receiver(), (View) call.argument(0));
             }
             return result;
         });
         context.modify(source.recycle, call -> {
             Object result = call.proceed();
-            if (getAsBoolean() && Looper.myLooper() == Looper.getMainLooper()) {
+            // The converter recycle callback is skipped when the position is invalid.
+            if (getAsBoolean() && Looper.myLooper() == Looper.getMainLooper() && source.isAdapter(call.receiver())) {
                 try { releaseRow(source.row(call.argument(0))); }
                 catch (Exception failure) { fail(failure); }
             }
@@ -171,32 +180,41 @@ public final class SnsCardRuntime implements DeferredCleanup, BooleanSupplier {
         list.addOnLayoutChangeListener(state);
         return true;
     }
-    private boolean decorateVisible(ViewGroup list) throws Exception {
-        if (!(list.getTag(LIST_TAG) instanceof ListState state) || state.owner.get() != this) return false;
+    private Object ownedAdapter(ViewGroup list) throws Exception {
+        if (!(list.getTag(LIST_TAG) instanceof ListState state) || state.owner.get() != this) return null;
         Object adapter = state.adapter.get();
-        if (adapter == null || source.listAdapter(list) != adapter) return false;
+        return adapter != null && source.listAdapter(list) == adapter ? adapter : null;
+    }
+    private void refreshChild(ViewGroup list, View row) {
+        if (row.getParent() != list) return;
+        try {
+            Object adapter = ownedAdapter(list);
+            if (adapter != null && decorateChild(list, row, adapter, source.rows(adapter)))
+                scheduleRetryAfterLayout(list);
+        } catch (Exception failure) { fail(failure); }
+    }
+    private boolean decorateChild(ViewGroup list, View row, Object adapter, List<?> data) throws Exception {
+        Object holder = source.holder(list, row);
+        return holder != null && decorate(row, list, data, source.position(holder, adapter), source.item(holder));
+    }
+    private boolean decorateVisible(ViewGroup list) throws Exception {
+        Object adapter = ownedAdapter(list);
+        if (adapter == null) return false;
         List<?> data = source.rows(adapter);
         if (list.getChildCount() > SnsCardSettings.MAX_ROWS) throw new RejectedExecutionException("Moments visible row capacity");
         boolean retry = false;
-        for (int i = 0; getAsBoolean() && i < list.getChildCount(); i++) {
-            View row = list.getChildAt(i);
-            Object holder = source.holder(list, row);
-            if (holder != null) retry |= decorate(row, list, data, source.position(holder, adapter), source.item(holder));
-        }
+        for (int i = 0; getAsBoolean() && i < list.getChildCount(); i++)
+            retry |= decorateChild(list, list.getChildAt(i), adapter, data);
         return retry;
     }
     private boolean decorate(View row, ViewGroup list, List<?> data, int position, Object item) throws Exception {
         if (!getAsBoolean()) return false;
         if (!source.isItem(item)) { releaseRow(row); return false; }
         int edges = source.edges(data, position, item);
-        if (edges < 0) {
-            if (row.getTag(ROW_TAG) instanceof RowState state && state.owner.get() == this)
-                state.suspend(row);
-            return true; // A valid row item may not yet have a stable adapter identity/position.
-        }
+        // An uncertain position prevents joining neighbours, not decorating a known feed item.
         if (row.getTag(ROW_TAG) instanceof RowState state && state.owner.get() == this) {
             state.apply(row, list, edges);
-            return false;
+            return edges < 0;
         }
         if (rows.size() >= SnsCardSettings.MAX_ROWS) throw new RejectedExecutionException("Moments card row capacity");
         if (shadows.size() >= SnsCardSettings.MAX_ROWS) {
@@ -213,7 +231,7 @@ public final class SnsCardRuntime implements DeferredCleanup, BooleanSupplier {
         shadows.put(state.shadow, Boolean.TRUE);
         row.setTag(ROW_TAG, state); // Record restoration before any fallible visual write.
         state.install(row, list, edges);
-        return false;
+        return edges < 0;
     }
     private void releaseRow(View row) {
         if (row.getTag(ROW_TAG) instanceof RowState state && state.owner.get() == this) {
@@ -285,7 +303,7 @@ public final class SnsCardRuntime implements DeferredCleanup, BooleanSupplier {
                     try {
                         cancelRetry();
                         // Exactly one post-layout retry. If the host is still in a transient
-                        // state, its next bind/commit/attach/layout event owns the next attempt.
+                        // state, keep the full card until the next host event can resolve grouping.
                         if (runtime != null && runtime.getAsBoolean() && list.isAttachedToWindow())
                             runtime.decorateVisible(list);
                     } catch (Exception failure) {
@@ -322,7 +340,7 @@ public final class SnsCardRuntime implements DeferredCleanup, BooleanSupplier {
             if (r - l != or - ol || b - t != ob - ot) onViewAttachedToWindow(view);
         }
     }
-    private static final class RowState extends ViewOutlineProvider implements View.OnLayoutChangeListener, View.OnAttachStateChangeListener {
+    private static final class RowState extends ViewOutlineProvider implements View.OnLayoutChangeListener {
         final WeakReference<SnsCardRuntime> owner;
         final ViewOutlineProvider originalOutline;
         final boolean originalClip;
@@ -330,7 +348,7 @@ public final class SnsCardRuntime implements DeferredCleanup, BooleanSupplier {
         final ListCardVisuals.Shadow shadow;
         int edges = -1, mode, horizontal, vertical;
         float density, radius;
-        boolean visualsInstalled;
+        boolean groupPending;
         MonetUiTheme.Snapshot palette;
         RowState(SnsCardRuntime owner, View row) {
             this.owner = new WeakReference<>(owner);
@@ -339,12 +357,14 @@ public final class SnsCardRuntime implements DeferredCleanup, BooleanSupplier {
         }
         void install(View row, ViewGroup list, int edges) {
             row.addOnLayoutChangeListener(this);
-            row.addOnAttachStateChangeListener(this);
+            row.getOverlay().add(border);
             apply(row, list, edges);
         }
-        void apply(View row, ViewGroup list, int nextEdges) {
+        void apply(View row, ViewGroup list, int resolvedEdges) {
             SnsCardRuntime runtime = owner.get();
             if (runtime == null || !runtime.getAsBoolean()) return;
+            groupPending = resolvedEdges < 0;
+            int nextEdges = groupPending ? ListCardVisuals.SINGLE : resolvedEdges;
             float nextDensity = row.getResources().getDisplayMetrics().density;
             int nextMode = row.getResources().getConfiguration().uiMode;
             MonetUiTheme.Snapshot nextPalette = MonetUiTheme.snapshot();
@@ -352,31 +372,14 @@ public final class SnsCardRuntime implements DeferredCleanup, BooleanSupplier {
                 density = nextDensity; mode = nextMode; palette = nextPalette; edges = nextEdges;
                 horizontal = Math.round(8 * density); vertical = Math.round(4 * density); radius = 24 * density;
                 boolean dark = (mode & 0x30) == 0x20;
-                // Dark mode needs the existing edge-only light gradient: the native row
-                // background remains untouched and the exterior black shadow has little contrast.
                 border.configure(horizontal, vertical, radius, density,
-                        MonetUiTheme.color(row.getContext(), MonetPalette.Role.DIVIDER, dark ? 0x38ffffff : 0x22000000), dark, dark, edges);
+                        MonetUiTheme.color(row.getContext(), MonetPalette.Role.DIVIDER, dark ? 0x38ffffff : 0x22000000),
+                        dark ? ListCardVisuals.Highlight.RING : ListCardVisuals.Highlight.NONE, dark, edges);
                 row.invalidateOutline();
-            }
-            if (!visualsInstalled) {
-                row.getOverlay().add(border);
-                visualsInstalled = true;
-                shadow.setAlpha(255);
             }
             if (row.getOutlineProvider() != this) { row.setOutlineProvider(this); row.invalidateOutline(); }
             if (!row.getClipToOutline()) row.setClipToOutline(true);
             size(row); shadow.attach(list);
-        }
-        void suspend(View row) {
-            if (!visualsInstalled) return;
-            shadow.setAlpha(0);
-            row.getOverlay().remove(border);
-            visualsInstalled = false;
-            if (row.getOutlineProvider() == this) {
-                row.setOutlineProvider(originalOutline);
-                if (row.getClipToOutline()) row.setClipToOutline(originalClip);
-                row.invalidateOutline();
-            }
         }
         void size(View row) {
             Rect bounds = border.getBounds();
@@ -398,28 +401,13 @@ public final class SnsCardRuntime implements DeferredCleanup, BooleanSupplier {
             boolean sizeChanged = r - l != or - ol || b - t != ob - ot;
             boolean boundsChanged = l != ol || t != ot || r != or || b != ob;
             if (sizeChanged) size(row);
-            if (!visualsInstalled && boundsChanged) onViewAttachedToWindow(row);
+            if (groupPending && boundsChanged && row.getParent() instanceof ViewGroup list)
+                runtime.refreshChild(list, row);
         }
-        @Override public void onViewAttachedToWindow(View row) {
-            SnsCardRuntime runtime = owner.get();
-            if (runtime == null || !runtime.getAsBoolean() || !(row.getParent() instanceof ViewGroup list)) return;
-            try {
-                if (list.getTag(LIST_TAG) instanceof ListState state && state.owner.get() == runtime) {
-                    Object adapter = state.adapter.get(), holder = runtime.source.holder(list, row);
-                    if (adapter != null && holder != null
-                            && runtime.decorate(row, list, runtime.source.rows(adapter),
-                                    runtime.source.position(holder, adapter), runtime.source.item(holder)))
-                        runtime.scheduleReplay(false);
-                }
-            } catch (Exception failure) { runtime.fail(failure); }
-        }
-        @Override public void onViewDetachedFromWindow(View row) { }
         void restore(View row) {
             shadow.close();
             row.removeOnLayoutChangeListener(this);
-            row.removeOnAttachStateChangeListener(this);
             row.getOverlay().remove(border);
-            visualsInstalled = false;
             if (row.getOutlineProvider() == this) { row.setOutlineProvider(originalOutline); if (row.getClipToOutline()) row.setClipToOutline(originalClip); }
             if (row.getTag(ROW_TAG) == this) row.setTag(ROW_TAG, null);
         }

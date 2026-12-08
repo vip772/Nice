@@ -18,7 +18,7 @@ final class SnsCardSource {
     private final Class<?> itemType, modelType, holderType, adapterType, listType, recycler;
     private final Field main, row, list, item, rows, model, author;
     private final Method adapter, holder, position, headers, listAdapter;
-    final Method bind, recycle, committed;
+    final Method bind, childAdded, recycle, committed;
 
     SnsCardSource(ClassLoader loader) throws ReflectiveOperationException {
         Class<?> converter = Class.forName(CONVERTER, false, loader);
@@ -43,15 +43,18 @@ final class SnsCardSource {
         headers = HostReflection.findMethod(adapterType, "m0");
         bind = converter.getDeclaredMethod("h", holderType, Class.forName("vv5.c", false, loader),
                 int.class, int.class, boolean.class, List.class);
-        recycle = converter.getDeclaredMethod("l", holderType);
+        childAdded = listType.getDeclaredMethod("onViewAdded", View.class);
+        Class<?> recyclerAdapter = Class.forName("com.tencent.mm.view.recyclerview.WxRecyclerAdapter", false, loader);
+        recycle = recyclerAdapter.getDeclaredMethod("onViewRecycled", row.getDeclaringClass());
         committed = adapterType.getDeclaredMethod("q", Class.forName("zs3.s1", false, loader));
         if (main.getType() != mainType || row.getType() != View.class || list.getType() != recycler
                 || !ViewGroup.class.isAssignableFrom(listType) || !List.class.isAssignableFrom(rows.getType())
                 || !modelType.isAssignableFrom(model.getType()) || author.getType() != String.class
                 || adapter.getReturnType() != adapterType || holder.getReturnType() != row.getDeclaringClass()
+                || !adapterType.getMethod(recycle.getName(), recycle.getParameterTypes()).equals(recycle)
                 || position.getReturnType() != int.class || headers.getReturnType() != int.class)
             throw new NoSuchFieldException("Moments card memory contract");
-        for (Method method : new Method[]{bind, recycle, committed})
+        for (Method method : new Method[]{bind, childAdded, recycle, committed})
             if (method.getReturnType() != void.class || Modifier.isStatic(method.getModifiers())
                     || Modifier.isAbstract(method.getModifiers())) throw new NoSuchMethodException("Moments card binding contract");
     }
