@@ -34,6 +34,29 @@ public final class SnsCardChecks {
     private static Object field(Object value, String name) throws Exception {
         Field field = value.getClass().getDeclaredField(name); field.setAccessible(true); return field.get(value);
     }
+    private static void attach(Object state, View row) throws Exception {
+        Method method = state.getClass().getDeclaredMethod("onViewAttachedToWindow", View.class);
+        method.setAccessible(true);
+        try { method.invoke(state, row); }
+        catch (InvocationTargetException failure) {
+            Throwable cause = failure.getCause();
+            if (cause instanceof Exception exception) throw exception;
+            if (cause instanceof Error error) throw error;
+            throw new AssertionError(cause);
+        }
+    }
+    private static void layout(Object state, View row, int l, int t, int r, int b, int ol, int ot, int or, int ob) throws Exception {
+        Method method = state.getClass().getDeclaredMethod("onLayoutChange", View.class,
+                int.class, int.class, int.class, int.class, int.class, int.class, int.class, int.class);
+        method.setAccessible(true);
+        try { method.invoke(state, row, l, t, r, b, ol, ot, or, ob); }
+        catch (InvocationTargetException failure) {
+            Throwable cause = failure.getCause();
+            if (cause instanceof Exception exception) throw exception;
+            if (cause instanceof Error error) throw error;
+            throw new AssertionError(cause);
+        }
+    }
     static final class Run implements AutoCloseable {
         final Application app = new Application();
         final com.tencent.mm.plugin.sns.ui.improve.ImproveSnsTimelineUI activity =
@@ -159,7 +182,11 @@ public final class SnsCardChecks {
             vv5.c unknown = new vv5.c() {};
             lk4.b empty = run.item(""), missing = run.item(null), a = run.item("a"), a2 = run.item("a");
             run.data(a, unknown, a2, empty, missing);
-            vv5.s0 row = run.row(a, 0); run.apply(true);
+            vv5.s0 row = run.row(a, 0);
+            ViewOutlineProvider originalOutline = row.itemView.getOutlineProvider();
+            boolean originalClip = row.itemView.getClipToOutline();
+            row.itemView.getResources().getConfiguration().uiMode = 0x20;
+            run.apply(true);
             check(run.edges(row) == 3, "unknown rows break runs");
             run.bind(row, 3, empty); check(run.edges(row) == 3, "empty author never merges");
             run.bind(row, 4, missing); check(run.edges(row) == 3, "null author never merges");
@@ -167,8 +194,30 @@ public final class SnsCardChecks {
             run.invoke(run.recycle, run.converter, new Object[]{row}, () -> null);
             check(row.itemView.getTag(TAG) == null && row.itemView.getOverlay().drawables.isEmpty(), "recycle drops outline/overlay/listeners");
             run.bind(row, 2, a2); check(row.itemView.getTag(TAG) != old, "new item generation on recycled row");
-            run.bind(row, 8, a); check(row.itemView.getTag(TAG) == null, "invalid positions cannot retain old grouping");
+            Object recovered = row.itemView.getTag(TAG), border = field(recovered, "border");
+            run.bind(row, 8, a);
+            check(row.itemView.getTag(TAG) == recovered, "unstable position retains row recovery owner");
+            check(!row.itemView.getOverlay().drawables.contains(border)
+                            && row.itemView.getOutlineProvider() == originalOutline
+                            && row.itemView.getClipToOutline() == originalClip,
+                    "identity mismatch suspends decoration and restores native outline");
+            var shadow = (android.graphics.drawable.Drawable) field(recovered, "shadow");
+            var canvas = new android.graphics.Canvas(); shadow.draw(canvas);
+            check(canvas.rounds == 0, "suspended row shadow is invisible");
             run.bind(row, 0, a);
+            check(row.itemView.getTag(TAG) == recovered && row.itemView.getOverlay().drawables.contains(border),
+                    "stable bind resumes same row owner and decoration");
+            row.position = -1;
+            ui(() -> { try { attach(recovered, row.itemView); } catch (Exception failure) { throw new RuntimeException(failure); } });
+            check(row.itemView.getTag(TAG) == recovered && !row.itemView.getOverlay().drawables.contains(border),
+                    "NO_POSITION attach suspends without removing recovery listener");
+            row.position = 0;
+            ui(() -> { try { layout(recovered, row.itemView, 0, 200, 400, 360, 0, 0, 400, 160); }
+                catch (Exception failure) { throw new RuntimeException(failure); } });
+            check(row.itemView.getTag(TAG) == recovered && row.itemView.getOverlay().drawables.contains(border),
+                    "later stable layout restores the card");
+            check(field(border, "lighting") instanceof android.graphics.LinearGradient,
+                    "dark edge lighting survives temporary identity loss and recovery");
             RuntimeException original = new IllegalStateException("fixture native failure");
             try { run.invoke(run.bind, run.converter, new Object[]{row, a, 0, 1, false, null}, () -> { throw original; }); throw new AssertionError(); }
             catch (RuntimeException expected) { check(expected == original, "native exception identity"); }
