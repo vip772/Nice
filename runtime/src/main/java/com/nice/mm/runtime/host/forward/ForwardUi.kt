@@ -99,7 +99,7 @@ internal class ForwardUi(private val context: FeatureContext,
             emptyList(), emptyList(), "发送", {}, onDismiss, onAction))
 
     fun showVoicePreview(activity: Activity, onAction: (Int) -> Unit, onDismiss: () -> Unit): DialogHandle =
-        open(activity, Page("语音消息播放器", "", P.KIND_VOICE, emptyList(), emptyList(), emptyList(),
+        open(activity, Page("", "", P.KIND_VOICE, emptyList(), emptyList(), emptyList(),
             "关闭", {}, onDismiss, onAction, extra = Bundle().apply { putBoolean("previewOnly", true) }))
     fun showEdit(activity: Activity, title: String, kind: Int, extra: Bundle,
         onEdit: (Bundle) -> Unit): DialogHandle {

@@ -192,7 +192,7 @@ internal class ForwardVoices(private val host: ForwardHost) {
     }
 
     private fun prepare(raw: File): Prepared? {
-        val codec = runCatching { codec(context.moduleApkPath()) }.getOrNull()
+        val codec = runCatching { SilkCodec.open() }.getOrNull()
         val type = runCatching { codec?.getFileType(raw.absolutePath) ?: 0 }.getOrDefault(0)
         if (type == 1 || type == 0 && !decodable(raw)) return Prepared(raw, type, null)
         codec ?: return null
@@ -223,7 +223,7 @@ internal class ForwardVoices(private val host: ForwardHost) {
         val raw = File(source.path)
         if (!raw.isFile || !raw.canRead() || raw.length() !in 1..MAX_BYTES) return null
         CONVERSIONS.reserve(context.id(), 1).use {
-            val codec = runCatching { codec(context.moduleApkPath()) }.getOrNull()
+            val codec = runCatching { SilkCodec.open() }.getOrNull()
             val type = runCatching { codec?.getFileType(raw.absolutePath) ?: 0 }.getOrDefault(0)
             if (type != 1 && decodable(raw)) {
                 if (!context.isActive() || Thread.currentThread().isInterrupted) return null
@@ -252,15 +252,5 @@ internal class ForwardVoices(private val host: ForwardHost) {
     private companion object {
         const val MAX_BYTES = 10L * 1024 * 1024
         val CONVERSIONS = ResourceBudget(mapOf("message_forward" to 1L, "multi_voice_forward" to 1L, "multi_voice_merge" to 1L))
-        var loaded = false
-        // Owner partitions may convert concurrently; serialize library initialization only.
-        @Synchronized fun codec(moduleApk: String): SilkCodec {
-            if (!loaded) {
-                val abi = if (android.os.Process.is64Bit()) "arm64-v8a" else "armeabi-v7a"
-                System.load("$moduleApk!/lib/$abi/libsilk_codec.so")
-                loaded = true
-            }
-            return SilkCodec()
-        }
     }
 }

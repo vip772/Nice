@@ -347,8 +347,7 @@ class ForwardActivity : ComponentActivity() {
                     tonalElevation = 6.dp
                 ) {
                     if (ready && kind == P.KIND_VOICE && voicePreviewOnly) {
-                        VoicePlaybackPanel(voice, voiceInfo, status, voiceBusy,
-                            onRetry = { voiceAction(P.VOICE_PREVIEW) }, onClose = ::finish)
+                        VoicePlaybackPanel(voice, voiceInfo, status, voiceBusy, onClose = ::finish)
                     } else Column(
                         modifier = Modifier.padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)

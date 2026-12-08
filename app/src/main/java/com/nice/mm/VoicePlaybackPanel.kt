@@ -1,20 +1,24 @@
 package com.nice.mm
 
+import android.content.Context
+import android.content.pm.PackageManager
 import android.text.format.Formatter
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nice.mm.core.feature.VoicePlaybackTakeoverSettings as Takeover
 import com.nice.mm.runtime.config.ConfigStore
+import com.nice.mm.runtime.config.RuntimeDiagnostics
 import com.nice.mm.runtime.config.VoicePlaybackInfo
 import java.text.DateFormat
 import java.util.Date
@@ -26,11 +30,10 @@ import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun VoicePlaybackPanel(
     player: ForwardVoicePlayer, info: VoicePlaybackInfo, status: String, busy: Boolean,
-    onRetry: () -> Unit, onClose: () -> Unit,
+    onClose: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val actual = info.actualMs.takeIf { it > 0 } ?: player.duration.takeIf { player.prepared } ?: 0
@@ -43,66 +46,76 @@ internal fun VoicePlaybackPanel(
         if (info.bytes == 0L) "未知" else Formatter.formatShortFileSize(context, info.bytes)
     }
     val bitrate = if (actual > 0 && info.bytes > 0) (info.bytes * 8.0 / actual).roundToInt() else 0
-    val failure = status.ifBlank { player.error }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("语音消息播放器", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge)
-            TextButton(onClick = onClose) { Text("关闭") }
+    // Old hosts can still open this window after the Nice APK has been replaced.
+    val legacyFailure = status == "语音预览准备失败"
+    var olderHost by remember(context, legacyFailure) { mutableStateOf(false) }
+    LaunchedEffect(context, legacyFailure) {
+        if (legacyFailure) olderHost = withContext(Dispatchers.IO) {
+            val app = context.applicationContext
+            try {
+                val snapshot = RuntimeDiagnostics(app).snapshot()
+                voiceHostNeedsRestart(app, snapshot.getLong(RuntimeDiagnostics.HOST_STARTED_AT))
+            } catch (_: java.io.IOException) { false }
         }
-        HorizontalDivider(color = colors.outlineVariant)
+    }
+    val failure = if (olderHost && legacyFailure) VOICE_HOST_RESTART_HINT else status.ifBlank { player.error }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (mismatch) Surface(shape = RoundedCornerShape(16.dp), color = colors.errorContainer,
+            verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (mismatch) Surface(shape = MaterialTheme.shapes.small, color = colors.errorContainer,
                 contentColor = colors.onErrorContainer) {
-                Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                    Text("时长不一致", style = MaterialTheme.typography.titleMedium)
-                    Text("声明 ${seconds(info.declaredMs)} · 真实 ${seconds(actual)}",
-                        style = MaterialTheme.typography.bodyMedium)
-                }
+                Text("时长不一致", Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.labelMedium)
             }
-            if (failure.isNotBlank()) Text(failure, style = MaterialTheme.typography.bodyMedium,
+            if (failure.isNotBlank()) Text(failure, style = MaterialTheme.typography.bodySmall,
                 color = if (busy) colors.onSurfaceVariant else colors.error)
             if (busy || player.loaded && !player.prepared) LinearProgressIndicator(Modifier.fillMaxWidth())
             PlaybackTransport(player, busy)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)) {
                 ForwardVoicePlayer.RATES.forEach { (rate, label) ->
                     FilterChip(selected = player.rate == rate, enabled = player.prepared && !busy,
-                        onClick = { player.selectRate(rate) }, label = { Text(label) })
+                        onClick = { player.selectRate(rate) }, label = { Text(label, maxLines = 1, softWrap = false) })
                 }
             }
             if (player.rateUnavailable) Text("此音频不支持所选倍速", color = colors.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall)
-            if (!busy && !player.prepared && failure.isNotBlank()) TextButton(onClick = onRetry) { Text("重试") }
-            Surface(shape = RoundedCornerShape(16.dp), color = colors.surfaceContainerHigh) {
-                val items = listOf(
-                    "真实时长" to if (actual > 0) seconds(actual) else "未知",
-                    "声明时长" to if (info.declaredMs > 0) seconds(info.declaredMs) else "未知",
-                    "格式" to info.format.ifBlank { "未知" },
-                    "采样率" to if (info.sampleRate > 0) "${info.sampleRate} Hz" else "未知",
-                    "平均码率（估算）" to if (bitrate > 0) "$bitrate kbps" else "未知",
-                    "文件大小" to size,
-                    "发送者" to info.sender.ifBlank { "未知" },
-                    "发送时间" to time,
-                )
-                BoxWithConstraints(Modifier.fillMaxWidth().padding(12.dp)) {
-                    val columns = if (maxWidth >= 260.dp && LocalDensity.current.fontScale <= 1.25f) 2 else 1
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        items.chunked(columns).forEach { cells ->
-                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                cells.forEach { (label, value) ->
-                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Text(label, color = colors.onSurfaceVariant, style = MaterialTheme.typography.labelMedium)
-                                        Text(value, style = MaterialTheme.typography.bodyMedium, maxLines = 2,
-                                            overflow = TextOverflow.Ellipsis)
-                                    }
+            val items = listOf(
+                "真实时长" to if (actual > 0) seconds(actual) else "未知",
+                "声明时长" to if (info.declaredMs > 0) seconds(info.declaredMs) else "未知",
+                "格式" to info.format.ifBlank { "未知" },
+                "采样率" to if (info.sampleRate > 0) "${info.sampleRate} Hz" else "未知",
+                "平均码率" to if (bitrate > 0) "≈$bitrate kbps" else "未知",
+                "文件大小" to size,
+                "发送者" to info.sender.ifBlank { "未知" },
+                "发送时间" to time,
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                items.chunked(2).forEach { cells ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        cells.forEach { (label, value) ->
+                            Surface(Modifier.weight(1f), shape = MaterialTheme.shapes.small,
+                                color = colors.surfaceContainerHigh, border = BorderStroke(1.dp, colors.outlineVariant)) {
+                                Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(label, Modifier.weight(1f), color = colors.onSurfaceVariant,
+                                        style = MaterialTheme.typography.labelMedium, maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis)
+                                    Text(value, Modifier.weight(1.35f), textAlign = TextAlign.End,
+                                        style = MaterialTheme.typography.bodySmall, maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis)
                                 }
                             }
                         }
                     }
                 }
             }
-            PlaybackTakeoverSwitch()
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            PlaybackTakeoverSwitch(Modifier.weight(1f))
+            TextButton(onClick = onClose, contentPadding = PaddingValues(horizontal = 8.dp)) { Text("关闭") }
         }
     }
 }
@@ -127,7 +140,7 @@ private fun PlaybackTransport(player: ForwardVoicePlayer, busy: Boolean) {
 }
 
 @Composable
-private fun PlaybackTakeoverSwitch() {
+private fun PlaybackTakeoverSwitch(modifier: Modifier) {
     val context = LocalContext.current.applicationContext
     var value by remember(context) { mutableStateOf<Boolean?>(null) }
     var saving by remember(context) { mutableStateOf(false) }
@@ -140,8 +153,8 @@ private fun PlaybackTakeoverSwitch() {
             throw cancel
         } catch (_: Exception) { failure = "无法读取开关状态" }
     }
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp)) {
+    Surface(modifier, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
             Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(Takeover.TITLE, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                 Switch(checked = value == true, enabled = value != null && !saving, onCheckedChange = { wanted ->
@@ -163,6 +176,17 @@ private fun PlaybackTakeoverSwitch() {
                 color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         }
     }
+}
+
+internal const val VOICE_HOST_RESTART_HINT = "微信尚未加载新版 Nice。请完整退出并重新打开微信。"
+
+/** Use the stored host-session timestamp, not the feature toggle or old log lines. Run off the UI thread. */
+internal fun voiceHostNeedsRestart(context: Context, hostStartedAt: Long): Boolean {
+    if (hostStartedAt <= 0L) return false
+    return try {
+        hostStartedAt < context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
+    } catch (_: PackageManager.NameNotFoundException) { false }
+      catch (_: SecurityException) { false }
 }
 
 private fun knownTime(millis: Int) = if (millis > 0) clock(millis) else "—"

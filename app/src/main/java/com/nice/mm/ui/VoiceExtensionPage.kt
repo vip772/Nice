@@ -9,11 +9,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import com.nice.mm.SettingsModel
+import com.nice.mm.VOICE_HOST_RESTART_HINT
+import com.nice.mm.voiceHostNeedsRestart
+import com.nice.mm.runtime.config.RuntimeDiagnostics
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.nice.mm.core.feature.ChatVoiceSaveSettings
 import com.nice.mm.core.feature.MultiVoiceForwardSettings
 import com.nice.mm.core.feature.MultiVoiceMergeSettings
@@ -50,11 +57,23 @@ internal fun VoiceExtensionPage(model: SettingsModel, navigate: (String) -> Unit
         MonitorAction("指定联系人和群聊", if (chats.isEmpty()) "未选择" else "已选择 ${chats.split('|').size} 个聊天",
             enabled = !model.busy) { navigate(VoiceExtensionNavigation.CHATS) }
     }
-    PaymentSwitchRow(VoicePreviewSettings.TITLE, model.value(VoicePreviewSettings.ENABLED), !model.busy) {
+    val preview = model.value(VoicePreviewSettings.ENABLED)
+    val takeover = model.value(VoicePlaybackTakeoverSettings.ENABLED)
+    PaymentSwitchRow(VoicePreviewSettings.TITLE, preview, !model.busy) {
         model.update(VoicePreviewSettings.ENABLED, it)
     }
-    PaymentSwitchRow(VoicePlaybackTakeoverSettings.TITLE, model.value(VoicePlaybackTakeoverSettings.ENABLED), !model.busy) {
+    PaymentSwitchRow(VoicePlaybackTakeoverSettings.TITLE, takeover, !model.busy) {
         model.update(VoicePlaybackTakeoverSettings.ENABLED, it)
+    }
+    if (preview || takeover) {
+        val app = LocalContext.current.applicationContext
+        val startedAt = model.diagnostics.getLong(RuntimeDiagnostics.HOST_STARTED_AT)
+        var olderHost by remember(app, startedAt) { mutableStateOf(false) }
+        LaunchedEffect(app, startedAt) {
+            olderHost = withContext(Dispatchers.IO) { voiceHostNeedsRestart(app, startedAt) }
+        }
+        if (olderHost) Text(VOICE_HOST_RESTART_HINT, style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     val faking = model.value(FakeVoiceDurationSettings.ENABLED)
     PaymentSwitchRow(FakeVoiceDurationSettings.TITLE, faking, !model.busy) {

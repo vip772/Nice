@@ -200,6 +200,32 @@ public final class VoicePlaybackChecks {
             wb0.b.release = null; wb0.b.entered = null; wb0.b.voicePath = ""; b41.y1.current = "fixture-account";
         }
     }
+    static void codecFailureRecovery(Path root) throws Throwable {
+        var clip = root.resolve("silk-link-recovery.data");
+        Files.writeString(clip, "#!SILK_V3abc");
+        wb0.b.voicePath = clip.toString();
+        try (var s = new Session(false)) {
+            setup(s); switchTo(s, TAP, true); switchTo(s, PREVIEW, true);
+            var row = new View(new Activity()); row.setTag(new ps());
+            var voice = message(9001, "friend");
+            SilkCodec.unavailable = true;
+            var failing = open(row, voice);
+            failing.action(ForwardPickerProtocol.VOICE_PREVIEW, 0); awaitVoice(s, failing, 0);
+            var state = failing.voiceStates.get(failing.voiceStates.size() - 1);
+            check(state.getString("status").equals("语音解码组件不可用") && state.getParcelable("audio") == null &&
+                    VoicePlaybackInfo.read(state.getBundle("voiceInfo")).getFormat().equals("SILK"),
+                    "A linking failure reports SILK and transfers no descriptor");
+            check(s.errors.stream().anyMatch(UnsatisfiedLinkError.class::isInstance), "Linking failure remains observable");
+            enabled(s, PREVIEW); enabled(s, TAP);
+            SilkCodec.unavailable = false;
+            var again = open(row, voice);
+            check(failing.dismissed == 1, "Reopening retires only the previous panel");
+            again.action(ForwardPickerProtocol.VOICE_PREVIEW, 0); awaitVoice(s, again, 0);
+            check(again.voiceStates.stream().anyMatch(b -> b.getParcelable("audio") != null),
+                    "A failed link does not poison later preparation");
+            check(Files.readString(clip).equals("#!SILK_V3abc"), "Source audio is never replaced");
+        } finally { SilkCodec.unavailable = false; wb0.b.voicePath = ""; }
+    }
     static void pcmFallback(Path root) throws Exception {
         var clip = root.resolve("original-silk.data");
         Files.writeString(clip, "\u0002#!SILK_V3");
@@ -226,7 +252,7 @@ public final class VoicePlaybackChecks {
     }
     public static void main(String[] args) throws Throwable {
         var root = Files.createDirectories(Path.of(System.getProperty("nice.install.files")));
-        runtime(root); admissionAndRetirement(root); pcmFallback(root);
-        System.out.println("PASS real takeover/playback byte preparation: 20 dual-owner cycles, rollback/capacity/Activity/account/late-result boundaries, native fallback, AMR and SILK/WAV");
+        runtime(root); admissionAndRetirement(root); codecFailureRecovery(root); pcmFallback(root);
+        System.out.println("PASS real takeover/playback byte preparation: 20 dual-owner cycles, rollback/capacity/Activity/account/late-result boundaries, native fallback, AMR and SILK/WAV, codec-failure recovery");
     }
 }

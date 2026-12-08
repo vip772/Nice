@@ -151,6 +151,8 @@ public class MediaPlayer {
         'v61.d1.order.add("cdn");if(created!=null)created.run();')
     fixtures['me/yun/silk/SilkCodec.java'] = '''package me.yun.silk;
 public class SilkCodec {
+ public static volatile boolean unavailable;
+ public static SilkCodec open(){if(unavailable)throw new UnsatisfiedLinkError("codec fixture");return new SilkCodec();}
  public int getFileType(String path){return path.endsWith(".mp3")?2:path.endsWith(".silk")?1:0;}
  public long getDuration(String path){return 2000;}
  public int silkToMp3(String input,String output,int rate){return copy(input,output);}

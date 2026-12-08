@@ -155,7 +155,7 @@ internal class SwipeVoice(private val host: SwipeHost) {
     }
 
     private fun prepare(raw: File): Prepared? {
-        val codec = runCatching { codec(context.moduleApkPath()) }.getOrNull()
+        val codec = runCatching { SilkCodec.open() }.getOrNull()
         val type = runCatching { codec?.getFileType(raw.absolutePath) ?: 0 }.getOrDefault(0)
         if (type == 1 || type == 0 && !decodable(raw)) return Prepared(raw, type, null)
         codec ?: return null
@@ -191,15 +191,5 @@ internal class SwipeVoice(private val host: SwipeHost) {
         const val UPLOAD_CALLBACK = "swipe-voice-upload"
         const val MAX_BYTES = 10L * 1024 * 1024
         val CONVERSIONS = ResourceBudget(1, 1, 1)
-        var loaded = false
-        // Called only while holding the sole CONVERSIONS permit; loading never holds a monitor.
-        fun codec(moduleApk: String): SilkCodec {
-            if (!loaded) {
-                val abi = if (android.os.Process.is64Bit()) "arm64-v8a" else "armeabi-v7a"
-                System.load("$moduleApk!/lib/$abi/libsilk_codec.so")
-                loaded = true
-            }
-            return SilkCodec()
-        }
     }
 }

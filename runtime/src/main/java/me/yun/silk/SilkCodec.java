@@ -1,6 +1,18 @@
 package me.yun.silk;
 
 public class SilkCodec {
+    private static volatile boolean loaded;
+
+    /** Called by audio workers. Resolve through the module loader that defines these JNI methods. */
+    public static SilkCodec open() {
+        if (!loaded) synchronized (SilkCodec.class) {
+            if (!loaded) {
+                System.loadLibrary("silk_codec");
+                loaded = true;
+            }
+        }
+        return new SilkCodec();
+    }
 
     /** 时长限制：60秒 */
     public static final long MAX_DURATION_MS = 60_000L;

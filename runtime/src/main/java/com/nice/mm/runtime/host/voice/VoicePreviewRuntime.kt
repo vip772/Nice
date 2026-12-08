@@ -56,9 +56,7 @@ class VoicePreviewRuntime private constructor(
     private var menuGroup = 0
     private var binding: Binding? = null
     private val operation = AtomicReference<Operation?>()
-    private val audio = VoicePlaybackAudio(File(application.cacheDir, "nice_voice_preview/${feature.id()}")) {
-        codec(feature.moduleApkPath())
-    }
+    private val audio = VoicePlaybackAudio(File(application.cacheDir, "nice_voice_preview/${feature.id()}"), SilkCodec::open)
     @Volatile private var closed = false
     @Volatile private var uiCleaned = false
     private var dialog: ForwardUi.DialogHandle? = null
@@ -226,7 +224,7 @@ class VoicePreviewRuntime private constructor(
         if (!valid(next) || next.publishing.get() || !busy.compareAndSet(false, true)) return
         if (!releaseAudio(next)) {
             busy.set(false)
-            dialog?.voiceState(false, "语音预览清理失败，请重试")
+            dialog?.voiceState(false, "语音预览清理失败，请关闭后重新打开")
             return
         }
         var result: Result? = null
@@ -244,7 +242,7 @@ class VoicePreviewRuntime private constructor(
         } catch (error: Exception) {
             busy.set(false)
             feature.report(error)
-            dialog?.voiceState(false, "语音准备任务未能启动，请重试")
+            dialog?.voiceState(false, "语音准备任务未能启动，请关闭后重新打开")
         }
     }
     private fun prepareAudio(next: Operation): Result? {
@@ -350,17 +348,6 @@ class VoicePreviewRuntime private constructor(
     companion object {
         const val MENU_ID = 0x4E435650
         const val MENU_TITLE = "预览语音"
-        @Volatile private var loaded = false
-        private fun codec(moduleApk: String): SilkCodec {
-            if (!loaded) synchronized(VoicePreviewRuntime::class.java) {
-                if (!loaded) {
-                    val abi = if (android.os.Process.is64Bit()) "arm64-v8a" else "armeabi-v7a"
-                    System.load("$moduleApk!/lib/$abi/libsilk_codec.so")
-                    loaded = true
-                }
-            }
-            return SilkCodec()
-        }
         @JvmStatic fun install(feature: FeatureContext, application: Application) {
             val runtime = VoicePreviewRuntime(feature, application)
             feature.own(runtime)

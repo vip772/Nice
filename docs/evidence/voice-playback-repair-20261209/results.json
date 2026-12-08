@@ -1,0 +1,69 @@
+{
+  "base": "a5bfdaf35ddb0368b689195cad2a59ccf6bfe7a6",
+  "branch": "dev",
+  "app_version": "1.0.139 (148)",
+  "checks": [
+    {
+      "id": "sdk",
+      "command": "NICE_SDK_OUTPUT=$WORK/sdk python3 -u scripts/check_payment_page_sdk.py",
+      "exit_code": 0,
+      "log": "sdk.log"
+    },
+    {
+      "id": "voice",
+      "command": "python3 -u scripts/check_voice_extension.py --sdk $WORK/sdk/runtime --work $WORK/voice",
+      "exit_code": 0,
+      "log": "voice.log"
+    },
+    {
+      "id": "project",
+      "command": "JAVA_HOME=/usr/lib/jvm/java-17-openjdk-arm64 PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH python3 -u scripts/check_project.py",
+      "exit_code": 0,
+      "log": "project.log"
+    },
+    {
+      "id": "config",
+      "command": "NICE_CONFIG_COMPAT_FEATURE=voice_playback_takeover.enabled NICE_VOICE_PLAYBACK_COMPAT_REPORT=$WORK/config-direct.json NICE_CONFIG_STORE_COMPAT_REPORT=$WORK/config-format2.json python3 -u scripts/check_payment_restore_runtime.py",
+      "exit_code": 0,
+      "log": "config.log"
+    },
+    {
+      "id": "swipe",
+      "command": "NICE_SWIPE_SDK=$WORK/sdk/runtime NICE_SWIPE_INPUTS=$WORK/sdk/report/inputs.json NICE_SWIPE_WORK=$WORK/swipe python3 -u scripts/check_swipe_quote.py",
+      "exit_code": 0,
+      "log": "swipe.log"
+    }
+  ],
+  "sdk": {
+    "production_inputs": 1031,
+    "changed_inputs": [],
+    "duplicate_classes": 0
+  },
+  "storage": {
+    "format3_roundtrips": 8,
+    "format2_explicit_conversion": 2,
+    "new_stored_fields": 0
+  },
+  "standalone_android_codec": {
+    "command": "javac + D8 probe dex (no APK); app_process NiceSilkProbe with PathClassLoader and the installed module JNI asset",
+    "exit_code": 0,
+    "abi": "arm64-v8a",
+    "missing_search_archive_rejected": true,
+    "stale_absolute_path_rejected_with_valid_search_path": true,
+    "decoded_synthetic_silk_duration_ms": 500,
+    "mp3_bytes": 4416,
+    "wechat_process": false
+  },
+  "limits": {
+    "budget_changed": false,
+    "hook_target_count_changed": false,
+    "gradle": false,
+    "apk_build": false,
+    "apk_install": false,
+    "wechat_ui": false,
+    "ci_polling": false,
+    "user_device_playback_takeover_passed": 0,
+    "user_device_playback_takeover_total": 2
+  },
+  "logs_and_git_receipt": "1-Nice备份/voice-playback-repair-20261209/"
+}

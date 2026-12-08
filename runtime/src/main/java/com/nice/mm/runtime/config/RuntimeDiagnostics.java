@@ -13,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 
 /** Private, bounded error history and host status snapshot. No chat data, arbitrary exception messages or routine events. */
 public final class RuntimeDiagnostics {
+    public static final String HOST_STARTED_AT = "startedAt";
     private static final Object LOCK = new Object();
     private static final int MAX_EVENTS = 64;
     private static final int MAX_BYTES = 64 * 1024;
@@ -128,6 +129,7 @@ public final class RuntimeDiagnostics {
                     for (String field : FEATURE_FIELDS) result.putString(field, status.optString(field, "UNKNOWN"));
                     result.putString("state", status.optString("state"));
                     result.putLong("lastReport", status.optLong("lastReport"));
+                    result.putLong(HOST_STARTED_AT, status.optLong(HOST_STARTED_AT));
                 }
                 JSONArray events = root.optJSONArray("events");
                 java.util.ArrayList<String> lines = new java.util.ArrayList<>();

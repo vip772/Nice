@@ -28,10 +28,6 @@ public final class VoiceTransferRuntimeChecks {
             MULTI_CLICK=com.tencent.mm.ui.chatting.component.n5.class.getMethod("onMMMenuItemSelected",MenuItem.class,int.class);
             CONSTRUCTOR=com.tencent.mm.ui.chatting.component.n5.class.getConstructor(
                 com.tencent.mm.ui.chatting.component.l5.class,List.class,ck5.j.class,View.class);
-            for(String type:List.of("VoiceTransferFiles","ForwardVoices")) {
-                var f=Class.forName("com.nice.mm.runtime.host.forward."+type).getDeclaredField("loaded");
-                f.setAccessible(true);f.setBoolean(null,true);
-            }
         } catch(Exception e) {throw new ExceptionInInitializerError(e);}
     }
     static void register(Session s) {

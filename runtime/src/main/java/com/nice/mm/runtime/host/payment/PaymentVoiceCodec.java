@@ -10,21 +10,12 @@ import me.yun.silk.SilkCodec;
 /** Source codec bridge. JNI class names must remain stable for the bundled native implementation. */
 final class PaymentVoiceCodec {
     private static final ResourceBudget CONVERSIONS = new ResourceBudget(1, 1, 1);
-    private static volatile boolean loaded;
     private final FeatureContext owner;
     private final Context application;
     PaymentVoiceCodec(FeatureContext owner, Context context) {
         this.owner = owner;
         Context app = context.getApplicationContext();
         application = app == null ? context : app;
-    }
-    private static synchronized SilkCodec loadCodec(String moduleApk) throws Exception {
-        if (!loaded) {
-            String abi = android.os.Process.is64Bit() ? "arm64-v8a" : "armeabi-v7a";
-            System.load(moduleApk + "!/lib/" + abi + "/libsilk_codec.so");
-            loaded = true;
-        }
-        return new SilkCodec();
     }
     record Prepared(File file, int duration, File temporary) implements AutoCloseable {
         @Override public void close() throws Exception {
@@ -36,7 +27,7 @@ final class PaymentVoiceCodec {
         try (AutoCloseable permit = CONVERSIONS.reserve(owner.id(), 1)) {
             if (!owner.isActive()) return null;
             long deadline = android.os.SystemClock.elapsedRealtime() + 60000;
-            SilkCodec codec = loadCodec(owner.moduleApkPath());
+            SilkCodec codec = SilkCodec.open();
             long duration = codec.getDuration(source.getAbsolutePath());
             if (!owner.isActive() || Thread.currentThread().isInterrupted() || android.os.SystemClock.elapsedRealtime() >= deadline) return null;
             if (duration <= 0) duration = duration(source);

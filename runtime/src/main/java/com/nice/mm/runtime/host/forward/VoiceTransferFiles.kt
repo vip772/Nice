@@ -45,7 +45,7 @@ internal class VoiceTransferFiles(
     fun save(source: VoicePreviewSource.Source): File {
         val directory = begin()
         val output = File(directory, "voice.mp3")
-        val codec = codec(context.moduleApkPath())
+        val codec = SilkCodec.open()
         requireCurrent()
         if (source.file.extension.equals("mp3", true) || codec.getFileType(source.file.path) == 2) {
             copy(source.file, output)
@@ -59,7 +59,7 @@ internal class VoiceTransferFiles(
     fun merge(sources: List<VoicePreviewSource.Source>, saveOutput: Boolean): Merged {
         require(sources.size in 2..MAX_MESSAGES)
         val directory = begin()
-        val codec = codec(context.moduleApkPath())
+        val codec = SilkCodec.open()
         val pcm = File(directory, "merged.pcm")
         for (source in sources) {
             requireCurrent()
@@ -162,16 +162,5 @@ internal class VoiceTransferFiles(
         private const val MERGE_WORK_BYTES = 2L * 1024 * 1024 * 1024
         private val DISK = ResourceBudget(mapOf("chat_voice_save" to SAVE_WORK_BYTES,
             "multi_voice_merge" to MERGE_WORK_BYTES))
-        @Volatile private var loaded = false
-        private fun codec(moduleApk: String): SilkCodec {
-            if (!loaded) synchronized(VoiceTransferFiles::class.java) {
-                if (!loaded) {
-                    val abi = if (android.os.Process.is64Bit()) "arm64-v8a" else "armeabi-v7a"
-                    System.load("$moduleApk!/lib/$abi/libsilk_codec.so")
-                    loaded = true
-                }
-            }
-            return SilkCodec()
-        }
     }
 }
