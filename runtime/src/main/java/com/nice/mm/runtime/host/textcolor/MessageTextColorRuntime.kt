@@ -29,6 +29,7 @@ import com.nice.mm.runtime.host.monet.MonetServices
 import com.nice.mm.runtime.host.monet.MonetUiTheme
 import java.lang.reflect.Field
 import java.lang.reflect.Method
+import java.lang.reflect.Modifier
 import java.lang.ref.WeakReference
 import java.util.Collections
 import java.util.WeakHashMap
@@ -86,6 +87,7 @@ class MessageTextColorRuntime private constructor(
     private fun start() {
         // Resolve resource names on the installation worker, never on the first scroll bind.
         messageBodyViewId; voipTextViewId; chatRecordTextViewIds
+        hostDarkModeMethod
         val method = MessageTargets(context, application.classLoader).full()
         context.after(method) { call ->
             if (active() && Looper.myLooper() == Looper.getMainLooper()) {
@@ -824,9 +826,19 @@ class MessageTextColorRuntime private constructor(
     }
 
     private fun isEnabled() = active()
+    // WeChat's helper includes its in-app dark-mode preference when not following system mode.
+    // Resolve the method once; only the small static mode query runs on each full-bind.
+    private val hostDarkModeMethod: Method? by lazy {
+        KavaReflector.loadClass("com.tencent.mm.ui.gk", application.classLoader)
+            ?.let { KavaReflector.findMethodRecursive(it, "D") }
+            ?.takeIf {
+                Modifier.isStatic(it.modifiers) && it.returnType == java.lang.Boolean.TYPE
+            }
+    }
     private fun isDarkMode(context: Context): Boolean {
-        return (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
-            Configuration.UI_MODE_NIGHT_YES
+        val hostMode = KavaReflector.invoke(hostDarkModeMethod, null) as? Boolean
+        return hostMode ?: ((context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES)
     }
     private fun findRootView(holder: Any): View? {
         return KavaReflector.readField(findRootField(holder.javaClass), holder) as? View

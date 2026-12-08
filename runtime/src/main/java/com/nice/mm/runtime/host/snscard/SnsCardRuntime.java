@@ -293,8 +293,10 @@ public final class SnsCardRuntime implements DeferredCleanup, BooleanSupplier {
                 density = nextDensity; mode = nextMode; palette = nextPalette; edges = nextEdges;
                 horizontal = Math.round(8 * density); vertical = Math.round(4 * density); radius = 24 * density;
                 boolean dark = (mode & 0x30) == 0x20;
+                // Dark mode needs the existing edge-only light gradient: the native row
+                // background remains untouched and the exterior black shadow has little contrast.
                 border.configure(horizontal, vertical, radius, density,
-                        MonetUiTheme.color(row.getContext(), MonetPalette.Role.DIVIDER, dark ? 0x38ffffff : 0x22000000), false, dark, edges);
+                        MonetUiTheme.color(row.getContext(), MonetPalette.Role.DIVIDER, dark ? 0x38ffffff : 0x22000000), dark, dark, edges);
                 row.invalidateOutline();
             }
             if (row.getOutlineProvider() != this) row.setOutlineProvider(this);

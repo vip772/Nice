@@ -136,6 +136,24 @@ public final class SnsCardChecks {
             run.healthy();
         }
     }
+    private static void darkAppearanceTracksConfiguration() throws Throwable {
+        try (Run run = new Run()) {
+            lk4.b item = run.item("author"); run.data(item);
+            vv5.s0 row = run.row(item, 0);
+            row.itemView.getResources().getConfiguration().uiMode = 0x20;
+            run.apply(true); run.healthy();
+            Object state = row.itemView.getTag(TAG), border = field(state, "border");
+            check(field(border, "lighting") instanceof android.graphics.LinearGradient,
+                    "dark mode exposes the existing edge highlight");
+            row.itemView.getResources().getConfiguration().uiMode = 0x10;
+            run.bind(row, 0, item);
+            check(field(border, "lighting") == null, "light mode retains the original non-glass edge");
+            row.itemView.getResources().getConfiguration().uiMode = 0x20;
+            run.bind(row, 0, item);
+            check(field(border, "lighting") instanceof android.graphics.LinearGradient,
+                    "existing row refreshes edge contrast after mode change");
+        }
+    }
     private static void boundariesAndRecycle() throws Throwable {
         try (Run run = new Run()) {
             vv5.c unknown = new vv5.c() {};
@@ -210,7 +228,7 @@ public final class SnsCardChecks {
         }
     }
     public static void main(String[] args) throws Throwable {
-        groupingAndReuse(); boundariesAndRecycle(); cleanupDebtAndCapacity(); sharedObserversAndHomepage();
-        System.out.println("PASS Moments card " + assertions + " assertions: grouping, memory list/header offset, reuse/recycle, hot-enable, geometry, 24 toggles, shared observer/home 20 rounds, failure/debt/capacity. No ART/pixel claim.");
+        groupingAndReuse(); darkAppearanceTracksConfiguration(); boundariesAndRecycle(); cleanupDebtAndCapacity(); sharedObserversAndHomepage();
+        System.out.println("PASS Moments card " + assertions + " assertions: grouping, memory list/header offset, reuse/recycle, hot-enable, dark/light edge contrast and mode refresh, geometry, 24 toggles, shared observer/home 20 rounds, failure/debt/capacity. No ART/pixel claim.");
     }
 }

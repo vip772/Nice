@@ -12,7 +12,9 @@
 
 `MessageTextColorSettings` 五项配置（全部 INCLUDE 备份）→ `SettingsModel.update` / ConfigStore → 原有配置通知 → `HostRuntime.refresh` → `FeatureRegistry.apply` → `RuntimeFeatures` 的 `message_text_color` → `MessageTextColorFeature.install` → `MessageTextColorRuntime.install`。
 
-运行条件：受支持的微信 3180 主进程、宿主 Application/ClassLoader 已就绪、配置开启、资源准入成功。安装在工作线程，资源 ID 和 ColorStateList 元数据在安装期解析；精确目标为实例 `com.tencent.mm.ui.chatting.adapter.k.E0(vv5.s0,int):void`，通过原生 API102 的共享成功观察 `context.after` 安装。宿主失败不着色，原异常保持；非主线程回调不操作视图。
+运行条件：受支持的微信 3180 主进程、宿主 Application/ClassLoader 已就绪、配置开启、资源准入成功。安装在工作线程，资源 ID、ColorStateList 元数据及宿主深色模式方法在安装期解析；精确目标为实例 `com.tencent.mm.ui.chatting.adapter.k.E0(vv5.s0,int):void`，通过原生 API102 的共享成功观察 `context.after` 安装。宿主失败不着色，原异常保持；非主线程回调不操作视图。本轮指定的 8078 APK 仅用于验证宿主深色方法的真实分支，不扩大本功能的版本支持声明。
+
+深浅模式优先读取微信自身 `com.tencent.mm.ui.gk.D():boolean`（静态零参方法）；该判定覆盖微信“跟随系统”与独立深色设置。仅当宿主方法缺失、签名不符或调用失败时回退到当前行根视图 `Context.resources.configuration.uiMode`。反射方法只在安装期解析，绑定时不重复查找类／方法。
 
 正常定位使用来源的 full-bind 目标；DEX 备用定位复用 Nice 的能力租约和安装失败回滚，不独立创建定位线程。`MessageTargets.full()` 同时复用于原消息详情绑定，未改变其 full/payload 返回集合。
 

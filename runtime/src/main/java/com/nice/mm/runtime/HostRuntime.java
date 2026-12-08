@@ -68,9 +68,13 @@ public final class HostRuntime implements AutoCloseable {
                 context, () -> !closed.get() && (configurationUnavailable || features.needsRecovery() || reportPending),
                 features::waitingForHost, this::requestRefresh));
     }
-
     public void start() {
         if (closed.get() || !started.compareAndSet(false, true)) return;
+        // NiceEntry calls start immediately after Application.attach(). Register the
+        // lifecycle source before dispatching bootstrap work so the first resumed
+        // Activity cannot be missed while the control worker initializes config.
+        try { installRecoverySignals(); }
+        catch (Exception failure) { reportError("runtime.start", failure); close(); return; }
         try { control.submit(null, () -> {
             if (closed.get()) return;
             try {
@@ -79,8 +83,8 @@ public final class HostRuntime implements AutoCloseable {
                 version = Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
                 services.initializeHost(context);
                 RuntimeFeatures.register(features, context);
-                installRecoverySignals();
                 // Business hooks must not wait for the optional settings proxy to be
+
                 // generated/verified (especially after an APK update clears code cache).
                 connectConfiguration();
             } catch (Exception failure) { reportError("runtime.start", failure); close(); }

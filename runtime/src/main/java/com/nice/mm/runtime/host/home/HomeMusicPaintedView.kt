@@ -373,7 +373,7 @@ internal open class HomeMusicPaintedView(c:Context,private val style:Int,private
         } } catch(failure:java.util.concurrent.RejectedExecutionException){coverRequested=false;services.feature.report(failure)}
     }
 
-    private fun text(c:Canvas,s:String,x:Float,y:Float,size:Float,max:Float,color:Int,center:Boolean=false){p.shader=null;p.color=color;p.typeface=boldTypeface;p.textSize=size;textPaint.set(p);val t=android.text.TextUtils.ellipsize(s,textPaint,max,android.text.TextUtils.TruncateAt.END).toString();c.drawText(t,if(center)x-p.measureText(t)/2 else x,y,p)}
+    private fun text(c:Canvas,s:String,x:Float,y:Float,size:Float,max:Float,color:Int,center:Boolean=false){p.shader=null;p.color=color;p.typeface=boldTypeface;p.textSize=size;textPaint.set(p);val t=android.text.TextUtils.ellipsize(s,textPaint,max,android.text.TextUtils.TruncateAt.END).toString();HomeForeground.paint(p,!opaqueChrome,2*resources.displayMetrics.density);c.drawText(t,if(center)x-p.measureText(t)/2 else x,y,p);p.clearShadowLayer()}
     private fun spectrum(c:Canvas,s:MusicPaintState,area:RectF){if(barGradient==null||barGradientLeft!=area.left||barGradientRight!=area.right){barGradientLeft=area.left;barGradientRight=area.right;barGradient=LinearGradient(area.left,0f,area.right,0f,if(style==2)intArrayOf(role(Role.SECONDARY, 0xffff109a.toInt()), role(Role.PRIMARY, 0xff08f6de.toInt()))else intArrayOf(role(Role.PRIMARY, 0xffc2ff00.toInt()), role(Role.SECONDARY, 0xff00ffd9.toInt()), role(Role.PRIMARY_CONTAINER, 0xffff139c.toInt())),null,Shader.TileMode.CLAMP)};p.shader=barGradient;for(i in 0..63){val value=if(s.playing)s.spectrum.getOrElse(i){0f}else 0f;val bw=area.width()/64;val hh=max(sx,value*area.height());c.drawRect(area.left+i*bw,area.bottom-hh,area.left+(i+0.65f)*bw,area.bottom,p)};p.shader=null}
     private fun drawProgress(c:Canvas,s:MusicPaintState,left:Float,right:Float,y:Float,lime:Boolean){
         progress.set(left,y-14*sx,right,y+14*sx)
@@ -385,16 +385,18 @@ internal open class HomeMusicPaintedView(c:Context,private val style:Int,private
         if(full){text(c,time(s.position),left,y+16*sx,9*sx,70*sx,label(Color.LTGRAY, muted = true, inControls = style == 2));text(c,time(s.duration),right-35*sx,y+16*sx,9*sx,45*sx,label(Color.LTGRAY, muted = true, inControls = style == 2))}
     }
 
-    private fun icon(c:Canvas,key:String,act:String,x:Float,y:Float,size:Float,color:Int){val bounds=size/0.52f;val v=icons.getOrPut(key){MusicIcon(context,key)};v.setTextColor(color);if(v.width!=bounds.toInt()||v.height!=bounds.toInt())v.layout(0,0,bounds.toInt(),bounds.toInt());val save=c.save();c.translate(x-bounds/2,y-bounds/2);v.draw(c);c.restoreToCount(save);val hit=max(18*sx,size*0.7f);val index=hits.size;val entry=hitPool.getOrNull(index)?.takeIf{it.second==act}?: (RectF() to act).also{if(index<hitPool.size)hitPool[index]=it else hitPool.add(it)};entry.first.set(x-hit,y-hit,x+hit,y+hit);hits.add(entry)}
+    private fun icon(c:Canvas,key:String,act:String,x:Float,y:Float,size:Float,color:Int){val bounds=size/0.52f;val v=icons.getOrPut(key){MusicIcon(context,key)};v.exposedForeground=!opaqueChrome;v.setTextColor(color);if(v.width!=bounds.toInt()||v.height!=bounds.toInt())v.layout(0,0,bounds.toInt(),bounds.toInt());val save=c.save();c.translate(x-bounds/2,y-bounds/2);v.draw(c);c.restoreToCount(save);val hit=max(18*sx,size*0.7f);val index=hits.size;val entry=hitPool.getOrNull(index)?.takeIf{it.second==act}?: (RectF() to act).also{if(index<hitPool.size)hitPool[index]=it else hitPool.add(it)};entry.first.set(x-hit,y-hit,x+hit,y+hit);hits.add(entry)}
     private fun playIcon(c: Canvas, s: MusicPaintState, x: Float, y: Float, r: Float, dark: Boolean) {
         val fill = if (dark) Role.PRIMARY else Role.ON_SURFACE
         p.color = if (dark) role(fill, Color.BLACK) else label(Color.WHITE)
+        HomeForeground.paint(p, !opaqueChrome, 2 * resources.displayMetrics.density)
         if (dark) c.drawCircle(x, y, r, p) else {
             p.style = Paint.Style.STROKE
             p.strokeWidth = 1.5f * sx
             c.drawCircle(x, y, r, p)
             p.style = Paint.Style.FILL
         }
+        p.clearShadowLayer()
         val original = 0xffb4ff00.toInt()
         val glyph = if (dark) MonetUiTheme.readable(role(Role.ON_PRIMARY, original), original, p.color, Color.BLACK)
             else label(Color.WHITE)

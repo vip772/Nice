@@ -115,6 +115,7 @@ public final class MessageTextColorChecks {
         for (boolean dark : new boolean[]{false,true}) for (boolean outgoing : new boolean[]{false,true})
             try (var run = new Run()) {
                 Resources.CONFIG.uiMode = dark ? 32 : 16;
+                com.tencent.mm.ui.gk.darkMode = dark;
                 run.values.put(MessageTextColorSettings.LEFT_LIGHT.id(),"#FF112233");
                 run.values.put(MessageTextColorSettings.RIGHT_LIGHT.id(),"#FF223344");
                 run.values.put(MessageTextColorSettings.LEFT_DARK.id(),"#FF334455");
@@ -130,6 +131,7 @@ public final class MessageTextColorChecks {
                 check(!MonetUiTheme.isForegroundProtected(row.text),"protection restored");
             }
         Resources.CONFIG.uiMode = 16;
+        com.tencent.mm.ui.gk.darkMode = false;
         try (var run = new Run()) {
             run.values.put(MessageTextColorSettings.LEFT_LIGHT.id(),"#FF112233,#FF445566"); run.apply(true);
             Row row = new Row(91); Shader original = new Shader(); row.text.getPaint().setShader(original);
@@ -139,6 +141,29 @@ public final class MessageTextColorChecks {
         }
         System.out.println("PASS production text colour four selectors, text/link, same bind, gradient and exact baseline/protection restoration");
     }
+    private static void hostDarkModeOverridesSystemConfiguration() throws Throwable {
+        for (boolean hostDark : new boolean[]{true, false}) {
+            try (var run = new Run()) {
+                Resources.CONFIG.uiMode = hostDark ? 16 : 32;
+                com.tencent.mm.ui.gk.darkMode = hostDark;
+                run.values.put(MessageTextColorSettings.LEFT_LIGHT.id(), "#FF112233");
+                run.values.put(MessageTextColorSettings.LEFT_DARK.id(), "#FF334455");
+                run.apply(true);
+                Row row = new Row(hostDark ? 801 : 802);
+                row.message.field_isSend = 0;
+                run.bind(row);
+                run.healthy();
+                int expected = hostDark ? 0xff334455 : 0xff112233;
+                check(row.text.getCurrentTextColor() == expected,
+                        "WeChat mode helper overrides mismatched platform uiMode: hostDark=" + hostDark);
+                run.apply(false);
+            }
+        }
+        com.tencent.mm.ui.gk.darkMode = false;
+        Resources.CONFIG.uiMode = 16;
+        System.out.println("PASS WeChat-owned dark mode takes precedence over mismatched platform uiMode");
+    }
+
     private static void failures() throws Throwable {
         for (boolean link : new boolean[]{false,true}) try (var run = new Run()) {
             run.apply(true); Row row = new Row(91); row.text.failText = !link; row.text.failLink = link;
@@ -280,5 +305,5 @@ public final class MessageTextColorChecks {
         System.out.println("PASS production row scan 512/513 and depth 32/33, voice/quote/VoIP/record branches and positive/absent native metadata reuse");
     }
 
-    public static void main(String[] args) throws Throwable { boundedOptionalReflectionCache(); basic(); failures(); capacity(); stateLimitsAndLateCallbacks(); neatWrapperOwnership(); boundedFallbacksAndBranches(); }
+    public static void main(String[] args) throws Throwable { boundedOptionalReflectionCache(); basic(); hostDarkModeOverridesSystemConfiguration(); failures(); capacity(); stateLimitsAndLateCallbacks(); neatWrapperOwnership(); boundedFallbacksAndBranches(); }
 }

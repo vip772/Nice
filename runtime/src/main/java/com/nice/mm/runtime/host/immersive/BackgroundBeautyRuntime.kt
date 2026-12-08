@@ -616,11 +616,11 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             warmupSelection = emptyList()
         }
         decorUpdateDepth.clear()
-        wechatTitleBackdrops.keys.toList().forEach { release { it.invalidate() } }
+        snapshotWeakViewKeys(wechatTitleBackdrops).forEach { release { it.invalidate() } }
         wechatTitleBackdrops.clear()
         release { restoreInitialStoryMuteViews() }
         wechatGlVisibility.keys.toList().forEach { release { restoreWechatGl(it) } }
-        wechatGradientControllers.keys.toList().forEach { release { it.invalidate() } }
+        snapshotWeakViewKeys(wechatGradientControllers).forEach { release { it.invalidate() } }
         wechatGradientControllers.clear()
         wechatTaskControllers.clear()
         hookedMembers.clear()
@@ -1091,6 +1091,21 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     private val wechatTaskControllers = WeakHashMap<View, WeakReference<Any>>()
     private val wechatGradientControllers = WeakHashMap<View, WeakReference<Any>>()
 
+    /**
+     * Snapshot weak View keys through the iterator. Kotlin Collection.toList() first reads size;
+     * its singleton fast path then calls iterator.next() without checking hasNext(). A weak key can
+     * disappear between those operations and make WeakHashMap throw NoSuchElementException.
+     */
+    private fun snapshotWeakViewKeys(map: WeakHashMap<View, *>): List<View> {
+        val snapshot = ArrayList<View>()
+        val iterator = map.keys.iterator()
+        while (iterator.hasNext()) {
+            val key: Any? = iterator.next()
+            if (key is View) snapshot.add(key)
+        }
+        return snapshot
+    }
+
     private fun rememberWechatTaskController(owner: Any?) {
         val container = readNativeField(owner, "g") as? View ?: return
         if (owner != null) wechatTaskControllers[container] = WeakReference(owner)
@@ -1187,12 +1202,10 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     }
 
     private fun invalidateWechatBackdrops(activity: Activity) {
-        wechatGradientControllers.keys
-            .toList()
+        snapshotWeakViewKeys(wechatGradientControllers)
             .filter { findActivity(it) === activity }
             .forEach { it.invalidate() }
-        wechatTitleBackdrops.keys
-            .toList()
+        snapshotWeakViewKeys(wechatTitleBackdrops)
             .filter { findActivity(it) === activity }
             .forEach { it.invalidate() }
     }
@@ -1338,8 +1351,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                                     val container = readNativeField(owner, "g") as? View
                                     (readNativeField(container, "o") as? View)?.let { title ->
                                         title.invalidate()
-                                        wechatTitleBackdrops.keys
-                                            .toList()
+                                        snapshotWeakViewKeys(wechatTitleBackdrops)
                                             .filter { backdrop ->
                                                 var parent = backdrop.parent as? View
                                                 var belongs = false
@@ -2840,14 +2852,14 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         ) {
             restoreInitialStoryMuteViews()
         }
-        wechatTitleBackdrops.keys.toList().forEach { it.invalidate() }
+        snapshotWeakViewKeys(wechatTitleBackdrops).forEach { it.invalidate() }
         wechatGlVisibility.keys.toList().forEach { view ->
             val owner = wechatControllerForGradient(view)
             val activity = findActivity(view)
             if (owner == null || activity == null || !wechatHomepageBackdropEnabled(activity))
                 restoreWechatGl(view)
         }
-        wechatGradientControllers.keys.toList().forEach { it.invalidate() }
+        snapshotWeakViewKeys(wechatGradientControllers).forEach { it.invalidate() }
         wechatTaskControllers.values.toList().forEach { protectWechatGl(it.get()) }
         if (destroyed) return
         runCatching { context.currentActivity() }

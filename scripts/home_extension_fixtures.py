@@ -111,4 +111,7 @@ public final class UnreviewedAdapter extends android.widget.BaseAdapter {
     for name in ('com/tencent/mm/ui/MoreTabUI.java', 'com/tencent/mm/ui/conversation/MainUI.java',
                  'com/tencent/mm/pluginsdk/ui/chat/ChattingUILayout.java', 'com/tencent/mm/ui/KeyboardLinearLayout.java'):
         result.setdefault(name, entry_declarations[name])
+    result['android/widget/TextView.java'] = result['android/widget/TextView.java'].replace(
+        'public class TextView extends android.view.View {',
+        'public class TextView extends android.view.View {public float shadowRadius;public int shadowColor;public void setShadowLayer(float radius,float dx,float dy,int color){shadowRadius=radius;shadowColor=color;}')
     return result

@@ -385,8 +385,9 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
             }
         private fun dark() = ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         private fun dp(value: Int) = (value * ctx.resources.displayMetrics.density).toInt()
-        private fun text(value: String, size: Float = 14f) = TextView(ctx).apply {
+        private fun text(value: String, size: Float = 14f, exposed: Boolean = false) = TextView(ctx).apply {
             text = value; textSize = size; setTextColor(this@Session.textForegroundColor); gravity = Gravity.CENTER
+            HomeForeground.label(this, exposed)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
         }
         private fun card(alphaKey: String, calendar: Boolean = false) = (if (calendar) AdjustableCalendarPanel(ctx) else LinearLayout(ctx)).apply {
@@ -515,6 +516,9 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
         }
         private var compactCard = false
         private fun renderCalendar() {
+            val exposed = prefs.getInt(HomeExtensionSettings.CALENDAR_ALPHA, 75) < 100 ||
+                !prefs.getString(CalendarBackground.SLOT, null).isNullOrBlank()
+            fun labelText(value: String, size: Float = 14f) = text(value, size, exposed)
             val panel = card(HomeExtensionSettings.CALENDAR_ALPHA, calendar = true).apply { clipChildren = false; clipToPadding = false }
             // Decode/cache on the existing worker. Each callback belongs to this
             // panel only: replaced/removed panels must not receive stale results.
@@ -531,22 +535,22 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
                 }
             }
             val title = LinearLayout(ctx).apply { gravity = Gravity.CENTER_VERTICAL; if(compactCard) orientation = LinearLayout.VERTICAL }
-            title.addView(text(week.format(DateTimeFormatter.ofPattern("yyyy年 M月")), if(compactCard) 13f else 18f).apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL }, if(compactCard) LinearLayout.LayoutParams(-1, dp(26)) else LinearLayout.LayoutParams(0, dp(40), 1f))
-            title.addView(text(prefs.getString(HomeExtensionSettings.GREETING, HomeExtensionSettings.DEFAULT_GREETING).orEmpty()).apply { gravity = Gravity.END or Gravity.CENTER_VERTICAL; maxLines = 2 }, if(compactCard) LinearLayout.LayoutParams(-1, dp(32)) else LinearLayout.LayoutParams(0, dp(40), 1.5f))
+            title.addView(labelText(week.format(DateTimeFormatter.ofPattern("yyyy年 M月")), if(compactCard) 13f else 18f).apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL }, if(compactCard) LinearLayout.LayoutParams(-1, dp(26)) else LinearLayout.LayoutParams(0, dp(40), 1f))
+            title.addView(labelText(prefs.getString(HomeExtensionSettings.GREETING, HomeExtensionSettings.DEFAULT_GREETING).orEmpty()).apply { gravity = Gravity.END or Gravity.CENTER_VERTICAL; maxLines = 2 }, if(compactCard) LinearLayout.LayoutParams(-1, dp(32)) else LinearLayout.LayoutParams(0, dp(40), 1.5f))
             panel.addView(title)
             val days = LinearLayout(ctx).apply { clipChildren = false; clipToPadding = false }
             val monday = week.minusDays((week.dayOfWeek.value - 1).toLong())
             repeat(7) { index ->
                 val date = monday.plusDays(index.toLong())
                 val column = LinearLayout(ctx).apply { clipChildren = false; clipToPadding = false; orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-                column.addView(text(listOf("一", "二", "三", "四", "五", "六", "日")[index], 12f), LinearLayout.LayoutParams(-1, dp(24)))
+                column.addView(labelText(listOf("一", "二", "三", "四", "五", "六", "日")[index], 12f), LinearLayout.LayoutParams(-1, dp(24)))
                 val dayView = if (date == today) CalendarTodayView(ctx,
                     prefs.getBoolean(HomeExtensionSettings.CALENDAR_EFFECT, false),
                     prefs.getInt(HomeExtensionSettings.CALENDAR_EFFECT_STYLE, 0).coerceIn(0, 2)
                 ).apply {
                     text = date.dayOfMonth.toString(); textSize = if(compactCard) 14f else 19f
                     gravity = Gravity.CENTER; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
-                } else text(date.dayOfMonth.toString(), if(compactCard) 14f else 19f)
+                } else labelText(date.dayOfMonth.toString(), if(compactCard) 14f else 19f)
                 column.addView(dayView.apply {
                     contentDescription = date.toString()
                     if (date == today) {
@@ -561,19 +565,21 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
                 val day = lunar.get(android.icu.util.Calendar.DAY_OF_MONTH)
                 val numbers = listOf("一", "二", "三", "四", "五", "六", "七", "八", "九", "十")
                 val label = when(day) { 10 -> "初十"; 20 -> "二十"; 30 -> "三十"; else -> listOf("初", "十", "廿")[(day - 1) / 10] + numbers[(day - 1) % 10] }
-                column.addView(text(label, if(compactCard) 9f else 11f), LinearLayout.LayoutParams(-1, dp(24)))
+                column.addView(labelText(label, if(compactCard) 9f else 11f), LinearLayout.LayoutParams(-1, dp(24)))
                 days.addView(column, LinearLayout.LayoutParams(0, dp(90), 1f))
             }
             panel.addView(days)
             root.addView(panel)
         }
         private fun renderRecent() {
+            val exposed = prefs.getInt(HomeExtensionSettings.RECENT_ALPHA, 75) < 100
+            fun labelText(value: String, size: Float = 14f) = text(value, size, exposed)
             contactsDirty = false
             missingAvatars.clear(); avatarTargets.clear(); activeAvatarTargets.clear()
             val panel = card(HomeExtensionSettings.RECENT_ALPHA)
             val config = prefs.getBoolean(HomeExtensionSettings.FAVORITES, false).toString() + prefs.getString(HomeExtensionSettings.FAVORITE_IDS, "")
             val contacts = if (loadedConfig == config) cache.take(8) else emptyList()
-            if (contacts.isEmpty()) panel.addView(text(if (loadedAt == 0L) "正在加载最近会话…" else "暂无最近会话"), LinearLayout.LayoutParams(-1, dp(70)))
+            if (contacts.isEmpty()) panel.addView(labelText(if (loadedAt == 0L) "正在加载最近会话…" else "暂无最近会话"), LinearLayout.LayoutParams(-1, dp(70)))
             else {
                 val orbitEnabled = prefs.getBoolean(HomeExtensionSettings.AVATAR_ORBIT, true)
                 val row = if (orbitEnabled) ContactOrbitRow(ctx) else LinearLayout(ctx)
@@ -589,7 +595,7 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
                     }
                     if (row is ContactOrbitRow) column.addView(row.wrap(avatar), LinearLayout.LayoutParams(dp(row.avatarExtentDp), dp(row.avatarExtentDp)))
                     else column.addView(avatar, LinearLayout.LayoutParams(dp(46), dp(46)))
-                    column.addView(text(contact.name, 11f).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }, LinearLayout.LayoutParams(dp(66), dp(27)))
+                    column.addView(labelText(contact.name, 11f).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }, LinearLayout.LayoutParams(dp(66), dp(27)))
                     avatar.isClickable = true
                     avatar.foreground = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(0x3307A86A), null, android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(14).toFloat(); setColor(Color.WHITE) })
                     avatar.setOnClickListener {
