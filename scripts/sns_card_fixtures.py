@@ -62,6 +62,13 @@ public final class y0 {public final ImproveMainUIC e;public y0(ImproveMainUIC ow
                  'com/tencent/wcdb/database/SQLiteDatabase.java',
                  'com/tencent/wcdb/compat/SQLiteDatabase.java'):
         combined[name] = sns[name]
+    # Record draw-call alpha using the shared Android Paint contract double.
+    # This verifies command composition, not native rasterization or device pixels.
+    combined['android/graphics/Canvas.java'] = combined['android/graphics/Canvas.java'].replace(
+            'public int rounds,exclusions,saves,restores;',
+            'public final java.util.List<Integer> drawAlphas=new java.util.ArrayList<>();public int rounds,exclusions,saves,restores;').replace(
+            'rounds++;roundRects.add(new float[]{r.left,r.top,r.right,r.bottom,rx,ry});',
+            'rounds++;drawAlphas.add(paint.getAlpha());roundRects.add(new float[]{r.left,r.top,r.right,r.bottom,rx,ry});')
     combined['im/t6.java'] = sns['im/t6.java'].replace(
             'public class t6 {', 'public class t6 {public String field_userName;')
     combined['jk4/p.java'] = sns['jk4/p.java']

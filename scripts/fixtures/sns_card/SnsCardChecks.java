@@ -10,6 +10,7 @@ import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
+import android.view.ViewTreeObserver;
 import com.nice.mm.core.config.ConfigSchema;
 import com.nice.mm.core.feature.*;
 import com.nice.mm.runtime.features.snscard.SnsCardFeature;
@@ -160,6 +161,13 @@ public final class SnsCardChecks {
         }
     }
     private static void darkAppearanceTracksConfiguration() throws Throwable {
+        android.graphics.Paint contract = new android.graphics.Paint();
+        contract.setColor(0x38ffffff);
+        check(contract.getAlpha() == 0x38, "Paint color includes alpha");
+        contract.setAlpha(72);
+        check(contract.getColor() == 0x48ffffff, "Paint setAlpha updates color alpha");
+        contract.setColor(0xffffffff);
+        check(contract.getAlpha() == 255, "Paint setColor resets the prior alpha");
         try (Run run = new Run()) {
             lk4.b item = run.item("author"); run.data(item);
             vv5.s0 row = run.row(item, 0);
@@ -175,6 +183,88 @@ public final class SnsCardChecks {
             run.bind(row, 0, item);
             check(field(border, "lighting") instanceof android.graphics.LinearGradient,
                     "existing row refreshes edge contrast after mode change");
+            android.graphics.Canvas firstFrame = new android.graphics.Canvas();
+            ((android.graphics.drawable.Drawable) border).draw(firstFrame);
+            android.graphics.Canvas secondFrame = new android.graphics.Canvas();
+            ((android.graphics.drawable.Drawable) border).draw(secondFrame);
+            int edgeAlpha = (Integer) field(border, "color") >>> 24;
+            check(firstFrame.drawAlphas.equals(List.of(edgeAlpha, 255, 72))
+                            && secondFrame.drawAlphas.equals(List.of(edgeAlpha, 255, 72)),
+                    "each frame preserves color alpha and the configured glass highlight");
+            ((android.graphics.drawable.Drawable) border).setAlpha(128);
+            android.graphics.Canvas translucentFrame = new android.graphics.Canvas();
+            ((android.graphics.drawable.Drawable) border).draw(translucentFrame);
+            check(translucentFrame.drawAlphas.equals(List.of(Math.round(edgeAlpha * 128 / 255f), 128, 36)),
+                    "Drawable alpha multiplies color alpha and both glass highlights");
+            ((android.graphics.drawable.Drawable) border).setAlpha(0);
+            android.graphics.Canvas hiddenFrame = new android.graphics.Canvas();
+            ((android.graphics.drawable.Drawable) border).draw(hiddenFrame);
+            check(hiddenFrame.drawAlphas.equals(List.of(0, 0, 0)), "zero Drawable alpha hides every edge layer");
+            ((android.graphics.drawable.Drawable) border).setAlpha(255);
+            android.graphics.Canvas restoredFrame = new android.graphics.Canvas();
+            ((android.graphics.drawable.Drawable) border).draw(restoredFrame);
+            check(restoredFrame.drawAlphas.equals(firstFrame.drawAlphas), "restoring Drawable alpha preserves configured contrast");
+        }
+    }
+    private static void transientIdentityRecoversBeforeDraw() throws Throwable {
+        try (Run run = new Run()) {
+            lk4.b expected = run.item("author"), stale = run.item("author");
+            run.data(stale);
+            vv5.s0 row = run.row(expected, 0);
+            row.itemView.getResources().getConfiguration().uiMode = 0x20;
+            run.apply(true); run.healthy();
+            Object listState = run.list.getTag(0x7e0f4e66);
+            ViewTreeObserver.OnPreDrawListener retry = (ViewTreeObserver.OnPreDrawListener) field(listState, "retryListener");
+            check(retry != null && row.itemView.getTag(TAG) == null,
+                    "transient data identity queues one post-layout recovery without mutating stale row");
+            run.commit();
+            check(field(listState, "retryListener") == retry && run.list.getViewTreeObserver().pre.size() == 1,
+                    "repeated transient commits coalesce into the existing list callback");
+            run.data(expected);
+            check(retry.onPreDraw(), "recovery does not cancel the native frame");
+            run.healthy();
+            Object state = row.itemView.getTag(TAG);
+            check(state != null && row.itemView.getOverlay().drawables.contains(field(state, "border")),
+                    "stable feed identity restores the card before drawing");
+            check(field(listState, "retryListener") == null && run.list.getViewTreeObserver().pre.isEmpty(),
+                    "one-shot recovery listener is unregistered after execution");
+        }
+        try (Run run = new Run()) {
+            lk4.b expected = run.item("author"), stale = run.item("author");
+            run.data(stale);
+            run.row(expected, 0);
+            run.apply(true);
+            Object listState = run.list.getTag(0x7e0f4e66);
+            ViewTreeObserver.OnPreDrawListener cancelled = (ViewTreeObserver.OnPreDrawListener) field(listState, "retryListener");
+            check(cancelled != null, "active list owns one bounded recovery callback");
+            run.apply(false);
+            check(run.list.getTag(0x7e0f4e66) == null && field(listState, "retryListener") == null,
+                    "feature close removes pending pre-draw callback with list ownership");
+            check(run.list.getViewTreeObserver().pre.isEmpty() && cancelled.onPreDraw(),
+                    "close unregisters the callback and a late dispatch is inert");
+            check(run.context != null && run.errors.isEmpty(), "pending callback cleanup remains isolated");
+        }
+        try (Run run = new Run()) {
+            lk4.b expected = run.item("author"), stale = run.item("author");
+            run.data(stale); run.row(expected, 0); run.apply(true);
+            Object listState = run.list.getTag(0x7e0f4e66);
+            ViewTreeObserver.OnPreDrawListener old = (ViewTreeObserver.OnPreDrawListener) field(listState, "retryListener");
+            run.list.attached = false;
+            ((View.OnAttachStateChangeListener) listState).onViewDetachedFromWindow(run.list);
+            check(field(listState, "retryListener") == null && run.list.getViewTreeObserver().pre.isEmpty(),
+                    "list detach releases the pending callback");
+            run.list.attached = true;
+            ((View.OnAttachStateChangeListener) listState).onViewAttachedToWindow(run.list);
+            Handler.drain();
+            ViewTreeObserver.OnPreDrawListener current = (ViewTreeObserver.OnPreDrawListener) field(listState, "retryListener");
+            check(current != null && current != old, "reattach can own a fresh single recovery attempt");
+            check(old.onPreDraw() && field(listState, "retryListener") == current,
+                    "late dispatch from detached generation cannot clear the new callback");
+            check(current.onPreDraw() && field(listState, "retryListener") == null,
+                    "still-transient pre-draw does not schedule itself again");
+            Handler.drain();
+            check(run.list.getViewTreeObserver().pre.isEmpty(), "no polling listener remains after a transient retry");
+            run.healthy();
         }
     }
     private static void boundariesAndRecycle() throws Throwable {
@@ -277,7 +367,7 @@ public final class SnsCardChecks {
         }
     }
     public static void main(String[] args) throws Throwable {
-        groupingAndReuse(); darkAppearanceTracksConfiguration(); boundariesAndRecycle(); cleanupDebtAndCapacity(); sharedObserversAndHomepage();
+        groupingAndReuse(); darkAppearanceTracksConfiguration(); transientIdentityRecoversBeforeDraw(); boundariesAndRecycle(); cleanupDebtAndCapacity(); sharedObserversAndHomepage();
         System.out.println("PASS Moments card " + assertions + " assertions: grouping, memory list/header offset, reuse/recycle, hot-enable, dark/light edge contrast and mode refresh, geometry, 24 toggles, shared observer/home 20 rounds, failure/debt/capacity. No ART/pixel claim.");
     }
 }

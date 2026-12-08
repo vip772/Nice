@@ -34,7 +34,12 @@ for name in ('com/tencent/mm/ui/conversation/ConversationListView.java', 'jo5/y0
     fixtures[name] = namespace['fixtures'][name]
 fixtures['android/graphics/RectF.java'] = fixtures['android/graphics/RectF.java'].replace(
     'public RectF(){}', 'public RectF(){}public float height(){return bottom-top;}')
+# Android Paint color includes alpha; setColor replaces any earlier setAlpha.
 fixtures['android/graphics/Paint.java'] = fixtures['android/graphics/Paint.java'].replace(
+    'private int alpha=255,color;', 'private int alpha=255,color=0xff000000;').replace(
+    'public void setColor(int c){color=c;}', 'public void setColor(int c){color=c;alpha=c>>>24;}').replace(
+    'public void setAlpha(int value){alpha=value;}',
+    'public void setAlpha(int value){alpha=value;color=(color&0x00ffffff)|(value<<24);}').replace(
     'public void setStrokeWidth(float v){}', 'private float stroke;public void setStrokeWidth(float v){stroke=v;}public float getStrokeWidth(){return stroke;}')
 fixtures['android/content/Context.java'] = fixtures['android/content/Context.java'].replace(
     'public android.content.res.Resources getResources(){return new android.content.res.Resources();}',

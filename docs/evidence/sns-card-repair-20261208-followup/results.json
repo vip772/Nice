@@ -1,0 +1,66 @@
+{
+  "base_head": "0a4ab19c3a8997aa2c0f067f9664c2c5bebb2ff4",
+  "branch": "dev",
+  "versionName": "1.0.139",
+  "versionCode": 148,
+  "jdk": "/usr/lib/jvm/java-17-openjdk-arm64/bin",
+  "checks": [
+    {
+      "command": "NICE_SDK_OUTPUT=/tmp/nice-sns-card-publish-sdk2-20261208 python3 -u scripts/check_payment_page_sdk.py",
+      "returncode": 0,
+      "metrics": {
+        "production_inputs": 1027,
+        "changed_inputs": 0
+      },
+      "log": "/storage/emulated/0/1-Nice备份/sns-card-followup-publish-20261208/sdk2.log",
+      "exit_receipt": "/storage/emulated/0/1-Nice备份/sns-card-followup-publish-20261208/sdk2.exit"
+    },
+    {
+      "command": "python3 scripts/check_sns_card.py --sdk-classes /tmp/nice-sns-card-publish-sdk2-20261208 --work /tmp/nice-sns-card-publish-regression-20261208",
+      "returncode": 0,
+      "metrics": {
+        "card_assertions": 1619,
+        "integration_assertions": 179
+      },
+      "log": "/storage/emulated/0/1-Nice备份/sns-card-followup-publish-20261208/sns-current.log",
+      "exit_receipt": "/storage/emulated/0/1-Nice备份/sns-card-followup-publish-20261208/sns-current.exit"
+    },
+    {
+      "command": "python3 scripts/check_home_capsule.py --sdk-classes /tmp/nice-sns-card-publish-sdk2-20261208 --work /tmp/nice-sns-card-publish-home-20261208",
+      "returncode": 0,
+      "metrics": {
+        "assertions": 59600
+      },
+      "log": "/storage/emulated/0/1-Nice备份/sns-card-followup-publish-20261208/home-current.log",
+      "exit_receipt": "/storage/emulated/0/1-Nice备份/sns-card-followup-publish-20261208/home-current.exit"
+    },
+    {
+      "command": "python3 scripts/check_project.py",
+      "returncode": 0,
+      "metrics": {
+        "scope": "project static/JVM checks"
+      },
+      "log": "/storage/emulated/0/1-Nice备份/sns-card-followup-publish-20261208/project-current.log",
+      "exit_receipt": "/storage/emulated/0/1-Nice备份/sns-card-followup-publish-20261208/project-current.exit"
+    }
+  ],
+  "budget": {
+    "features": 66,
+    "sns_state_bytes_before_after": 532480,
+    "cache_bytes_before_after": 779862016,
+    "cache_limit_before_after": 779894784,
+    "headroom_bytes": 32768,
+    "boundary": "Admission weights, not measured RAM"
+  },
+  "first_sdk_attempt": {
+    "log": "/storage/emulated/0/1-Nice备份/sns-card-followup-publish-20261208/sdk.log",
+    "status": "interrupted at terminal 120-second timeout; no valid compiler receipt"
+  },
+  "git_receipt": "/storage/emulated/0/1-Nice备份/sns-card-followup-publish-20261208/git-close.txt",
+  "device_status": {
+    "intermittent_display": "not uniquely attributed; pending user acceptance",
+    "dark_incomplete": "device root cause not located; pending user acceptance",
+    "android_r8_art_pixels_performance": "not verified"
+  },
+  "boundary": "SDK/API102/Compose compilation and explicit Android/3180 JVM doubles only; no Gradle, APK, CI tracking or device operation"
+}

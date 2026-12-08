@@ -126,7 +126,7 @@ public final class ListCardVisuals {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF rectangle = new RectF();
         private final RectF inner = new RectF();
-        private int horizontal, vertical, color;
+        private int horizontal, vertical, color, drawableAlpha = 255;
         private float radius, density;
         private boolean glass, dark;
         private int edges;
@@ -163,20 +163,21 @@ public final class ListCardVisuals {
                     ? rectangle.height() / 2f
                     : (getBounds().height() - 2 * Math.min(vertical, getBounds().height() / 4)) / 2f);
             paint.setShader(null); paint.setStrokeWidth(density); paint.setColor(color);
+            paint.setAlpha(Math.round((color >>> 24) * drawableAlpha / 255f));
             canvas.drawRoundRect(rectangle, rounded, rounded, paint);
             if (lighting != null) {
                 // Edge-only optics leave labels, avatars, unread badges and native press state clear.
-                paint.setColor(0xffffffff); paint.setShader(lighting);
+                paint.setColor(0xffffffff); paint.setAlpha(drawableAlpha); paint.setShader(lighting);
                 canvas.drawRoundRect(rectangle, rounded, rounded, paint);
                 if (!inner.isEmpty()) {
-                    paint.setAlpha(72); paint.setStrokeWidth(3 * density);
+                    paint.setAlpha(Math.round(72 * drawableAlpha / 255f)); paint.setStrokeWidth(3 * density);
                     float innerRadius = Math.max(0, rounded - 2 * density);
                     canvas.drawRoundRect(inner, innerRadius, innerRadius, paint);
                 }
                 paint.setShader(null);
             }
         }
-        @Override public void setAlpha(int alpha) { paint.setAlpha(alpha); invalidateSelf(); }
+        @Override public void setAlpha(int alpha) { drawableAlpha = Math.max(0, Math.min(255, alpha)); invalidateSelf(); }
         @Override public void setColorFilter(ColorFilter filter) { paint.setColorFilter(filter); invalidateSelf(); }
         @SuppressWarnings("deprecation")
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }

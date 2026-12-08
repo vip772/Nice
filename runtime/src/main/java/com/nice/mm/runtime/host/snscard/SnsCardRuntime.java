@@ -9,6 +9,7 @@ import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
+import android.view.ViewTreeObserver;
 import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.feature.MonetPalette;
 import com.nice.mm.core.feature.SnsCardSettings;
@@ -124,8 +125,15 @@ public final class SnsCardRuntime implements DeferredCleanup, BooleanSupplier {
                     visit(activity.getWindow().getDecorView(), new int[]{1024}, 0);
             }
             // Also covers a still-attached list while an input dialog owns resumed activity.
-            for (ViewGroup list : lists.keySet()) if (list.isAttachedToWindow()) decorateVisible(list);
+            for (ViewGroup list : lists.keySet()) {
+                if (!list.isAttachedToWindow()) continue;
+                if (decorateVisible(list)) scheduleRetryAfterLayout(list);
+            }
         } catch (Exception failure) { fail(failure); }
+    }
+    private void scheduleRetryAfterLayout(ViewGroup list) {
+        Object tag = list.getTag(LIST_TAG);
+        if (tag instanceof ListState state && state.owner.get() == this) state.retryBeforeNextDraw(list);
     }
     private void visit(View view, int[] remaining, int depth) throws Exception {
         if (depth > 32 || --remaining[0] < 0 || !getAsBoolean()) return;
@@ -216,6 +224,7 @@ public final class SnsCardRuntime implements DeferredCleanup, BooleanSupplier {
     }
     private void releaseList(ViewGroup list) {
         if (list.getTag(LIST_TAG) instanceof ListState state && state.owner.get() == this) {
+            state.cancelRetry();
             list.removeOnAttachStateChangeListener(state);
             list.removeOnLayoutChangeListener(state);
             list.setTag(LIST_TAG, null);
@@ -262,7 +271,40 @@ public final class SnsCardRuntime implements DeferredCleanup, BooleanSupplier {
     private static final class ListState implements View.OnAttachStateChangeListener, View.OnLayoutChangeListener {
         final WeakReference<SnsCardRuntime> owner;
         WeakReference<Object> adapter;
+        ViewTreeObserver retryObserver;
+        ViewTreeObserver.OnPreDrawListener retryListener;
         ListState(SnsCardRuntime owner, Object adapter) { this.owner = new WeakReference<>(owner); this.adapter = new WeakReference<>(adapter); }
+        void retryBeforeNextDraw(ViewGroup list) {
+            if (retryListener != null || !list.isAttachedToWindow()) return;
+            ViewTreeObserver observer = list.getViewTreeObserver();
+            if (!observer.isAlive()) return;
+            ViewTreeObserver.OnPreDrawListener listener = new ViewTreeObserver.OnPreDrawListener() {
+                @Override public boolean onPreDraw() {
+                    if (retryListener != this) return true;
+                    SnsCardRuntime runtime = owner.get();
+                    try {
+                        cancelRetry();
+                        // Exactly one post-layout retry. If the host is still in a transient
+                        // state, its next bind/commit/attach/layout event owns the next attempt.
+                        if (runtime != null && runtime.getAsBoolean() && list.isAttachedToWindow())
+                            runtime.decorateVisible(list);
+                    } catch (Exception failure) {
+                        if (runtime != null) runtime.fail(failure);
+                    }
+                    return true;
+                }
+            };
+            retryObserver = observer;
+            retryListener = listener;
+            observer.addOnPreDrawListener(listener);
+        }
+        void cancelRetry() {
+            ViewTreeObserver observer = retryObserver;
+            ViewTreeObserver.OnPreDrawListener listener = retryListener;
+            if (observer != null && listener != null && observer.isAlive()) observer.removeOnPreDrawListener(listener);
+            retryObserver = null;
+            retryListener = null;
+        }
         @Override public void onViewAttachedToWindow(View view) {
             SnsCardRuntime runtime = owner.get();
             if (runtime != null && runtime.getAsBoolean()) {
@@ -271,7 +313,11 @@ public final class SnsCardRuntime implements DeferredCleanup, BooleanSupplier {
                 } catch (Exception failure) { runtime.fail(failure); }
             }
         }
-        @Override public void onViewDetachedFromWindow(View view) { }
+        @Override public void onViewDetachedFromWindow(View view) {
+            SnsCardRuntime runtime = owner.get();
+            try { cancelRetry(); }
+            catch (RuntimeException failure) { if (runtime != null) runtime.fail(failure); }
+        }
         @Override public void onLayoutChange(View view, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
             if (r - l != or - ol || b - t != ob - ot) onViewAttachedToWindow(view);
         }
