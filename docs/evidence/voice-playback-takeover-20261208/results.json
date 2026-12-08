@@ -1,0 +1,170 @@
+{
+  "scope": "语音消息播放器重构；独立默认关闭的轻点接管",
+  "branch": "dev",
+  "base": "e8fbd30268e6904433cdfd96917013d813ad93d5",
+  "app_version": "1.0.139 (148)",
+  "wechat_static_reference": "com.tencent.mm 8.0.78 (3180), main process; DexSQL/JADX/Smali, no ART",
+  "project_jdk": "openjdk version \"17.0.19\" 2026-04-21",
+  "other_checks_default_jdk": "openjdk version \"21.0.11\" 2026-04-21",
+  "checks": [
+    {
+      "id": "sdk-delivery",
+      "command": "NICE_SDK_OUTPUT=\"$WORK/sdk-delivery\" python3 -u scripts/check_payment_page_sdk.py",
+      "exit_code": 0,
+      "log": "sdk-delivery.log"
+    },
+    {
+      "id": "voice-delivery",
+      "command": "python3 -u scripts/check_voice_extension.py --sdk \"$WORK/sdk-delivery/runtime\" --work \"$WORK/voice-delivery\"",
+      "exit_code": 0,
+      "log": "voice-delivery.log"
+    },
+    {
+      "id": "project-jdk17",
+      "command": "JAVA_HOME=/usr/lib/jvm/java-17-openjdk-arm64 PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH python3 -u scripts/check_project.py",
+      "exit_code": 0,
+      "log": "project-jdk17.log"
+    },
+    {
+      "id": "config",
+      "command": "NICE_CONFIG_COMPAT_FEATURE=voice_playback_takeover.enabled NICE_VOICE_PLAYBACK_COMPAT_REPORT=\"$WORK/config-direct.json\" NICE_CONFIG_STORE_COMPAT_REPORT=\"$WORK/config-format2.json\" python3 -u scripts/check_payment_restore_runtime.py",
+      "exit_code": 0,
+      "log": "config.log"
+    },
+    {
+      "id": "budget",
+      "command": "JDK17: compile core and Totals.java at both base and current definitions; execute Totals",
+      "exit_code": 0,
+      "log": "budget.log"
+    }
+  ],
+  "sdk": {
+    "production_inputs": 1031,
+    "changed_inputs": [],
+    "duplicate_classes": 0,
+    "input_identity_rechecked": true
+  },
+  "jvm": {
+    "voice_install_and_playback_owner_cycles": 20,
+    "forward_bridge_suites": 15,
+    "no_autoplay_in_new_player": true,
+    "favorite_forward_autoplay_preserved": true,
+    "boundary": "微信、Android/Binder、媒体解码和 JNI 替身，不代表实机"
+  },
+  "configuration": {
+    "format_3_actual_store": {
+      "previous": "e8fbd30268e6904433cdfd96917013d813ad93d5",
+      "current": "worktree",
+      "feature": "voice_playback_takeover.enabled",
+      "parent_feature": null,
+      "integer_feature": null,
+      "integer_value": null,
+      "formats": [
+        3,
+        3
+      ],
+      "minimum_published_compatible_baseline": null,
+      "cases": [
+        {
+          "enabled": false,
+          "path": "previous storage -> current defaults",
+          "result": "PASS"
+        },
+        {
+          "enabled": false,
+          "path": "previous backup -> current defaults",
+          "result": "PASS"
+        },
+        {
+          "enabled": false,
+          "path": "retained storage -> previous edit -> current",
+          "result": "PASS"
+        },
+        {
+          "enabled": false,
+          "path": "backup -> previous import/edit/export -> current import",
+          "result": "PASS"
+        },
+        {
+          "enabled": true,
+          "path": "previous storage -> current defaults",
+          "result": "PASS"
+        },
+        {
+          "enabled": true,
+          "path": "previous backup -> current defaults",
+          "result": "PASS"
+        },
+        {
+          "enabled": true,
+          "path": "retained storage -> previous edit -> current",
+          "result": "PASS"
+        },
+        {
+          "enabled": true,
+          "path": "backup -> previous import/edit/export -> current import",
+          "result": "PASS"
+        }
+      ],
+      "attachments_per_case": 4,
+      "boundary": "Real historical/current core, store/archive/media; Android/SQLite/AtomicFile/PNG/IPC doubles. Not coverage-install or device acceptance."
+    },
+    "format_2_explicit_conversion_only": {
+      "historical_target": "f1cc2623b3c3e22e573d0099d09bf25bac7b0081",
+      "current": "worktree",
+      "feature": "voice_playback_takeover.enabled",
+      "cases": [
+        {
+          "new_feature_enabled": false,
+          "result": "PASS",
+          "attachments": 4
+        },
+        {
+          "new_feature_enabled": true,
+          "result": "PASS",
+          "attachments": 4
+        }
+      ],
+      "result": "PASS_LOCAL_ONLY",
+      "boundary": "Real historical/current ConfigStore, codecs, archive and media owners; explicit AtomicFile/SQLite/PNG/IPC doubles; not Android storage, real PNG codec, covering install or device acceptance"
+    },
+    "minimum_published_baseline": null
+  },
+  "budget": [
+    "definitions=66 chat=25 cache=779862016 limit=779894784 headroom=32768 modify=530 handles=1339 owned=502 tasks=147 entries=22466 caps=67 physicalPartitions=624",
+    "voice_preview scope=5 FeatureBudget[modifyingTargets=2, handles=3, ownedHandles=1, observations=0, taskSlots=1, cacheEntries=1, cacheBytes=25165824, capabilityLeases=0, afterTargets=0, scopedTargets=0]",
+    "definitions=67 chat=26 cache=805027840 limit=805060608 headroom=32768 modify=532 handles=1344 owned=505 tasks=148 entries=22467 caps=67 physicalPartitions=626",
+    "voice_preview scope=6 FeatureBudget[modifyingTargets=2, handles=4, ownedHandles=2, observations=0, taskSlots=1, cacheEntries=1, cacheBytes=25165824, capabilityLeases=0, afterTargets=0, scopedTargets=0]",
+    "voice_playback_takeover scope=6 FeatureBudget[modifyingTargets=2, handles=4, ownedHandles=2, observations=0, taskSlots=1, cacheEntries=1, cacheBytes=25165824, capabilityLeases=0, afterTargets=0, scopedTargets=0]"
+  ],
+  "intermediate_failures": [
+    {
+      "log": "project-delivery.log",
+      "exit_code": 1,
+      "cause": "默认 JDK21 的既有隐藏条目 Handler 替身产生 this-escape，被 -Werror 拒绝；改用项目 JDK17 原样重跑，未放宽检查"
+    },
+    {
+      "log": "focus-before.log",
+      "cause": "资源槽4无法持有第5个TaskOwner；已修正；SDK重跑验证最终6槽（另含生命周期监听）",
+      "control": "focus-after.exit=0"
+    },
+    {
+      "log": "project.log",
+      "exit_code": 1,
+      "cause": "目录显式分类断言仍为25，改为实际26后重跑"
+    },
+    {
+      "log": "voice-4.log",
+      "exit_code": 1,
+      "cause": "未安装tap Hook时夹具错误使用分发器；夹具现在走原生调用"
+    }
+  ],
+  "worktree_diff_check": 0,
+  "gradle": false,
+  "local_apk": false,
+  "android_r8": "not run",
+  "wechat_device_acceptance": "0/2",
+  "long_run_performance": "not tested",
+  "visual_audio_binder": "not tested on device",
+  "git_close_receipt": "固定备份目录 voice-playback-20261208/git-close.txt"
+}

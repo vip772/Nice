@@ -13,6 +13,9 @@ public final class VoiceExtensionSettingChecks {
         var toText = VoiceToTextSettings.ENABLED;
         var preview = VoicePreviewSettings.ENABLED;
         var chats = VoiceToTextSettings.CHATS;
+        var takeover = VoicePlaybackTakeoverSettings.ENABLED;
+        check(Boolean.FALSE.equals(values.get(takeover.id())) && takeover.backupPolicy() == BackupPolicy.INCLUDE,
+                "Playback takeover has its own default-off backed-up key");
         check(Boolean.FALSE.equals(values.get(toText.id())) && Boolean.FALSE.equals(values.get(preview.id())), "Independent defaults off");
         check(chats.accepts("friend-a|room@chatroom") && chats.accepts(""), "Contacts and groups");
         for (String invalid : List.of("a|", "|a", "a||b", "a|a", " a", "a\nb", "a\rb", "a\0b", "a".repeat(513)))
@@ -34,7 +37,24 @@ public final class VoiceExtensionSettingChecks {
             check(Boolean.FALSE.equals(migrated.get(toText.id())) && Boolean.FALSE.equals(migrated.get(preview.id()))
                     && migrated.get(chats.id()).equals(""), "Old backup defaults off");
         }
-        check(FeatureCatalog.search("语音扩展").size() == 6, "Six searchable features in group");
+        var previous = FeatureDefinitions.schema(FeatureDefinitions.all().stream()
+                .filter(d -> !d.id().equals(VoicePlaybackTakeoverSettings.ID)).toList());
+        for (boolean backup : new boolean[]{false, true}) {
+            var upgraded = ConfigCodec.decode(schema, ConfigCodec.encode(previous, previous.defaults(), backup), backup);
+            check(Boolean.FALSE.equals(upgraded.get(takeover.id())), "Old settings use false by default");
+            for (boolean enabled : new boolean[]{false, true}) {
+                var current = new HashMap<String,Object>(schema.defaults());
+                current.put(takeover.id(), enabled);
+                var old = new TreeMap<>(ConfigCodec.decode(previous, ConfigCodec.encode(schema, current, backup), backup));
+                old.put(preview.id(), true);
+                var restored = ConfigCodec.decode(schema, ConfigCodec.encode(previous, old, backup), backup);
+                check(Boolean.valueOf(enabled).equals(restored.get(takeover.id())) && Boolean.TRUE.equals(restored.get(preview.id())),
+                        "Downgraded edit preserves the independent new field and existing preview choice");
+            }
+        }
+        check(FeatureCatalog.search("语音扩展").size() == 7, "Seven searchable features in group");
+        check(FeatureCatalog.search(VoicePlaybackTakeoverSettings.TITLE).stream()
+                .anyMatch(entry -> entry.id().equals(VoicePlaybackTakeoverSettings.ID)), "Search finds takeover ID");
         for (var definition : FeatureDefinitions.all()) if (Set.of(VoiceToTextSettings.ID,VoicePreviewSettings.ID).contains(definition.id())) {
             check(definition.category() == FeatureCategory.CHAT, "Chat features");
             check(definition.settings().stream().allMatch(k -> k.backupPolicy() == BackupPolicy.INCLUDE), "All fields backed up");

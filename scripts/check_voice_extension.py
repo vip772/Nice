@@ -6,11 +6,16 @@ from pathlib import Path
 import os
 import subprocess
 import check_forward as forward
+from sdk_validation import load_sdk
 
 ROOT = Path(__file__).resolve().parents[1]
 
 def extend(fixtures):
     fixtures = dict(fixtures)
+    key = 'android/os/Looper.java'
+    fixtures[key] = fixtures[key].replace('private static final Looper MAIN=',
+        'private static final Thread MAIN_THREAD=Thread.currentThread(); public Thread getThread(){return MAIN_THREAD;}'
+        'private static final Looper MAIN=')
     key = 'android/content/Context.java'
     fixtures[key] = fixtures[key].replace('return new android.content.ClipboardManager();',
         'return name.equals("connectivity") ? new android.net.ConnectivityManager() : new android.content.ClipboardManager();')
@@ -55,6 +60,80 @@ public class bq {public void n(h0 holder,gk5.d chat,am5.d message,String name){}
   while(true)try{release.await();break;}catch(InterruptedException e){interrupted=true;}
   if(interrupted)Thread.currentThread().interrupt();}''').replace(
         'if(write)throw new AssertionError("Read only");', 'block();if(write)throw new AssertionError("Read only");')
+    fixtures.setdefault('com/tencent/mm/ui/chatting/viewitems/ps.java',
+        'package com.tencent.mm.ui.chatting.viewitems;public class ps {}')
+    key = 'com/tencent/mm/ui/chatting/viewitems/bq.java'
+    fixtures[key] = fixtures[key].replace('public class bq {',
+        'public class bq {public boolean T(android.view.View v,gk5.d c,com.tencent.mm.storage.e9 m){return true;}')
+    fixtures['com/tencent/mm/ui/chatting/viewitems/iq.java'] = fixtures[key].replace('class bq', 'class iq')
+    key = 'com/tencent/mm/storage/e9.java'
+    if 'field_createTime' not in fixtures[key]:
+        fixtures[key] = fixtures[key].replace('public boolean converted', 'public long field_createTime;public boolean converted')
+    key = 'android/content/ContentValues.java'
+    fixtures[key] = fixtures[key].replace('public class ContentValues extends java.util.HashMap<String,Object>{',
+        'public class ContentValues extends java.util.HashMap<String,Object>{'
+        'public Long getAsLong(String k){Object v=get(k);return v==null?null:Long.valueOf(v.toString());}')
+    key = 'android/os/Bundle.java'
+    fixtures[key] = fixtures[key].replace('public class Bundle extends BaseBundle implements Parcelable {', '''public class Bundle extends BaseBundle implements Parcelable {
+ public void putBundle(String k,Bundle v){values.put(k,v);}
+ public Bundle getBundle(String k){return (Bundle)values.get(k);}
+''')
+    fixtures['android/media/MediaExtractor.java'] = '''package android.media;
+import java.io.*;import java.nio.charset.StandardCharsets;
+public class MediaExtractor {
+ private MediaFormat track;
+ public void setDataSource(FileDescriptor fd)throws IOException {
+  String header = new String(new FileInputStream(fd).readNBytes(12), StandardCharsets.US_ASCII);
+  if(header.startsWith("ID3")) track = new MediaFormat("audio/mpeg",46900000L,24000);
+  else if(header.startsWith("#!AMR")) track = new MediaFormat("audio/3gpp",2320000L,8000);
+  else throw new IOException("unrecognized fixture media");
+ }
+ public MediaFormat getTrackFormat(int index){return track;}
+ public int getTrackCount(){return track==null?0:1;}
+ public void release(){}
+}'''
+    fixtures['android/media/MediaFormat.java'] = '''package android.media;
+public class MediaFormat {
+ public static final String KEY_MIME="mime",KEY_DURATION="durationUs",KEY_SAMPLE_RATE="sample-rate";
+ private final String mime;private final long duration;private final int rate;
+ public MediaFormat(String mime,long duration,int rate){this.mime=mime;this.duration=duration;this.rate=rate;}
+ public boolean containsKey(String k){return true;}
+ public String getString(String k){return mime;}
+ public long getLong(String k){return duration;}
+ public int getInteger(String k){return rate;}
+}'''
+    fixtures['android/media/PlaybackParams.java'] = """package android.media;
+public class PlaybackParams {
+ private float speed=1f; public PlaybackParams allowDefaults(){return this;}
+ public PlaybackParams setSpeed(float speed){this.speed=speed;return this;}
+ public float getSpeed(){return speed;}
+}"""
+    fixtures['android/media/MediaPlayer.java'] = """package android.media;
+public class MediaPlayer {
+ public static volatile MediaPlayer last;
+ public int prepareCalls,starts,speedStarts,pauses,position; public boolean released,rejectSpeed; public float speed=1f;
+ public MediaPlayer(){last=this;}
+ public void setDataSource(java.io.FileDescriptor descriptor)throws java.io.IOException {
+  if(!descriptor.valid())throw new java.io.IOException("closed descriptor");
+ }
+ public interface OnPreparedListener{void onPrepared(MediaPlayer p);}
+ public interface OnCompletionListener{void onCompletion(MediaPlayer p);}
+ public interface OnErrorListener{boolean onError(MediaPlayer p,int what,int extra);}
+ private OnPreparedListener prepared;
+ public void setOnPreparedListener(OnPreparedListener listener){prepared=listener;}
+ public void setOnCompletionListener(OnCompletionListener listener){}
+ public void setOnErrorListener(OnErrorListener listener){}
+ public void prepareAsync(){prepareCalls++;} public void completePreparation(){prepared.onPrepared(this);}
+ public int getDuration(){return 2320;} public int getCurrentPosition(){return position;}
+ public void start(){starts++;} public void pause(){pauses++;} public void seekTo(int value){position=value;}
+ public void release(){released=true;}
+ public PlaybackParams getPlaybackParams(){return new PlaybackParams().setSpeed(speed);}
+ public void setPlaybackParams(PlaybackParams params){if(rejectSpeed)throw new IllegalArgumentException();speed=params.getSpeed();speedStarts++;}
+}"""
+    fixtures['com/nice/mm/runtime/ForwardVoicePlayerChecks.java'] = (
+        ROOT/'scripts/fixtures/voice/ForwardVoicePlayerChecks.java').read_text()
+    fixtures['com/nice/mm/runtime/VoicePlaybackChecks.java'] = (
+        ROOT/'scripts/fixtures/voice/VoicePlaybackChecks.java').read_text()
     fixtures['com/nice/mm/runtime/VoiceExtensionRuntimeChecks.java'] = (
         ROOT/'scripts/fixtures/voice/VoiceExtensionRuntimeChecks.java').read_text()
     fixtures['com/nice/mm/runtime/FakeVoiceDurationRuntimeChecks.java'] = (
@@ -94,6 +173,9 @@ def main():
     args = parser.parse_args()
     if args.work.exists() and any(args.work.iterdir()):
         parser.error('--work must be fresh')
+    sdk, dependencies = load_sdk(args.sdk.resolve().parent)
+    if sdk.resolve() != args.sdk.resolve():
+        parser.error('--sdk does not match the production SDK receipt')
     args.work.mkdir(parents=True, exist_ok=True)
     forward.fixtures = extend(forward.fixtures)
     forward.run(args.work, args.sdk)
@@ -112,6 +194,12 @@ def main():
                     '-Dnice.install.files='+str(args.work/'host-files'),
                     '-Dnice.profile.files='+str(args.work/'profile-files'), '-Dnice.plugin.test.files='+str(args.work/'plugin-files'), '-cp', cp,
                     'com.nice.mm.runtime.VoiceTransferRuntimeChecks'], check=True, timeout=120)
+    subprocess.run(['java', '-Dnice.install.source='+str(forward.source),
+                    '-Dnice.install.files='+str(args.work/'host-files'), '-cp', cp,
+                    'com.nice.mm.runtime.VoicePlaybackChecks'], check=True, timeout=120)
+    player_cp = cp + ':' + ':'.join(map(str, dependencies))
+    subprocess.run(['java', '-Dnice.install.files='+str(args.work/'host-files'), '-cp', player_cp,
+                    'com.nice.mm.runtime.ForwardVoicePlayerChecks'], check=True, timeout=30)
     print('PASS voice extension and all forward bridge consumers; JVM doubles, no ART/codec/UI/performance acceptance')
 if __name__ == '__main__':
     main()

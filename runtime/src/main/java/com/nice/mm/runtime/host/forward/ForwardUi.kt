@@ -13,6 +13,7 @@ import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.runtime.config.ContactDirectoryProtocol
 import com.nice.mm.runtime.config.ForwardPickerProtocol as P
 import com.nice.mm.runtime.config.ReceiverTransport
+import com.nice.mm.runtime.config.VoicePlaybackInfo
 import java.lang.ref.WeakReference
 
 /** One operation window. All child pages replace its content after the client hides the previous card. */
@@ -42,7 +43,8 @@ internal class ForwardUi(private val context: FeatureContext,
 
     inner class DialogHandle internal constructor(private val page: Page) : AutoCloseable {
         override fun close() { page.connection?.takeIf { it.page === page }?.let { release(it, false) } }
-        fun voiceState(busy: Boolean, status: String, audio: android.os.ParcelFileDescriptor? = null, duration: Int = 0) {
+        fun voiceState(busy: Boolean, status: String, audio: android.os.ParcelFileDescriptor? = null,
+            duration: Int = 0, info: VoicePlaybackInfo? = null) {
             val connection = page.connection ?: return
             if (closed || !context.isActive() || connection.released || current !== connection ||
                 connection.page !== page || page.kind != P.KIND_VOICE) return
@@ -50,6 +52,7 @@ internal class ForwardUi(private val context: FeatureContext,
                 putInt("revision", connection.revision); putBoolean("busy", busy)
                 putString("status", status.take(256)); putInt("duration", duration.coerceAtLeast(0))
                 if (audio != null) putParcelable("audio", audio)
+                if (info != null && page.extra.getBoolean("previewOnly")) putBundle("voiceInfo", info.write())
             })
         }
         fun transition(action: () -> Unit) {
@@ -96,7 +99,7 @@ internal class ForwardUi(private val context: FeatureContext,
             emptyList(), emptyList(), "发送", {}, onDismiss, onAction))
 
     fun showVoicePreview(activity: Activity, onAction: (Int) -> Unit, onDismiss: () -> Unit): DialogHandle =
-        open(activity, Page("语音消息预览", "", P.KIND_VOICE, emptyList(), emptyList(), emptyList(),
+        open(activity, Page("语音消息播放器", "", P.KIND_VOICE, emptyList(), emptyList(), emptyList(),
             "关闭", {}, onDismiss, onAction, extra = Bundle().apply { putBoolean("previewOnly", true) }))
     fun showEdit(activity: Activity, title: String, kind: Int, extra: Bundle,
         onEdit: (Bundle) -> Unit): DialogHandle {
@@ -238,8 +241,6 @@ internal class ForwardUi(private val context: FeatureContext,
                 ArrayList(page.contactMetadata.subList(offset, end)))
             putBooleanArray("groups", BooleanArray(end - offset) { page.groups.getOrNull(offset + it) == true })
         })
-        if (offset == 0 && page.kind == P.KIND_VOICE && page.extra.getBoolean("previewOnly") &&
-            current === connection && !connection.released) page.voiceAction?.invoke(P.VOICE_PREVIEW)
     }
 
     private fun release(connection: Connection, notify: Boolean) {

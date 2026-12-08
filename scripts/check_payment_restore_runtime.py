@@ -128,3 +128,10 @@ with tempfile.TemporaryDirectory(prefix='nice-restore-') as tmp:
                                     details_report,
                                     baseline='5b447be0280eecb00fc9e438eb5db406e81ccc84',
                                     feature='red_packet_details.enabled', check_upgrade=True)
+
+    voice_report = os.environ.get('NICE_VOICE_PLAYBACK_COMPAT_REPORT')
+    if voice_report:
+        check_direct_store_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android),
+                                    voice_report,
+                                    baseline='e8fbd30268e6904433cdfd96917013d813ad93d5',
+                                    feature='voice_playback_takeover.enabled', check_upgrade=True)

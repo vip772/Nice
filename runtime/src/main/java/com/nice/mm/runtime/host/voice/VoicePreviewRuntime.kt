@@ -3,6 +3,7 @@ package com.nice.mm.runtime.host.voice
 import android.app.Activity
 import android.app.Application
 import android.content.ContextWrapper
+import android.os.Bundle
 import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.view.ContextMenu
@@ -11,30 +12,37 @@ import android.view.MenuItem
 import android.view.View
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.VoicePreviewSettings as S
+import com.nice.mm.core.feature.VoicePlaybackTakeoverSettings as T
 import com.nice.mm.core.host.HostNotReadyException
 import com.nice.mm.core.host.HostReflection
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.runtime.config.ForwardPickerProtocol as P
+import com.nice.mm.runtime.config.VoicePlaybackInfo
 import com.nice.mm.runtime.host.HostEnvironment
 import com.nice.mm.runtime.host.forward.ForwardUi
 import java.io.File
 import java.io.IOException
 import java.lang.ref.WeakReference
 import java.lang.reflect.Modifier
+import java.util.concurrent.Future
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import me.yun.silk.SilkCodec
 
 
-/** pl menu -> local MP3 preview, using Nice's themed window and bounded worker lifecycle. */
+/** Each entry owns an independent, read-only voice player session and worker slot. */
 class VoicePreviewRuntime private constructor(
     private val feature: FeatureContext,
     private val application: Application,
 ) : DeferredCleanup {
     private data class Binding(val message: Any, val activity: WeakReference<Activity>, val id: Long)
-    private class Operation(val message: Any, val activity: WeakReference<Activity>) {
+    private data class Result(val status: String, val info: VoicePlaybackInfo)
+    private class Operation(val message: Any, val activity: WeakReference<Activity>, val id: Long) {
         val active = AtomicBoolean(true)
         val audio = AtomicReference<ParcelFileDescriptor?>()
+        val publishing = AtomicBoolean()
+        val disposing = AtomicBoolean()
+        var task: Future<*>? = null // main-thread window cancellation
     }
     private val loader = application.classLoader
     private val source = VoicePreviewSource(loader)
@@ -47,12 +55,26 @@ class VoicePreviewRuntime private constructor(
     private var menuItem = WeakReference<MenuItem>(null)
     private var menuGroup = 0
     private var binding: Binding? = null
-    @Volatile private var operation: Operation? = null
-    @Volatile private var temporary: File? = null
-    @Volatile private var executing = false
+    private val operation = AtomicReference<Operation?>()
+    private val audio = VoicePlaybackAudio(File(application.cacheDir, "nice_voice_preview/${feature.id()}")) {
+        codec(feature.moduleApkPath())
+    }
     @Volatile private var closed = false
     @Volatile private var uiCleaned = false
     private var dialog: ForwardUi.DialogHandle? = null
+    private val lifecycle = object : Application.ActivityLifecycleCallbacks {
+        override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit
+        override fun onActivityStarted(activity: Activity) = Unit
+        override fun onActivityResumed(activity: Activity) = Unit
+        override fun onActivityPaused(activity: Activity) = Unit
+        override fun onActivityStopped(activity: Activity) = Unit
+        override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit
+        override fun onActivityDestroyed(activity: Activity) {
+            if (!active()) return
+            if (binding?.activity?.get() === activity) { binding = null; menuItem.clear() }
+            operation.get()?.takeIf { it.activity.get() === activity }?.let { dismiss(it, true) }
+        }
+    }
     private fun active() = !closed && feature.isActive
     private fun sameAccount(): Boolean {
         if (!active()) return false
@@ -61,7 +83,13 @@ class VoicePreviewRuntime private constructor(
         return false
     }
     private fun start() {
-        feature.cache<String, Any>(this).put("state", this, S.STATE_BYTES)
+        val takeover = feature.id() == T.ID
+        feature.cache<String, Any>(this).put("state", this, if (takeover) T.STATE_BYTES else S.STATE_BYTES)
+        feature.listen {
+            application.registerActivityLifecycleCallbacks(lifecycle)
+            AutoCloseable { application.unregisterActivityLifecycleCallbacks(lifecycle) }
+        }
+        if (takeover) { installTap(); return }
         val create = Class.forName("com.tencent.mm.ui.chatting.viewitems.o0", false, loader).getDeclaredMethod(
             "a", Class.forName("kj5.i4", false, loader), View::class.java, ContextMenu.ContextMenuInfo::class.java)
         val click = Class.forName("com.tencent.mm.ui.chatting.viewitems.r0", false, loader).getDeclaredMethod(
@@ -88,6 +116,33 @@ class VoicePreviewRuntime private constructor(
             result
         }
     }
+    private fun installTap() {
+        val chat = Class.forName("gk5.d", false, loader)
+        val message = Class.forName("com.tencent.mm.storage.e9", false, loader)
+        val tag = Class.forName("com.tencent.mm.ui.chatting.viewitems.ps", false, loader)
+        val targets = listOf("bq", "iq").map { name ->
+            Class.forName("com.tencent.mm.ui.chatting.viewitems.$name", false, loader)
+                .getDeclaredMethod("T", View::class.java, chat, message).also {
+                    check(it.returnType == Boolean::class.javaPrimitiveType && !Modifier.isStatic(it.modifiers))
+                }
+        }
+        for (target in targets) feature.modify(target) { call ->
+            val handled = if (!active() || Looper.myLooper() != Looper.getMainLooper()) false else try {
+                val view = call.argument(0) as? View
+                val native = call.argument(2)
+                val activity = view?.takeIf { tag.isInstance(it.tag) }?.let(::activity)
+                activity != null && native != null && source.voice(native) &&
+                    open(Binding(native, WeakReference(activity), source.messageId(native)))
+            } catch (error: Exception) {
+                feature.report(error)
+                false
+            }
+            // Both verified native T wrappers return true. Don't run the native play path
+            // after this tap has already launched a Nice window. Failed admission passes through.
+            if (handled) true else call.proceed()
+        }
+    }
+
     private fun add(menu: Menu?, row: View?) {
         binding = null; menuItem.clear()
         if (menu == null || row == null || menu.size() > 64 || !sameAccount()) return
@@ -125,128 +180,173 @@ class VoicePreviewRuntime private constructor(
         }
         return (context as? Activity)?.takeUnless { it.isDestroyed || it.isFinishing }
     }
-    private fun open(selected: Binding) {
-        if (!sameAccount() || busy.get()) return
-        val activity = selected.activity.get()?.takeUnless { it.isFinishing || it.isDestroyed } ?: return
-        val message = selected.message.takeIf { source.messageId(it) == selected.id && source.voice(it) } ?: return
-        operation?.active?.set(false)
-        if (!releaseAudio(operation)) return
-        dialog?.close()
-        val next = Operation(message, WeakReference(activity))
-        operation = next
-        dialog = ui.showVoicePreview(activity, onAction = { action ->
-            if (action == P.VOICE_PREVIEW) prepare(next)
-        }, onDismiss = {
-            next.active.set(false)
-            releaseAudio(next)
-        })
+    private fun open(selected: Binding): Boolean {
+        if (!sameAccount() || busy.get() || operation.get()?.publishing?.get() == true) return false
+        val activity = selected.activity.get()?.takeUnless { it.isFinishing || it.isDestroyed } ?: return false
+        val message = selected.message.takeIf { source.messageId(it) == selected.id && source.voice(it) } ?: return false
+        val previous = operation.get()
+        if (previous != null) {
+            if (!releaseAudio(previous)) return false
+            dismiss(previous, true)
+        }
+        val next = Operation(message, WeakReference(activity), selected.id)
+        operation.set(next)
+        try {
+            dialog = ui.showVoicePreview(activity, onAction = { action ->
+                if (action == P.VOICE_PREVIEW) prepare(next)
+            }, onDismiss = { dismiss(next, false) })
+        } catch (error: RuntimeException) {
+            dismiss(next, false)
+            throw error
+        }
+        return true
     }
-    private fun valid(next: Operation) = active() && next.active.get() && operation === next && sameAccount()
+    private fun dismiss(next: Operation, closeWindow: Boolean) {
+        next.active.set(false)
+        if (operation.get() !== next) return
+        val handle = dialog
+        dialog = null
+        next.task?.cancel(true)
+        next.task = null
+        try { if (closeWindow) handle?.close() }
+        finally {
+            if (!closed) {
+                releaseAudio(next)
+                forgetRetired(next)
+            }
+        }
+    }
+    private fun forgetRetired(next: Operation) {
+        if (!next.active.get() && !busy.get() && !next.publishing.get() && !next.disposing.get() &&
+            next.audio.get() == null)
+            operation.compareAndSet(next, null)
+    }
+    private fun valid(next: Operation) = active() && next.active.get() && operation.get() === next && sameAccount()
     private fun prepare(next: Operation) {
-        if (!valid(next) || !busy.compareAndSet(false, true)) return
+        if (!valid(next) || next.publishing.get() || !busy.compareAndSet(false, true)) return
         if (!releaseAudio(next)) {
             busy.set(false)
             dialog?.voiceState(false, "语音预览清理失败，请重试")
             return
         }
-        dialog?.voiceState(true, "正在准备语音预览…")
-        executing = true
+        var result: Result? = null
         try {
-            feature.submit({
+            dialog?.voiceState(true, "正在准备语音预览…")
+            next.task = feature.submit({ result = prepareAudio(next) }, {
                 try {
-                    HostEnvironment.requireWorker()
-                    if (!valid(next) || Thread.currentThread().isInterrupted) return@submit
-                    deleteTemporary()
-                    val input = source.resolve(next.message)
-                    if (input == null) { publish(next, "语音文件不存在或尚未下载", 0); return@submit }
-                    val directory = File(application.cacheDir, "nice_voice_preview")
-                    check(directory.isDirectory || directory.mkdirs()) { "Voice preview directory unavailable" }
-                    val target = File.createTempFile("preview_", ".mp3", directory)
-                    temporary = target
-                    val success = if (input.file.extension.equals("mp3", true)) {
-                        input.file.copyTo(target, overwrite = true)
-                        true
-                    } else {
-                        val codec = codec(feature.moduleApkPath())
-                        if (codec.getFileType(input.file.absolutePath) == 2) {
-                            input.file.copyTo(target, overwrite = true)
-                            true
-                        } else codec.silkToMp3(input.file.absolutePath, target.absolutePath, 24_000) == 0
-                    }
-                    if (!success || target.length() !in 1..S.MAX_AUDIO_BYTES) {
-                        publish(next, "语音预览准备失败", input.duration); return@submit
-                    }
-                    if (!valid(next) || Thread.currentThread().isInterrupted) return@submit
-                    next.audio.set(ParcelFileDescriptor.open(target, ParcelFileDescriptor.MODE_READ_ONLY))
-                    deleteTemporary()
-                    publish(next, "", input.duration)
-                } catch (error: Exception) {
-                    feature.report(error)
-                    publish(next, "语音预览准备失败", 0)
-                } catch (error: LinkageError) {
-                    feature.report(error)
-                    publish(next, "语音预览准备失败", 0)
+                    val ready = result
+                    if (ready != null) publish(next, ready.status, ready.info) else releaseAudio(next)
                 } finally {
-                    try { deleteTemporary() } catch (error: Exception) { feature.reportCleanup(error) }
-                    if (!valid(next)) releaseAudio(next)
+                    busy.set(false)
+                    forgetRetired(next)
                 }
-            }, {
-                executing = false
-                busy.set(false)
-                if (closed) { source.clear(); releaseAudio(operation) }
             })
         } catch (error: Exception) {
-            executing = false; busy.set(false)
+            busy.set(false)
             feature.report(error)
-            dialog?.voiceState(false, "语音预览准备失败")
+            dialog?.voiceState(false, "语音准备任务未能启动，请重试")
         }
     }
-    private fun publish(next: Operation, status: String, duration: Int) {
-        if (!valid(next) || !main.post("audio") {
-            val audio = next.audio.get()
-            try { if (valid(next)) dialog?.voiceState(false, status, audio, duration) }
-            finally { releaseAudio(next) }
-        }) releaseAudio(next)
-    }
-    private fun releaseAudio(next: Operation?): Boolean {
-        val audio = next?.audio?.get() ?: return true
-        return try {
-            audio.close()
-            next.audio.compareAndSet(audio, null)
-            true
+    private fun prepareAudio(next: Operation): Result? {
+        var info = VoicePlaybackInfo()
+        try {
+            HostEnvironment.requireWorker()
+            fun current() = valid(next) && !Thread.currentThread().isInterrupted
+            if (!current()) return null
+            if (source.messageId(next.message) != next.id) return Result("语音消息已变化，请关闭后重试", info)
+            audio.cleanup()
+            val input = source.playback(next.message, account)
+            info = input.info
+            val file = input.file ?: return Result(input.status, info)
+            next.audio.set(audio.prepare(file, ::current) { facts ->
+                info = info.copy(format = facts.format, actualMs = facts.duration, sampleRate = facts.sampleRate)
+            })
+            return Result("", info)
+        } catch (error: VoicePlaybackAudio.Unavailable) {
+            return Result(error.note, info)
+        } catch (error: LinkageError) {
+            feature.report(error)
+            return Result("语音解码组件不可用", info)
+        } catch (error: IOException) {
+            if (!valid(next)) return null
+            feature.report(error)
+            return Result("无法读取或准备本地语音文件", info)
         } catch (error: Exception) {
-            // Keep the descriptor and its reservation reachable for the next cleanup attempt.
-            feature.reportCleanup(error)
+            if (!valid(next)) return null
+            feature.report(error)
+            return Result("无法读取语音消息或准备播放器", info)
+        } finally {
+            // Binder forwards the read-only descriptor; the temporary pathname is no longer needed.
+            try { audio.cleanup() } catch (error: Exception) { feature.reportCleanup(error) }
+        }
+    }
+    private fun publish(next: Operation, status: String, info: VoicePlaybackInfo) {
+        next.publishing.set(true)
+        val posted = try {
+            valid(next) && main.post("audio") {
+                try {
+                    next.task = null
+                    releaseAudio(next) { fd ->
+                        if (valid(next)) dialog?.voiceState(false, status, fd, info.actualMs, info)
+                    }
+                } finally {
+                    next.publishing.set(false)
+                    forgetRetired(next)
+                }
+            }
+        } catch (error: Exception) {
+            feature.report(error)
             false
         }
+        if (!posted) {
+            releaseAudio(next)
+            next.publishing.set(false)
+        }
     }
-    private fun deleteTemporary() {
-        val file = temporary ?: return
-        if (file.exists() && !file.delete()) throw IOException("Voice preview cleanup failed")
-        temporary = null
+    private fun releaseAudio(next: Operation, deliver: ((ParcelFileDescriptor?) -> Unit)? = null): Boolean {
+        // Keep the reservation visible while Binder uses the descriptor or a close is in progress.
+        if (!next.disposing.compareAndSet(false, true)) return false
+        val fd = next.audio.get()
+        try { deliver?.invoke(fd) }
+        finally {
+            try {
+                if (fd != null) {
+                    fd.close()
+                    next.audio.compareAndSet(fd, null)
+                }
+            } catch (error: Exception) { feature.reportCleanup(error) }
+            finally { next.disposing.set(false) }
+        }
+        return next.audio.get() == null
     }
     override fun close() {
         closed = true
-        operation?.active?.set(false)
-        main.stop()
-        releaseAudio(operation)
-        try {
-            if (!executing) {
+        operation.get()?.active?.set(false)
+        try { main.stop() }
+        finally {
+            try {
                 // Account invalidation may close on the UI thread; the control worker retries disk cleanup.
-                if (temporary == null || Looper.myLooper() != Looper.getMainLooper()) deleteTemporary()
-                source.clear()
-            }
-        } finally {
-            if (!uiCleaned) main.cleanup {
-                ui.close()
-                dialog = null
-                binding = null
-                menuItem.clear()
-                uiCleaned = true
+                if (!busy.get() && !audio.clean() && Looper.myLooper() != Looper.getMainLooper()) audio.cleanup()
+            } finally {
+                if (!uiCleaned || operation.get()?.audio?.get() != null) main.cleanup {
+                    try { ui.close() }
+                    finally {
+                        dialog = null
+                        binding = null
+                        menuItem.clear()
+                        operation.get()?.let { next ->
+                            releaseAudio(next)
+                            next.publishing.set(false)
+                            forgetRetired(next)
+                        }
+                        uiCleaned = true
+                    }
+                }
             }
         }
     }
-    override fun cleanupComplete() = uiCleaned && main.idle() && !executing && temporary == null && operation?.audio?.get() == null
+    override fun cleanupComplete() = uiCleaned && main.idle() && !busy.get() && audio.clean() &&
+        operation.get()?.let { !it.disposing.get() && it.audio.get() == null } != false
     companion object {
         const val MENU_ID = 0x4E435650
         const val MENU_TITLE = "预览语音"

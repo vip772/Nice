@@ -128,6 +128,8 @@ final class RuntimeFeatures {
                         context -> com.nice.mm.runtime.features.voice.VoiceTransferFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.VoicePreviewSettings.ID,
                         context -> com.nice.mm.runtime.features.voice.VoicePreviewFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.VoicePlaybackTakeoverSettings.ID,
+                        context -> com.nice.mm.runtime.features.voice.VoicePreviewFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.InputHintSettings.ID,
                         context -> com.nice.mm.runtime.features.inputhint.InputHintFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.EditMessageSettings.ID,

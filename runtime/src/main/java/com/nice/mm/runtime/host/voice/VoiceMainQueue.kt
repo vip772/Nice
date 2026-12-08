@@ -27,6 +27,7 @@ internal class VoiceMainQueue(private val feature: FeatureContext, active: () ->
     fun idle() = updates.outstandingCount() == 0 && cleanup.outstandingCount() == 0
     companion object {
         private val CALLBACKS = ResourceBudget(mapOf(VoiceToTextSettings.ID to 4L, VoicePreviewSettings.ID to 4L,
+            com.nice.mm.core.feature.VoicePlaybackTakeoverSettings.ID to 4L,
             com.nice.mm.core.feature.ChatVoiceSaveSettings.ID to 4L,
             com.nice.mm.core.feature.MultiVoiceForwardSettings.ID to 4L,
             com.nice.mm.core.feature.MultiVoiceMergeSettings.ID to 4L))

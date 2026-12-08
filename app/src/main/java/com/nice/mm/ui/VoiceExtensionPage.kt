@@ -18,6 +18,7 @@ import com.nice.mm.core.feature.ChatVoiceSaveSettings
 import com.nice.mm.core.feature.MultiVoiceForwardSettings
 import com.nice.mm.core.feature.MultiVoiceMergeSettings
 import com.nice.mm.core.feature.FakeVoiceDurationSettings
+import com.nice.mm.core.feature.VoicePlaybackTakeoverSettings
 import com.nice.mm.core.feature.VoicePreviewSettings
 import com.nice.mm.core.feature.VoiceToTextSettings
 
@@ -27,11 +28,11 @@ internal object VoiceExtensionNavigation {
     const val CHATS = "voice-to-text/chats"
     // Catalog routes open the same inline page, including restored routes from earlier versions.
     fun owns(route: String?) = route == ROUTE || route == VoiceToTextSettings.ROUTE ||
-        route == VoicePreviewSettings.ROUTE || route == FakeVoiceDurationSettings.ROUTE ||
+        route == VoicePreviewSettings.ROUTE || route == VoicePlaybackTakeoverSettings.ROUTE || route == FakeVoiceDurationSettings.ROUTE ||
         route == ChatVoiceSaveSettings.ROUTE || route == MultiVoiceForwardSettings.ROUTE || route == MultiVoiceMergeSettings.ROUTE
     fun parent(route: String?): String? = when (route) {
         CHATS -> ROUTE
-        ROUTE, VoiceToTextSettings.ROUTE, VoicePreviewSettings.ROUTE, FakeVoiceDurationSettings.ROUTE,
+        ROUTE, VoiceToTextSettings.ROUTE, VoicePreviewSettings.ROUTE, VoicePlaybackTakeoverSettings.ROUTE, FakeVoiceDurationSettings.ROUTE,
         ChatVoiceSaveSettings.ROUTE, MultiVoiceForwardSettings.ROUTE, MultiVoiceMergeSettings.ROUTE -> Categories.CHAT.route
         else -> null
     }
@@ -51,6 +52,9 @@ internal fun VoiceExtensionPage(model: SettingsModel, navigate: (String) -> Unit
     }
     PaymentSwitchRow(VoicePreviewSettings.TITLE, model.value(VoicePreviewSettings.ENABLED), !model.busy) {
         model.update(VoicePreviewSettings.ENABLED, it)
+    }
+    PaymentSwitchRow(VoicePlaybackTakeoverSettings.TITLE, model.value(VoicePlaybackTakeoverSettings.ENABLED), !model.busy) {
+        model.update(VoicePlaybackTakeoverSettings.ENABLED, it)
     }
     val faking = model.value(FakeVoiceDurationSettings.ENABLED)
     PaymentSwitchRow(FakeVoiceDurationSettings.TITLE, faking, !model.busy) {

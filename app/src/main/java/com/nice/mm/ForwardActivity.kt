@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.nice.mm.runtime.config.ContactDirectoryProtocol
 import com.nice.mm.runtime.config.ForwardPickerProtocol as P
 import com.nice.mm.runtime.config.ReceiverTransport
+import com.nice.mm.runtime.config.VoicePlaybackInfo
 import com.nice.mm.ui.theme.NiceTheme
 import com.nice.mm.ui.choice.CapsuleChoiceOverlay
 import com.nice.mm.ui.choice.CapsuleChoices
@@ -48,6 +49,7 @@ class ForwardActivity : ComponentActivity() {
     private var voiceBusy by mutableStateOf(false)
     private var capsuleOnly by mutableStateOf(false)
     private var voicePreviewOnly by mutableStateOf(false)
+    private var voiceInfo by mutableStateOf(VoicePlaybackInfo())
     private var revision by mutableIntStateOf(0)
     private var contactPage by mutableStateOf(false)
     private val session = HostSession(this) { release() }
@@ -112,7 +114,7 @@ class ForwardActivity : ComponentActivity() {
         failed = true; ready = false; status = message
         pendingEdit = null; editSpec = null
         pendingSelection = null; switchingPage = false
-        voiceBusy = false; voice.clear()
+        voiceBusy = false; voiceInfo = VoicePlaybackInfo(); voice.clear()
         choices.clear(); selected = emptySet()
         main.removeCallbacks(timeout)
     }
@@ -122,7 +124,7 @@ class ForwardActivity : ComponentActivity() {
         revision = next
         pendingEdit = null; editSpec = null
         pendingSelection = null; switchingPage = true
-        voiceBusy = false; voice.clear()
+        voiceBusy = false; voiceInfo = VoicePlaybackInfo(); voice.clear()
         choices.clear(); selected = emptySet(); expected = -1
         ready = false; failed = false; status = "正在载入…"
         request(0)
@@ -210,6 +212,8 @@ class ForwardActivity : ComponentActivity() {
         switchingPage = false
         status = if (choices.size < total) "正在载入联系人 ${choices.size}/$total…" else ""
         if (choices.size < total) request(choices.size) else main.removeCallbacks(timeout)
+        // Request only after PAGE arrived and this revision can receive VOICE_STATE.
+        if (offset == 0 && voicePreviewOnly) voiceAction(P.VOICE_PREVIEW)
     }
 
     private fun receiveVoice(data: Bundle?, audio: ParcelFileDescriptor?) {
@@ -218,6 +222,7 @@ class ForwardActivity : ComponentActivity() {
         }
         voiceBusy = data.getBoolean("busy")
         status = data.getString("status").orEmpty().take(256)
+        if (voicePreviewOnly && data.containsKey("voiceInfo")) voiceInfo = VoicePlaybackInfo.read(data.getBundle("voiceInfo"))
         if (audio != null) voice.load(audio, data.getInt("duration", 0), autoPlay = !voicePreviewOnly)
     }
 
@@ -341,7 +346,10 @@ class ForwardActivity : ComponentActivity() {
                     color = MaterialTheme.colorScheme.surfaceContainer,
                     tonalElevation = 6.dp
                 ) {
-                    Column(
+                    if (ready && kind == P.KIND_VOICE && voicePreviewOnly) {
+                        VoicePlaybackPanel(voice, voiceInfo, status, voiceBusy,
+                            onRetry = { voiceAction(P.VOICE_PREVIEW) }, onClose = ::finish)
+                    } else Column(
                         modifier = Modifier.padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -354,7 +362,7 @@ class ForwardActivity : ComponentActivity() {
                                 busy = voiceBusy,
                                 onPreview = { voiceAction(P.VOICE_PREVIEW) },
                                 onSend = { voiceAction(P.VOICE_SEND) },
-                                previewOnly = voicePreviewOnly,
+                                previewOnly = false,
                                 onClose = ::finish
                             )
                         } else if (ready && editSpec != null) {

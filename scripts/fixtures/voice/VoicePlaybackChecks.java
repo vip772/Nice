@@ -1,0 +1,232 @@
+package com.nice.mm.runtime;
+
+import android.app.Activity;
+import android.content.Context;
+import android.os.Handler;
+import android.os.ParcelFileDescriptor;
+import android.view.View;
+import com.nice.mm.core.feature.FeatureDefinitions;
+import com.nice.mm.core.feature.VoicePlaybackTakeoverSettings;
+import com.nice.mm.core.lifecycle.ResourceBudget;
+import com.nice.mm.runtime.config.ForwardPickerProtocol;
+import com.nice.mm.runtime.config.VoicePlaybackInfo;
+import com.nice.mm.runtime.features.voice.VoicePreviewFeature;
+import com.nice.mm.runtime.host.voice.VoicePlaybackAudio;
+import com.tencent.mm.storage.e9;
+import com.tencent.mm.ui.chatting.viewitems.bq;
+import com.tencent.mm.ui.chatting.viewitems.iq;
+import com.tencent.mm.ui.chatting.viewitems.ps;
+import java.lang.reflect.Method;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+import me.yun.silk.SilkCodec;
+import kotlin.Unit;
+import static com.nice.mm.runtime.ForwardChecks.*;
+import static com.nice.mm.runtime.ForwardSharedChecks.dispatch;
+import static com.nice.mm.runtime.PaymentInstallationBudgetChecks.*;
+import static com.nice.mm.runtime.VoiceExtensionRuntimeChecks.*;
+
+/** Production player/installer with explicit Android extractor, native codec and 3180 call boundaries. */
+public final class VoicePlaybackChecks {
+    static final String TAP = VoicePlaybackTakeoverSettings.ID;
+    static void setup(Session s) {
+        register(s);
+        FeatureDefinitions.all().stream().filter(d -> d.id().equals(TAP)).forEach(d ->
+                s.registry.register(d, c -> VoicePreviewFeature.install(c, s.app)));
+    }
+    static Method method(Class<?> owner) throws Exception {
+        return owner.getDeclaredMethod("T", View.class, gk5.d.class, e9.class);
+    }
+    static void switchTo(Session s, String id, boolean enabled) {
+        s.values.put(id + ".enabled", enabled);
+        s.apply(); Handler.drain(); s.apply();
+    }
+    static void tap(Class<?> owner, View row, e9 voice, AtomicInteger original) throws Throwable {
+        var target = method(owner);
+        var receiver = owner.getDeclaredConstructor().newInstance();
+        onUi(() -> {
+            if (!nativeHooks.containsKey(target)) { original.incrementAndGet(); target.invoke(receiver, row, new gk5.d(), voice); return; }
+            dispatch(target, receiver, new Object[]{row,new gk5.d(),voice}, argv -> {
+                check(argv[0] == row && argv[2] == voice, "Native tap args unchanged");
+                original.incrementAndGet(); return true;
+            });
+        });
+    }
+    static void runtime(Path root) throws Throwable {
+        var clip = root.resolve("voice-with-neutral-extension.dat");
+        Files.writeString(clip, "#!AMR\nfixture"); wb0.b.voicePath = clip.toString();
+        try (var s = new Session(false)) {
+            setup(s); s.apply();
+            var row = new View(new Activity()); row.setTag(new ps());
+            var voice = message(8100, "room@chatroom");
+            voice.field_content = "fixture-sender:\n<voicemsg voicelength=\"500\" filename=\"voice\"/>";
+            voice.field_createTime = 1764750060000L;
+            var nativeCalls = new AtomicInteger();
+            tap(bq.class, row, voice, nativeCalls);
+            check(nativeCalls.get() == 1 && nativeHooks.isEmpty(), "Default off leaves native playback only");
+            for (int round = 0; round < 20; round++) {
+                boolean tapFirst = round % 2 == 0;
+                switchTo(s, tapFirst ? TAP : PREVIEW, true);
+                if (!tapFirst) {
+                    int calls = nativeCalls.get(); tap(bq.class, row, voice, nativeCalls);
+                    check(nativeCalls.get() == calls + 1, "Menu-only must not intercept a bubble tap");
+                }
+                switchTo(s, tapFirst ? PREVIEW : TAP, true);
+                enabled(s, TAP); enabled(s, PREVIEW);
+                check(nativeHooks.containsKey(method(bq.class)) && nativeHooks.containsKey(method(iq.class)), "Exact incoming/outgoing targets");
+                var menuWindow = preview(s, 8200 + round);
+                awaitVoice(s, menuWindow, 0);
+                check(menuWindow.voiceStates.stream().anyMatch(b -> b.getParcelable("audio") != null), "Menu still prepares when both switches are on");
+                voice.field_isSend = tapFirst ? 0 : 1;
+                var priorWindow = Context.launched;
+                int calls = nativeCalls.get(); tap(tapFirst ? bq.class : iq.class, row, voice, nativeCalls);
+                check(nativeCalls.get() == calls && Context.launched != priorWindow, "Accepted tap opens exactly one panel, without native playback");
+                var client = new ForwardPickerChecks.Client(Context.launched);
+                client.request(0);
+                check(client.voiceStates.isEmpty() && client.pages.get(0).getBoolean("previewOnly"), "Wait for page readiness and use the no-send player");
+                client.action(ForwardPickerProtocol.VOICE_PREVIEW, 0); awaitVoice(s, client, 0);
+                check(menuWindow.dismissed == 0, "Opening playback does not release the menu's window");
+                var state = client.voiceStates.stream().filter(b -> b.getParcelable("audio") != null).findFirst().orElseThrow(
+                        () -> new AssertionError("Missing audio: " + client.voiceStates.stream()
+                                .map(b -> b.getString("status")).toList() + "; runtime errors=" + s.errors));
+                var info = VoicePlaybackInfo.read(state.getBundle("voiceInfo"));
+                check(info.getFormat().equals("AMR-NB") && info.getActualMs() == 2320 && info.getDeclaredMs() == 500,
+                        "Native format, actual and declared are separate; milliseconds never guessed as seconds");
+                check(info.getBytes() == Files.size(clip) && info.getSentAt() == voice.field_createTime &&
+                        info.getSender().equals(tapFirst ? "fixture-sender" : "fixture-account"), "Original file/record metadata");
+                int states = client.voiceStates.size();
+                client.action(ForwardPickerProtocol.VOICE_SEND, 0); s.pump();
+                check(client.voiceStates.size() == states, "This panel cannot send");
+                if (tapFirst) {
+                    switchTo(s, PREVIEW, false);
+                    check(menuWindow.dismissed == 1 && client.dismissed == 0, "Closing menu keeps tap's window");
+                    int before = client.voiceStates.size();
+                    client.action(ForwardPickerProtocol.VOICE_PREVIEW, 0); awaitVoice(s, client, before);
+                }
+                switchTo(s, TAP, false);
+                check(client.dismissed == 1 && charged(s, "cacheBytes", TAP) == 0, "Switch off closes its window and releases only its owner");
+                tap(bq.class, row, voice, nativeCalls);
+                check(nativeCalls.get() == calls + 1, "Switch off restores native exactly once");
+                if (!tapFirst) {
+                    enabled(s, PREVIEW);
+                    check(menuWindow.dismissed == 0, "Closing tap keeps menu's window");
+                    int before = menuWindow.voiceStates.size();
+                    menuWindow.action(ForwardPickerProtocol.VOICE_PREVIEW, 0); awaitVoice(s, menuWindow, before);
+                    switchTo(s, PREVIEW, false);
+                }
+                check(nativeHooks.isEmpty() && ParcelFileDescriptor.opened.get() == 0 && s.errors.isEmpty(), "Both owners cleanly retired");
+            }
+            switchTo(s, TAP, true);
+            var invalid = new View(new Activity()); // not the native voice tag
+            int old = nativeCalls.get(); tap(iq.class, invalid, voice, nativeCalls);
+            check(nativeCalls.get() == old + 1, "Unclaimed view passes through");
+            switchTo(s, TAP, false);
+        } finally { wb0.b.voicePath = ""; }
+    }
+    static ForwardPickerChecks.Client open(View row, e9 voice) throws Throwable {
+        var prior = Context.launched;
+        var nativeCalls = new AtomicInteger();
+        tap(bq.class, row, voice, nativeCalls);
+        check(Context.launched != prior && nativeCalls.get() == 0, "Active take over accepts this window");
+        var client = new ForwardPickerChecks.Client(Context.launched);
+        client.request(0);
+        return client;
+    }
+    static void admissionAndRetirement(Path root) throws Throwable {
+        for (int position = 1; position <= 2; position++) try (var s = new Session(false)) {
+            setup(s); switchTo(s, PREVIEW, true);
+            failAt = attempts + position;
+            try { s.values.put(TAP + ".enabled", true); s.apply(); }
+            finally { failAt = -1; }
+            Handler.drain(); switchTo(s, TAP, false);
+            check(!s.errors.isEmpty() && charged(s, "cacheBytes", TAP) == 0 && s.app.callbacks() == 1,
+                    "Each failed tap installation rolls back its listener, state and partial hooks");
+            check(!nativeHooks.containsKey(method(bq.class)) && !nativeHooks.containsKey(method(iq.class)), "No tap Hook survives rollback");
+            enabled(s, PREVIEW);
+        }
+        try (var s = new Session(false)) {
+            setup(s); s.services.setRecovery(() -> {});
+            var bytes = (ResourceBudget) field(s.services, RuntimeServices.class, "cacheBytes");
+            try (var held = bytes.reserve(TAP, 1)) {
+                s.values.put(TAP + ".enabled", true); s.apply(); Handler.drain();
+                check(!"ENABLED".equals(s.registry.states().get(TAP)) && !s.errors.isEmpty(), "Takeover refuses one-byte shortage");
+                switchTo(s, TAP, false);
+                check(bytes.used(TAP) == 1 && nativeHooks.isEmpty(), "Failed admission cannot consume another reservation");
+            }
+            s.errors.clear(); switchTo(s, TAP, true); enabled(s, TAP);
+            var clip = root.resolve("retriable.dat");
+            var activity = new Activity(); var row = new View(activity); row.setTag(new ps());
+            var voice = message(8900, "friend"); wb0.b.voicePath = clip.toString();
+            var client = open(row, voice);
+            client.action(ForwardPickerProtocol.VOICE_PREVIEW, 0); awaitVoice(s, client, 0);
+            check(client.voiceStates.stream().anyMatch(b -> b.getString("status", "").contains("尚未下载")), "Missing original has actionable status");
+            Files.writeString(clip, "#!AMR\nfixture");
+            int before = client.voiceStates.size();
+            client.action(ForwardPickerProtocol.VOICE_PREVIEW, 0); awaitVoice(s, client, before);
+            check(client.voiceStates.get(client.voiceStates.size()-1).getParcelable("audio") != null, "Same window can retry after file arrives");
+            wb0.b.entered = new CountDownLatch(1); wb0.b.release = new CountDownLatch(1);
+            int past = client.voiceStates.size();
+            client.action(ForwardPickerProtocol.VOICE_PREVIEW, 0);
+            try {
+                check(wb0.b.entered.await(3, TimeUnit.SECONDS), "Takeover work actually entered path lookup");
+                onUi(() -> s.app.lifecycle.forEach(it -> it.onActivityDestroyed(activity)));
+                check(client.dismissed == 1, "Only source Activity destruction dismisses this session");
+                var oldTap = nativeHooks.get(method(bq.class));
+                switchTo(s, TAP, false);
+                check(bytes.used(TAP) == VoicePlaybackTakeoverSettings.STATE_BYTES, "Retired lane is charged until actual worker exit");
+                s.values.put(TAP + ".enabled", true); s.apply(); Handler.drain();
+                check(!"ENABLED".equals(s.registry.states().get(TAP)), "Old worker prevents overlapping same-owner generation");
+                check(oldTap != null, "Retired work came from installed takeover");
+            } finally { wb0.b.release.countDown(); }
+            s.await(); Handler.drain(); s.apply(); Handler.drain(); s.apply(); enabled(s, TAP);
+            client.action(ForwardPickerProtocol.VOICE_PREVIEW, 0);
+            check(client.voiceStates.stream().skip(past).noneMatch(b -> b.getParcelable("audio") != null), "Destroyed window receives no late audio");
+            wb0.b.entered = null; wb0.b.release = null;
+            var next = new View(new Activity()); next.setTag(new ps());
+            b41.y1.current = "updated-fixture-account";
+            var nativeCalls = new AtomicInteger(); tap(bq.class, next, voice, nativeCalls);
+            check(nativeCalls.get() == 1, "The old account cannot claim another tap");
+            Handler.drain(); s.apply(); Handler.drain(); s.apply(); enabled(s, TAP);
+            var fresh = open(next, voice); fresh.action(ForwardPickerProtocol.VOICE_PREVIEW, 0); awaitVoice(s, fresh, 0);
+            check(fresh.voiceStates.stream().anyMatch(b -> b.getParcelable("audio") != null) && s.errors.isEmpty(), "New account gets a fresh result");
+        } finally {
+            if (wb0.b.release != null) wb0.b.release.countDown();
+            wb0.b.release = null; wb0.b.entered = null; wb0.b.voicePath = ""; b41.y1.current = "fixture-account";
+        }
+    }
+    static void pcmFallback(Path root) throws Exception {
+        var clip = root.resolve("original-silk.data");
+        Files.writeString(clip, "\u0002#!SILK_V3");
+        var directory = root.resolve("prepared-wav");
+        var pcm = new VoicePlaybackAudio(directory.toFile(), () -> new SilkCodec() {
+            public long getDuration(String path) { return 2200; }
+            public int silkToMp3(String source, String out, int rate) { return -1; }
+            public int silkToPcm(String source, String out, int rate) {
+                check(rate == 24000, "PCM contract");
+                try { Files.write(Path.of(out), new byte[96000]); return 0; }
+                catch (Exception error) { throw new AssertionError(error); }
+            }
+        });
+        var facts = new AtomicReference<VoicePlaybackAudio.Facts>();
+        try (var fd = pcm.prepare(clip.toFile(), () -> true, value -> { facts.set(value); return Unit.INSTANCE; })) {
+            var bytes = Files.readAllBytes(directory.resolve("audio.wav"));
+            var wav = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN);
+            check(bytes.length == 96044 && wav.getInt(24) == 24000 && wav.getInt(40) == 96000,
+                    "Production WAV header matches decoded PCM payload");
+            check(facts.get().getFormat().equals("SILK") && facts.get().getDuration() == 2000,
+                    "Sample-count duration, original format kept");
+        } finally { pcm.cleanup(); }
+        check(pcm.clean() && !Files.exists(directory) && Files.size(clip) == 10, "Private work retired while source stays untouched");
+    }
+    public static void main(String[] args) throws Throwable {
+        var root = Files.createDirectories(Path.of(System.getProperty("nice.install.files")));
+        runtime(root); admissionAndRetirement(root); pcmFallback(root);
+        System.out.println("PASS real takeover/playback byte preparation: 20 dual-owner cycles, rollback/capacity/Activity/account/late-result boundaries, native fallback, AMR and SILK/WAV");
+    }
+}

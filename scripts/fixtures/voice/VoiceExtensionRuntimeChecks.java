@@ -107,20 +107,30 @@ public final class VoiceExtensionRuntimeChecks {
         check(item.getTitle().equals("预览语音"), "Menu has no old project marker");
         onUi(() -> dispatch(CLICK, new com.tencent.mm.ui.chatting.viewitems.r0(), new Object[]{item,0}, args -> null));
         Handler.drain(); var client = new ForwardPickerChecks.Client(android.content.Context.launched); client.request(0);
+        client.action(ForwardPickerProtocol.VOICE_PREVIEW, 0); // The real UI initiates after the PAGE handshake.
         return client;
+    }
+    static void awaitVoice(Session s, ForwardPickerChecks.Client client, int first) throws Exception {
+        long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(4);
+        while (true) {
+            s.pump();
+            if (client.voiceStates.stream().skip(first).anyMatch(b -> !b.getBoolean("busy"))) return;
+            check(System.nanoTime() < end, "Missing terminal voice state: " + client.voiceStates.size() + "; errors=" + s.errors);
+            Thread.sleep(1); // The owner removes its task before delivering the after-exit callback.
+        }
     }
     static void previewAndCleanup() throws Throwable {
         try (var s = new Session(false)) {
             register(s); s.values.put(VoicePreviewSettings.ENABLED.id(), true); s.apply(); enabled(s, PREVIEW);
-            Path file = Path.of(System.getProperty("nice.install.files"), "source.mp3"); Files.write(file, new byte[]{1,2,3});
+            Path file = Path.of(System.getProperty("nice.install.files"), "source.mp3"); Files.write(file, new byte[]{73,68,51});
             wb0.b.voicePath = file.toString();
-            var client = preview(s, 50); s.pump();
+            var client = preview(s, 50); awaitVoice(s, client, 0);
             check(client.pages.get(0).getBoolean("previewOnly"), "Nice preview-only page");
-            check(client.voiceStates.stream().anyMatch(b -> b.getParcelable("audio") != null), "Worker prepares and publishes local MP3 descriptor");
+            check(client.voiceStates.stream().anyMatch(b -> b.getParcelable("audio") != null), "Worker prepares local MP3; statuses=" + client.voiceStates.stream().map(b -> b.getString("status")).toList() + " errors=" + s.errors);
             check(ParcelFileDescriptor.opened.get() == 0, "Host descriptor closed after handoff");
             int previous = client.voiceStates.size(); client.action(ForwardPickerProtocol.VOICE_SEND, 0); s.pump();
             check(client.voiceStates.size() == previous, "Preview never exposes forwarding action");
-            ParcelFileDescriptor.failClose = true; client.action(ForwardPickerProtocol.VOICE_PREVIEW, 0); s.pump();
+            ParcelFileDescriptor.failClose = true; client.action(ForwardPickerProtocol.VOICE_PREVIEW, 0); awaitVoice(s, client, previous);
             check(ParcelFileDescriptor.opened.get() == 1, "Failed close retains descriptor");
             s.values.put(VoicePreviewSettings.ENABLED.id(), false); s.apply(); Handler.drain(); s.apply();
             check(charged(s, "cacheBytes", PREVIEW) == VoicePreviewSettings.STATE_BYTES, "Cleanup debt remains charged");
@@ -129,7 +139,7 @@ public final class VoiceExtensionRuntimeChecks {
             s.errors.clear();
             for (int cycle = 0; cycle < 20; cycle++) {
                 s.values.put(VoicePreviewSettings.ENABLED.id(), true); s.apply(); enabled(s, PREVIEW);
-                client = preview(s, 1000+cycle); s.pump();
+                client = preview(s, 1000+cycle); awaitVoice(s, client, 0);
                 s.values.put(VoicePreviewSettings.ENABLED.id(), false); s.apply(); Handler.drain(); s.apply();
                 previous = client.voiceStates.size(); client.action(ForwardPickerProtocol.VOICE_PREVIEW, 0); client.request(0); s.pump();
                 check(client.voiceStates.size() == previous && charged(s, "cacheBytes", PREVIEW) == 0, "Retired window cannot revive preview");
@@ -189,7 +199,7 @@ public final class VoiceExtensionRuntimeChecks {
         }
         try (var s = new Session(false)) {
             register(s); s.values.put(VoicePreviewSettings.ENABLED.id(), true); s.apply(); enabled(s, PREVIEW);
-            Path file = Path.of(System.getProperty("nice.install.files"), "blocked.mp3"); Files.write(file, new byte[]{1,2,3});
+            Path file = Path.of(System.getProperty("nice.install.files"), "blocked.mp3"); Files.write(file, new byte[]{73,68,51});
             wb0.b.voicePath = file.toString();
             wb0.b.entered = new CountDownLatch(1); wb0.b.release = new CountDownLatch(1);
             var client = preview(s, 2000);
@@ -205,7 +215,7 @@ public final class VoiceExtensionRuntimeChecks {
             check(client.voiceStates.stream().noneMatch(b -> b.getParcelable("audio") != null), "Retired preparation never publishes to the old window");
             wb0.b.entered = null; wb0.b.release = null;
             try (var sparse = new java.io.RandomAccessFile(file.toFile(), "rw")) { sparse.setLength(VoicePreviewSettings.MAX_AUDIO_BYTES+1); }
-            var oversized = preview(s, 2001); s.pump();
+            var oversized = preview(s, 2001); awaitVoice(s, oversized, 0);
             check(oversized.voiceStates.stream().noneMatch(b -> b.getParcelable("audio") != null), "Oversize original is rejected before decode");
             check(oversized.voiceStates.stream().anyMatch(b -> !b.getString("status","").isEmpty()), "Capacity failure is shown in the preview window");
             check(s.errors.isEmpty(), "In-flight errors: " + s.errors);
@@ -233,7 +243,7 @@ public final class VoiceExtensionRuntimeChecks {
             var chat = new gk5.d(); var root = new View(s.app);
             bind(s, root, chat, message(3000, "friend"));
             Path file = Path.of(System.getProperty("nice.install.files"), "account.mp3");
-            Files.write(file, new byte[]{1,2,3}); wb0.b.voicePath = file.toString();
+            Files.write(file, new byte[]{73,68,51}); wb0.b.voicePath = file.toString();
             wb0.b.entered = new CountDownLatch(1); wb0.b.release = new CountDownLatch(1);
             var client = preview(s, 3001);
             try {
@@ -251,7 +261,7 @@ public final class VoiceExtensionRuntimeChecks {
             wb0.b.entered = null; wb0.b.release = null;
             bind(s, root, chat, message(3000, "friend")); Handler.expire();
             check(chat.c.component.calls.equals(List.of(3000L)), "New account resets old dedup state");
-            var current = preview(s, 3003); s.pump();
+            var current = preview(s, 3003); awaitVoice(s, current, 0);
             check(current.voiceStates.stream().anyMatch(b -> b.getParcelable("audio") != null), "New account preview recovers independently");
             check(s.errors.isEmpty(), "Account lifecycle errors: " + s.errors);
             Files.delete(file);

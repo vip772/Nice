@@ -40,7 +40,7 @@ public final class FakeVoiceDurationSettingChecks {
             check(Boolean.FALSE.equals(migrated.get(enabled.id())) && migrated.get(seconds.id()).equals(5)
                     && Boolean.TRUE.equals(migrated.get(VoicePreviewSettings.ENABLED.id())), "Previous schema preserves other feature and defaults new one off");
         }
-        check(FeatureCatalog.search("伪造语音时长").size() == 1 && FeatureCatalog.search("语音扩展").size() == 6, "Searchable unique entries");
+        check(FeatureCatalog.search("伪造语音时长").size() == 1 && FeatureCatalog.search("语音扩展").size() == 7, "Searchable unique entries");
         var plan = new FeatureResourcePlan(FeatureDefinitions.all());
         var prior = new FeatureResourcePlan(FeatureDefinitions.all().stream().filter(d -> !d.id().equals(def.id())).toList());
         check(plan.total(FeatureBudget::cacheBytes) == prior.total(FeatureBudget::cacheBytes), "Cache total unchanged");

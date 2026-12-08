@@ -6,6 +6,7 @@ import android.os.Looper
 import android.os.ParcelFileDescriptor
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import java.util.concurrent.ArrayBlockingQueue
@@ -27,6 +28,9 @@ internal class ForwardVoicePlayer : AutoCloseable {
     var position by mutableIntStateOf(0); private set
     var duration by mutableIntStateOf(0); private set
     var error by mutableStateOf(""); private set
+    var rate by mutableFloatStateOf(1f); private set
+    var rateUnavailable by mutableStateOf(false); private set
+    private var appliedRate = 1f
     private var visible = true
     private var autoPlay = true
     private val timeout = Runnable { if (!prepared) fail() }
@@ -101,9 +105,32 @@ internal class ForwardVoicePlayer : AutoCloseable {
     }
     private fun fail() { clear(); error = "预览播放失败，请重试" }
     fun toggle() { if (playing) pause() else start() }
+    fun selectRate(next: Float) {
+        if (!prepared || RATES.none { it.first == next }) return
+        rate = next
+        rateUnavailable = false
+        if (playing) player?.let(::applyRate)
+    }
+    // On a prepared MediaPlayer, assigning non-zero speed also starts playback.
+    private fun applyRate(media: MediaPlayer): Boolean {
+        if (appliedRate == rate) return false
+        return try {
+            media.playbackParams = media.playbackParams.allowDefaults().setSpeed(rate)
+            appliedRate = rate
+            true
+        } catch (_: RuntimeException) {
+            rate = appliedRate
+            rateUnavailable = true
+            false
+        }
+    }
     private fun start() {
-        if (!prepared || !visible || closed || player == null) return
-        try { player?.start(); playing = true; main.removeCallbacks(tick); main.post(tick) }
+        if (!prepared || !visible || closed) return
+        try {
+            val media = player ?: return
+            if (!applyRate(media)) media.start()
+            playing = true; main.removeCallbacks(tick); main.post(tick)
+        }
         catch (_: RuntimeException) { fail() }
     }
     fun pause() {
@@ -123,6 +150,7 @@ internal class ForwardVoicePlayer : AutoCloseable {
         val media = player
         player = null
         prepared = false; playing = false; loaded = false; position = 0; duration = 0; error = ""
+        rate = 1f; appliedRate = 1f; rateUnavailable = false
         if (media != null) {
             runCatching { media.setOnPreparedListener(null) }
             runCatching { media.setOnCompletionListener(null) }
@@ -131,8 +159,9 @@ internal class ForwardVoicePlayer : AutoCloseable {
         }
     }
     override fun close() { closed = true; visible = false; clear() }
-    private companion object {
-        val SOURCES = ThreadPoolExecutor(1, 1, 10, TimeUnit.SECONDS, ArrayBlockingQueue(1),
+    companion object {
+        val RATES = listOf(0.5f to "0.5×", 0.75f to "0.75×", 1f to "1.0×", 1.5f to "1.5×", 2f to "2.0×")
+        private val SOURCES = ThreadPoolExecutor(1, 1, 10, TimeUnit.SECONDS, ArrayBlockingQueue(1),
             { task -> Thread(task, "Nice-forward-voice") }, ThreadPoolExecutor.AbortPolicy()).apply {
             allowCoreThreadTimeOut(true)
         }
