@@ -366,7 +366,11 @@ class ChatToolbarRuntime private constructor(
             if (binding.retiring || binding.detached) continue
             refreshPanel(binding)
             binding.panel.get()?.takeIf(seen::add)?.let { panel ->
-                invokeInitAppGrid(panel)
+                // Resume (including from the system camera) is not a native grid rebuild signal.
+                // AppPanel.initAppGrid rebinds even an existing adapter; reuse its current pages.
+                if (findView(panel) { it is GridView && it.onItemClickListener != null && (it.adapter?.count ?: 0) > 0 } == null) {
+                    invokeInitAppGrid(panel)
+                }
                 scheduleSnapshot(panel)
             }
         }

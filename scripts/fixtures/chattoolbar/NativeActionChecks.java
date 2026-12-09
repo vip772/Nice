@@ -269,19 +269,43 @@ public final class NativeActionChecks {
         System.out.println("PASS real owner invokeNative: 20 rounds; captured listeners/current native adapter-view-itemId, visible/offscreen identities, errors, weak release, Activity and hot-disable gates");
     }
     private static void systemCamera() throws Throwable {
-        try (Session session = new Session(true)) {
+        for (int round = 0; round < 20; round++) try (Session session = new Session(true)) {
             session.enable(); Tree tree = new Tree(); tree.adapter.count = 1;
+            tree.grid.setOnItemLongClickListener((parent, item, position, id) -> {
+                boolean consumed = tree.longClick.onItemLongClick(parent, item, position, id);
+                session.app.pause(tree.activity); // External Activity handoff, not a camera or LMK simulation.
+                return consumed;
+            });
             mainThread(() -> { tree.attach(session); call(session.owner,"snapshotToolsNow",tree.panel); });
             Object binding = binding(session,tree.footer); LinearLayout row = (LinearLayout) field(binding,"row");
             check(row.getChildCount() == 2, "actual row renders album and system camera from one native album snapshot");
             mainThread(() -> { row.getChildAt(0).performClick(); row.getChildAt(1).performClick(); });
             check(tree.clicks == 1 && tree.longs == 1 && tree.seen[0] == tree.grid && tree.seen[1] == tree.adapter.result && tree.seen[3].equals(7300L),
                     "actual system_camera button invokes album long listener exactly once");
-            tree.grid.setOnItemLongClickListener(null);
-            mainThread(() -> call(session.owner,"snapshotToolsNow",tree.panel));
+
+            int beforeReturn = tree.panel.initCalls;
+            mainThread(() -> session.app.resume(tree.activity));
+            Handler.drain(); Handler.expire();
+            check(tree.panel.initCalls == beforeReturn, "camera return must not reinitialize an already usable native AppGrid");
+            check(tree.longs == 1 && row.getChildCount() == 2, "resume preserves toolbar actions without replaying capture");
+
+            Method nativeInit = AppPanel.class.getDeclaredMethod("initAppGrid");
+            mainThread(() -> nativeSignal(nativeInit, tree.panel));
+            check(tree.panel.initCalls == beforeReturn + 1, "host-requested initialization is still executed once");
+            mainThread(() -> {
+                session.app.pause(tree.activity);
+                tree.grid.adapter = null;
+                session.app.resume(tree.activity);
+            });
+            check(tree.panel.initCalls == beforeReturn + 2, "an uninitialized native adapter still gets recovery initialization");
+            mainThread(() -> {
+                tree.grid.adapter = tree.adapter;
+                tree.grid.setOnItemLongClickListener(null);
+                call(session.owner,"snapshotToolsNow",tree.panel);
+            });
             check(row.getChildCount() == 1, "native album without long listener has no synthetic camera button");
         }
-        System.out.println("PASS real rebuilt row system_camera to album long-click chain, with absent-long exclusion");
+        System.out.println("PASS 20 camera handoffs: native action once, warm resume reuses grids, missing adapter recovers, host init and no-listener semantics preserved");
     }
     private static void nativeSignal(Method target, Object receiver) throws Throwable {
         int[] calls={0};
