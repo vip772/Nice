@@ -1,5 +1,6 @@
 package com.nice.mm.core.feature;
 
+import com.nice.mm.core.config.BackupPolicy;
 import com.nice.mm.core.config.ConfigSchema;
 import com.nice.mm.core.config.SettingKey;
 import java.util.ArrayList;
@@ -21,10 +22,6 @@ public final class FeatureDefinitions {
             DisableHotUpdateSettings.PROCESSES, Set.of(3180L), DisableHotUpdateSettings.MAX_TARGETS + 1,
             new FeatureBudget(DisableHotUpdateSettings.MAX_TARGETS, DisableHotUpdateSettings.MAX_TARGETS + 1,
                     1, 0, 0, 0, 0, 1, 0, 0)), new FeatureDefinition(FeatureCategory.CHAT,
-            ChatVoiceSaveSettings.ID, ChatVoiceSaveSettings.TITLE, "聊天功能 语音扩展 长按消息 保存 MP3",
-            ChatVoiceSaveSettings.ROUTE, ChatVoiceSaveSettings.ENABLED, ChatVoiceSaveSettings.ALL_SETTINGS,
-            Set.of("com.tencent.mm"), Set.of(3180L), 6,
-            new FeatureBudget(0, 3, 1, 0, 1, 1, ChatVoiceSaveSettings.STATE_BYTES, 0, 0, 0)), new FeatureDefinition(FeatureCategory.CHAT,
             MultiVoiceForwardSettings.ID, MultiVoiceForwardSettings.TITLE, "聊天功能 语音扩展 多选 逐条转发 语音 好友 群聊",
             MultiVoiceForwardSettings.ROUTE, MultiVoiceForwardSettings.ENABLED, MultiVoiceForwardSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 12,
@@ -344,6 +341,9 @@ public final class FeatureDefinitions {
     public static ConfigSchema schema(Collection<FeatureDefinition> definitions) {
         List<SettingKey<?>> settings = new ArrayList<>();
         settings.add(ConfigSchema.LOGGING_ENABLED);
+        // The old key stays readable and backed up on downgrade; it is not a feature or installer.
+        settings.add(new SettingKey<>("chat_voice_save.enabled", "chat_voice_save",
+                Boolean.class, false, 1, BackupPolicy.INCLUDE, value -> true));
         Set<String> ids = new HashSet<>();
         Set<String> routes = new HashSet<>();
         for (FeatureDefinition definition : definitions) {

@@ -2,14 +2,11 @@ package com.nice.mm.runtime.host.forward
 
 import android.app.Activity
 import android.app.Application
-import android.content.ContextWrapper
 import android.os.Looper
-import android.view.ContextMenu
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.widget.Toast
-import com.nice.mm.core.feature.ChatVoiceSaveSettings
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.FeatureInvocation
 import com.nice.mm.core.feature.MultiVoiceForwardSettings
@@ -31,14 +28,13 @@ class VoiceTransferRuntime private constructor(
     private val context: FeatureContext,
     private val application: Application,
 ) : DeferredCleanup {
-    private enum class Mode { SAVE, FORWARD, MERGE }
+    private enum class Mode { FORWARD, MERGE }
     private val mode = when (context.id()) {
-        ChatVoiceSaveSettings.ID -> Mode.SAVE
         MultiVoiceForwardSettings.ID -> Mode.FORWARD
         MultiVoiceMergeSettings.ID -> Mode.MERGE
         else -> error("Unknown voice feature")
     }
-    private class Operation(val activity: WeakReference<Activity>, val exit: MultiSelectMessageUi.ExitTarget?) {
+    private class Operation(val activity: WeakReference<Activity>, val exit: MultiSelectMessageUi.ExitTarget) {
         val active = AtomicBoolean(true)
         val stop = CountDownLatch(1)
         var sources: List<VoicePreviewSource.Source> = emptyList()
@@ -56,9 +52,6 @@ class VoiceTransferRuntime private constructor(
     private var selectedParent = WeakReference<Any>(null)
     private var selectedClick = WeakReference<Any>(null)
     private var selectedCount = 0
-    private var menuItem = WeakReference<MenuItem>(null)
-    private var message = WeakReference<Any>(null)
-    private var activity = WeakReference<Activity>(null)
     private var dialog: ForwardUi.DialogHandle? = null
     @Volatile private var operation: Operation? = null
     private val executing = AtomicBoolean()
@@ -77,46 +70,11 @@ class VoiceTransferRuntime private constructor(
 
     private fun start() {
         val bytes = when (mode) {
-            Mode.SAVE -> ChatVoiceSaveSettings.STATE_BYTES
             Mode.FORWARD -> MultiVoiceForwardSettings.STATE_BYTES
             Mode.MERGE -> MultiVoiceMergeSettings.STATE_BYTES
         }
         context.cache<String, Any>(this).put("state", this, bytes)
-        if (mode == Mode.SAVE) installSave() else installMulti()
-    }
-
-    private fun installSave() {
-        val create = Class.forName("com.tencent.mm.ui.chatting.viewitems.o0", false, loader).getDeclaredMethod(
-            "a", Class.forName("kj5.i4", false, loader), View::class.java, ContextMenu.ContextMenuInfo::class.java)
-        val click = Class.forName("com.tencent.mm.ui.chatting.viewitems.r0", false, loader).getDeclaredMethod(
-            "onMMMenuItemSelected", MenuItem::class.java, Int::class.javaPrimitiveType!!)
-        context.modify(create) { call ->
-            val result = call.proceed()
-            if (active() && Looper.myLooper() == Looper.getMainLooper()) {
-                menuItem.clear(); message.clear(); activity.clear()
-                val menu = call.argument(0) as? Menu
-                val row = call.argument(1) as? View
-                val native = row?.let { source.resolveTag(it.tag) }
-                val page = row?.let(::rowActivity)
-                if (menu != null && native != null && page != null && sameAccount()) {
-                    val group = if (menu.size() > 0) menu.getItem(0).groupId else 0
-                    val item = addMenu(menu, SAVE_MENU_ID, "保存", group, row, "icons_filled_download")
-                    menuItem = WeakReference(item); message = WeakReference(native); activity = WeakReference(page)
-                }
-            }
-            result
-        }
-        context.modify(click) { call ->
-            val item = call.argument(0) as? MenuItem
-            if (active() && item?.itemId == SAVE_MENU_ID) {
-                if (item === menuItem.get()) {
-                    val native = message.get(); val page = activity.get()
-                    message.clear(); menuItem.clear(); activity.clear()
-                    if (native != null && page != null && source.voice(native)) begin(page, listOf(native), null)
-                }
-                null
-            } else call.proceed()
-        }
+        installMulti()
     }
 
     private fun installMulti() {
@@ -174,7 +132,7 @@ class VoiceTransferRuntime private constructor(
         begin(page, messages, target)
     }
 
-    private fun begin(page: Activity, messages: List<Any>, exit: MultiSelectMessageUi.ExitTarget?) {
+    private fun begin(page: Activity, messages: List<Any>, exit: MultiSelectMessageUi.ExitTarget) {
         if (!sameAccount() || page.isFinishing || page.isDestroyed) return
         operation?.let { previous ->
             if (!previous.active.get() && !executing.get()) finish(previous)
@@ -188,12 +146,6 @@ class VoiceTransferRuntime private constructor(
             val sources = messages.map { checkNotNull(source.resolve(it)) { "Voice source unavailable" } }
             next.sources = sources
             when (mode) {
-                Mode.SAVE -> {
-                    val output = files.save(sources.single())
-                    val target = files.export(output, false)
-                    val reply: () -> Unit = { saved(next, target, false) }
-                    reply
-                }
                 Mode.FORWARD -> {
                     val rows = VoiceTransferContacts.load(checkNotNull(host), checkNotNull(contacts))
                     val reply: () -> Unit = { pick(next, rows, false) }
@@ -234,8 +186,8 @@ class VoiceTransferRuntime private constructor(
         work(next, {
             val merged = files.merge(next.sources, saveOutput)
             if (saveOutput) {
-                val target = files.export(merged.file, true)
-                val reply: () -> Unit = { saved(next, target, true) }
+                val target = files.exportMerged(merged.file)
+                val reply: () -> Unit = { savedMerge(next, target) }
                 reply
             } else {
                 val sent = sendSources(next, listOf(VoicePreviewSource.Source(merged.file, merged.duration)), targets)
@@ -251,7 +203,7 @@ class VoiceTransferRuntime private constructor(
             val sent = sendSources(next, next.sources, targets)
             val reply: () -> Unit = { completed(next, sent, next.sources.size * targets.size, false) }
             reply
-        })) next.exit?.exit(::report)
+        })) next.exit.exit(::report)
     }
 
     private fun sendSources(next: Operation, sources: List<VoicePreviewSource.Source>, targets: List<ForwardContact>): Int {
@@ -274,15 +226,15 @@ class VoiceTransferRuntime private constructor(
         return success
     }
 
-    private fun saved(next: Operation, target: java.io.File, merged: Boolean) {
+    private fun savedMerge(next: Operation, target: java.io.File) {
         files.acknowledge(target)
-        toast(live(next), if (merged) "合并语音已保存: ${target.path}" else "语音已保存: ${target.path}")
-        if (merged) next.exit?.exit(::report)
+        toast(live(next), "合并语音已保存: ${target.path}")
+        next.exit.exit(::report)
         finish(next)
     }
     private fun completed(next: Operation, success: Int, total: Int, merged: Boolean) {
         toast(live(next), "语音转发完成: $success/$total")
-        if (merged) next.exit?.exit(::report)
+        if (merged) next.exit.exit(::report)
         finish(next)
     }
     private fun loading(next: Operation, text: String) {
@@ -365,7 +317,6 @@ class VoiceTransferRuntime private constructor(
         } finally {
             if (!uiCleaned) main.cleanup {
                 ui.close(); dialog = null
-                menuItem.clear(); message.clear(); activity.clear()
                 selectedClick.clear(); selectedParent.clear(); selectedCount = 0
                 uiCleaned = true
             }
@@ -373,15 +324,14 @@ class VoiceTransferRuntime private constructor(
     }
     override fun cleanupComplete() = uiCleaned && main.idle() && !executing.get() && files.clean()
 
-    private fun menuId() = when (mode) { Mode.SAVE -> SAVE_MENU_ID; Mode.FORWARD -> FORWARD_MENU_ID; Mode.MERGE -> MERGE_MENU_ID }
-    private fun menuTitle() = when (mode) { Mode.SAVE -> "保存语音"; Mode.FORWARD -> "N逐条转发语音"; Mode.MERGE -> "N合并语音" }
-    private fun addMenu(menu: Menu, id: Int, title: String, group: Int = 0, row: View? = null,
-        iconName: String = "icons_filled_share"): MenuItem {
-        menu.findItem(id)?.let { return it }
-        val page = row?.context ?: host?.activity()
+    private fun menuId() = when (mode) { Mode.FORWARD -> FORWARD_MENU_ID; Mode.MERGE -> MERGE_MENU_ID }
+    private fun menuTitle() = when (mode) { Mode.FORWARD -> "N逐条转发语音"; Mode.MERGE -> "N合并语音" }
+    private fun addMenu(menu: Menu, id: Int, title: String) {
+        if (menu.findItem(id) != null) return
+        val page = host?.activity()
         var icon = 0
         if (page != null) for (type in arrayOf("raw", "drawable")) {
-            icon = page.resources.getIdentifier(iconName, type, page.packageName)
+            icon = page.resources.getIdentifier("icons_filled_share", type, page.packageName)
             if (icon != 0) break
         }
         val native = if (icon != 0) menu.javaClass.methods.firstOrNull { method ->
@@ -390,22 +340,12 @@ class VoiceTransferRuntime private constructor(
                 String::class.java, Int::class.javaPrimitiveType))
         } else null
         if (native != null) {
-            HostReflection.invoke(native, menu, group, id, 0, title, icon)
-            menu.findItem(id)?.let { return it }
+            HostReflection.invoke(native, menu, 0, id, 0, title, icon)
+            if (menu.findItem(id) != null) return
         }
-        return menu.add(group, id, 0, title).also { if (icon != 0) it.setIcon(icon) }
-    }
-    private fun rowActivity(row: View): Activity? {
-        var current = row.context
-        while (current is ContextWrapper && current !is Activity) {
-            val next = current.baseContext
-            if (next === current) return null
-            current = next
-        }
-        return (current as? Activity)?.takeUnless { it.isFinishing || it.isDestroyed }
+        menu.add(0, id, 0, title).also { if (icon != 0) it.setIcon(icon) }
     }
     companion object {
-        const val SAVE_MENU_ID = 0x4E435653
         const val FORWARD_MENU_ID = 0x4E43564D
         const val MERGE_MENU_ID = 0x4E43564E
         @JvmStatic fun install(context: FeatureContext, application: Application) {

@@ -27,7 +27,7 @@ final class SharedForwardTargets {
         boolean voiceMulti = owner.equals("multi_voice_forward") || owner.equals("multi_voice_merge");
         return (multiCreate || multiClick) && (voiceMulti || owner.equals("message_forward"))
             || (snsCreate || snsClick) && (owner.equals("message_forward") || com.nice.mm.core.feature.SnsFakeSettings.owns(owner))
-            || (menuCreate || menuClick) && (owner.equals("message_forward") || owner.equals("script_plugins") || owner.equals("conversation_analysis") || owner.equals("edit_message") || owner.equals("voice_preview") || owner.equals("chat_voice_save"))
+            || (menuCreate || menuClick) && (owner.equals("message_forward") || owner.equals("script_plugins") || owner.equals("conversation_analysis") || owner.equals("edit_message") || owner.equals("voice_preview"))
             || menuCreate && owner.equals("message_menu_grid")
             || done && (owner.equals("message_forward") || owner.equals("swipe_quote"));
     }

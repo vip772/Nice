@@ -17,8 +17,8 @@ import static com.nice.mm.runtime.PaymentInstallationBudgetChecks.*;
 
 /** Production installers/adapters/workers; only Android, host methods and native codec bodies are doubles. */
 public final class VoiceTransferRuntimeChecks {
-    static final String SAVE="chat_voice_save", FORWARD="multi_voice_forward", MERGE="multi_voice_merge";
-    static final List<String> IDS=List.of(SAVE,FORWARD,MERGE);
+    static final String RETIRED="chat_voice_save", FORWARD="multi_voice_forward", MERGE="multi_voice_merge";
+    static final List<String> IDS=List.of(FORWARD,MERGE);
     static final Method CREATE=VoiceExtensionRuntimeChecks.CREATE, CLICK=VoiceExtensionRuntimeChecks.CLICK;
     static final Method MULTI_CREATE, MULTI_CLICK;
     static final Constructor<?> CONSTRUCTOR;
@@ -61,11 +61,12 @@ public final class VoiceTransferRuntimeChecks {
     }
     static void transitionsAndSharing() throws Throwable {
         for(boolean reverse:new boolean[]{false,true}) try(var s=new Session(false)) {
-            register(s);s.apply();check(nativeHooks.isEmpty(),"Default off");
+            register(s);s.values.put(RETIRED+".enabled",true);s.apply();
+            check(nativeHooks.isEmpty()&&!s.registry.states().containsKey(RETIRED),"Persisted retired flag adds no installer or Hook");
             var order=new ArrayList<>(IDS);if(reverse) Collections.reverse(order);
             for(int cycle=0;cycle<20;cycle++) {
                 for(String id:order) enable(s,id,true);
-                check(nativeHooks.size()==5,"Two single and three shared multi physical targets");
+                check(nativeHooks.size()==3,"Only three shared multi physical targets");
                 for(String id:IDS) check(VoiceExtensionRuntimeChecks.charged(s,"cacheBytes",id)>0,"State admitted");
                 var page=new Activity();
                 var owner=capture(page,List.of(VoiceExtensionRuntimeChecks.message(1,"friend"),VoiceExtensionRuntimeChecks.message(2,"friend")));
@@ -88,42 +89,17 @@ public final class VoiceTransferRuntimeChecks {
             }
             check(s.errors.isEmpty(),"Installer/cleanup errors "+s.errors);
         }
-        for(String id:IDS) for(int position=1;position<=(id.equals(SAVE)?2:3);position++) try(var s=new Session(false)) {
+        for(String id:IDS) for(int position=1;position<=3;position++) try(var s=new Session(false)) {
             register(s);attempts=0;failAt=position;
             try{s.values.put(id+".enabled",true);s.apply();}finally{failAt=-1;}
             s.pump();check("FAILED".equals(s.registry.states().get(id)),"Partial failure reported");
             check(nativeHooks.isEmpty(),"Partial installation rolled back");s.errors.clear();
         }
-        System.out.println("PASS three actual voice installers: default off, both install/close orders, 40 reopen cycles, all-voice menu gates, shared constructor, exact handles and partial rollback");
-    }
-    static ForwardPickerChecks.Client singleSave(Session s) throws Throwable {
-        var m=new kj5.i4(new Activity());var row=new View(new Activity());row.setTag(VoiceExtensionRuntimeChecks.message(10,"friend"));
-        onUi(()->dispatch(CREATE,new com.tencent.mm.ui.chatting.viewitems.o0(),new Object[]{m,row,null},a->null));
-        var item=m.findItem(0x4E435653);check(item!=null&&item.getTitle().equals("保存"),"Save title");
-        onUi(()->dispatch(CLICK,new com.tencent.mm.ui.chatting.viewitems.r0(),new Object[]{item,0},a->null));
-        return new ForwardPickerChecks.Client(android.content.Context.launched);
-    }
-    static void saveAndCancellation() throws Throwable {
-        try(var s=new Session(false)) {
-            register(s);enable(s,SAVE,true);
-            var input=Path.of(System.getProperty("nice.install.files"),"voice-transfer-source.mp3");Files.write(input,new byte[]{1,2,3});wb0.b.voicePath=input.toString();
-            var client=singleSave(s);client.request(0);settle(s);
-            s.errors.forEach(Throwable::printStackTrace);check(s.errors.isEmpty(),"Save worker failure "+s.errors);
-            var directory=Path.of(s.app.getExternalMediaDirs()[0].getPath(),"Nice/Voice");
-            try(var files=Files.list(directory)) {check(files.anyMatch(p->p.getFileName().toString().startsWith("Nice_voice_")),"Permanent MP3 published");}
-            check(client.dismissed==1,"Save completion dismisses owned window");
-            wb0.b.entered=new CountDownLatch(1);wb0.b.release=new CountDownLatch(1);
-            var pending=singleSave(s);pending.request(0);check(wb0.b.entered.await(2,TimeUnit.SECONDS),"Worker entered source path");
-            pending.action(0,0);wb0.b.release.countDown();s.pump();s.pump();
-            wb0.b.entered=null;wb0.b.release=null;
-            var retry=singleSave(s);retry.request(0);s.pump();s.pump();
-            check(retry.dismissed==1,"Cancel-running operation releases single-operation slot for retry");
-            enable(s,SAVE,false);check(VoiceExtensionRuntimeChecks.charged(s,"cacheBytes",SAVE)==0,"Output cleanup releases budget");
-            check(s.errors.isEmpty(),"Save errors "+s.errors);
-        } finally {wb0.b.entered=null;wb0.b.release=null;wb0.b.voicePath="";}
-        System.out.println("PASS real save menu/worker/export/acknowledgement, cancellation during path lookup, fresh operation and close release; native codec body is a fixture");
+        System.out.println("PASS two actual voice installers: retired flag is inert, both install/close orders, 40 reopen cycles, all-voice menu gates, shared constructor, exact handles and partial rollback");
     }
     static void sharedAdapter() throws Throwable {
+        check(!SharedForwardTargets.accepts(CREATE, RETIRED) && !SharedForwardTargets.accepts(CLICK, RETIRED),
+                "Retired owner is no longer allowed on either shared chat-menu target");
         for(var target:List.of(MULTI_CREATE,MULTI_CLICK,CONSTRUCTOR)) for(boolean reverse:new boolean[]{false,true}) {
             var owners=new ArrayList<>(target==CONSTRUCTOR?List.of(FORWARD,MERGE):List.of("message_forward",FORWARD,MERGE));
             if(reverse) Collections.reverse(owners);
@@ -204,13 +180,16 @@ public final class VoiceTransferRuntimeChecks {
                 .filter(row->row[0].compareTo(args[0])>0).toList());
         };
     }
-    static ForwardPickerChecks.Client multiStart(Session s,String id) throws Throwable {
+    static ForwardPickerChecks.Client openMulti(Session s,String id) throws Throwable {
         var page=new Activity();
         var owner=capture(page,List.of(VoiceExtensionRuntimeChecks.message(51,"friend"),VoiceExtensionRuntimeChecks.message(52,"friend")));
         var item=menu(owner).findItem(id.equals(FORWARD)?0x4E43564D:0x4E43564E);
         check(item!=null,"Multi voice action installed");
         onUi(()->dispatch(MULTI_CLICK,owner,new Object[]{item,0},a->null));
-        var client=new ForwardPickerChecks.Client(android.content.Context.launched);client.request(0);settle(s);client.request(0);return client;
+        var client=new ForwardPickerChecks.Client(android.content.Context.launched);client.request(0);return client;
+    }
+    static ForwardPickerChecks.Client multiStart(Session s,String id) throws Throwable {
+        var client=openMulti(s,id);settle(s);client.request(0);return client;
     }
     static void choose(ForwardPickerChecks.Client client,int index) {
         var data=new android.os.Bundle();data.putInt("revision",client.revision);
@@ -272,28 +251,30 @@ public final class VoiceTransferRuntimeChecks {
             s.errors.clear();enable(s,id,true);
         }
         try(var s=new Session(false)) {
-            register(s);enable(s,SAVE,true);
-            Path input=Path.of(System.getProperty("nice.install.files"),"deferred-save.mp3");Files.write(input,new byte[]{1});wb0.b.voicePath=input.toString();
+            register(s);enable(s,MERGE,true);
+            Path input=Path.of(System.getProperty("nice.install.files"),"deferred-merge.silk");Files.write(input,new byte[]{1});wb0.b.voicePath=input.toString();
             wb0.b.entered=new CountDownLatch(1);wb0.b.release=new CountDownLatch(1);
-            var client=singleSave(s);client.request(0);check(wb0.b.entered.await(2,TimeUnit.SECONDS),"Save lookup blocked");
+            var client=openMulti(s,MERGE);
             try {
-                s.values.put(SAVE+".enabled",false);s.apply();Handler.drain();
-                check(VoiceExtensionRuntimeChecks.charged(s,"cacheBytes",SAVE)==ChatVoiceSaveSettings.STATE_BYTES,"Actual worker retains charge after disable");
-                s.values.put(SAVE+".enabled",true);s.apply();Handler.drain();
-                check(!"ENABLED".equals(s.registry.states().get(SAVE)),"Old executing generation prevents premature reopen");
+                check(wb0.b.entered.await(2,TimeUnit.SECONDS),"Merge source lookup blocked");
+                s.values.put(MERGE+".enabled",false);s.apply();Handler.drain();
+                check(VoiceExtensionRuntimeChecks.charged(s,"cacheBytes",MERGE)==MultiVoiceMergeSettings.STATE_BYTES,"Actual worker retains charge after disable");
+                s.values.put(MERGE+".enabled",true);s.apply();Handler.drain();
+                check(!"ENABLED".equals(s.registry.states().get(MERGE)),"Old executing generation prevents premature reopen");
             } finally {wb0.b.release.countDown();}
-            settle(s);s.apply();Handler.drain();s.apply();VoiceExtensionRuntimeChecks.enabled(s,SAVE);
+            settle(s);s.apply();Handler.drain();s.apply();VoiceExtensionRuntimeChecks.enabled(s,MERGE);
             check(client.dismissed>=1,"Retired window closed and late result isolated");
             wb0.b.entered=null;wb0.b.release=null;
-            var retry=singleSave(s);retry.request(0);settle(s);check(retry.dismissed==1,"Fresh generation saves after actual old exit");
+            var retry=multiStart(s,MERGE);choose(retry,1);settle(s);
+            check(retry.dismissed==1,"Fresh generation saves merged audio after actual old exit");
             check(s.errors.isEmpty(),"Deferred close errors "+s.errors);Files.delete(input);
         } finally {if(wb0.b.release!=null)wb0.b.release.countDown();wb0.b.entered=null;wb0.b.release=null;wb0.b.voicePath="";}
-        System.out.println("PASS three actual cache capacity refusals / unaccepted rollback / recovery, disable during worker / retained charge / no premature reopen / late isolation / fresh save");
+        System.out.println("PASS two actual cache capacity refusals / unaccepted rollback / recovery, disable during worker / retained charge / no premature reopen / late isolation / fresh merged save");
     }
     static void existingConsumers() throws Throwable {
         for(boolean reverse:new boolean[]{false,true})try(var s=new Session(true)) {
-            register(s);
-            var ids=new ArrayList<>(List.of("message_forward","voice_preview",SAVE,FORWARD,MERGE));
+            register(s);s.values.put(RETIRED+".enabled",true);
+            var ids=new ArrayList<>(List.of("message_forward","voice_preview",FORWARD,MERGE));
             if(reverse)Collections.reverse(ids);
             for(int cycle=0;cycle<20;cycle++) {
                 for(String id:ids) {
@@ -303,7 +284,7 @@ public final class VoiceTransferRuntimeChecks {
                 var page=new Activity();var row=new View(page);row.setTag(VoiceExtensionRuntimeChecks.message(100+cycle,"friend"));
                 var menu=new kj5.i4(page);
                 onUi(()->dispatch(CREATE,new com.tencent.mm.ui.chatting.viewitems.o0(),new Object[]{menu,row,null},a->null));
-                check(menu.findItem(0x4E435653)!=null&&menu.findItem(0x4E435650)!=null,"Save and preview menus coexist with N forward");
+                check(menu.findItem(0x4E435653)==null&&menu.findItem(0x4E435650)!=null,"Old save never appears and preview coexists with N forward");
                 var multi=menu(capture(page,List.of(VoiceExtensionRuntimeChecks.message(200+cycle,"friend"),VoiceExtensionRuntimeChecks.message(300+cycle,"friend"))));
                 check(multi.findItem(0x4E43564D)!=null&&multi.findItem(0x4E43564E)!=null,"Both voice multi menus coexist with N forward");
                 for(String id:ids) {
@@ -315,11 +296,11 @@ public final class VoiceTransferRuntimeChecks {
             }
             check(s.errors.isEmpty(),"Combined installer errors "+s.errors);
         }
-        System.out.println("PASS N forward / preview / save / both multi actual installers, both enable-close orders, 40 cycles, surviving states and shared native menus");
+        System.out.println("PASS N forward / preview / both multi actual installers, both enable-close orders, 40 cycles, surviving states and shared native menus");
     }
     static void cleanupFailureAndAccounts() throws Throwable {
         for(String id:IDS)try(var s=new Session(false)) {
-            register(s);enable(s,id,true);failUnhookTarget=id.equals(SAVE)?CREATE:MULTI_CREATE;
+            register(s);enable(s,id,true);failUnhookTarget=MULTI_CREATE;
             try {
                 s.values.put(id+".enabled",false);s.apply();Handler.drain();s.apply();
                 check(VoiceExtensionRuntimeChecks.charged(s,"handles",id)>0&&nativeHooks.containsKey(failUnhookTarget),"Failed unhook retains target/subscription charge");
@@ -358,6 +339,6 @@ public final class VoiceTransferRuntimeChecks {
         System.out.println("PASS per-operation cancellation before queued upload constructor and after constructor/before native network; no late sends and registered voice rollback");
     }
     public static void main(String[] args) throws Throwable {
-        deferredDiskCleanup();transitionsAndSharing();sharedAdapter();saveAndCancellation();multiBusiness();admissionAndDeferredClose();existingConsumers();cleanupFailureAndAccounts();cancelUpload();
+        deferredDiskCleanup();transitionsAndSharing();sharedAdapter();multiBusiness();admissionAndDeferredClose();existingConsumers();cleanupFailureAndAccounts();cancelUpload();
     }
 }

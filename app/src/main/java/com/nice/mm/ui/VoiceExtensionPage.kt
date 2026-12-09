@@ -21,7 +21,6 @@ import com.nice.mm.voiceHostNeedsRestart
 import com.nice.mm.runtime.config.RuntimeDiagnostics
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import com.nice.mm.core.feature.ChatVoiceSaveSettings
 import com.nice.mm.core.feature.MultiVoiceForwardSettings
 import com.nice.mm.core.feature.MultiVoiceMergeSettings
 import com.nice.mm.core.feature.FakeVoiceDurationSettings
@@ -36,11 +35,11 @@ internal object VoiceExtensionNavigation {
     // Catalog routes open the same inline page, including restored routes from earlier versions.
     fun owns(route: String?) = route == ROUTE || route == VoiceToTextSettings.ROUTE ||
         route == VoicePreviewSettings.ROUTE || route == VoicePlaybackTakeoverSettings.ROUTE || route == FakeVoiceDurationSettings.ROUTE ||
-        route == ChatVoiceSaveSettings.ROUTE || route == MultiVoiceForwardSettings.ROUTE || route == MultiVoiceMergeSettings.ROUTE
+        route == MultiVoiceForwardSettings.ROUTE || route == MultiVoiceMergeSettings.ROUTE
     fun parent(route: String?): String? = when (route) {
         CHATS -> ROUTE
         ROUTE, VoiceToTextSettings.ROUTE, VoicePreviewSettings.ROUTE, VoicePlaybackTakeoverSettings.ROUTE, FakeVoiceDurationSettings.ROUTE,
-        ChatVoiceSaveSettings.ROUTE, MultiVoiceForwardSettings.ROUTE, MultiVoiceMergeSettings.ROUTE -> Categories.CHAT.route
+        MultiVoiceForwardSettings.ROUTE, MultiVoiceMergeSettings.ROUTE -> Categories.CHAT.route
         else -> null
     }
 }
@@ -90,9 +89,6 @@ internal fun VoiceExtensionPage(model: SettingsModel, navigate: (String) -> Unit
             label = { Text("显示时长（秒）") },
             supportingText = { Text("1～60") },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-    }
-    PaymentSwitchRow(ChatVoiceSaveSettings.TITLE, model.value(ChatVoiceSaveSettings.ENABLED), !model.busy) {
-        model.update(ChatVoiceSaveSettings.ENABLED, it)
     }
     PaymentSwitchRow(MultiVoiceForwardSettings.TITLE, model.value(MultiVoiceForwardSettings.ENABLED), !model.busy) {
         model.update(MultiVoiceForwardSettings.ENABLED, it)

@@ -52,7 +52,7 @@ public final class VoiceExtensionSettingChecks {
                         "Downgraded edit preserves the independent new field and existing preview choice");
             }
         }
-        check(FeatureCatalog.search("语音扩展").size() == 7, "Seven searchable features in group");
+        check(FeatureCatalog.search("语音扩展").size() == 6, "Six searchable features in group");
         check(FeatureCatalog.search(VoicePlaybackTakeoverSettings.TITLE).stream()
                 .anyMatch(entry -> entry.id().equals(VoicePlaybackTakeoverSettings.ID)), "Search finds takeover ID");
         for (var definition : FeatureDefinitions.all()) if (Set.of(VoiceToTextSettings.ID,VoicePreviewSettings.ID).contains(definition.id())) {

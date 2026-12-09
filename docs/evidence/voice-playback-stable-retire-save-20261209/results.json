@@ -1,0 +1,230 @@
+{
+  "baseline": "e33bc3980cb8823ce25acb281bf8125ab53c60bd",
+  "branch": "dev",
+  "version_name": "1.0.139",
+  "version_code": 148,
+  "checks": {
+    "sdk": {
+      "command": [
+        "/root/.code_runner/py/bin/python",
+        "-u",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "overrides": {
+        "NICE_SDK_OUTPUT": "/tmp/nice-voice-stable-retire-save-20261209/sdk"
+      },
+      "java": "/usr/lib/jvm/java-17-openjdk-arm64",
+      "returncode": 0,
+      "log": "sdk.log"
+    },
+    "voice": {
+      "command": [
+        "/root/.code_runner/py/bin/python",
+        "-u",
+        "scripts/check_voice_extension.py",
+        "--sdk",
+        "/tmp/nice-voice-stable-retire-save-20261209/sdk/runtime",
+        "--work",
+        "/tmp/nice-voice-stable-retire-save-20261209/voice"
+      ],
+      "overrides": {},
+      "java": "/usr/lib/jvm/java-17-openjdk-arm64",
+      "returncode": 0,
+      "log": "voice.log"
+    },
+    "swipe": {
+      "command": [
+        "/root/.code_runner/py/bin/python",
+        "-u",
+        "scripts/check_swipe_quote.py"
+      ],
+      "overrides": {
+        "NICE_SWIPE_SDK": "/tmp/nice-voice-stable-retire-save-20261209/sdk/runtime",
+        "NICE_SWIPE_INPUTS": "/tmp/nice-voice-stable-retire-save-20261209/sdk/report/inputs.json",
+        "NICE_SWIPE_WORK": "/tmp/nice-voice-stable-retire-save-20261209/swipe"
+      },
+      "java": "/usr/lib/jvm/java-17-openjdk-arm64",
+      "returncode": 0,
+      "log": "swipe.log"
+    },
+    "project": {
+      "command": [
+        "/root/.code_runner/py/bin/python",
+        "-u",
+        "scripts/check_project.py"
+      ],
+      "overrides": {},
+      "java": "/usr/lib/jvm/java-17-openjdk-arm64",
+      "returncode": 0,
+      "log": "project.log"
+    },
+    "config": {
+      "command": [
+        "/root/.code_runner/py/bin/python",
+        "-u",
+        "scripts/check_payment_restore_runtime.py"
+      ],
+      "overrides": {
+        "NICE_RETIRED_VOICE_SAVE_COMPAT_REPORT": "/tmp/nice-voice-stable-retire-save-20261209/retired-store.json"
+      },
+      "java": "/usr/lib/jvm/java-17-openjdk-arm64",
+      "returncode": 0,
+      "log": "config.log"
+    }
+  },
+  "sdk_input_verification": {
+    "source_files": 1030,
+    "changed": [],
+    "duplicate_classes": 0,
+    "kotlin_returncode": 0,
+    "java_returncode": 0
+  },
+  "production_source_review": {
+    "retired_key_location": "FeatureDefinitions.schema",
+    "retired_installer": false,
+    "retired_menu_id": "0x4E435653",
+    "new_hooks_or_worker_threads": 0
+  },
+  "resources": {
+    "before": {
+      "features": 67,
+      "modifying": 532,
+      "handles": 1350,
+      "owned": 511,
+      "capabilities": 69,
+      "tasks": 148,
+      "entries": 22467,
+      "cacheBytes": 855359488,
+      "cacheLimit": 855392256,
+      "chatFeatures": 26,
+      "cacheHeadroom": 32768
+    },
+    "after": {
+      "features": 66,
+      "modifying": 532,
+      "handles": 1347,
+      "owned": 510,
+      "capabilities": 69,
+      "tasks": 147,
+      "entries": 22466,
+      "cacheBytes": 854835200,
+      "cacheLimit": 854867968,
+      "chatFeatures": 25,
+      "cacheHeadroom": 32768
+    },
+    "delta": {
+      "features": -1,
+      "handles": -3,
+      "owned": -1,
+      "tasks": -1,
+      "entries": -1,
+      "cacheBytes": -524288,
+      "cacheLimit": -524288,
+      "chatFeatures": -1
+    },
+    "forward_shared_targets_limit_each_revision": 11,
+    "playback_entry_weight_bytes_unchanged": 50331648,
+    "playback_entry_work_disk_bytes_unchanged": 20971520,
+    "retired_standalone_save_work_disk_bytes": 536870912,
+    "basis": "Admission weights, not measured RAM."
+  },
+  "configuration": {
+    "previous": "e33bc3980cb8823ce25acb281bf8125ab53c60bd",
+    "current": "worktree",
+    "feature": "chat_voice_save.enabled",
+    "parent_feature": null,
+    "integer_feature": null,
+    "integer_value": null,
+    "formats": [
+      3,
+      3
+    ],
+    "minimum_published_compatible_baseline": null,
+    "cases": [
+      {
+        "enabled": false,
+        "path": "previous storage -> current",
+        "result": "PASS"
+      },
+      {
+        "enabled": false,
+        "path": "previous backup -> current",
+        "result": "PASS"
+      },
+      {
+        "enabled": false,
+        "path": "retained storage -> previous edit -> current",
+        "result": "PASS"
+      },
+      {
+        "enabled": false,
+        "path": "backup -> previous import/edit/export -> current import",
+        "result": "PASS"
+      },
+      {
+        "enabled": true,
+        "path": "previous storage -> current",
+        "result": "PASS"
+      },
+      {
+        "enabled": true,
+        "path": "previous backup -> current",
+        "result": "PASS"
+      },
+      {
+        "enabled": true,
+        "path": "retained storage -> previous edit -> current",
+        "result": "PASS"
+      },
+      {
+        "enabled": true,
+        "path": "backup -> previous import/edit/export -> current import",
+        "result": "PASS"
+      }
+    ],
+    "attachments_per_case": 4,
+    "boundary": "Real historical/current core, store/archive/media; Android/SQLite/AtomicFile/PNG/IPC doubles. Not coverage-install or device acceptance."
+  },
+  "failure_comparisons": {
+    "earlier_project_fixture_failures": [
+      {
+        "log": "initial-project.log",
+        "returncode": 1,
+        "error": "Exception in thread \"main\" java.lang.AssertionError: Searchable unique entries\n\tat com.nice.mm.core.FakeVoiceDurationSettingChecks.check(FakeVoiceDurationSettingChecks.java:7)\n\tat com.nice.mm.core.FakeVoiceDurationSettingChecks.main(FakeVoiceDurationSettingChecks.java:43)",
+        "resolution": "Update pre-retirement fixture expectations; final project check rerun."
+      },
+      {
+        "log": "second-project.log",
+        "returncode": 1,
+        "error": "Exception in thread \"main\" java.lang.AssertionError: Seven searchable features in group\n\tat com.nice.mm.core.VoiceExtensionSettingChecks.check(VoiceExtensionSettingChecks.java:9)\n\tat com.nice.mm.core.VoiceExtensionSettingChecks.main(VoiceExtensionSettingChecks.java:55)",
+        "resolution": "Update pre-retirement fixture expectations; final project check rerun."
+      },
+      {
+        "log": "third-project.log",
+        "returncode": 1,
+        "error": "Exception in thread \"main\" java.lang.AssertionError\n\tat com.nice.mm.core.UiFoundationChecks.check(UiFoundationChecks.java:13)\n\tat com.nice.mm.core.UiFoundationChecks.main(UiFoundationChecks.java:15)",
+        "resolution": "Update pre-retirement fixture expectations; final project check rerun."
+      }
+    ],
+    "same_source_guard": [
+      "HEAD e33bc398 exit=1, source assertion: assert 'val actionBusy = busy && player.prepared' in panel",
+      "PASS playback source contract: one duration slot, no preparation-only geometry, manual actions and real error/dismissal preserved",
+      "worktree exit=0"
+    ]
+  },
+  "local_evidence": "/storage/emulated/0/1-Nice备份/nice-voice-stable-retire-save-20261209",
+  "boundary": {
+    "gradle": false,
+    "built_apk": false,
+    "wechat_ui_operated": false,
+    "ci_tracked": false,
+    "device_acceptance": "pending; local compile, source layout checks and explicit JVM doubles only",
+    "remaining": [
+      "real playback first frame and controls",
+      "visible menu retirement and real MP3/forwarding/coexistence",
+      "Android/R8 build and ART",
+      "retained-data installation",
+      "long-term performance"
+    ]
+  }
+}

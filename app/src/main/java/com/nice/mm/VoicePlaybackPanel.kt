@@ -4,9 +4,11 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.text.format.Formatter
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
@@ -39,7 +41,7 @@ import kotlin.math.roundToInt
 @Composable
 internal fun VoicePlaybackPanel(
     player: ForwardVoicePlayer, info: VoicePlaybackInfo, status: String, busy: Boolean,
-    playbackActions: Boolean, savedPath: String, onSave: () -> Unit, onForward: () -> Unit, onClose: () -> Unit,
+    playbackActions: Boolean, savedPath: String, onSave: () -> Unit, onForward: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val actual = info.actualMs.takeIf { it > 0 } ?: player.duration.takeIf { player.prepared } ?: 0
@@ -65,19 +67,23 @@ internal fun VoicePlaybackPanel(
             } catch (_: java.io.IOException) { false }
         }
     }
-    val failure = if (olderHost && legacyFailure) VOICE_HOST_RESTART_HINT else status.ifBlank { player.error }
+    // The PAGE/host/MediaPlayer preparation steps use the same first-frame geometry.
+    // Only an explicit action on a prepared audio source shows business progress.
+    val actionBusy = busy && player.prepared
+    val message = if (busy && !actionBusy) "" else status
+    val notice = if (olderHost && legacyFailure) VOICE_HOST_RESTART_HINT else message.ifBlank { player.error }
     Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (comparable) PlaybackDurationStatus(mismatch)
-            if (failure.isNotBlank()) Text(failure, style = MaterialTheme.typography.bodySmall,
-                color = if (busy) colors.onSurfaceVariant else colors.error)
+            PlaybackDurationStatus(if (comparable) mismatch else null)
+            if (notice.isNotBlank()) Text(notice, style = MaterialTheme.typography.bodySmall,
+                color = if (actionBusy) colors.onSurfaceVariant else colors.error)
             if (savedPath.isNotEmpty()) SelectionContainer {
                 Text("已保存到：$savedPath", color = colors.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall)
             }
-            if (busy || player.loaded && !player.prepared) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (actionBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
             PlaybackTransport(player, busy)
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)) {
@@ -120,10 +126,7 @@ internal fun VoicePlaybackPanel(
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            PlaybackTakeoverSwitch(Modifier.weight(1f))
-            TextButton(onClick = onClose, contentPadding = PaddingValues(horizontal = 8.dp)) { Text("关闭") }
-        }
+        PlaybackTakeoverSwitch(Modifier.fillMaxWidth())
         if (playbackActions) {
             val enabled = player.prepared && !busy
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -135,24 +138,36 @@ internal fun VoicePlaybackPanel(
 }
 
 @Composable
-private fun PlaybackDurationStatus(mismatch: Boolean) {
+private fun PlaybackDurationStatus(mismatch: Boolean?) {
     val colors = MaterialTheme.colorScheme
-    val background = if (mismatch) colors.errorContainer else colors.surfaceContainerHigh
-    val dark = background.luminance() < .4f
-    val iconTint = if (mismatch) {
-        if (dark) Color(0xFFFFB4AB) else Color(0xFFB3261E)
-    } else {
-        if (dark) Color(0xFF91DCA1) else Color(0xFF176333)
+    val background = when (mismatch) {
+        true -> colors.errorContainer
+        false -> colors.surfaceContainerHigh
+        null -> Color.Transparent
     }
     Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.small, color = background,
-        contentColor = if (mismatch) colors.onErrorContainer else colors.onSurface) {
+        contentColor = if (mismatch == true) colors.onErrorContainer else colors.onSurface) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 5.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically) {
-            Icon(if (mismatch) Icons.Filled.Warning else Icons.Filled.Check, contentDescription = null,
-                tint = iconTint, modifier = Modifier.size(20.dp))
-            Text(if (mismatch) "时长不一致" else "时长一致", textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.titleMedium)
+            // Keep this slot measured before duration metadata arrives without showing a loading badge.
+            Box(Modifier.size(20.dp), contentAlignment = Alignment.Center) {
+                when (mismatch) {
+                    true -> Icon(Icons.Filled.Warning, contentDescription = null, modifier = Modifier.fillMaxSize(),
+                        tint = if (background.luminance() < .4f) Color(0xFFFFB4AB) else Color(0xFFB3261E))
+                    false -> Box(Modifier.size(18.dp).background(Color(0xFF23723B), RoundedCornerShape(2.dp)),
+                        contentAlignment = Alignment.Center) {
+                        Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
+                    }
+                    null -> Unit
+                }
+            }
+            Text(when (mismatch) {
+                true -> "时长不一致"
+                false -> "时长一致"
+                null -> ""
+            }, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium,
+                minLines = 1, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

@@ -149,7 +149,7 @@ public final class VoiceExtensionRuntimeChecks {
         System.out.println("PASS preview real menu/installers/MP3 preparation/preview-only action/20 generations/late window/failed FD close retains budget then retry");
     }
     static void sharingAndRollback() throws Throwable {
-        var owners = List.of("message_forward", "script_plugins", "conversation_analysis", "edit_message", "message_menu_grid", PREVIEW, "chat_voice_save");
+        var owners = List.of("message_forward", "script_plugins", "conversation_analysis", "edit_message", "message_menu_grid", PREVIEW);
         for (Method target : List.of(CREATE, CLICK)) for (boolean reversed : new boolean[]{false,true}) {
             var order = new ArrayList<>(owners); if (target == CLICK) order.remove("message_menu_grid");
             if (reversed) Collections.reverse(order);
@@ -183,7 +183,7 @@ public final class VoiceExtensionRuntimeChecks {
                 s.errors.clear();
             } finally { failAt = -1; }
         }
-        System.out.println("PASS all seven direct menu consumers/both install-close orders/80 shared generations/native once and every installer failure point rolls back");
+        System.out.println("PASS all six remaining direct menu consumers/both install-close orders/80 shared generations/native once and every installer failure point rolls back");
     }
     static void admissionAndInFlight() throws Throwable {
         for (String id : List.of(TEXT, PREVIEW)) try (var s = new Session(false)) {

@@ -135,3 +135,10 @@ with tempfile.TemporaryDirectory(prefix='nice-restore-') as tmp:
                                     voice_report,
                                     baseline='e8fbd30268e6904433cdfd96917013d813ad93d5',
                                     feature='voice_playback_takeover.enabled', check_upgrade=True)
+
+    retired_voice_report = os.environ.get('NICE_RETIRED_VOICE_SAVE_COMPAT_REPORT')
+    if retired_voice_report:
+        check_direct_store_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android),
+                                    retired_voice_report,
+                                    baseline='e33bc3980cb8823ce25acb281bf8125ab53c60bd',
+                                    feature='chat_voice_save.enabled', check_upgrade=True, retained_key=True)

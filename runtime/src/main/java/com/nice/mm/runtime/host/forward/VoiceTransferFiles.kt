@@ -40,31 +40,13 @@ internal class VoiceTransferFiles(
         HostEnvironment.requireWorker()
         close()
         requireCurrent()
-        val lease = DISK.reserve(context.id(), when {
-            playback -> PLAYBACK_WORK_BYTES
-            context.id() == "chat_voice_save" -> SAVE_WORK_BYTES
-            else -> MERGE_WORK_BYTES
-        })
+        val lease = DISK.reserve(context.id(), if (playback) PLAYBACK_WORK_BYTES else MERGE_WORK_BYTES)
         permit = lease
         val directory = File(application.cacheDir, "Nice_voice_tools/${context.id()}")
         work = directory
         check(!directory.exists() || directory.deleteRecursively()) { "Voice stale files cleanup failed" }
         check(directory.mkdirs()) { "Voice work directory unavailable" }
         return directory
-    }
-
-    fun save(source: VoicePreviewSource.Source): File {
-        val directory = begin()
-        val output = File(directory, "voice.mp3")
-        val codec = SilkCodec.open()
-        requireCurrent()
-        if (source.file.extension.equals("mp3", true) || codec.getFileType(source.file.path) == 2) {
-            copy(source.file, output)
-        } else {
-            check(codec.silkToMp3(source.file.path, output.path, SAMPLE_RATE) == 0) { "Voice MP3 conversion failed" }
-        }
-        checkOutput(output)
-        return output
     }
 
     /** Produces a real MP3; only a confirmed MP3 audio track follows the byte-copy path. */
@@ -153,12 +135,12 @@ internal class VoiceTransferFiles(
     }
 
     /** The owner must acknowledge a complete export or close will remove it. */
-    fun export(source: File, merged: Boolean): File {
+    fun exportMerged(source: File): File {
         HostEnvironment.requireWorker()
         requireCurrent()
         val directory = mediaDirectory()
         val time = exportTime()
-        val target = File(directory, if (merged) "Nice_merged_voice_$time.mp3" else "Nice_voice_$time.mp3").also {
+        val target = File(directory, "Nice_merged_voice_$time.mp3").also {
             check(it.createNewFile()) { "Voice output already exists" }
         }
         saved = target
@@ -251,11 +233,10 @@ internal class VoiceTransferFiles(
         private const val SAMPLE_RATE = 24_000
         // 256 native one-minute voice messages, mono PCM16; data stays on disk.
         private const val MAX_PCM_BYTES = MAX_MESSAGES * 60_000L * SAMPLE_RATE * 2 / 1000
-        private const val SAVE_WORK_BYTES = 2 * MAX_OUTPUT_BYTES
         private const val MERGE_WORK_BYTES = 2L * 1024 * 1024 * 1024
         // PCM+SILK, SILK+MP3, or MP3+external staging; source is read-only.
         private const val PLAYBACK_WORK_BYTES = 2 * VoicePreviewSettings.MAX_AUDIO_BYTES
-        private val DISK = ResourceBudget(mapOf("chat_voice_save" to SAVE_WORK_BYTES,
+        private val DISK = ResourceBudget(mapOf(
             "multi_voice_merge" to MERGE_WORK_BYTES, VoicePreviewSettings.ID to PLAYBACK_WORK_BYTES,
             VoicePlaybackTakeoverSettings.ID to PLAYBACK_WORK_BYTES))
     }

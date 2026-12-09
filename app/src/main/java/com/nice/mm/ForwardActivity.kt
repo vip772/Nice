@@ -66,7 +66,7 @@ class ForwardActivity : ComponentActivity() {
     private var pendingEdit by mutableStateOf<Bundle?>(null)
     private var allowEmpty by mutableStateOf(false)
     private var maxSelection by mutableIntStateOf(P.MAX_SELECTION)
-    private var failed = false
+    private var failed by mutableStateOf(false)
     private var title by mutableStateOf("N转发")
     private var summary by mutableStateOf("")
     private var confirm by mutableStateOf("确定")
@@ -360,8 +360,7 @@ class ForwardActivity : ComponentActivity() {
                 ) {
                     if (ready && kind == P.KIND_VOICE && voicePreviewOnly) {
                         VoicePlaybackPanel(voice, voiceInfo, status, voiceBusy, playbackActions, savedVoicePath,
-                            onSave = { voiceAction(P.SAVE_PLAYBACK) }, onForward = { voiceAction(P.FORWARD_PLAYBACK) },
-                            onClose = ::finish)
+                            onSave = { voiceAction(P.SAVE_PLAYBACK) }, onForward = { voiceAction(P.FORWARD_PLAYBACK) })
                     } else Column(
                         modifier = Modifier.padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)

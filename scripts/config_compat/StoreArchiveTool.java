@@ -10,6 +10,7 @@ import java.util.*;
 public final class StoreArchiveTool { private static final String FEATURE = System.getProperty("nice.compat.feature", "disable_hot_update.enabled");
     private static final String PARENT_FEATURE = System.getProperty("nice.compat.parent", "");
     private static final String INTEGER_FEATURE = System.getProperty("nice.compat.integer", "");
+    private static final boolean RETAINED_KEY = Boolean.getBoolean("nice.compat.retained_key");
     private static final int INTEGER_VALUE = Integer.getInteger("nice.compat.integer.value", 4);
     private static void check(boolean condition) {
         if (!condition) throw new AssertionError("Historical store/archive round trip");
@@ -21,7 +22,7 @@ public final class StoreArchiveTool { private static final String FEATURE = Syst
         boolean create = action.startsWith("create");
         if (create) {
             var values = new TreeMap<String,Object>(ConfigStore.SCHEMA.defaults());
-            if (!action.equals("create-previous")) values.put(FEATURE, Boolean.valueOf(args[3]));
+            if (RETAINED_KEY || !action.equals("create-previous")) values.put(FEATURE, Boolean.valueOf(args[3]));
             if (!PARENT_FEATURE.isEmpty()) values.put(PARENT_FEATURE, Boolean.valueOf(args[3]));
             if (!action.equals("create-previous") && !INTEGER_FEATURE.isEmpty()) values.put(INTEGER_FEATURE, INTEGER_VALUE);
             values.put(ConfigSchema.LOGGING_ENABLED.id(), true);
@@ -42,14 +43,14 @@ public final class StoreArchiveTool { private static final String FEATURE = Syst
             if (!action.endsWith("-local")) try (var input = Files.newInputStream(Path.of(args[2]))) { store.restore(input); }
             if (action.startsWith("verify-upgrade")) {
                 var values = store.read();
-                check(Boolean.FALSE.equals(values.get(FEATURE)));
+                check((RETAINED_KEY ? Boolean.valueOf(args[4]) : Boolean.FALSE).equals(values.get(FEATURE)));
                 if (!INTEGER_FEATURE.isEmpty()) check(Integer.valueOf(2).equals(values.get(INTEGER_FEATURE)));
                 if (!PARENT_FEATURE.isEmpty()) check(Boolean.valueOf(args[4]).equals(values.get(PARENT_FEATURE)));
                 check(Boolean.TRUE.equals(values.get(ConfigSchema.LOGGING_ENABLED.id())));
                 check("图标0".equals(values.get(FloatingHomeBarSettings.SLOTS.get(0).label().id())));
                 check(new PaymentMediaStore(context).referenced(values).size() == 4);
             } else if ((action.equals("edit") || action.equals("edit-local"))) {
-                check(ConfigStore.SCHEMA.keys().stream().noneMatch(key -> key.id().equals(FEATURE)));
+                check(ConfigStore.SCHEMA.keys().stream().anyMatch(key -> key.id().equals(FEATURE)) == RETAINED_KEY);
                 if (!INTEGER_FEATURE.isEmpty())
                     check(ConfigStore.SCHEMA.keys().stream().noneMatch(key -> key.id().equals(INTEGER_FEATURE)));
                 store.update(ConfigSchema.LOGGING_ENABLED.id(), false);

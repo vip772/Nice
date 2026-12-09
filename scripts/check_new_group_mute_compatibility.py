@@ -11,7 +11,7 @@ BASELINE = '28f5a6cd20451b54cc1e5d90671c905c92b6ed7c'
 FEATURE = 'new_group_mute.enabled'
 
 
-def check_direct_store_archives(current_classes, classpath, report=None, *, baseline=BASELINE, feature=FEATURE, integer_feature=None, integer_value=4, parent_feature=None, check_upgrade=False):
+def check_direct_store_archives(current_classes, classpath, report=None, *, baseline=BASELINE, feature=FEATURE, integer_feature=None, integer_value=4, parent_feature=None, check_upgrade=False, retained_key=False):
     helper = ROOT / 'scripts/config_compat/StoreArchiveTool.java'
     names = ['ConfigStore', 'CustomAvatarMedia', 'HomeBarIconMedia', 'PaymentMediaStore',
              'PaymentBackupArchive', 'MemberTitleConfigProtocol', 'GroupLeaveMonitorConfig',
@@ -40,6 +40,8 @@ def check_direct_store_archives(current_classes, classpath, report=None, *, base
         def run(version, *arguments):
             cp = str(previous) + ':' + classpath if version == 'previous' else classpath
             properties = ['-Dnice.compat.feature=' + feature]
+            if retained_key:
+                properties += ['-Dnice.compat.retained_key=true']
             if integer_feature:
                 properties += ['-Dnice.compat.integer=' + integer_feature, '-Dnice.compat.integer.value=' + str(integer_value)]
             if parent_feature:
@@ -58,9 +60,9 @@ def check_direct_store_archives(current_classes, classpath, report=None, *, base
                 old_archive = case / 'old.zip'
                 run('previous', 'create-previous', old_local, old_archive, flag)
                 run('current', 'verify-upgrade-local', old_local, old_archive, exported, flag)
-                rows.append({'enabled': enabled, 'path': 'previous storage -> current defaults', 'result': 'PASS'})
+                rows.append({'enabled': enabled, 'path': 'previous storage -> current' if retained_key else 'previous storage -> current defaults', 'result': 'PASS'})
                 run('current', 'verify-upgrade', case / 'upgraded-backup', old_archive, exported, flag)
-                rows.append({'enabled': enabled, 'path': 'previous backup -> current defaults', 'result': 'PASS'})
+                rows.append({'enabled': enabled, 'path': 'previous backup -> current' if retained_key else 'previous backup -> current defaults', 'result': 'PASS'})
             run('current', 'create', local, incoming, flag)
             # No restore/clearing between these commands: read the same retained AtomicFile.
             run('previous', 'edit-local', local, incoming, edited)

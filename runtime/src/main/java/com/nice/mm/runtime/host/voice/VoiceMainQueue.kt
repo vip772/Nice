@@ -45,7 +45,6 @@ internal class VoiceMainQueue(feature: FeatureContext, active: () -> Boolean, af
     companion object {
         private val CALLBACKS = ResourceBudget(mapOf(VoiceToTextSettings.ID to 4L, VoicePreviewSettings.ID to 4L,
             com.nice.mm.core.feature.VoicePlaybackTakeoverSettings.ID to 4L,
-            com.nice.mm.core.feature.ChatVoiceSaveSettings.ID to 4L,
             com.nice.mm.core.feature.MultiVoiceForwardSettings.ID to 4L,
             com.nice.mm.core.feature.MultiVoiceMergeSettings.ID to 4L))
     }

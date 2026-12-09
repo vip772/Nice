@@ -197,11 +197,27 @@ public class SilkCodec {
     fixtures['fixture/DensityHooks.java'] = (ROOT/'scripts/fixtures/dpi/DensityHooks.java').read_text()
     return fixtures
 
+def check_stable_playback_surface():
+    panel = (ROOT/'app/src/main/java/com/nice/mm/VoicePlaybackPanel.kt').read_text()
+    screen = (ROOT/'app/src/main/java/com/nice/mm/ForwardActivity.kt').read_text()
+    assert 'val actionBusy = busy && player.prepared' in panel
+    assert 'val message = if (busy && !actionBusy) "" else status' in panel
+    assert 'if (actionBusy) LinearProgressIndicator' in panel and 'player.loaded' not in panel
+    assert 'PlaybackDurationStatus(if (comparable) mismatch else null)' in panel
+    assert 'minLines = 1, maxLines = 1' in panel and 'null -> Color.Transparent' in panel
+    assert 'Icons.Filled.Check' in panel and 'tint = Color.White' in panel and 'Icons.Filled.Warning' in panel
+    assert 'Text("关闭")' not in panel and 'Text("保存")' in panel and 'Text("转发")' in panel
+    assert 'BackHandler { finish() }' in screen and 'onClick = { finish() }' in screen
+    assert 'private var failed by mutableStateOf(false)' in screen and '(!playbackWindow || ready || failed)' in screen
+    print('PASS playback source contract: one duration slot, no preparation-only geometry, manual actions and real error/dismissal preserved')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--sdk', type=Path, required=True)
     parser.add_argument('--work', type=Path, required=True)
     args = parser.parse_args()
+    check_stable_playback_surface()
     if args.work.exists() and any(args.work.iterdir()):
         parser.error('--work must be fresh')
     sdk, dependencies = load_sdk(args.sdk.resolve().parent)
