@@ -125,8 +125,8 @@ def extend(fixtures):
     result['android/content/res/ColorStateList.java'] = 'package android.content.res;public class ColorStateList {private final int color;public ColorStateList(int c){color=c;}public int getDefaultColor(){return color;}public static ColorStateList valueOf(int c){return new ColorStateList(c);}}'
     result['android/graphics/Color.java'] = result['android/graphics/Color.java'].replace('public class Color {', 'public class Color {public static final int WHITE=-1;')
     result['v61/d1.java'] = """package v61;public class d1 {
- public static String lastName;public static int duration;public static volatile int removed;public static boolean failFinish,failRemove,switchBeforeFinish;public static final java.util.List<String> order=new java.util.ArrayList<>();
- public static String h(String talker,String prefix){order.add("start");lastName=prefix+java.util.UUID.randomUUID();return lastName;}
+ public static String lastName,recipient;public static int duration;public static volatile int removed;public static boolean failFinish,failRemove,switchBeforeFinish;public static final java.util.List<String> order=new java.util.ArrayList<>();
+ public static String h(String talker,String prefix){recipient=talker;order.add("start");lastName=prefix+java.util.UUID.randomUUID();return lastName;}
  public static boolean u(String name,int value,int scene,com.tencent.mm.storage.e9 message,String source){order.add("finish");duration=value;if(switchBeforeFinish)b41.y1.current="other-account";return !failFinish;}
  public static boolean b(String name){if(failRemove)return false;order.add("remove");try{java.nio.file.Files.deleteIfExists(java.nio.file.Path.of(System.getProperty("nice.install.files"),name));}catch(Exception e){throw new AssertionError(e);}removed++;return true;}
  public static c1 k(String name){return new c1();}}"""

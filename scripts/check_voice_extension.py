@@ -16,9 +16,6 @@ def extend(fixtures):
     fixtures[key] = fixtures[key].replace('public String className;', 'public String className;public int flags;'
         'public static final int FLAG_ACTIVITY_NO_ANIMATION=0x10000;').replace(
         'addFlags(int flags){return this;}', 'addFlags(int flags){this.flags|=flags;return this;}')
-    key = 'v61/d1.java'
-    fixtures[key] = fixtures[key].replace('public static String lastName;', 'public static String lastName,recipient;').replace(
-        'order.add("start");', 'recipient=talker;order.add("start");')
     key = 'android/os/Looper.java'
     fixtures[key] = fixtures[key].replace('private static final Looper MAIN=',
         'private static final Thread MAIN_THREAD=Thread.currentThread(); public Thread getThread(){return MAIN_THREAD;}'

@@ -1,0 +1,125 @@
+{
+  "base": "16df2b42989f4e74a409bb058873eeb68c6c7d98",
+  "branch": "dev",
+  "nice_version": "1.0.139 (148)",
+  "wechat_version": "8.0.78 (3180)",
+  "jdk": 17,
+  "work": "$W=/tmp/nice-cold-dex-20261209",
+  "host_apk": "$HOST_APK=verified WeChat 8.0.78 (3180) reference APK",
+  "production_inputs": 1033,
+  "archive_inventory": {
+    "result": "PASS",
+    "apk_bytes": 280614450,
+    "zip_entries": 15937,
+    "dex_entries": 17,
+    "archive_central_directory_bytes": 1709653,
+    "comparison": [
+      "installed ZIP inventory read earlier",
+      "native-analysis archive",
+      "production constants"
+    ],
+    "boundary": "size / entry names / ZIP CRC metadata, not signature or cryptographic verification"
+  },
+  "resources": {
+    "definitions": 66,
+    "cache_bytes_before": 854835200,
+    "cache_bytes_after": 854835200,
+    "cache_limit_bytes": 854867968,
+    "headroom_bytes": 32768,
+    "is_measured_ram": false
+  },
+  "passed": [
+    {
+      "name": "native",
+      "command": "python3 \"$W/native-contract.py\"",
+      "rc": 0,
+      "evidence": "native.log",
+      "scope": "17 DEX, complete original anchor intersections"
+    },
+    {
+      "name": "native-read",
+      "command": "python3 \"$W/native-read.py\"",
+      "rc": 0,
+      "evidence": "native-read.log",
+      "scope": "4 descriptors independently read in JADX and Smali"
+    },
+    {
+      "name": "inventory-compare",
+      "command": "Python zipfile metadata comparison of device inventory, reference APK and static table",
+      "rc": 0,
+      "evidence": "inventory-compare.json",
+      "scope": "17 DEX; not cryptographic validation"
+    },
+    {
+      "name": "sdk",
+      "command": "NICE_SDK_OUTPUT=\"$W/sdk\" python3 scripts/check_payment_page_sdk.py",
+      "rc": 0,
+      "evidence": "sdk.log",
+      "scope": "1033 unchanged inputs; SDK/API102/Compose, not APK/R8"
+    },
+    {
+      "name": "index",
+      "command": "python3 scripts/check_cold_start_dex_index.py --sdk \"$W/sdk\" --host-apk \"$HOST_APK\"",
+      "rc": 0,
+      "evidence": "index.log",
+      "scope": "Real production queries and locator, verified reference ZIP, scanner double; cold opens 5 to 0"
+    },
+    {
+      "name": "hot-retry",
+      "command": "python3 scripts/check_disable_hot_update.py --sdk-classes \"$W/sdk\"",
+      "rc": 0,
+      "evidence": "hot-retry.log",
+      "scope": "1021 assertions; exact capacity, failure cleanup, DPI and child process coexistence on doubles"
+    },
+    {
+      "name": "scan-retry",
+      "command": "python3 scripts/check_fake_scan_camera.py --sdk-classes \"$W/sdk\"",
+      "rc": 0,
+      "evidence": "scan-retry.log",
+      "scope": "2932 assertions; candidate ceiling, rollback, 80 coexistence cycles on doubles"
+    },
+    {
+      "name": "home-final",
+      "command": "python3 scripts/check_home_cold_start.py --sdk-classes \"$W/sdk\" --work \"$W/home-final\"",
+      "rc": 0,
+      "evidence": "home-final.log",
+      "scope": "Home 500 and immersive 140 assertions on explicit host/platform doubles"
+    },
+    {
+      "name": "voice-final",
+      "command": "python3 scripts/check_voice_extension.py --sdk \"$W/sdk/runtime\" --work \"$W/voice-final\"",
+      "rc": 0,
+      "evidence": "voice-final.log",
+      "scope": "Fake duration 286 assertions, voice and forwarding companion regressions on doubles"
+    },
+    {
+      "name": "project-final",
+      "command": "python3 scripts/check_project.py",
+      "rc": 0,
+      "evidence": "project-final.log",
+      "scope": "Final project checks after shared fixture correction"
+    }
+  ],
+  "failed_then_retested": [
+    {
+      "evidence": "hot.log",
+      "rc": 1,
+      "reason": "SDK subdirectory passed instead of the root receipt directory"
+    },
+    {
+      "evidence": "scan.log",
+      "rc": 1,
+      "reason": "SDK subdirectory passed instead of the root receipt directory"
+    },
+    {
+      "evidence": "home.log",
+      "rc": 1,
+      "reason": "Shared voice native double did not record the recipient argument; equivalent suite-specific capture moved into the shared fixture"
+    }
+  ],
+  "acceptance": {
+    "Android/R8": "not run locally",
+    "WeChat ART and corrected cold-start timing": "pending",
+    "long-term performance": "pending"
+  }
+}

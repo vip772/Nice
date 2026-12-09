@@ -10,6 +10,7 @@ public final class HostLocators {
     }
     public static DexLocator open(HostIdentity identity) {
         HostEnvironment.requireWorker();
-        return new DexLocator(identity, DexKitBackend::new, HostEnvironment::requireWorker, 128);
+        return new DexLocator(identity, ColdStartDexIndex.select(identity, DexKitBackend::new),
+                HostEnvironment::requireWorker, 128);
     }
 }
