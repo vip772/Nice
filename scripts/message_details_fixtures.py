@@ -52,4 +52,10 @@ public class r1 {public static final java.util.List<Object> sent=new java.util.c
     result['com/tencent/mm/plugin/msg/MsgIdTalker.java'] = 'package com.tencent.mm.plugin.msg;public class MsgIdTalker {public MsgIdTalker(long id,String talker){}}'
     if not worker_sender and original_sender is not None:
         result['com/tencent/mm/modelbase/r1.java'] = original_sender
+    result['android/widget/RelativeLayout.java'] = result['android/widget/RelativeLayout.java'].replace(
+        'private final int[] rules=new int[30];',
+        'public boolean alignWithParent;private final int[] rules=new int[30];'
+        'public LayoutParams(LayoutParams value){this((android.view.ViewGroup.LayoutParams)value);alignWithParent=value.alignWithParent;}')
+    # 3180's verified plain holder, used only for bottom-label recycling tests.
+    result['kn5/c3.java'] = 'package kn5; public class c3 extends com.tencent.mm.ui.chatting.viewitems.h0 {}'
     return result

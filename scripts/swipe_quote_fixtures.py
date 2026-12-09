@@ -51,6 +51,39 @@ def extend(fixtures):
  public MotionEvent(int action,long time,float x,float y){this.action=action;this.time=time;this.x=x;this.y=y;}
  public int getActionMasked(){return action;}public long getEventTime(){return time;}public float getX(){return x;}public float getY(){return y;}public float getRawX(){return x;}public float getRawY(){return y;}}
 '''
+    result['com/tencent/mm/pluginsdk/ui/tools/ChattingRecyclerView.java'] = """package com.tencent.mm.pluginsdk.ui.tools;
+ public class ChattingRecyclerView extends androidx.recyclerview.widget.RecyclerView {public ChattingRecyclerView(android.content.Context c){super(c);}}"""
+    result['android/animation/Animator.java'] = """package android.animation;
+ public abstract class Animator {
+  public interface AnimatorListener {void onAnimationEnd(Animator a);}
+  private final java.util.List<AnimatorListener> listeners=new java.util.ArrayList<>();
+  public void addListener(AnimatorListener listener){listeners.add(listener);}
+  protected void end(){for(var listener:listeners)listener.onAnimationEnd(this);}
+  public abstract void cancel();
+ }"""
+    result['android/animation/AnimatorListenerAdapter.java'] = """package android.animation;
+ public abstract class AnimatorListenerAdapter implements Animator.AnimatorListener {public void onAnimationEnd(Animator a){}}
+ """
+    result['android/animation/ValueAnimator.java'] = """package android.animation;
+ public final class ValueAnimator extends Animator {
+  public interface AnimatorUpdateListener {void onAnimationUpdate(ValueAnimator frame);}
+  public static boolean fixtureManual;
+  private static final java.util.List<ValueAnimator> running=new java.util.ArrayList<>();
+  private AnimatorUpdateListener update;
+  private float fraction;
+  public static ValueAnimator ofFloat(float... values){return new ValueAnimator();}
+  public ValueAnimator setDuration(long value){return this;}
+  public void addUpdateListener(AnimatorUpdateListener listener){update=listener;}
+  public float getAnimatedFraction(){return fraction;}
+  public void start(){running.add(this);if(!fixtureManual)fixtureFrame(1f);}
+  public static void fixtureFrame(float fraction){
+   for(var animator:java.util.List.copyOf(running)){
+    animator.fraction=fraction;if(animator.update!=null)animator.update.onAnimationUpdate(animator);
+    if(fraction>=1f&&running.remove(animator))animator.end();
+   }
+  }
+  public void cancel(){if(running.remove(this))end();}
+ }"""
     result['android/view/ViewPropertyAnimator.java'] = '''package android.view;public class ViewPropertyAnimator {
  private final View view;public ViewPropertyAnimator(View view){this.view=view;}public void cancel(){}public ViewPropertyAnimator translationX(float value){view.setTranslationX(value);return this;}
  public ViewPropertyAnimator alpha(float value){view.setAlpha(value);return this;}public ViewPropertyAnimator setDuration(long value){return this;}public ViewPropertyAnimator withEndAction(Runnable action){action.run();return this;}public void start(){}}

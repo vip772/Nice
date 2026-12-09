@@ -99,7 +99,7 @@ public final class RecallRecords implements AutoCloseable {
         Arrays.sort(updated); index = updated;
     }
     public synchronized boolean contains(String talker, long id, long serverId) {
-        if (closed || account.isEmpty() || talker == null || talker.isBlank()) return false;
+        if (closed || size == 0 || (id <= 0 && serverId <= 0) || account.isEmpty() || talker == null || talker.isBlank()) return false;
         long[] key = room(talker);
         if ((id <= 0 || Arrays.binarySearch(index, key(key[0], key[1], id, false)) < 0) &&
                 (serverId <= 0 || Arrays.binarySearch(index, key(key[0], key[1], serverId, true)) < 0)) return false;

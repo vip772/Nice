@@ -57,8 +57,8 @@ internal class RealNameTailRows(feature: FeatureContext) {
     fun render(view: TextView, binding: Binding, rawTail: String, profile: HostDirectory.RealTailContact?, nativeAllowed: Boolean): Boolean {
         if (!isCurrent(view, binding)) return false
         val display = GroupRealNameTailRules.displayTail(rawTail, prefixEnabled, prefix)
-        val region = profile?.region()?.trim()?.replace(Regex("[\\n\\r\\t]+"), " ").orEmpty()
-        val gender = gender(profile?.gender() ?: 0)
+        val region = if (showRegion) profile?.region()?.trim()?.replace(PROFILE_SPACES, " ").orEmpty() else ""
+        val gender = if (showGender) gender(profile?.gender() ?: 0) else ""
         val suffixLength = 2 + display.length + (if (showGender && gender.isNotEmpty()) 1 + gender.length else 0) +
             (if (showRegion && region.isNotEmpty()) 1 + region.length else 0)
         if (display.isNotEmpty() && suffixLength > ChatNameSurface.MAX_DECORATION_CHARS)
@@ -81,7 +81,7 @@ internal class RealNameTailRows(feature: FeatureContext) {
             }
             binding.styledKey = key
         }
-        val fallback = profile?.displayName()?.trim()?.replace(Regex("[\\n\\r\\t]+"), " ")
+        val fallback = profile?.displayName()?.trim()?.replace(PROFILE_SPACES, " ")
             ?.takeUnless { it.startsWith("微信用户(") || it.startsWith("微信用户（") }.orEmpty()
         return ChatNameSurface.renderTail(view, binding.surface, binding.styled, fallback, nativeAllowed)
     }
@@ -101,3 +101,5 @@ internal class RealNameTailRows(feature: FeatureContext) {
     }
     companion object { const val MAX_ROWS = 128 }
 }
+
+private val PROFILE_SPACES = Regex("[\\n\\r\\t]+")

@@ -278,7 +278,14 @@ public final class MessageBubbleChecks {
             for(var e:restored.attachments().entrySet())store.verify(e.getKey(),e.getValue());
             var missing=new HashMap<>(restored.attachments());missing.remove(missing.keySet().iterator().next());rejects(()->BubbleMediaValidation.validateReferences(restored.configuration(),missing));
         }finally{for(File f:staging.listFiles())f.delete();staging.delete();}
-        check(PaymentBackupArchive.MAX_ATTACHMENTS==78&&PaymentBackupArchive.MAX_TOTAL_BYTES==704L*1024*1024,"legacy capacity plus full source media preserved");
+        // New media owners may increase the archive ceiling, but must not displace legacy or bubble capacity.
+        int bubbleSlots=MessageBubbleSettings.Slot.values().length;
+        int otherSlots=CustomFriendAvatarSettings.MAX_AVATARS+FloatingHomeBarSettings.SLOTS.size();
+        long otherBytes=CustomFriendAvatarSettings.MAX_AVATARS*CustomFriendAvatarSettings.MAX_FILE_BYTES
+                +FloatingHomeBarSettings.SLOTS.size()*FloatingHomeBarSettings.MAX_ICON_BYTES;
+        check(PaymentBackupArchive.MAX_ATTACHMENTS>=64+bubbleSlots+otherSlots
+                &&PaymentBackupArchive.MAX_TOTAL_BYTES>=256L*1024*1024+bubbleSlots*MessageBubbleSettings.MAX_FILE_BYTES+otherBytes,
+                "legacy and full bubble capacity remain available alongside other media");
         File over=Files.createTempFile("bubble-sparse-", ".image").toFile();try(var out=new RandomAccessFile(over,"rw")){out.setLength(MessageBubbleSettings.MAX_FILE_BYTES+1);rejects(()->BubbleMediaValidation.validateImage(over));}finally{over.delete();}
         AtomicInteger validated=new AtomicInteger();String ref=reference(new byte[]{77,1});android.net.Uri uri=android.net.Uri.parse("content://fixture/"+ref.substring(11));
         String saved=store.importDocument(APP,uri,"image",MessageBubbleSettings.MAX_FILE_BYTES,file->{validated.incrementAndGet();BubbleMediaValidation.validateImage(file);});

@@ -39,6 +39,9 @@ record MessageSnapshot(long id, long serverId, long time, int type, int directio
                     time.getLong(nativeMessage), type.getInt(nativeMessage), direction.getInt(nativeMessage),
                     string(talker.get(nativeMessage), 256), "", "");
         }
+        String talker(Object nativeMessage) throws IllegalAccessException { return string(talker.get(nativeMessage), 256); }
+        int type(Object nativeMessage) throws IllegalAccessException { return type.getInt(nativeMessage); }
+        int direction(Object nativeMessage) throws IllegalAccessException { return direction.getInt(nativeMessage); }
         MessageSnapshot read(Object nativeMessage) throws IllegalAccessException {
             String text = string(content.get(nativeMessage), 32768);
             String msgSource = string(source.get(nativeMessage), 131072);

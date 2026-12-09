@@ -31,14 +31,9 @@ final class MentionRendering {
         private java.lang.ref.WeakReference<View> image;
         private MentionPolicy.AvatarSummary summary;
         private boolean incoming;
-        Visible(ViewGroup row, View image, MessageSnapshot message) {
+        Visible(ViewGroup row, View image) {
             this.row = new java.lang.ref.WeakReference<>(row);
             this.image = new java.lang.ref.WeakReference<>(image);
-            update(message);
-        }
-        void update(MessageSnapshot message) {
-            summary = MentionPolicy.avatarSummary(message.group() ? message.users() : List.of());
-            incoming = message.direction() == 0;
         }
         ViewGroup row() { return row.get(); }
         View image() { return image.get(); }
@@ -103,10 +98,14 @@ final class MentionRendering {
                         ? list.get(position) : null;
                 if (model.getDeclaringClass().isInstance(value)) {
                     Object wrapped = model.get(value);
-                    if (wrapped != null) {
-                        MessageSnapshot message = reader.read(nativeMessage.get(wrapped));
-                        binding.set(new BindFrame(message));
-                        if (context.setting(MentionExtensionSettings.ALL)) api.prepareRoom(message.talker());
+                    Object nativeValue = wrapped == null ? null : nativeMessage.get(wrapped);
+                    if (nativeValue != null) {
+                        String talker = reader.talker(nativeValue);
+                        if (talker.endsWith("@chatroom")) {
+                            if (highlight && highlightType(reader.type(nativeValue)))
+                                binding.set(new BindFrame(reader.read(nativeValue)));
+                            if (context.setting(MentionExtensionSettings.ALL)) api.prepareRoom(talker);
+                        }
                     }
                 }
             } catch (Exception failure) { context.report(failure); }
@@ -141,17 +140,18 @@ final class MentionRendering {
         for (Method setter : setters) context.modify(setter, call -> {
             BindFrame frame = binding.get();
             MessageSnapshot message = frame == null ? null : frame.message;
-            if (call.argument(0) instanceof CharSequence text && (
-                    (message != null && message.group()) || (notice && startsWithMarker(text)))) {
+            if (call.argument(0) instanceof CharSequence text) {
+                boolean marked = notice && startsWithMarker(text);
+                if (message == null && !marked) return call.proceed();
                 try {
-                    CharSequence result = render(text, message);
+                    CharSequence result = render(text, message, marked);
                     if (frame != null) {
                         if (result instanceof Spanned spans && spans.getSpans(0, result.length(), Gradient.class).length > 0)
                             frame.rendered = result;
-                        else if (frame.rendered != null && frame.rendered.toString().contentEquals(text))
+                        else if (frame.rendered != null && android.text.TextUtils.equals(frame.rendered, text))
                             result = frame.rendered;
                     }
-                    call.argument(0, result);
+                    if (result != text) call.argument(0, result);
                 }
                 catch (Exception failure) { context.report(failure); }
             }
@@ -160,8 +160,10 @@ final class MentionRendering {
         for (Method touch : touches) context.modify(touch, call -> {
             if (!(call.receiver() instanceof View view) || !(call.argument(0) instanceof MotionEvent event)) return call.proceed();
             try {
-                Profile hit = hit(view, event.getX(), event.getY());
                 int action = event.getActionMasked();
+                if (action != MotionEvent.ACTION_DOWN && (pressed == null || pressedView.get() != view))
+                    return call.proceed();
+                Profile hit = action == MotionEvent.ACTION_CANCEL ? null : hit(view, event.getX(), event.getY());
                 if (action == MotionEvent.ACTION_DOWN && hit != null) {
                     pressed = hit; pressedView = new java.lang.ref.WeakReference<>(view);
                     downX = event.getX(); downY = event.getY(); return true;
@@ -199,25 +201,33 @@ final class MentionRendering {
             context.after(access.method(access.type("com.tencent.mm.ui.chatting.viewitems.b0"), "o", holder,
                     access.type("gk5.d"), String.class, api.messageType()), call -> {
                 try {
-                    MessageSnapshot message = reader.read(call.argument(3));
                     Object row = root.get(call.argument(0)), view = image.get(call.argument(0));
-                    if (row instanceof ViewGroup group && view instanceof View avatarView) {
+                    Object nativeValue = call.argument(3);
+                    if (nativeValue != null && row instanceof ViewGroup group && view instanceof View avatarView) {
+                        boolean groupMessage = reader.talker(nativeValue).endsWith("@chatroom");
+                        MentionPolicy.AvatarSummary summary = MentionPolicy.avatarSummary(
+                                groupMessage ? reader.read(nativeValue).users() : List.of());
+                        boolean incoming = reader.direction(nativeValue) == 0;
                         Visible found = null;
                         for (int i = visible.size() - 1; i >= 0; i--) {
                             Visible entry = visible.get(i);
                             ViewGroup known = entry.row();
                             if (known == null) visible.remove(i);
-                            else if (known == group) found = entry;
+                            else if (known == group) { found = entry; break; }
                         }
-                        if (found != null) {
-                            found.update(message);
-                            if (found.image() != avatarView) found.image = new java.lang.ref.WeakReference<>(avatarView);
-                        } else {
+                        if (found == null) {
                             if (visible.size() == 64) visible.remove(0);
-                            visible.add(new Visible(group, avatarView, message));
+                            found = new Visible(group, avatarView);
+                            visible.add(found);
+                        } else if (found.image() != avatarView) {
+                            found.image = new java.lang.ref.WeakReference<>(avatarView);
                         }
-                        Visible entry = found != null ? found : visible.get(visible.size() - 1);
-                        badges.bind(group, avatarView, entry.summary.label(api.self(), entry.incoming), above, avatarColors);
+                        found.summary = summary;
+                        found.incoming = incoming;
+                        // Empty/global summaries do not need an account lookup to form the label.
+                        String self = incoming && summary.count() == 1
+                                ? api.self() : "";
+                        badges.bind(group, avatarView, summary.label(self, incoming), above, avatarColors);
                     }
                 } catch (Exception failure) { context.report(failure); }
             });
@@ -228,19 +238,20 @@ final class MentionRendering {
             if (text.charAt(i) != MentionPolicy.MARKER.charAt(i)) return false;
         return true;
     }
-    private CharSequence render(CharSequence text, MessageSnapshot message) {
+    private static boolean highlightType(int type) { return type == 1 || (type & 0xffff) == 49; }
+    private CharSequence render(CharSequence text, MessageSnapshot message, boolean marked) {
         if (text.length() == 0 || text.length() > 32768) return text;
         if (text instanceof Spanned spans && spans.getSpans(0, text.length(), Gradient.class).length > 0) return text;
-        String raw = text.toString();
-        if (notice && raw.startsWith(MentionPolicy.MARKER)) {
+        if (marked) {
             SpannableStringBuilder result = new SpannableStringBuilder(text);
             gradient(result, MentionPolicy.MARKER.length(), text.length(), noticeColors);
             return result;
         }
-        if (message == null || !highlight || (message.type() != 1 && (message.type() & 0xffff) != 49)) return text;
-        if (message.type() != 1 && !ownTitle(message.body()).equals(raw)) return text;
+        if (message == null) return text;
         List<String> users = message.users();
         if (users.isEmpty() || users.size() > 64) return text;
+        if (message.type() != 1 && !ownTitle(message.body()).contentEquals(text)) return text;
+        String raw = text.toString();
         Spanned spans = text instanceof Spanned value ? value : new SpannableStringBuilder(text);
         ClickableSpan[] original = spans.getSpans(0, text.length(), ClickableSpan.class);
         java.util.ArrayList<ClickableSpan> mentions = new java.util.ArrayList<>();

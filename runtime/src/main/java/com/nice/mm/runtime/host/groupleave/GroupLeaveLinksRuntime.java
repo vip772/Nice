@@ -73,7 +73,7 @@ final class GroupLeaveLinksRuntime {
         String normalized = normalizeLegacy(raw);
         if (normalized == null && (raw.contains("<_wc_custom_link_") || raw.contains("<sysmsg"))) return original;
         CharSequence text = normalized == null ? original : normalized;
-        suffix = suffix(text);
+        if (normalized != null) suffix = suffix(text);
         int close = suffix - 1;
         while (close > 0 && tailSpace(text.charAt(close))) close--;
         if (close <= 0) return original;

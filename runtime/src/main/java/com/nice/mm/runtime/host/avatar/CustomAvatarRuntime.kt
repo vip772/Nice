@@ -57,7 +57,7 @@ internal class CustomAvatarRuntime private constructor(
             if (restoring && Looper.myLooper() == Looper.getMainLooper()) return@modify call.proceed()
             val view = call.argument(0) as? ImageView
             val onMain = Looper.myLooper() == Looper.getMainLooper()
-            if (active() && onMain && view != null) safe { restore(view) }
+            if (active() && onMain && view != null && views.containsKey(view)) safe { restore(view) }
             val result = call.proceed()
             if (active() && onMain && view != null) safe {
                 val id = call.argument(1) as? String
@@ -79,8 +79,8 @@ internal class CustomAvatarRuntime private constructor(
             if (active()) safe {
                 val target = call.receiver() as? Drawable
                 val id = call.argument(1) as? String
-                if (target != null && id != null) bindDrawable(target, id,
-                    classifier.forObject(call.argument(0)), avatarRadius(call.argument(2), call.argument(5)))
+                if (target != null) rebindDrawable(target, id,
+                    { classifier.forObject(call.argument(0)) }, { avatarRadius(call.argument(2), call.argument(5)) })
             }
             result
         }
@@ -88,9 +88,8 @@ internal class CustomAvatarRuntime private constructor(
             if (active()) safe {
                 val target = call.argument(0) as? Drawable
                 val id = call.argument(2) as? String
-                if (target != null) synchronized(drawables) { drawables.remove(target) }
-                if (target != null && id != null) bindDrawable(target, id,
-                    classifier.forObject(call.argument(1)), avatarRadius(call.argument(3), call.argument(6)))
+                if (target != null) rebindDrawable(target, id,
+                    { classifier.forObject(call.argument(1)) }, { avatarRadius(call.argument(3), call.argument(6)) })
             }
             call.proceed()
         }
@@ -127,10 +126,18 @@ internal class CustomAvatarRuntime private constructor(
             menu = AvatarMenu(feature, application, resources).also { it.install(targets) }
         }
     }
-    private fun bindDrawable(target: Drawable, id: String, surface: AvatarSurface, radius: Float) {
-        synchronized(drawables) {
-            drawables.remove(target) // Reused workers must never keep the preceding username.
-            if (entries.containsKey(id) && surface.enabled(feature)) drawables[target] = Binding(id, surface, radius)
+    private inline fun rebindDrawable(target: Drawable, id: String?, classify: () -> AvatarSurface, radius: () -> Float) {
+        var next: Binding? = null
+        try {
+            if (id != null && entries.containsKey(id)) {
+                val surface = classify()
+                if (surface.enabled(feature)) next = Binding(id, surface, radius())
+            }
+        } finally {
+            // A miss or failed rebind must revoke the previous username on this worker.
+            synchronized(drawables) {
+                if (active() && next != null) drawables[target] = next else drawables.remove(target)
+            }
         }
     }
     private fun apply(view: ImageView, state: ViewState) {

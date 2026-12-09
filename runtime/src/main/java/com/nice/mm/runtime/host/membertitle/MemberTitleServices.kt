@@ -136,8 +136,9 @@ class MemberTitleServices private constructor(
         val badge = settings.badge(binding.room, binding.member, room.roles.role(binding.member))
         val fallback = room.names[binding.member].orEmpty()
         rows.render(view, binding, badge, fallback, true)
-        if (SystemClock.elapsedRealtime() - room.time > ROLE_TTL || rows.needsName(view) && !room.names.containsKey(binding.member))
-            request(binding.room, if (rows.needsName(view)) binding.member else null)
+        val needsName = rows.needsName(view)
+        if (SystemClock.elapsedRealtime() - room.time > ROLE_TTL || needsName && !room.names.containsKey(binding.member))
+            request(binding.room, if (needsName) binding.member else null)
     }
 
     private fun refreshed(component: Any?) {

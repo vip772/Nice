@@ -68,7 +68,12 @@ public class RecallViewChecks {
   badge.bind(row,holder,select::select,"room",42,91,true);check(row.overlay.items.iterator().next()==drawable&&holder.b.alpha==.5f,"payload rebind reuses marker without repeated dim");
   View old=holder.b;holder.b=child(row,320,550);row.layout();check(old.alpha==1&&old.layouts.isEmpty()&&holder.b.alpha==.5f,"content replacement restores prior target");
   badge.bind(row,holder,select::select,"room",43,92,true);check(row.overlay.items.isEmpty()&&holder.b.alpha==1&&row.layouts.isEmpty(),"row reuse clears recalled visuals");
-  badge.bind(row,holder,select::select,"room",42,91,true);context.close();check(row.overlay.items.isEmpty()&&holder.b.alpha==1&&row.layouts.isEmpty()&&row.attaches.isEmpty(),"close releases visuals and listeners");
+   check(row.attaches.size()==1&&row.attaches.contains(drawable),"unmarked recycle retains the same attach observer for live marks");
+   badge.bind(row,holder,select::select,"room",42,91,true);
+   check(row.overlay.items.contains(drawable),"recalled bind reuses the retained drawable");
+   holder.b.setAlpha(.8f);badge.bind(row,holder,select::select,"room",43,92,true);
+   check(holder.b.alpha==.8f&&row.overlay.items.isEmpty(),"recycling preserves a native late alpha write");
+   holder.b.setAlpha(1f);badge.bind(row,holder,select::select,"room",42,91,true);context.close();check(row.overlay.items.isEmpty()&&holder.b.alpha==1&&row.layouts.isEmpty()&&row.attaches.isEmpty(),"close releases visuals and listeners");
   System.out.println("PASS: production PL content selection, virtual getter, invalid click, card/field fallbacks, initial zero layout, drawing commands, payload reuse, content replacement, row reuse, close cleanup (view doubles, not Android pixels)");
  }
 }'''

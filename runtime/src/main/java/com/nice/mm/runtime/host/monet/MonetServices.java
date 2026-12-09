@@ -307,6 +307,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private final IdentityHashMap<View, ShapePlans> batchShapePlans = new IdentityHashMap<>();
     private final IdentityHashMap<View, Boolean> batchChatPath = new IdentityHashMap<>(MAX_DEPTH);
     private final IdentityHashMap<View, Boolean> batchPanelPath = new IdentityHashMap<>(MAX_DEPTH);
+    // Main-thread scratch: bounded by the already recorded direct children; never retains a row.
+    private final IdentityHashMap<View, Boolean> previousChatRows = new IdentityHashMap<>();
     private final MonetDrawableTheme drawableTheme = new MonetDrawableTheme();
     private final MonetBackgroundColors backgroundColors;
     // zk.f supplies opaque SRC_ATOP filters and keeps alpha on the drawable. Equality is
@@ -743,9 +745,12 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             Bars owner = windowFor(list); // Never infer a window from a cached child.
             if (owner != null && !owner.stopped && inChat(list) && !foreign(list)) {
                 if (chatList) {
-                    owner.layoutChatList = new WeakReference<>(list);
-                    owner.chatStructureDirty = true;
-                    enqueue(list, owner); // Hidden roots retain the structural signal until visible success.
+                    if (!canPaintChangedRows(owner, list) || child.getParent() != list || !enqueue(child, owner)) {
+                        if (owner.layoutChatList == null || owner.layoutChatList.get() != list)
+                            owner.layoutChatList = new WeakReference<>(list);
+                        owner.chatStructureDirty = true;
+                        enqueue(list, owner); // A new/hidden list still needs its structural pass.
+                    }
                 } else if (!foreign(child) && child.isAttachedToWindow()) {
                     enqueue(child, owner); // AdapterView reuses children without onViewAdded.
                 }
@@ -993,7 +998,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                 if (mounted != null && mounted.isShown() && mounted.getRootView() == decor) enqueue(mounted, owner);
                 owner.boundaryDirty = false;
                 removeDraw(owner);
-                consumeWindow(owner);
+                consumeWindow(owner, false);
             } catch (RuntimeException failure) { feature.report(failure); }
             finally { owner.completingPreDraw = false; }
             return;
@@ -1364,15 +1369,39 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         });
     }
 
-    private boolean consumeWindow(Bars owner) {
-        boolean success = drawBatch(owner);
+    private boolean consumeWindow(Bars owner, boolean nativeLayout) {
+        if (drawingBatch) return false;
+        View decor = owner.decor.get();
         ViewGroup chat = owner.layoutChatList == null ? null : owner.layoutChatList.get();
-        if (success && chat != null && chat.getRootView() == owner.decor.get() && chat.isShown()) {
-            retireChatChildren(owner, chat);
-            rememberChatChildren(owner, chat);
+        boolean visible = chat != null && decor != null && chat.getRootView() == decor && chat.isShown();
+        boolean changed = visible && chatChildrenChanged(owner, chat);
+        boolean admitted = true;
+        if (visible && (changed || owner.chatStructureDirty)) {
+            if (!canPaintChangedRows(owner, chat) || !enqueueNewChatRows(owner, chat)) {
+                // A new mount, reveal or refused incremental root keeps the whole-list path.
+                owner.chatStructureDirty = true;
+                admitted = enqueue(chat, owner, false);
+            }
+        }
+        if (nativeLayout && (decor == null || chat == null || !hasPendingChatRoot(decor, chat))) {
+            // Only removals/reordering: retire without scheduling a color replay.
+            if (changed && admitted) recordChatChildren(owner, chat);
+            return false;
+        }
+        owner.boundaryDirty = false;
+        boolean success = drawBatch(owner);
+        ViewGroup mounted = owner.layoutChatList == null ? null : owner.layoutChatList.get();
+        if (success && mounted != null && mounted.getRootView() == decor && mounted.isShown()
+                && (mounted != chat || admitted)) {
+            if (mounted != chat || changed) recordChatChildren(owner, mounted);
             owner.chatStructureDirty = false;
         }
         return success;
+    }
+
+    private void recordChatChildren(Bars owner, ViewGroup list) {
+        retireChatChildren(owner, list);
+        rememberChatChildren(owner, list);
     }
 
     private void retireChatChildren(Bars owner, ViewGroup list) {
@@ -1434,23 +1463,16 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         if (!list.isAttachedToWindow() || !inChat(list) || foreign(list)) return;
         Bars owner = resolveWindow(list);
         if (owner == null || owner.stopped) return;
-        if (owner.layoutChatList == null || owner.layoutChatList.get() != list)
+        if (owner.layoutChatList == null || owner.layoutChatList.get() != list) {
             owner.layoutChatList = new WeakReference<>(list);
-        owner.chatShown = list.isShown();
-        if (!owner.chatShown) return;
-        View decor = owner.decor.get();
-        if (chatChildrenChanged(owner, list)) {
-            // RecyclerView may attach/detach cached children without onViewAdded/onViewRemoved.
-            // Inspect direct child identities only; stable layouts never traverse row subtrees.
             owner.chatStructureDirty = true;
-            enqueue(list, owner);
         }
-        if (decor == null || !hasPendingChatRoot(owner, decor, list)) return;
-        // The host just completed row binding. Consume the exact queued window batch now using
-        // the same visibility walk and all-or-nothing quota admission as OnPreDraw. Do not make
-        // a second unbudgeted walk of the RecyclerView subtree; roots are consumed only on success.
-        owner.boundaryDirty = false;
-        if (consumeWindow(owner)) {
+        boolean shown = list.isShown();
+        if (shown && !owner.chatShown) owner.chatStructureDirty = true;
+        owner.chatShown = shown;
+        if (!shown) return;
+        // Consume the same bounded queue as the draw boundary, only if it covers the list.
+        if (consumeWindow(owner, true)) {
             // Successful native layout has already bound and prepared this mount's complete
             // window batch. Later native writes carry their own dirty roots; a clean draw
             // must not replay all rows merely because their onViewAdded happened in layout.
@@ -1458,6 +1480,29 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             owner.pendingChatMount = null;
             removeDraw(owner);
         }
+    }
+
+    private boolean canPaintChangedRows(Bars owner, ViewGroup list) {
+        return owner.chatShown && list.isShown() && !owner.chatStructureDirty && !owner.mountDrawPending
+                && (owner.pendingChatMount == null || owner.pendingChatMount.get() == null)
+                && owner.layoutChatList != null && owner.layoutChatList.get() == list
+                && owner.chatList != null && owner.chatList.get() == list
+                && owner.chatChildCount >= 0 && owner.chatChildCount <= MAX_VISIBLE_BATCH
+                && list.getChildCount() <= MAX_VISIBLE_BATCH;
+    }
+
+    private boolean enqueueNewChatRows(Bars owner, ViewGroup list) {
+        try {
+            for (WeakReference<View> reference : owner.chatChildren) {
+                View row = reference.get();
+                if (row != null) previousChatRows.put(row, Boolean.TRUE);
+            }
+            for (int index = 0, count = list.getChildCount(); index < count; index++) {
+                View row = list.getChildAt(index);
+                if (row != null && !previousChatRows.containsKey(row) && !enqueue(row, owner, false)) return false;
+            }
+            return true;
+        } finally { previousChatRows.clear(); }
     }
 
     private boolean chatChildrenChanged(Bars owner, ViewGroup list) {
@@ -1484,7 +1529,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         while (owner.chatChildren.size() > count) owner.chatChildren.remove(owner.chatChildren.size() - 1);
     }
 
-    private boolean hasPendingChatRoot(Bars owner, View decor, View list) {
+    private boolean hasPendingChatRoot(View decor, View list) {
         for (Root root : roots) {
             if (root.retiring || root.windowRoot.get() != decor) continue;
             View dirty = root.view.get();
@@ -2735,21 +2780,25 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         return decor;
     }
 
-    private void enqueue(View view, Bars owner) {
+    private boolean enqueue(View view, Bars owner) {
+        return enqueue(view, owner, true);
+    }
+
+    private boolean enqueue(View view, Bars owner, boolean requestDraw) {
         View decor = owner.decor.get();
         Activity activity = owner.activity.get();
         if (trace != null) traceSurfaceColor("enqueue_request", view,
                 (decor != null ? 1 : 0) | (activity != null ? 2 : 0) | (!owner.stopped ? 4 : 0) | (!owner.removed ? 8 : 0));
         if (trace != null && activity != null && view == decor && (owner.stopped || !owner.boundaryDirty))
             traceWindow(owner.stopped ? "enqueue_stopped" : "enqueue", activity);
-        if (decor == null || activity == null || owner.stopped || owner.removed) return;
+        if (decor == null || activity == null || owner.stopped || owner.removed) return false;
         owner.boundaryDirty = true;
         for (Root root : roots) {
             if (root.retiring) continue;
             View queued = root.view.get();
             if (root.windowRoot.get() == decor && queued != null && withinWindow(view, queued)) {
-                scheduleDraw(owner, decor);
-                return;
+                if (requestDraw) scheduleDraw(owner, decor);
+                return true;
             }
         }
         View requested = view;
@@ -2764,10 +2813,11 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             roots.removeIf(root -> !root.retiring && root.windowRoot.get() == decor);
             view = merged;
             if (rootCount() >= MAX_ROOTS) compactPendingRoots(decor);
-            if (rootCount() >= MAX_ROOTS) { reportLimit(Limit.WINDOWS); return; }
+            if (rootCount() >= MAX_ROOTS) { reportLimit(Limit.WINDOWS); return false; }
         }
         roots.addLast(new Root(view, activity, decor));
-        scheduleDraw(owner, decor);
+        if (requestDraw) scheduleDraw(owner, decor);
+        return true;
     }
 
     private void compactPendingRoots(View requestedDecor) {
@@ -2802,15 +2852,17 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                     // there was no intervening hidden frame or another native layout.
                     ViewGroup chat = owner.layoutChatList == null ? null : owner.layoutChatList.get();
                     View windowRoot = owner.decor.get();
-                    owner.chatShown = chat != null && windowRoot != null
+                    boolean shown = chat != null && windowRoot != null
                             && chat.getRootView() == windowRoot && chat.isShown();
+                    if (shown && !owner.chatShown) owner.chatStructureDirty = true;
+                    owner.chatShown = shown;
                     owner.boundaryDirty = false;
                     if (trace != null) for (Root root : roots) {
                         View pending = root.view.get();
                         if (!root.retiring && root.windowRoot.get() == windowRoot && pending != null)
                             traceSurfaceColor("predraw_pending", pending, 1);
                     }
-                    consumeWindow(owner);
+                    consumeWindow(owner, false);
                 }
                 catch (RuntimeException failure) { feature.report(failure); }
             }

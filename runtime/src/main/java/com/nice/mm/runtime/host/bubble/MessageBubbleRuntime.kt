@@ -159,31 +159,29 @@ internal class MessageBubbleRuntime private constructor(
     private fun applyBubble(message: Any?, state: BindState) {
         if (!active()) return
         val root = state.root ?: return
-        val messageType = message?.let { parseInt(readMessageValue(it, "getType", "field_type", "type")) }
+        val messageType = message?.let { parseInt(readMessageValue(it, "getType", "field_type", "type")) } ?: return
         val messageContent = message?.let { readMessageValue(it, "getContent", "field_content", "content")?.toString() }.orEmpty()
         check(messageContent.length <= 1048576) { "Bubble message capacity" }
         val quote = isQuoteMessage(messageType, messageContent)
         val solitaire = isGroupSolitaireMessage(messageType, messageContent)
-        val system = messageType?.let(::isSystemBubbleMessageType) == true
-        val pat = messageType != null && messageType in PAT_MESSAGE_TYPES
-        if (!isSupportedBubbleMessage(messageType, messageContent, quote, solitaire, system)) return
+        val system = isSystemBubbleMessageType(messageType)
+        val pat = messageType in PAT_MESSAGE_TYPES
+        val kind = resolveBubbleKind(messageType, messageContent)
+        if (!isSupportedBubbleMessage(messageType, messageContent, quote, solitaire, system, kind)) return
         val targets = resolveBubbleTargets(root, state.nativeHolder, messageType, quote, solitaire, system, pat, messageContent)
         if (targets.isEmpty()) return
-        var kind = resolveBubbleKind(messageType, messageContent)
-        val layoutDirection = if (kind == S.Kind.SYSTEM) null else directionFromLayout(root, targets.first())
-        if (kind == S.Kind.GENERAL && messageType == null && layoutDirection == null && targets.any(::isSystemTextTarget)) kind = S.Kind.SYSTEM
-        val outgoing = if (kind == S.Kind.SYSTEM) false else message?.let {
-            parseInt(readMessageValue(it, "getIsSend", "field_isSend", "isSend"))?.let { value -> value != 0 }
-        } ?: layoutDirection ?: return
+        val outgoing = if (kind == S.Kind.SYSTEM) false else
+            parseInt(readMessageValue(message, "getIsSend", "field_isSend", "isSend"))?.let { it != 0 }
+                ?: directionFromLayout(root, targets.first()) ?: return
         val autoContrast = kind != S.Kind.GENERAL || !BubbleTextHandoff.messageEnabled()
-        val voiceText = if (messageType?.let(WeChatMessageTypes::isVoice) == true) resolveVoiceTextTargets(root, state.nativeHolder) else emptyList()
+        val voiceText = if (WeChatMessageTypes.isVoice(messageType)) resolveVoiceTextTargets(root, state.nativeHolder) else emptyList()
+        val dark = isDarkMode(root.context)
         check(rows.containsKey(root) || rows.size < 256) { "Bubble row capacity" }
-        textStateCount = states.values.sumOf { it.texts.size }
         check(states.size + targets.size <= 512) { "Bubble restoration capacity" }
         val applied = ArrayList<WeakReference<View>>()
         rows[root] = applied // debt registered before the first setter; partial apply remains recoverable.
         targets.forEachIndexed { index, target ->
-            val choice = images.choose(kind, outgoing, isDarkMode(root.context), separateDark) ?: return@forEachIndexed
+            val choice = images.choose(kind, outgoing, dark, separateDark) ?: return@forEachIndexed
             applied += WeakReference(target)
             applyDrawable(target, choice, autoContrast, if (index == 0) voiceText else emptyList())
         }
@@ -192,12 +190,10 @@ internal class MessageBubbleRuntime private constructor(
         if (messageType != null && isSystemBubbleMessageType(messageType)) {
             return S.Kind.SYSTEM
         }
+        if (messageType?.let(WeChatMessageTypes::isApp) != true &&
+            !messageContent.contains("<appmsg", ignoreCase = true) &&
+            !messageContent.contains("<wcpayinfo", ignoreCase = true)) return S.Kind.GENERAL
         val content = messageContent.lowercase()
-        val isAppMessage = messageType?.let { WeChatMessageTypes.isApp(it) } == true ||
-            content.contains("<appmsg") || content.contains("<wcpayinfo")
-        if (!isAppMessage) {
-            return S.Kind.GENERAL
-        }
         if (content.contains("receivehongbao") ||
             content.contains("wxhb_personalreceive") ||
             content.contains("hongbao") ||
@@ -217,13 +213,13 @@ internal class MessageBubbleRuntime private constructor(
         return S.Kind.GENERAL
     }
     private fun isSupportedBubbleMessage(
-        messageType: Int?,
+        messageType: Int,
         messageContent: String,
         isQuoteMessage: Boolean,
         isGroupSolitaireMessage: Boolean,
-        isSystemMessage: Boolean
+        isSystemMessage: Boolean,
+        kind: S.Kind
     ): Boolean {
-        if (messageType == null) return false
         if (WeChatMessageTypes.isText(messageType) ||
             WeChatMessageTypes.isVoice(messageType) ||
             isSystemMessage ||
@@ -233,7 +229,7 @@ internal class MessageBubbleRuntime private constructor(
         }
         if (isGroupSolitaireMessage) return true
         if (isQuoteMessage && !isChatRecordMessage(messageType, messageContent)) return true
-        return when (resolveBubbleKind(messageType, messageContent)) {
+        return when (kind) {
             S.Kind.RED_PACKET,
             S.Kind.TRANSFER -> true
             else -> false
@@ -712,7 +708,10 @@ internal class MessageBubbleRuntime private constructor(
         }
         nativeState.appliedPadding = padding
         view.background = choice.drawable
-        view.setPadding(padding[0], padding[1], padding[2], padding[3])
+        if (view.paddingLeft != padding[0] || view.paddingTop != padding[1] ||
+            view.paddingRight != padding[2] || view.paddingBottom != padding[3]) {
+            view.setPadding(padding[0], padding[1], padding[2], padding[3])
+        }
         if (autoContrast) {
             val targets = LinkedHashMap<TextView, TextTarget>()
             (collectTextTargets(view) + extra).forEach { targets.putIfAbsent(it.textView, it) }
@@ -723,6 +722,9 @@ internal class MessageBubbleRuntime private constructor(
     }
     private fun applyTextContrast(state: OriginalState, target: TextTarget, color: Int) {
         if (BubbleTextHandoff.explicit(target.owner, target.textView)) return
+        // Weak entries can disappear without an explicit restore. The maintained count is
+        // an upper bound; reconcile only when it could otherwise deny an admission.
+        if (textStateCount >= 1024) textStateCount = states.values.sumOf { it.texts.size }
         check(textStateCount < 1024) { "Bubble contrast capacity" }
         // Register exact baseline/protection before release/write; no strong owner/view back edges.
         val provisional = TextColorState(WeakReference(target.owner), WeakReference(target.textView),

@@ -110,10 +110,11 @@ class VoiceToTextRuntime private constructor(
         if (!active() || item == null) { clearPending(); return }
         try {
             val root = item.root.get()
+            if (root == null || boundIds[root] != item.id || !root.isAttachedToWindow ||
+                !root.isShown || !root.hasWindowFocus()) { gate.release(item.id); return }
             val online = (application.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager)
                 ?.activeNetworkInfo?.isConnected == true
-            if (root == null || !root.isAttachedToWindow || !root.isShown || !root.hasWindowFocus() ||
-                boundIds[root] != item.id || !online || !sameAccount()) { gate.release(item.id); return }
+            if (!online || !sameAccount()) { gate.release(item.id); return }
             if (HostReflection.invoke(bridge.converted, item.message) == true) return
             if (HostReflection.invoke(bridge.downloaded, null, item.message) != true) { gate.release(item.id); return }
             val manager = bridge.manager.get(item.chat) ?: run { gate.release(item.id); return }

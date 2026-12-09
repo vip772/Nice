@@ -71,7 +71,7 @@ internal class SwipeHost(val context: FeatureContext, val application: Applicati
             source = next
         }
         (source as? Activity)?.let {
-            activityRef = WeakReference(it)
+            if (activityRef.get() !== it) activityRef = WeakReference(it)
             if (talker.isBlank() && boundTalker.isNotBlank()) talker = boundTalker
         }
     }

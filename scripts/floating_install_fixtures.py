@@ -128,7 +128,8 @@ public class ColorDrawable extends Drawable {
         'private final android.graphics.Rect bounds=new android.graphics.Rect();public void setBounds(int a,int b,int c,int d){bounds.left=a;bounds.top=b;bounds.right=c;bounds.bottom=d;}').replace(
         'public android.graphics.Rect getBounds(){return new android.graphics.Rect();}', 'public android.graphics.Rect getBounds(){return bounds;}')
     f['android/animation/StateListAnimator.java'] = 'package android.animation;public class StateListAnimator {}'
-    add('android/animation/ValueAnimator.java', 'public interface AnimatorUpdateListener {void onAnimationUpdate(ValueAnimator animator);}')
+    if 'interface AnimatorUpdateListener' not in f['android/animation/ValueAnimator.java']:
+        add('android/animation/ValueAnimator.java', 'public interface AnimatorUpdateListener {void onAnimationUpdate(ValueAnimator animator);}')
     # The inherited general Android database fixture includes an unused WCDB overload.
     f['com/tencent/wcdb/support/CancellationSignal.java'] = 'package com.tencent.wcdb.support;public class CancellationSignal {}'
     # A plain Paint carries a nonzero native alpha so restoration exercises actual writes.

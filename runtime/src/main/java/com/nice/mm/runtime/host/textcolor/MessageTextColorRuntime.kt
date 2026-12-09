@@ -122,19 +122,18 @@ class MessageTextColorRuntime private constructor(
             clearBinding(root)
             return
         }
-        val msgId = messageId(nativeMessage)
-        val message = messageFromNative(nativeMessage, root, msgId) ?: run {
+        val isSend = parseInt(readMessageValue(nativeMessage, "getIsSend", "field_isSend", "isSend")) ?: 0
+        val spec = colorSpec(outgoing = isSend == 1, darkMode = isDarkMode(root.context)) ?: run {
             clearBinding(root)
             return
         }
-        val spec = colorSpec(outgoing = message.isOutgoing(), darkMode = isDarkMode(root.context))
-            ?: run {
-                clearBinding(root)
-                return
-            }
-        val body = message.bodyContent()
+        val msgId = messageId(nativeMessage)
+        val message = messageFromNative(nativeMessage, root, msgId, isSend) ?: run {
+            clearBinding(root)
+            return
+        }
         val overrideMessageSpans = message.isQuote() || message.isNote() ||
-            (message.isText() && (body.contains('#') || body.contains('＃')))
+            (message.isText() && message.bodyContent().let { it.contains('#') || it.contains('＃') })
         val messageKey = if (msgId > 0L) {
             msgId
         } else {
@@ -998,15 +997,13 @@ class MessageTextColorRuntime private constructor(
             }
     }
 
-    private fun messageFromNative(nativeMessage: Any?, root: View, msgId: Long): WeChatMessage? {
-        val source = nativeMessage ?: return null
+    private fun messageFromNative(source: Any, root: View, msgId: Long, isSend: Int): WeChatMessage? {
         val content = nativeMessageContent(source)
         val type = parseInt(readMessageValue(source, "getType", "field_type", "type"))
             ?.takeIf { it > 0 }
             ?: WeChatMessage.inferType(content)
         if (type <= 0) return null
         val sourceTalker = readMessageValue(source, "getTalker", "field_talker", "talker") as? String ?: nativeTalkerFallback(root)
-        val isSend = parseInt(readMessageValue(source, "getIsSend", "field_isSend", "isSend")) ?: 0
         return WeChatMessage(
             msgId,
             0L,

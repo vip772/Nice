@@ -336,8 +336,11 @@ public final class MonetPerformanceChecks {
             var list = new ChattingRecyclerView(c.activity);
             list.setId(0x7f0a0f67);
             c.root.addView(list);
+            var unchanged = new ViewGroup(c.activity);
+            unchanged.addView(bubble(c.activity));
+            list.addView(unchanged);
             c.enable();
-            list.onLayout(false, 0, 0, 100, 100); // Seed the already managed, empty list.
+            list.onLayout(false, 0, 0, 100, 100); // Seed the already managed list.
             var unrelated = new TextView(c.activity);
             c.root.addView(unrelated);
             c.pump();
@@ -349,9 +352,11 @@ public final class MonetPerformanceChecks {
             for (int cycle = 0; cycle < 24; cycle++) {
                 unrelated.fixtureVisibleRectReads = 0;
                 unrelated.fixtureParentReads = 0;
+                unchanged.fixtureChildCountReads = 0;
                 list.nativeLayout = () -> list.fixtureAttachView(holder); // attachViewToParent-style: no onViewAdded.
                 list.onLayout(true, 0, 0, 100, 100);
                 check(themed(row), "directly attached cached chat row must be themed when layout returns");
+                check(unchanged.fixtureChildCountReads == 0, "adding a row must not traverse the unchanged sibling subtree");
                 check(unrelated.fixtureVisibleRectReads == 0, "direct attachment never expands to the surrounding window");
                 list.nativeLayout = () -> list.fixtureDetachView(holder); // no onViewRemoved either.
                 list.onLayout(true, 0, 0, 100, 100);

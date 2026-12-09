@@ -57,8 +57,11 @@ internal class MessageDetailsRuntime(
     private data class MessageDetailsBindState(
         val holder: Any?,
         val root: View? = null,
-        var message: Any? = null
+        var message: Any? = null,
+        var retainedLabel: TextView? = null
     )
+
+    private class RowBind { var label: WeakReference<TextView>? = null }
 
     private data class AvatarDetailsAnchor(
         val parent: RelativeLayout,
@@ -143,6 +146,15 @@ internal class MessageDetailsRuntime(
     private val messageNestedFieldCache = MessageConcurrentMap<Class<*>, List<Field>>()
     private val messageDetailsLabels = Collections.newSetFromMap(MessageWeakMap<TextView, Boolean>())
     private val messageDetailsBindings = MessageWeakMap<TextView, WeakReference<MessageDetailsBinding>>()
+    private val messageDetailsClick = View.OnClickListener { view ->
+        val binding = view.getTag(TAG_MESSAGE_BINDING) as? MessageDetailsBinding
+        if (binding != null && active() && messageDetailsConfig.clickShow) {
+            val fullDetails = binding.nativeMessage?.let {
+                messageDetails(it, knownType = binding.details.type, includeContent = true)
+            } ?: binding.details
+            showMessageDetailsDialog(view.context, fullDetails)
+        }
+    }
     private val avatarDetailsSpacings = MessageWeakMap<RelativeLayout, AvatarDetailsSpacing>()
     private val messageDetailsAttachCallbacks = MessageDetailsAttachQueue()
     private val messageDetailsLayoutCallbacks = MessageDetailsLayoutObserver()
@@ -151,7 +163,7 @@ internal class MessageDetailsRuntime(
     private val messageDetailsPositionListeners = MessageDetailsPreDrawQueue()
     private val messageDetailsColorListeners = MessageDetailsPreDrawQueue()
     private val messageDetailsBindStates = ThreadLocal<ArrayDeque<MessageDetailsBindState>>()
-    private val messageDetailsBindTokens = MessageWeakMap<View, Any>()
+    private val messageDetailsBindTokens = MessageWeakMap<View, RowBind>()
     @Volatile private var messageDetailsConfig = readMessageDetailsConfig()
     private val hideSelfAvatar = false
     private val hideOtherAvatar = false
@@ -331,9 +343,18 @@ internal class MessageDetailsRuntime(
                     val outer = stack.lastOrNull { state.root != null && it.root === state.root }
                     if (outer != null && state.message != null) outer.message = state.message
                     if (stack.isEmpty()) messageDetailsBindStates.remove()
-                    if (success && outer == null && active()) {
-                        runCatching { bindBottomMessageDetails(call.receiver(), args, 0, state.holder, state.message, state.root) }
-                            .onFailure { logger("消息显示时间绑定失败", it) }
+                    if (outer == null && active()) {
+                        if (success) {
+                            runCatching {
+                                if (!bindBottomMessageDetails(call.receiver(), args, 0, state.holder, state.message,
+                                        state.root, state.retainedLabel)) {
+                                    discardRetainedLabel(state)
+                                }
+                            }.onFailure {
+                                discardRetainedLabel(state)
+                                logger("消息显示时间绑定失败", it)
+                            }
+                        } else discardRetainedLabel(state)
                     }
                 }
             }
@@ -353,11 +374,36 @@ internal class MessageDetailsRuntime(
         if (messageDetailsBindStates.get()?.any { it.root === root } == true) return state
         messageDetailsAttachCallbacks.cancel(root)
         messageDetailsLayoutCallbacks.cancel(root)
-        synchronized(messageDetailsBindTokens) { messageDetailsBindTokens[root] = Any() }
+        val indexed = synchronized(messageDetailsBindTokens) {
+            messageDetailsBindTokens.put(root, RowBind())?.label?.get()
+        }
         messageDetailsRetryListeners.cancel(root)
         messageDetailsPendingLayout.cancel(root)
-        removeTaggedMessageDetailsViews(root)
+        val prior = (indexed?.getTag(TAG_MESSAGE_BINDING) as? MessageDetailsBinding)
+            ?.takeIf { it.root === root && indexed?.tag == TAG_MESSAGE_DETAILS_VIEW }
+        val indexedInRow = prior != null && indexed != null && isViewWithinRoot(indexed, root)
+        // Only the verified plain-message holder's bottom RelativeLayout can keep the
+        // module child through a native bind. Card/notice and avatar placements still retire.
+        if (indexedInRow && indexed != null && prior != null && holder != null && prior.holder === holder &&
+            isKnownNonCardHolder(holder) && WeChatMessageTypes.isText(prior.details.type) &&
+            (state.message?.let { WeChatMessageTypes.isText(messageType(it)) } != false) &&
+            messageDetailsConfig.position == HchatExtraSettings.POSITION_MESSAGE_BOTTOM &&
+            indexed.parent is RelativeLayout && indexed.layoutParams is RelativeLayout.LayoutParams) {
+            messageDetailsPositionListeners.cancel(indexed)
+            state.retainedLabel = indexed
+        } else {
+            if (indexed != null && prior != null) removeMessageDetailsLabel(indexed)
+            if (!indexedInRow) removeTaggedMessageDetailsViews(root)
+        }
         return state
+    }
+
+    private fun discardRetainedLabel(state: MessageDetailsBindState) {
+        val label = state.retainedLabel ?: return
+        val binding = label.getTag(TAG_MESSAGE_BINDING) as? MessageDetailsBinding ?: return
+        if (binding.root === state.root) {
+            runCatching { removeMessageDetailsLabel(label) }.onFailure { logger("消息详情旧标签清理失败", it) }
+        }
     }
 
     private fun bindBottomMessageDetails(
@@ -366,7 +412,8 @@ internal class MessageDetailsRuntime(
         attempt: Int,
         capturedHolder: Any? = null,
         capturedMessage: Any? = null,
-        capturedRoot: View? = null
+        capturedRoot: View? = null,
+        retainedLabel: TextView? = null
     ): Boolean {
         val holder = capturedHolder ?: messageBindHolder(args) ?: return false
         // Native BaseViewHolder can resolve to an inner music/card container.
@@ -378,6 +425,7 @@ internal class MessageDetailsRuntime(
         val nativeMessage = capturedMessage ?: resolveMessageFromBindArgs(args)
             ?: resolveMessageFromAdapter(bindObject, messageBindPosition(args))
         if (nativeMessage == null) {
+            retainedLabel?.let(::removeMessageDetailsLabel)
             if (attempt >= MESSAGE_DETAILS_MAX_RETRY) {
                 removeTaggedMessageDetailsViews(root)
             }
@@ -390,7 +438,16 @@ internal class MessageDetailsRuntime(
             ?: holderRoot.tag?.takeIf { isMessageDetailsHolder(it, root) }
             ?: holder
         val label = findHolderTextView(viewTag, "timeTV", holderTimeFieldCache)
-        val inserted = insertMessageDetailsLabel(root, label, viewTag, details, nativeMessage = nativeMessage)
+        val reusable = retainedLabel?.takeIf {
+            val previous = it.getTag(TAG_MESSAGE_BINDING) as? MessageDetailsBinding
+            previous != null && previous.root === root && previous.holder === viewTag &&
+                messageDetailsConfig.position == HchatExtraSettings.POSITION_MESSAGE_BOTTOM &&
+                WeChatMessageTypes.isText(details.type) && previous.details.isSelf == details.isSelf &&
+                isViewWithinRoot(it, root)
+        }
+        if (retainedLabel != null && reusable == null) removeMessageDetailsLabel(retainedLabel)
+        val inserted = insertMessageDetailsLabel(root, label, viewTag, details,
+            preferredLabel = reusable, nativeMessage = nativeMessage)
         val cardMessage = !isCenteredNotice(details.type) &&
             !isKnownNonCardHolder(viewTag) &&
             (MessageDetailsCardHierarchy.templateHolderClass(viewTag.javaClass) != null ||
@@ -457,8 +514,8 @@ internal class MessageDetailsRuntime(
         }
     }
 
-    private fun messageDetailsBindToken(root: View): Any = synchronized(messageDetailsBindTokens) {
-        messageDetailsBindTokens.getOrPut(root) { Any() }
+    private fun messageDetailsBindToken(root: View): RowBind = synchronized(messageDetailsBindTokens) {
+        messageDetailsBindTokens.getOrPut(root) { RowBind() }
     }
 
     private fun isCurrentMessageDetailsBind(root: View, token: Any): Boolean =
@@ -544,24 +601,11 @@ internal class MessageDetailsRuntime(
         }
         rememberMessageDetailsLabel(label)
         applyMessageDetailsLabel(label, details)
-        val previousBinding = synchronized(messageDetailsBindings) { messageDetailsBindings[label]?.get() }
         if (config.clickShow) {
-            val canReuseListener = label.isClickable && nativeMessage != null &&
-                previousBinding?.nativeMessage === nativeMessage
-            if (!canReuseListener) {
-                label.setOnClickListener { view ->
-                    val fullDetails = nativeMessage?.let {
-                        messageDetails(it, knownType = details.type, includeContent = true)
-                    } ?: details
-                    if (active()) showMessageDetailsDialog(view.context, fullDetails)
-                }
-            }
-            label.isClickable = true
-        } else {
-            if (label.isClickable) {
-                label.setOnClickListener(null)
-                label.isClickable = false
-            }
+            if (!label.isClickable) label.setOnClickListener(messageDetailsClick)
+        } else if (label.isClickable) {
+            label.setOnClickListener(null)
+            label.isClickable = false
         }
         val preserveTail = if (avatarAnchor == null) prepareTailLayoutRepair(root) else null
         val inserted = if (avatarAnchor != null) {
@@ -831,6 +875,10 @@ internal class MessageDetailsRuntime(
             label.setTag(TAG_MESSAGE_BINDING, binding)
             messageDetailsBindings[label] = WeakReference(binding)
         }
+        synchronized(messageDetailsBindTokens) {
+            val token = messageDetailsBindTokens.getOrPut(root) { RowBind() }
+            if (token.label?.get() !== label) token.label = WeakReference(label)
+        }
     }
 
     private fun addAvatarDetailsView(
@@ -996,6 +1044,7 @@ internal class MessageDetailsRuntime(
 
     private fun restoreAvatarDetailsSpacingsAround(root: View, keep: RelativeLayout? = null) {
         val entries = synchronized(avatarDetailsSpacings) {
+            if (avatarDetailsSpacings.isEmpty()) return
             avatarDetailsSpacings.entries
                 .filter { (parent, _) -> parent !== keep && isViewWithinRoot(parent, root) }
                 .map { it.key to it.value }
@@ -1628,6 +1677,11 @@ internal class MessageDetailsRuntime(
         val parent = label.parent as? ViewGroup
         parent?.removeView(label)
         MessageDetailsFinderColumn.restore(parent)
+        val binding = label.getTag(TAG_MESSAGE_BINDING) as? MessageDetailsBinding
+        if (binding != null) synchronized(messageDetailsBindTokens) {
+            val token = messageDetailsBindTokens[binding.root]
+            if (token?.label?.get() === label) token.label = null
+        }
         synchronized(messageDetailsBindings) { messageDetailsBindings.remove(label) }
         label.setTag(TAG_MESSAGE_BINDING, null)
         synchronized(messageDetailsLabels) { messageDetailsLabels.remove(label) }

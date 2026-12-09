@@ -1,4 +1,7 @@
 package com.nice.mm.runtime.host.swipe
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.ContextWrapper
@@ -43,11 +46,12 @@ internal class SwipeQuoteRuntime(
                     }
                 }
                 release { repeatConfirmation?.dismiss(); repeatConfirmation = null }
-                recyclerStates.values.toList().forEach { state -> release { clearSwipeVisual(state.visualRow) } }
+                visuals.keys.toList().forEach { row -> release { clearSwipeVisual(row) } }
                 if (failure == null) {
                     repeatPending.set(false)
                     recyclerStates.clear(); rootTargets.clear(); lastFooterRef.clear()
                     itemMethodCache.clear(); itemListFieldCache.clear(); holderRootFieldCache.clear()
+                    messageTypes.clear(); nestedMessageFields.clear()
                     newQuoteMethodCache.clear(); quoteInfoMethodCache.clear(); quoteIdMethodCache.clear()
                     quoteVisibilityMethodCache.clear(); footerRefreshMethodCache.clear(); voiceContentGetterCache.clear()
                     messageIdAccessors.clear(); dexQuoteMethod = null
@@ -59,6 +63,8 @@ internal class SwipeQuoteRuntime(
     }
     private val messageIdAccessors = MessageIdAccessors()
     private val itemMethodCache = SwipeMemberMap<Class<*>, Method>()
+    private val messageTypes = SwipeMemberMap<Class<*>, Boolean>()
+    private val nestedMessageFields = SwipeMemberMap<Class<*>, List<Field>>()
     private val itemListFieldCache = SwipeMemberMap<Class<*>, Field>()
     private val holderRootFieldCache = SwipeMemberMap<Class<*>, Field>()
     private val newQuoteMethodCache = SwipeMemberMap<Class<*>, Method>()
@@ -72,6 +78,10 @@ internal class SwipeQuoteRuntime(
     @Volatile private var lastFooterRef = WeakReference<Any>(null)
     private val rootTargets = Collections.synchronizedMap(SwipeWeakMap<View, QuoteTarget>(256))
     private val recyclerStates = Collections.synchronizedMap(SwipeWeakMap<View, TouchState>(32))
+    private val visuals = java.util.WeakHashMap<View, SwipeVisual>()
+    private val chatListType = runCatching {
+        host.targets.type("com.tencent.mm.pluginsdk.ui.tools.ChattingRecyclerView")
+    }.getOrNull()
     @Synchronized
     fun install(): Boolean {
         if (resources.isClosed()) return true
@@ -100,11 +110,13 @@ internal class SwipeQuoteRuntime(
     }
     private fun installRecyclerDispatchHook(): Boolean {
         for (method in host.targets.touchMethods) {
+            val intercept = method.name == "onInterceptTouchEvent"
             context.modify(method) { call ->
-                val view = call.receiver() as? View
+                val view = call.receiver() as? View ?: return@modify call.proceed()
+                // The platform method is inherited by unrelated lists in the same process.
+                if (chatListType != null && !chatListType.isInstance(view)) return@modify call.proceed()
                 val event = call.argument(0) as? MotionEvent
-                if (view != null && event != null && isEnabled() &&
-                    handleTouch(view, event, recyclerStates, method.name == "onInterceptTouchEvent")) true
+                if (event != null && isEnabled() && handleTouch(view, event, recyclerStates, intercept)) true
                 else call.proceed()
             }
         }
@@ -170,7 +182,8 @@ internal class SwipeQuoteRuntime(
         stateMap: MutableMap<View, TouchState>,
         fromIntercept: Boolean
     ): Boolean {
-        val state = stateMap.getOrPut(view) { TouchState() }
+        val state = stateMap[view] ?: if (event.actionMasked == MotionEvent.ACTION_DOWN)
+            TouchState().also { stateMap[view] = it } else return false
         // Interception never owns UP/CANCEL. Do not stamp its event as completed:
         // the same terminal event still has to reach onTouchEvent exactly once.
         if (fromIntercept &&
@@ -196,7 +209,6 @@ internal class SwipeQuoteRuntime(
                 state.tracking = true
                 state.triggered = false
                 state.visualRow = null
-                state.startTranslationX = 0f
                 state.lastResult = false
             }
             MotionEvent.ACTION_MOVE -> {
@@ -274,41 +286,84 @@ internal class SwipeQuoteRuntime(
         val row = hit.row ?: return
         if (state.visualRow !== row) {
             resetSwipeVisual(state)
+            clearSwipeVisual(row) // Only cancels an already-owned return animation.
             state.visualRow = row
-            state.startTranslationX = 0f
-            clearSwipeVisual(row)
+        }
+        val visual = visuals[row] ?: run {
+            if (visuals.size >= MAX_SWIPE_VISUALS) return
+            SwipeVisual(row.translationX, row.alpha).also { visuals[row] = it }
         }
         val maxOffset = dp(132f)
         val offset = drag.coerceAtMost(maxOffset)
-        row.translationX = when (state.direction) {
-            SwipeDirection.LEFT_QUOTE -> state.startTranslationX - offset
-            SwipeDirection.RIGHT_REPEAT -> state.startTranslationX + offset
-            SwipeDirection.NONE -> state.startTranslationX
+        val x = when (state.direction) {
+            SwipeDirection.LEFT_QUOTE -> visual.baseX - offset
+            SwipeDirection.RIGHT_REPEAT -> visual.baseX + offset
+            SwipeDirection.NONE -> visual.baseX
         }
-        row.alpha = 1f - 0.07f * (offset / maxOffset).coerceIn(0f, 1f)
+        applySwipeVisual(row, visual, x, visual.baseAlpha * (1f - 0.07f * (offset / maxOffset).coerceIn(0f, 1f)))
+    }
+
+    private fun applySwipeVisual(row: View, visual: SwipeVisual, x: Float, alpha: Float) {
+        if (visual.ownsX) {
+            if (row.translationX != visual.x) visual.ownsX = false
+            else if (visual.x != x) {
+                visual.x = x
+                row.translationX = x
+            }
+        }
+        if (visual.ownsAlpha) {
+            if (row.alpha != visual.alpha) visual.ownsAlpha = false
+            else if (visual.alpha != alpha) {
+                visual.alpha = alpha
+                row.alpha = alpha
+            }
+        }
     }
 
     private fun resetSwipeVisual(state: TouchState) {
         val row = state.visualRow ?: return
-        row.animate().cancel()
-        row.animate()
-            .translationX(0f)
-            .alpha(1f)
-            .setDuration(96L)
-            .withEndAction {
-                row.translationX = 0f
-                row.alpha = 1f
-            }
-            .start()
         state.visualRow = null
-        state.startTranslationX = 0f
+        val visual = visuals[row] ?: return
+        if ((!visual.ownsX || visual.x == visual.baseX || row.translationX != visual.x) &&
+            (!visual.ownsAlpha || visual.alpha == visual.baseAlpha || row.alpha != visual.alpha)) {
+            clearSwipeVisual(row)
+            return
+        }
+        val x = visual.x
+        val alpha = visual.alpha
+        val reference = WeakReference(row)
+        // View.animate() is shared with the host on the same View. Own only this return
+        // animation and stop writing each property as soon as the host replaces it.
+        val animator = ValueAnimator.ofFloat(0f, 1f).setDuration(96L)
+        visual.animator = animator
+        animator.addUpdateListener { frame ->
+            val current = reference.get() ?: return@addUpdateListener
+            if (visual.animator !== frame || resources.isClosed() || !context.isActive) return@addUpdateListener
+            val f = frame.animatedFraction
+            applySwipeVisual(current, visual,
+                if (f >= 1f) visual.baseX else x + (visual.baseX - x) * f,
+                if (f >= 1f) visual.baseAlpha else alpha + (visual.baseAlpha - alpha) * f)
+        }
+        animator.addListener(object : AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: Animator) {
+                val current = reference.get() ?: return
+                if (visual.animator !== animation) return
+                visual.animator = null
+                // Closing stops update callbacks before main-thread restoration runs.
+                // An intervening animation end must not discard that restoration debt.
+                if (!resources.isClosed() && context.isActive && visuals[current] === visual) visuals.remove(current)
+            }
+        })
+        animator.start()
     }
 
-    private fun clearSwipeVisual(row: View?) {
-        row ?: return
-        row.animate().cancel()
-        if (row.translationX != 0f) row.translationX = 0f
-        if (row.alpha != 1f) row.alpha = 1f
+    private fun clearSwipeVisual(row: View) {
+        val visual = visuals[row] ?: return
+        val animator = visual.animator
+        visual.animator = null
+        animator?.cancel()
+        applySwipeVisual(row, visual, visual.baseX, visual.baseAlpha)
+        visuals.remove(row)
     }
 
     private fun showNativeQuote(row: View, target: QuoteTarget): Boolean {
@@ -790,6 +845,7 @@ internal class SwipeQuoteRuntime(
 
     private fun messageId(msg: Any): Long = messageIdAccessors.read(msg)
     private fun resolveNativeMessage(source: Any): Any? {
+        if (isLikelyNativeMessage(source) && messageId(source) > 0L) return source
         return resolveNativeMessage(source, Collections.newSetFromMap(IdentityHashMap<Any, Boolean>()), 0)
     }
 
@@ -805,28 +861,39 @@ internal class SwipeQuoteRuntime(
             }
             return null
         }
-        var current: Class<*>? = source.javaClass
-        while (current != null && current != Any::class.java) {
-            for (field in KavaReflector.declaredFields(current)) {
-                val type = field.type
-                if (type.isPrimitive || type.isArray) continue
-                if (type == String::class.java || Number::class.java.isAssignableFrom(type)) continue
-                val value = KavaReflector.readField(field, source) ?: continue
-                resolveNativeMessage(value, visited, depth + 1)?.let { return it }
-            }
-            current = current.superclass
+        for (field in messageFields(source.javaClass)) {
+            val value = KavaReflector.readField(field, source) ?: continue
+            resolveNativeMessage(value, visited, depth + 1)?.let { return it }
         }
         return null
     }
 
-    private fun isLikelyNativeMessage(value: Any): Boolean {
-        val className = value.javaClass.name
-        return className.startsWith("com.tencent.mm.storage.") ||
-            KavaReflector.declaredMethods(value.javaClass).any { method ->
-                method.parameterTypes.isEmpty() &&
-                    (method.name == "getMsgId" || method.name == "getMsgID") &&
-                    (method.returnType == java.lang.Long.TYPE || method.returnType == java.lang.Long::class.java)
+    private fun messageFields(type: Class<*>): List<Field> {
+        nestedMessageFields[type]?.let { return it }
+        val fields = ArrayList<Field>()
+        var current: Class<*>? = type
+        while (current != null && current != Any::class.java) {
+            for (field in KavaReflector.declaredFields(current)) {
+                val fieldType = field.type
+                if (!fieldType.isPrimitive && !fieldType.isArray && fieldType != String::class.java &&
+                    !Number::class.java.isAssignableFrom(fieldType)) fields += field
             }
+            current = current.superclass
+        }
+        if (nestedMessageFields.size < 128) nestedMessageFields[type] = fields
+        return fields
+    }
+
+    private fun isLikelyNativeMessage(value: Any): Boolean {
+        val type = value.javaClass
+        if (type.name.startsWith("com.tencent.mm.storage.")) return true
+        messageTypes[type]?.let { return it }
+        val supported = KavaReflector.declaredMethods(type).any { method ->
+            method.parameterTypes.isEmpty() && (method.name == "getMsgId" || method.name == "getMsgID") &&
+                (method.returnType == java.lang.Long.TYPE || method.returnType == java.lang.Long::class.java)
+        }
+        if (messageTypes.size < 128) messageTypes[type] = supported
+        return supported
     }
 
     private fun parseLong(value: Any?): Long? {
@@ -864,7 +931,7 @@ internal class SwipeQuoteRuntime(
         for (i in minOf(group.childCount, 128) - 1 downTo 0) {
             val child = group.getChildAt(i) ?: continue
             if (x < child.left || x > child.right || y < child.top || y > child.bottom) continue
-            findTargetFromViewTree(child)?.let { target ->
+            (rootTargets[child] ?: findTargetFromViewTree(child))?.let { target ->
                 return QuoteHit(child, target)
             }
         }
@@ -1223,7 +1290,6 @@ internal class SwipeQuoteRuntime(
         var visualRow: View?
             get() = rowRef.get()
             set(value) { rowRef = WeakReference(value) }
-        var startTranslationX = 0f
         var direction = SwipeDirection.NONE
         var tracking = false
         var dragging = false
@@ -1248,3 +1314,12 @@ internal class SwipeQuoteRuntime(
     }
 
 }
+
+private class SwipeVisual(val baseX: Float, val baseAlpha: Float) {
+    var x = baseX
+    var alpha = baseAlpha
+    var ownsX = true
+    var ownsAlpha = true
+    var animator: ValueAnimator? = null
+}
+private const val MAX_SWIPE_VISUALS = 256

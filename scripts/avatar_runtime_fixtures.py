@@ -119,7 +119,7 @@ def build(base):
       public void putString(String k,String v){values.put(k,v);}public String getString(String k){return (String)values.get(k);}public String getString(String k,String d){return values.containsKey(k)?getString(k):d;}
       public void putInt(String k,int v){values.put(k,v);}public int getInt(String k){return values.containsKey(k)?(Integer)values.get(k):0;}
       public void putLong(String k,long v){values.put(k,v);}public long getLong(String k){return values.containsKey(k)?(Long)values.get(k):0L;}
-      public void putBoolean(String k,boolean v){values.put(k,v);}public boolean getBoolean(String k){return Boolean.TRUE.equals(values.get(k));}
+      public void putBoolean(String k,boolean v){values.put(k,v);}public boolean getBoolean(String k){return getBoolean(k,false);}public boolean getBoolean(String k,boolean fallback){Object value=values.get(k);return value instanceof Boolean?(Boolean)value:fallback;}
       public Object get(String k){return values.get(k);}public boolean containsKey(String k){return values.containsKey(k);}public void clear(){values.clear();}}
     '''
     # Bundle copy must copy keys, matching Notification.clone's extras ownership boundary.

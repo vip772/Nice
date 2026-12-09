@@ -139,10 +139,12 @@ public final class MessageDetailsChecks {
     }
     private static final class Row {
         final RelativeLayout root=new RelativeLayout(APP);
-        final com.tencent.mm.ui.chatting.viewitems.h0 holder=new com.tencent.mm.ui.chatting.viewitems.h0();
+        final com.tencent.mm.ui.chatting.viewitems.h0 holder;
         final vv5.s0 adapterHolder=new vv5.s0();
         final com.tencent.mm.storage.e9 message=new com.tencent.mm.storage.e9();
-        Row() {
+        Row() { this(new com.tencent.mm.ui.chatting.viewitems.h0()); }
+        Row(com.tencent.mm.ui.chatting.viewitems.h0 holder) {
+            this.holder=holder;
             holder.timeTV=new TextView(APP);holder.clickArea=new View(APP);holder.convertView=root;
             root.addView(holder.timeTV,new RelativeLayout.LayoutParams(50,10));root.addView(holder.clickArea,new RelativeLayout.LayoutParams(120,30));
             root.setTag(holder);adapterHolder.itemView=root;
@@ -178,6 +180,44 @@ public final class MessageDetailsChecks {
             for(Row row:rows)check(row.labels().isEmpty(),"Position fallback row cleans up");
         }
         System.out.println("PASS cached position getters: normal, null and throwing paths preserve ordered data-list fallback with one call");
+    }
+    private static void plainRowRecycling() throws Exception {
+        try (var s = new Session()) {
+            s.values.put(MessageDetailsSettings.FORMAT.id(), "${msgId}"); s.set(ID, true); s.healthy();
+            var row = new Row(new kn5.c3());
+            var adapter = new com.tencent.mm.ui.chatting.adapter.k();
+            var target = adapter.getClass().getMethod("E0", vv5.s0.class, int.class);
+            Object[] args = {row.adapterHolder, 0};
+            adapter.data.add(positionItem(201));
+            mainThread(() -> invoke(target, adapter, args, () -> null));
+            var label = row.labels().get(0);
+            var callback = label.mListenerInfo.mOnClickListener;
+            adapter.data.set(0, positionItem(202));
+            mainThread(() -> invoke(target, adapter, args, () -> null));
+            check(row.labels().equals(List.of(label)) && "202".contentEquals(label.getText()),
+                    "plain recycled bottom row reuses exactly one mounted label with the new identity; labels="
+                            + row.labels().size() + ", retained=" + row.labels().contains(label)
+                            + ", prior text=" + label.getText() + ", current label="
+                            + (row.labels().isEmpty() ? "none" : row.labels().get(0).getText())
+                            + ", params=" + label.getLayoutParams().getClass().getName());
+            check(label.mListenerInfo.mOnClickListener == callback, "row reuse keeps a single current-binding click listener");
+            mainThread(() -> { callback.onClick(label); return null; });
+            ResultReceiver bridge = android.content.Context.launched.getParcelableExtra("details");
+            var reply = new Reply(); request(bridge, 0, reply, new Reply());
+            check(reply.data.get(0).getString("raw").equals("position message 202"), "retained listener opens the new native message");
+            var nativeFailure = new IllegalStateException("fixture native bind failed");
+            mainThread(() -> {
+                try { invoke(target, adapter, args, () -> { throw nativeFailure; }); }
+                catch (IllegalStateException failure) { check(failure == nativeFailure, "unchanged native failure"); return null; }
+                throw new AssertionError("native painter error must propagate");
+            });
+            check(row.labels().isEmpty() && !label.isClickable(), "failed bind removes the retained label and handlers");
+            mainThread(() -> invoke(target, adapter, args, () -> null));
+            check(row.labels().size() == 1, "next successful bind recovers");
+            s.set(ID, false); s.healthy();
+            check(row.labels().isEmpty(), "disable retires the recovered label");
+        }
+        System.out.println("PASS regular bottom-label reuse, new click identity, native failure propagation and close");
     }
     private static void bindings() throws Exception {
         try(var s=new Session()) {
@@ -336,5 +376,5 @@ public final class MessageDetailsChecks {
         }
         System.out.println("PASS real content bridge pull chunks, raw preservation, old windows, native worker send, cross-window duplicate refusal, account replacement and timeout release; Binder transport is a JVM boundary");
     }
-    public static void main(String[] args) throws Exception { finderCleanup();lifecycle();rollback();bindings();positionAdapterFallbacks();bridgeCases();}
+    public static void main(String[] args) throws Exception { finderCleanup();lifecycle();rollback();bindings();positionAdapterFallbacks();plainRowRecycling();bridgeCases();}
 }

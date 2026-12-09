@@ -170,7 +170,7 @@ public final class SwipeQuoteChecks {
             var adapter=new com.tencent.mm.ui.chatting.adapter.k();adapter.data.add(item);
             Method bind=adapter.getClass().getMethod("E0",vv5.s0.class,int.class);
             mainThread(()->invoke(bind,adapter,new Object[]{holder,0},()->null));
-            var recycler=new androidx.recyclerview.widget.RecyclerView(activity);recycler.addView(row);
+            var recycler=new com.tencent.mm.pluginsdk.ui.tools.ChattingRecyclerView(activity);recycler.addView(row);
             var footer=new com.tencent.mm.pluginsdk.ui.chat.ChatFooter(activity);
             Method attach=footer.getClass().getMethod("onAttachedToWindow");mainThread(()->invoke(attach,footer,new Object[0],()->null));
             Method intercept=recycler.getClass().getMethod("onInterceptTouchEvent",android.view.MotionEvent.class);
@@ -191,6 +191,34 @@ public final class SwipeQuoteChecks {
             var belowDown=new android.view.MotionEvent(0,6,200,10);var belowMove=new android.view.MotionEvent(2,7,170,10);var belowUp=new android.view.MotionEvent(1,8,170,10);
             mainThread(()->invoke(intercept,recycler,new Object[]{belowDown},()->false));mainThread(()->invoke(touch,recycler,new Object[]{belowMove},()->false));mainThread(()->invoke(touch,recycler,new Object[]{belowUp},()->false));
             check(footer.quote==0,"Below trigger does not quote");
+            row.setTranslationX(19f); row.setAlpha(.75f);
+            var plain = new androidx.recyclerview.widget.RecyclerView(activity);
+            var recyclerStates = (java.util.Map<?,?>) field(s.runtime,s.runtime.getClass(),"recyclerStates");
+            int registered = recyclerStates.size();
+            mainThread(() -> invoke(intercept, plain, new Object[]{new android.view.MotionEvent(0,9,200,10)}, () -> false));
+            check(recyclerStates.size() == registered, "unrelated RecyclerView DOWN allocates no gesture state");
+            android.animation.ValueAnimator.fixtureManual = true;
+            try {
+                mainThread(() -> {
+                    invoke(intercept,recycler,new Object[]{new android.view.MotionEvent(0,10,200,10)},()->false);
+                    invoke(touch,recycler,new Object[]{new android.view.MotionEvent(2,11,170,10)},()->false);
+                    check(row.getTranslationX()<19f&&row.getAlpha()<.75f,"drag is relative to the host baseline");
+                    invoke(touch,recycler,new Object[]{new android.view.MotionEvent(1,12,170,10)},()->false);
+                    android.animation.ValueAnimator.fixtureFrame(.5f);
+                    row.setTranslationX(27f); // The host replaces one property during the return.
+                    invoke(bind,adapter,new Object[]{holder,0},()->null);
+                    android.animation.ValueAnimator.fixtureFrame(1f);
+                    check(row.getTranslationX()==27f&&row.getAlpha()==.75f,"recycle cancels only Nice animation and preserves native late writes");
+                    invoke(intercept,recycler,new Object[]{new android.view.MotionEvent(0,13,200,10)},()->false);
+                    invoke(touch,recycler,new Object[]{new android.view.MotionEvent(2,14,170,10)},()->false);
+                    invoke(touch,recycler,new Object[]{new android.view.MotionEvent(1,15,170,10)},()->false);
+                    ((AutoCloseable)field(s.runtime,s.runtime.getClass(),"resources")).close();
+                    android.animation.ValueAnimator.fixtureFrame(1f);
+                    ((AutoCloseable)s.runtime).close();
+                    check(row.getTranslationX()==27f&&row.getAlpha()==.75f,"animation ending between invalidation and cleanup preserves restoration debt");
+                    return null;
+                });
+            } finally { android.animation.ValueAnimator.fixtureManual = false; }
             var host=field(s.runtime,s.runtime.getClass(),"host");host.getClass().getMethod("close").invoke(host);
             var show=s.runtime.getClass().getDeclaredMethod("showNativeQuote",android.view.View.class,Class.forName("com.nice.mm.runtime.host.swipe.SwipeQuoteRuntime$QuoteTarget"));show.setAccessible(true);
             var targetType=show.getParameterTypes()[1];var ctor=targetType.getDeclaredConstructor(String.class,long.class,Object.class);ctor.setAccessible(true);
@@ -387,7 +415,7 @@ public final class SwipeQuoteChecks {
             var holder=new vv5.s0();holder.itemView=row;var item=new am5.d();item.d=new hn5.a();item.d.b=nativeMessage;
             var adapter=new com.tencent.mm.ui.chatting.adapter.k();adapter.data.add(item);
             mainThread(()->invoke(adapter.getClass().getMethod("E0",vv5.s0.class,int.class),adapter,new Object[]{holder,0},()->null));
-            var recycler=new androidx.recyclerview.widget.RecyclerView(activity);recycler.addView(row);
+            var recycler=new com.tencent.mm.pluginsdk.ui.tools.ChattingRecyclerView(activity);recycler.addView(row);
             var intercept=recycler.getClass().getMethod("onInterceptTouchEvent",android.view.MotionEvent.class);var touch=recycler.getClass().getMethod("onTouchEvent",android.view.MotionEvent.class);
             mainThread(()->invoke(intercept,recycler,new Object[]{new android.view.MotionEvent(0,11,100,10)},()->false));
             mainThread(()->invoke(intercept,recycler,new Object[]{new android.view.MotionEvent(2,12,200,10)},()->false));

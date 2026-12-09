@@ -138,19 +138,21 @@ internal class ChatToolbarNewMessagePosition(
             childCount = parent.childCount
         }
 
+        // Most chat frames display neither native notice. Resolve the two candidates once
+        // and don't interrogate toolbar/keyboard geometry unless one can actually be moved.
+        var eligible = 0
+        for (index in chips.indices) {
+            val state = chips[index]
+            val target = state.view
+            val params = target?.layoutParams as? FrameLayout.LayoutParams
+            if (target != null && params != null && target.height > 0 && target.width > 0 &&
+                params.gravity and Gravity.VERTICAL_GRAVITY_MASK == Gravity.BOTTOM && target.isShown) {
+                eligible = eligible or (1 shl index)
+            } else restore(state)
+        }
+        if (eligible == 0) return
         val anchor = if (toolbar.isShown && toolbar.height > 0) toolbar else input
         if (anchor == null || !anchor.isShown || anchor.height <= 0) {
-            chips.forEach(::restore)
-            return
-        }
-        if (chips.none { state ->
-                state.view?.let { target ->
-                    val params = target.layoutParams as? FrameLayout.LayoutParams
-                    target.isShown && target.height > 0 && params != null &&
-                        params.gravity and Gravity.VERTICAL_GRAVITY_MASK == Gravity.BOTTOM
-                } == true
-            }
-        ) {
             chips.forEach(::restore)
             return
         }
@@ -161,15 +163,13 @@ internal class ChatToolbarNewMessagePosition(
         val gap = (8 * footer.resources.displayMetrics.density).roundToInt()
         // Keep the whole hint outside the later footer hit rectangle and inside its original parent.
         val safeBottom = minOf(anchorPosition[1], footerPosition[1], contentPosition[1] + parent.height) - gap
-        chips.forEach { state ->
-            val target = state.view ?: return@forEach
-            val params = target.layoutParams as? FrameLayout.LayoutParams
-            if (params == null || params.gravity and Gravity.VERTICAL_GRAVITY_MASK != Gravity.BOTTOM ||
-                !target.isShown || target.height <= 0 || target.width <= 0 ||
-                safeBottom - target.height < contentPosition[1]
-            ) {
+        for (index in chips.indices) {
+            if (eligible and (1 shl index) == 0) continue
+            val state = chips[index]
+            val target = state.view ?: continue
+            if (safeBottom - target.height < contentPosition[1]) {
                 restore(state)
-                return@forEach
+                continue
             }
 
             if (!state.ownsTranslation || target.translationY != state.applied) {

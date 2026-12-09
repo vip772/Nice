@@ -66,7 +66,11 @@ internal class GroupRealNameTailServices private constructor(
     private val lastAccountCheck = AtomicLong()
     private val accountCheckQueued = AtomicBoolean()
     private val profileLock = Any()
-    private val profiles = object : LinkedHashMap<String, HostDirectory.RealTailContact>(16, 0.75f, true) { }
+    private val profiles = LinkedHashMap<String, HostDirectory.RealTailContact>(16, 0.75f, true)
+    private var profileBytes = 0L
+    private var dirtyMembers = LinkedHashSet<String>()
+    private var allRowsDirty = false
+    private var rowRefreshQueued = false
     private val contactLoading = LinkedHashSet<String>()
     private val prefetchAt = LinkedHashMap<String, Long>()
     private val profileRefreshAt = LinkedHashMap<String, Long>()
@@ -152,7 +156,7 @@ internal class GroupRealNameTailServices private constructor(
             if (active()) {
                 val component = call.receiver()
                 if (Looper.myLooper() == Looper.getMainLooper()) refreshComponent(component)
-                else lane.post("refresh", 0) { refreshRows() }
+                else scheduleRowRefresh()
             }
             result
         }
@@ -170,7 +174,7 @@ internal class GroupRealNameTailServices private constructor(
                     if (room != null && member != null && GroupRealNameTailRules.isRoom(room)
                         && GroupRealNameTailRules.isSupportedQueryId(member) && member != account) {
                         scheduler.onMessage(room, member)
-                        if (store.hasTail(member)) lane.post("refresh", 0) { refreshRows() }
+                        if (store.hasTail(member)) scheduleRowRefresh(member)
                         verifyAccountSoon(force = false)
                     }
                 } catch (failure: Throwable) { feature.report(failure) }
@@ -201,7 +205,7 @@ internal class GroupRealNameTailServices private constructor(
         if (!GroupRealNameTailRules.isSupportedQueryId(member) || member == account) return
         // Original AddMsg payload stays callback-local; only admitted scalar identities escape.
         scheduler.onMessage(room, member)
-        if (store.hasTail(member)) lane.post("refresh", 0) { refreshRows() }
+        if (store.hasTail(member)) scheduleRowRefresh(member)
         verifyAccountSoon(force = false)
     }
 
@@ -262,12 +266,51 @@ internal class GroupRealNameTailServices private constructor(
         }
     }
 
-    private fun refreshRows(member: String? = null) {
+    private fun refreshRows(members: Set<String>? = null) {
         if (!active() || Looper.myLooper() != Looper.getMainLooper()) return
         rows.snapshot().forEach { (view, binding) ->
-            if (member == null || binding.member == member) try { render(view, binding) }
+            if (members == null || binding.member in members) try { render(view, binding) }
             catch (failure: Throwable) { feature.report(failure) }
         }
+    }
+
+    private fun dirtyMemberLocked(member: String?) {
+        if (allRowsDirty) return
+        if (member == null || dirtyMembers.size >= MAX_PROFILES && member !in dirtyMembers) {
+            allRowsDirty = true
+            dirtyMembers.clear()
+        } else dirtyMembers += member
+    }
+
+    private fun scheduleRowRefresh(member: String? = null) {
+        synchronized(profileLock) {
+            if (!active()) return
+            dirtyMemberLocked(member)
+            if (rowRefreshQueued) return
+            rowRefreshQueued = true
+        }
+        // One delivery owns all dirty members; repeated events don't replace the Handler post.
+        var accepted = false
+        try {
+            accepted = lane.post("refresh", 0, ::deliverRowRefresh)
+        } finally {
+            if (!accepted) synchronized(profileLock) { rowRefreshQueued = false }
+        }
+    }
+
+    private fun deliverRowRefresh() {
+        val members = synchronized(profileLock) {
+            val pending = if (allRowsDirty) null else dirtyMembers
+            if (pending != null) dirtyMembers = LinkedHashSet() else dirtyMembers.clear()
+            allRowsDirty = false
+            rowRefreshQueued = false
+            pending
+        }
+        if (members == null || members.isNotEmpty()) refreshRows(members)
+    }
+
+    private fun removeProfileLocked(member: String) {
+        profiles.remove(member)?.let { profileBytes -= profileWeight(member, it) }
     }
 
     private fun requestContact(member: String) {
@@ -289,12 +332,17 @@ internal class GroupRealNameTailServices private constructor(
                     if (!verifyDirectoryIdentity()) return@execute
                     synchronized(profileLock) {
                         if (!active()) return@execute
-                        profiles[member] = contact
-                        while (profiles.size > MAX_PROFILES || profiles.entries.sumOf { (id, value) -> profileWeight(id, value) } > MAX_PROFILE_BYTES)
-                            profiles.remove(profiles.keys.first())
+                        val previous = profiles.put(member, contact)
+                        if (previous != null) profileBytes -= profileWeight(member, previous)
+                        profileBytes += profileWeight(member, contact)
+                        while (profiles.size > MAX_PROFILES || profileBytes > MAX_PROFILE_BYTES) {
+                            val evicted = profiles.keys.first()
+                            removeProfileLocked(evicted)
+                            dirtyMemberLocked(evicted)
+                        }
                     }
                     if (showProfile && rows.needsProfile(contact)) requestPrefetch(member)
-                    lane.post("refresh", 0) { refreshRows() }
+                    scheduleRowRefresh(member)
                 } catch (failure: Exception) { feature.report(failure) }
                 finally { synchronized(profileLock) { contactLoading.remove(member) } }
             }
@@ -343,7 +391,7 @@ internal class GroupRealNameTailServices private constructor(
                 profileRefreshAt.entries.filter { it.value <= now }.map { it.key }.also { ids -> ids.forEach(profileRefreshAt::remove) }
             }
             members.forEach { member ->
-                synchronized(profileLock) { profiles.remove(member) }
+                synchronized(profileLock) { removeProfileLocked(member) }
                 requestContact(member)
             }
             planProfileRefresh()
@@ -353,7 +401,7 @@ internal class GroupRealNameTailServices private constructor(
     private fun saved(member: String) {
         if (!active()) return
         schedulePersist()
-        lane.post("refresh", 0) { refreshRows() }
+        scheduleRowRefresh(member)
     }
 
     private fun schedulePersist() {
@@ -481,7 +529,9 @@ internal class GroupRealNameTailServices private constructor(
             }
         } catch (failure: Throwable) { feature.reportCleanup(failure) }
         synchronized(profileLock) {
-            profiles.clear(); contactLoading.clear(); prefetchAt.clear(); profileRefreshAt.clear()
+            profiles.clear(); profileBytes = 0L
+            dirtyMembers.clear(); allRowsDirty = false; rowRefreshQueued = false
+            contactLoading.clear(); prefetchAt.clear(); profileRefreshAt.clear()
         }
         cleanupUi()
         scheduleFinalSave()

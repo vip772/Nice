@@ -84,16 +84,15 @@ class ChatTimeStyleRuntime private constructor(private val context: FeatureConte
         applyStyle(timeView, bound, selected)
     }
     private fun applyStyle(view: TextView, bound: BoundTime, selected: Style) {
-        when (selected.mode) {
-            S.MODE_HIDDEN -> view.visibility = View.GONE
-            S.MODE_CUSTOM -> {
-                view.visibility = bound.nativeVisibility
-                view.text = if (bound.nativeVisibility == View.VISIBLE && bound.createTime > 0L) {
-                    val pattern = selected.pattern.ifBlank { S.DEFAULT_TIME_FORMAT }
-                    timeFormatter.format(bound.createTime, pattern, S.DEFAULT_TIME_FORMAT)
-                } else bound.nativeText
-            }
-            else -> { view.text = bound.nativeText; view.visibility = bound.nativeVisibility }
+        val visibility = if (selected.mode == S.MODE_HIDDEN) View.GONE else bound.nativeVisibility
+        if (view.visibility != visibility) view.visibility = visibility
+        if (selected.mode != S.MODE_HIDDEN) {
+            val text = if (selected.mode == S.MODE_CUSTOM && visibility == View.VISIBLE && bound.createTime > 0L) {
+                val pattern = selected.pattern.ifBlank { S.DEFAULT_TIME_FORMAT }
+                timeFormatter.format(bound.createTime, pattern, S.DEFAULT_TIME_FORMAT)
+            } else bound.nativeText
+            val current = view.text
+            if (current !is String || current != text) view.text = text
         }
         bound.styledText = view.text?.toString().orEmpty()
         bound.styledVisibility = view.visibility

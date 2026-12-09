@@ -409,7 +409,8 @@ public class NeatTextView extends View {
   protected void attachViewToParent(View child,int index,LayoutParams params){try{var method=ViewGroup.class.getDeclaredMethod("attachViewToParent",View.class,int.class,LayoutParams.class);Hooks.invoke(Hooks.installed.get(method),method,this,new Object[]{child,index,params},a->{View v=(View)a[0];if(v.getParent()!=null)throw new IllegalStateException("child already attached");int at=(Integer)a[1];children.add(at<0?children.size():at,v);v.parent(this);return null;});}catch(Throwable failure){Hooks.fail(failure);}}
  public void fixtureDetachView(View v){if(children.remove(v))v.parent(null);}
  public void onViewRemoved(View v){Hooks.call(ViewGroup.class,"onViewRemoved",View.class,this,v,a->null);}
- public int getChildCount(){return children.size();}public View getChildAt(int i){return children.get(i);}
+ public int fixtureChildCountReads;
+ public int getChildCount(){fixtureChildCountReads++;return children.size();}public View getChildAt(int i){return children.get(i);}
  @Override protected View findViewTraversal(int id){View own=super.findViewTraversal(id);if(own!=null)return own;for(View child:children){View match=child.findViewTraversal(id);if(match!=null)return match;}return null;}
 }''',
 "android/view/Window.java":'''package android.view;public class Window {
