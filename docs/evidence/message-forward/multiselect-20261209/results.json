@@ -1,0 +1,141 @@
+{
+  "base": "70e21f06e5575731a7e5a0fcf294b12191e0b723",
+  "version_name": "1.0.139",
+  "version_code": 148,
+  "branch": "dev",
+  "checks": {
+    "sdk-final": {
+      "command": "NICE_SDK_OUTPUT=$WORK/sdk-final python3 scripts/check_payment_page_sdk.py",
+      "returncode": 0,
+      "log": "sdk-final.log"
+    },
+    "voice-final": {
+      "command": "python3 scripts/check_voice_extension.py --sdk $WORK/sdk-final/runtime --work $WORK/voice-final",
+      "returncode": 0,
+      "log": "voice-final.log"
+    },
+    "swipe": {
+      "command": "NICE_SWIPE_SDK=$WORK/sdk-final/runtime NICE_SWIPE_INPUTS=$WORK/sdk-final/report/inputs.json NICE_SWIPE_WORK=$WORK/swipe python3 scripts/check_swipe_quote.py",
+      "returncode": 0,
+      "log": "swipe.log"
+    },
+    "project": {
+      "command": "python3 scripts/check_project.py",
+      "returncode": 0,
+      "log": "project.log"
+    },
+    "config": {
+      "command": "python3 $WORK/config_check.py (actual check_payment_restore_runtime.py plus fixed prior/current store rounds)",
+      "returncode": 0,
+      "log": "config.log"
+    }
+  },
+  "sdk": {
+    "verified_sources": 1030,
+    "changed_inputs": [],
+    "duplicate_classes": 0
+  },
+  "old_live_photo_negative_control": {
+    "command": "NICE_FORWARD_WORK=$WORK/before-live-work python3 scripts/check_forward.py --sdk $WORK/sdk/runtime",
+    "returncode": 1,
+    "failure": "Absent chat live-photo VFS candidate must not block the usable video",
+    "only_production_input_changed_after_old_control": [
+      "runtime/src/main/java/com/nice/mm/runtime/host/forward/ChatLivePhotoResolver.kt"
+    ],
+    "log": "before-live-fix.log"
+  },
+  "fixture_corrections": [
+    {
+      "returncode": 1,
+      "failure": "NoSuchMethodException: dm3.g0.onGYNetEnd(int,int,int,com.tencent.mm.network.y0,[B)",
+      "correction": "Use the complete scene completion signature with String",
+      "log": "voice-fixture-first.log",
+      "production_change": false
+    },
+    {
+      "returncode": 1,
+      "failure": "AssertionError: Official channel submits the next item after native completion",
+      "correction": "Drain the main and managed worker phases again after chained batch admission, then advance delayed callbacks after native completion",
+      "log": "voice.log",
+      "production_change": false
+    }
+  ],
+  "retained_switch": {
+    "previous": "70e21f06e5575731a7e5a0fcf294b12191e0b723",
+    "current": "worktree",
+    "feature": "message_forward.multi_moments_enabled",
+    "parent_feature": null,
+    "integer_feature": null,
+    "integer_value": null,
+    "formats": [
+      3,
+      3
+    ],
+    "minimum_published_compatible_baseline": null,
+    "cases": [
+      {
+        "enabled": false,
+        "path": "previous storage -> current",
+        "result": "PASS"
+      },
+      {
+        "enabled": false,
+        "path": "previous backup -> current",
+        "result": "PASS"
+      },
+      {
+        "enabled": false,
+        "path": "retained storage -> previous edit -> current",
+        "result": "PASS"
+      },
+      {
+        "enabled": false,
+        "path": "backup -> previous import/edit/export -> current import",
+        "result": "PASS"
+      },
+      {
+        "enabled": true,
+        "path": "previous storage -> current",
+        "result": "PASS"
+      },
+      {
+        "enabled": true,
+        "path": "previous backup -> current",
+        "result": "PASS"
+      },
+      {
+        "enabled": true,
+        "path": "retained storage -> previous edit -> current",
+        "result": "PASS"
+      },
+      {
+        "enabled": true,
+        "path": "backup -> previous import/edit/export -> current import",
+        "result": "PASS"
+      }
+    ],
+    "attachments_per_case": 4,
+    "boundary": "Real historical/current core, store/archive/media; Android/SQLite/AtomicFile/PNG/IPC doubles. Not coverage-install or device acceptance."
+  },
+  "global_resource_plan_unchanged": {
+    "features": 66,
+    "modifying": 532,
+    "handles": 1347,
+    "owned": 510,
+    "capabilities": 69,
+    "tasks": 147,
+    "entries": 22466,
+    "cacheBytes": 854835200,
+    "cacheLimit": 854867968,
+    "cacheHeadroom": 32768
+  },
+  "multi_snapshot_weight_limit_bytes": 4194304,
+  "device_boundary": "Screenshot does not establish exact errno or path. Device UI, actual messages/live photo, Android/R8, ART and performance not accepted by these local checks.",
+  "did_not_run": [
+    "Gradle",
+    "local APK build",
+    "WeChat UI",
+    "CI tracking"
+  ],
+  "backup_dir": "/storage/emulated/0/1-Nice备份/forward-multiselect-20261209"
+}

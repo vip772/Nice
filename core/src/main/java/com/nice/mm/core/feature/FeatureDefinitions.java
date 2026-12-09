@@ -215,7 +215,7 @@ public final class FeatureDefinitions {
             ChatToolbarSettings.ROUTE, ChatToolbarSettings.ENABLED, ChatToolbarSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 12,
             new FeatureBudget(1, 10, 3, 0, 1, 1, ChatToolbarSettings.STATE_BYTES, 2, 4, 0)), new FeatureDefinition(FeatureCategory.CHAT,
-            MessageForwardSettings.ID, "N转发", "聊天功能 N转发 消息 多选 收藏 朋友圈 分享 群发助手 标签 实况图片",
+            MessageForwardSettings.ID, "N转发", "聊天功能 N转发 消息 多选消息转发 收藏 朋友圈 分享 群发助手 标签 实况图片",
             MessageForwardSettings.ROUTE, MessageForwardSettings.CHAT_ENABLED, MessageForwardSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 64, MessageForwardSettings.ACTIVATION_SWITCHES,
             new FeatureBudget(22, 64, 24, 0, 4, 16, 4 * 1024 * 1024, 2, 4, 0)), new FeatureDefinition(FeatureCategory.CHAT,

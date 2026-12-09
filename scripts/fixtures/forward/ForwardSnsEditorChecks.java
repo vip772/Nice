@@ -171,6 +171,43 @@ public final class ForwardSnsEditorChecks {
         }
         System.out.println("PASS SNS image local VFS ENOENT/ENOTDIR fallback to loopback HTTP without error logging; EACCES, ordinary IOException and an already-open stream's ENOENT preserve logger throwable identity");
     }
+    static void missingChatLiveVideoCandidates() throws Throwable {
+        for (int mode=0;mode<6;mode++) try (var s=new Session(false)) {
+            s.enable();s.healthy();
+            var video=Files.createTempFile(s.app.getCacheDir().toPath(),"live-fallback-",".mp4");
+            Files.write(video,new byte[]{1,2,3});
+            String path="vfs://chat-live/optional";
+            try {
+                mq5.y0.live=new hm3.k(path,mode==2?path:video.toString());
+                android.media.MediaMetadataRetriever.duration="1240";
+                switch(mode){
+                    case 0,2 -> com.tencent.mm.vfs.z6.missingPath=path;
+                    case 1 -> com.tencent.mm.vfs.z6.notDirectoryPath=path;
+                    case 3 -> com.tencent.mm.vfs.z6.accessDeniedPath=path;
+                    case 4 -> com.tencent.mm.vfs.z6.ioFailurePath=path;
+                    case 5 -> com.tencent.mm.vfs.z6.readFailurePath=path;
+                }
+                var nativeImage=nativeText(41,1,"fixture");nativeImage.field_type=3;
+                var snapshot=new SelectedMessageSnapshot(41,3,"friend","","",1,null,"",0,"",0,nativeImage);
+                var live=new ChatLivePhotoResolver(s.host,logger(s)).resolve(snapshot);
+                if(mode<2) {
+                    check(live!=null&&live.getVideoPath().equals(video.toString())&&live.getDurationMillis()==1240,
+                        "Absent chat live-photo VFS candidate must not block the usable video");
+                } else check(live==null,"No usable video or genuine I/O failure returns to the image path");
+                if(mode<3) check(s.errors.isEmpty(),"Missing optional candidate must not report a lifecycle error");
+                else check(s.errors.size()==1&&s.errors.get(0)==com.tencent.mm.vfs.z6.lastFailure,
+                    "Permission, I/O and stream read failures remain reportable with original cause");
+                s.errors.clear();
+            } finally {
+                mq5.y0.live=null;android.media.MediaMetadataRetriever.duration=null;
+                com.tencent.mm.vfs.z6.missingPath=null;com.tencent.mm.vfs.z6.notDirectoryPath=null;
+                com.tencent.mm.vfs.z6.accessDeniedPath=null;com.tencent.mm.vfs.z6.ioFailurePath=null;
+                com.tencent.mm.vfs.z6.readFailurePath=null;com.tencent.mm.vfs.z6.lastFailure=null;
+                Files.deleteIfExists(video);
+            }
+        }
+        System.out.println("PASS chat live-photo VFS open ENOENT/ENOTDIR continue to the usable candidate, absent video uses image fallback, permission/read errors stay visible");
+    }
     static void videoAndRefreshFailure()throws Throwable {
         for(boolean fail:new boolean[]{false,true})try(var s=new Session(false)) {
             s.enable();s.healthy();var resolver=new SnsForwardContentResolver(s.host,logger(s));s.context.own(resolver);var editor=editor(s,resolver);
@@ -193,5 +230,5 @@ public final class ForwardSnsEditorChecks {
         }finally{reset();android.media.MediaMetadataRetriever.duration=null;}
         System.out.println("PASS video opens before local VFS wait, j7.p fallback and snsLocalId, same-page sight+thumb, partial native reset retains files until Activity destruction");
     }
-    public static void main(String[] args)throws Throwable {exactFieldsAndLocalId();immediateAndRefresh();cancelAndLate();missingVfsImageFallback();videoAndRefreshFailure();}
+    public static void main(String[] args)throws Throwable {exactFieldsAndLocalId();immediateAndRefresh();cancelAndLate();missingVfsImageFallback();missingChatLiveVideoCandidates();videoAndRefreshFailure();}
 }

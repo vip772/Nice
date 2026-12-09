@@ -65,7 +65,7 @@ internal class SelectedMessageModuleSender(
     ): SelectedMessageSendHandle? {
         com.nice.mm.runtime.host.HostEnvironment.requireWorker()
         if (closed || snapshots.isEmpty()) return null
-        val lease = sendBudget.acquire(snapshots.size, targetIds.size) ?: return null
+        val lease = sendBudget.acquire(snapshots, targetIds.size) ?: return null
         var accepted = false
         try {
             val messages = snapshots.filter { it.retransmit != null || it.voicePath.isNotBlank() }

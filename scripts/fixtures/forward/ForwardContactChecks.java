@@ -15,7 +15,7 @@ public final class ForwardContactChecks {
         if (!value) throw new AssertionError(label);
     }
 
-    private static Cursor cursor(List<String[]> rows, AtomicInteger closes, Runnable beforeNext) {
+    static Cursor cursor(List<String[]> rows, AtomicInteger closes, Runnable beforeNext) {
         int[] position = {-1};
         return (Cursor) Proxy.newProxyInstance(
                 ForwardContactChecks.class.getClassLoader(), new Class<?>[] {Cursor.class},

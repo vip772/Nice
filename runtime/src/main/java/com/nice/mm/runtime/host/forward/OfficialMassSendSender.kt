@@ -50,7 +50,7 @@ internal class OfficialMassSendSender(
     ): SelectedMessageSendHandle? {
         com.nice.mm.runtime.host.HostEnvironment.requireWorker()
         if (closed || !callbackHookInstalled) return null
-        val lease = sendBudget.acquire(snapshots.size, targetIds.size) ?: return null
+        val lease = sendBudget.acquire(snapshots, targetIds.size) ?: return null
         var accepted = false
         val prepared = ArrayList<PreparedSnapshot>()
         var fileLease: AutoCloseable? = null

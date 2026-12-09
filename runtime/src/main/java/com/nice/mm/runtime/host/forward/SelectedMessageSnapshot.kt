@@ -18,6 +18,12 @@ internal data class SelectedMessageSnapshot(
     /** The live host message is only kept for the current in-memory action. */
     val nativeMessage: Any? = null
 ) {
+    /** Charge retained models and strings, not the host object or media they reference. */
+    fun retainedWeight(): Long = 384L + 2L * (content.length.toLong() + sourceTalker.length +
+        imagePath.length + voicePath.length + voiceFileName.length +
+        (retransmit?.content?.length ?: 0) + (retransmit?.sourceTalker?.length ?: 0) +
+        (retransmit?.fileName?.length ?: 0))
+
     fun encode(): String {
         return JSONObject().apply {
             put("msgId", msgId)

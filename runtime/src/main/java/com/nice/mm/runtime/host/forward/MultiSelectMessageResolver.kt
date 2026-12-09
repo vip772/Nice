@@ -21,11 +21,13 @@ internal class MultiSelectMessageResolver(host: ForwardHost) {
         val result = ArrayList<Any>(list.size)
         for (entry in list) {
             if (entry == null || !messageType.isInstance(entry) ||
-                ((messageId.get(entry) as? Number)?.toLong() ?: 0L) <= 0L) return emptyList()
+                idOf(entry) <= 0L) return emptyList()
             result.add(entry)
         }
         return result
     }
+
+    fun idOf(message: Any): Long = (messageId.get(message) as? Number)?.toLong() ?: 0L
 
     fun component(root: Any?, type: Class<*>): Any? {
         if (type != componentType || !clickType.isInstance(root)) return null

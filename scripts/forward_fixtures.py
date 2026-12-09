@@ -32,11 +32,11 @@ def extend(fixtures):
     # Real 3180 hierarchy: onDestroy is inherited, never declared on MsgRetransmitUI.
     result['com/tencent/mm/ui/MMBaseActivity.java'] = 'package com.tencent.mm.ui;public class MMBaseActivity extends android.app.Activity {public void onDestroy(){}}'
     result['com/tencent/mm/ui/transmit/MsgRetransmitUI.java'] = result['com/tencent/mm/ui/transmit/MsgRetransmitUI.java'].replace('extends android.app.Activity', 'extends com.tencent.mm.ui.MMBaseActivity')
-    result['l51/l0.java'] = result['l51/l0.java'].replace('public String C2', 'public b0 x3(String talker,long id){return null;}public String C2')
+    result['l51/l0.java'] = result['l51/l0.java'].replace('public String C2', 'public b0 x3(String talker,long id){return mq5.y0.live==null?null:new b0();}public String C2')
     result.update({
         'l51/b0.java': 'package l51;public class b0 {}',
-        'hm3/k.java': 'package hm3;public class k {}',
-        'mq5/y0.java': 'package mq5;public class y0 {public static hm3.k a(com.tencent.mm.storage.e9 message,l51.b0 record){return null;}}',
+        'hm3/k.java': 'package hm3;public class k {private final String first,second;private int calls;public k(String first,String second){this.first=first;this.second=second;}public String a(){return calls++==0?first:second;}public String b(){return a();}}',
+        'mq5/y0.java': 'package mq5;public class y0 {public static hm3.k live;public static hm3.k a(com.tencent.mm.storage.e9 message,l51.b0 record){return live;}}',
         'dm3/y.java': 'package dm3;public class y {public int e,n,o,p,u,r;public String h,m;public byte[] y;}',
         'dm3/z.java': 'package dm3;public class z {public y Z0(String path,String contacts,int count,int mode){return new y();}}',
         'dm3/k0.java': 'package dm3;public class k0 {public static z cj(){return new z();}}',

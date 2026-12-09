@@ -8,6 +8,7 @@ import com.nice.mm.core.config.*;
 import com.nice.mm.core.feature.*;
 import com.nice.mm.core.host.HostCapabilities;
 import com.nice.mm.core.lifecycle.*;
+import com.nice.mm.runtime.config.ForwardPickerProtocol;
 import com.nice.mm.runtime.host.*;
 import com.nice.mm.runtime.host.forward.*;
 import com.nice.mm.runtime.features.forward.MessageForwardFeature;
@@ -66,6 +67,8 @@ public final class ForwardChecks {
     static void settings() throws Exception {
         var schema=ConfigSchema.standard();var def=FeatureDefinitions.all().stream().filter(d->d.id().equals(ID)).findFirst().orElseThrow();
         check(!def.enabledIn(schema.defaults()),"Default off");check(def.route().equals("message-forward"),"Searchable route");
+        check(MessageForwardSettings.MULTI_ENABLED.id().equals("message_forward.multi_moments_enabled"), "Retain the old persisted ID");
+        check(FeatureCatalog.search("多选消息转发").stream().anyMatch(e->e.id().equals(ID)), "Find the renamed setting in its existing N转发 page");
         for(int mask=0;mask<16;mask++){var values=new HashMap<String,Object>(schema.defaults());
             for(int i=0;i<4;i++){var key=MessageForwardSettings.ACTIVATION_SWITCHES.get(i);check(key.backupPolicy()==BackupPolicy.INCLUDE,"Included backup");values.put(key.id(),(mask&(1<<i))!=0);}
             check(def.enabledIn(values)==(mask!=0),"Four independent switches");
@@ -170,6 +173,15 @@ public final class ForwardChecks {
         check(completion.enter(),"Enter active work");completion.finish(0,1,true);check(calls.get()==0,"Stop deferred until exit");completion.leave();completion.finish(0,1,true);check(calls.get()==1&&!completion.enter(),"Exactly once and late entry denied");
         var first=new SelectedSendBudget();var lease=first.acquire(256,256);check(lease!=null,"Delivery envelope admitted");first.close();
         var next=new SelectedSendBudget();check(next.acquire(1,1)==null,"Closed generation still bills live envelope");check(lease.release()&&!lease.release(),"Lease idempotent");var free=next.acquire(1,1);check(free!=null,"Capacity restored after actual release");free.release();next.close();
+        var oldMulti=new SelectedSendBudget(); var newMulti=new SelectedSendBudget();
+        int units=(int)((SelectedSendBudget.MAX_MULTI_SNAPSHOT_BYTES-2*text("").retainedWeight())/4);
+        var max=List.of(text("x".repeat(units)),text(""));
+        check(max.stream().mapToLong(SelectedMessageSnapshot::retainedWeight).sum()==SelectedSendBudget.MAX_MULTI_SNAPSHOT_BYTES,"Exact multi-byte fixture");
+        check(oldMulti.acquire(List.of(text("x".repeat(units+1)),text("")),1)==null,"One code unit over the multi-byte limit refused");
+        var held=oldMulti.acquire(max,1);check(held!=null,"Exact multi-byte limit admitted");oldMulti.close();
+        var single=newMulti.acquire(List.of(text("single")),1);check(single!=null,"Multi-byte saturation does not charge single-message work");single.release();
+        check(newMulti.acquire(List.of(text("a"),text("b")),1)==null,"Retained multi-byte quota survives generation close until actual release");
+        held.release();var admitted=newMulti.acquire(List.of(text("a"),text("b")),1);check(admitted!=null,"Multi byte quota released");admitted.release();newMulti.close();
         System.out.println("PASS production completion gate and cross-sender/cross-generation outstanding work budget");
     }
     static void filesAndUi() throws Exception {
@@ -203,34 +215,116 @@ public final class ForwardChecks {
     static com.tencent.mm.storage.e9 nativeText(long id,long time,String text){
         var message=new com.tencent.mm.storage.e9();message.field_msgId=id;message.field_createTime=time;message.field_content=text;message.field_talker="friend";message.field_type=1;return message;
     }
-    static void multiMoments() throws Throwable {
-        for(int mode=0;mode<4;mode++)try(var s=new Session(false)) {
-            s.values.put(MessageForwardSettings.MULTI_MOMENTS_ENABLED.id(),true);s.apply();s.healthy();
-            var logger=(kotlin.jvm.functions.Function2<String,Throwable,Unit>)(label,error)->{if(error!=null)s.errors.add(error);return Unit.INSTANCE;};
-            var resolver=new SnsForwardContentResolver(s.host,logger);s.context.own(resolver);
-            var hooker=new MessageForwardHooker(s.host,resolver,logger);s.context.own(()->hooker.destroy());hooker.install();
-            var page=new Activity();page.setIntent(new Intent().putExtra("Chat_User","friend"));
-            onUi(()->{for(var cb:List.copyOf(s.app.lifecycle))cb.onActivityResumed(page);});
-            var owner=new com.tencent.mm.ui.chatting.component.n5();owner.d=List.of(nativeText(11,2,"second"),nativeText(10,1,"first"));owner.g=new com.tencent.mm.ui.chatting.component.l5(new com.tencent.mm.ui.chatting.component.b5());
-            com.tencent.mm.ui.chatting.component.b5.exits=0;com.tencent.mm.ui.chatting.component.b5.fail=mode==1;
-            com.tencent.mm.storage.e9.snapshotReads.set(0);com.tencent.mm.storage.e9.mainSnapshotReads.set(0);android.content.Context.launched=null;
-            Method click=owner.getClass().getMethod("onMMMenuItemSelected",android.view.MenuItem.class,int.class);
-            CountDownLatch entered=new CountDownLatch(1),release=new CountDownLatch(1);
-            if(mode==2){for(int j=0;j<4;j++)s.context.submit(()->{entered.countDown();while(release.getCount()>0)try{release.await();}catch(InterruptedException ignored){}});check(entered.await(2,TimeUnit.SECONDS),"Busy worker entered");}
-            if(mode==3)owner.d=Collections.nCopies(257,nativeText(12,1,"overflow"));
-            try {onUi(()->invoke(click,owner,new Object[]{item(0x48434d50),0}));if(mode==2)s.registry.close();}
-            finally{release.countDown();}
-            s.pump();
-            check(com.tencent.mm.storage.e9.mainSnapshotReads.get()==0,"No snapshot/database/media conversion in UI click");
-            if(mode==0){
-                check(com.tencent.mm.storage.e9.snapshotReads.get()==2,"All snapshots resolved by worker");
-                check(com.tencent.mm.ui.chatting.component.b5.exits==1,"Exit multi before editor");
-                check(android.content.Context.launched!=null&&"first\n\nsecond".equals(android.content.Context.launched.getStringExtra("Kdescription")),"Ordered editor content: "+(android.content.Context.launched==null?"null":android.content.Context.launched.getStringExtra("Kdescription"))+" errors="+s.errors);
-            }else check(android.content.Context.launched==null,"Exit failure, rejection/closed or overflow never launches editor");
-            check(((Set<?>)field(hooker,MessageForwardHooker.class,"pendingPreparations")).isEmpty(),"Preparation flags released");
-            s.errors.clear();
-        }finally{com.tencent.mm.ui.chatting.component.b5.fail=false;}
-        System.out.println("PASS multi-moments real hook/worker/UI chain, ordered snapshots, UI exit, exit failure, queue refusal/close and 257-selection refusal without launch or pending flags");
+    private static ForwardPickerChecks.Client openMulti(Session s, List<com.tencent.mm.storage.e9> selected) throws Throwable {
+        var page=new Activity();page.setIntent(new Intent().putExtra("Chat_User","friend"));
+        var m5=new com.tencent.mm.ui.chatting.component.m5();
+        var menu=new kj5.i4(page);
+        onUi(()->{
+            for(var cb:List.copyOf(s.app.lifecycle))cb.onActivityResumed(page);
+            invoke(m5.getClass().getMethod("onCreateMMMenu",kj5.i4.class),m5,new Object[]{menu});
+        });
+        var item=menu.findItem(0x48434d50);
+        check(item!=null&&"N转发".contentEquals(item.getTitle()),"Exact N转发 item on the native multi menu");
+        var owner=new com.tencent.mm.ui.chatting.component.n5();owner.d=selected;
+        owner.g=new com.tencent.mm.ui.chatting.component.l5(new com.tencent.mm.ui.chatting.component.b5());
+        com.tencent.mm.ui.chatting.component.b5.exits=0;
+        com.tencent.mm.storage.e9.snapshotReads.set(0);com.tencent.mm.storage.e9.mainSnapshotReads.set(0);
+        android.content.Context.launched=null;
+        onUi(()->invoke(owner.getClass().getMethod("onMMMenuItemSelected",android.view.MenuItem.class,int.class),owner,new Object[]{item,0}));
+        Intent launch=android.content.Context.launched;
+        if(launch==null)return null;
+        check("com.nice.mm.ForwardActivity".equals(launch.className),"Click starts existing N转发 panel, not the Moments editor");
+        check(com.tencent.mm.ui.chatting.component.b5.exits==1&&com.tencent.mm.storage.e9.snapshotReads.get()==0,
+            "Exit multi once, without reading or preparing payloads before a choice");
+        var client=new ForwardPickerChecks.Client(launch);client.request(0);
+        Bundle first=client.pages.get(0);
+        check("N转发".equals(first.getString("title")),"Real root page");
+        var commands=new ArrayList<>(List.of("转发到朋友圈","转发给好友","群发助手","转发至好友标签"));
+        if(selected.size()==1)commands.add(2,"分享");
+        check(commands.equals(first.getStringArrayList("titles")),"Available root actions, system share only for a single item");
+        return client;
     }
-    public static void main(String[] args) throws Throwable {settings();completionAndBudget();lifecycle();retransmitLifecycle();senders();filesAndUi();multiMoments();}
+    private static void select(ForwardPickerChecks.Client client, int index) {
+        var choice=new Bundle();choice.putInt("revision",client.revision);
+        choice.putIntegerArrayList("selected",new ArrayList<>(List.of(index)));
+        client.remote.send(ForwardPickerProtocol.SELECT,choice);Handler.drain();
+    }
+    private static void multiForward() throws Throwable {
+        for(int mode=0;mode<14;mode++)try(var s=new Session(true)) {
+            s.values.put(MessageForwardSettings.MULTI_ENABLED.id(),true);s.apply();s.healthy();
+            com.tencent.mm.modelbase.r1.sent.clear();
+            var second=nativeText(11,2,"second");var first=nativeText(10,1,"first");
+            if(mode==11)second.field_type=10000;
+            var selected=switch(mode){
+                case 1 -> List.of(first);
+                case 3 -> Collections.nCopies(257,first);
+                case 9 -> Collections.nCopies(256,first);
+                default -> List.of(second,first);
+            };
+            com.tencent.mm.ui.chatting.component.b5.fail=mode==2;
+            var client=openMulti(s,selected);
+            if(mode==2||mode==3){check(client==null,"Failed exit or oversized selection never opens a panel");s.errors.clear();continue;}
+            check(client!=null,"Multi-only switch opens a panel without enabling single chat forwarding");
+            var panel=android.content.Context.launched;
+            check(com.tencent.mm.modelbase.r1.sent.isEmpty(),"Click alone sends nothing");
+            if(mode==0) {
+                select(client,0);s.pump();
+                check(com.tencent.mm.storage.e9.snapshotReads.get()==2,"All snapshots resolved on worker, after the explicit Moments choice");
+                check("com.tencent.mm.plugin.sns.ui.SnsUploadUI".equals(android.content.Context.launched.className)
+                    &&"first\n\nsecond".equals(android.content.Context.launched.getStringExtra("Kdescription")),"Ordered batch in native Moments editor");
+            } else if(mode==13) {
+                var entered=new CountDownLatch(1);var release=new CountDownLatch(1);
+                for(int i=0;i<4;i++)s.context.submit(()->{entered.countDown();try{release.await();}catch(InterruptedException interrupted){Thread.currentThread().interrupt();}});
+                try {
+                    check(entered.await(2,TimeUnit.SECONDS),"Shared worker saturated");
+                    select(client,0);
+                } finally {release.countDown();}
+                s.pump();
+                check(android.content.Context.launched==panel&&com.tencent.mm.storage.e9.snapshotReads.get()==0,
+                    "Rejected preparation starts neither snapshot work nor editor");
+                check(s.errors.size()==1&&s.errors.get(0) instanceof RejectedExecutionException,"Quota refused and contained");
+                s.errors.clear();
+            } else if((mode>=5&&mode<=8)||mode>=10) {
+                kh5.z.reader=(sql,args)->{
+                    if(sql.contains("FROM img_flag"))return null;
+                    if(sql.contains("FROM ContactLabel"))return ForwardContactChecks.cursor(
+                        List.<String[]>of(new String[]{"1","测试标签"}),new AtomicInteger(),()->{});
+                    if(!sql.contains("rcontact"))return null;
+                    return ForwardContactChecks.cursor(args[0].isEmpty()?List.<String[]>of(new String[]{"friend","Friend","1"}):List.of(),new AtomicInteger(),()->{});
+                };
+                if(mode==7||mode==10){select(client,2);client.request(0);check("选择群发通道".equals(client.pages.get(client.pages.size()-1).getString("title")),"Existing mass-send channel page");select(client,mode==10?1:0);}
+                else select(client,mode==8?3:1);
+                s.pump();client.request(0);
+                check((mode==8?"选择好友标签":mode==7?"选择群发对象":mode==10?"选择官方群发好友":"选择转发对象").equals(client.pages.get(client.pages.size()-1).getString("title")),"Existing recipient picker");
+                check(com.tencent.mm.modelbase.r1.sent.isEmpty()&&com.tencent.mm.storage.e9.snapshotReads.get()==0,"Recipient picker never sends or reads payloads before confirmation");
+                if(mode==6)second.field_msgId=99;
+                if(mode==12)client.action(ForwardPickerProtocol.DISMISS,client.revision);
+                select(client,0);s.pump();
+                if(mode==10){
+                    var end=dm3.g0.class.getMethod("onGYNetEnd",int.class,int.class,int.class,String.class,com.tencent.mm.network.y0.class,byte[].class);
+                    for(int i=0;i<2;i++){
+                        // The first worker prepares the batch, then the Handler admits a second worker to send.
+                        s.pump();
+                        check(com.tencent.mm.modelbase.r1.sent.size()==i+1,"Official channel next item="+i+", submitted="+com.tencent.mm.modelbase.r1.sent.size()+", errors="+s.errors);
+                        var scene=(dm3.g0)com.tencent.mm.modelbase.r1.sent.get(i);scene.info.e=199;
+                        invoke(end,scene,new Object[]{0,0,0,"",null,new byte[0]});s.pump();
+                        if(i==0){Handler.expire();s.pump();}
+                    }
+                }
+                boolean rejected=mode==6||mode==11||mode==12;
+                for(int i=0;i<8&&!rejected&&com.tencent.mm.modelbase.r1.sent.size()<2;i++){Handler.expire();s.pump();}
+                check(com.tencent.mm.modelbase.r1.sent.size()==(rejected?0:2),"Confirmed batch submits both; stale, unsupported or canceled selection submits neither");
+            } else {
+                if(mode==4){s.values.put(MessageForwardSettings.MULTI_ENABLED.id(),false);s.apply();}
+                else client.action(ForwardPickerProtocol.DISMISS,client.revision);
+                select(client,0);s.pump();
+                check(android.content.Context.launched==panel&&com.tencent.mm.storage.e9.snapshotReads.get()==0&&com.tencent.mm.modelbase.r1.sent.isEmpty(),
+                    "Cancel/disable rejects late choices and leaves no worker payload");
+            }
+            check(com.tencent.mm.storage.e9.mainSnapshotReads.get()==0,"No snapshot/database/media work inside UI hook");
+            if(mode==4)check(s.errors.isEmpty(),"Disable cleans the session");else s.healthy();
+        }finally{kh5.z.reader=null;com.tencent.mm.ui.chatting.component.b5.fail=false;}
+        System.out.println("PASS actual multi N转发 panel and menu, 256/257 selections, original Moments order, direct/module and official mass/label confirmation, unsupported and stale batch rejection, cancel/disable and no worker reads on click");
+    }
+    public static void main(String[] args) throws Throwable {settings();completionAndBudget();lifecycle();retransmitLifecycle();senders();filesAndUi();multiForward();}
 }

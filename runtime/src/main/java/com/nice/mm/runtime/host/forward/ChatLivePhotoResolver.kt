@@ -2,10 +2,11 @@ package com.nice.mm.runtime.host.forward
 
 import com.nice.mm.core.feature.FeatureContext
 import android.media.MediaMetadataRetriever
-import org.luckypray.dexkit.query.FindMethod
-import org.luckypray.dexkit.query.matchers.MethodMatcher
+import android.system.ErrnoException
+import android.system.OsConstants
+import com.nice.mm.core.host.HostReflection
 import java.io.File
-import java.io.FileOutputStream
+import java.io.FileNotFoundException
 import java.io.InputStream
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
@@ -135,7 +136,7 @@ internal class ChatLivePhotoResolver(
             current = current.superclass
         }
         for (candidate in candidates) {
-            val path = materializeVideo(candidate, msgId) ?: continue
+            val path = materializeVideo(candidate) ?: continue
             val metadata = videoMetadata(path) ?: continue
             return ChatLivePhotoMedia(
                 path,
@@ -148,11 +149,17 @@ internal class ChatLivePhotoResolver(
         return null
     }
 
-    private fun materializeVideo(path: String, msgId: Long): String? {
+    private fun materializeVideo(path: String): String? {
         val direct = File(path)
         if (direct.isFile && direct.length() > 0L) return direct.absolutePath
         return host.disk.materialize(path, "live", 100L * 1024 * 1024) {
-            com.nice.mm.core.host.HostReflection.invoke(vfsRead, null, path) as? InputStream
+            try {
+                HostReflection.invoke(vfsRead, null, path) as? InputStream
+            } catch (failure: FileNotFoundException) {
+                // An absent optional VFS candidate should not stop the remaining video candidates.
+                val errno = (failure.cause as? ErrnoException)?.errno
+                if (errno == OsConstants.ENOENT || errno == OsConstants.ENOTDIR) null else throw failure
+            }
         }.takeIf { it.isNotBlank() }
     }
     private val vfsRead = host.targets.type("com.tencent.mm.vfs.z6").getDeclaredMethod("E", String::class.java).apply { isAccessible = true }
