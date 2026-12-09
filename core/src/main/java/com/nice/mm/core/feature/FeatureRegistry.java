@@ -61,7 +61,14 @@ public final class FeatureRegistry implements AutoCloseable {
         installers.put(definition.id(), installer);
         controllers.put(definition.id(), controller);
     }
+    public interface InstallObserver {
+        void beginInstall(String id);
+        void endInstall(String id, FeatureController.State state);
+    }
     public synchronized void apply(Map<String, ?> input, long hostVersion) {
+        apply(input, hostVersion, null);
+    }
+    public synchronized void apply(Map<String, ?> input, long hostVersion, InstallObserver observer) {
         Map<String, Object> config = schema.validate(input);
         started = true;
         long observedInvalidation = invalidationRevision.get();
@@ -81,10 +88,17 @@ public final class FeatureRegistry implements AutoCloseable {
             for (SettingKey<?> key : definition.settings()) settings.put(key.id(), config.get(key.id()));
             Map<String, Object> snapshot = Map.copyOf(settings);
             if (!sameInstallation(definition, snapshot, applied.get(definition.id()))) controller.close();
-            if (controller.enable(session -> installers.get(definition.id()).install(
-                    new FeatureContext(definition, snapshot, session, resources,
-                            failure -> errors.accept(definition.id(), failure)))))
-                applied.put(definition.id(), snapshot);
+            boolean traced = observer != null && controller.state() != FeatureController.State.ENABLED;
+            if (traced) observer.beginInstall(definition.id());
+            boolean enabled;
+            try {
+                enabled = controller.enable(session -> installers.get(definition.id()).install(
+                        new FeatureContext(definition, snapshot, session, resources,
+                                failure -> errors.accept(definition.id(), failure))));
+            } finally {
+                if (traced) observer.endInstall(definition.id(), controller.state());
+            }
+            if (enabled) applied.put(definition.id(), snapshot);
             else {
                 applied.remove(definition.id());
                 failed = true;

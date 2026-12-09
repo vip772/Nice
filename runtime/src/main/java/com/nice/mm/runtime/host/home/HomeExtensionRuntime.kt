@@ -1,5 +1,6 @@
 package com.nice.mm.runtime.host.home
 
+import com.nice.mm.runtime.platform.ColdStartProbe
 import com.nice.mm.core.feature.MonetPalette.Role
 import com.nice.mm.runtime.host.monet.MonetUiTheme
 import android.app.Activity
@@ -411,6 +412,8 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
                     refreshing = true
                     try {
                         render()
+                        if (ColdStartProbe.observing() && root.childCount != 0)
+                            ColdStartProbe.visible(ColdStartProbe.Surface.HOME_EXTENSION, root)
                     } catch (error: Throwable) {
                         HomeLog.e("[Nice:HomeExtension] 刷新失败", error)
                     } finally {

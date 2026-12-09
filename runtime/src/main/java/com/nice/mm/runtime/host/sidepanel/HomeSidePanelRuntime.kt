@@ -1,5 +1,6 @@
 package com.nice.mm.runtime.host.sidepanel
 
+import com.nice.mm.runtime.platform.ColdStartProbe
 import android.app.Activity
 import android.graphics.Color
 import android.graphics.Rect
@@ -412,6 +413,7 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
             val title = host.findViewById<View>(titleId) ?: return
             if (!replacedTitles.containsKey(title)) replacedTitles[title] = title.visibility
             if (title.visibility != View.INVISIBLE) title.visibility = View.INVISIBLE
+            if (ColdStartProbe.observing()) header?.let { ColdStartProbe.visible(ColdStartProbe.Surface.HOME_HEADER, it) }
         }
 
         private fun updateScrollableTitle() {

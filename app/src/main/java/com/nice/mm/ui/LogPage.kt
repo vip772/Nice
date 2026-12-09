@@ -51,6 +51,9 @@ internal fun LogPage(model: SettingsModel, modifier: Modifier) {
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            OutlinedButton(onClick = model::armColdStartProbe, enabled = !model.busy, modifier = Modifier.fillMaxWidth()) {
+                Text("准备一次冷启动采证")
+            }
             OutlinedButton(onClick = model::reload, enabled = !model.busy, modifier = Modifier.fillMaxWidth()) {
                 Text("刷新日志")
             }

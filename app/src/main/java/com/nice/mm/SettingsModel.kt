@@ -840,6 +840,12 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
     fun updateLoggingEnabled(enabled: Boolean) = operate(if (enabled) "日志已开启" else "日志已关闭") {
         store.update(ConfigSchema.LOGGING_ENABLED.id(), enabled)
     }
+    fun armColdStartProbe() = operate("已准备：请在 5 分钟内强行停止并打开主微信", blocking = false,
+        status = false, refreshConfiguration = false) {
+        val result = getApplication<Application>().contentResolver
+            .call(ConfigStore.URI, "arm-cold-start-probe", null, null) ?: error("采证准备失败")
+        check(result.getBoolean("ok")) { "采证准备失败" }
+    }
     fun clearLogs() = operate("日志已清空", blocking = false, status = true, refreshConfiguration = false) {
         val result = getApplication<Application>().contentResolver
             .call(ConfigStore.URI, "clear-logs", null, null) ?: error("日志清空失败")

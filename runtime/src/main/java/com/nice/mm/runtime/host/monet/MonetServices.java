@@ -1,5 +1,6 @@
 package com.nice.mm.runtime.host.monet;
 
+import com.nice.mm.runtime.platform.ColdStartProbe;
 import android.app.Activity;
 import android.app.Application;
 import android.content.ComponentCallbacks;
@@ -4084,6 +4085,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             view.setBackground(copy); view.setPadding(l,t,r,b);
             copy.setState(view.getDrawableState());
             if (view.getBackground() != copy) state.background = null;
+            else if (ColdStartProbe.observing()) ColdStartProbe.background(ColdStartProbe.Surface.HOME_MONET, view, copy);
         } finally { writing--; }
     }
 

@@ -1,5 +1,6 @@
 package com.nice.mm.runtime.host.homebar
 
+import com.nice.mm.runtime.platform.ColdStartProbe
 import android.app.Activity
 import android.app.Application
 import android.content.Context
@@ -374,6 +375,7 @@ class HomeBarOwner private constructor(
                     // attachment/layout callbacks; the guard prevents those callbacks re-entering this
                     // method and recursively recreating the same Compose composition.
                     ui?.mounted()
+                    if (ColdStartProbe.observing()) ColdStartProbe.visible(ColdStartProbe.Surface.HOME_BAR, bar)
                 }
                 if (!active()) return
                 val visibility = if (floating) View.GONE else View.VISIBLE

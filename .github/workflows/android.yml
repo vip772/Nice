@@ -30,7 +30,7 @@ jobs:
       - name: Architecture and lifecycle checks
         run: python3 scripts/check_project.py
       - name: Restore fixed signing key
-        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/diagnostic/nice-cold-start-20261209'))
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -45,10 +45,16 @@ jobs:
           test -n "$ANDROID_KEY_PASSWORD"
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/nice-release.jks"
           keytool -exportcert -keystore "$RUNNER_TEMP/nice-release.jks" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" -file "$RUNNER_TEMP/nice-release.der"
+          if [ "$GITHUB_REF" = 'refs/heads/diagnostic/nice-cold-start-20261209' ]; then
+            test "$(sha256sum "$RUNNER_TEMP/nice-release.der" | cut -d ' ' -f 1)" = '77046c708b90285ec8ee195499d9a1c6acb99b6ad9b782ce0357ed6ede240d35' || {
+              printf '%s\n' 'Installed Nice signer mismatch; diagnostic APK will not be uploaded.' >&2
+              exit 1
+            }
+          fi
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/nice-release.jks" >> "$GITHUB_ENV"
           echo "EXPECTED_SIGNER_SHA256=$(sha256sum "$RUNNER_TEMP/nice-release.der" | cut -d ' ' -f 1)" >> "$GITHUB_ENV"
       - name: Restore private homepage weather configuration
-        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/diagnostic/nice-cold-start-20261209'))
         env:
           NICE_WEATHER_CONFIGURATION: ${{ secrets.NICE_WEATHER_CONFIGURATION }}
         shell: bash
@@ -70,14 +76,14 @@ jobs:
         if: success() && env.ANDROID_KEYSTORE_PATH != ''
         uses: actions/upload-artifact@v4
         with:
-          name: Nice-release
+          name: ${{ github.ref == 'refs/heads/diagnostic/nice-cold-start-20261209' && 'Nice-cold-start-probe' || 'Nice-release' }}
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
       - name: Upload R8 mapping
         if: success() && env.ANDROID_KEYSTORE_PATH != ''
         uses: actions/upload-artifact@v4
         with:
-          name: Nice-release-mapping
+          name: ${{ github.ref == 'refs/heads/diagnostic/nice-cold-start-20261209' && 'Nice-cold-start-probe-mapping' || 'Nice-release-mapping' }}
           path: app/build/outputs/mapping/release/mapping.txt
           if-no-files-found: error
       - name: Remove signing material

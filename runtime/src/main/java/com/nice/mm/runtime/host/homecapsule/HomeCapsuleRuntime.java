@@ -1,5 +1,6 @@
 package com.nice.mm.runtime.host.homecapsule;
 
+import com.nice.mm.runtime.platform.ColdStartProbe;
 import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
@@ -360,6 +361,7 @@ public final class HomeCapsuleRuntime implements DeferredCleanup, java.util.func
             if (!row.getClipToOutline()) row.setClipToOutline(true);
             size(row);
             if (shadow != null) shadow.attach(list);
+            if (ColdStartProbe.observing()) ColdStartProbe.visible(ColdStartProbe.Surface.HOME_LIST, row);
         }
 
         private void size(View row) {

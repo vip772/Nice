@@ -5,6 +5,7 @@ import android.database.Cursor;
 import android.net.Uri;
 import android.os.*;
 import com.nice.mm.core.config.ConfigCodec;
+import com.nice.mm.runtime.platform.ColdStartProbe;
 import java.io.IOException;
 import java.util.Objects;
 
@@ -22,6 +23,10 @@ public final class ConfigProvider extends ContentProvider {
         }
         try {
             switch (method) {
+                case "arm-cold-start-probe":
+                    if (!self) throw new SecurityException("Private diagnostic activation");
+                    ColdStartTicket.arm(context);
+                    Bundle armed = new Bundle(); armed.putBoolean("ok", true); return armed;
                 case "report":
                     if (self || extras == null) throw new SecurityException("Host report required");
                     new ConfigStore(context).report(extras);
@@ -118,7 +123,11 @@ public final class ConfigProvider extends ContentProvider {
                 case MemberTitleConfigProtocol.METHOD:
                     return new ConfigStore(context).updateMemberTitle(MemberTitleConfigProtocol.decode(extras));
                 case "snapshot":
-                    return new ConfigStore(context).hostSnapshot();
+                    Bundle snapshot = new ConfigStore(context).hostSnapshot();
+                    if (!self && extras != null && snapshot.getBoolean("ok")
+                            && ColdStartTicket.claim(context, extras.getLong(ColdStartProbe.REQUEST)))
+                        snapshot.putBoolean(ColdStartProbe.ARMED, true);
+                    return snapshot;
                 default: throw new IllegalArgumentException("Unsupported method");
             }
         } catch (IOException | android.database.sqlite.SQLiteException | java.util.concurrent.RejectedExecutionException failure) {

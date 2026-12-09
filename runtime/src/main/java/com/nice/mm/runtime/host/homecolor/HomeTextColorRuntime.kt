@@ -1,4 +1,6 @@
 package com.nice.mm.runtime.host.homecolor
+
+import com.nice.mm.runtime.platform.ColdStartProbe
 import android.app.Activity
 import android.app.Application
 import android.content.Context
@@ -913,6 +915,10 @@ class HomeTextColorRuntime private constructor(
                 }
             }
             owner.invalidate()
+            if (ColdStartProbe.observing()) {
+                if (textView != null) ColdStartProbe.text(ColdStartProbe.Surface.HOME_TEXT, textView, appliedColors.defaultColor)
+                else ColdStartProbe.visible(ColdStartProbe.Surface.HOME_TEXT, owner)
+            }
             return true
         } catch (error: Throwable) {
             if (owner.getTag(TAG_STATE) == null) {

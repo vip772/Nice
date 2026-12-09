@@ -1,5 +1,6 @@
 package com.nice.mm.runtime.host.immersive
 
+import com.nice.mm.runtime.platform.ColdStartProbe
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -4282,6 +4283,8 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             snapshot.appliedBitmap = bitmap
             snapshot.appliedOpacity = opacity
             snapshot.slot = slot
+            if (ColdStartProbe.observing() && slot == BackgroundBeautySettings.Slot.WECHAT && view.background === applied)
+                ColdStartProbe.background(ColdStartProbe.Surface.HOME_BACKGROUND, view, applied)
         } finally {
             surfaceMutationDepth--
         }

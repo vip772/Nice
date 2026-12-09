@@ -11,6 +11,7 @@ import com.nice.mm.core.lifecycle.ControlScheduler;
 import com.nice.mm.runtime.config.ConfigConnectionReceiver;
 import com.nice.mm.runtime.config.ConfigStore;
 import com.nice.mm.runtime.entry.SettingsEntry;
+import com.nice.mm.runtime.platform.ColdStartProbe;
 import io.github.libxposed.api.XposedInterface;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -32,6 +33,8 @@ public final class HostRuntime implements AutoCloseable {
             new com.nice.mm.core.lifecycle.ErrorBudget(TimeUnit.SECONDS.toNanos(5));
     private final long startupNanos = System.nanoTime();
     private long configMillis, featureMillis;
+    private long firstSnapshotAttempt;
+    private int snapshotAttempts;
     private long version;
     private volatile boolean observing;
     private volatile boolean configurationUnavailable = true;
@@ -163,7 +166,14 @@ public final class HostRuntime implements AutoCloseable {
                 context.getContentResolver().registerContentObserver(ConfigStore.URI, false, observer);
                 observing = true;
             }
-            Bundle reply = context.getContentResolver().call(ConfigStore.URI, "snapshot", null, null);
+            Bundle request = null;
+            if (awaitingInitialConfiguration && version == 3180L && ColdStartProbe.forRuntime(reportStartedElapsed) == null) {
+                if (firstSnapshotAttempt == 0L) firstSnapshotAttempt = android.os.SystemClock.elapsedRealtimeNanos();
+                snapshotAttempts++;
+                request = new Bundle();
+                request.putLong(ColdStartProbe.REQUEST, reportStartedElapsed);
+            }
+            Bundle reply = context.getContentResolver().call(ConfigStore.URI, "snapshot", null, request);
             if (reply == null || !reply.getBoolean("ok")) throw new IllegalStateException("Configuration unavailable");
             byte[] bytes = reply.getByteArray("config");
             if (bytes == null) throw new IllegalStateException("Configuration absent");
@@ -176,6 +186,14 @@ public final class HostRuntime implements AutoCloseable {
             if (!inviteEpoch.accepts(nextInviteEpoch)) throw new IllegalStateException("Invalid invitation epoch");
             configuration.put(inviteEpoch.id(), nextInviteEpoch);
             configMillis = elapsedMillis(configStart);
+            if (request != null && reply.getBoolean(ColdStartProbe.ARMED)) {
+                try {
+                    ColdStartProbe.start(reportStartedElapsed, firstSnapshotAttempt,
+                            android.os.SystemClock.elapsedRealtimeNanos(), snapshotAttempts);
+                } catch (RuntimeException unavailable) { /* Diagnostics do not reject a valid config. */ }
+            }
+            var probe = ColdStartProbe.forRuntime(reportStartedElapsed);
+            if (probe != null) probe.phase("apply_begin");
             long featureStart = System.nanoTime();
             String nextPaymentEpoch = reply.getString("paymentEpoch", "");
             if (paymentEpoch != null && !paymentEpoch.equals(nextPaymentEpoch))
@@ -190,10 +208,15 @@ public final class HostRuntime implements AutoCloseable {
             }
             if (closed.get()) { com.nice.mm.runtime.host.monet.MonetUiTheme.clear(); return false; }
             dpiConfiguration.latch(configuration);
-            features.apply(configuration, version);
+            if (probe != null) probe.phase("registry_begin");
+            if (probe == null) features.apply(configuration, version);
+            else features.apply(configuration, version, probe);
+            if (probe != null) probe.phase("registry_end");
             com.nice.mm.runtime.host.menugrid.MessageMenuGridRuntime.configure(configuration);
             com.nice.mm.runtime.host.entryvisibility.EntryVisibilityRuntime.configure(configuration);
+            if (probe != null) probe.phase("configure_palette_begin");
             if (version == 3180L) com.nice.mm.runtime.host.monet.MonetServices.configurePalette(context, configuration);
+            if (probe != null) probe.phase("configure_palette_end");
             com.nice.mm.runtime.host.homebar.HomeBarOwner.configure(configuration);
             com.nice.mm.runtime.host.chattime.ChatTimeStyleRuntime.configure(configuration);
             com.nice.mm.runtime.host.chattoolbar.ChatToolbarRuntime.configure(configuration);
@@ -213,6 +236,7 @@ public final class HostRuntime implements AutoCloseable {
                 recoverySignals.resetRetryWindow();
             }
             featureMillis = elapsedMillis(featureStart);
+            if (probe != null) probe.phase("apply_end");
             if (groupLeaveCleanupPending)
                 reportError("group_leave_monitor.cleanup", new java.io.IOException("Invitation count cleanup pending"));
             if (!closed.get()) publishStatus();
@@ -345,6 +369,8 @@ public final class HostRuntime implements AutoCloseable {
     }
     @Override public void close() {
         if (!closed.compareAndSet(false, true)) return;
+        var probe = ColdStartProbe.forRuntime(reportStartedElapsed);
+        if (probe != null) probe.finish();
         com.nice.mm.runtime.host.monet.MonetUiTheme.clear();
         control.close();
     }
