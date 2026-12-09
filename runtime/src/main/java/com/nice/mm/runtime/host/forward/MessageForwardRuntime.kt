@@ -17,6 +17,10 @@ import java.util.concurrent.atomic.AtomicBoolean
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.FeatureInvocation
 import com.nice.mm.core.feature.MessageForwardSettings as S
+import com.nice.mm.runtime.host.forward.MultiSelectMessageResolver.ForwardSource
+
+private typealias ForwardSelectionSend = (List<String>, Int, String) -> Unit
+
 internal class MessageForwardHooker(
     private val host: ForwardHost,
     private val snsResolver: SnsForwardContentResolver,
@@ -30,6 +34,7 @@ internal class MessageForwardHooker(
     private val loadingDialogs = ConcurrentHashMap.newKeySet<ForwardUi.DialogHandle>()
     private val activeSends = ConcurrentHashMap.newKeySet<SelectedMessageSendHandle>()
     private val main = ForwardHandler(context)
+    private val multiSends = MultiMessageForward(host, main)
     private val hookedMethods = Collections.newSetFromMap(ConcurrentHashMap<Method, Boolean>())
     private val bindingsByItem = Collections.synchronizedMap(WeakHashMap<MenuItem, MessageBinding>())
     private val bindingsByGroup = ConcurrentHashMap<Int, MessageBinding>()
@@ -65,6 +70,7 @@ internal class MessageForwardHooker(
             }
         }
         if (context.setting(S.MULTI_ENABLED)) {
+            host.multiResolver.warmForward()
             val create = checkNotNull(host.multi.menuCreateMethod(context, logger))
             val click = checkNotNull(host.multi.menuClickMethod(context, logger))
             val exit = checkNotNull(host.multi.multiSelectExitMethod(context, click, logger))
@@ -102,6 +108,7 @@ internal class MessageForwardHooker(
         pendingPreparations.clear()
         activeSends.forEach { runCatching { it.stopPending() } }
         activeSends.clear()
+        multiSends.close()
         resources.close()
         hookedMethods.clear()
         main.removeCallbacksAndMessages(null)
@@ -181,49 +188,35 @@ internal class MessageForwardHooker(
 
         val activity = currentActivity() ?: return
         if (!host.sameAccount()) return
-        val selected = host.multiResolver.resolve(param.receiver())
+        val selected = host.multiResolver.captureForward(param.receiver())
         if (selected.isEmpty()) {
-            toast(activity, "部分选中消息无法读取")
+            toast(activity, "未找到选中的消息")
             return
         }
-        val ids = LongArray(selected.size) { host.multiResolver.idOf(selected[it]) }
-        val talker = host.currentTalker()
         val exitTarget = host.multiUi.resolveExitTarget(param.receiver(), exitMethod, logger)
         if (exitTarget == null || !exitTarget.exit(logger)) {
             toast(activity, "无法退出多选状态，请稍后重试")
             return
         }
-        // The picker owns only the captured references. Resolve payloads on the worker
-        // after an action (and, for sending, recipient confirmation) is chosen.
         runCatching {
-            showActions(activity, true, selected.size == 1) { moments ->
-                loadMultiSnapshots(selected, ids, talker, moments)
+            val share = selected.singleOrNull()?.let { source ->
+                { shareMessage(activity) { resolveSelected(source, false) } }
             }
+            showActions(activity, { prepareChatMoments(activity) { prepareSelectedMoments(activity, selected) } },
+                { targets, channel, title -> multiSends.start(activity, selected, targets, channel, title) }, share)
         }.onFailure { toast(activity, "无法打开N转发面板") }
     }
 
-    private fun loadMultiSnapshots(
-        selected: List<Any>, ids: LongArray, talker: String, moments: Boolean
-    ): List<SelectedMessageSnapshot> {
-        com.nice.mm.runtime.host.HostEnvironment.requireWorker()
-        if (!host.sameAccount() || (talker.isNotEmpty() && talker != host.currentTalker())) return emptyList()
-        val snapshots = ArrayList<SelectedMessageSnapshot>(selected.size)
-        var bytes = 0L
-        for ((index, message) in selected.withIndex()) {
-            if (!context.isActive() || Thread.currentThread().isInterrupted ||
-                host.multiResolver.idOf(message) != ids[index]) return emptyList()
-            val snapshot = (if (moments) SelectedMessageSnapshot.fromNativeForMoments(host, message)
-                else SelectedMessageSnapshot.fromNative(host, message)) ?: return emptyList()
-            if (snapshot.msgId != ids[index] || (talker.isNotEmpty() && snapshot.sourceTalker != talker)) return emptyList()
-            if (!moments && selected.size > 1) {
-                bytes += snapshot.retainedWeight()
-                if (bytes > SelectedSendBudget.MAX_MULTI_SNAPSHOT_BYTES) return emptyList()
-            }
-            snapshots.add(snapshot)
-        }
-        if (!host.sameAccount()) return emptyList()
-        snapshots.sortWith(compareBy<SelectedMessageSnapshot> { it.createTime }.thenBy { it.msgId })
-        return snapshots
+    private fun resolveSelected(source: ForwardSource, moments: Boolean): SelectedMessageSnapshot? {
+        if (!host.sameAccount() || !host.multiResolver.isCurrent(source)) return null
+        return SelectedMessageSnapshot.fromSelected(host, checkNotNull(source.message), source.talker, moments)
+            ?.takeIf { it.msgId == source.id && host.multiResolver.isCurrent(source) }
+    }
+
+    private fun prepareSelectedMoments(activity: Activity, selected: List<ForwardSource>): MomentsPreparation {
+        momentsCombinationError(selected.map { WeChatMessageTypes.normalize(it.type) })?.let { return MomentsPreparation(error = it) }
+        val ordered = selected.sortedWith(compareBy<ForwardSource> { it.time }.thenBy { it.id })
+        return prepareMomentsIntent(activity, ordered.size) { index -> resolveSelected(ordered[index], true) }
     }
 
     private fun addFavoriteForwardMenu(param: FeatureInvocation) {
@@ -746,44 +739,45 @@ internal class MessageForwardHooker(
 
     private fun showActions(activity: Activity, snapshot: SelectedMessageSnapshot) {
         val supportsForwarding = snapshot.retransmit != null || snapshot.voicePath.isNotBlank()
-        val single = listOf(snapshot)
-        showActions(activity, supportsForwarding, supportsForwarding) { single }
+        val send: ForwardSelectionSend? = if (supportsForwarding) { targets, channel, title ->
+            sendSnapshot(activity, snapshot, targets, channel, title)
+        } else null
+        val share: (() -> Unit)? = if (supportsForwarding) ({ shareMessage(activity) { snapshot } }) else null
+        showActions(activity, { prepareChatMoments(activity) { prepareMomentsIntent(activity, 1) { snapshot } } }, send, share)
     }
 
     private fun showActions(
-        activity: Activity, supportsForwarding: Boolean, supportsShare: Boolean,
-        snapshots: (moments: Boolean) -> List<SelectedMessageSnapshot>
+        activity: Activity, moments: () -> Unit, send: ForwardSelectionSend?, share: (() -> Unit)?
     ) {
-        val general = { snapshots(false) }
         val actions = buildList<Pair<String, () -> Unit>> {
-            add("转发到朋友圈" to { prepareChatMoments(activity) { snapshots(true) } })
-            if (supportsForwarding) {
-                add("转发给好友" to { chooseDirectTargets(activity, general) })
-                if (supportsShare) add("分享" to { shareMessage(activity, general) })
-                add("群发助手" to { chooseMassSendChannel(activity, general) })
-                add("转发至好友标签" to { chooseLabels(activity, general) })
+            add("转发到朋友圈" to moments)
+            if (send != null) add("转发给好友" to { chooseDirectTargets(activity, send) })
+            if (share != null) add("分享" to share)
+            if (send != null) {
+                add("群发助手" to { chooseMassSendChannel(activity, send) })
+                add("转发至好友标签" to { chooseLabels(activity, send) })
             }
         }
         host.ui.showChoices(activity, MENU_TITLE, "", actions.map { it.first to "" },
             onSelected = { actions[it].second() }, onDismiss = {})
     }
 
-    private fun shareMessage(activity: Activity, snapshots: () -> List<SelectedMessageSnapshot>) {
+    private fun shareMessage(activity: Activity, source: () -> SelectedMessageSnapshot?) {
         submitPreparation {
-            val snapshot = snapshots().singleOrNull()
+            val snapshot = source()
             if (snapshot == null) toast(activity, "选中消息无法分享")
             else systemShare.share(activity, snapshot)?.let { toast(activity, it) }
         }
     }
 
-    private fun prepareChatMoments(activity: Activity, snapshots: () -> List<SelectedMessageSnapshot>) {
+    private fun prepareChatMoments(activity: Activity, prepare: () -> MomentsPreparation) {
         if (closed) return
         val canceled = AtomicBoolean(false)
         pendingPreparations.add(canceled)
         if (!submitPreparation {
             val result = runCatching {
                 if (closed || canceled.get()) throw InterruptedException()
-                prepareMomentsIntent(activity, snapshots())
+                prepare()
             }
             pendingPreparations.remove(canceled)
             main.post {
@@ -800,19 +794,36 @@ internal class MessageForwardHooker(
     }
 
     private fun prepareMomentsIntent(
-        activity: Activity,
-        snapshots: List<SelectedMessageSnapshot>
+        activity: Activity, count: Int, snapshotAt: (Int) -> SelectedMessageSnapshot?
     ): MomentsPreparation {
-        if (snapshots.isEmpty()) return MomentsPreparation(error = "未找到选中的消息")
-        val types = snapshots.map { WeChatMessageTypes.normalize(it.type) }
-        momentsCombinationError(types)?.let { return MomentsPreparation(error = it) }
-
-        val text = snapshots.asSequence()
-            .map(::momentsDescription)
-            .filter { it.isNotBlank() }
-            .joinToString("\n\n")
-        val imageItems = snapshots.asSequence()
-            .filter { WeChatMessageTypes.normalize(it.type) == WeChatMessageTypes.IMAGE }
+        val description = StringBuilder()
+        val photos = ArrayList<SelectedMessageSnapshot>()
+        var videoSnapshot: SelectedMessageSnapshot? = null
+        for (index in 0 until count) {
+            if (closed || Thread.currentThread().isInterrupted) throw InterruptedException()
+            val snapshot = snapshotAt(index) ?: return MomentsPreparation(error = "第 ${index + 1} 条消息无法读取")
+            val type = WeChatMessageTypes.normalize(snapshot.type)
+            if (type == WeChatMessageTypes.IMAGE) {
+                if (photos.size == MAX_MOMENTS_IMAGES) return MomentsPreparation(error = "朋友圈最多选择 $MAX_MOMENTS_IMAGES 张图片")
+                photos.add(snapshot)
+            }
+            if (type in MOMENTS_VIDEO_TYPES) {
+                if (videoSnapshot != null) return MomentsPreparation(error = "朋友圈一次只能选择一个视频")
+                videoSnapshot = snapshot
+            }
+            if (videoSnapshot != null && photos.isNotEmpty()) return MomentsPreparation(error = "图片和视频不能同时转发到朋友圈")
+            val line = momentsDescription(snapshot)
+            if (line.isNotBlank()) {
+                // The native editor takes one Intent, not a stream; bound the caption, not the selection.
+                if (description.length + line.length + 2 > 128 * 1024) {
+                    return MomentsPreparation(error = "朋友圈配文太长，无法交给微信编辑器")
+                }
+                if (description.isNotEmpty()) description.append("\n\n")
+                description.append(line)
+            }
+        }
+        val text = description.toString()
+        val imageItems = photos
             .map { snapshot ->
                 val imagePath = host.mediaFiles.image(snapshot)
                 val livePhoto = chatLivePhotoResolver.resolve(snapshot)
@@ -825,11 +836,7 @@ internal class MessageForwardHooker(
                     liveVideoSizeBytes = livePhoto?.sizeBytes ?: 0L
                 )
             }
-            .toList()
         val images = imageItems.map { it.imagePath }
-        val videoSnapshot = snapshots.firstOrNull {
-            WeChatMessageTypes.normalize(it.type) in MOMENTS_VIDEO_TYPES
-        }
         val video = videoSnapshot?.let(::resolveSelectedVideoPath).orEmpty()
         if (images.any { !File(it).isFile }) {
             return MomentsPreparation(error = "部分选中图片文件不存在")
@@ -1048,24 +1055,18 @@ internal class MessageForwardHooker(
         }
     }
 
-    private fun chooseDirectTargets(activity: Activity, snapshots: () -> List<SelectedMessageSnapshot>) {
+    private fun chooseDirectTargets(activity: Activity, send: ForwardSelectionSend) {
         showContacts(
             activity = activity,
             friendsOnly = false,
             title = "选择转发对象",
             confirmText = "转发"
         ) { targets ->
-            sendSnapshots(
-                activity,
-                snapshots,
-                targets.map { it.id },
-                host.coordinator.CHANNEL_MODULE,
-                "转发给好友"
-            )
+            send(targets.map { it.id }, host.coordinator.CHANNEL_MODULE, "转发给好友")
         }
     }
 
-    private fun chooseMassSendChannel(activity: Activity, snapshots: () -> List<SelectedMessageSnapshot>) {
+    private fun chooseMassSendChannel(activity: Activity, send: ForwardSelectionSend) {
         host.ui.showChoices(
             activity = activity,
             title = "选择群发通道",
@@ -1088,22 +1089,16 @@ internal class MessageForwardHooker(
                     title = if (official) "选择官方群发好友" else "选择群发对象",
                     confirmText = "发送"
                 ) { targets ->
-                    sendSnapshots(activity, snapshots, targets.map { it.id }, channel, "群发助手")
+                    send(targets.map { it.id }, channel, "群发助手")
                 }
             },
             onDismiss = {}
         )
     }
 
-    private fun chooseLabels(activity: Activity, snapshots: () -> List<SelectedMessageSnapshot>) {
+    private fun chooseLabels(activity: Activity, send: ForwardSelectionSend) {
         chooseLabelTargets(activity) { targetIds ->
-            sendSnapshots(
-                activity,
-                snapshots,
-                targetIds,
-                host.coordinator.CHANNEL_MODULE,
-                "转发至好友标签"
-            )
+            send(targetIds, host.coordinator.CHANNEL_MODULE, "转发至好友标签")
         }
     }
 
@@ -1139,15 +1134,11 @@ internal class MessageForwardHooker(
         }
     }
 
-    private fun sendSnapshots(
-        activity: Activity, snapshots: () -> List<SelectedMessageSnapshot>, targetIds: List<String>, channel: Int, title: String
+    private fun sendSnapshot(
+        activity: Activity, snapshot: SelectedMessageSnapshot, targetIds: List<String>, channel: Int, title: String
     ) {
-        var prepared = emptyList<SelectedMessageSnapshot>()
-        startSend(activity, targetIds, title, {
-            prepared = snapshots()
-            if (prepared.isEmpty()) "部分选中消息不可转发、已失效或超出容量"
-            else host.coordinator.snapshotValidationError(channel, prepared)
-        }) { targets, complete ->
+        val prepared = listOf(snapshot)
+        startSend(activity, targetIds, title, { host.coordinator.snapshotValidationError(channel, prepared) }) { targets, complete ->
             host.coordinator.enqueueScheduledSnapshots(channel, prepared, targets, onComplete = complete)
         }
     }

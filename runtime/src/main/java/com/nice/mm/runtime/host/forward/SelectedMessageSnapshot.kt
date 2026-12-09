@@ -87,24 +87,42 @@ internal data class SelectedMessageSnapshot(
             return fromNativeInternal(host, nativeMessage, momentsOnly = true)
         }
 
+        fun fromSelected(host: ForwardHost, nativeMessage: Any, talker: String, momentsOnly: Boolean): SelectedMessageSnapshot? =
+            fromNativeInternal(host, nativeMessage, momentsOnly, talker)
+
         private fun fromNativeInternal(
             host: ForwardHost,
             nativeMessage: Any,
-            momentsOnly: Boolean
+            momentsOnly: Boolean,
+            selectedTalker: String? = null
         ): SelectedMessageSnapshot? {
             val msgId = messageId(nativeMessage)
             if (msgId <= 0L) return null
-            val stored = runCatching { host.messageStore()?.getMessageById(msgId) }.getOrNull()
+            val stored = runCatching {
+                if (selectedTalker == null) host.getMessageById(msgId) else host.messageById(msgId, selectedTalker)
+            }.getOrNull()
             val message = stored ?: messageFromNative(nativeMessage, msgId) ?: return null
+            if (selectedTalker != null && message.talker != selectedTalker) return null
             if (!momentsOnly && (message.isSystem() || message.isRecalled() || message.isVoip() ||
                 message.isRedPacket() || message.isTransfer()
             )) return null
 
+            return snapshot(host, nativeMessage, message, momentsOnly)
+        }
+
+        /** Use the already re-read current row; multi-select must never send a stale UI copy. */
+        fun fromCurrentSelection(host: ForwardHost, nativeMessage: Any, message: WeChatMessage, appType: Int?): SelectedMessageSnapshot? =
+            snapshot(host, nativeMessage, message, momentsOnly = false, currentSelection = true, appType = appType)
+
+        private fun snapshot(host: ForwardHost, nativeMessage: Any, message: WeChatMessage, momentsOnly: Boolean,
+            currentSelection: Boolean = false, appType: Int? = null): SelectedMessageSnapshot? {
             if (message.isVoice()) {
                 val fileName = voiceFileName(message)
-                val path = fileName.takeIf { it.isNotBlank() }
-                    ?.let { host.media()?.voices()?.resolvePath(nativeMessage, it) }
-                    .orEmpty()
+                val path = fileName.takeIf { it.isNotBlank() }?.let {
+                    val voices = host.media()?.voices()
+                    if (currentSelection) voices?.resolveSelectedPath(nativeMessage, it)
+                    else voices?.resolvePath(nativeMessage, it)
+                }.orEmpty()
                 val available = File(path).isFile
                 if (!momentsOnly && (fileName.isBlank() || !available)) return null
                 val duration = if (available) {
@@ -133,10 +151,7 @@ internal data class SelectedMessageSnapshot(
                 )
             }
 
-            val payload = host.payloads.build(
-                message,
-                nativeMessage
-            )
+            val payload = host.payloads.build(message, nativeMessage, currentSelection, appType)
             if (payload == null && !momentsOnly) return null
             return SelectedMessageSnapshot(
                 msgId = message.msgId,

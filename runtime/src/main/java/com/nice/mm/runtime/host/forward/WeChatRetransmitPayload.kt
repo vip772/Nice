@@ -17,20 +17,25 @@ data class WeChatRetransmitPayload(
 internal class WeChatRetransmitPayloadFactory(private val host: ForwardHost) {
     fun build(
         message: WeChatMessage,
-        nativeMessage: Any?
+        nativeMessage: Any?,
+        currentSelection: Boolean = false,
+        verifiedAppType: Int? = null
     ): WeChatRetransmitPayload? {
         val normalizedType = WeChatMessageTypes.normalize(message.type)
-        val appMessage = isRetransmittableAppMessage(message)
-        val content = retransmitContent(message, appMessage)
+        val appMessage = if (currentSelection) verifiedAppType != null else isRetransmittableAppMessage(message)
+        val content = if (currentSelection && !appMessage && message.isGroupChat() && message.isIncoming()) {
+            message.bodyContent()
+        } else if (currentSelection && message.isText()) message.content
+        else retransmitContent(message, appMessage)
         val fileName = when {
-            message.isImage() -> resolveImagePath(message, nativeMessage).orEmpty()
+            message.isImage() -> resolveImagePath(message, nativeMessage, currentSelection).orEmpty()
             message.isVideo() || normalizedType == 62 -> resolveVideoPath(message).orEmpty()
             else -> message.imagePath.orEmpty()
         }
         val retrType = when {
             appMessage -> {
                 if (content.isBlank()) return null
-                retransmitTypeForAppMsg(message)
+                retransmitTypeForAppMsg(verifiedAppType ?: message.appMsgType())
             }
             message.isText() -> {
                 if (content.isBlank()) return null
@@ -65,16 +70,17 @@ internal class WeChatRetransmitPayloadFactory(private val host: ForwardHost) {
             retrType = retrType,
             msgFromScene = if (appMessage) 1 else 2,
             fileName = fileName,
-            length = parseVideoLength(content)
+            length = if (!currentSelection || normalizedType == 43 || normalizedType == 62) parseVideoLength(content) else 0
         )
     }
 
     private fun resolveImagePath(
         message: WeChatMessage,
-        nativeMessage: Any?
+        nativeMessage: Any?,
+        currentSelection: Boolean
     ): String? {
         val tokens = imagePathTokens(message, nativeMessage)
-        val nativeCandidates = imageNativeMessageCandidates(message.msgId, nativeMessage)
+        val nativeCandidates = imageNativeMessageCandidates(message, nativeMessage, currentSelection)
         val imageApi = host.images
         val nativePaths = LinkedHashSet<String>()
         for (candidate in nativeCandidates) {
@@ -104,7 +110,7 @@ internal class WeChatRetransmitPayloadFactory(private val host: ForwardHost) {
             ?: token
     }
 
-    private fun imageNativeMessageCandidates(msgId: Long, source: Any?): List<Any> {
+    private fun imageNativeMessageCandidates(message: WeChatMessage, source: Any?, currentSelection: Boolean): List<Any> {
         val result = ArrayList<Any>()
         val visited = Collections.newSetFromMap(IdentityHashMap<Any, Boolean>())
         fun add(candidate: Any?) {
@@ -113,7 +119,10 @@ internal class WeChatRetransmitPayloadFactory(private val host: ForwardHost) {
                 if (visited.add(value)) result += value
             }
         }
-        add(runCatching { host.nativeMessageById(msgId, host.currentTalker()) }.getOrNull())
+        add(runCatching {
+            if (currentSelection) host.nativeMessageFor(message)
+            else host.nativeMessageById(message.msgId, message.talker.ifBlank { host.currentTalker() })
+        }.getOrNull())
         add(source)
         return result
     }
@@ -197,8 +206,8 @@ internal class WeChatRetransmitPayloadFactory(private val host: ForwardHost) {
         }
     }
 
-    private fun retransmitTypeForAppMsg(message: WeChatMessage): Int {
-        return when (message.appMsgType()) {
+    private fun retransmitTypeForAppMsg(subtype: Int): Int {
+        return when (subtype) {
             57 -> 2
             16 -> 14
             19, 24 -> 10

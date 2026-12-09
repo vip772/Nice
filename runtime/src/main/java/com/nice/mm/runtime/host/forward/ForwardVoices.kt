@@ -49,14 +49,34 @@ internal class ForwardVoices(private val host: ForwardHost) {
     fun resolvePath(nativeMessage: Any, fileName: String): String {
         HostEnvironment.requireWorker()
         if (!host.sameAccount() || fileName.isBlank()) return ""
-        val resolved = runCatching {
-            val target = HostReflection.invoke(service, null, messagePathContract)
-            if (!messagePath.declaringClass.isInstance(target) ||
-                !messagePath.parameterTypes[0].isInstance(nativeMessage)) return@runCatching ""
-            HostReflection.invoke(messagePath, target, nativeMessage, fileName, false) as? String ?: ""
-        }.getOrDefault("")
+        val resolved = originalPath(nativeMessage, fileName)
         return if (resolved.length in 1..4096 && File(resolved).isFile) resolved else resolvePath(fileName)
     }
+
+    private val selectedFiles by lazy { ForwardPathFiles(host, "voice-source", MAX_BYTES) }
+
+    /** Multi-select owns this temporary source only until the existing sender acquires its file lease. */
+    fun resolveSelectedPath(nativeMessage: Any, fileName: String): String {
+        HostEnvironment.requireWorker()
+        if (!host.sameAccount() || fileName.length !in 1..255 || fileName.isBlank() ||
+            fileName == "." || fileName == ".." || fileName.any { it == '/' || it == '\\' || it == ':' || it.isISOControl() }) return ""
+        val extension = when {
+            fileName.endsWith(".spx", true) || fileName.endsWith(".speex", true) || fileName.startsWith("spx_") -> ".spx"
+            fileName.endsWith(".silk", true) || fileName.endsWith(".slk", true) || fileName.startsWith("silk_") -> ".silk"
+            else -> ".voice"
+        }
+        fun readable(path: String): String = selectedFiles.materialize(path, extension).takeIf {
+            it.isNotBlank() && File(it).length() in 1..MAX_BYTES
+        }.orEmpty()
+        return readable(originalPath(nativeMessage, fileName)).ifBlank { readable(resolvePath(fileName)) }
+    }
+
+    private fun originalPath(nativeMessage: Any, fileName: String): String = runCatching {
+        val target = HostReflection.invoke(service, null, messagePathContract)
+        if (!messagePath.declaringClass.isInstance(target) ||
+            !messagePath.parameterTypes[0].isInstance(nativeMessage)) return@runCatching ""
+        HostReflection.invoke(messagePath, target, nativeMessage, fileName, false) as? String ?: ""
+    }.getOrDefault("")
 
     fun storedDurationMillis(fileName: String): Int {
         HostEnvironment.requireWorker()

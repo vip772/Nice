@@ -106,12 +106,14 @@ internal class SelectedMessagesRuntimeCoordinator(private val host: ForwardHost,
         }
     }
 
+    @JvmOverloads
     fun enqueueScheduledSnapshots(
         channel: Int,
         snapshots: List<SelectedMessageSnapshot>,
         targetIds: List<String>,
         targetIntervalSeconds: Int = 0,
         itemIntervalSeconds: Int = 0,
+        originalApp: Boolean = false,
         onComplete: (success: Int, total: Int, canceled: Boolean) -> Unit
     ): SelectedMessageSendHandle? {
         HostEnvironment.requireWorker()
@@ -132,6 +134,7 @@ internal class SelectedMessagesRuntimeCoordinator(private val host: ForwardHost,
                 targets,
                 targetIntervalSeconds,
                 itemIntervalSeconds,
+                originalApp,
                 onComplete
             )
         }

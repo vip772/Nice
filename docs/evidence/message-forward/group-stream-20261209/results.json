@@ -1,0 +1,72 @@
+{
+  "base": "6e14c15d4f2051781396fcca3657de9ff610c997",
+  "branch": "dev",
+  "version": "1.0.139 / 148",
+  "delivery": "local worktree; unstaged; not committed or pushed",
+  "checks": {
+    "sdk": {
+      "command": "NICE_SDK_OUTPUT=$WORK/sdk python3 scripts/check_payment_page_sdk.py",
+      "returncode": 0,
+      "log": "sdk.log"
+    },
+    "project": {
+      "command": "python3 scripts/check_project.py",
+      "returncode": 0,
+      "log": "project.log"
+    },
+    "voice-final": {
+      "command": "python3 scripts/check_voice_extension.py --sdk $WORK/sdk/runtime --work $WORK/voice-final",
+      "returncode": 0,
+      "log": "voice-final.log"
+    },
+    "swipe": {
+      "command": "NICE_SWIPE_SDK=$WORK/sdk/runtime NICE_SWIPE_INPUTS=$WORK/sdk/report/inputs.json NICE_SWIPE_WORK=$WORK/swipe python3 scripts/check_swipe_quote.py",
+      "returncode": 0,
+      "log": "swipe.log"
+    },
+    "focused": {
+      "command": "JDK17 javac --release 17 current ForwardChecks.java, then java ForwardChecks against the same SDK and compiled native/platform fixtures",
+      "returncode": 0,
+      "log": "focused.log"
+    }
+  },
+  "sdk_production_inputs": 1031,
+  "sdk_input_drift": 0,
+  "old_sdk_controls": {
+    "before-group": {
+      "log": "before-group.log",
+      "returncode": 1,
+      "expected_failure": "Group text is routed by captured source, not stale Activity talker"
+    },
+    "before-long": {
+      "log": "before-long.log",
+      "returncode": 1,
+      "expected_failure": "No Nice item-count rejection at multi menu"
+    }
+  },
+  "earlier_fixture_compile_failure": {
+    "log": "voice.log",
+    "returncode": 1,
+    "reason": "Java switch fixture empty list inferred List<?>; explicit List<e9> corrected without production change"
+  },
+  "resource_plan_unchanged": {
+    "features": 66,
+    "modifying": 532,
+    "handles": 1347,
+    "owned": 510,
+    "capabilities": 69,
+    "tasks": 147,
+    "entries": 22466,
+    "cacheBytes": 854835200,
+    "cacheLimit": 854867968,
+    "cacheHeadroom": 32768
+  },
+  "device_boundary": "Previous group-only symptom reported by user; local controlled group mismatch reproduced, device-specific cause not proven. New group media delivery, Android/R8, ART and long-run metrics not yet accepted.",
+  "excluded": [
+    "Gradle",
+    "APK build",
+    "WeChat UI operation",
+    "CI tracking"
+  ],
+  "backup_dir": "/storage/emulated/0/1-Nice备份/forward-group-stream-20261209"
+}

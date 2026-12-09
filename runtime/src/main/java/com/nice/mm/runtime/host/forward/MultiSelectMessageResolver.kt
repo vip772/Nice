@@ -14,6 +14,32 @@ internal class MultiSelectMessageResolver(host: ForwardHost) {
     private val owner: Field = HostReflection.findField(linkType, "d").apply { check(type == componentType) }
     private val messageId: Field = HostReflection.findField(messageType, "field_msgId")
 
+    /** The source belongs to n5's selected row, not the last resumed Activity. */
+    internal data class ForwardSource(val message: Any?, val id: Long, val talker: String, val time: Long, val type: Int)
+
+    private val forwardFields = lazy {
+        listOf("field_talker", "field_createTime", "field_type").map { HostReflection.findField(messageType, it) }
+    }
+
+    fun warmForward() { forwardFields.value }
+
+    fun captureForward(root: Any?): List<ForwardSource> {
+        if (!clickType.isInstance(root)) return emptyList()
+        val list = selected.get(root) as? List<*> ?: return emptyList()
+        val (talker, time, type) = forwardFields.value
+        return list.map { item ->
+            if (item == null || !messageType.isInstance(item)) ForwardSource(null, 0, "", Long.MAX_VALUE, 0)
+            else ForwardSource(item, idOf(item), talker.get(item) as? String ?: "",
+                time.getLong(item), type.getInt(item))
+        }
+    }
+
+    fun isCurrent(source: ForwardSource): Boolean {
+        val item = source.message ?: return false
+        return source.id > 0 && source.talker.isNotBlank() && idOf(item) == source.id &&
+            forwardFields.value[0].get(item) == source.talker && forwardFields.value[2].getInt(item) == source.type
+    }
+
     fun resolve(root: Any?): List<Any> {
         if (!clickType.isInstance(root)) return emptyList()
         val list = selected.get(root) as? List<*> ?: return emptyList()

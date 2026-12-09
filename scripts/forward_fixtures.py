@@ -142,4 +142,24 @@ public class SnsUploadUI$10 implements android.view.MenuItem.OnMenuItemClickList
     result['android/system/ErrnoException.java'] = 'package android.system;public class ErrnoException extends Exception {public final int errno;public ErrnoException(String functionName,int value){super(functionName+":"+value);errno=value;}}'
     result['com/tencent/mm/vfs/z6.java'] = result['com/tencent/mm/vfs/z6.java'].replace('public static java.io.InputStream E(String p){', 'public static volatile java.util.concurrent.CountDownLatch entered,release;\npublic static final java.util.concurrent.atomic.AtomicInteger activeReads=new java.util.concurrent.atomic.AtomicInteger(),maxReads=new java.util.concurrent.atomic.AtomicInteger();\npublic static volatile String missingPath,notDirectoryPath,accessDeniedPath,ioFailurePath,readFailurePath;\npublic static volatile Throwable lastFailure;\nprivate static java.io.FileNotFoundException missing(String path,int errno){var failure=new java.io.FileNotFoundException(path);failure.initCause(new android.system.ErrnoException("open",errno));lastFailure=failure;return failure;}\npublic static java.io.InputStream E(String p) throws java.io.IOException {\n if(p.equals(missingPath))throw missing(p,android.system.OsConstants.ENOENT);\n if(p.equals(notDirectoryPath))throw missing(p,android.system.OsConstants.ENOTDIR);\n if(p.equals(accessDeniedPath))throw missing(p,android.system.OsConstants.EACCES);\n if(p.equals(ioFailurePath)){var failure=new java.io.IOException("fixture VFS I/O");lastFailure=failure;throw failure;}\n if(p.equals(readFailurePath)){var failure=missing(p,android.system.OsConstants.ENOENT);return new java.io.InputStream(){public int read()throws java.io.IOException{throw failure;}public int read(byte[] b,int o,int n)throws java.io.IOException{throw failure;}};}\n if(p.startsWith("vfs://sns")) {\n  if(android.os.Looper.myLooper()==android.os.Looper.getMainLooper())throw new AssertionError("Media read on UI");\n  int active=activeReads.incrementAndGet();maxReads.accumulateAndGet(active,Math::max);\n  try{if(entered!=null)entered.countDown();var gate=release;while(gate!=null&&gate.getCount()>0)try{gate.await();}catch(InterruptedException ignored){}}\n  finally{activeReads.decrementAndGet();}\n }\n')
     result['android/graphics/BitmapFactory.java'] = 'package android.graphics;public class BitmapFactory {public static class Options {public boolean inJustDecodeBounds;public int outWidth,outHeight;}public static Bitmap decodeFile(String path,Options options){options.outWidth=64;options.outHeight=64;return null;}}'
+    # Opt the reviewed native stored-emoji dispatch into mixed-group forwarding checks.
+    result['ph5/n0.java'] = result['ph5/n0.java'].replace('if(type==rn3.u0.class)',
+        'if(type==com.tencent.mm.feature.emoji.b0.class)return new com.tencent.mm.feature.emoji.b0();if(type==rn3.u0.class)')
+    result['com/tencent/mm/feature/emoji/b0.java'] = result['com/tencent/mm/feature/emoji/b0.java'].replace(
+        'b72.h fj(){throw new AssertionError();}', 'b72.h fj(){return new b72.h();}')
+    result['com/tencent/mm/storage/emotion/EmojiInfo.java'] = result['com/tencent/mm/storage/emotion/EmojiInfo.java'].replace(
+        'EmojiInfo(String path){throw new AssertionError();}', 'EmojiInfo(String path){}')
+    result['b72/h.java'] = """package b72;public class h {
+      public static final java.util.List<String> submitted=new java.util.concurrent.CopyOnWriteArrayList<>();
+      public com.tencent.mm.storage.emotion.EmojiInfo N(String md5){
+        if(!"0123456789abcdef0123456789abcdef".equals(md5))return null;
+        var info=new com.tencent.mm.storage.emotion.EmojiInfo("");info.field_md5=md5;info.field_size=16;
+        info.field_type=2;info.field_content="";return info;
+      }
+      public String v(){throw new AssertionError("Unselected emoji file import");}
+      public void Y(String talker,com.tencent.mm.storage.emotion.EmojiInfo info,com.tencent.mm.storage.e9 msg,p95.d ready,int flags){
+        if(android.os.Looper.myLooper()==android.os.Looper.getMainLooper())throw new AssertionError("Emoji I/O on main");
+        submitted.add(talker+":"+info.field_md5);
+      }
+    }"""
     return result

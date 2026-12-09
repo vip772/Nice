@@ -144,10 +144,13 @@ internal class ForwardHost @JvmOverloads constructor(val context: FeatureContext
     }
     fun nativeMessageById(id: Long, chat: String): Any? {
         val message = messageById(id, chat) ?: return null
-        if (message.msgSvrId <= 0) return null
-        val result = HostReflection.invoke(storedMessage, storage.get(), chat, message.msgSvrId) ?: return null
-        return result.takeIf { (KavaReflector.readField(it, "field_msgId") as? Number)?.toLong() == id &&
-            (KavaReflector.readField(it, "field_talker") as? String) == chat }
+        return nativeMessageFor(message)
+    }
+    fun nativeMessageFor(message: WeChatMessage): Any? {
+        if (message.msgSvrId <= 0 || !sameAccount()) return null
+        val result = HostReflection.invoke(storedMessage, storage.get(), message.talker, message.msgSvrId) ?: return null
+        return result.takeIf { (KavaReflector.readField(it, "field_msgId") as? Number)?.toLong() == message.msgId &&
+            (KavaReflector.readField(it, "field_talker") as? String) == message.talker }
     }
     fun messageById(id: Long, chat: String): WeChatMessage? {
         HostEnvironment.requireWorker()

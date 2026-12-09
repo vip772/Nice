@@ -66,12 +66,12 @@ internal class ForwardVideos(private val host: ForwardHost) {
 }
 
 /** The shared feature disk owner retains handed-off files through the native Activity lifetime. */
-private class ForwardPathFiles(private val host: ForwardHost, private val kind: String, private val maximum: Long) {
+internal class ForwardPathFiles(private val host: ForwardHost, private val kind: String, private val maximum: Long) {
     private val open: Method = host.targets.type("com.tencent.mm.vfs.z6").getDeclaredMethod("E", String::class.java).apply {
         check(InputStream::class.java.isAssignableFrom(returnType) && java.lang.reflect.Modifier.isStatic(modifiers))
         isAccessible = true
     }
-    fun materialize(path: String): String = host.disk.materialize(path, kind, maximum) {
+    fun materialize(path: String, extension: String = ""): String = host.disk.materialize(path, kind, maximum, extension) {
         runCatching { HostReflection.invoke(open, null, path) as? InputStream }.getOrNull()
     }
 }

@@ -29,15 +29,10 @@ internal class SelectedMessageModuleSender(
         targetIds: List<String>,
         targetIntervalSeconds: Int = 0,
         itemIntervalSeconds: Int = 0,
+        originalApp: Boolean = false,
         onComplete: ((success: Int, total: Int, canceled: Boolean) -> Unit)? = null
     ): SelectedMessageSendHandle? {
-        return enqueueInternal(
-            snapshots,
-            targetIds,
-            targetIntervalSeconds,
-            itemIntervalSeconds,
-            onComplete
-        )
+        return enqueueInternal(snapshots, targetIds, targetIntervalSeconds, itemIntervalSeconds, onComplete, originalApp)
     }
 
     fun enqueueMassSend(
@@ -61,7 +56,8 @@ internal class SelectedMessageModuleSender(
         targetIds: List<String>,
         targetIntervalSeconds: Int,
         itemIntervalSeconds: Int,
-        onComplete: ((success: Int, total: Int, canceled: Boolean) -> Unit)?
+        onComplete: ((success: Int, total: Int, canceled: Boolean) -> Unit)?,
+        originalApp: Boolean = false
     ): SelectedMessageSendHandle? {
         com.nice.mm.runtime.host.HostEnvironment.requireWorker()
         if (closed || snapshots.isEmpty()) return null
@@ -97,7 +93,8 @@ internal class SelectedMessageModuleSender(
                 },
                 fileLease = host.disk.retain(messages.flatMap { listOf(it.retransmit?.fileName.orEmpty(), it.voicePath, it.imagePath) }),
                 targetDelayMillis = targetDelayMillis,
-                itemDelayMillis = itemDelayMillis
+                itemDelayMillis = itemDelayMillis,
+                originalApp = originalApp
             )
             synchronized(this) {
                 if (closed) { releaseFiles(batch); return null }
@@ -295,6 +292,7 @@ internal class SelectedMessageModuleSender(
     private fun directPlan(batch: SendBatch, snapshot: SelectedMessageSnapshot): DirectSendPlan? {
         if (batch.preparedSnapshotIndex == batch.index) return batch.directPlan
         val type = snapshot.type and 0xffff
+        if (batch.originalApp && type == WeChatMessageTypes.APP) return null
         val payload = snapshot.retransmit
         val messageApi = host.message().sender() ?: host.messages()
         val mediaApi = host.media()
@@ -334,7 +332,8 @@ internal class SelectedMessageModuleSender(
             when (plan.type) {
                 1 -> messageApi?.sendText(target, content) == true
                 3 -> mediaApi?.images()?.send(target, plan.source) == true
-                34 -> mediaApi?.voices()?.send(target, plan.source, snapshot.voiceDurationMillis) == true
+                34 -> mediaApi?.voices()?.send(target, plan.source, snapshot.voiceDurationMillis,
+                    currentOperation = { !closed && !batch.stopRequested }) == true
                 42 -> messageApi?.sendRaw(target, content, 42) == true
                 43, 62 -> mediaApi?.videos()?.send(target, plan.source) == true
                 47 -> mediaApi?.sendEmoji(target, plan.source) == true
@@ -483,7 +482,8 @@ internal class SelectedMessageModuleSender(
         var preparedSnapshotIndex: Int = -1,
         var directPlan: DirectSendPlan? = null,
         val targetDelayMillis: Long,
-        val itemDelayMillis: Long
+        val itemDelayMillis: Long,
+        val originalApp: Boolean
     ) {
         val completion = ForwardBatchCompletion { success, total, canceled -> onComplete?.invoke(success, total, canceled) }
     }

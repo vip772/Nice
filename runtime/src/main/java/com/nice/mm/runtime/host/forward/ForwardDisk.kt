@@ -18,7 +18,8 @@ import java.util.concurrent.atomic.AtomicInteger
 internal class ForwardDisk @JvmOverloads constructor(private val context: FeatureContext, private val application: Application,
     private val trackActivityTransfers: Boolean = true) :
     DeferredCleanup, Application.ActivityLifecycleCallbacks {
-    internal class Entry(val kind: String, val source: String, val maximum: Long, var permit: AutoCloseable) {
+    internal class Entry(val kind: String, val source: String, val maximum: Long, var permit: AutoCloseable,
+        val preparation: Any?) {
         var file: File? = null
         var busy = true
         var discard = false
@@ -26,6 +27,7 @@ internal class ForwardDisk @JvmOverloads constructor(private val context: Featur
     }
     internal val directory = File(application.cacheDir, "Nice_forward")
     private val entries = ArrayList<Entry>()
+    private val preparation = ThreadLocal<Any>()
     private val rollbacks = ArrayList<Rollback>()
     private val identity = UUID.randomUUID().toString()
     private var closed = false
@@ -98,7 +100,7 @@ internal class ForwardDisk @JvmOverloads constructor(private val context: Featur
         HostEnvironment.requireWorker()
         check(trackActivityTransfers) { "Forward file owner unavailable" }
         val permit = DISK.reserve(context.id(), maximum)
-        val entry = Entry(kind, source, maximum, permit)
+        val entry = Entry(kind, source, maximum, permit, preparation.get())
         try {
             synchronized(this) {
                 check(!closed && context.isActive() && entries.size < 32 && entries.count { it.kind == kind } < 18) {
@@ -133,16 +135,33 @@ internal class ForwardDisk @JvmOverloads constructor(private val context: Featur
         }
     }
 
-    fun materialize(path: String, kind: String, maximum: Long, open: () -> InputStream?): String {
+    /** Retire only scratch created by this worker step, once the sender has taken any file lease. */
+    fun <T> withTransientPreparation(action: () -> T): T {
+        HostEnvironment.requireWorker()
+        check(preparation.get() == null)
+        val scope = Any()
+        preparation.set(scope)
+        try { return action() }
+        finally {
+            preparation.remove()
+            synchronized(this) { entries.filter { it.preparation === scope }.forEach { it.discard = true } }
+            scheduleCleanup()
+        }
+    }
+
+    fun materialize(path: String, kind: String, maximum: Long, extension: String = "", open: () -> InputStream?): String {
         HostEnvironment.requireWorker()
         if (!context.isActive() || path.isBlank() || path.length > 4096) return ""
         val direct = File(path)
         if (direct.isFile && direct.canRead()) return direct.absolutePath
-        val cached = synchronized(this) { entries.firstOrNull { it.source == path && !it.busy && !it.discard && it.transfers.isEmpty() }?.file }
+        val scope = preparation.get()
+        val cached = synchronized(this) { entries.firstOrNull {
+            it.preparation === scope && it.source == path && !it.busy && !it.discard && it.transfers.isEmpty()
+        }?.file }
         cached?.takeIf { it.isFile && it.length() > 0 }?.let { return it.absolutePath }
         val input = open() ?: return ""
         input.use {
-            val temporary = temporary(kind, maximum, path)
+            val temporary = temporary(kind, maximum, path, extension)
             var published = false
             try {
                 temporary.file.outputStream().use { output ->
@@ -168,7 +187,10 @@ internal class ForwardDisk @JvmOverloads constructor(private val context: Featur
     fun produce(kind: String, key: String, maximum: Long, extension: String,
         canceled: () -> Boolean = { false }, write: (File) -> Boolean): String? {
         HostEnvironment.requireWorker()
-        val cached = synchronized(this) { entries.firstOrNull { it.kind == kind && it.source == key && !it.busy && !it.discard }?.file }
+        val scope = preparation.get()
+        val cached = synchronized(this) { entries.firstOrNull {
+            it.preparation === scope && it.kind == kind && it.source == key && !it.busy && !it.discard
+        }?.file }
         cached?.takeIf { it.isFile && it.length() in 1..maximum }?.let { return it.absolutePath }
         val temporary = temporary(kind, maximum, key, extension)
         var kept = false

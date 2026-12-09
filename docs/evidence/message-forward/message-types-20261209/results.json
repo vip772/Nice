@@ -1,0 +1,56 @@
+{
+  "base": "6e14c15d4f2051781396fcca3657de9ff610c997",
+  "branch": "dev",
+  "version": "1.0.139 / 148",
+  "checks": {
+    "sdk": {
+      "command": "NICE_SDK_OUTPUT=$WORK/sdk python3 scripts/check_payment_page_sdk.py",
+      "returncode": 0,
+      "log": "sdk.log"
+    },
+    "project-jdk17": {
+      "command": "JDK17 python3 scripts/check_project.py",
+      "returncode": 0,
+      "log": "project-jdk17.log"
+    },
+    "voice-final": {
+      "command": "python3 scripts/check_voice_extension.py --sdk $WORK/sdk/runtime --work $WORK/voice-final",
+      "returncode": 0,
+      "log": "voice-final.log"
+    },
+    "swipe": {
+      "command": "NICE_SWIPE_SDK=$WORK/sdk/runtime NICE_SWIPE_INPUTS=$WORK/sdk/report/inputs.json NICE_SWIPE_WORK=$WORK/swipe python3 scripts/check_swipe_quote.py",
+      "returncode": 0,
+      "log": "swipe.log"
+    }
+  },
+  "sdk_production_inputs": 1032,
+  "sdk_input_drift": 0,
+  "duplicate_classes": 0,
+  "previous_worktree_sdk_negative": {
+    "returncode": 1,
+    "log": "before-types.log",
+    "first_assertion": "Records need separate consent before any payload read or submission"
+  },
+  "earlier_card_retest": {
+    "returncode": 1,
+    "reason": "KXmlParser rejects explicit setFeature(PROCESS_DOCDECL,false); check default false instead and reject declarations"
+  },
+  "default_jdk_project_attempt": {
+    "returncode": 1,
+    "reason": "JDK 21 this-escape warning in unrelated EntryVisibility Handler JVM substitute under -Werror; full JDK17 rerun recorded separately"
+  },
+  "resources": {
+    "feature_budget_unchanged": true,
+    "feature_cache_global_declared_bytes": 854835200,
+    "feature_cache_global_max_bytes": 854867968,
+    "voice_source_per_step_bytes": 10485760,
+    "main_threads_added": 0,
+    "hooks_added": 0
+  },
+  "gradle": false,
+  "apk": false,
+  "wechat_ui_operated": false,
+  "ci_tracked": false,
+  "device_acceptance": "pending"
+}

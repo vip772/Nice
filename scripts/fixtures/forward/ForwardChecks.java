@@ -249,21 +249,40 @@ public final class ForwardChecks {
         choice.putIntegerArrayList("selected",new ArrayList<>(List.of(index)));
         client.remote.send(ForwardPickerProtocol.SELECT,choice);Handler.drain();
     }
+    /** Host DB substitute: insist that production binds both captured id and original talker. */
+    private static android.database.Cursor messageRow(String sql, String[] args, List<com.tencent.mm.storage.e9> rows) {
+        check(sql.contains("FROM \"message\"")&&args.length==2,"Exact conversation-bound message query: "+sql);
+        com.tencent.mm.storage.e9.snapshotReads.incrementAndGet();
+        if(Looper.myLooper()==Looper.getMainLooper())com.tencent.mm.storage.e9.mainSnapshotReads.incrementAndGet();
+        var row=rows.stream().filter(m->Long.toString(m.field_msgId).equals(args[0])&&m.field_talker.equals(args[1])).findFirst().orElse(null);
+        if(row==null)return null;
+        var columns=List.of("msgId","type","isSend","createTime","talker","content","imgPath");
+        var data=new Object[]{row.field_msgId,row.field_type,row.field_isSend,row.field_createTime,row.field_talker,row.field_content,row.field_imgPath};
+        return (android.database.Cursor)Proxy.newProxyInstance(ForwardChecks.class.getClassLoader(),new Class<?>[]{android.database.Cursor.class},
+            (owner,method,values)->switch(method.getName()){
+                case "moveToFirst" -> true;
+                case "getColumnIndex" -> columns.indexOf(values[0]);
+                case "getLong" -> ((Number)data[(Integer)values[0]]).longValue();
+                case "getString" -> data[(Integer)values[0]];
+                case "close" -> null;
+                default -> throw new AssertionError(method);
+            });
+    }
     private static void multiForward() throws Throwable {
         for(int mode=0;mode<14;mode++)try(var s=new Session(true)) {
             s.values.put(MessageForwardSettings.MULTI_ENABLED.id(),true);s.apply();s.healthy();
             com.tencent.mm.modelbase.r1.sent.clear();
             var second=nativeText(11,2,"second");var first=nativeText(10,1,"first");
-            if(mode==11)second.field_type=10000;
-            var selected=switch(mode){
+            if(mode==11)first.field_type=10000;
+            List<com.tencent.mm.storage.e9> selected=switch(mode){
                 case 1 -> List.of(first);
-                case 3 -> Collections.nCopies(257,first);
+                case 3 -> List.of();
                 case 9 -> Collections.nCopies(256,first);
                 default -> List.of(second,first);
             };
             com.tencent.mm.ui.chatting.component.b5.fail=mode==2;
             var client=openMulti(s,selected);
-            if(mode==2||mode==3){check(client==null,"Failed exit or oversized selection never opens a panel");s.errors.clear();continue;}
+            if(mode==2||mode==3){check(client==null,"Failed exit or empty selection never opens a panel");s.errors.clear();continue;}
             check(client!=null,"Multi-only switch opens a panel without enabling single chat forwarding");
             var panel=android.content.Context.launched;
             check(com.tencent.mm.modelbase.r1.sent.isEmpty(),"Click alone sends nothing");
@@ -286,6 +305,7 @@ public final class ForwardChecks {
                 s.errors.clear();
             } else if((mode>=5&&mode<=8)||mode>=10) {
                 kh5.z.reader=(sql,args)->{
+                    if(sql.contains("WHERE msgId=? AND talker=?"))return messageRow(sql,args,selected);
                     if(sql.contains("FROM img_flag"))return null;
                     if(sql.contains("FROM ContactLabel"))return ForwardContactChecks.cursor(
                         List.<String[]>of(new String[]{"1","测试标签"}),new AtomicInteger(),()->{});
@@ -300,6 +320,7 @@ public final class ForwardChecks {
                 if(mode==6)second.field_msgId=99;
                 if(mode==12)client.action(ForwardPickerProtocol.DISMISS,client.revision);
                 select(client,0);s.pump();
+                if(mode==11){client.request(0);select(client,0);s.pump();}
                 if(mode==10){
                     var end=dm3.g0.class.getMethod("onGYNetEnd",int.class,int.class,int.class,String.class,com.tencent.mm.network.y0.class,byte[].class);
                     for(int i=0;i<2;i++){
@@ -311,9 +332,18 @@ public final class ForwardChecks {
                         if(i==0){Handler.expire();s.pump();}
                     }
                 }
-                boolean rejected=mode==6||mode==11||mode==12;
-                for(int i=0;i<8&&!rejected&&com.tencent.mm.modelbase.r1.sent.size()<2;i++){Handler.expire();s.pump();}
-                check(com.tencent.mm.modelbase.r1.sent.size()==(rejected?0:2),"Confirmed batch submits both; stale, unsupported or canceled selection submits neither");
+                if(mode!=10)for(int i=0;i<4;i++)advanceMulti(s);
+                boolean partial=mode==6||mode==11;
+                check(com.tencent.mm.modelbase.r1.sent.size()==(mode==12?0:partial?1:2),
+                    "Only the specific stale/unsupported item fails; canceled picker sends none; mode="+mode);
+                if(partial){
+                    check(((v51.r0)com.tencent.mm.modelbase.r1.sent.get(0)).text.equals(mode==6?"first":"second"),
+                        "Valid later messages still send after an unsupported first item");
+                    client.request(0); var result=client.pages.get(client.pages.size()-1);
+                    String detail=result.getString("summary");
+                    check("N转发结果".equals(result.getString("title"))&&detail.contains("已完成 1/2 条")&&detail.contains(mode==6?"第 2 条":"第 1 条")
+                        && detail.contains(mode==6?"已失效":"未选择分享记录"),"Per-item failure with actual counts: "+detail);
+                }
             } else {
                 if(mode==4){s.values.put(MessageForwardSettings.MULTI_ENABLED.id(),false);s.apply();}
                 else client.action(ForwardPickerProtocol.DISMISS,client.revision);
@@ -324,7 +354,170 @@ public final class ForwardChecks {
             check(com.tencent.mm.storage.e9.mainSnapshotReads.get()==0,"No snapshot/database/media work inside UI hook");
             if(mode==4)check(s.errors.isEmpty(),"Disable cleans the session");else s.healthy();
         }finally{kh5.z.reader=null;com.tencent.mm.ui.chatting.component.b5.fail=false;}
-        System.out.println("PASS actual multi N转发 panel and menu, 256/257 selections, original Moments order, direct/module and official mass/label confirmation, unsupported and stale batch rejection, cancel/disable and no worker reads on click");
+        System.out.println("PASS actual multi N转发 menu and reused panel, original Moments order, direct/module and official mass/label confirmation, individual failures and cancel/disable isolation");
     }
-    public static void main(String[] args) throws Throwable {settings();completionAndBudget();lifecycle();retransmitLifecycle();senders();filesAndUi();multiForward();}
+    private static void advanceMulti(Session s) throws Exception {Handler.expire();s.pump();s.pump();s.pump();}
+    private static ForwardPickerChecks.Client confirmDirect(Session s,List<com.tencent.mm.storage.e9> items) throws Throwable {
+        var client=pickDirect(s,items,items);
+        select(client,0);s.pump();s.pump();s.pump();return client;
+    }
+    private static ForwardPickerChecks.Client pickDirect(Session s,List<com.tencent.mm.storage.e9> items,List<com.tencent.mm.storage.e9> stored) throws Throwable {
+        kh5.z.reader=(sql,args)->{
+            if(sql.contains("WHERE msgId=? AND talker=?"))return messageRow(sql,args,stored);
+            return !sql.contains("rcontact")?null:ForwardContactChecks.cursor(
+                args[0].isEmpty()?List.<String[]>of(new String[]{"friend","Friend","1"}):List.of(),new AtomicInteger(),()->{});
+        };
+        var client=openMulti(s,items);
+        check(client!=null,"No Nice item-count rejection at multi menu");
+        select(client,1);s.pump();client.request(0);
+        check(com.tencent.mm.storage.e9.snapshotReads.get()==0,"Group and large selections aren't read before confirmation");
+        return client;
+    }
+    private static void finishNative(Session s,Intent request,int type,long id,String origin) throws Throwable {
+        check("com.tencent.mm.ui.transmit.MsgRetransmitUI".equals(request.className)&&request.getIntExtra("Retr_Msg_Type",-1)==type
+            &&request.getLongExtra("Retr_Msg_Id",0)==id&&origin.equals(request.getStringExtra("Retr_MsgTalker")),
+            "Original native media dispatch with captured source, type="+type+", id="+id);
+        var page=new com.tencent.mm.ui.transmit.MsgRetransmitUI();page.setIntent(request);
+        onUi(()->{
+            invoke(page.getClass().getMethod("i7",String.class),page,new Object[]{"friend"});
+            for(var cb:List.copyOf(s.app.lifecycle))cb.onActivityDestroyed(page);
+        });s.pump();
+    }
+    private static void groupForward() throws Throwable {
+        try(var s=new Session(true)){
+            s.values.put(MessageForwardSettings.MULTI_ENABLED.id(),true);s.apply();s.healthy();
+            com.tencent.mm.modelbase.r1.sent.clear();b72.h.submitted.clear();
+            String room="room@chatroom", md5="0123456789abcdef0123456789abcdef";
+            var text=nativeText(21,1,"member:\nhello from group");
+            var photo=nativeText(22,2,"member:\n<msg><img/></msg>");photo.field_type=3;photo.field_imgPath="vfs://group/photo";
+            var emoji=nativeText(23,3,"member:\n<msg><emoji md5=\""+md5+"\" /></msg>");emoji.field_type=47;
+            var video=nativeText(24,4,"member:\n<msg><videomsg/></msg>");video.field_type=43;video.field_imgPath="vfs://group/video";
+            for(var message:List.of(text,photo,emoji,video))message.field_talker=room;
+            com.tencent.mm.vfs.z6.missingPath=video.field_imgPath;
+            // openMulti intentionally leaves Activity.Chat_User='friend', not the source of any selected row.
+            confirmDirect(s,List.of(video,emoji,photo,text));
+            check(com.tencent.mm.modelbase.r1.sent.size()==1&&com.tencent.mm.modelbase.r1.sent.get(0) instanceof v51.r0 sent
+                &&"hello from group".equals(sent.text)&&"friend".equals(sent.talker),"Group text is routed by captured source, not stale Activity talker");
+            check(com.tencent.mm.storage.e9.snapshotReads.get()==1,"Only the first message prepared ahead of its result");
+            advanceMulti(s); var imageIntent=android.content.Context.launched;
+            check(com.tencent.mm.storage.e9.snapshotReads.get()==2&&b72.h.submitted.isEmpty(),
+                "Next media waits for the native image acknowledgement");
+            var prepared=Path.of(imageIntent.getStringExtra("Retr_File_Name"));
+            check(Files.isRegularFile(prepared),"VFS image remains leased after worker exit until native handoff completes");
+            finishNative(s,imageIntent,0,22,room);
+            advanceMulti(s);
+            check(b72.h.submitted.equals(List.of("friend:"+md5)),"Group emoji remains an emoji and uses its native MD5");
+            advanceMulti(s); var videoIntent=android.content.Context.launched;
+            check(video.field_imgPath.equals(videoIntent.getStringExtra("Retr_File_Name")),"Native video fallback receives the original token, not a thumbnail");
+            finishNative(s,videoIntent,1,24,room);
+            check(com.tencent.mm.storage.e9.mainSnapshotReads.get()==0,"Group media reads remain on workers");
+            for(int i=0;i<100&&Files.exists(prepared);i++)Thread.sleep(4);
+            check(!Files.exists(prepared),"Native image handoff releases the scoped VFS file");s.healthy();
+        } finally {kh5.z.reader=null;com.tencent.mm.vfs.z6.missingPath=null;b72.h.submitted.clear();}
+        System.out.println("PASS group mixed text/image/emoji/video through actual forward dispatch despite stale Activity talker, original media types, pacing and VFS ownership");
+    }
+    private static void longForward() throws Throwable {
+        for(boolean cancel:new boolean[]{false,true})try(var s=new Session(true)){
+            s.values.put(MessageForwardSettings.MULTI_ENABLED.id(),true);s.apply();s.healthy();
+            com.tencent.mm.modelbase.r1.sent.clear();
+            String content="v".repeat(5000);
+            var items=new ArrayList<com.tencent.mm.storage.e9>();
+            for(int i=259;i>=0;i--)items.add(nativeText(2000+i,i,i+":"+content));
+            var client=confirmDirect(s,items);
+            check(com.tencent.mm.modelbase.r1.sent.size()==1&&com.tencent.mm.storage.e9.snapshotReads.get()==1,"Large confirmation holds one prepared item");
+            if(cancel){client.request(0);client.action(ForwardPickerProtocol.DISMISS,client.revision);}
+            for(int i=1;i<(cancel?3:260);i++)advanceMulti(s);
+            var sends=com.tencent.mm.modelbase.r1.sent;
+            check(sends.size()==(cancel?1:260)&&com.tencent.mm.storage.e9.snapshotReads.get()==sends.size(),"No count or aggregate byte refusal; canceled work does not read/send remaining rows");
+            for(int i=0;i<sends.size();i++)check(((v51.r0)sends.get(i)).text.equals(i+":"+content),"Preserve chronological order and full payload "+i);
+            check(com.tencent.mm.storage.e9.mainSnapshotReads.get()==0,"Large selection carries no content work on UI");s.healthy();
+        }finally{kh5.z.reader=null;}
+        System.out.println("PASS 260 messages above old 256 / 4MiB aggregate budget, ordered native dispatch, one active prepared item and progress dismissal cancels all remaining items");
+    }
+    private static com.tencent.mm.storage.e9 typed(long id,int type,String body,String room){
+        var row=nativeText(id,1700000000000L+id*1000,body);row.field_type=type;row.field_talker=room;return row;
+    }
+    private static void drainUntil(java.util.function.BooleanSupplier ready) throws Exception {
+        long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(5);
+        while(!ready.getAsBoolean()){
+            Handler.drain();
+            check(System.nanoTime()<deadline,"Native sender follow-up reached");Thread.sleep(1);
+        }
+    }
+    private static void typedForward() throws Throwable {
+        for(boolean vfs:new boolean[]{false,true})try(var s=new Session(true)){
+            s.values.put(MessageForwardSettings.MULTI_ENABLED.id(),true);s.apply();s.healthy();
+            var sent=com.tencent.mm.modelbase.r1.sent;sent.clear();
+            String room=vfs?"room@chatroom":"friend", prefix=vfs?"member:\n":"";
+            var voice=typed(101,34,prefix+"chosen-voice.amr:2310:1",room);voice.field_imgPath="chosen-voice.amr";
+            var quote=typed(102,0x39000031,prefix+"<msg><appmsg><refermsg><type>1</type></refermsg><title>quoted</title><type>57</type></appmsg></msg>",room);
+            var file=typed(103,49,prefix+"<msg><appmsg><title>manual.pdf</title><type>6</type></appmsg></msg>",room);
+            var history=typed(104,49,prefix+"<msg><appmsg><title>messages</title><type>19</type></appmsg></msg>",room);
+            var location=typed(105,48,prefix+"<msg><location label=\"test\"/></msg>",room);
+            var packet=typed(106,49,prefix+"<msg><appmsg><type>2001</type><title>private packet text fixture</title></appmsg></msg>",room);
+            var transfer=typed(107,49,prefix+"<msg><appmsg><type>2000</type><title>private transfer text fixture</title></appmsg></msg>",room);
+            var call=typed(108,1000053,prefix+"private call details fixture",room);
+            var system=typed(109,10000,prefix+"private system body fixture",room);
+            var recall=typed(110,10002,prefix+"private revoked fixture",room);
+            var unknown=typed(111,800,prefix+"private unknown fixture",room);
+            String plain="撤回是测试用词\n<appmsg><type>57</type></appmsg>";
+            var plainRow=typed(112,1,prefix+plain,room);
+            var vanished=typed(113,1,prefix+"must not send a stale row",room);
+            var last=typed(114,1,prefix+"after failure",room);
+            var items=List.of(last,unknown,recall,system,call,transfer,packet,location,history,file,quote,voice,vanished,plainRow);
+            var stored=items.stream().filter(m->m!=vanished).toList();
+            Path original=Files.createTempFile("nice-voice-fixture-",".amr");
+            Files.writeString(original,"#!AMR\nfixture");
+            try {
+                wb0.b.voicePath=vfs?"vfs://selected-voice/source":original.toString();
+                com.tencent.mm.vfs.z6.bytes=13;
+                var client=pickDirect(s,items,stored);select(client,0);s.pump();client.request(0);
+                var confirmation=client.pages.get(client.pages.size()-1);
+                check("确认转发方式".equals(confirmation.getString("title"))&&sent.isEmpty()&&com.tencent.mm.storage.e9.snapshotReads.get()==0,
+                    "Records need separate consent before any payload read or submission");
+                select(client,1);
+                drainUntil(()->!sent.isEmpty());s.pump();
+                check(sent.size()==1&&sent.get(0) instanceof v61.o&&"friend".equals(v61.d1.recipient)&&v61.d1.duration==2310,
+                    "Voice is submitted as native audio, with its original duration, not as a file or text");
+                check(com.tencent.mm.storage.e9.snapshotReads.get()==1,"Voice is the only prepared message before its result");
+                var storedVoice=Path.of(System.getProperty("nice.install.files"),v61.o.name);
+                check(Files.size(storedVoice)==(vfs?13:Files.size(original)),"Resolved original voice bytes copied intact to the native send record");
+                Files.delete(storedVoice);
+                for(var item:List.of(quote,file,history)){
+                    advanceMulti(s);var request=android.content.Context.launched;
+                    int retr=item==history?10:2;
+                    check(item.field_content.substring(prefix.length()).equals(request.getStringExtra("Retr_Msg_content")),
+                        "Ordinary application card keeps the original XML and appmsg type (not nested refermsg.type)");
+                    finishNative(s,request,retr,item.field_msgId,room);
+                }
+                advanceMulti(s);check(sent.size()==2&&sent.get(1) instanceof v51.r0,"Location goes through existing typed sender");
+                for(int i=0;i<9;i++)advanceMulti(s);
+                check(sent.size()==10,"Only original voice, location, six records and two normal texts submitted: "+sent.size());
+                var labels=List.of("红包","转账","通话记录","系统提示","撤回提示","其他消息");
+                for(int i=0;i<labels.size();i++){
+                    var msg=(v51.r0)sent.get(i+2);
+                    check("friend".equals(msg.talker)&&msg.text.startsWith("【N转发记录】"+labels.get(i))&&msg.text.contains("仅为记录")
+                        &&!msg.text.contains("private")&&!msg.text.contains("<"),"Record is a non-actionable type/time text, not the source body");
+                }
+                check(((v51.r0)sent.get(8)).text.equals(plain)&&((v51.r0)sent.get(9)).text.equals("after failure"),
+                    "Typed text stays text; missing storage row is never sent from a captured copy and later messages continue");
+                client.request(0);var result=client.pages.get(client.pages.size()-1).getString("summary");
+                check(result.contains("已完成 13/14 条")&&result.contains("原消息 7 条，记录 6 条")&&result.contains("第 13 条"),"Separate result counts and storage failure: "+result);
+                check(com.tencent.mm.storage.e9.mainSnapshotReads.get()==0,"Source queries remain worker-only");s.healthy();
+                if(vfs){
+                    Path fileOwner=Path.of(System.getProperty("nice.install.files"));
+                    for(int i=0;i<100&&hasVoiceSource(fileOwner);i++)Thread.sleep(3);
+                    check(!hasVoiceSource(fileOwner),"Scoped VFS copy released after sender handoff");
+                }
+            }finally{Files.deleteIfExists(original);wb0.b.voicePath="";com.tencent.mm.vfs.z6.bytes=1;}
+        }finally{kh5.z.reader=null;}
+        System.out.println("PASS selected voice file/VFS, original app/quote/file/history and location dispatch, explicit record sharing and separate results, storage invalidation and text preservation");
+    }
+    private static boolean hasVoiceSource(Path root) throws IOException {
+        try(var paths=Files.walk(root)){return paths.anyMatch(p->p.getFileName().toString().startsWith("forward_voice-source_"));}
+    }
+    public static void main(String[] args) throws Throwable {
+        if(args.length>0){switch(args[0]){case "group" -> groupForward();case "long" -> longForward();case "types" -> typedForward();default -> throw new IllegalArgumentException(args[0]);}return;}
+        settings();completionAndBudget();lifecycle();retransmitLifecycle();senders();filesAndUi();multiForward();groupForward();longForward();typedForward();
+    }
 }
