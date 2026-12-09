@@ -50,6 +50,9 @@ class ForwardActivity : ComponentActivity() {
     private var capsuleOnly by mutableStateOf(false)
     private var voicePreviewOnly by mutableStateOf(false)
     private var voiceInfo by mutableStateOf(VoicePlaybackInfo())
+    private var playbackActions by mutableStateOf(false)
+    private var savedVoicePath by mutableStateOf("")
+    private val playbackWindow by lazy(LazyThreadSafetyMode.NONE) { intent.getBooleanExtra(P.EXTRA_PLAYBACK_WINDOW, false) }
     private var revision by mutableIntStateOf(0)
     private var contactPage by mutableStateOf(false)
     private val session = HostSession(this) { release() }
@@ -114,7 +117,7 @@ class ForwardActivity : ComponentActivity() {
         failed = true; ready = false; status = message
         pendingEdit = null; editSpec = null
         pendingSelection = null; switchingPage = false
-        voiceBusy = false; voiceInfo = VoicePlaybackInfo(); voice.clear()
+        voiceBusy = false; playbackActions = false; savedVoicePath = ""; voiceInfo = VoicePlaybackInfo(); voice.clear()
         choices.clear(); selected = emptySet()
         main.removeCallbacks(timeout)
     }
@@ -124,7 +127,7 @@ class ForwardActivity : ComponentActivity() {
         revision = next
         pendingEdit = null; editSpec = null
         pendingSelection = null; switchingPage = true
-        voiceBusy = false; voiceInfo = VoicePlaybackInfo(); voice.clear()
+        voiceBusy = false; playbackActions = false; savedVoicePath = ""; voiceInfo = VoicePlaybackInfo(); voice.clear()
         choices.clear(); selected = emptySet(); expected = -1
         ready = false; failed = false; status = "正在载入…"
         request(0)
@@ -181,6 +184,7 @@ class ForwardActivity : ComponentActivity() {
             capsuleOnly = kind == 0 && extra.getBoolean("capsuleOnly", false)
             if (capsuleOnly && total !in 1..6) { fail("选择参数无效"); return }
             voicePreviewOnly = kind == P.KIND_VOICE && extra.getBoolean("previewOnly", false)
+            playbackActions = voicePreviewOnly && extra.getBoolean("playbackActions", false)
             allowEmpty = extra.getBoolean("allowEmpty", false)
             maxSelection = extra.getInt("maxSelection", P.MAX_SELECTION).coerceAtMost(total)
             val initial = extra.getIntegerArrayList("initialSelected")
@@ -223,14 +227,22 @@ class ForwardActivity : ComponentActivity() {
         voiceBusy = data.getBoolean("busy")
         status = data.getString("status").orEmpty().take(256)
         if (voicePreviewOnly && data.containsKey("voiceInfo")) voiceInfo = VoicePlaybackInfo.read(data.getBundle("voiceInfo"))
+        if (playbackActions) savedVoicePath = data.getString("savedVoicePath").orEmpty().take(4096)
         if (audio != null) voice.load(audio, data.getInt("duration", 0), autoPlay = !voicePreviewOnly)
     }
 
     private fun voiceAction(code: Int) {
         if (!ready || voiceBusy || released || failed || kind != P.KIND_VOICE || !session.check()) return
+        if ((code == P.SAVE_PLAYBACK || code == P.FORWARD_PLAYBACK) && (!playbackActions || !voice.prepared)) return
         voice.pause()
         voiceBusy = true
-        status = if (code == P.VOICE_PREVIEW) "正在准备试听…" else "正在准备发送…"
+        savedVoicePath = ""
+        status = when (code) {
+            P.VOICE_PREVIEW -> "正在准备试听…"
+            P.SAVE_PLAYBACK -> "正在保存 MP3…"
+            P.FORWARD_PLAYBACK -> "正在载入转发对象…"
+            else -> "正在准备发送…"
+        }
         try { remote?.send(code, Bundle().apply { putInt("revision", revision) }) }
         catch (_: RuntimeException) { voiceBusy = false; status = "连接微信失败，请关闭后重试" }
     }
@@ -334,7 +346,7 @@ class ForwardActivity : ComponentActivity() {
                 .safeDrawingPadding().imePadding().padding(horizontal = 20.dp, vertical = 24.dp),
             contentAlignment = Alignment.Center
         ) {
-            if (!switchingPage) key(revision) {
+            if (!switchingPage && (!playbackWindow || ready || failed)) key(revision) {
                 Surface(
                     modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth().heightIn(max = maxHeight)
                         .clickable(
@@ -347,12 +359,15 @@ class ForwardActivity : ComponentActivity() {
                     tonalElevation = 6.dp
                 ) {
                     if (ready && kind == P.KIND_VOICE && voicePreviewOnly) {
-                        VoicePlaybackPanel(voice, voiceInfo, status, voiceBusy, onClose = ::finish)
+                        VoicePlaybackPanel(voice, voiceInfo, status, voiceBusy, playbackActions, savedVoicePath,
+                            onSave = { voiceAction(P.SAVE_PLAYBACK) }, onForward = { voiceAction(P.FORWARD_PLAYBACK) },
+                            onClose = ::finish)
                     } else Column(
                         modifier = Modifier.padding(20.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text(title, style = MaterialTheme.typography.headlineSmall)
+                        Text(if (playbackWindow && revision == 0 && failed) "语音播放器" else title,
+                            style = MaterialTheme.typography.headlineSmall)
                         if (summary.isNotEmpty()) Text(summary, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodyMedium)
                         if (ready && kind == P.KIND_VOICE) {

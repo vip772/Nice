@@ -12,11 +12,16 @@ import com.nice.mm.runtime.host.HostEnvironment
 import com.nice.mm.runtime.platform.MessageStorage
 import java.lang.ref.WeakReference
 internal class ForwardHost @JvmOverloads constructor(val context: FeatureContext, val application: Application, initializeDisk: Boolean = true,
-    cleanupOwner: com.nice.mm.core.lifecycle.DeferredCleanup? = null) : AutoCloseable {
+    cleanupOwner: com.nice.mm.core.lifecycle.DeferredCleanup? = null,
+    borrowedDirectory: HostDirectory? = null) : AutoCloseable {
     val loader: ClassLoader = application.classLoader
     val targets = ForwardTargets(context, loader)
-    internal val directory: HostDirectory = (if (cleanupOwner == null) context.capability(HostDomains.DIRECTORY)
+    private val playbackOnly = borrowedDirectory != null
+    private val ownedDirectory = if (playbackOnly) null else (if (cleanupOwner == null) context.capability(HostDomains.DIRECTORY)
         else context.capability(HostDomains.DIRECTORY, cleanupOwner)).get()
+    // The player accesses this only on its single picker worker; there is no reference after the query.
+    private var pickerDirectory = borrowedDirectory
+    internal val directory: HostDirectory get() = checkNotNull(ownedDirectory ?: pickerDirectory)
     private val account = directory.account()
     private val storage = MessageStorage(loader)
     private val storedMessage = targets.method("com.tencent.mm.storage.f9", "O3",
@@ -29,14 +34,15 @@ internal class ForwardHost @JvmOverloads constructor(val context: FeatureContext
     private var activityRef = WeakReference<Activity>(null)
     @Volatile private var talker = ""
     @Volatile private var closed = false
-    val main = ForwardHandler(context)
-    val disk by lazy { ForwardDisk(context, application) }
-    init { if (initializeDisk) disk }
+    val main by lazy { ForwardHandler(context) }
+    val disk by lazy { ForwardDisk(context, application, trackActivityTransfers = !playbackOnly) }
+    init { if (!playbackOnly) main; if (initializeDisk) disk }
     val payloads = WeChatRetransmitPayloadFactory(this)
     val voices by lazy { ForwardVoices(this) }
     val images by lazy { ForwardImages(this) }
     val videos by lazy { ForwardVideos(this) }
-    val durations by lazy { VoiceMessageDurationResolver(this) }
+    private val durationResolver = lazy { VoiceMessageDurationResolver(this) }
+    val durations by durationResolver
     val ui = ForwardUi(context, application)
     val single = SingleMessageMenuLocator(this)
     val multi = MultiSelectMessageMenuLocator(this)
@@ -98,10 +104,17 @@ internal class ForwardHost @JvmOverloads constructor(val context: FeatureContext
     }
     init {
         check(account.isNotBlank()) { "Forward account unavailable" }
-        context.listen {
+        // The player owns the borrowed directory and already monitors its source Activity.
+        if (!playbackOnly) context.listen {
             application.registerActivityLifecycleCallbacks(lifecycle)
             AutoCloseable { application.unregisterActivityLifecycleCallbacks(lifecycle) }
         }
+    }
+    fun <T> withBorrowedDirectory(directory: HostDirectory, load: () -> T): T {
+        HostEnvironment.requireWorker()
+        check(playbackOnly && !closed)
+        pickerDirectory = directory
+        try { return load() } finally { pickerDirectory = null }
     }
     fun observeSource(source: Any?) {
         val view = source as? View ?: return
@@ -177,6 +190,6 @@ internal class ForwardHost @JvmOverloads constructor(val context: FeatureContext
         snsEditor = null
         talker = ""
         activityRef.clear()
-        durations.clear()
+        if (durationResolver.isInitialized()) durations.clear()
     }
 }

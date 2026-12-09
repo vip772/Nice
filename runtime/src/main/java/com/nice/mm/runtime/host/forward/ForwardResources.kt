@@ -44,7 +44,8 @@ internal class ForwardHandler(private val context: FeatureContext) : DeferredCle
     companion object {
         private val CALLBACKS = ResourceBudget(mapOf("message_forward" to 128L,
             "sns_fake_like" to 32L, "sns_fake_comment" to 32L, "sns_fake_forward" to 32L,
-            "multi_voice_forward" to 32L, "multi_voice_merge" to 32L))
+            "multi_voice_forward" to 32L, "multi_voice_merge" to 32L,
+            "voice_preview" to 1L, "voice_playback_takeover" to 1L))
     }
 }
 

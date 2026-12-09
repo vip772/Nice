@@ -10,6 +10,7 @@ import android.view.ContextMenu
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.widget.Toast
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.VoicePreviewSettings as S
 import com.nice.mm.core.feature.VoicePlaybackTakeoverSettings as T
@@ -18,31 +19,48 @@ import com.nice.mm.core.host.HostReflection
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.runtime.config.ForwardPickerProtocol as P
 import com.nice.mm.runtime.config.VoicePlaybackInfo
+import com.nice.mm.runtime.host.HostDomains
 import com.nice.mm.runtime.host.HostEnvironment
+import com.nice.mm.runtime.host.forward.ForwardContact
+import com.nice.mm.runtime.host.forward.ForwardContacts
+import com.nice.mm.runtime.host.forward.ForwardHost
+import com.nice.mm.runtime.host.forward.ForwardSendPolicy
+import com.nice.mm.runtime.host.forward.VoiceTransferContacts
+import com.nice.mm.runtime.host.forward.VoiceTransferFiles
 import com.nice.mm.runtime.host.forward.ForwardUi
+import com.nice.mm.runtime.platform.HostRecoverySignals
 import java.io.File
 import java.io.IOException
 import java.lang.ref.WeakReference
 import java.lang.reflect.Modifier
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Future
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 import me.yun.silk.SilkCodec
 
 
-/** Each entry owns an independent, read-only voice player session and worker slot. */
+/** Each entry owns one player, worker slot and optional explicit save/forward session. */
 class VoicePreviewRuntime private constructor(
     private val feature: FeatureContext,
     private val application: Application,
 ) : DeferredCleanup {
     private data class Binding(val message: Any, val activity: WeakReference<Activity>, val id: Long)
-    private data class Result(val status: String, val info: VoicePlaybackInfo)
+    private data class Prepared(val file: File, val bytes: Long, val modified: Long, val info: VoicePlaybackInfo) {
+        fun unchanged() = file.isFile && file.length() == bytes && file.lastModified() == modified
+    }
+    private data class Result(val status: String, val info: VoicePlaybackInfo, val original: Prepared? = null)
     private class Operation(val message: Any, val activity: WeakReference<Activity>, val id: Long) {
         val active = AtomicBoolean(true)
         val audio = AtomicReference<ParcelFileDescriptor?>()
         val publishing = AtomicBoolean()
         val disposing = AtomicBoolean()
-        var task: Future<*>? = null // main-thread window cancellation
+        val stop = CountDownLatch(1)
+        // These fields only change on the main thread. Action work captures the immutable source.
+        var prepared: Prepared? = null
+        var picking = false
+        var task: Future<*>? = null
     }
     private val loader = application.classLoader
     private val source = VoicePreviewSource(loader)
@@ -50,12 +68,16 @@ class VoicePreviewRuntime private constructor(
     private val account = (HostReflection.invoke(self, null) as? String)
         ?.takeIf(String::isNotBlank) ?: throw HostNotReadyException()
     private val ui = ForwardUi(feature, application)
-    private val main = VoiceMainQueue(feature, ::active)
+    private val main = VoiceMainQueue(feature, ::active, ::retryClosedPlayback)
     private val busy = AtomicBoolean()
+    @Volatile private var cleanupToken: WeakReference<HostRecoverySignals>? = null
+    private val cleanupRetry = AtomicBoolean()
     private var menuItem = WeakReference<MenuItem>(null)
     private var menuGroup = 0
     private var binding: Binding? = null
     private val operation = AtomicReference<Operation?>()
+    private val exports = VoiceTransferFiles(feature, application) { operation.get()?.let(::valid) == true }
+    @Volatile private var forwarding: ForwardHost? = null
     private val audio = VoicePlaybackAudio(File(application.cacheDir, "nice_voice_preview/${feature.id()}"), SilkCodec::open)
     @Volatile private var closed = false
     @Volatile private var uiCleaned = false
@@ -82,7 +104,10 @@ class VoicePreviewRuntime private constructor(
     }
     private fun start() {
         val takeover = feature.id() == T.ID
-        feature.cache<String, Any>(this).put("state", this, if (takeover) T.STATE_BYTES else S.STATE_BYTES)
+        // Close in dependency order and own the runtime even if cache admission is rejected.
+        val cache = feature.cache<String, Any>(this)
+        feature.own(this)
+        cache.put("state", this, if (takeover) T.STATE_BYTES else S.STATE_BYTES)
         feature.listen {
             application.registerActivityLifecycleCallbacks(lifecycle)
             AutoCloseable { application.unregisterActivityLifecycleCallbacks(lifecycle) }
@@ -191,7 +216,12 @@ class VoicePreviewRuntime private constructor(
         operation.set(next)
         try {
             dialog = ui.showVoicePreview(activity, onAction = { action ->
-                if (action == P.VOICE_PREVIEW) prepare(next)
+                when (action) {
+                    P.VOICE_PREVIEW -> prepare(next)
+                    P.SAVE_PLAYBACK -> save(next)
+                    P.FORWARD_PLAYBACK -> pick(next)
+                    else -> Unit
+                }
             }, onDismiss = { dismiss(next, false) })
         } catch (error: RuntimeException) {
             dismiss(next, false)
@@ -201,6 +231,8 @@ class VoicePreviewRuntime private constructor(
     }
     private fun dismiss(next: Operation, closeWindow: Boolean) {
         next.active.set(false)
+        next.stop.countDown()
+        next.prepared = null
         if (operation.get() !== next) return
         val handle = dialog
         dialog = null
@@ -221,7 +253,8 @@ class VoicePreviewRuntime private constructor(
     }
     private fun valid(next: Operation) = active() && next.active.get() && operation.get() === next && sameAccount()
     private fun prepare(next: Operation) {
-        if (!valid(next) || next.publishing.get() || !busy.compareAndSet(false, true)) return
+        if (!valid(next) || next.picking || next.publishing.get() || !busy.compareAndSet(false, true)) return
+        next.prepared = null
         if (!releaseAudio(next)) {
             busy.set(false)
             dialog?.voiceState(false, "语音预览清理失败，请关闭后重新打开")
@@ -233,11 +266,11 @@ class VoicePreviewRuntime private constructor(
             next.task = feature.submit({ result = prepareAudio(next) }, {
                 try {
                     val ready = result
-                    if (ready != null) publish(next, ready.status, ready.info) else releaseAudio(next)
-                } finally {
-                    busy.set(false)
-                    forgetRetired(next)
-                }
+                    if (ready != null) publish(next, ready) else {
+                        try { releaseAudio(next) }
+                        finally { busy.set(false); forgetRetired(next) }
+                    }
+                } finally { retryClosedPlayback() }
             })
         } catch (error: Exception) {
             busy.set(false)
@@ -256,10 +289,11 @@ class VoicePreviewRuntime private constructor(
             val input = source.playback(next.message, account)
             info = input.info
             val file = input.file ?: return Result(input.status, info)
+            val modified = file.lastModified()
             next.audio.set(audio.prepare(file, ::current) { facts ->
                 info = info.copy(format = facts.format, actualMs = facts.duration, sampleRate = facts.sampleRate)
             })
-            return Result("", info)
+            return Result("", info, Prepared(file, input.info.bytes, modified, info))
         } catch (error: VoicePlaybackAudio.Unavailable) {
             return Result(error.note, info)
         } catch (error: LinkageError) {
@@ -278,14 +312,19 @@ class VoicePreviewRuntime private constructor(
             try { audio.cleanup() } catch (error: Exception) { feature.reportCleanup(error) }
         }
     }
-    private fun publish(next: Operation, status: String, info: VoicePlaybackInfo) {
+    private fun publish(next: Operation, result: Result) {
         next.publishing.set(true)
+        busy.set(false) // The task slot has exited before any app reply enables another action.
         val posted = try {
             valid(next) && main.post("audio") {
                 try {
                     next.task = null
                     releaseAudio(next) { fd ->
-                        if (valid(next)) dialog?.voiceState(false, status, fd, info.actualMs, info)
+                        if (valid(next)) {
+                            if (fd != null) next.prepared = result.original
+                            next.publishing.set(false)
+                            dialog?.voiceState(false, result.status, fd, result.info.actualMs, result.info)
+                        }
                     }
                 } finally {
                     next.publishing.set(false)
@@ -299,8 +338,160 @@ class VoicePreviewRuntime private constructor(
         if (!posted) {
             releaseAudio(next)
             next.publishing.set(false)
+            forgetRetired(next)
         }
     }
+    private fun original(next: Operation, prepared: Prepared): File {
+        check(valid(next) && source.messageId(next.message) == next.id)
+        val current = source.playback(next.message, account)
+        check(current.file == prepared.file && prepared.unchanged()) { "Prepared voice source changed" }
+        return prepared.file
+    }
+
+    private fun save(next: Operation) {
+        val prepared = next.prepared ?: return
+        if (next.picking) return
+        perform(next, "语音保存失败，请重新打开后再试") {
+            val input = original(next, prepared)
+            val mp3 = exports.savePlayback(input, prepared.info.format)
+            check(audio.verifyMp3(mp3)) { "Voice export not MP3" }
+            val target = exports.exportPlayback(mp3) { prepared.unchanged() }
+            val reply: () -> Unit = { dialog?.voiceState(false, "", savedPath = target.path) }
+            reply
+        }
+    }
+
+    private fun pick(next: Operation) {
+        val prepared = next.prepared ?: return
+        if (next.picking) return
+        perform(next, "无法加载转发对象，请稍后再试") {
+            original(next, prepared)
+            val rows = feature.withCapability(HostDomains.DIRECTORY) { directory ->
+                val host = forwarding ?: ForwardHost(feature, application, initializeDisk = false,
+                    borrowedDirectory = directory).also { forwarding = it }
+                host.withBorrowedDirectory(directory) {
+                    // Resolve and admit native submission before accepting a recipient selection.
+                    host.voices
+                    host.main
+                    host.disk
+                    ForwardContacts(host).use { VoiceTransferContacts.load(host, it) }
+                }
+            }
+            val reply: () -> Unit = { showPicker(next, prepared, rows) }
+            reply
+        }
+    }
+
+    private fun showPicker(next: Operation, prepared: Prepared, rows: VoiceTransferContacts.Snapshot) {
+        if (rows.contacts.isEmpty()) { dialog?.voiceState(false, "没有可用的转发对象"); return }
+        val page = live(next) ?: return dismiss(next, true)
+        val previous = dialog ?: return
+        next.picking = true
+        previous.transition {
+            dialog = ui.showVoiceContacts(page, rows, { targets -> send(next, prepared, targets) },
+                { dismiss(next, false) }, title = "N转发")
+        }
+    }
+
+    private fun send(next: Operation, prepared: Prepared, targets: List<ForwardContact>) {
+        if (!valid(next) || !next.picking || targets.isEmpty()) return
+        val page = live(next) ?: return dismiss(next, true)
+        val previous = dialog ?: return
+        try { previous.transition { dialog = ui.showLoading(page, { dismiss(next, false) }, "N转发", "正在转发语音…") } }
+        catch (error: RuntimeException) {
+            feature.report(error)
+            actionFailure(next, "无法打开转发页面")
+            return
+        }
+        perform(next, "语音转发失败，请重试") {
+            val input = original(next, prepared)
+            val file = exports.forwardPlayback(input, prepared.info.format)
+            val silk = file != input || prepared.info.format == "SILK"
+            val host = checkNotNull(forwarding)
+            val duration = prepared.info.actualMs.takeIf { it > 0 } ?: prepared.info.declaredMs
+            var accepted = 0
+            for ((index, target) in targets.withIndex()) {
+                if (!valid(next) || Thread.currentThread().isInterrupted || !prepared.unchanged()) break
+                try {
+                    if (host.voices.sendPlayback(target.id, file, silk, duration,
+                            java.util.function.BooleanSupplier { valid(next) })) accepted++
+                } catch (error: Exception) {
+                    if (!valid(next)) break
+                    feature.report(error)
+                }
+                if (index < targets.lastIndex && next.stop.await(ForwardSendPolicy.MIN_SEND_INTERVAL_MS, TimeUnit.MILLISECONDS)) break
+            }
+            val reply: () -> Unit = {
+                toast(next, if (accepted == 0) "语音转发失败" else "微信已接收 $accepted/${targets.size} 条转发请求")
+                dismiss(next, true)
+            }
+            reply
+        }
+    }
+
+    private fun live(next: Operation) = next.activity.get()?.takeUnless { it.isDestroyed || it.isFinishing }
+    private fun toast(next: Operation, message: String) {
+        live(next)?.let { Toast.makeText(it, message, Toast.LENGTH_SHORT).show() }
+    }
+    private fun actionFailure(next: Operation, message: String) {
+        if (next.picking) { toast(next, message); dismiss(next, true) }
+        else dialog?.voiceState(false, message)
+    }
+
+    /** Save, contact loading and sending serialize with preparation on the existing owner slot. */
+    private fun perform(next: Operation, failure: String, work: () -> (() -> Unit)) {
+        if (!valid(next) || next.publishing.get() || !busy.compareAndSet(false, true)) return
+        var reply: (() -> Unit)? = null
+        try {
+            next.task = feature.submit({
+                try {
+                    if (valid(next)) {
+                        if (!exports.clean()) exports.close()
+                        reply = work()
+                    }
+                } catch (error: Exception) {
+                    if (valid(next)) feature.report(error)
+                } catch (error: LinkageError) {
+                    if (valid(next)) feature.report(error)
+                } finally {
+                    if (!exports.clean()) try { exports.cleanupWork() }
+                    catch (error: Exception) { feature.reportCleanup(error) }
+                }
+            }, {
+                // The task has actually exited; complete disk cleanup may now return its reservation.
+                try { exports.releaseCleanPermit() } catch (error: Exception) { feature.reportCleanup(error) }
+                next.publishing.set(true)
+                busy.set(false)
+                var posted = false
+                try {
+                    if (valid(next)) posted = main.post("playback-action") {
+                        try {
+                            next.task = null
+                            next.publishing.set(false)
+                            if (valid(next)) reply?.invoke() ?: actionFailure(next, failure)
+                        } catch (error: RuntimeException) {
+                            feature.report(error)
+                            if (valid(next)) actionFailure(next, failure)
+                        } finally {
+                            next.publishing.set(false)
+                            forgetRetired(next)
+                        }
+                    }
+                } finally {
+                    if (!posted) {
+                        next.publishing.set(false)
+                        forgetRetired(next)
+                    }
+                    retryClosedPlayback()
+                }
+            })
+        } catch (error: RuntimeException) {
+            busy.set(false)
+            feature.report(error)
+            if (valid(next)) actionFailure(next, failure)
+        }
+    }
+
     private fun releaseAudio(next: Operation, deliver: ((ParcelFileDescriptor?) -> Unit)? = null): Boolean {
         // Keep the reservation visible while Binder uses the descriptor or a close is in progress.
         if (!next.disposing.compareAndSet(false, true)) return false
@@ -319,12 +510,18 @@ class VoicePreviewRuntime private constructor(
     }
     override fun close() {
         closed = true
-        operation.get()?.active?.set(false)
+        operation.get()?.let { it.active.set(false); it.stop.countDown() }
         try { main.stop() }
         finally {
             try {
                 // Account invalidation may close on the UI thread; the control worker retries disk cleanup.
-                if (!busy.get() && !audio.clean() && Looper.myLooper() != Looper.getMainLooper()) audio.cleanup()
+                if (!busy.get() && Looper.myLooper() != Looper.getMainLooper()) {
+                    try { if (!audio.clean()) audio.cleanup() }
+                    finally {
+                        try { if (!exports.clean()) exports.close() }
+                        finally { forwarding?.close(); forwarding = null }
+                    }
+                }
             } finally {
                 if (!uiCleaned || operation.get()?.audio?.get() != null) main.cleanup {
                     try { ui.close() }
@@ -343,15 +540,23 @@ class VoicePreviewRuntime private constructor(
             }
         }
     }
-    override fun cleanupComplete() = uiCleaned && main.idle() && !busy.get() && audio.clean() &&
+    private fun retryClosedPlayback() {
+        // Do not turn an installation refusal into a loop of retries.
+        val token = cleanupToken ?: return
+        // Either the worker or the main cleanup finishes last. Notify after slot accounting.
+        if (closed && uiCleaned && !busy.get() && main.idle() &&
+            operation.get()?.let { !it.publishing.get() && !it.disposing.get() } != false &&
+            cleanupRetry.compareAndSet(false, true)) HostRecoverySignals.uiCleanupCompleted(token)
+    }
+    override fun cleanupComplete() = uiCleaned && main.idle() && !busy.get() && audio.clean() && exports.clean() && forwarding == null &&
         operation.get()?.let { !it.disposing.get() && it.audio.get() == null } != false
     companion object {
         const val MENU_ID = 0x4E435650
         const val MENU_TITLE = "预览语音"
         @JvmStatic fun install(feature: FeatureContext, application: Application) {
             val runtime = VoicePreviewRuntime(feature, application)
-            feature.own(runtime)
             runtime.start()
+            runtime.cleanupToken = HostRecoverySignals.uiCleanupToken()
         }
     }
 }

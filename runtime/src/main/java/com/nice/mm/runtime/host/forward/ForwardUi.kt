@@ -44,7 +44,7 @@ internal class ForwardUi(private val context: FeatureContext,
     inner class DialogHandle internal constructor(private val page: Page) : AutoCloseable {
         override fun close() { page.connection?.takeIf { it.page === page }?.let { release(it, false) } }
         fun voiceState(busy: Boolean, status: String, audio: android.os.ParcelFileDescriptor? = null,
-            duration: Int = 0, info: VoicePlaybackInfo? = null) {
+            duration: Int = 0, info: VoicePlaybackInfo? = null, savedPath: String = "") {
             val connection = page.connection ?: return
             if (closed || !context.isActive() || connection.released || current !== connection ||
                 connection.page !== page || page.kind != P.KIND_VOICE) return
@@ -53,6 +53,8 @@ internal class ForwardUi(private val context: FeatureContext,
                 putString("status", status.take(256)); putInt("duration", duration.coerceAtLeast(0))
                 if (audio != null) putParcelable("audio", audio)
                 if (info != null && page.extra.getBoolean("previewOnly")) putBundle("voiceInfo", info.write())
+                if (savedPath.isNotEmpty() && page.extra.getBoolean("playbackActions"))
+                    putString("savedVoicePath", savedPath.take(4096))
             })
         }
         fun transition(action: () -> Unit) {
@@ -84,10 +86,9 @@ internal class ForwardUi(private val context: FeatureContext,
             { indices -> onConfirm(indices.map(contacts::get)) }, onDismiss))
 
     fun showVoiceContacts(activity: Activity, snapshot: VoiceTransferContacts.Snapshot,
-        onConfirm: (List<ForwardContact>) -> Unit, onDismiss: () -> Unit): DialogHandle {
+        onConfirm: (List<ForwardContact>) -> Unit, onDismiss: () -> Unit, title: String = "选择转发对象"): DialogHandle {
         val contacts = snapshot.contacts
-        return open(activity, Page("选择转发对象", "", 2, contacts.map { it.name to it.id },
-            contacts.map { it.group }, contacts.map { it.avatar }, "发送",
+        return open(activity, Page(title, "", 2, snapshot.labels, snapshot.groups, snapshot.avatars, "发送",
             { indices -> onConfirm(indices.map(contacts::get)) }, onDismiss,
             contactMetadata = snapshot.metadata))
     }
@@ -100,7 +101,10 @@ internal class ForwardUi(private val context: FeatureContext,
 
     fun showVoicePreview(activity: Activity, onAction: (Int) -> Unit, onDismiss: () -> Unit): DialogHandle =
         open(activity, Page("", "", P.KIND_VOICE, emptyList(), emptyList(), emptyList(),
-            "关闭", {}, onDismiss, onAction, extra = Bundle().apply { putBoolean("previewOnly", true) }))
+            "关闭", {}, onDismiss, onAction, extra = Bundle().apply {
+                putBoolean("previewOnly", true)
+                putBoolean("playbackActions", true)
+            }))
     fun showEdit(activity: Activity, title: String, kind: Int, extra: Bundle,
         onEdit: (Bundle) -> Unit): DialogHandle {
         require(kind in 5..7)
@@ -149,12 +153,16 @@ internal class ForwardUi(private val context: FeatureContext,
                 }
                 when (code) {
                     P.PAGE -> data?.getParcelable<ResultReceiver>("reply")?.let { ui.page(connection, data, it) }
-                    P.VOICE_PREVIEW, P.VOICE_SEND -> {
-                        if (data != null && data.getInt("revision", -1) == connection.revision &&
-                            connection.page.kind == P.KIND_VOICE &&
-                            (code != P.VOICE_SEND || !connection.page.extra.getBoolean("previewOnly"))) {
-                            connection.page.voiceAction?.invoke(code)
+                    P.VOICE_PREVIEW, P.VOICE_SEND, P.SAVE_PLAYBACK, P.FORWARD_PLAYBACK -> {
+                        val page = connection.page
+                        if (data == null || data.getInt("revision", -1) != connection.revision || page.kind != P.KIND_VOICE) return
+                        val preview = page.extra.getBoolean("previewOnly")
+                        val allowed = when (code) {
+                            P.VOICE_SEND -> !preview
+                            P.SAVE_PLAYBACK, P.FORWARD_PLAYBACK -> preview && page.extra.getBoolean("playbackActions")
+                            else -> true
                         }
+                        if (allowed) page.voiceAction?.invoke(code)
                     }
                     7 -> {
                         val active = connection.page
@@ -183,9 +191,14 @@ internal class ForwardUi(private val context: FeatureContext,
             }
         }
         try {
-            activity.startActivity(MonetUiTheme.attach(Intent().setClassName("com.nice.mm", "com.nice.mm.ForwardActivity")
+            val launch = Intent().setClassName("com.nice.mm", "com.nice.mm.ForwardActivity")
                 .putExtras(Bundle().apply { putBinder("com.nice.mm.HOST_SESSION", session) })
-                .putExtra("forward", ReceiverTransport.remote(receiver))))
+                .putExtra("forward", ReceiverTransport.remote(receiver))
+            if (page.extra.getBoolean("previewOnly")) {
+                launch.putExtra(P.EXTRA_PLAYBACK_WINDOW, true)
+                launch.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
+            }
+            activity.startActivity(MonetUiTheme.attach(launch))
         } catch (error: RuntimeException) {
             release(connection, true)
             context.report(error)

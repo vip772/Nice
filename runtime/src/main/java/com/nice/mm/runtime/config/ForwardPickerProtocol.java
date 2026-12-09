@@ -13,6 +13,10 @@ public final class ForwardPickerProtocol {
     public static final int VOICE_PREVIEW = 4;
     public static final int VOICE_SEND = 5;
     public static final int VOICE_STATE = 6;
+    // Action 7 is the existing edit receipt; preserve all published action values.
+    public static final String EXTRA_PLAYBACK_WINDOW = "playbackWindow";
+    public static final int SAVE_PLAYBACK = 8;
+    public static final int FORWARD_PLAYBACK = 9;
     public static final int KIND_VOICE = 4;
 
     private ForwardPickerProtocol() { }

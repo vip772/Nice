@@ -2,12 +2,17 @@ package com.nice.mm.runtime.host.forward
 
 import android.app.Application
 import com.nice.mm.core.feature.FeatureContext
+import com.nice.mm.core.feature.VoicePreviewSettings
+import com.nice.mm.core.feature.VoicePlaybackTakeoverSettings
 import com.nice.mm.core.lifecycle.ResourceBudget
 import com.nice.mm.runtime.host.HostEnvironment
 import com.nice.mm.runtime.host.voice.VoicePreviewSource
+import com.nice.mm.runtime.host.voice.VoicePlaybackAudio
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -23,7 +28,9 @@ internal class VoiceTransferFiles(
     data class Merged(val file: File, val duration: Int)
     @Volatile private var work: File? = null
     @Volatile private var saved: File? = null
-    private var permit: AutoCloseable? = null
+    @Volatile private var permit: AutoCloseable? = null
+    private val playback = context.id() == VoicePreviewSettings.ID || context.id() == VoicePlaybackTakeoverSettings.ID
+    private val limit = if (playback) VoicePreviewSettings.MAX_AUDIO_BYTES else MAX_OUTPUT_BYTES
 
     private fun requireCurrent() {
         check(current() && !Thread.currentThread().isInterrupted) { "Voice operation ended" }
@@ -33,7 +40,11 @@ internal class VoiceTransferFiles(
         HostEnvironment.requireWorker()
         close()
         requireCurrent()
-        val lease = DISK.reserve(context.id(), if (context.id() == "chat_voice_save") SAVE_WORK_BYTES else MERGE_WORK_BYTES)
+        val lease = DISK.reserve(context.id(), when {
+            playback -> PLAYBACK_WORK_BYTES
+            context.id() == "chat_voice_save" -> SAVE_WORK_BYTES
+            else -> MERGE_WORK_BYTES
+        })
         permit = lease
         val directory = File(application.cacheDir, "Nice_voice_tools/${context.id()}")
         work = directory
@@ -54,6 +65,47 @@ internal class VoiceTransferFiles(
         }
         checkOutput(output)
         return output
+    }
+
+    /** Produces a real MP3; only a confirmed MP3 audio track follows the byte-copy path. */
+    fun savePlayback(source: File, format: String): File {
+        check(playback && source.length() in 1..limit)
+        if (format == "MP3") return source // The verified original can feed the final export directly.
+        val directory = begin()
+        val output = File(directory, "voice.mp3")
+        val codec = SilkCodec.open()
+        val input = if (format == "SILK") source else normalizePlayback(source, directory, codec)
+        requireCurrent()
+        check(VoicePlaybackAudio.silkFitsMp3(input, limit)) { "Voice MP3 capacity" }
+        check(codec.silkToMp3(input.path, output.path, SAMPLE_RATE) == 0) { "Voice MP3 conversion failed" }
+        checkOutput(output)
+        if (input != source) check(input.delete()) { "Voice normalization cleanup failed" }
+        return output
+    }
+
+    /** SILK and AMR-NB already fit the native voice contract; normalize other formats once. */
+    fun forwardPlayback(source: File, format: String): File {
+        check(playback && source.length() in 1..limit)
+        if (format == "SILK" || format == "AMR-NB" && VoicePlaybackAudio.rawAmr(source)) return source
+        return normalizePlayback(source, begin(), SilkCodec.open())
+    }
+
+    private fun normalizePlayback(source: File, directory: File, codec: SilkCodec): File {
+        val pcm = File(directory, "voice.pcm")
+        val decoded = AacCodec.decodeVoiceToMonoPcm(source.path, pcm.path, limit)
+        check(decoded.code == 0 && decoded.sampleRate > 0 && pcm.length() % 2L == 0L) { "Voice PCM decoding failed" }
+        checkOutput(pcm)
+        val duration = pcm.length() * 1000 / (decoded.sampleRate * 2L)
+        // The native encoder emits one <=1024-byte payload per 20 ms, plus length/framing bytes.
+        check((duration / 20 + 2) * 1026 + 12 <= limit) { "Voice normalization capacity" }
+        val silk = File(directory, "normalized.silk")
+        requireCurrent()
+        check(codec.pcmToSilk(pcm.path, silk.path, SAMPLE_RATE, decoded.sampleRate, 1) == 0) { "Voice normalization failed" }
+        checkOutput(silk)
+        val encoded = codec.getDuration(silk.path)
+        check(encoded > 0 && encoded >= duration - 20L) { "Voice normalization truncated" }
+        check(pcm.delete()) { "Voice PCM cleanup failed" }
+        return silk
     }
 
     fun merge(sources: List<VoicePreviewSource.Source>, saveOutput: Boolean): Merged {
@@ -100,17 +152,15 @@ internal class VoiceTransferFiles(
         return Merged(output, duration)
     }
 
-    /** Permanent output is committed only after the matching UI acknowledgement. */
+    /** The owner must acknowledge a complete export or close will remove it. */
     fun export(source: File, merged: Boolean): File {
         HostEnvironment.requireWorker()
         requireCurrent()
-        val media = application.externalMediaDirs?.firstOrNull { it != null }
-            ?: File("/storage/emulated/0/Android/media/${application.packageName}")
-        val directory = File(media, "Nice/Voice")
-        check(directory.isDirectory || directory.mkdirs()) { "Voice save directory unavailable" }
-        val time = SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(Date())
-        val target = File(directory, if (merged) "Nice_merged_voice_$time.mp3" else "Nice_voice_$time.mp3")
-        check(target.createNewFile()) { "Voice output already exists" }
+        val directory = mediaDirectory()
+        val time = exportTime()
+        val target = File(directory, if (merged) "Nice_merged_voice_$time.mp3" else "Nice_voice_$time.mp3").also {
+            check(it.createNewFile()) { "Voice output already exists" }
+        }
         saved = target
         copy(source, target)
         checkOutput(target)
@@ -118,13 +168,40 @@ internal class VoiceTransferFiles(
         return target
     }
 
+    /** Until the atomic rename commits, cancellation/failure still owns a removable .part file. */
+    fun exportPlayback(source: File, stillSame: () -> Boolean): File {
+        HostEnvironment.requireWorker()
+        check(playback)
+        if (permit == null) begin()
+        val directory = mediaDirectory()
+        val staging = File.createTempFile(".Nice_voice_${exportTime()}_", ".part", directory)
+        saved = staging
+        copy(source, staging)
+        checkOutput(staging)
+        check(stillSame()) { "Voice source changed during export" }
+        requireCurrent()
+        val target = File(directory, staging.name.removePrefix(".").removeSuffix(".part") + ".mp3")
+        Files.move(staging.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE)
+        saved = null
+        return target
+    }
+
+    private fun mediaDirectory(): File {
+        val media = application.externalMediaDirs?.firstOrNull { it != null }
+            ?: File("/storage/emulated/0/Android/media/${application.packageName}")
+        val directory = File(media, "Nice/Voice")
+        check(directory.isDirectory || directory.mkdirs() || directory.isDirectory) { "Voice save directory unavailable" }
+        return directory
+    }
+    private fun exportTime() = SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US).format(Date())
+
     fun acknowledge(target: File) {
         if (saved === target) saved = null
     }
 
     private fun checkOutput(file: File) {
         requireCurrent()
-        check(file.isFile && file.length() in 1..MAX_OUTPUT_BYTES) { "Voice output capacity" }
+        check(file.isFile && file.length() in 1..limit) { "Voice output capacity" }
     }
 
     private fun append(source: File, target: File) = transfer(source, target, true)
@@ -133,22 +210,38 @@ internal class VoiceTransferFiles(
         FileInputStream(source).use { input ->
             FileOutputStream(target, append).use { output ->
                 val buffer = ByteArray(16 * 1024)
+                var written = 0L
                 while (true) {
                     requireCurrent()
                     val count = input.read(buffer)
                     if (count < 0) break
+                    written += count
+                    check(!playback || written <= limit) { "Voice copy capacity" }
                     output.write(buffer, 0, count)
                 }
             }
         }
     }
 
-    override fun close() {
+    fun cleanupWork() {
         HostEnvironment.requireWorker()
-        saved?.let { check(!it.exists() || it.delete()) { "Voice uncommitted output cleanup failed" }; saved = null }
-        work?.let { check(!it.exists() || it.deleteRecursively()) { "Voice work cleanup failed" }; work = null }
-        permit?.close()
-        permit = null
+        try {
+            saved?.let { check(!it.exists() || it.delete()) { "Voice uncommitted output cleanup failed" }; saved = null }
+        } finally {
+            work?.let { check(!it.exists() || it.deleteRecursively()) { "Voice work cleanup failed" }; work = null }
+        }
+    }
+
+    fun releaseCleanPermit() {
+        if (work == null && saved == null) {
+            permit?.close()
+            permit = null
+        }
+    }
+
+    override fun close() {
+        cleanupWork()
+        releaseCleanPermit()
     }
     fun clean() = work == null && saved == null && permit == null
 
@@ -160,7 +253,10 @@ internal class VoiceTransferFiles(
         private const val MAX_PCM_BYTES = MAX_MESSAGES * 60_000L * SAMPLE_RATE * 2 / 1000
         private const val SAVE_WORK_BYTES = 2 * MAX_OUTPUT_BYTES
         private const val MERGE_WORK_BYTES = 2L * 1024 * 1024 * 1024
+        // PCM+SILK, SILK+MP3, or MP3+external staging; source is read-only.
+        private const val PLAYBACK_WORK_BYTES = 2 * VoicePreviewSettings.MAX_AUDIO_BYTES
         private val DISK = ResourceBudget(mapOf("chat_voice_save" to SAVE_WORK_BYTES,
-            "multi_voice_merge" to MERGE_WORK_BYTES))
+            "multi_voice_merge" to MERGE_WORK_BYTES, VoicePreviewSettings.ID to PLAYBACK_WORK_BYTES,
+            VoicePlaybackTakeoverSettings.ID to PLAYBACK_WORK_BYTES))
     }
 }

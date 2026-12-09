@@ -12,6 +12,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def extend(fixtures):
     fixtures = dict(fixtures)
+    key = 'android/content/Intent.java'
+    fixtures[key] = fixtures[key].replace('public String className;', 'public String className;public int flags;'
+        'public static final int FLAG_ACTIVITY_NO_ANIMATION=0x10000;').replace(
+        'addFlags(int flags){return this;}', 'addFlags(int flags){this.flags|=flags;return this;}')
+    key = 'v61/d1.java'
+    fixtures[key] = fixtures[key].replace('public static String lastName;', 'public static String lastName,recipient;').replace(
+        'order.add("start");', 'recipient=talker;order.add("start");')
     key = 'android/os/Looper.java'
     fixtures[key] = fixtures[key].replace('private static final Looper MAIN=',
         'private static final Thread MAIN_THREAD=Thread.currentThread(); public Thread getThread(){return MAIN_THREAD;}'
@@ -132,8 +139,8 @@ public class MediaPlayer {
 }"""
     fixtures['com/nice/mm/runtime/ForwardVoicePlayerChecks.java'] = (
         ROOT/'scripts/fixtures/voice/ForwardVoicePlayerChecks.java').read_text()
-    fixtures['com/nice/mm/runtime/VoicePlaybackChecks.java'] = (
-        ROOT/'scripts/fixtures/voice/VoicePlaybackChecks.java').read_text()
+    for suite in ('VoicePlaybackChecks', 'VoicePlaybackActionChecks'):
+        fixtures[f'com/nice/mm/runtime/{suite}.java'] = (ROOT/f'scripts/fixtures/voice/{suite}.java').read_text()
     fixtures['com/nice/mm/runtime/VoiceExtensionRuntimeChecks.java'] = (
         ROOT/'scripts/fixtures/voice/VoiceExtensionRuntimeChecks.java').read_text()
     fixtures['com/nice/mm/runtime/FakeVoiceDurationRuntimeChecks.java'] = (
@@ -155,13 +162,35 @@ public class SilkCodec {
  public static SilkCodec open(){if(unavailable)throw new UnsatisfiedLinkError("codec fixture");return new SilkCodec();}
  public int getFileType(String path){return path.endsWith(".mp3")?2:path.endsWith(".silk")?1:0;}
  public long getDuration(String path){return 2000;}
- public int silkToMp3(String input,String output,int rate){return copy(input,output);}
+ public int silkToMp3(String input,String output,int rate){
+    try {
+      byte[] bytes=java.nio.file.Files.readAllBytes(java.nio.file.Path.of(input));
+      if(bytes.length>3&&(bytes[0]=='#'||bytes[0]==2)) {
+        java.nio.file.Files.writeString(java.nio.file.Path.of(output),"ID3 converted-by-codec-fixture");return 0;
+      }
+      return copy(input,output);
+    } catch(Exception e) {return -1;}
+  }
  public int silkToPcm(String input,String output,int rate){return copy(input,output);}
- public int pcmToSilk(String input,String output,int a,int b,int channels){return copy(input,output);}
+ public int pcmToSilk(String input,String output,int a,int b,int channels){
+   if(!output.endsWith("normalized.silk"))return copy(input,output);
+   try { java.nio.file.Files.write(java.nio.file.Path.of(output),
+       new byte[]{2,'#','!','S','I','L','K','_','V','3',4,0,(byte)0x88,0,0,0});return 0; }
+   catch(Exception e){return -1;}
+ }
  public static int copy(String input,String output){try{java.nio.file.Files.copy(java.nio.file.Path.of(input),java.nio.file.Path.of(output),java.nio.file.StandardCopyOption.REPLACE_EXISTING);return 0;}catch(Exception e){return -1;}}
 }'''
     fixtures['me/yun/silk/AacCodec.java'] = '''package me.yun.silk;public class AacCodec {
- public static int autoToSilkCompat(String input,String output,SilkCodec codec,int rate){return SilkCodec.copy(input,output);}}
+ public static int autoToSilkCompat(String input,String output,SilkCodec codec,int rate){return SilkCodec.copy(input,output);}
+ public static class PcmDecodeResult {
+   private final int code; PcmDecodeResult(int code){this.code=code;}
+   public int getCode(){return code;} public int getSampleRate(){return 8000;}
+ }
+ public static PcmDecodeResult decodeVoiceToMonoPcm(String input,String pcm,long limit){
+   if(limit<320)return new PcmDecodeResult(-803);
+   try{java.nio.file.Files.write(java.nio.file.Path.of(pcm),new byte[320]);return new PcmDecodeResult(0);}
+   catch(Exception e){return new PcmDecodeResult(-804);}
+ }}
 '''
     fixtures['com/nice/mm/runtime/VoiceTransferRuntimeChecks.java'] = (
         ROOT/'scripts/fixtures/voice/VoiceTransferRuntimeChecks.java').read_text()
@@ -199,6 +228,9 @@ def main():
     subprocess.run(['java', '-Dnice.install.source='+str(forward.source),
                     '-Dnice.install.files='+str(args.work/'host-files'), '-cp', cp,
                     'com.nice.mm.runtime.VoicePlaybackChecks'], check=True, timeout=120)
+    subprocess.run(['java', '-Dnice.install.source='+str(forward.source),
+                    '-Dnice.install.files='+str(args.work/'host-files'), '-cp', cp,
+                    'com.nice.mm.runtime.VoicePlaybackActionChecks'], check=True, timeout=120)
     player_cp = cp + ':' + ':'.join(map(str, dependencies))
     subprocess.run(['java', '-Dnice.install.files='+str(args.work/'host-files'), '-cp', player_cp,
                     'com.nice.mm.runtime.ForwardVoicePlayerChecks'], check=True, timeout=30)

@@ -251,7 +251,17 @@ public class AacCodec {
         return codec.autoToSilk(audioPath, silkPath, hz);
     }
 
+    public static PcmDecodeResult decodeVoiceToMonoPcm(String input, String pcm, long maxBytes) {
+        if (maxBytes < 2 || maxBytes > 64L * 1024 * 1024) throw new IllegalArgumentException("PCM limit");
+        DecodeResult result = decodeAacFileWithInfo(input, pcm, null, maxBytes);
+        return new PcmDecodeResult(result.code, result.audioInfo.sampleRate);
+    }
+
     private static DecodeResult decodeAacFileWithInfo(String aacPath, String pcmPath, AacCallback callback) {
+        return decodeAacFileWithInfo(aacPath, pcmPath, callback, 64L * 1024 * 1024);
+    }
+
+    private static DecodeResult decodeAacFileWithInfo(String aacPath, String pcmPath, AacCallback callback, long maxBytes) {
         if (callback != null) callback.onMessage("开始解码: " + aacPath);
 
         MediaExtractor extractor = new MediaExtractor();
@@ -339,7 +349,7 @@ public class AacCodec {
                         outputBuffer.position(bufferInfo.offset);
                         outputBuffer.limit(bufferInfo.offset + bufferInfo.size);
 
-                        if (bufferInfo.size < 0 || bufferInfo.size > 1024 * 1024 || decodedBytes + bufferInfo.size > 64L * 1024 * 1024) return new DecodeResult(-803, new AudioInfo(outputSampleRate, 1));
+                        if (bufferInfo.size < 0 || bufferInfo.size > 1024 * 1024 || decodedBytes + bufferInfo.size > maxBytes) return new DecodeResult(-803, new AudioInfo(outputSampleRate, 1));
                         byte[] buffer = new byte[bufferInfo.size];
                         outputBuffer.get(buffer);
 

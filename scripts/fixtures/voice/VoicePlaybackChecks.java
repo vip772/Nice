@@ -250,9 +250,40 @@ public final class VoicePlaybackChecks {
         } finally { pcm.cleanup(); }
         check(pcm.clean() && !Files.exists(directory) && Files.size(clip) == 10, "Private work retired while source stays untouched");
     }
+    static void sourceRate(Path root) throws Exception {
+        // Full first packets from the SILK v3 reference encoder (100 ms of synthetic 440 Hz PCM).
+        // Each payload is checked in both standard and Tencent framing, not derived from CDF tests.
+        String[] packets = {
+                "21000fcf4fb6f56141e0ff2b19b2d332e6900cc878a64c39e019ff3833f7e62f2844df",
+                "26004a89ef09511942d9859dc9a035e09d759c6e7292569eda4f5dc2830fe33f9aaacc211b07148f",
+                "290087db9bc5c1054cc3777c43d1230e8df47f460b92550541a25571e988aeaaeb9b7aec78bb876ff150e7",
+                "2d00c7542e410ff6b37228b3f7319c155bf696755dc637fb7bbc98707f2e6df554774f7b337147944d0d83631e915f",
+        };
+        int[] rates = {8000, 12000, 16000, 24000};
+        var clip = root.resolve("sample-rate.silk");
+        var decoder = new VoicePlaybackAudio(root.resolve("sample-rate-work").toFile(), SilkCodec::open);
+        var facts = new AtomicReference<VoicePlaybackAudio.Facts>();
+        for (int i = 0; i < rates.length; i++) for (boolean tencent : new boolean[]{false, true}) {
+            var frame = new java.io.ByteArrayOutputStream();
+            if (tencent) frame.write(2);
+            frame.writeBytes("#!SILK_V3".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+            frame.writeBytes(java.util.HexFormat.of().parseHex(packets[i]));
+            if (!tencent) frame.writeBytes(new byte[]{-1, -1});
+            var good = frame.toByteArray();
+            Files.write(clip, good);
+            try (var fd = decoder.prepare(clip.toFile(), () -> true, value -> { facts.set(value); return Unit.INSTANCE; })) {
+                check(facts.get().getSampleRate() == rates[i], "Original SILK rate must not equal MP3 output rate by default");
+            } finally { decoder.cleanup(); }
+        }
+        Files.write(clip, new byte[]{'#', '!', 'S', 'I', 'L', 'K', '_', 'V', '3', 120, 0, 1, 0, 0, 0});
+        try (var fd = decoder.prepare(clip.toFile(), () -> true, value -> { facts.set(value); return Unit.INSTANCE; })) {
+            check(facts.get().getSampleRate() == 0, "Truncated first packet never invents a sample rate");
+        } finally { decoder.cleanup(); }
+        System.out.println("PASS source rate: four actual SILK reference samples in two container variants, truncated first packet remains unknown");
+    }
     public static void main(String[] args) throws Throwable {
         var root = Files.createDirectories(Path.of(System.getProperty("nice.install.files")));
-        runtime(root); admissionAndRetirement(root); codecFailureRecovery(root); pcmFallback(root);
+        runtime(root); admissionAndRetirement(root); codecFailureRecovery(root); pcmFallback(root); sourceRate(root);
         System.out.println("PASS real takeover/playback byte preparation: 20 dual-owner cycles, rollback/capacity/Activity/account/late-result boundaries, native fallback, AMR and SILK/WAV, codec-failure recovery");
     }
 }

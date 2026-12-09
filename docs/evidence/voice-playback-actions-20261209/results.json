@@ -1,0 +1,133 @@
+{
+  "base": "5c0b1eb4dc9f24ce4902da9a870d52af3165ef88",
+  "branch": "dev",
+  "version": "1.0.139 (148)",
+  "checks": [
+    {
+      "id": "sdk-release",
+      "command": [
+        "/usr/bin/python3",
+        "-u",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "environment_overrides": {
+        "NICE_SDK_OUTPUT": "/tmp/nice-voice-actions-20261209/sdk-release"
+      },
+      "java": "17",
+      "exit_code": 0,
+      "log": "sdk-release.log"
+    },
+    {
+      "id": "voice-release",
+      "command": [
+        "/usr/bin/python3",
+        "-u",
+        "scripts/check_voice_extension.py",
+        "--sdk",
+        "/tmp/nice-voice-actions-20261209/sdk-release/runtime",
+        "--work",
+        "/tmp/nice-voice-actions-20261209/voice-release"
+      ],
+      "environment_overrides": {},
+      "java": "17",
+      "exit_code": 0,
+      "log": "voice-release.log"
+    },
+    {
+      "id": "swipe-release",
+      "command": [
+        "/usr/bin/python3",
+        "-u",
+        "scripts/check_swipe_quote.py"
+      ],
+      "environment_overrides": {
+        "NICE_SWIPE_SDK": "/tmp/nice-voice-actions-20261209/sdk-release/runtime",
+        "NICE_SWIPE_INPUTS": "/tmp/nice-voice-actions-20261209/sdk-release/report/inputs.json",
+        "NICE_SWIPE_WORK": "/tmp/nice-voice-actions-20261209/swipe-release"
+      },
+      "java": "17",
+      "exit_code": 0,
+      "log": "swipe-release.log"
+    },
+    {
+      "id": "project-release",
+      "command": [
+        "/usr/bin/python3",
+        "-u",
+        "scripts/check_project.py"
+      ],
+      "environment_overrides": {},
+      "java": "17",
+      "exit_code": 0,
+      "log": "project-release.log"
+    },
+    {
+      "id": "config-release",
+      "command": [
+        "/usr/bin/python3",
+        "-u",
+        "scripts/check_payment_restore_runtime.py"
+      ],
+      "environment_overrides": {
+        "NICE_CONFIG_COMPAT_FEATURE": "voice_playback_takeover.enabled",
+        "NICE_VOICE_PLAYBACK_COMPAT_REPORT": "/tmp/nice-voice-actions-20261209/config-release-direct.json",
+        "NICE_CONFIG_STORE_COMPAT_REPORT": "/tmp/nice-voice-actions-20261209/config-release-format2.json"
+      },
+      "java": "17",
+      "exit_code": 0,
+      "log": "config-release.log"
+    }
+  ],
+  "sdk": {
+    "production_inputs": 1031,
+    "changed_inputs": [],
+    "duplicate_classes": 0,
+    "boundary": "All production core/runtime/script-engine/app SDK/API102/Compose compilation only; no Gradle/APK/R8 or device acceptance"
+  },
+  "selection": {
+    "scoped_repeats": 24,
+    "one_byte_admission_no_retry": true,
+    "legacy_owners_coexistence_cycles": 40,
+    "existing_playback_dual_owner_cycles": 20
+  },
+  "silk": {
+    "reference": "kn007/silk-v3-decoder@507be6bca8ce1fb977a061481f1d79e8c610e309",
+    "source_hz": [
+      8000,
+      12000,
+      16000,
+      24000
+    ],
+    "framing": [
+      "standard",
+      "Tencent"
+    ],
+    "platform_boundary": "100 ms synthetic reference-encoder packets; production rate extraction with JVM media and JNI doubles"
+  },
+  "cleanup": {
+    "working_tree_negative_exit": 1,
+    "held_cache_after_first_pass_bytes": 50331648,
+    "directory_leases": 0,
+    "retired_page_replacements": 0,
+    "fixed": "runtime closes before its deferred cache; one recovery after worker and UI cleanup exit",
+    "negative_log": "directory-old-negative.log",
+    "refusal_log": "voice-closeout.log",
+    "refusal_fix": "register cache and runtime before admission; failed installs never auto-retry"
+  },
+  "previous_probes": {
+    "sdk-initial": "exit 1: production sources edited during compilation; superseded",
+    "sdk-ship": "exit 1: production sources edited during compilation; superseded",
+    "silk-build": "default parallel Makefile link failed; explicitly linked the built SDK archive and Encoder.o in order (gcc, exit 0)"
+  },
+  "limits": {
+    "new_hooks": 0,
+    "config_keys_added": 0,
+    "gradle": false,
+    "apk_build": false,
+    "wechat_ui": false,
+    "ci_polling": false,
+    "user_device_previous_base_passed": true,
+    "this_revision_user_device_passed": false
+  },
+  "receipts": "/storage/emulated/0/1-Nice备份/voice-playback-actions-20261209/"
+}

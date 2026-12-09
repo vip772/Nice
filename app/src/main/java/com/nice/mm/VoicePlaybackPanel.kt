@@ -8,11 +8,17 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -20,7 +26,7 @@ import com.nice.mm.core.feature.VoicePlaybackTakeoverSettings as Takeover
 import com.nice.mm.runtime.config.ConfigStore
 import com.nice.mm.runtime.config.RuntimeDiagnostics
 import com.nice.mm.runtime.config.VoicePlaybackInfo
-import java.text.DateFormat
+import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
@@ -33,14 +39,15 @@ import kotlin.math.roundToInt
 @Composable
 internal fun VoicePlaybackPanel(
     player: ForwardVoicePlayer, info: VoicePlaybackInfo, status: String, busy: Boolean,
-    onClose: () -> Unit,
+    playbackActions: Boolean, savedPath: String, onSave: () -> Unit, onForward: () -> Unit, onClose: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
     val actual = info.actualMs.takeIf { it > 0 } ?: player.duration.takeIf { player.prepared } ?: 0
-    val mismatch = info.declaredMs > 0 && actual > 0 && abs(actual.toLong() - info.declaredMs) >= 1000L
+    val comparable = info.declaredMs > 0 && actual > 0
+    val mismatch = comparable && abs(actual.toLong() - info.declaredMs) >= 1000L
     val context = LocalContext.current
     val time = remember(info.sentAt) {
-        if (info.sentAt == 0L) "未知" else DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(info.sentAt))
+        if (info.sentAt == 0L) "未知" else SimpleDateFormat("HH:mm:ss", Locale.ROOT).format(Date(info.sentAt))
     }
     val size = remember(info.bytes, context) {
         if (info.bytes == 0L) "未知" else Formatter.formatShortFileSize(context, info.bytes)
@@ -63,13 +70,13 @@ internal fun VoicePlaybackPanel(
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (mismatch) Surface(shape = MaterialTheme.shapes.small, color = colors.errorContainer,
-                contentColor = colors.onErrorContainer) {
-                Text("时长不一致", Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
-                    style = MaterialTheme.typography.labelMedium)
-            }
+            if (comparable) PlaybackDurationStatus(mismatch)
             if (failure.isNotBlank()) Text(failure, style = MaterialTheme.typography.bodySmall,
                 color = if (busy) colors.onSurfaceVariant else colors.error)
+            if (savedPath.isNotEmpty()) SelectionContainer {
+                Text("已保存到：$savedPath", color = colors.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall)
+            }
             if (busy || player.loaded && !player.prepared) LinearProgressIndicator(Modifier.fillMaxWidth())
             PlaybackTransport(player, busy)
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
@@ -116,6 +123,36 @@ internal fun VoicePlaybackPanel(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             PlaybackTakeoverSwitch(Modifier.weight(1f))
             TextButton(onClick = onClose, contentPadding = PaddingValues(horizontal = 8.dp)) { Text("关闭") }
+        }
+        if (playbackActions) {
+            val enabled = player.prepared && !busy
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilledTonalButton(onClick = onSave, enabled = enabled, modifier = Modifier.weight(1f)) { Text("保存") }
+                FilledTonalButton(onClick = onForward, enabled = enabled, modifier = Modifier.weight(1f)) { Text("转发") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlaybackDurationStatus(mismatch: Boolean) {
+    val colors = MaterialTheme.colorScheme
+    val background = if (mismatch) colors.errorContainer else colors.surfaceContainerHigh
+    val dark = background.luminance() < .4f
+    val iconTint = if (mismatch) {
+        if (dark) Color(0xFFFFB4AB) else Color(0xFFB3261E)
+    } else {
+        if (dark) Color(0xFF91DCA1) else Color(0xFF176333)
+    }
+    Surface(Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.small, color = background,
+        contentColor = if (mismatch) colors.onErrorContainer else colors.onSurface) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 5.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically) {
+            Icon(if (mismatch) Icons.Filled.Warning else Icons.Filled.Check, contentDescription = null,
+                tint = iconTint, modifier = Modifier.size(20.dp))
+            Text(if (mismatch) "时长不一致" else "时长一致", textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.titleMedium)
         }
     }
 }

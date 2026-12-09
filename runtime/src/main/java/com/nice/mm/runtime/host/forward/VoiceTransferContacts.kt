@@ -9,7 +9,12 @@ import java.util.Locale
 
 /** Source picker metadata stays on the explicit operation worker and never enters persistent state. */
 internal object VoiceTransferContacts {
-    data class Snapshot(val contacts: List<ForwardContact>, val metadata: List<String>)
+    class Snapshot(val contacts: List<ForwardContact>, val metadata: List<String>) {
+        // Build the bounded page columns on the explicit picker worker, not the host UI thread.
+        val labels = contacts.map { it.name to it.id }
+        val groups = contacts.map { it.group }
+        val avatars = contacts.map { it.avatar }
+    }
 
     fun load(host: ForwardHost, directory: ForwardContacts): Snapshot {
         HostEnvironment.requireWorker()

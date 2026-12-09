@@ -15,7 +15,8 @@ import java.util.UUID
 import java.util.concurrent.atomic.AtomicInteger
 
 /** Bounded disk leases. A handed-off file stays alive until its native Activity is destroyed. */
-internal class ForwardDisk(private val context: FeatureContext, private val application: Application) :
+internal class ForwardDisk @JvmOverloads constructor(private val context: FeatureContext, private val application: Application,
+    private val trackActivityTransfers: Boolean = true) :
     DeferredCleanup, Application.ActivityLifecycleCallbacks {
     internal class Entry(val kind: String, val source: String, val maximum: Long, var permit: AutoCloseable) {
         var file: File? = null
@@ -32,35 +33,39 @@ internal class ForwardDisk(private val context: FeatureContext, private val appl
     private var cleaning = false
     private var changedDuringCleanup = false
     private var cleanupOwner: TaskOwner? = null
-    private var listenerReleased = false
-    private val listenerPermit = LISTENERS.reserve(context.id(), 1)
+    private var listenerReleased = !trackActivityTransfers
+    private val listenerPermit = if (trackActivityTransfers) LISTENERS.reserve(context.id(), 1) else null
 
     init {
         try {
             HostEnvironment.requireWorker()
-            if (!directory.isDirectory && !directory.mkdirs()) error("Forward cache unavailable")
-            // No filesystem work while holding a shared lock; concurrent first install refuses.
-            if (STARTUP.get() != 2) {
-                check(STARTUP.compareAndSet(0, 1)) { "Forward stale cache cleanup in progress" }
-                try {
-                    java.nio.file.Files.newDirectoryStream(directory.toPath()).use { stream ->
-                        var count = 0
-                        for (path in stream) {
-                            check(++count <= 64 && path.fileName.toString().startsWith("forward_")) { "Forward stale cache capacity" }
-                            java.nio.file.Files.delete(path)
+            if (trackActivityTransfers) {
+                if (!directory.isDirectory && !directory.mkdirs()) error("Forward cache unavailable")
+                // No filesystem work while holding a shared lock; concurrent first install refuses.
+                if (STARTUP.get() != 2) {
+                    check(STARTUP.compareAndSet(0, 1)) { "Forward stale cache cleanup in progress" }
+                    try {
+                        java.nio.file.Files.newDirectoryStream(directory.toPath()).use { stream ->
+                            var count = 0
+                            for (path in stream) {
+                                check(++count <= 64 && path.fileName.toString().startsWith("forward_")) { "Forward stale cache capacity" }
+                                java.nio.file.Files.delete(path)
+                            }
                         }
-                    }
-                    STARTUP.set(2)
-                } catch (failure: Throwable) { STARTUP.set(0); throw failure }
+                        STARTUP.set(2)
+                    } catch (failure: Throwable) { STARTUP.set(0); throw failure }
+                }
             }
             cleanupOwner = CLEANUP.open(context.id(), 2, context::report)
-            application.registerActivityLifecycleCallbacks(this)
-            registered = true
+            if (trackActivityTransfers) {
+                application.registerActivityLifecycleCallbacks(this)
+                registered = true
+            }
         } catch (failure: Throwable) {
             try { if (registered) application.unregisterActivityLifecycleCallbacks(this) }
             catch (cleanup: Throwable) { failure.addSuppressed(cleanup) }
             try { cleanupOwner?.close() } catch (cleanup: Throwable) { failure.addSuppressed(cleanup) }
-            try { listenerPermit.close() } catch (cleanup: Throwable) { failure.addSuppressed(cleanup) }
+            try { listenerPermit?.close() } catch (cleanup: Throwable) { failure.addSuppressed(cleanup) }
             throw failure
         }
         context.own(this)
@@ -91,6 +96,7 @@ internal class ForwardDisk(private val context: FeatureContext, private val appl
 
     fun temporary(kind: String, maximum: Long, source: String = "", extension: String = ""): Temporary {
         HostEnvironment.requireWorker()
+        check(trackActivityTransfers) { "Forward file owner unavailable" }
         val permit = DISK.reserve(context.id(), maximum)
         val entry = Entry(kind, source, maximum, permit)
         try {
@@ -121,7 +127,8 @@ internal class ForwardDisk(private val context: FeatureContext, private val appl
     fun rollback(action: () -> Unit): Rollback {
         HostEnvironment.requireWorker()
         return synchronized(this) {
-            check(!closed && context.isActive() && rollbacks.size < 16) { "Forward rollback capacity" }
+            val limit = if (trackActivityTransfers) 16 else 1
+            check(!closed && context.isActive() && rollbacks.size < limit) { "Forward rollback capacity" }
             Rollback(action).also { rollbacks.add(it) }
         }
     }
@@ -276,7 +283,7 @@ internal class ForwardDisk(private val context: FeatureContext, private val appl
                         }
                         val release = synchronized(this) { closed && entries.isEmpty() && rollbacks.isEmpty() && !registered && !listenerReleased }
                         if (release) {
-                            try { listenerPermit.close(); synchronized(this) { listenerReleased = true } }
+                            try { listenerPermit?.close(); synchronized(this) { listenerReleased = true } }
                             catch (failure: Throwable) { context.report(failure) }
                         }
                         val again = synchronized(this) {
@@ -310,7 +317,8 @@ internal class ForwardDisk(private val context: FeatureContext, private val appl
         val DISK = ResourceBudget(mapOf("message_forward" to 256L * 1024 * 1024,
             "multi_voice_forward" to 10L * 1024 * 1024, "multi_voice_merge" to 64L * 1024 * 1024))
         val LISTENERS = ResourceBudget(mapOf("message_forward" to 2L, "multi_voice_forward" to 2L, "multi_voice_merge" to 2L))
-        val CLEANUP = SharedTasks(1, mapOf("message_forward" to 2L, "multi_voice_forward" to 2L, "multi_voice_merge" to 2L))
+        val CLEANUP = SharedTasks(1, mapOf("message_forward" to 2L, "multi_voice_forward" to 2L, "multi_voice_merge" to 2L,
+            "voice_preview" to 2L, "voice_playback_takeover" to 2L))
         val STARTUP = AtomicInteger()
     }
 }

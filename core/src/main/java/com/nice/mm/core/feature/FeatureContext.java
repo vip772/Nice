@@ -56,6 +56,43 @@ public final class FeatureContext {
         }
         return lease;
     }
+    @FunctionalInterface public interface CapabilityWork<T, R> { R run(T capability) throws Exception; }
+
+    /** Borrow on an entered worker for a single action; the capability must not escape the action. */
+    @SuppressWarnings("try")
+    public <T extends AutoCloseable, R> R withCapability(com.nice.mm.core.host.CapabilityKey<T> key,
+            CapabilityWork<T, R> action) throws Exception {
+        Objects.requireNonNull(action);
+        requireActive();
+        final class Borrow implements com.nice.mm.core.lifecycle.DeferredCleanup {
+            com.nice.mm.core.host.CapabilityLease<T> lease;
+            volatile boolean returned;
+            private boolean complete;
+            @Override public synchronized void close() throws Exception {
+                if (!returned || complete) return; // Session shutdown cannot close a running reader.
+                if (lease != null) {
+                    lease.close();
+                    if (lease instanceof com.nice.mm.core.lifecycle.DeferredCleanup deferred && !deferred.cleanupComplete()) return;
+                    lease = null;
+                }
+                complete = true;
+            }
+            @Override public synchronized boolean cleanupComplete() { return complete; }
+        }
+        var borrow = new Borrow();
+        try (var registration = session.lease(() -> resources.own(id(), borrow))) {
+            try {
+                requireActive();
+                borrow.lease = resources.capability(key, id());
+                requireActive();
+                return action.run(borrow.lease.get());
+            } finally { borrow.returned = true; }
+        } finally {
+            // If close raced with slot registration, let the session finish the empty slot.
+            borrow.returned = true;
+        }
+    }
+
     public String moduleApkPath() { requireActive(); return resources.moduleApkPath(); }
     public String id() { return definition.id(); }
     public boolean isActive() { return session.isActive(); }
