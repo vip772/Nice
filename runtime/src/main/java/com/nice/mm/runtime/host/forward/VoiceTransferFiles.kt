@@ -56,7 +56,8 @@ internal class VoiceTransferFiles(
         val directory = begin()
         val output = File(directory, "voice.mp3")
         val codec = SilkCodec.open()
-        val input = if (format == "SILK") source else normalizePlayback(source, directory, codec)
+        val input = if (format == "SILK") VoicePlaybackAudio.silkInput(source, directory) { requireCurrent(); true }
+            else normalizePlayback(source, directory, codec)
         requireCurrent()
         check(VoicePlaybackAudio.silkFitsMp3(input, limit)) { "Voice MP3 capacity" }
         check(codec.silkToMp3(input.path, output.path, SAMPLE_RATE) == 0) { "Voice MP3 conversion failed" }

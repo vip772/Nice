@@ -90,6 +90,16 @@ public final class VoicePlaybackActionChecks {
             check(Files.readString(encoded).startsWith("ID3") && Arrays.equals(Files.readAllBytes(silk), SILK),
                     "SILK takes the codec boundary, never a mislabeled source copy");
             Files.delete(encoded);
+            byte[] silk03 = SILK.clone(); silk03[0] = 3;
+            var unusual = Files.write(root.resolve("actions-03-original.bin"), silk03);
+            client = prepared(s, owner, 9205, unusual);
+            client.action(SAVE, 0); settle(s);
+            var exported03 = Path.of(client.voiceStates.get(client.voiceStates.size()-1).getString("savedVoicePath"));
+            check(Files.readString(exported03).startsWith("ID3") && Arrays.equals(Files.readAllBytes(unusual), silk03) &&
+                    disk.used(owner) == 0 &&
+                    !Files.exists(s.app.getCacheDir().toPath().resolve("Nice_voice_tools").resolve(owner)),
+                    "03 preview and MP3 export share compatibility input and retire it before export staging");
+            Files.delete(exported03);
             var amr = Files.writeString(root.resolve("actions-amr.bin"), "#!AMR\nplatform voice fixture");
             client = prepared(s, owner, 9204, amr);
             client.action(SAVE, 0); settle(s);

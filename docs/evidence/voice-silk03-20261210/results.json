@@ -1,0 +1,236 @@
+{
+  "base": "64b558c738e0124f05cb5bb6e14eeecd08d4a479",
+  "branch": "dev",
+  "version": {
+    "name": "1.0.139",
+    "code": 148,
+    "changed": false
+  },
+  "status": "SOURCE_AND_LOCAL_CHECKS_PASSED_DEVICE_PENDING",
+  "checks": [
+    {
+      "name": "sdk",
+      "title": "完整 SDK/API102/Compose 定向编译",
+      "command": [
+        "python3",
+        "scripts/check_payment_page_sdk.py"
+      ],
+      "environment": {
+        "NICE_SDK_OUTPUT": "/tmp/nice-voice-silk03-repair-20261210/sdk"
+      },
+      "returncode": 0,
+      "elapsed_seconds": 144.83,
+      "full_log": "/storage/emulated/0/1-Nice备份/voice-silk03-repair-20261210/verification/sdk.log"
+    },
+    {
+      "name": "voice-verified",
+      "title": "语音专项及全部转发桥消费者",
+      "command": [
+        "python3",
+        "scripts/check_voice_extension.py",
+        "--sdk",
+        "/tmp/nice-voice-silk03-repair-20261210/sdk/runtime",
+        "--work",
+        "/tmp/nice-voice-silk03-repair-20261210/voice-verified"
+      ],
+      "environment": {},
+      "returncode": 0,
+      "elapsed_seconds": 63.8,
+      "full_log": "/storage/emulated/0/1-Nice备份/voice-silk03-repair-20261210/verification/voice-verified.log"
+    },
+    {
+      "name": "project-final",
+      "title": "JDK17 完整项目检查",
+      "command": [
+        "python3",
+        "scripts/check_project.py"
+      ],
+      "environment": {},
+      "returncode": 0,
+      "elapsed_seconds": 172.85,
+      "full_log": "/storage/emulated/0/1-Nice备份/voice-silk03-repair-20261210/verification/project-final.log"
+    },
+    {
+      "name": "joint",
+      "title": "支付运行时关联检查",
+      "command": [
+        "python3",
+        "scripts/check_payment_joint_sdk.py",
+        "--sdk-classes",
+        "/tmp/nice-voice-silk03-repair-20261210/sdk"
+      ],
+      "environment": {
+        "NICE_PAYMENT_RUNTIME_CHECKS": "1"
+      },
+      "returncode": 0,
+      "elapsed_seconds": 8.42,
+      "full_log": "/storage/emulated/0/1-Nice备份/voice-silk03-repair-20261210/verification/joint.log"
+    },
+    {
+      "name": "host-status",
+      "title": "宿主状态检查",
+      "command": [
+        "python3",
+        "scripts/check_host_runtime_status.py"
+      ],
+      "environment": {},
+      "returncode": 0,
+      "elapsed_seconds": 7.05,
+      "full_log": "/storage/emulated/0/1-Nice备份/voice-silk03-repair-20261210/verification/host-status.log"
+    },
+    {
+      "name": "balance-state",
+      "title": "余额、支付、消息及左划组合",
+      "command": [
+        "python3",
+        "scripts/check_balance_coexistence.py",
+        "--sdk-classes",
+        "/tmp/nice-voice-silk03-repair-20261210/sdk"
+      ],
+      "environment": {},
+      "returncode": 0,
+      "elapsed_seconds": 27.36,
+      "full_log": "/storage/emulated/0/1-Nice备份/voice-silk03-repair-20261210/verification/balance-state.log"
+    },
+    {
+      "name": "swipe",
+      "title": "左划专项与关联消费者",
+      "command": [
+        "python3",
+        "scripts/check_swipe_quote.py"
+      ],
+      "environment": {
+        "NICE_SWIPE_SDK": "/tmp/nice-voice-silk03-repair-20261210/sdk/runtime",
+        "NICE_SWIPE_INPUTS": "/tmp/nice-voice-silk03-repair-20261210/sdk/report/inputs.json",
+        "NICE_SWIPE_WORK": "/tmp/nice-voice-silk03-repair-20261210/swipe"
+      },
+      "returncode": 0,
+      "elapsed_seconds": 35.78,
+      "full_log": "/storage/emulated/0/1-Nice备份/voice-silk03-repair-20261210/verification/swipe.log"
+    },
+    {
+      "name": "plugin-script",
+      "title": "插件脚本检查",
+      "command": [
+        "python3",
+        "scripts/check_plugin_script.py"
+      ],
+      "environment": {},
+      "returncode": 0,
+      "elapsed_seconds": 7.29,
+      "full_log": "/storage/emulated/0/1-Nice备份/voice-silk03-repair-20261210/verification/plugin-script.log"
+    },
+    {
+      "name": "plugin-services",
+      "title": "插件服务及生命周期",
+      "command": [
+        "python3",
+        "scripts/check_plugin_services.py"
+      ],
+      "environment": {},
+      "returncode": 0,
+      "elapsed_seconds": 70.21,
+      "full_log": "/storage/emulated/0/1-Nice备份/voice-silk03-repair-20261210/verification/plugin-services.log"
+    }
+  ],
+  "sdk": {
+    "result": "PASS",
+    "returncode": 0,
+    "kotlin_returncode": 0,
+    "java_returncode": 0,
+    "content_target_verified": true,
+    "input_count": 1064,
+    "changed_inputs": [],
+    "dependency_count": 80,
+    "duplicate_classes": 0,
+    "gradle": false,
+    "apk": false,
+    "scope": "All app/runtime/core/script-engine Java source symbols and all Kotlin sources; real Android SDK/API102/Compose compiler",
+    "full_metadata": "/storage/emulated/0/1-Nice备份/voice-silk03-repair-20261210/verification/sdk/validation.json"
+  },
+  "scope": [
+    "VoicePlaybackAudio preparation",
+    "VoiceTransferFiles player MP3 saving",
+    "voice regression fixtures",
+    "existing shared-menu and animation fixture API corrections"
+  ],
+  "resources": {
+    "budget_changed": false,
+    "player_cache_weight_bytes": 50331648,
+    "source_or_single_output_limit_bytes": 10485760,
+    "new_hooks": 0,
+    "new_threads": 0,
+    "new_task_slots": 0,
+    "new_configuration_keys": 0,
+    "note": "Unchanged admission weights, not measured RAM. Export DISK reservation excludes the preview directory. Combined conservative temporary-file bound excludes the read-only WeChat source and committed user exports; see REVIEW.md.",
+    "export_adapter_disk_reservation_bytes": 20971520,
+    "preview_directory_file_peak": 2,
+    "preview_directory_peak_bytes": 20971520,
+    "export_work_and_uncommitted_staging_file_peak": 2,
+    "preview_and_export_combined_file_peak": 4,
+    "preview_and_export_combined_peak_bytes": 41943040
+  },
+  "failure_history": [
+    {
+      "run": "voice",
+      "returncode": 1,
+      "reason": "Java checked-exception catch incompatible with Kotlin signature",
+      "resolution": "Fixture now checks the controlled exception type inside an Exception catch; final voice regression passed"
+    },
+    {
+      "run": "voice-final",
+      "returncode": 1,
+      "reason": "Outdated PluginMenus constructor fixture rolled back the plugin owner",
+      "resolution": "Uses current three-argument constructor and verifies the owner remains active; final shared-consumer regression passed"
+    },
+    {
+      "run": "project",
+      "returncode": null,
+      "reason": "Terminal wait timeout interrupted the process",
+      "resolution": "Full detached project-final run returned 0; interrupted log preserved"
+    },
+    {
+      "run": "balance",
+      "returncode": 1,
+      "reason": "Animation fixture lacked ValueAnimator.isStarted, confirmed by balance-diagnosed NoSuchMethodError",
+      "resolution": "isStarted, public end and setCurrentFraction now match SDK API; final combination returned 0"
+    },
+    {
+      "run": "balance-detail",
+      "returncode": 1,
+      "reason": "Temporary detailed-assertion helper omitted one caller parameter",
+      "resolution": "Diagnostic caller corrected; temporary diagnostic parameters removed from final tree"
+    },
+    {
+      "run": "balance-diagnosed",
+      "returncode": 1,
+      "reason": "Confirmed actual value 100.00 with two ValueAnimator.isStarted NoSuchMethodErrors",
+      "resolution": "Shared animation fixture corrected without changing production balance code or assertions"
+    },
+    {
+      "run": "balance-final",
+      "returncode": 1,
+      "reason": "One intermediate swipe_quote state assertion during repeated enable/close; exact state was not captured",
+      "resolution": "Diagnostic message now includes actual states; full balance-state rerun passed. Cause not uniquely established; assertions and production lifecycle were not weakened"
+    }
+  ],
+  "boundaries": {
+    "gradle_run": false,
+    "apk_built": false,
+    "device_ui_operated": false,
+    "native_jni_target_decode": "PENDING_BLOCKED",
+    "native_probe_rejection": "Automatic approval: Potentially dangerous command detected; no retry or variant command",
+    "wechat_preview_and_takeover": "PENDING_USER_ACCEPTANCE",
+    "exported_mp3_actual_playback": "PENDING_USER_ACCEPTANCE",
+    "android_r8": "NOT_RUN",
+    "art": "NOT_VERIFIED",
+    "long_term_performance": "NOT_MEASURED",
+    "minimum_published_config_compatibility_baseline": "NOT_ESTABLISHED_NO_CHANGE",
+    "ci_followed": false
+  },
+  "receipts": {
+    "summary_log": "checks.log",
+    "full_logs": "/storage/emulated/0/1-Nice备份/voice-silk03-repair-20261210/verification",
+    "git_close": "/storage/emulated/0/1-Nice备份/voice-silk03-repair-20261210/git-close.txt"
+  }
+}

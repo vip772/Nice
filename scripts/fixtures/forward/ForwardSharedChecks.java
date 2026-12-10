@@ -71,10 +71,10 @@ public final class ForwardSharedChecks {
             var definition=FeatureDefinitions.all().stream().filter(d->d.id().equals("script_plugins")).findFirst().orElseThrow();
             s.registry.register(definition,c->{
                 var worker=new PluginOwner(c,s.app,"forward_check",Path.of(System.getProperty("nice.install.files"),"plugin"),(id,state)->{});c.own(worker);owner.set(worker);
-                var constructor=PluginMenus.class.getDeclaredConstructor(FeatureContext.class,ClassLoader.class);constructor.setAccessible(true);var adapter=constructor.newInstance(c,LOADER);c.own(adapter);menus.set(adapter);
+                var constructor=PluginMenus.class.getDeclaredConstructor(FeatureContext.class,ClassLoader.class,Runnable.class);constructor.setAccessible(true);var adapter=constructor.newInstance(c,LOADER,(Runnable)()->{});c.own(adapter);menus.set(adapter);
             });
             if(forwardFirst){s.enable();s.healthy();}
-            s.values.put(ScriptPluginSettings.ENABLED.id(),true);s.apply();s.await();Handler.drain();check(owner.get()!=null,"Plugin installed "+s.registry.states()+" "+s.errors);
+            s.values.put(ScriptPluginSettings.ENABLED.id(),true);s.apply();s.await();Handler.drain();check(owner.get()!=null && owner.get().active(),"Plugin installed "+s.registry.states()+" "+s.errors);
             var script=new HostScript("forward_check",LOADER,actions,()->owner.get().active());script.load("onAction(event) { nice.incrementAndGet(); }");set(owner.get(),"script",script);set(owner.get(),"state","RUNNING");
             owner.get().execute(()->{try{registration.set(menus.get().add(owner.get(),"插件操作","onAction"));}catch(Exception error){throw new RuntimeException(error);}}).get(3,TimeUnit.SECONDS);
             if(!forwardFirst)s.enable();s.healthy();check(nativeHooks.size()==4,"Real menu consumers share 2 targets, forward completion+scene remain");

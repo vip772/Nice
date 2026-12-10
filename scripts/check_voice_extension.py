@@ -158,11 +158,15 @@ public class SilkCodec {
  public static volatile boolean unavailable;
  public static SilkCodec open(){if(unavailable)throw new UnsatisfiedLinkError("codec fixture");return new SilkCodec();}
  public int getFileType(String path){return path.endsWith(".mp3")?2:path.endsWith(".silk")?1:0;}
- public long getDuration(String path){return 2000;}
+ // The legacy native type gate misses 03; conversions search for magic independently.
+ public long getDuration(String path){
+    try(var input=new java.io.FileInputStream(path)){return input.read()==3?0:2000;}
+    catch(Exception e){return 0;}
+ }
  public int silkToMp3(String input,String output,int rate){
     try {
       byte[] bytes=java.nio.file.Files.readAllBytes(java.nio.file.Path.of(input));
-      if(bytes.length>3&&(bytes[0]=='#'||bytes[0]==2)) {
+      if(bytes.length>3&&(bytes[0]=='#'||bytes[0]==2||bytes[0]==3)) {
         java.nio.file.Files.writeString(java.nio.file.Path.of(output),"ID3 converted-by-codec-fixture");return 0;
       }
       return copy(input,output);

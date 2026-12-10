@@ -75,6 +75,9 @@ def extend(fixtures):
   public ValueAnimator setDuration(long value){return this;}
   public void addUpdateListener(AnimatorUpdateListener listener){update=listener;}
   public float getAnimatedFraction(){return fraction;}
+  public boolean isStarted(){return running.contains(this);}
+  public void setCurrentFraction(float value){fraction=value;if(update!=null)update.onAnimationUpdate(this);}
+  @Override public void end(){running.remove(this);super.end();}
   public void start(){running.add(this);if(!fixtureManual)fixtureFrame(1f);}
   public static void fixtureFrame(float fraction){
    for(var animator:java.util.List.copyOf(running)){

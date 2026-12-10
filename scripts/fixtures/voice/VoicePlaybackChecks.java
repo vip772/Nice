@@ -202,7 +202,8 @@ public final class VoicePlaybackChecks {
     }
     static void codecFailureRecovery(Path root) throws Throwable {
         var clip = root.resolve("silk-link-recovery.data");
-        Files.writeString(clip, "#!SILK_V3abc");
+        byte[] original = framedSilk(0, 20);
+        Files.write(clip, original);
         wb0.b.voicePath = clip.toString();
         try (var s = new Session(false)) {
             setup(s); switchTo(s, TAP, true); switchTo(s, PREVIEW, true);
@@ -223,12 +224,144 @@ public final class VoicePlaybackChecks {
             again.action(ForwardPickerProtocol.VOICE_PREVIEW, 0); awaitVoice(s, again, 0);
             check(again.voiceStates.stream().anyMatch(b -> b.getParcelable("audio") != null),
                     "A failed link does not poison later preparation");
-            check(Files.readString(clip).equals("#!SILK_V3abc"), "Source audio is never replaced");
+            check(java.util.Arrays.equals(Files.readAllBytes(clip), original), "Source audio is never replaced");
         } finally { SilkCodec.unavailable = false; wb0.b.voicePath = ""; }
     }
+    static byte[] framedSilk(int marker, int count) {
+        var data = new java.io.ByteArrayOutputStream();
+        if (marker != 0) data.write(marker);
+        data.writeBytes("#!SILK_V3".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+        for (int packet = 0; packet < count; packet++) data.writeBytes(new byte[]{4, 0, (byte)0x88, 0, 0, 0});
+        return data.toByteArray();
+    }
+    static void compatibleInput(Path input, Path original, byte[] bytes) throws Exception {
+        check(!input.equals(original), "The codec never rewrites or substitutes the original path");
+        byte[] adapted = Files.readAllBytes(input);
+        check(adapted.length == bytes.length && adapted[0] == 2 &&
+                java.util.Arrays.equals(java.util.Arrays.copyOfRange(adapted, 1, adapted.length),
+                        java.util.Arrays.copyOfRange(bytes, 1, bytes.length)), "Only the private container marker changes");
+    }
+    static void twoFiles(Path directory) throws Exception {
+        try (var files = Files.list(directory)) {
+            check(files.count() <= 2, "Compatibility input never overlaps PCM plus WAV or export staging");
+        }
+    }
+    static void silk03(Path root) throws Exception {
+        var clip = root.resolve("03-original.data");
+        byte[] original = framedSilk(3, 20);
+        Files.write(clip, original);
+        var timestamp = Files.getLastModifiedTime(clip);
+        var directory = root.resolve("03-prepared");
+        var calls = new AtomicInteger();
+        var decoder = new VoicePlaybackAudio(directory.toFile(), () -> new SilkCodec() {
+            public long getDuration(String path) {
+                try { compatibleInput(Path.of(path), clip, original); return 2000; }
+                catch (Exception error) { throw new AssertionError(error); }
+            }
+            public int silkToMp3(String input, String output, int rate) {
+                try {
+                    compatibleInput(Path.of(input), clip, original); calls.incrementAndGet();
+                    Files.writeString(Path.of(output), "ID3 codec fixture"); twoFiles(directory); return 0;
+                } catch (Exception error) { throw new AssertionError(error); }
+            }
+        });
+        var facts = new AtomicReference<VoicePlaybackAudio.Facts>();
+        try (var fd = decoder.prepare(clip.toFile(), () -> true, value -> { facts.set(value); return Unit.INSTANCE; })) {
+            check(facts.get().getFormat().equals("SILK") && facts.get().getSampleRate() == 16000 &&
+                    facts.get().getDuration() == 46900 && calls.get() == 1,
+                    "03 follows SILK and uses the decoded track duration, keeping the source rate");
+            check(!Files.exists(directory.resolve("compatible.silk")), "Successful MP3 drops the private input before returning");
+        } finally { decoder.cleanup(); }
+        for (int nativeDuration : new int[]{0, 2000}) {
+            var pcm = new VoicePlaybackAudio(directory.toFile(), () -> new SilkCodec() {
+                public long getDuration(String path) { return nativeDuration; }
+                public int silkToMp3(String input, String output, int rate) {
+                    try { Files.writeString(Path.of(output), "partial"); return -1; }
+                    catch (Exception error) { throw new AssertionError(error); }
+                }
+                public int silkToPcm(String input, String output, int rate) {
+                    try {
+                        compatibleInput(Path.of(input), clip, original);
+                        check(!Files.exists(directory.resolve("audio.mp3")), "Failed MP3 retired before PCM");
+                        Files.write(Path.of(output), new byte[96000]); twoFiles(directory); return 0;
+                    } catch (Exception error) { throw new AssertionError(error); }
+                }
+            });
+            try (var fd = pcm.prepare(clip.toFile(), () -> true, value -> { facts.set(value); return Unit.INSTANCE; })) {
+                check(facts.get().getDuration() == 2000 && Files.size(directory.resolve("audio.wav")) == 96044,
+                        "Unknown native duration still permits bounded PCM with sample-count duration");
+                check(!Files.exists(directory.resolve("compatible.silk")), "Compatibility input retired before WAV");
+                twoFiles(directory);
+            } finally { pcm.cleanup(); }
+        }
+        var broken = new VoicePlaybackAudio(directory.toFile(), () -> new SilkCodec() {
+            public int silkToMp3(String input, String output, int rate) { return -1; }
+            public int silkToPcm(String input, String output, int rate) { return -1; }
+        });
+        try {
+            broken.prepare(clip.toFile(), () -> true, value -> Unit.INSTANCE);
+            throw new AssertionError("Failed decoders published audio");
+        } catch (Exception expected) {
+            check(expected instanceof VoicePlaybackAudio.Unavailable, "Expected a controlled preparation refusal");
+            check(!broken.clean(), "Failed preparation retains its cleanup responsibility");
+        } finally { broken.cleanup(); }
+        check(broken.clean() && !Files.exists(directory) && java.util.Arrays.equals(Files.readAllBytes(clip), original) &&
+                Files.getLastModifiedTime(clip).equals(timestamp), "Success and failure preserve source bytes and timestamp");
+        System.out.println("PASS 03 adapter: unchanged payload/source, decoded duration, MP3/PCM, native-duration zero, two-file peak, failure cleanup");
+    }
+    static void pcmCapacity(Path root) throws Exception {
+        long limit = com.nice.mm.core.feature.VoicePreviewSettings.MAX_AUDIO_BYTES;
+        int atLimit = (int)((limit - 44) / 4800);
+        var directory = root.resolve("03-capacity");
+        var clip = root.resolve("03-capacity.data");
+        var calls = new AtomicInteger();
+        for (int count : new int[]{atLimit, atLimit + 1}) {
+            byte[] original = framedSilk(3, count); Files.write(clip, original);
+            var decoder = new VoicePlaybackAudio(directory.toFile(), () -> new SilkCodec() {
+                public long getDuration(String path) { return 0; }
+                public int silkToMp3(String input, String output, int rate) { return -1; }
+                public int silkToPcm(String input, String output, int rate) {
+                    calls.incrementAndGet();
+                    try {
+                        Files.write(Path.of(output), new byte[count * 4800]); twoFiles(directory); return 0;
+                    } catch (Exception error) { throw new AssertionError(error); }
+                }
+            });
+            try {
+                try (var fd = decoder.prepare(clip.toFile(), () -> true, value -> Unit.INSTANCE)) {
+                    check(count == atLimit && Files.size(directory.resolve("audio.wav")) <= limit,
+                            "Whole-packet limit admits PCM and WAV within the unchanged limit");
+                    twoFiles(directory);
+                }
+            } catch (Exception expected) {
+                check(expected instanceof VoicePlaybackAudio.Unavailable, "Expected a controlled preparation refusal");
+                check(count == atLimit + 1 && calls.get() == 1, "One extra packet is refused before native PCM writes");
+            } finally { decoder.cleanup(); }
+            check(decoder.clean() && !Files.exists(directory) && java.util.Arrays.equals(Files.readAllBytes(clip), original),
+                    "PCM limit and refusal both release only private resources");
+        }
+        var large = new byte[80000];
+        System.arraycopy(framedSilk(3, 1), 0, large, 0, 16);
+        Files.write(clip, large);
+        var decoder = new VoicePlaybackAudio(directory.toFile(), SilkCodec::open);
+        var active = new java.util.concurrent.atomic.AtomicBoolean(true);
+        try {
+            decoder.prepare(clip.toFile(), () -> {
+                if (Files.exists(directory.resolve("compatible.silk"))) active.set(false);
+                return active.get();
+            }, value -> Unit.INSTANCE);
+            throw new AssertionError("Canceled copy published audio");
+        } catch (IllegalStateException expected) {
+            check(!decoder.clean(), "Canceled partial copy remains owned until cleanup");
+        } finally { decoder.cleanup(); }
+        check(!Files.exists(directory) && java.util.Arrays.equals(Files.readAllBytes(clip), large), "Canceled copy never modifies source");
+        System.out.println("PASS PCM capacity: full-packet boundary, one-packet overflow and canceled private copy cleanup");
+    }
+
     static void pcmFallback(Path root) throws Exception {
         var clip = root.resolve("original-silk.data");
-        Files.writeString(clip, "\u0002#!SILK_V3");
+        byte[] original = framedSilk(2, 20);
+        Files.write(clip, original);
         var directory = root.resolve("prepared-wav");
         var pcm = new VoicePlaybackAudio(directory.toFile(), () -> new SilkCodec() {
             public long getDuration(String path) { return 2200; }
@@ -248,11 +381,11 @@ public final class VoicePlaybackChecks {
             check(facts.get().getFormat().equals("SILK") && facts.get().getDuration() == 2000,
                     "Sample-count duration, original format kept");
         } finally { pcm.cleanup(); }
-        check(pcm.clean() && !Files.exists(directory) && Files.size(clip) == 10, "Private work retired while source stays untouched");
+        check(pcm.clean() && !Files.exists(directory) && java.util.Arrays.equals(Files.readAllBytes(clip), original), "Private work retired while source stays untouched");
     }
     static void sourceRate(Path root) throws Exception {
         // Full first packets from the SILK v3 reference encoder (100 ms of synthetic 440 Hz PCM).
-        // Each payload is checked in both standard and Tencent framing, not derived from CDF tests.
+        // Each payload is checked in standard, 02 and observed 03 framing, not derived from CDF tests.
         String[] packets = {
                 "21000fcf4fb6f56141e0ff2b19b2d332e6900cc878a64c39e019ff3833f7e62f2844df",
                 "26004a89ef09511942d9859dc9a035e09d759c6e7292569eda4f5dc2830fe33f9aaacc211b07148f",
@@ -263,27 +396,31 @@ public final class VoicePlaybackChecks {
         var clip = root.resolve("sample-rate.silk");
         var decoder = new VoicePlaybackAudio(root.resolve("sample-rate-work").toFile(), SilkCodec::open);
         var facts = new AtomicReference<VoicePlaybackAudio.Facts>();
-        for (int i = 0; i < rates.length; i++) for (boolean tencent : new boolean[]{false, true}) {
+        for (int i = 0; i < rates.length; i++) for (int marker : new int[]{0, 2, 3}) {
             var frame = new java.io.ByteArrayOutputStream();
-            if (tencent) frame.write(2);
+            if (marker != 0) frame.write(marker);
             frame.writeBytes("#!SILK_V3".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
             frame.writeBytes(java.util.HexFormat.of().parseHex(packets[i]));
-            if (!tencent) frame.writeBytes(new byte[]{-1, -1});
+            if (marker == 0) frame.writeBytes(new byte[]{-1, -1});
             var good = frame.toByteArray();
             Files.write(clip, good);
             try (var fd = decoder.prepare(clip.toFile(), () -> true, value -> { facts.set(value); return Unit.INSTANCE; })) {
                 check(facts.get().getSampleRate() == rates[i], "Original SILK rate must not equal MP3 output rate by default");
             } finally { decoder.cleanup(); }
         }
-        Files.write(clip, new byte[]{'#', '!', 'S', 'I', 'L', 'K', '_', 'V', '3', 120, 0, 1, 0, 0, 0});
-        try (var fd = decoder.prepare(clip.toFile(), () -> true, value -> { facts.set(value); return Unit.INSTANCE; })) {
+        Files.write(clip, new byte[]{3, '#', '!', 'S', 'I', 'L', 'K', '_', 'V', '3', 120, 0, 1, 0, 0, 0});
+        try {
+            decoder.prepare(clip.toFile(), () -> true, value -> { facts.set(value); return Unit.INSTANCE; });
+            throw new AssertionError("Truncated SILK reached a descriptor");
+        } catch (Exception expected) {
+            check(expected instanceof VoicePlaybackAudio.Unavailable, "Expected a controlled preparation refusal");
             check(facts.get().getSampleRate() == 0, "Truncated first packet never invents a sample rate");
         } finally { decoder.cleanup(); }
-        System.out.println("PASS source rate: four actual SILK reference samples in two container variants, truncated first packet remains unknown");
+        System.out.println("PASS source rate: four actual SILK reference samples in three container variants, truncated first packet remains unknown");
     }
     public static void main(String[] args) throws Throwable {
         var root = Files.createDirectories(Path.of(System.getProperty("nice.install.files")));
-        runtime(root); admissionAndRetirement(root); codecFailureRecovery(root); pcmFallback(root); sourceRate(root);
+        runtime(root); admissionAndRetirement(root); codecFailureRecovery(root); pcmFallback(root); sourceRate(root); silk03(root); pcmCapacity(root);
         System.out.println("PASS real takeover/playback byte preparation: 20 dual-owner cycles, rollback/capacity/Activity/account/late-result boundaries, native fallback, AMR and SILK/WAV, codec-failure recovery");
     }
 }

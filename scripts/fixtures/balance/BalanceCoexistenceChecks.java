@@ -105,7 +105,7 @@ public final class BalanceCoexistenceChecks {
             check(errors.isEmpty(), "Unexpected errors: " + errors + " states=" + registry.states());
             for (String id : IDS) {
                 var definition = FeatureDefinitions.all().stream().filter(d -> d.id().equals(id)).findFirst().orElseThrow();
-                check(registry.states().get(id).equals(definition.enabledIn(values) ? "ENABLED" : "DISABLED"), "State " + id);
+                check(registry.states().get(id).equals(definition.enabledIn(values) ? "ENABLED" : "DISABLED"), "State " + id + " actual=" + registry.states().get(id) + " states=" + registry.states());
             }
         }
         @Override public void close() throws Exception {

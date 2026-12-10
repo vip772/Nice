@@ -34,34 +34,41 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
         }
         facts(Facts("SILK", sampleRate = sourceRate))
         val native = codec()
-        val duration = native.getDuration(source.path).toDuration()
-        facts(Facts("SILK", duration, sourceRate))
         check(current())
         work = directory
         if (directory.exists() && !directory.deleteRecursively()) throw Unavailable("语音临时文件清理失败")
         if (!directory.mkdirs()) throw Unavailable("语音临时目录不可用")
+        val input = silkInput(source, directory, current)
+        val duration = native.getDuration(input.path).toDuration()
+        facts(Facts("SILK", duration, sourceRate))
+        check(current())
         val mp3 = File(directory, "audio.mp3")
-        if (native.silkToMp3(source.path, mp3.path, SAMPLE_RATE) == 0 && validOutput(mp3)) {
+        if (silkFitsMp3(input, LIMIT) &&
+            native.silkToMp3(input.path, mp3.path, SAMPLE_RATE) == 0 && validOutput(mp3)) {
             val output = try { inspect(mp3).takeIf { it.format == "MP3" } }
                 catch (_: Unavailable) { null }
             if (output != null) {
                 check(current())
+                facts(Facts("SILK", output.duration.takeIf { it > 0 } ?: duration, sourceRate))
+                if (input != source && !input.delete()) throw Unavailable("语音临时文件清理失败")
                 return open(mp3)
             }
         }
         if (mp3.exists() && !mp3.delete()) throw Unavailable("语音临时文件清理失败")
         check(current())
-        // Preserve the original compressed route for long clips. Only use the PCM fallback
-        // when the native duration bounds a mono PCM16 WAV within the existing output limit.
-        if (duration <= 0 || duration.toLong() * PCM_BYTES_PER_SECOND / 1000 > LIMIT - WAV_HEADER_BYTES)
+        // Native duration counts packets as 20 ms, but a packet can carry five frames.
+        // Bound the fallback by framing, even when native duration is unknown.
+        if (!silkFitsPcm(input, LIMIT))
             throw Unavailable("SILK 解码失败或超出可试听大小")
         val pcm = File(directory, "audio.pcm")
-        if (native.silkToPcm(source.path, pcm.path, SAMPLE_RATE) != 0)
+        if (native.silkToPcm(input.path, pcm.path, SAMPLE_RATE) != 0)
             throw Unavailable("SILK 解码失败")
         val length = pcm.length()
         if (length !in 2..(LIMIT - WAV_HEADER_BYTES) || length % 2 != 0L)
             throw Unavailable("SILK 解码输出无效")
         facts(Facts("SILK", (length * 1000 / PCM_BYTES_PER_SECOND).toDuration(), sourceRate))
+        // Retire the compatibility input before creating a second PCM-sized file.
+        if (input != source && !input.delete()) throw Unavailable("语音临时文件清理失败")
         val wav = File(directory, "audio.wav")
         pcm.inputStream().buffered().use { input ->
             DataOutputStream(wav.outputStream().buffered()).use { out ->
@@ -149,11 +156,13 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
         private const val SILK_MAGIC = "#!SILK_V3"
         // A v3 payload can contain up to five 20 ms frames. Our 24 kHz MP3 is MPEG-2
         // Layer III (at most 160 kb/s); reserve 64 KiB beyond frame data for encoder overhead.
-        internal fun silkFitsMp3(file: File, maximum: Long): Boolean = DataInputStream(file.inputStream().buffered()).use { input ->
+        internal fun silkFitsMp3(file: File, maximum: Long) = silkFits(file, (maximum - 64 * 1024) / 2_000)
+        private fun silkFitsPcm(file: File, maximum: Long) =
+            silkFits(file, (maximum - WAV_HEADER_BYTES) / (PCM_BYTES_PER_SECOND / 10))
+        private fun silkFits(file: File, packetLimit: Long): Boolean = DataInputStream(file.inputStream().buffered()).use { input ->
             if (!silkHeader(input)) return false
             val payload = ByteArray(MAX_PACKET_BYTES)
             var packets = 0L
-            val packetLimit = (maximum - 64 * 1024) / 2_000
             while (true) {
                 val low = input.read()
                 if (low < 0) break
@@ -170,9 +179,36 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
             packets > 0
         }
         private fun silkHeader(input: InputStream): Boolean = when (input.read()) {
-            2 -> SILK_MAGIC.all { input.read() == it.code }
+            2, 3 -> SILK_MAGIC.all { input.read() == it.code }
             '#'.code -> SILK_MAGIC.drop(1).all { input.read() == it.code }
             else -> false
+        }
+        /** Adapt only the observed 03 container marker for the legacy JNI type/duration gate.
+         * Its decoders seek past magic; packet lengths and payload stay byte-for-byte unchanged.
+         * The caller owns directory cleanup and reserves input + output within its existing limit.
+         */
+        internal fun silkInput(source: File, directory: File, current: () -> Boolean): File {
+            FileInputStream(source).buffered().use { input ->
+                if (input.read() != 3) return source
+                if (!SILK_MAGIC.all { input.read() == it.code }) return source
+                check(current())
+                val compatible = File(directory, "compatible.silk")
+                compatible.outputStream().buffered().use { output ->
+                    output.write(2)
+                    output.write(SILK_MAGIC.toByteArray(Charsets.US_ASCII))
+                    val buffer = ByteArray(16 * 1024)
+                    var written = 1L + SILK_MAGIC.length
+                    while (true) {
+                        check(current())
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        written += count
+                        if (written > LIMIT) throw Unavailable("语音超出可试听大小")
+                        output.write(buffer, 0, count)
+                    }
+                }
+                return compatible
+            }
         }
         // null: not a SILK stream; zero: recognizable framing but no usable first packet.
         @JvmStatic internal fun silkSampleRate(file: File): Int? = DataInputStream(file.inputStream().buffered()).use { input ->
