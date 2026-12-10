@@ -38,6 +38,14 @@ public interface FeatureResources {
     default AutoCloseable exclusiveModification(Executable method, String feature, FeatureInterceptor callback) throws Exception {
         return modify(method, feature, callback);
     }
+    /** Individually releasable, internal-only committed roster observation. */
+    default AutoCloseable plRoomCommitObservation(Executable method, String feature, FeatureInterceptor callback) throws Exception {
+        throw new UnsupportedOperationException("PL room commit adapter unavailable");
+    }
+    /** Entry for the managed PL compatibility participant, not the general script hook surface. */
+    default AutoCloseable plPlusMenuModification(Executable method, String feature, FeatureInterceptor callback) throws Exception {
+        throw new UnsupportedOperationException("PL plus-menu adapter unavailable");
+    }
     default AutoCloseable modify(Executable method, String feature, FeatureInterceptor callback) throws Exception {
         throw new UnsupportedOperationException("Modification adapter unavailable");
     }

@@ -31,6 +31,7 @@ with tempfile.TemporaryDirectory(prefix='nice-member-title-database-') as tempor
         declarations.append(declaration)
 
     sources = [core / 'feature/FeatureInvocation.java', core / 'feature/FeatureInterceptor.java',
+               core / 'feature/ScriptPluginSettings.java', core / 'config/BackupPolicy.java', core / 'config/SettingKey.java',
                core / 'lifecycle/ResourceBudget.java', runtime / 'SharedDatabaseWrites.java',
                content_values, *declarations, checks]
     subprocess.run(['javac', '--release', '17', '-encoding', 'UTF-8', '-d', temporary, *map(str, sources)],

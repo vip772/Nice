@@ -29,6 +29,8 @@ public class AacCodec {
             this.sampleRate = sampleRate;
             this.channelCount = channelCount;
         }
+        public int getSampleRate() { return sampleRate; }
+        public int getChannelCount() { return channelCount; }
     }
 
     private static class DecodeResult {
@@ -76,16 +78,15 @@ public class AacCodec {
                         ? format.getInteger(MediaFormat.KEY_SAMPLE_RATE) : DEFAULT_SAMPLE_RATE;
                     int channelCount = format.containsKey(MediaFormat.KEY_CHANNEL_COUNT)
                         ? format.getInteger(MediaFormat.KEY_CHANNEL_COUNT) : DEFAULT_CHANNEL_COUNT;
-                    extractor.release();
                     return new AudioInfo(sampleRate, channelCount);
                 }
             }
+        } catch (Exception unavailable) {
+            // Preserve the source defaults on unsupported or unreadable audio.
+        } finally {
             extractor.release();
-            return new AudioInfo(DEFAULT_SAMPLE_RATE, DEFAULT_CHANNEL_COUNT);
-        } catch (Exception e) {
-            extractor.release();
-            return new AudioInfo(DEFAULT_SAMPLE_RATE, DEFAULT_CHANNEL_COUNT);
         }
+        return new AudioInfo(DEFAULT_SAMPLE_RATE, DEFAULT_CHANNEL_COUNT);
     }
 
     public static int decodeAacFile(String aacPath, String pcmPath, AacCallback callback) {
@@ -251,6 +252,42 @@ public class AacCodec {
         return codec.autoToSilk(audioPath, silkPath, hz);
     }
 
+    /** One worker-owned decode; a caller must keep the lease if close throws. */
+    public static final class OwnedMonoDecoder implements AutoCloseable {
+        private MediaExtractor extractor;
+        private MediaCodec codec;
+        private FileOutputStream output;
+
+        public PcmDecodeResult decode(String input, String pcm, long maxBytes,
+                                      java.util.function.BooleanSupplier active) {
+            if (extractor != null || codec != null || output != null) throw new IllegalStateException("Decode already acquired");
+            if (maxBytes < 2 || maxBytes > 64L * 1024 * 1024) throw new IllegalArgumentException("PCM limit");
+            DecodeResult result = decodeAacFileWithInfo(input, pcm, null, maxBytes, this, active);
+            return new PcmDecodeResult(result.code, result.audioInfo.sampleRate);
+        }
+
+        @Override public void close() throws java.io.IOException {
+            try {
+                if (output != null) {
+                    output.close();
+                    output = null;
+                }
+            } finally {
+                try {
+                    if (codec != null) {
+                        codec.release();
+                        codec = null;
+                    }
+                } finally {
+                    if (extractor != null) {
+                        extractor.release();
+                        extractor = null;
+                    }
+                }
+            }
+        }
+    }
+
     public static PcmDecodeResult decodeVoiceToMonoPcm(String input, String pcm, long maxBytes) {
         if (maxBytes < 2 || maxBytes > 64L * 1024 * 1024) throw new IllegalArgumentException("PCM limit");
         DecodeResult result = decodeAacFileWithInfo(input, pcm, null, maxBytes);
@@ -262,9 +299,17 @@ public class AacCodec {
     }
 
     private static DecodeResult decodeAacFileWithInfo(String aacPath, String pcmPath, AacCallback callback, long maxBytes) {
+        return decodeAacFileWithInfo(aacPath, pcmPath, callback, maxBytes, null, null);
+    }
+
+    private static DecodeResult decodeAacFileWithInfo(String aacPath, String pcmPath, AacCallback callback, long maxBytes,
+                                                      OwnedMonoDecoder owned, java.util.function.BooleanSupplier active) {
         if (callback != null) callback.onMessage("开始解码: " + aacPath);
+        if (owned != null && !active.getAsBoolean())
+            return new DecodeResult(-804, new AudioInfo(DEFAULT_SAMPLE_RATE, DEFAULT_CHANNEL_COUNT));
 
         MediaExtractor extractor = new MediaExtractor();
+        if (owned != null) owned.extractor = extractor;
         MediaCodec codec = null;
         FileOutputStream fos = null;
         boolean decodeSucceeded = false;
@@ -278,7 +323,8 @@ public class AacCodec {
             extractor.setDataSource(aacPath);
             int audioTrackIndex = -1;
             MediaFormat inputFormat = null;
-            for (int i = 0; i < extractor.getTrackCount(); i++) {
+            int tracks = owned == null ? extractor.getTrackCount() : Math.min(extractor.getTrackCount(), 64);
+            for (int i = 0; i < tracks; i++) {
                 MediaFormat format = extractor.getTrackFormat(i);
                 String mime = format.getString(MediaFormat.KEY_MIME);
                 if (mime != null && mime.startsWith("audio/")) {
@@ -304,10 +350,12 @@ public class AacCodec {
             if (callback != null) callback.onMessage("参数: " + sampleRate + "Hz, " + channelCount + "通道");
 
             codec = MediaCodec.createDecoderByType(inputFormat.getString(MediaFormat.KEY_MIME));
+            if (owned != null) owned.codec = codec;
             codec.configure(inputFormat, null, null, 0);
             codec.start();
 
             fos = new FileOutputStream(pcmPath);
+            if (owned != null) owned.output = fos;
             ByteBuffer[] inputBuffers = codec.getInputBuffers();
             ByteBuffer[] outputBuffers = codec.getOutputBuffers();
 
@@ -315,11 +363,13 @@ public class AacCodec {
             boolean sawInputEOS = false;
             boolean sawOutputEOS = false;
             long decodedBytes = 0L;
+            byte[] monoWork = null;
             long lastProgressAt = SystemClock.elapsedRealtime();
             final long decodeDeadline = lastProgressAt + 30000;
 
             while (!sawOutputEOS) {
-                if (SystemClock.elapsedRealtime() > decodeDeadline || Thread.currentThread().isInterrupted()) {
+                if (SystemClock.elapsedRealtime() > decodeDeadline || Thread.currentThread().isInterrupted()
+                        || owned != null && !active.getAsBoolean()) {
                     return new DecodeResult(-804, new AudioInfo(outputSampleRate, 1));
                 }
                 if (!sawInputEOS) {
@@ -343,7 +393,39 @@ public class AacCodec {
                 if (outputBufferIndex >= 0) {
                     boolean outputEos =
                         (bufferInfo.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0;
-                    if (bufferInfo.size > 0) {
+                    if (owned != null) {
+                        try {
+                            if (bufferInfo.size > 0 && (bufferInfo.flags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0) {
+                                if (!active.getAsBoolean() || Thread.currentThread().isInterrupted())
+                                    return new DecodeResult(-804, new AudioInfo(outputSampleRate, 1));
+                                ByteBuffer outputBuffer = outputBuffers[outputBufferIndex];
+                                int size = bufferInfo.size, offset = bufferInfo.offset, channels = outputChannelCount;
+                                if (channels < 1 || channels > 8 || size > 1024 * 1024 || size % (channels * 2) != 0
+                                        || offset < 0 || offset > outputBuffer.capacity() - size || size / channels > maxBytes - decodedBytes)
+                                    return new DecodeResult(-803, new AudioInfo(outputSampleRate, 1));
+                                outputBuffer.limit(offset + size).position(offset);
+                                if (monoWork == null) monoWork = new byte[16 * 1024];
+                                int monoBytes = size / channels;
+                                for (int done = 0; done < monoBytes;) {
+                                    int block = Math.min(monoWork.length, monoBytes - done);
+                                    if (channels == 1) outputBuffer.get(monoWork, 0, block);
+                                    else for (int frame = 0; frame < block; frame += 2) {
+                                        int sum = 0;
+                                        for (int channel = 0; channel < channels; channel++) {
+                                            sum += (short) ((outputBuffer.get() & 0xff) | outputBuffer.get() << 8);
+                                        }
+                                        int sample = sum / channels;
+                                        monoWork[frame] = (byte) sample;
+                                        monoWork[frame + 1] = (byte) (sample >> 8);
+                                    }
+                                    fos.write(monoWork, 0, block);
+                                    done += block;
+                                }
+                                decodedBytes += monoBytes;
+                                lastProgressAt = SystemClock.elapsedRealtime();
+                            }
+                        } finally { codec.releaseOutputBuffer(outputBufferIndex, false); }
+                    } else if (bufferInfo.size > 0) {
                         lastProgressAt = SystemClock.elapsedRealtime();
                         ByteBuffer outputBuffer = outputBuffers[outputBufferIndex];
                         outputBuffer.position(bufferInfo.offset);
@@ -374,7 +456,7 @@ public class AacCodec {
                             decodedBytes += monoBuffer.length;
                         }
                     }
-                    codec.releaseOutputBuffer(outputBufferIndex, false);
+                    if (owned == null) codec.releaseOutputBuffer(outputBufferIndex, false);
                     if (outputEos) {
                         sawOutputEOS = true;
                         lastProgressAt = SystemClock.elapsedRealtime();
@@ -390,6 +472,9 @@ public class AacCodec {
                     if (outputFormat.containsKey(MediaFormat.KEY_CHANNEL_COUNT)) {
                         outputChannelCount = outputFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT);
                     }
+                    if (owned != null && outputFormat.containsKey(MediaFormat.KEY_PCM_ENCODING)
+                            && outputFormat.getInteger(MediaFormat.KEY_PCM_ENCODING) != android.media.AudioFormat.ENCODING_PCM_16BIT)
+                        return new DecodeResult(-803, new AudioInfo(outputSampleRate, 1));
                     lastProgressAt = SystemClock.elapsedRealtime();
                 }
                 if (SystemClock.elapsedRealtime() - lastProgressAt > DECODE_STALL_TIMEOUT_MS) {
@@ -407,6 +492,7 @@ public class AacCodec {
             }
             fos.close();
             fos = null;
+            if (owned != null) owned.output = null;
             if (callback != null) callback.onMessage("解码完成");
             decodeSucceeded = true;
             return new DecodeResult(0, new AudioInfo(outputSampleRate, 1));
@@ -415,20 +501,24 @@ public class AacCodec {
 
             return new DecodeResult(-803, new AudioInfo(DEFAULT_SAMPLE_RATE, DEFAULT_CHANNEL_COUNT));
         } finally {
-            try {
-                if (fos != null) fos.close();
-            } catch (Exception ignored) {}
-            try {
-                if (codec != null) codec.stop();
-            } catch (Exception ignored) {}
-            try {
-                if (codec != null) codec.release();
-            } catch (Exception ignored) {}
-            try {
-                extractor.release();
-            } catch (Exception ignored) {}
-            if (!decodeSucceeded && pcmPath != null && pcmPath.length() > 0) {
-                new File(pcmPath).delete();
+            // Legacy voice-transfer callers keep their original interface and cleanup.
+            // A managed caller releases the lease before deciding to publish or advance.
+            if (owned == null) {
+                try {
+                    if (fos != null) fos.close();
+                } catch (Exception ignored) {}
+                try {
+                    if (codec != null) codec.stop();
+                } catch (Exception ignored) {}
+                try {
+                    if (codec != null) codec.release();
+                } catch (Exception ignored) {}
+                try {
+                    extractor.release();
+                } catch (Exception ignored) {}
+                if (!decodeSucceeded && pcmPath != null && pcmPath.length() > 0) {
+                    new File(pcmPath).delete();
+                }
             }
         }
     }

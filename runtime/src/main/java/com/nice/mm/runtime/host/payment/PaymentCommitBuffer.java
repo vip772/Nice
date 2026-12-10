@@ -137,6 +137,12 @@ public final class PaymentCommitBuffer implements AutoCloseable {
         bytes.replace(retainedBytes, retainedBytes - batch.bytes);
         retainedBytes -= batch.bytes;
     }
+    public synchronized boolean hasPendingEvents(Object root) {
+        return root != null && batches.containsKey(root);
+    }
+    /** Includes detached deliveries whose callbacks are still entered. */
+    public boolean isDrained() { return transactionDomain.used() == 0; }
+
     @Override public synchronized void close() {
         closed = true;
         for (Batch batch : batches.values()) release(batch);

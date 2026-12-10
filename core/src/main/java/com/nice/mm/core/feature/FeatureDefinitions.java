@@ -309,8 +309,16 @@ public final class FeatureDefinitions {
             ConversationAnalysisSettings.ALL_SETTINGS, Set.of("com.tencent.mm"), Set.of(3180L), 16,
             new FeatureBudget(0, 4, 3, 0, 6, 10, 512 * 1024, 1, 0, 0)), new FeatureDefinition(FeatureCategory.PLUGINS,
             ScriptPluginSettings.ID, "脚本插件", "插件 BeanShell 脚本 启动加载", ScriptPluginSettings.ROUTE,
-            ScriptPluginSettings.ENABLED, ScriptPluginSettings.ALL_SETTINGS, Set.of("com.tencent.mm"), Set.of(3180L), 80,
-            new FeatureBudget(36, 80, 4, 0, 2, 0, 0, 0, 2, 0)), new FeatureDefinition(FeatureCategory.ADVANCED,
+            ScriptPluginSettings.ENABLED, ScriptPluginSettings.ALL_SETTINGS, Set.of("com.tencent.mm"), Set.of(3180L),
+            81 + ScriptPluginSettings.PL_ROOM_JOURNAL_HOOKS, // One owner-local history cache lease.
+            new FeatureBudget(36, // Roster uses existing shared physical targets; only subscriptions are added.
+                    83 + ScriptPluginSettings.PL_ROOM_JOURNAL_HOOKS, 4, 0, 2,
+                     ScriptPluginSettings.MAX_RUNNING + ScriptPluginSettings.PL_ROOM_HISTORY_ROOMS,
+                    ScriptPluginSettings.MAX_RUNNING * ScriptPluginSettings.STORED_MESSAGE_RECENT_BYTES
+                            + ScriptPluginSettings.PLUS_MENU_STATE_BYTES + ScriptPluginSettings.MESSAGE_MENU_STATE_BYTES
+                            + ScriptPluginSettings.PCM_M4A_STATE_BYTES + ScriptPluginSettings.PL_ROOM_JOURNAL_BYTES
+                             + ScriptPluginSettings.PL_ROOM_HISTORY_BYTES,
+                    0, 3, 0)), new FeatureDefinition(FeatureCategory.ADVANCED,
             ProfileExtensionSettings.ID, "资料页扩展", "黑科技 资料页显示 微信ID 添加时间 实名尾字 进群时间 邀请人",
             ProfileExtensionSettings.ROUTE, ProfileExtensionSettings.SHOW_ID, ProfileExtensionSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3180L), 64, ProfileExtensionSettings.ACTIVATION_SWITCHES,

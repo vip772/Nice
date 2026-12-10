@@ -82,6 +82,16 @@ public final class PluginManagementChecks {
         try (PluginManagement management = new PluginManagement(new Application(), errors::add, directory)) {
             Reply list = request(management, PluginProtocol.LIST, "");
             check(list.code == 0 && list.data.getParcelableArrayList("plugins").size() == 1);
+            Path rejected = Files.createDirectory(directory.resolve("wrong-mode"));
+            Files.writeString(rejected.resolve("main.java"), "nice.usePlCompatibility();\nvoid onLoad() {}");
+            Files.writeString(rejected.resolve("info.prop"), "runtime=host\napi=2\nprocess=appbrand\n");
+            Reply mixed = request(management, PluginProtocol.LIST, "");
+            ArrayList<Bundle> entries = mixed.data.getParcelableArrayList("plugins");
+            check(mixed.code == 0 && entries.size() == 2
+                    && entries.get(0).getString("state", "").equals("STOPPED")
+                    && entries.get(1).getString("state", "").equals("PL_MODE_UNSUPPORTED"));
+            check(request(management, PluginProtocol.DELETE, "wrong-mode").code == 0 && !Files.exists(rejected));
+            System.out.println("PASS disabled-platform catalog reports only the unsupported marked entry");
             for (int cycle = 0; cycle < 4; cycle++) {
                 Reply share = request(management, PluginProtocol.SHARE, "demo");
                 if (share.code != 0) { for (Throwable failure : errors) failure.printStackTrace(); throw new AssertionError("share cycle " + cycle + " code " + share.code); }

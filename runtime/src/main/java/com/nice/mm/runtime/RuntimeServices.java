@@ -167,14 +167,16 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
                 (method, callback) -> modifyExclusive(method, "database_write_sharing", callback),
                 handles, paymentTargets, errors);
         plusMenuTargets = new SharedChatBindings(
-                (method, callback) -> modifyExclusive(method, "plus_menu_sharing", callback),
+                (method, callback) -> modifyExclusive(method, "plus_menu_sharing", call ->
+                        method.getName().equals("onItemClick") && PlusMenuRowStamp.stale(call)
+                                ? null : callback.invoke(call)),
                 handles, errors, SharedPlusMenuTargets::accepts, 2, SharedPlusMenuTargets::order);
         groupNoticeTargets = new SharedChatBindings(
                 (method, callback) -> modifyExclusive(method, "group_notice_link_sharing", callback),
                 handles, errors, SharedGroupNoticeTargets::accepts, 1, SharedGroupNoticeTargets::order);
         groupTransactions = new SharedChatBindings(
                 (method, callback) -> modifyExclusive(method, "database_transaction_sharing", callback),
-                handles, errors, SharedGroupTransactionTargets::accepts,
+                handles, errors, SharedGroupTransactionTargets::acceptsManaged,
                 SharedGroupTransactionTargets.CAPACITY, SharedGroupTransactionTargets::order);
         databaseQueries = new SharedChatBindings(
                 (method, callback) -> modifyExclusive(method, "database_query_sharing", callback),
@@ -293,8 +295,11 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     public AutoCloseable modify(Executable method, String feature,
             com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {
         if (SharedEventDispatch.acceptsModify(method, feature)) return eventDispatch.subscribe(method, feature, callback);
-        if (SharedPlusMenuTargets.accepts(method, feature))
+        if (SharedPlusMenuTargets.accepts(method, feature)) {
+            if (com.nice.mm.core.feature.ScriptPluginSettings.ID.equals(feature))
+                throw new IllegalArgumentException("PL plus-menu targets require the managed adapter");
             return plusMenuTargets.subscribe(method, feature, callback);
+        }
         if (SharedGroupNoticeTargets.accepts(method, feature))
             return groupNoticeTargets.subscribe(method, feature, callback);
         if (SharedGroupTransactionTargets.accepts(method, feature))
@@ -320,10 +325,21 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         if (SharedDatabaseQueries.accepts(method, feature)) return databaseQueries.subscribe(method, feature, callback);
         return modifyExclusive(method, feature, callback);
     }
+    @Override public AutoCloseable plPlusMenuModification(Executable method, String feature,
+            com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {
+        if (!com.nice.mm.core.feature.ScriptPluginSettings.ID.equals(feature)
+                || !SharedPlusMenuTargets.accepts(method, feature))
+            throw new IllegalArgumentException("Unsupported PL plus-menu target");
+        return plusMenuTargets.subscribe(method, feature, callback);
+    }
+
     @Override public AutoCloseable exclusiveModification(Executable method, String feature,
             com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {
-        if (SharedPlusMenuTargets.accepts(method, feature))
+        if (SharedPlusMenuTargets.accepts(method, feature)) {
+            if (com.nice.mm.core.feature.ScriptPluginSettings.ID.equals(feature))
+                throw new IllegalArgumentException("PL plus-menu targets require the managed adapter");
             return plusMenuTargets.subscribe(method, feature, callback);
+        }
         if (SharedGroupNoticeTargets.accepts(method, feature))
             return groupNoticeTargets.subscribe(method, feature, callback);
         if (SharedGroupTransactionTargets.accepts(method, feature))
@@ -340,6 +356,16 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
             throw new IllegalArgumentException("Shared database writes are observation only");
         return modifyExclusive(method, feature, callback);
     }
+
+    @Override public AutoCloseable plRoomCommitObservation(Executable method, String feature,
+            com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {
+        if (SharedDatabaseWrites.acceptsScriptRoster(method, feature))
+            return databaseWrites.subscribeScriptRoster(method, feature, callback);
+        if (SharedGroupTransactionTargets.acceptsScriptRoster(method, feature))
+            return groupTransactions.subscribe(method, feature, callback);
+        throw new IllegalArgumentException("Unsupported PL room commit target");
+    }
+
     private AutoCloseable subscribeRedPacketScene(Executable method, String feature,
             com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {
         AutoCloseable paymentPermit = feature.equals("auto_redpacket") ? paymentTargets.reserve(feature, 1) : null;

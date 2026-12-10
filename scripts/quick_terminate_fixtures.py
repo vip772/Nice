@@ -52,6 +52,7 @@ public class hd {public int shows,dismisses;public boolean failShow,failDismiss;
     result['com/tencent/mm/ui/wg.java'] = '''package com.tencent.mm.ui;
 public class wg extends com.tencent.mm.ui.tools.hd {
  public android.util.SparseArray<tg> s;public rg r=new rg(this);public int clicks,lastId;
+ public android.content.Context t;
  public wg(android.util.SparseArray<tg> items){s=items;}
  public void onItemClick(android.widget.AdapterView<?> parent,android.view.View view,int position,long id){clicks++;lastId=s.get(position).b.c;}}
 '''
@@ -102,4 +103,35 @@ public final class SettingsEntry {public static int opens;public static boolean 
  public void drawCircle(float a,float b,float c,Paint p){circles++;x=a;y=b;radius=c;}
  public void drawPath(Path p,Paint paint){paths++;if(p.points.size()!=4)throw new AssertionError("N path");}}
 """
+    view = result['android/view/View.java']
+    if 'getTag(int ' not in view:
+        view = view.replace('public class View {', 'public class View {\n private final java.util.Map<Integer,Object> keyedTags = new java.util.HashMap<>();\n public Object getTag(int key){return keyedTags.get(key);}\n public void setTag(int key,Object value){keyedTags.put(key,value);}')
+    result['android/view/View.java'] = view
+    result['android/graphics/Bitmap.java'] = """package android.graphics;
+public class Bitmap {
+ public enum Config {ARGB_8888}
+ private final int width,height;
+ public Bitmap(int width,int height){this.width=width;this.height=height;}
+ public int getWidth(){return width;} public int getHeight(){return height;}
+ public int getAllocationByteCount(){return width*height*4;} public void recycle(){}
+}"""
+    result['android/graphics/BitmapFactory.java'] = """package android.graphics;
+public class BitmapFactory {
+ public static boolean decodedOffMain; public static int plusDecodes;
+ public static class Options {
+  public int outWidth,outHeight,inSampleSize=1; public String outMimeType;
+  public boolean inJustDecodeBounds,inScaled; public Bitmap.Config inPreferredConfig;
+ }
+ public static Bitmap decodeByteArray(byte[] b,int offset,int length,Options options) {
+  if(options.inJustDecodeBounds){options.outMimeType="image/png";options.outWidth=options.outHeight=b[offset]==7?128:4096;return null;}
+  decodedOffMain=android.os.Looper.myLooper()!=android.os.Looper.getMainLooper();plusDecodes++;
+  return new Bitmap(128/options.inSampleSize,128/options.inSampleSize);
+ }
+}"""
+    key = 'android/content/pm/PackageInfo.java'
+    if 'packageName' not in result[key]:
+        result[key] = result[key].rstrip().removesuffix('}') + ' public String packageName;}'
+    key = 'android/content/pm/PackageManager.java'
+    result[key] = result[key].rstrip().removesuffix('}') + (
+        ' public PackageInfo getPackageArchiveInfo(String name,int flags){return new PackageInfo();}}')
     return result

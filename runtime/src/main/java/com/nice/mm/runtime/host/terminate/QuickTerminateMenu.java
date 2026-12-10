@@ -18,6 +18,7 @@ import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.feature.QuickTerminateSettings;
 import com.nice.mm.core.feature.QuickSettingsSettings;
 import com.nice.mm.runtime.entry.SettingsEntry;
+import com.nice.mm.runtime.PlusMenuRowStamp;
 import com.nice.mm.core.lifecycle.DeferredCleanup;
 import com.nice.mm.core.lifecycle.KeyedCallbacks;
 import com.nice.mm.core.lifecycle.ResourceBudget;
@@ -143,8 +144,11 @@ public final class QuickTerminateMenu implements DeferredCleanup {
             if (!menu.activeOnMain() || !(call.result() instanceof View row)) return;
             try {
                 Object helper = menu.adapterHelper.get(call.receiver());
-                if (helper != null && menu.adapter.get(helper) == call.receiver()
-                        && menu.isOwned(helper, (Integer) call.argument(0))) menu.tintIcon(row);
+                if (helper != null && menu.adapter.get(helper) == call.receiver()) {
+                    int position = (Integer) call.argument(0);
+                    PlusMenuRowStamp.refresh(row, helper, menu.items(helper), position, menu.items);
+                    if (menu.isOwned(helper, position)) menu.tintIcon(row);
+                }
             } catch (Exception failure) { menu.report(failure); }
         });
         menu.ready = context.isActive();

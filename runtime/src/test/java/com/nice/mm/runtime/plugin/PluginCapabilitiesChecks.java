@@ -5,6 +5,7 @@ import android.os.Looper;
 import android.view.*;
 import com.nice.mm.core.config.ConfigSchema;
 import com.nice.mm.core.feature.*;
+import com.nice.mm.core.host.HostNotReadyException;
 import com.nice.mm.core.lifecycle.*;
 import java.lang.reflect.*;
 import java.nio.file.*;
@@ -45,6 +46,191 @@ public final class PluginCapabilitiesChecks {
         owner.execute(()->{try{work.run();}catch(Throwable e){error.set(e);}}).get(8,TimeUnit.SECONDS);
         if(error.get()!=null)throw new AssertionError(error.get());
     }
+    private static void verifyPlAccount(FeatureContext feature, Path root, List<Throwable> errors) throws Throwable {
+        PluginOwner owner = new PluginOwner(feature, new Application(), "pl-account", root, (id, state) -> {});
+        gp0.j1.Database previous = gp0.j1.STORE.f;
+        gp0.j1.Database db = new gp0.j1.Database();
+        gp0.j1.STORE.f = db;
+        try {
+            owner.start("""
+                    nice.usePlCompatibility();
+                    String login(event) { return getLoginWxid(); }
+                    String alias(event) { return getLoginAlias(); }
+                    String nativeAccount(event) { return nice.data().account(); }
+                    """);
+            HostScriptChecks.awaitRunning(owner, errors);
+            PluginData data = bindTestDirectory(owner);
+            work(owner, () -> {
+                db.accountValue = "";
+                check("".equals(owner.invoke("login", null, true, 2000)));
+                check(db.accountReads == 1 && db.closes == 1);
+                db.accountValue = "\u3000\u00a0";
+                check("".equals(owner.invoke("login", null, true, 2000)));
+                check(db.accountReads == 2 && db.closes == 2);
+                db.aliasValue = "unbound profile";
+                check("".equals(owner.invoke("alias", null, true, 2000)));
+                check(db.accountReads == 3 && db.aliasReads == 1 && db.closes == 3);
+                db.accountValue = "";
+                try { data.account(); throw new AssertionError("native not-ready was swallowed"); }
+                catch (HostNotReadyException expected) { }
+                db.accountValue = "a".repeat(513);
+                try { data.plLoginWxid(); throw new AssertionError("oversized value was accepted"); }
+                catch (IllegalStateException expected) { check(expected.getMessage().equals("Directory result budget")); }
+                String raw = "\u3000fixture-account\u00a0";
+                db.accountValue = raw;
+                check("fixture-account".equals(owner.invoke("login", null, true, 2000)));
+                check(raw.equals(owner.invoke("nativeAccount", null, true, 2000)));
+                check(db.accountReads == 7 && db.closes == 7);
+                String alias = "\u3000distinct-alias\u00a0";
+                db.aliasValue = alias;
+                check(alias.equals(owner.invoke("alias", null, true, 2000)));
+                db.aliasValue = null;
+                check("fixture-account".equals(owner.invoke("alias", null, true, 2000)));
+                db.aliasValue = "\u3000\u00a0";
+                check("fixture-account".equals(owner.invoke("alias", null, true, 2000)));
+                db.aliasValue = "b".repeat(513);
+                try { data.plLoginAlias(); throw new AssertionError("oversized alias accepted"); }
+                catch (IllegalStateException expected) { check(expected.getMessage().equals("Directory result budget")); }
+                check(db.accountReads == 11 && db.aliasReads == 5 && db.closes == db.accountReads);
+                db.aliasValue = alias;
+                db.accountValue = "";
+                try { data.plLoginWxid(); throw new AssertionError("lost bound account was masked"); }
+                catch (HostNotReadyException expected) { }
+                try { data.plLoginAlias(); throw new AssertionError("lost bound alias account was masked"); }
+                catch (HostNotReadyException expected) { }
+                db.accountValue = "other-fixture-account";
+                try { data.plLoginAlias(); throw new AssertionError("account switch returned an alias"); }
+                catch (IllegalStateException expected) { check(expected.getMessage().equals("Plugin account changed")); }
+                try { data.plLoginWxid(); throw new AssertionError("account switch was accepted"); }
+                catch (IllegalStateException expected) { check(expected.getMessage().equals("Plugin account changed")); }
+                db.accountValue = raw;
+            });
+            int reads = db.accountReads;
+            reject(() -> owner.synchronous("login", null));
+            reject(() -> owner.synchronous("alias", null));
+            check(db.accountReads == reads);
+            work(owner, () -> {
+                db.change = true;
+                try { data.plLoginWxid(); throw new AssertionError("database switch was accepted"); }
+                catch (IllegalStateException expected) { check(expected.getMessage().equals("Plugin database changed")); }
+                check(db.accountReads == reads + 1 && db.closes == db.accountReads);
+                try { data.plLoginAlias(); throw new AssertionError("replacement database returned an alias"); }
+                catch (IllegalStateException expected) { check(expected.getMessage().equals("Plugin database changed")); }
+            });
+            check(errors.isEmpty());
+        } finally {
+            gp0.j1.STORE.f = previous;
+            owner.close();
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(4);
+            while (!owner.cleanupComplete() && System.nanoTime() < deadline) Thread.sleep(2);
+            check(owner.cleanupComplete());
+        }
+        System.out.println("PASS PL getLoginWxid and getLoginAlias: one query each, real interpreter, custom alias/fallback, cursor closure, native contract, worker and identity checks");
+    }
+
+    static PluginData bindTestDirectory(PluginOwner owner) throws Exception {
+        Field apiField = PluginOwner.class.getDeclaredField("api");
+        apiField.setAccessible(true);
+        PluginData data = ((PluginApi) apiField.get(owner)).data();
+        Field directory = PluginData.class.getDeclaredField("directory");
+        directory.setAccessible(true);
+        work(owner, () -> directory.set(data, new com.nice.mm.runtime.host.HostDirectory(
+                PluginCapabilitiesChecks.class.getClassLoader())));
+        return data;
+    }
+
+    private static void verifyPlContactNames(FeatureContext feature, Path root, List<Throwable> errors) throws Throwable {
+        PluginOwner owner = new PluginOwner(feature, new Application(), "pl-contact-text", root, (id, state) -> {});
+        gp0.j1.Database original = gp0.j1.STORE.f;
+        gp0.j1.Database db = new gp0.j1.Database();
+        gp0.j1.STORE.f = db;
+        AtomicInteger reads = new AtomicInteger();
+        db.scriptContact = (sql,args) -> {
+            check(args.length == 1);
+            reads.incrementAndGet();
+            if (sql.contains(" FROM chatroom WHERE")) return switch (args[0]) {
+                case "group@chatroom", "group@im.chatroom" -> List.<Object[]>of(new Object[]{";one;; two ;one; ;"});
+                case "empty@chatroom" -> List.<Object[]>of(new Object[]{";;;"});
+                case "missing@chatroom" -> List.of();
+                case "large@chatroom" -> List.<Object[]>of(new Object[]{"x".repeat(262145)});
+                default -> throw new AssertionError("Unexpected member count lookup");
+            };
+            return switch (args[0]) {
+                case "absent" -> List.of();
+                case "long" -> List.<Object[]>of(new Object[]{"n".repeat(4097)});
+                case "friend" -> {
+                    String value;
+                    if (sql.startsWith("SELECT substr(nickname,")) value = " Display Nick ";
+                    else if (sql.startsWith("SELECT substr(conRemark,")) value = " Remark ";
+                    else if (sql.startsWith("SELECT substr(coalesce(nullif(conRemark,''),nullif(nickname,''),alias),")) value = " Remark ";
+                    else if (sql.startsWith("SELECT substr(CASE WHEN conRemark")) value = " Remark  ( Display Nick )";
+                    else throw new AssertionError("Unexpected contact text query");
+                    yield List.<Object[]>of(new Object[]{value});
+                }
+                case "group@chatroom", "group@im.chatroom" -> {
+                    if (sql.startsWith("SELECT substr(conRemark,")) yield List.<Object[]>of(new Object[]{"Group Remark"});
+                    check(sql.startsWith("SELECT substr(nickname,"));
+                    yield List.<Object[]>of(new Object[]{"Group Title"});
+                }
+                default -> throw new AssertionError("Unexpected contact lookup");
+            };
+        };
+        try {
+            owner.start("""
+                    nice.usePlCompatibility();
+                    String nick(value) { return getFriendNickName(value); }
+                    String remark(value) { return getFriendRemarkName(value); }
+                    String group(value) { return getGroupRemarkName(value); }
+                    String name(value) { return getFriendName(value); }
+                    String roomName(value) { return getGroupName(value); }
+                    String roomAlias(value) { return getChatroomName(value); }
+                    int roomCount(value) { return getGroupMemberCount(value); }
+                    """);
+            HostScriptChecks.awaitRunning(owner, errors);
+            PluginData data = bindTestDirectory(owner);
+            work(owner, () -> {
+                check("".equals(owner.invoke("nick", null, true, 2000)));
+                check("".equals(owner.invoke("group", "\u3000\u00a0", true, 2000)));
+                check("".equals(owner.invoke("roomAlias", null, true, 2000)));
+                check(Integer.valueOf(0).equals(owner.invoke("roomCount", null, true, 2000)));
+                check(Integer.valueOf(0).equals(owner.invoke("roomCount", "friend", true, 2000)));
+                check(reads.get() == 0 && db.accountReads == 0);
+                check(" Display Nick ".equals(owner.invoke("nick", "friend", true, 2000)));
+                check(" Remark ".equals(owner.invoke("remark", "friend", true, 2000)));
+                check("Group Remark".equals(owner.invoke("group", "group@chatroom", true, 2000)));
+                check(" Remark ".equals(owner.invoke("name", "friend", true, 2000)));
+                check("absent".equals(owner.invoke("name", "absent", true, 2000)));
+                check("".equals(owner.invoke("nick", "absent", true, 2000)));
+                check("Group Title".equals(owner.invoke("roomName", "group@chatroom", true, 2000)));
+                check("Group Title".equals(owner.invoke("roomAlias", "group@chatroom", true, 2000)));
+                check("Group Title".equals(owner.invoke("roomAlias", "group@im.chatroom", true, 2000)));
+                check(" Remark  ( Display Nick )".equals(owner.invoke("roomName", "friend", true, 2000)));
+                check("absent".equals(owner.invoke("roomAlias", "absent", true, 2000)));
+                check(Integer.valueOf(4).equals(owner.invoke("roomCount", "group@chatroom", true, 2000)));
+                check(Integer.valueOf(4).equals(owner.invoke("roomCount", "group@im.chatroom", true, 2000)));
+                check(Integer.valueOf(0).equals(owner.invoke("roomCount", "empty@chatroom", true, 2000)));
+                check(Integer.valueOf(0).equals(owner.invoke("roomCount", "missing@chatroom", true, 2000)));
+                check(reads.get() == 15 && db.accountReads == 30 && db.closes == 45);
+                try { data.plGroupMemberCount("large@chatroom"); throw new AssertionError("member count capacity missed"); }
+                catch (IllegalStateException expected) { check(expected.getMessage().equals("Directory result budget")); }
+                var field = com.nice.mm.runtime.host.HostDirectory.ScriptContactText.NICKNAME;
+                try { data.plContactName("long", field); throw new AssertionError("contact text capacity missed"); }
+                catch (IllegalStateException expected) { check(expected.getMessage().equals("Directory result budget")); }
+                db.changeOnContactClose = true;
+                try { data.plContactName("friend", field); throw new AssertionError("foreign database contact escaped"); }
+                catch (IllegalStateException expected) { check(expected.getMessage().equals("Database or account changed during operation")); }
+                check(reads.get() == 18 && db.closes == db.accountReads + reads.get());
+            });
+            reject(() -> owner.synchronous("nick", "friend"));
+            check(reads.get() == 18 && errors.isEmpty());
+        } finally {
+            gp0.j1.STORE.f = original;
+            owner.close();
+            HostScriptChecks.awaitOwnerExit(owner);
+        }
+        System.out.println("PASS PL fixed contact text: three raw field entries and one name overload, group-name aliases and member counts, no lists, exact whitespace/missing fields, real interpreter and account/DB closure");
+    }
+
     public static void main(String[] args)throws Throwable {
         Looper.getMainLooper();Path root=Files.createTempDirectory("nice-capabilities-");System.setProperty("nice.plugin.test.files",root.toString());
         Resources resources=new Resources();List<Throwable> errors=new CopyOnWriteArrayList<>();
@@ -56,6 +242,22 @@ public final class PluginCapabilitiesChecks {
         owner.start("int calls=0; void onLoad(){} void onAction(e){calls++;} void idle(e){} void onUnload(){}");
         work(owner,()->{});
         try {
+            if (args.length == 1 && args[0].equals("room-directory")) {
+                PlGroupMembersChecks.verify(context.get(), root, errors);
+                return;
+            }
+            verifyPlAccount(context.get(), root, errors);
+            verifyPlContactNames(context.get(), root, errors);
+            PlGroupMembersChecks.verify(context.get(), root, errors);
+            PlChatTargetChecks.verify(context.get(), root, errors);
+            PlContactProfileChecks.verify(context.get(), root, errors);
+            PlClientVersionChecks.verify(context.get(), root, errors);
+            PlAvatarUrlChecks.verify(context.get(), root, errors);
+            PlContactLabelChecks.verify(context.get(), root, errors);
+            PlUnreadChecks.verify(context.get(), root, errors);
+            PlFavoriteChecks.verify(context.get(), root, errors);
+            PlContactDirectoryChecks.verify(context.get(), root, errors);
+            PlGroupDirectoryChecks.verify(context.get(), root, errors);
             PluginFiles files=new PluginFiles(owner);
             reject(()->files.text("main-thread.txt","x"));
             work(owner,()->{
@@ -101,7 +303,7 @@ public final class PluginCapabilitiesChecks {
                     check(((Number)owner.runtimeStatus().get("resources")).intValue()==0);
                 });
             } finally {server.stop(0);}
-            PluginMenus menus=new PluginMenus(context.get(),PluginCapabilitiesChecks.class.getClassLoader());
+            PluginMenus menus=new PluginMenus(context.get(),PluginCapabilitiesChecks.class.getClassLoader(), () -> {});
             Method create=com.tencent.mm.ui.chatting.viewitems.o0.class.getDeclaredMethods()[0],click=com.tencent.mm.ui.chatting.viewitems.r0.class.getDeclaredMethods()[0];
             AtomicReference<AutoCloseable> first=new AtomicReference<>(),second=new AtomicReference<>();
             for(int round=0;round<20;round++) {

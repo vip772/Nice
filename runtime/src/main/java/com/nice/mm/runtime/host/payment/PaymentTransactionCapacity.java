@@ -1,5 +1,6 @@
 package com.nice.mm.runtime.host.payment;
 
+import com.nice.mm.core.feature.ScriptPluginSettings;
 import com.nice.mm.core.lifecycle.StateCapacity;
 
 /** Cross-generation reservations. Existing redpacket journals retain their original independent
@@ -12,6 +13,10 @@ public final class PaymentTransactionCapacity {
     private static final Domain GROUP_LEAVE = new Domain(new StateCapacity(256),
             new StateCapacity(512L * 1024), new StateCapacity(16));
 
+    private static final Domain SCRIPT_ROSTER = new Domain(new StateCapacity(ScriptPluginSettings.PL_ROOM_JOURNAL_EVENTS),
+            new StateCapacity(ScriptPluginSettings.PL_ROOM_JOURNAL_EVENT_BYTES),
+            new StateCapacity(ScriptPluginSettings.PL_ROOM_JOURNAL_TRANSACTIONS));
+
     private PaymentTransactionCapacity() { }
 
     private static Domain legacyDomain() {
@@ -21,4 +26,5 @@ public final class PaymentTransactionCapacity {
     static Domain redPacketWrapper() { return RED_PACKET_WRAPPER; }
     static Domain redPacketSql() { return RED_PACKET_SQL; }
     public static Domain groupLeaveMonitor() { return GROUP_LEAVE; }
+    public static Domain scriptRoster() { return SCRIPT_ROSTER; }
 }

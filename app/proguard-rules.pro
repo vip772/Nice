@@ -12,6 +12,27 @@
 # BeanShell resolves script API and interpreter internals by name.
 -keep class bsh.** { *; }
 -keep class com.nice.mm.runtime.plugin.** { *; }
+# pl script DTO import/field/getter ABI; retain just this public data type.
+-keep class me.hd.wauxv.data.bean.info.GroupInfo { public *; }
+-keep class me.hd.wauxv.data.bean.info.FriendInfo { public *; }
+-keep class t.mma.hooks.api.model.WeChatContact { public *; }
+-keep class t.mma.hooks.api.model.ContactLabelBean { public *; }
+# PL message menu BeanShell imports, fields and detached media return types.
+-keep class me.hd.wauxv.data.bean.MsgInfoBean { public *; }
+-keep class me.hd.wauxv.data.bean.MsgInfoBean$ImageMsg { public *; }
+-keep class t.mma.hooks.items.script.ScriptMessageBean { public *; }
+-keep class t.mma.hooks.items.script.ScriptQuoteMsgBean { public *; }
+-keep class t.mma.hooks.api.model.WeChatMessage { public *; }
+-keep class t.mma.hooks.api.model.WeChatMessageTypes { public *; }
+-keep class t.mma.hooks.api.model.WeChatQuoteMsg { public *; }
+-keep class t.mma.hooks.api.model.WeChatImageMsg { public *; }
+-keep class t.mma.hooks.api.model.WeChatVideoMsg { public *; }
+-keep class t.mma.hooks.api.model.WeChatFileMsg { public *; }
+-keep class t.mma.hooks.api.model.WeChatTransferMsg { public *; }
+-keep class t.mma.hooks.api.model.WeChatPatMsg { public *; }
+-keep class me.hd.wauxv.plugin.api.callback.PluginCallBack
+-keep interface me.hd.wauxv.plugin.api.callback.PluginCallBack$HttpCallback { public *; }
+-keep interface me.hd.wauxv.plugin.api.callback.PluginCallBack$DownloadCallback { public *; }
 
 # Public PluginApi/PluginData/PluginUi and nested classes are included in plugin.** above.
 -keep class com.nice.mm.runtime.host.HostDirectory$ContactPage { public *; }

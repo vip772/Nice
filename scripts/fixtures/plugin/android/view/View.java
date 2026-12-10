@@ -1,3 +1,3 @@
 package android.view;
-public class View {public interface OnClickListener{void onClick(View view);}public void setOnClickListener(OnClickListener listener){}public void setPadding(int a,int b,int c,int d){}private Object tag;public Object getTag(){return tag;}public void setTag(Object tag){this.tag=tag;}}
+public class View {public static final int VISIBLE=0;private final java.util.Map<Integer,Object> keyedTags=new java.util.HashMap<>();public void setTag(int id,Object value){keyedTags.put(id,value);}public Object getTag(int id){return keyedTags.get(id);}public View findViewById(int id){return null;}public void setVisibility(int value){}public interface OnClickListener{void onClick(View view);}public void setOnClickListener(OnClickListener listener){}public void setPadding(int a,int b,int c,int d){}private Object tag;public Object getTag(){return tag;}public void setTag(Object tag){this.tag=tag;}}
 

@@ -162,6 +162,45 @@ public final class This implements java.io.Serializable, Runnable
         return interf;
     }
 
+    /** Resolve only a script-defined Runnable owned by this interpreter, not a Java callback. */
+    public static BshMethod ownedRunMethod(Interpreter interpreter, Runnable callback) throws UtilEvalError {
+        return ownedMethod(interpreter, callback, "run", new Class<?>[0], "Script-owned runnable required");
+    }
+
+    /** Resolve the dialog result handler without invoking the public Proxy handler. */
+    public static BshMethod ownedConsumerMethod(Interpreter interpreter, java.util.function.Consumer<?> callback,
+                                                 Class<?> argument) throws UtilEvalError {
+        return ownedMethod(interpreter, callback, "accept", new Class<?>[]{argument}, "Script-owned consumer required");
+    }
+
+    /** Capture a declared callback without letting a proxy invoke the interpreter outside its owner. */
+    public static BshMethod ownedCallbackMethod(Interpreter interpreter, Object callback, String name,
+                                                Class<?>... parameters) throws UtilEvalError {
+        return ownedMethod(interpreter, callback, name, parameters, "Script-owned callback required");
+    }
+
+    private static BshMethod ownedMethod(Interpreter interpreter, Object callback, String name,
+                                         Class<?>[] parameters, String rejected) throws UtilEvalError {
+        NameSpace local;
+        if (callback instanceof This scripted) local = scripted.namespace;
+        else if (callback != null && Proxy.isProxyClass(callback.getClass())
+                && Proxy.getInvocationHandler(callback) instanceof This.Handler handler)
+            local = handler.scriptScope();
+        else throw new IllegalArgumentException(rejected);
+        NameSpace root = interpreter.getNameSpace();
+        NameSpace scope = local;
+        while (scope != null && scope != root) scope = scope.getParent();
+        if (scope == root) {
+            // `this` may be a method scope; search only lexical script declarations.
+            for (scope = local; scope != null; scope = scope.getParent()) {
+                BshMethod method = scope.getMethod(name, parameters, true);
+                if (method != null) return method;
+                if (scope == root) break;
+            }
+        }
+        throw new IllegalArgumentException(rejected);
+    }
+
     /**
         This is the invocation handler for the dynamic proxy.
         <p>
@@ -176,6 +215,8 @@ public final class This implements java.io.Serializable, Runnable
     */
     class Handler implements InvocationHandler, java.io.Serializable
     {
+        private NameSpace scriptScope() { return This.this.namespace; }
+
         public Object invoke( Object proxy, Method method, Object[] args )
             throws Throwable
         {

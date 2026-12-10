@@ -162,12 +162,41 @@ public final class FeatureContext {
         session.acquire(() -> resources.modify(method, id(), call ->
                 isActive() ? callback.invoke(call) : call.proceed()));
     }
-    /** Reviewed plugin adapter: individually releasable, always exclusive across management entrances. */
+    /** Reviewed plugin adapter: individually releasable, with raw script access kept exclusive. */
     public AutoCloseable exclusiveModification(Executable method, FeatureInterceptor callback) throws Exception {
         requireActive();
         return session.lease(() -> resources.exclusiveModification(method, id(), call ->
                 isActive() ? callback.invoke(call) : call.proceed()));
     }
+    /** Internal roster journal lease; the generic script hook API cannot enter this route. */
+    public AutoCloseable plRoomCommitObservation(Executable method, FeatureInterceptor callback) throws Exception {
+        requireActive();
+        if (!ScriptPluginSettings.ID.equals(id())) throw new IllegalArgumentException("Wrong roster owner");
+        return session.lease(() -> resources.plRoomCommitObservation(method, id(), call ->
+                isActive() ? callback.invoke(call) : call.proceed()));
+    }
+
+    /** PL callback is inactive on close; only the shared native stale-row guard may outlive it. */
+    @SuppressWarnings("try")
+    public AutoCloseable plPlusMenuModification(Executable method, FeatureInterceptor callback,
+            java.util.function.BooleanSupplier uiDetached) throws Exception {
+        requireActive();
+        return session.lease(() -> {
+            var lease = resources.plPlusMenuModification(method, id(), call ->
+                    isActive() ? callback.invoke(call) : call.proceed());
+            return new com.nice.mm.core.lifecycle.DeferredCleanup() {
+                private boolean complete;
+                @Override public synchronized void close() throws Exception {
+                    if (complete || !uiDetached.getAsBoolean()) return;
+                    lease.close();
+                    complete = !(lease instanceof com.nice.mm.core.lifecycle.DeferredCleanup deferred)
+                            || deferred.cleanupComplete();
+                }
+                @Override public synchronized boolean cleanupComplete() { return complete; }
+            };
+        });
+    }
+
     /** Synchronous successful-call observation; receivers and arguments must not escape. */
     public void after(Executable method, Consumer<FeatureInvocation> callback) throws Exception {
         requireActive();

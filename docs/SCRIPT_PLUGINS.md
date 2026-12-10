@@ -77,6 +77,16 @@ void onUnload() {
 
 Java 调用限制为常用字符串、数字解析、Math、ArrayList、HashMap 和 toast。解释器 Guard 拒绝私有访问、反射、进程、线程、文件、网络和内部解释器入口；动态代码加载适配器拒绝 Class/Dex/Jar/Aar。Guard 是能力收缩机制，不构成经形式化验证的安全沙箱，系统隔离进程才是权限和不可协作循环的终止边界。
 
+### 主进程 PL 兼容入口：消息长按菜单
+
+上面的基础接口说明面向默认 `isolated` 脚本。仅在可信宿主脚本的 `info.prop` 明确使用 `runtime=host`、`api=2`、`process=main`，且 `main.java` **首行**为 `nice.usePlCompatibility();` 时，才有受管 PL 兼容入口。以下范围基于微信 8.0.78（3180）的精确绑定，不表示其他 PL 接口或整份脚本可直接运行。
+
+- 在插件后台（例如 `onLoad()`）注册 `registerMessageMenu(title, callback)`、`(title, front, callback)`、`(title, iconPath, callback)` 或 `(title, iconPath, front, callback)`；省略 `front` 时追加到原生菜单之后。图标从插件自身来源／私有目录读取，在后台限额解码；图标不可读时保留文本条目。
+- 回调参数是选中消息的脱离宿主对象的 `t.mma.hooks.items.script.ScriptMessageBean`，不是普通 host 的三字段 Map。读库发生在选中条目后、由所属插件后台完成；确认当前账户和数据库代际后才向主线程回调。过期或超限消息不派发，不代换同一会话的其他消息。引用消息在有界候选中确认发送者，无法确认时使用引用中的有效发送者，否则返回空字符串。
+- `removeMenu(handle)` 支持本代加号和长按句柄；也可用句柄的 `remove()`／`unregister()`／`isRegistered()`。每插件最多4条长按菜单，全局最多16条；每插件一次只接受一个长按读库或待回调结果。关闭插件先使句柄与待回调失效，不卸载其他长按功能的共享订阅。
+
+源码和本地回归不等于已发布。Android/R8、微信 ART、真实 WCDB／菜单和长期性能需另行验收。
+
 ## 资源与失败处理
 
 | 资源 | 上限 / 处理 |

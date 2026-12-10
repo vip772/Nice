@@ -1,5 +1,6 @@
 package com.nice.mm
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import android.os.Bundle
@@ -27,6 +28,10 @@ class MainActivity : ComponentActivity() {
         requestedRoute = intent?.getStringExtra("com.nice.mm.ROUTE")
         enableEdgeToEdge()
         setContent {
+            val returnToHost = model.pluginSettingsReturn
+            LaunchedEffect(returnToHost) {
+                if (returnToHost && model.consumePluginSettingsReturn() && session.check()) finish()
+            }
             if (model.monetThemeResolved) NiceTheme(model.monetTheme) { NiceApp(model, requestedRoute) }
         }
     }

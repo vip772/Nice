@@ -7,7 +7,7 @@ root=Path(__file__).resolve().parents[1]
 android=Path('/usr/lib/android-sdk/platforms/android-36/android.jar')
 json_jar=Path('/tmp/join-json-20240303.jar')
 java=list((root/'script-engine/src/main/java').rglob('*.java'))
-java.extend([root/'runtime/src/main/java/com/nice/mm/runtime/plugin/HostScript.java',root/'runtime/src/test/java/com/nice/mm/runtime/plugin/PluginExampleChecks.java',root/'scripts/fixtures/plugin/b41/u1.java'])
+java.extend([root/'runtime/src/main/java/com/nice/mm/runtime/plugin/HostScript.java',root/'runtime/src/main/java/com/nice/mm/runtime/plugin/PlMessageEvent.java',root/'runtime/src/test/java/com/nice/mm/runtime/plugin/PluginExampleChecks.java',root/'scripts/fixtures/plugin/b41/u1.java'])
 java.extend((root/'examples/plugin-helper/src').rglob('*.java'))
 with tempfile.TemporaryDirectory(prefix='nice-plugin-examples-') as tmp:
  cp=':'.join(map(str,[tmp,json_jar,android]))

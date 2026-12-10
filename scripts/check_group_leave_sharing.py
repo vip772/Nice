@@ -8,18 +8,41 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / 'runtime/src/main/java/com/nice/mm/runtime'
 FIXTURES = {
-    'android/content/ContentValues.java': 'package android.content;public class ContentValues{}',
+    'android/content/ContentValues.java': """package android.content;public class ContentValues {
+        private final java.util.Map<String,Object> values = new java.util.HashMap<>();
+        public void put(String key,String value) { values.put(key,value); }
+        public boolean containsKey(String key) { return values.containsKey(key); }
+        public Object get(String key) { return values.get(key); }
+    }""",
+    'com/tencent/wcdb/core/Database.java': 'package com.tencent.wcdb.core;public class Database{}',
+    'com/nice/mm/runtime/host/HostEnvironment.java': 'package com.nice.mm.runtime.host;public class HostEnvironment{ public static void requireWorker(){} }',
+    'com/nice/mm/runtime/host/HostDirectory.java': """package com.nice.mm.runtime.host;
+        public class HostDirectory {
+            private final Object fixture; public HostDirectory(Object fixture){this.fixture=fixture;}
+            public Object writeDatabaseIdentity(){return fixture;}
+        }""",
     'android/os/CancellationSignal.java': 'package android.os;public class CancellationSignal{}',
     'com/tencent/wcdb/support/CancellationSignal.java': 'package com.tencent.wcdb.support;public class CancellationSignal{}',
     'android/database/sqlite/SQLiteTransactionListener.java': 'package android.database.sqlite;public interface SQLiteTransactionListener{}',
     'com/tencent/wcdb/core/PreparedStatement.java': 'package com.tencent.wcdb.core;public class PreparedStatement{}',
     'com/tencent/wcdb/winq/Statement.java': 'package com.tencent.wcdb.winq;public class Statement{}',
     'com/tencent/wcdb/core/Handle.java': '''package com.tencent.wcdb.core;public class Handle {
+        public static volatile boolean nativeActive;
+        public long connection = 1L;
+        private final Database db;
+        public Handle(Database db){this.db=db;}
+        public Database getDatabase(){return db;}
+        private long acquireNativeConnectionHandle(){return connection;}
+        private long getCppHandle(){return 1L;}
+        private static boolean isInTransaction(long ptr){return nativeActive;}
         public PreparedStatement preparedWithMainStatement(String sql){return null;}
         public PreparedStatement preparedWithMainStatement(com.tencent.wcdb.winq.Statement sql){return null;}
         public PreparedStatement preparedWithMainStatement(Object wrong){return null;}
     }''',
     'com/tencent/wcdb/compat/SQLiteStatement.java': '''package com.tencent.wcdb.compat;public class SQLiteStatement {
+        private final com.tencent.wcdb.core.Database mDB;
+        private final String mSql;
+        public SQLiteStatement(com.tencent.wcdb.core.Database db,String sql){mDB=db;mSql=sql;}
         private void execute(com.tencent.wcdb.core.Handle h,android.os.CancellationSignal s){}
     }''',
     'com/tencent/mm/modelbase/p0.java': 'package com.tencent.mm.modelbase;public class p0{}',
@@ -42,8 +65,33 @@ for package in ('android.database.sqlite', 'com.tencent.wcdb.database', 'com.ten
         public void beginTransactionWithListener(android.database.sqlite.SQLiteTransactionListener l){}
         public void endTransaction(){}
     }'''.replace('PACKAGE', package)
+compat = 'com/tencent/wcdb/compat/SQLiteDatabase.java'
+FIXTURES[compat] = FIXTURES[compat].replace('public long insertWithOnConflict', '''
+        private final com.tencent.wcdb.core.Database mDB = new com.tencent.wcdb.core.Database();
+        private final ThreadLocal<Transaction> mTransactionStack = new ThreadLocal<>();
+        public static final class Transaction {
+            public final Transaction parent;
+            public boolean markedSuccessful, childFailed;
+            public Transaction(Transaction parent){this.parent=parent;}
+        }
+        public void state(Transaction state){ if(state==null)mTransactionStack.remove(); else mTransactionStack.set(state); }
+        public com.tencent.wcdb.core.Database nativeDb(){return mDB;}
+        public long insertWithOnConflict''')
 for package, signal in (('android.database.sqlite', 'android.os'), ('com.tencent.wcdb.database', 'com.tencent.wcdb.support')):
-    FIXTURES[package.replace('.', '/') + '/SQLiteSession.java'] = ('''package PACKAGE;public class SQLiteSession {
+    directory = package.replace('.', '/')
+    db_source = FIXTURES[directory + '/SQLiteDatabase.java']
+    FIXTURES[directory + '/SQLiteDatabase.java'] = db_source.replace('public long insertWithOnConflict', """
+        private final ThreadLocal<SQLiteSession> sessions = ThreadLocal.withInitial(SQLiteSession::new);
+        public SQLiteSession getThreadSession(){return sessions.get();}
+        public long insertWithOnConflict""")
+    FIXTURES[directory + '/SQLiteSession.java'] = ('''package PACKAGE;public class SQLiteSession {
+        private Transaction mTransactionStack;
+        public static final class Transaction {
+            private final Transaction mParent;
+            public boolean mMarkedSuccessful, mChildFailed;
+            public Transaction(Transaction parent){mParent=parent;}
+        }
+        public void state(Transaction tx){mTransactionStack=tx;}
         private void endTransactionUnchecked(SIGNAL.CancellationSignal s,boolean yielding){}
     }'''.replace('PACKAGE', package).replace('SIGNAL', signal))
 
@@ -73,14 +121,20 @@ public class GroupLeaveSharingChecks {
                 if(!SharedDatabaseWrites.accepts(target,"group_leave_monitor"))continue;
                 for(int round=0;round<20;round++)for(boolean reverse:new boolean[]{false,true}){
                     Map<Executable,FeatureInterceptor> physical=new HashMap<>();
-                    ResourceBudget budget=new ResourceBudget(128,32,8),payment=new ResourceBudget(64,32,8);
+                    // Nine direct DML consumers; production uses one declared partition per feature.
+                    ResourceBudget budget=new ResourceBudget(128,32,9),payment=new ResourceBudget(64,32,8);
                     List<Throwable> errors=new ArrayList<>();
                     var sharing=new SharedDatabaseWrites((m,c)->{check(physical.put(m,c)==null);return ()->physical.remove(m);},budget,payment,errors::add);
                     List<String> mods=new ArrayList<>(List.of("auto_redpacket","group_leave_monitor"));
                     if(target.getName().startsWith("update")){mods.add("anti_recall");mods.add("sns_anti_recall");}
+                    String roster=ScriptPluginSettings.ID;
+                    boolean script=SharedDatabaseWrites.acceptsScriptRoster(target,roster);
+                    check(script!=target.getName().equals("delete")&&!SharedDatabaseWrites.accepts(target,roster));
+                    if(script)mods.add(roster);
                     if(reverse)Collections.reverse(mods);
                     Map<String,AutoCloseable> subscriptions=new HashMap<>();
-                    for(String id:mods)subscriptions.put(id,sharing.subscribe(target,id,callback(id)));
+                    for(String id:mods)subscriptions.put(id,id.equals(roster)
+                            ?sharing.subscribeScriptRoster(target,id,callback(id)):sharing.subscribe(target,id,callback(id)));
                     List<AutoCloseable> readers=new ArrayList<>();
                     for(String id:(target.getName().equals("delete")?List.of("member_title","pinned_groups","input_hint"):List.of("member_title","pinned_groups","input_hint","group_rename_monitor")))readers.add(sharing.after(target,id,c->{trace.add(id);check(((Number)c.result()).intValue()==1);try{c.proceed();throw new AssertionError();}catch(UnsupportedOperationException expected){check(true);}catch(Throwable t){throw new AssertionError(t);}}));
                     trace.clear();int before=natives;Object value=physical.get(target).invoke(call(1,null));
@@ -88,6 +142,14 @@ public class GroupLeaveSharingChecks {
                     check(trace.indexOf("auto_redpacket+")<trace.indexOf("group_leave_monitor+"));
                     check(trace.indexOf("group_leave_monitor-")<trace.indexOf("input_hint"));
                     check(trace.indexOf("input_hint")<trace.indexOf("pinned_groups")&&trace.indexOf("pinned_groups")<trace.indexOf("member_title"));
+                    if(script){
+                        check(trace.indexOf("group_leave_monitor+")<trace.indexOf(roster+"+")
+                                &&trace.indexOf(roster+"-")<trace.indexOf("group_leave_monitor-"));
+                        subscriptions.remove(roster).close();trace.clear();before=natives;
+                        physical.get(target).invoke(call(1,null));
+                        check(natives==before+1&&!trace.contains(roster+"+")&&trace.contains("group_leave_monitor+"));
+                        subscriptions.put(roster,sharing.subscribeScriptRoster(target,roster,callback(roster)));
+                    }
                     subscriptions.remove("group_leave_monitor").close();trace.clear();before=natives;
                     physical.get(target).invoke(call(1,null));check(natives==before+1&&!trace.contains("group_leave_monitor+")&&trace.contains("auto_redpacket+"));
                     subscriptions.put("group_leave_monitor",sharing.subscribe(target,"group_leave_monitor",callback("group_leave_monitor")));
@@ -107,11 +169,15 @@ public class GroupLeaveSharingChecks {
     static void transactions()throws Throwable{
         for(Method target:transactionTargets())for(int round=0;round<20;round++)for(boolean reverse:new boolean[]{false,true}){
             Map<Executable,FeatureInterceptor> physical=new HashMap<>();ResourceBudget budget=new ResourceBudget(64,32,8);List<Throwable> errors=new ArrayList<>();boolean[] failClose={false};
-            var sharing=new SharedChatBindings((m,c)->{check(physical.put(m,c)==null);return ()->{if(failClose[0])throw new IllegalStateException("unhook");physical.remove(m);};},budget,errors::add,SharedGroupTransactionTargets::accepts,7,SharedGroupTransactionTargets::order);
-            List<String> ids=reverse?List.of("group_leave_monitor","auto_redpacket"):List.of("auto_redpacket","group_leave_monitor");
+            var sharing=new SharedChatBindings((m,c)->{check(physical.put(m,c)==null);return ()->{if(failClose[0])throw new IllegalStateException("unhook");physical.remove(m);};},budget,errors::add,SharedGroupTransactionTargets::acceptsManaged,7,SharedGroupTransactionTargets::order);
+            String roster=ScriptPluginSettings.ID;
+            check(SharedGroupTransactionTargets.acceptsScriptRoster(target,roster)&&!SharedGroupTransactionTargets.accepts(target,roster));
+            List<String> ids=reverse?List.of(roster,"group_leave_monitor","auto_redpacket"):List.of("auto_redpacket","group_leave_monitor",roster);
             Map<String,AutoCloseable> subs=new HashMap<>();for(String id:ids)subs.put(id,sharing.subscribe(target,id,callback(id)));
             trace.clear();int before=natives;Object value=physical.get(target).invoke(call(1,null));
-            check(value.equals(1)&&natives==before+1&&trace.equals(List.of("auto_redpacket+","group_leave_monitor+","host","group_leave_monitor-","auto_redpacket-"))&&errors.isEmpty());
+            check(value.equals(1)&&natives==before+1&&trace.equals(List.of("auto_redpacket+","group_leave_monitor+",roster+"+","host",roster+"-","group_leave_monitor-","auto_redpacket-"))&&errors.isEmpty());
+            subs.remove(roster).close();trace.clear();physical.get(target).invoke(call(1,null));
+            check(!trace.contains(roster+"+")&&trace.contains("group_leave_monitor+")&&trace.contains("auto_redpacket+"));
             String first=reverse?"auto_redpacket":"group_leave_monitor",last=reverse?"group_leave_monitor":"auto_redpacket";
             subs.get(first).close();trace.clear();physical.get(target).invoke(call(1,null));check(trace.contains(last+"+")&&!trace.contains(first+"+"));
             failClose[0]=true;try{subs.get(last).close();throw new AssertionError();}catch(IllegalStateException expected){check(budget.used()==1&&physical.size()==1);}
@@ -155,12 +221,16 @@ public class GroupLeaveSharingChecks {
     }
 }'''
 
-with tempfile.TemporaryDirectory(prefix='nice-group-sharing-') as tmp:
-    work=Path(tmp)
-    generated=[]
-    for name,content in {**FIXTURES,'com/nice/mm/runtime/GroupLeaveSharingChecks.java':DRIVER}.items():
-        p=work/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(content);generated.append(p)
-    actual=[*sorted((ROOT/'core/src/main/java').rglob('*.java'))]
-    actual += [RUNTIME/name for name in ('SharedDatabaseWrites.java','SharedPaymentMessages.java','SharedChatBindings.java','SharedGroupTransactionTargets.java','host/payment/PaymentTransactionCapacity.java','host/payment/PaymentCommitBuffer.java','host/payment/PaymentSqlTransactions.java')]
-    subprocess.run(['javac','--release','17','-d',tmp,*map(str,actual+generated)],check=True,timeout=120)
-    subprocess.run(['java','-cp',tmp,'com.nice.mm.runtime.GroupLeaveSharingChecks'],check=True,timeout=60)
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory(prefix='nice-group-sharing-') as tmp:
+        work=Path(tmp)
+        generated=[]
+        for name,content in {**FIXTURES,'com/nice/mm/runtime/GroupLeaveSharingChecks.java':DRIVER}.items():
+            p=work/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(content);generated.append(p)
+        actual=[*sorted((ROOT/'core/src/main/java').rglob('*.java'))]
+        actual += [RUNTIME/name for name in ('SharedDatabaseWrites.java','SharedPaymentMessages.java','SharedChatBindings.java','SharedGroupTransactionTargets.java','host/payment/PaymentTransactionCapacity.java','host/payment/PaymentCommitBuffer.java','host/payment/PaymentSqlTransactions.java')]
+        actual += [RUNTIME/name for name in ('host/payment/PaymentWhereIdentity.java', 'host/groupleave/GroupLeaveDatabaseObserver.java')]
+        generated.append(ROOT/'scripts/fixtures/group-roster/PlRoomCommitChecks.java')
+        subprocess.run(['javac','--release','17','-d',tmp,*map(str,actual+generated)],check=True,timeout=120)
+        subprocess.run(['java','-cp',tmp,'com.nice.mm.runtime.GroupLeaveSharingChecks'],check=True,timeout=60)
+        subprocess.run(['java','-cp',tmp,'com.nice.mm.runtime.PlRoomCommitChecks'],check=True,timeout=60)

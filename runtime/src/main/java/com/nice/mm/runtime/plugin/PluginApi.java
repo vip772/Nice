@@ -13,6 +13,9 @@ public final class PluginApi {
     private final PluginData data;
     private final PluginHttp http;
     private final PluginUi ui;
+    private volatile PlScriptNotice plNotice;
+    private volatile PlPlusMenus.Owner plPlusMenus;
+    private volatile PluginMenus plMessageMenus;
     private final PluginCode code;
     private final PluginMessages messages;
     private final Map<String,AutoCloseable> menus = new ConcurrentHashMap<>();
@@ -42,8 +45,76 @@ public final class PluginApi {
         if(handle==null)throw new IllegalArgumentException("Unknown menu");
         owner.release(handle);menus.remove(token,handle);
     }
-    void closeResources() { ui.close(); }
-    boolean cleanupComplete() { return ui.complete(); }
+    void plNotify(String title, String text) {
+        owner.check();
+        String heading = Objects.toString(title, ""), body = Objects.toString(text, "");
+        if (heading.length() > 256 || body.length() > 4096) return;
+        try {
+            owner.execute(() -> {
+                if (plNotice == null) plNotice = new PlScriptNotice(owner);
+                try { plNotice.publish(heading, body); }
+                catch (RuntimeException failure) {
+                    if (owner.active()) owner.feature.report(new IllegalStateException("PL notification unavailable"));
+                }
+            });
+        } catch (java.util.concurrent.RejectedExecutionException full) {
+            if (owner.active()) owner.feature.report(new IllegalStateException("PL notification worker capacity"));
+        }
+    }
+    Object registerPlPlusMenu(String title, String iconPath, boolean front, java.util.function.Consumer<?> callback)
+            throws Exception {
+        owner.requireEnteredWorker();
+        return plusMenuOwner().register(title, iconPath, front, callback, files);
+    }
+    private PlPlusMenus.Owner plusMenuOwner() {
+        PlPlusMenus.Owner generation = plPlusMenus;
+        if (generation != null) return generation;
+        HostPluginRuntime runtime = HostPluginRuntime.current();
+        if (runtime == null) throw new IllegalStateException("Plugin runtime unavailable");
+        return plPlusMenus = runtime.openPlusMenuOwner(owner);
+    }
+    void preparePlPlusMenus() {
+        if (HostPluginRuntime.current() == null) return;
+        try { plusMenuOwner().track(); }
+        catch (Exception unavailable) { /* Optional; actual registration retries and reports the exact failure. */ }
+    }
+    Object registerPlMessageMenu(String title, String iconPath, boolean front, java.util.function.Consumer<?> callback)
+            throws Exception {
+        owner.requireEnteredWorker();
+        HostPluginRuntime runtime = HostPluginRuntime.current();
+        if (runtime == null || !owner.plCompatible()) throw new IllegalStateException("PL message menu runtime unavailable");
+        PluginMenus adapter = runtime.menus();
+        plMessageMenus = adapter;
+        return adapter.addPl(owner, title, iconPath, front, callback, files);
+    }
+    void removePlMenu(Object handle) {
+        owner.check();
+        if (handle instanceof PlMessageMenus.Handle message) {
+            message.remove(owner);
+            return;
+        }
+        PlPlusMenus.Owner generation = plPlusMenus;
+        if (generation != null) generation.remove(handle);
+    }
+    void closeResources() {
+        PluginMenus messageMenus = plMessageMenus;
+        if (messageMenus != null) try { messageMenus.removePlOwner(owner); }
+        catch (RuntimeException failure) { owner.feature.reportCleanup(failure); }
+        PlPlusMenus.Owner generation = plPlusMenus;
+        if (generation != null) try { generation.close(); }
+        catch (RuntimeException failure) { owner.feature.reportCleanup(failure); }
+        try { ui.close(); }
+        finally {
+            PlScriptNotice notice = plNotice;
+            if (notice != null) notice.close();
+        }
+    }
+    boolean cleanupComplete() {
+        PlScriptNotice notice = plNotice;
+        PlPlusMenus.Owner generation = plPlusMenus;
+        return ui.complete() && (notice == null || notice.complete())
+                && (generation == null || generation.cleanupComplete());
+    }
     public Class<?> findClass(String name) throws Exception {
         owner.requireWorker();
         return Class.forName(name, false, owner.application.getClassLoader());

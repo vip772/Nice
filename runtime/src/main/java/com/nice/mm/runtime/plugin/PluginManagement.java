@@ -45,14 +45,15 @@ public final class PluginManagement implements AutoCloseable {
         if (reply == null || closed) return;
         int action = data.getInt("action");
         String id = data.getString("id", "");
-        if (action != PluginProtocol.LIST && action != PluginProtocol.DELETE
-                && action != PluginProtocol.SHARE && action != PluginProtocol.UNWATCH
-                || !id.isEmpty() && !ScriptPluginSettings.validId(id)
-                || (action == PluginProtocol.DELETE || action == PluginProtocol.SHARE) && id.isEmpty()) {
+        boolean needsId = action == PluginProtocol.DELETE || action == PluginProtocol.SHARE
+                || action == PluginProtocol.OPEN_SETTINGS;
+        if (!needsId && action != PluginProtocol.LIST && action != PluginProtocol.UNWATCH
+                || !id.isEmpty() && !ScriptPluginSettings.validId(id) || needsId && id.isEmpty()) {
             reply.send(1, null);
             return;
         }
-        if (action == PluginProtocol.UNWATCH || action == PluginProtocol.LIST && HostPluginRuntime.installed()) {
+        if (action == PluginProtocol.UNWATCH || action == PluginProtocol.OPEN_SETTINGS
+                || action == PluginProtocol.LIST && HostPluginRuntime.installed()) {
             HostPluginRuntime.request(data);
             return;
         }
@@ -126,7 +127,7 @@ public final class PluginManagement implements AutoCloseable {
             item.putString("version", entry.version());
             item.putString("author", entry.author());
             item.putString("description", entry.description());
-            item.putString("state", !released ? "STOPPING"
+            item.putString("state", !released ? "STOPPING" : entry.plModeUnsupported() ? "PL_MODE_UNSUPPORTED"
                     : Boolean.TRUE.equals(configuration.get(ScriptPluginSettings.ENABLED.id())) && selected.contains(entry.id())
                             ? "UNAVAILABLE" : "STOPPED");
             missing.remove(entry.id());

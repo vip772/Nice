@@ -62,12 +62,20 @@ final class SharedDatabaseWrites {
         this.errors = errors;
     }
 
-    /** Existing modifying owners only. Group observers receive a read-only invocation. */
+    /** Existing modifying owners; the managed script journal has its own entry below. */
     static boolean accepts(Executable method, String feature) {
         int operation = operation(method);
         return operation != 0 && (feature.equals("auto_redpacket") || feature.equals("group_leave_monitor")
                 || operation == 2 && feature.equals("anti_recall")
                 || operation == 2 && feature.equals("sns_anti_recall"));
+    }
+
+    static boolean acceptsScriptRoster(Executable method, String feature) {
+        return scriptRosterWrite(operation(method), feature);
+    }
+
+    private static boolean scriptRosterWrite(int operation, String feature) {
+        return (operation == 1 || operation == 2) && com.nice.mm.core.feature.ScriptPluginSettings.ID.equals(feature);
     }
 
     static boolean acceptsAfter(Executable method, String feature) {
@@ -119,6 +127,11 @@ final class SharedDatabaseWrites {
         return register(method, new Callback(feature, action));
     }
 
+    AutoCloseable subscribeScriptRoster(Executable method, String feature, FeatureInterceptor action) throws Exception {
+        if (!acceptsScriptRoster(method, feature)) throw new IllegalArgumentException("Unsupported roster write target");
+        return register(method, new Callback(feature, Objects.requireNonNull(action)));
+    }
+
     private static int order(String feature) {
         return switch (feature) {
             case "anti_recall" -> 0;
@@ -131,6 +144,7 @@ final class SharedDatabaseWrites {
             case "input_hint" -> 5;
             case "group_leave_monitor" -> 6;
             case "group_rename_monitor" -> 7;
+            case "script_plugins" -> 8;
             default -> throw new IllegalArgumentException("Unsupported database owner");
         };
     }

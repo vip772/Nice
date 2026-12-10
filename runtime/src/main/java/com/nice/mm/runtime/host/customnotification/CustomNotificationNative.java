@@ -105,7 +105,9 @@ final class CustomNotificationNative {
         if (extras != null && (extras.getBoolean(CustomNotificationDelivery.MARKER, false)
                 || extras.getBoolean("nice.keyword_notification", false))) return true;
         String channel = android.os.Build.VERSION.SDK_INT >= 26 ? notification.getChannelId() : null;
-        return channel != null && (channel.startsWith("Nice_custom_notification_") || channel.startsWith("Nice_keyword_notification_"));
+        // The script owner posts generic notices, not chat messages; skip before any account lookup.
+        return channel != null && (channel.equals("Nice_script_plugin_notice")
+                || channel.startsWith("Nice_custom_notification_") || channel.startsWith("Nice_keyword_notification_"));
     }
     static CustomNotificationDelivery.Payload payload(Notification notification) {
         Bundle extras = notification.extras;

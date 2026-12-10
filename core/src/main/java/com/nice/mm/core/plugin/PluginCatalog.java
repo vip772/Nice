@@ -10,20 +10,36 @@ import java.util.*;
 /** Worker-only bounded scan; source and metadata are one immutable snapshot per explicit scan. */
 public final class PluginCatalog {
     public static final int SOURCE_BYTES = 524288, INFO_BYTES = 8192;
+    private static final String PL_DIRECTIVE = "nice.usePlCompatibility();";
 
+    /** Null updateTime marks invalid PL-only metadata; only that host owner refuses to start. */
     public record Entry(
             String id,
             String name,
             String version,
             String author,
             String description,
-            String source, String runtime) {
+            String source, String runtime, String updateTime, boolean plModeUnsupported) {
+        public Entry(String id, String name, String version, String author, String description,
+                     String source, String runtime, String updateTime) {
+            this(id, name, version, author, description, source, runtime, updateTime, false);
+        }
+        public Entry(String id, String name, String version, String author, String description, String source, String runtime) {
+            this(id, name, version, author, description, source, runtime, "");
+        }
         public Entry(String id, String name, String version, String author, String description, String source) {
             this(id, name, version, author, description, source, "isolated");
         }
     }
 
     private PluginCatalog() {}
+
+    /** Offset after an exact first-line opt-in. Retain its newline for script error locations. */
+    public static int plBodyOffset(String source) {
+        int end = PL_DIRECTIVE.length();
+        if (!source.startsWith(PL_DIRECTIVE)) return -1;
+        return source.length() == end || source.charAt(end) == '\n' || source.startsWith("\r\n", end) ? end : -1;
+    }
 
     public static List<Entry> scan(Path root) throws IOException {
         if (!java.nio.file.Files.exists(root)) java.nio.file.Files.createDirectories(root);
@@ -52,12 +68,17 @@ public final class PluginCatalog {
                     properties.load(new StringReader(read(info, INFO_BYTES)));
                 }
                 String scope = properties.getProperty("process", "main");
-                if (!scope.equals("main") && !scope.equals("com.tencent.mm"))
-                    throw new IOException("Plugin process unsupported");
                 String mode = properties.getProperty("runtime", "isolated");
-                if (!mode.equals("isolated") && !mode.equals("host")
-                        || mode.equals("host") && !properties.getProperty("api", "").equals("2"))
-                    throw new IOException("Plugin runtime unsupported");
+                boolean mainProcess = scope.equals("main") || scope.equals("com.tencent.mm");
+                boolean hostApi2 = mode.equals("host") && properties.getProperty("api", "").equals("2");
+                boolean marked = plBodyOffset(source) >= 0;
+                if (marked && !(mainProcess && hostApi2)) {
+                    // List the refusal without retaining executable source or lending it a runtime.
+                    entries.add(new Entry(id, id, "", "", "", "", "", "", true));
+                    continue;
+                }
+                if (!mainProcess) throw new IOException("Plugin process unsupported");
+                if (!mode.equals("isolated") && !hostApi2) throw new IOException("Plugin runtime unsupported");
                 if (mode.equals("isolated") && source.getBytes(StandardCharsets.UTF_8).length > 65536)
                     throw new IOException("Isolated source capacity");
                 entries.add(
@@ -67,7 +88,7 @@ public final class PluginCatalog {
                                 text(properties, "version", "", 40),
                                 text(properties, "author", "", 120),
                                 text(properties, "description", "", 512),
-                                source, mode));
+                                source, mode, marked ? plUpdateTime(properties) : ""));
             }
         }
         entries.sort(Comparator.comparing(Entry::id));
@@ -95,6 +116,11 @@ public final class PluginCatalog {
                 throw new IOException("Plugin encoding", failure);
             }
         }
+    }
+
+    private static String plUpdateTime(Properties properties) {
+        try { return text(properties, "updateTime", "", 128); }
+        catch (IOException invalid) { return null; }
     }
 
     private static String text(Properties properties, String key, String fallback, int max)

@@ -4,6 +4,9 @@ import android.content.ContentValues;
 import android.database.sqlite.SQLiteTransactionListener;
 import android.os.CancellationSignal;
 import com.nice.mm.core.feature.FeatureContext;
+import com.nice.mm.core.feature.FeatureInterceptor;
+import com.nice.mm.core.feature.ScriptPluginSettings;
+import com.nice.mm.core.lifecycle.DeferredCleanup;
 import com.nice.mm.core.host.HostReflection;
 import com.nice.mm.runtime.host.HostDirectory;
 import com.nice.mm.runtime.host.payment.PaymentCommitBuffer;
@@ -15,6 +18,7 @@ import java.lang.reflect.Modifier;
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
 /**
@@ -22,7 +26,7 @@ import java.util.function.Consumer;
  * detached identifiers and delivered only after the matching successful commit. Unknown raw SQL
  * row identities request a bounded coordinator reconciliation instead of guessing a room.
  */
-public final class GroupLeaveDatabaseObserver implements AutoCloseable {
+public final class GroupLeaveDatabaseObserver implements DeferredCleanup {
     public record Change(String roomId, String rowId, boolean memberListChanged,
                          boolean roomDataChanged, boolean deleted) { }
 
@@ -32,6 +36,12 @@ public final class GroupLeaveDatabaseObserver implements AutoCloseable {
     private static final long MAX_EVENT_BYTES = 1254L;
 
     private final FeatureContext feature;
+    private final boolean scriptRoster;
+    private final AutoCloseable[] scriptLeases;
+    private int scriptLeaseCount;
+    private volatile boolean installed;
+    private final AtomicBoolean observerFault = new AtomicBoolean();
+    private boolean journalsClosed;
     private final HostDirectory directory;
     private final ClassLoader loader;
     private final Consumer<Change> listener;
@@ -53,15 +63,39 @@ public final class GroupLeaveDatabaseObserver implements AutoCloseable {
     private final ThreadLocal<Integer> wrapperEndDepth = ThreadLocal.withInitial(() -> 0);
     private final ThreadLocal<Boolean> outerCompatEnd = ThreadLocal.withInitial(() -> false);
     private volatile boolean closed;
+    private final Runnable onRosterDiscontinuity;
 
     public GroupLeaveDatabaseObserver(FeatureContext feature, HostDirectory directory,
                                       ClassLoader loader, Consumer<Change> listener) throws Exception {
+        this(feature, directory, loader, listener, null);
+    }
+
+    /** Internal PL consumer: only a committed, detached room ID; never a database/statement handle. */
+    public static GroupLeaveDatabaseObserver forScriptRoster(FeatureContext feature, HostDirectory directory,
+            ClassLoader loader, Consumer<String> listener) throws Exception {
+        return forScriptRoster(feature, directory, loader, listener, () -> {});
+    }
+
+    public static GroupLeaveDatabaseObserver forScriptRoster(FeatureContext feature, HostDirectory directory,
+             ClassLoader loader, Consumer<String> listener, Runnable onDiscontinuity) throws Exception {
+        if (!ScriptPluginSettings.ID.equals(feature.id())) throw new IllegalArgumentException("Wrong roster owner");
+        Objects.requireNonNull(listener);
+        return new GroupLeaveDatabaseObserver(feature, directory, loader, change -> listener.accept(change.roomId()),
+                Objects.requireNonNull(onDiscontinuity));
+    }
+
+    private GroupLeaveDatabaseObserver(FeatureContext feature, HostDirectory directory,
+            ClassLoader loader, Consumer<Change> listener, Runnable onRosterDiscontinuity) throws Exception {
         com.nice.mm.runtime.host.HostEnvironment.requireWorker();
         this.feature = Objects.requireNonNull(feature);
+        this.onRosterDiscontinuity = onRosterDiscontinuity;
+        scriptRoster = onRosterDiscontinuity != null;
+        scriptLeases = scriptRoster ? new AutoCloseable[ScriptPluginSettings.PL_ROOM_JOURNAL_HOOKS] : null;
         this.directory = Objects.requireNonNull(directory);
         this.loader = Objects.requireNonNull(loader);
         this.listener = Objects.requireNonNull(listener);
-        var journalDomain = com.nice.mm.runtime.host.payment.PaymentTransactionCapacity.groupLeaveMonitor();
+        var journalDomain = scriptRoster ? com.nice.mm.runtime.host.payment.PaymentTransactionCapacity.scriptRoster()
+                : com.nice.mm.runtime.host.payment.PaymentTransactionCapacity.groupLeaveMonitor();
         wrapperCommits = new PaymentCommitBuffer(journalDomain);
         sqlTransactions = new PaymentSqlTransactions(journalDomain);
         writeDatabase = directory.writeDatabaseIdentity();
@@ -104,15 +138,32 @@ public final class GroupLeaveDatabaseObserver implements AutoCloseable {
                 || getNativeConnection.getReturnType() != long.class || getCppHandle.getReturnType() != long.class
                 || isInTransaction.getReturnType() != boolean.class || !Modifier.isStatic(isInTransaction.getModifiers()))
             throw new NoSuchMethodException("Group native transaction contract");
-        // The coordinator does not itself close this adapter; own journal cleanup directly.
-        feature.own(this);
+        // The original group monitor uses whole-generation ownership; the script owner must
+        // retain its instance until individually releasable leases have really finished.
+        if (!scriptRoster) feature.own(this);
     }
 
-    public void install() throws Exception {
-        requireOpen();
-        installDatabaseWrites();
-        installTransactionEnd();
-        if (writeDatabase.getClass().getName().equals(COMPAT)) installRawSql();
+    public synchronized void install() throws Exception {
+        if (closed || observerFault.get() || !feature.isActive() || installed)
+            throw new RejectedExecutionException("Group database observer unavailable");
+        try {
+            installDatabaseWrites();
+            installTransactionEnd();
+            if (writeDatabase.getClass().getName().equals(COMPAT)) installRawSql();
+            installed = true;
+        } catch (Exception | Error failure) {
+            if (scriptRoster) close();
+            throw failure;
+        }
+    }
+
+    private void attach(Method target, FeatureInterceptor callback) throws Exception {
+        if (!scriptRoster) feature.modify(target, callback);
+        else {
+            if (scriptLeaseCount == scriptLeases.length) throw new RejectedExecutionException("PL roster lease capacity");
+            AutoCloseable lease = feature.plRoomCommitObservation(target, callback);
+            scriptLeases[scriptLeaseCount++] = lease;
+        }
     }
 
     private void installDatabaseWrites() throws Exception {
@@ -121,12 +172,13 @@ public final class GroupLeaveDatabaseObserver implements AutoCloseable {
                 String.class, String.class, ContentValues.class, int.class);
         Method update = HostReflection.findMethod(owner, "updateWithOnConflict",
                 String.class, ContentValues.class, String.class, String[].class, int.class);
-        Method delete = HostReflection.findMethod(owner, "delete", String.class, String.class, String[].class);
-        if (insert.getReturnType() != long.class || update.getReturnType() != int.class || delete.getReturnType() != int.class)
+        Method delete = scriptRoster ? null : HostReflection.findMethod(owner, "delete", String.class, String.class, String[].class);
+        if (insert.getReturnType() != long.class || update.getReturnType() != int.class
+                || delete != null && delete.getReturnType() != int.class)
             throw new NoSuchMethodException("Group database write signatures");
-        feature.modify(insert, call -> observeWrite(call, "insert"));
-        feature.modify(update, call -> observeWrite(call, "update"));
-        feature.modify(delete, call -> observeWrite(call, "delete"));
+        attach(insert, call -> observeWrite(call, "insert"));
+        attach(update, call -> observeWrite(call, "update"));
+        if (delete != null) attach(delete, call -> observeWrite(call, "delete"));
     }
 
     private Object observeWrite(com.nice.mm.core.feature.FeatureInvocation call, String operation) throws Throwable {
@@ -136,16 +188,17 @@ public final class GroupLeaveDatabaseObserver implements AutoCloseable {
         Change captured;
         try { captured = wrapperChange(call, operation); }
         catch (RuntimeException failure) {
-            feature.requestReinstallation();
-            feature.report(failure);
+            invalidateObserver();
+            reportObserverFailure(failure);
             captured = null;
         }
+        if (scriptRoster && captured == null) return call.proceed();
         int depth = writeDepth.get();
         writeDepth.set(depth + 1);
         final Object result;
         try { result = call.proceed(); }
         catch (Throwable hostFailure) {
-            if (depth == 0) discardCurrent(call.receiver());
+            if (depth == 0) discardCurrent(call.receiver(), true);
             throw hostFailure;
         } finally {
             if (depth == 0) writeDepth.remove(); else writeDepth.set(depth);
@@ -154,9 +207,9 @@ public final class GroupLeaveDatabaseObserver implements AutoCloseable {
         if (captured != null) {
             try { record(call.receiver(), captured); }
             catch (RuntimeException | Error failure) {
-                feature.requestReinstallation();
-                discardCurrent(call.receiver());
-                feature.report(failure);
+                invalidateObserver();
+                discardCurrent(call.receiver(), false);
+                reportObserverFailure(failure);
             }
         }
         return result;
@@ -181,12 +234,14 @@ public final class GroupLeaveDatabaseObserver implements AutoCloseable {
             where = call.argument(1) instanceof String found ? found : null;
             args = call.argument(2) instanceof String[] found && found.length <= 32 ? found.clone() : null;
         }
+        if (scriptRoster && (values == null || !values.containsKey("memberlist"))) return null;
         boolean inserted = "insert".equals(operation), deleted = "delete".equals(operation);
         boolean members = inserted || deleted || values != null && values.containsKey("memberlist");
         boolean roomData = inserted || deleted || values != null && values.containsKey("roomdata");
         if (!members && !roomData) return null;
         String room = value(values, "chatroomname");
         if (room.isBlank() && where != null) room = PaymentWhereIdentity.find(where, args, "chatroomname");
+        if (scriptRoster) return validRoom(room) ? new Change(room, null, true, false, false) : null;
         String row = where == null ? null : PaymentWhereIdentity.find(where, args, "rowid");
         if (!validRoom(room)) room = null;
         if (!validRow(row)) row = null;
@@ -198,11 +253,11 @@ public final class GroupLeaveDatabaseObserver implements AutoCloseable {
             Method begin = writeDatabase.getClass().getDeclaredMethod("beginTransactionWithListener", SQLiteTransactionListener.class);
             if (begin.getReturnType() != void.class || Modifier.isStatic(begin.getModifiers()))
                 throw new NoSuchMethodException("Group wrapper begin signature");
-            feature.modify(begin, call -> observeWrapperBegin(call));
+            attach(begin, call -> observeWrapperBegin(call));
             Method end = writeDatabase.getClass().getDeclaredMethod("endTransaction");
             if (end.getReturnType() != void.class || Modifier.isStatic(end.getModifiers()))
                 throw new NoSuchMethodException("Group wrapper transaction signature");
-            feature.modify(end, call -> observeWrapperEnd(call));
+            attach(end, call -> observeWrapperEnd(call));
             return;
         }
         Class<?> sessionType = getThreadSession.getReturnType();
@@ -212,7 +267,7 @@ public final class GroupLeaveDatabaseObserver implements AutoCloseable {
         Method end = sessionType.getDeclaredMethod("endTransactionUnchecked", signal, boolean.class);
         if (end.getReturnType() != void.class || Modifier.isStatic(end.getModifiers()))
             throw new NoSuchMethodException("Group low-level transaction signature");
-        feature.modify(end, call -> observeSessionEnd(call));
+        attach(end, call -> observeSessionEnd(call));
     }
 
     private Object observeWrapperBegin(com.nice.mm.core.feature.FeatureInvocation call) throws Throwable {
@@ -221,7 +276,7 @@ public final class GroupLeaveDatabaseObserver implements AutoCloseable {
         try { result = call.proceed(); }
         catch (Throwable failure) {
             sqlTransactions.discard(canonicalDatabase);
-            feature.requestReinstallation();
+            invalidateObserver();
             throw failure;
         }
         try {
@@ -230,8 +285,8 @@ public final class GroupLeaveDatabaseObserver implements AutoCloseable {
                         new PaymentSqlTransactions.Control(PaymentSqlTransactions.Kind.BEGIN, null));
         } catch (Exception | Error failure) {
             sqlTransactions.discard(canonicalDatabase);
-            feature.requestReinstallation();
-            feature.report(failure);
+            invalidateObserver();
+            reportObserverFailure(failure);
         }
         return result;
     }
@@ -243,15 +298,15 @@ public final class GroupLeaveDatabaseObserver implements AutoCloseable {
         boolean commit;
         try {
             top = topTransaction(call.receiver());
-            if (top == null) return call.proceed();
-            root = root(top);
-            commit = transactionMarked.getBoolean(top) && !transactionFailed.getBoolean(top);
+            root = top == null ? null : root(top);
+            commit = top != null && transactionMarked.getBoolean(top) && !transactionFailed.getBoolean(top);
         } catch (Exception | Error failure) {
             sqlTransactions.discard(canonicalDatabase);
-            feature.requestReinstallation();
-            feature.report(failure);
+            invalidateObserver();
+            reportObserverFailure(failure);
             return call.proceed();
         }
+        if (top == null) return call.proceed();
         boolean outer = top == root;
         int depth = wrapperEndDepth.get();
         wrapperEndDepth.set(depth + 1);
@@ -261,7 +316,7 @@ public final class GroupLeaveDatabaseObserver implements AutoCloseable {
             try { result = call.proceed(); }
             catch (Throwable failure) {
                 sqlTransactions.discard(canonicalDatabase);
-                feature.requestReinstallation();
+                invalidateObserver();
                 throw failure;
             }
             if (outer) {
@@ -270,8 +325,8 @@ public final class GroupLeaveDatabaseObserver implements AutoCloseable {
                             commit ? PaymentSqlTransactions.Kind.COMMIT : PaymentSqlTransactions.Kind.ROLLBACK, null));
                 } catch (RuntimeException | Error failure) {
                     sqlTransactions.discard(canonicalDatabase);
-                    feature.requestReinstallation();
-                    feature.report(failure);
+                    invalidateObserver();
+                    reportObserverFailure(failure);
                 }
             }
             return result;
@@ -292,28 +347,28 @@ public final class GroupLeaveDatabaseObserver implements AutoCloseable {
         boolean commit;
         try {
             top = topOwner(session);
-            if (top == null) return call.proceed();
-            root = root(top);
+            root = top == null ? null : root(top);
             boolean forced = call.argumentCount() > 1 && Boolean.TRUE.equals(call.argument(1));
-            commit = (transactionMarked.getBoolean(top) || forced) && !transactionFailed.getBoolean(top);
+            commit = top != null && (transactionMarked.getBoolean(top) || forced) && !transactionFailed.getBoolean(top);
         } catch (Exception | Error failure) {
             wrapperCommits.failed(session);
-            feature.requestReinstallation();
-            feature.report(failure);
+            invalidateObserver();
+            reportObserverFailure(failure);
             return call.proceed();
         }
+        if (top == null) return call.proceed();
         wrapperCommits.ending(session, top, root, commit);
         final Object result;
         try { result = call.proceed(); }
         catch (Throwable failure) {
             wrapperCommits.failed(session);
-            feature.requestReinstallation();
+            invalidateObserver();
             throw failure;
         }
         try { wrapperCommits.ended(session); }
         catch (RuntimeException | Error failure) {
-            feature.requestReinstallation();
-            feature.report(failure);
+            invalidateObserver();
+            reportObserverFailure(failure);
         }
         return result;
     }
@@ -336,39 +391,42 @@ public final class GroupLeaveDatabaseObserver implements AutoCloseable {
             if (!Modifier.isPublic(prepare.getModifiers())
                     || prepare.getReturnType() != Class.forName("com.tencent.wcdb.core.PreparedStatement", false, loader))
                 throw new NoSuchMethodException("Group canonical prepare signature");
-            feature.modify(prepare, call -> observePrepare(call));
+            attach(prepare, call -> observePrepare(call));
         }
-        feature.modify(execute, call -> observeRawSql(call, statementDatabase, sql));
+        attach(execute, call -> observeRawSql(call, statementDatabase, sql));
     }
 
     private Object observePrepare(com.nice.mm.core.feature.FeatureInvocation call) throws Throwable {
-        if (!active() || writeDatabase.getClass().getName().equals(COMPAT) == false) return call.proceed();
+        if (!active() || !writeDatabase.getClass().getName().equals(COMPAT)
+                || scriptRoster && writeDepth.get() == 0) return call.proceed();
         Object handle = call.receiver();
         try {
-            if (HostReflection.invoke(getHandleDatabase, handle) != canonicalDatabase) return call.proceed();
-            if (!directoryIdentity(writeDatabase)) return call.proceed();
-            String sql = call.argumentCount() > 0 && call.argument(0) instanceof String text ? text : null;
-            PaymentSqlTransactions.Control control = sql == null ? null : PaymentSqlTransactions.parse(sql);
-            long connection = ((Number) HostReflection.invoke(getNativeConnection, handle)).longValue();
-            boolean inTransaction = nativeInTransaction(handle);
-            Object javaTop = topTransaction(writeDatabase);
-            if (sqlTransactions.active(canonicalDatabase)) {
-                if (!inTransaction) throw new IllegalStateException("Group native transaction ended without observed control");
-                sqlTransactions.verifyConnection(canonicalDatabase, connection);
-            } else if (inTransaction && javaTop != null) {
-                // Recover a wrapper transaction already open when this generation attached.
-                sqlTransactions.succeeded(canonicalDatabase,
-                        new PaymentSqlTransactions.Control(PaymentSqlTransactions.Kind.BEGIN, null));
-                sqlTransactions.verifyConnection(canonicalDatabase, connection);
-            } else if (javaTop != null && (control == null || control.kind() != PaymentSqlTransactions.Kind.BEGIN)) {
-                throw new IllegalStateException("Group wrapper transaction is not native-active");
-            } else if (control != null && control.kind() == PaymentSqlTransactions.Kind.UNSUPPORTED) {
-                feature.requestReinstallation();
+            if (HostReflection.invoke(getHandleDatabase, handle) == canonicalDatabase && directoryIdentity(writeDatabase)) {
+                String sql = call.argumentCount() > 0 && call.argument(0) instanceof String text ? text : null;
+                PaymentSqlTransactions.Control control = sql == null ? null : PaymentSqlTransactions.parse(sql);
+                long connection = ((Number) HostReflection.invoke(getNativeConnection, handle)).longValue();
+                boolean inTransaction = nativeInTransaction(handle);
+                Object javaTop = topTransaction(writeDatabase);
+                if (sqlTransactions.active(canonicalDatabase)) {
+                    if (!inTransaction) throw new IllegalStateException("Group native transaction ended without observed control");
+                    sqlTransactions.verifyConnection(canonicalDatabase, connection);
+                } else if (inTransaction && javaTop != null) {
+                    // Recover a wrapper transaction already open when this generation attached.
+                    sqlTransactions.succeeded(canonicalDatabase,
+                            new PaymentSqlTransactions.Control(PaymentSqlTransactions.Kind.BEGIN, null));
+                    sqlTransactions.verifyConnection(canonicalDatabase, connection);
+                } else if (scriptRoster && inTransaction) {
+                    throw new IllegalStateException("Unobserved roster transaction");
+                } else if (javaTop != null && (control == null || control.kind() != PaymentSqlTransactions.Kind.BEGIN)) {
+                    throw new IllegalStateException("Group wrapper transaction is not native-active");
+                } else if (control != null && control.kind() == PaymentSqlTransactions.Kind.UNSUPPORTED) {
+                    invalidateObserver();
+                }
             }
         } catch (Exception | Error failure) {
             sqlTransactions.discard(canonicalDatabase);
-            feature.requestReinstallation();
-            feature.report(failure);
+            invalidateObserver();
+            reportObserverFailure(failure);
         }
         return call.proceed();
     }
@@ -378,52 +436,26 @@ public final class GroupLeaveDatabaseObserver implements AutoCloseable {
         if (!active() || call.argumentCount() < 1) return call.proceed();
         boolean wrapperWrite = writeDepth.get() != 0;
         Object handle = call.argument(0);
-        Object database;
-        String sql;
-        PaymentSqlTransactions.Control control;
-        long connection;
-        try {
-            database = statementDatabase.get(call.receiver());
-            if (database != canonicalDatabase || HostReflection.invoke(getHandleDatabase, handle) != database)
-                return call.proceed();
-            if (!directoryIdentity(writeDatabase)) return call.proceed();
-            Object raw = statementSql.get(call.receiver());
-            if (!(raw instanceof String text) || text.length() > 4096) return call.proceed();
-            sql = text;
-            control = PaymentSqlTransactions.parse(sql);
-            connection = ((Number) HostReflection.invoke(getNativeConnection, handle)).longValue();
-            boolean inTransaction = nativeInTransaction(handle);
-            Object javaTop = topTransaction(writeDatabase);
-            if (sqlTransactions.active(database)) {
-                if (!inTransaction && control.kind() != PaymentSqlTransactions.Kind.COMMIT
-                        && control.kind() != PaymentSqlTransactions.Kind.ROLLBACK
-                        && !(control.kind() == PaymentSqlTransactions.Kind.RELEASE
-                        && sqlTransactions.releaseEndsTransaction(database, control.name())))
-                    throw new IllegalStateException("Group native transaction ended without observed control");
-                sqlTransactions.verifyConnection(database, connection);
-            } else if (inTransaction && javaTop != null) {
-                sqlTransactions.succeeded(database,
-                        new PaymentSqlTransactions.Control(PaymentSqlTransactions.Kind.BEGIN, null));
-                sqlTransactions.verifyConnection(database, connection);
-            } else if (javaTop != null && !inTransaction && control.kind() != PaymentSqlTransactions.Kind.BEGIN) {
-                throw new IllegalStateException("Group wrapper transaction is not native-active");
-            }
-        } catch (Exception | Error invalid) {
+        RawPhase phase;
+        try { phase = validateRawPhase(call, statementDatabase, statementSql, handle, wrapperWrite); }
+        catch (Exception | Error invalid) {
             sqlTransactions.discard(canonicalDatabase);
             wrapperCommits.failed(eventKey(writeDatabase));
-            feature.requestReinstallation();
-            feature.report(invalid);
+            invalidateObserver();
+            reportObserverFailure(invalid);
             return call.proceed();
         }
-
-        Change change = !wrapperWrite && control.kind() == PaymentSqlTransactions.Kind.OTHER
-                ? rawSqlChange(sql) : null;
+        if (phase == null) return call.proceed();
+        Object database = canonicalDatabase;
+        PaymentSqlTransactions.Control control = phase.control();
+        Change change = !scriptRoster && !wrapperWrite && control.kind() == PaymentSqlTransactions.Kind.OTHER
+                ? rawSqlChange(phase.sql()) : null;
         final Object result;
         try { result = call.proceed(); }
         catch (Throwable hostFailure) {
             sqlTransactions.discard(database);
             wrapperCommits.failed(eventKey(writeDatabase));
-            feature.requestReinstallation();
+            invalidateObserver();
             throw hostFailure;
         }
         if (!active()) return result;
@@ -465,10 +497,46 @@ public final class GroupLeaveDatabaseObserver implements AutoCloseable {
         } catch (Exception | Error failure) {
             sqlTransactions.discard(database);
             wrapperCommits.failed(eventKey(writeDatabase));
-            feature.requestReinstallation();
-            feature.report(failure);
+            invalidateObserver();
+            reportObserverFailure(failure);
         }
         return result;
+    }
+
+    private record RawPhase(String sql, PaymentSqlTransactions.Control control) { }
+
+    /** Check the transaction without invoking the host; skipped calls are passed through exactly once. */
+    private RawPhase validateRawPhase(com.nice.mm.core.feature.FeatureInvocation call, Field statementDatabase,
+                                      Field statementSql, Object handle, boolean wrapperWrite) throws Exception {
+        Object database = statementDatabase.get(call.receiver());
+        if (database != canonicalDatabase) return null;
+        Object raw = statementSql.get(call.receiver());
+        if (!(raw instanceof String sql) || sql.length() > 4096) {
+            if (scriptRoster && wrapperWrite) invalidateObserver();
+            return null;
+        }
+        PaymentSqlTransactions.Control control = PaymentSqlTransactions.parse(sql);
+        if (scriptRoster && !wrapperWrite && control.kind() == PaymentSqlTransactions.Kind.OTHER) return null;
+        if (HostReflection.invoke(getHandleDatabase, handle) != database || !directoryIdentity(writeDatabase)) return null;
+        long connection = ((Number) HostReflection.invoke(getNativeConnection, handle)).longValue();
+        boolean inTransaction = nativeInTransaction(handle);
+        Object javaTop = topTransaction(writeDatabase);
+        if (sqlTransactions.active(database)) {
+            if (!inTransaction && control.kind() != PaymentSqlTransactions.Kind.COMMIT
+                    && control.kind() != PaymentSqlTransactions.Kind.ROLLBACK
+                    && !(control.kind() == PaymentSqlTransactions.Kind.RELEASE
+                    && sqlTransactions.releaseEndsTransaction(database, control.name())))
+                throw new IllegalStateException("Group native transaction ended without observed control");
+            sqlTransactions.verifyConnection(database, connection);
+        } else if (inTransaction && javaTop != null) {
+            sqlTransactions.succeeded(database, new PaymentSqlTransactions.Control(PaymentSqlTransactions.Kind.BEGIN, null));
+            sqlTransactions.verifyConnection(database, connection);
+        } else if (scriptRoster && wrapperWrite && inTransaction) {
+            throw new IllegalStateException("Unobserved roster transaction");
+        } else if (javaTop != null && !inTransaction && control.kind() != PaymentSqlTransactions.Kind.BEGIN) {
+            throw new IllegalStateException("Group wrapper transaction is not native-active");
+        }
+        return new RawPhase(sql, control);
     }
 
     private boolean nativeInTransaction(Object handle) throws Exception {
@@ -515,13 +583,18 @@ public final class GroupLeaveDatabaseObserver implements AutoCloseable {
         } else delivery.run();
     }
 
-    private void discardCurrent(Object database) {
+    private void discardCurrent(Object database, boolean hostFailed) {
         try {
-            if (writeDatabase.getClass().getName().equals(COMPAT)) sqlTransactions.discard(canonicalDatabase);
-            else wrapperCommits.failed(eventKey(database));
+            if (writeDatabase.getClass().getName().equals(COMPAT)) {
+                if (scriptRoster && hostFailed && sqlTransactions.hasPendingEvents(canonicalDatabase)) invalidateObserver();
+                sqlTransactions.discard(canonicalDatabase);
+            } else {
+                if (scriptRoster && hostFailed && wrapperCommits.hasPendingEvents(transactionRoot(database))) invalidateObserver();
+                wrapperCommits.failed(eventKey(database));
+            }
         } catch (Throwable failure) {
-            feature.requestReinstallation();
-            feature.report(failure);
+            invalidateObserver();
+            reportObserverFailure(failure);
         }
     }
 
@@ -586,13 +659,36 @@ public final class GroupLeaveDatabaseObserver implements AutoCloseable {
         if (receiver == writeDatabase) return true;
         if (receiver.getClass().getName().endsWith("SQLiteSession") && getThreadSession != null) {
             try { return HostReflection.invoke(getThreadSession, writeDatabase) == receiver; }
-            catch (Exception failure) { feature.report(failure); return false; }
+            catch (Exception failure) {
+                if (scriptRoster) invalidateObserver();
+                reportObserverFailure(failure);
+                return false;
+            }
         }
         return false;
     }
 
-    private boolean active() { return !closed && feature.isActive(); }
-    private void requireOpen() { if (!active()) throw new RejectedExecutionException("Group database observer closed"); }
+    public boolean isAvailable() { return active() && installed; }
+    public boolean observesWriteDatabase(Object identity) { return writeDatabase == identity; }
+
+    private boolean active() {
+        return !closed && feature.isActive() && (!scriptRoster || installed && !observerFault.get());
+    }
+
+    private void invalidateObserver() {
+        if (!scriptRoster) feature.requestReinstallation();
+        else if (observerFault.compareAndSet(false, true)) {
+            // A discontinuous history cannot resume. Drain pending journals on every thread now;
+            // an entered delivery keeps its own reservations until it actually returns.
+            closeJournals();
+            try { feature.report(new IllegalStateException("PL roster continuity unavailable")); }
+            finally { onRosterDiscontinuity.run(); }
+        }
+    }
+
+    private void reportObserverFailure(Throwable failure) {
+        if (!scriptRoster) feature.report(failure);
+    }
 
     private static String value(ContentValues values, String field) {
         if (values == null || !values.containsKey(field)) return "";
@@ -614,9 +710,32 @@ public final class GroupLeaveDatabaseObserver implements AutoCloseable {
     }
 
     @Override public synchronized void close() {
-        if (closed) return;
         closed = true;
+        if (!journalsClosed) {
+            closeJournals();
+            journalsClosed = true;
+        }
+        for (int i = scriptLeaseCount - 1; i >= 0; i--) {
+            AutoCloseable lease = scriptLeases[i];
+            if (lease == null) continue;
+            try {
+                lease.close();
+                if (!(lease instanceof DeferredCleanup pending) || pending.cleanupComplete()) scriptLeases[i] = null;
+            } catch (Exception | LinkageError failure) {
+                feature.reportCleanup(new IllegalStateException("PL roster subscription release failed"));
+            }
+        }
+    }
+
+    private void closeJournals() {
         try { wrapperCommits.close(); }
         finally { sqlTransactions.close(); }
+    }
+
+    @Override public synchronized boolean cleanupComplete() {
+        if (!closed || !journalsClosed || scriptRoster && (!wrapperCommits.isDrained() || !sqlTransactions.isDrained()))
+            return false;
+        for (int i = 0; i < scriptLeaseCount; i++) if (scriptLeases[i] != null) return false;
+        return true;
     }
 }

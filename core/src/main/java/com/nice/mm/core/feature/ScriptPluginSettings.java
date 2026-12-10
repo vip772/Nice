@@ -13,6 +13,42 @@ import java.util.Set;
 public final class ScriptPluginSettings {
     public static final String ID = "script_plugins", ROUTE = "script-plugins";
     public static final int MAX_PLUGINS = 128, MAX_RUNNING = 4;
+    public static final int STORED_MESSAGE_RECENT_BYTES = 8 * 1024;
+    // One shared script roster subscription per generation. Compat has 2 writes, 2 wrapper
+    // boundaries and 3 native transaction-validation targets; older wrappers have 2 + 1.
+    public static final int PL_ROOM_JOURNAL_HOOKS = 7;
+    public static final int PL_ROOM_JOURNAL_EVENTS = 128, PL_ROOM_JOURNAL_TRANSACTIONS = 16;
+    public static final long PL_ROOM_JOURNAL_EVENT_BYTES = 1536L * PL_ROOM_JOURNAL_EVENTS;
+    // Reserve both event payloads and up to 64 names of 512 UTF-16 units per SQL transaction.
+    // Separate capacity reservations keep wrapper and SQL journals within one owner envelope.
+    public static final long PL_ROOM_JOURNAL_BYTES = PL_ROOM_JOURNAL_EVENT_BYTES
+            + PL_ROOM_JOURNAL_TRANSACTIONS * (4096L + 64L * (96 + 2 * 512));
+    public static final int PL_ROOM_HISTORY_ROOMS = 512, PL_ROOM_HISTORY_PENDING = 64;
+    public static final long PL_ROOM_HISTORY_RETAINED_BYTES = 8L * 1024 * 1024;
+    // One mailbox: cursor/decoded room/input plus old/new room maps and join projection.
+    // Each of four script invocations can own one roster projection/profile/cursor workspace.
+    public static final long PL_ROOM_HISTORY_BYTES = PL_ROOM_HISTORY_RETAINED_BYTES
+            + (1L + MAX_RUNNING) * 8 * 1024 * 1024
+            + (PL_ROOM_HISTORY_PENDING + 1L) * (128 + 2 * 512) + 32 * 1024;
+    public static final int PLUS_MENUS_PER_OWNER = 4;
+    public static final int PLUS_MENU_SLOTS = MAX_RUNNING * PLUS_MENUS_PER_OWNER;
+    public static final int PLUS_MENU_ICON_EDGE = 64, PLUS_MENU_ICON_INPUT_BYTES = 64 * 1024;
+    // Live and retired slots, one in-flight input/pixel buffer per existing worker, bounded menu/row metadata.
+    public static final long PLUS_MENU_STATE_BYTES = (long) (PLUS_MENU_SLOTS + MAX_RUNNING)
+            * PLUS_MENU_ICON_EDGE * PLUS_MENU_ICON_EDGE * 4
+            + (long) MAX_RUNNING * (PLUS_MENU_ICON_INPUT_BYTES + 1) + 16 * 1024;
+    public static final int MESSAGE_MENUS_PER_OWNER = 4;
+    public static final int MESSAGE_MENU_SLOTS = MAX_RUNNING * MESSAGE_MENUS_PER_OWNER;
+    // Separate registration slots, reuse the existing icon decoder and serialized workers.
+    // Per owner: one read/posted value, one quote cursor and parser workspace, never two deliveries.
+    public static final long MESSAGE_MENU_STATE_BYTES = (long) (MESSAGE_MENU_SLOTS + MAX_RUNNING)
+            * PLUS_MENU_ICON_EDGE * PLUS_MENU_ICON_EDGE * 4
+            + (long) MAX_RUNNING * (PLUS_MENU_ICON_INPUT_BYTES + 1 + 3 * 1024 * 1024)
+            + 32 * 1024;
+    // 32 MiB of mono, 16-bit PCM is 16384 AAC-LC units at 1024 samples/unit;
+    // allow encoder padding and keep a bounded single-track muxer index per owner.
+    public static final int PCM_M4A_MAX_SAMPLES = 20 * 1024;
+    public static final long PCM_M4A_STATE_BYTES = MAX_RUNNING * (128 * 1024L + PCM_M4A_MAX_SAMPLES * 128L);
     public static final SettingKey<Boolean> ENABLED = flag("enabled");
     public static final SettingKey<String> SELECTED =
             new SettingKey<>(

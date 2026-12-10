@@ -3,6 +3,7 @@ import android.database.Cursor;
 import com.nice.mm.runtime.config.ContactDirectoryProtocol;
 import com.nice.mm.core.host.HostReflection;
 import com.nice.mm.core.host.HostNotReadyException;
+import com.nice.mm.core.realtail.GroupRealNameTailContactProfile;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.List;
@@ -29,7 +30,9 @@ public final class HostDirectory implements AutoCloseable {
         HostEnvironment.requireWorker();
         if (closed) throw new java.util.concurrent.RejectedExecutionException("Directory closed");
         if (argument == null || argument.length() > 512) throw new IllegalArgumentException("Directory argument budget");
-        Object db = databaseIdentity();
+        return scalar(databaseIdentity(), sql, argument, maxChars);
+    }
+    private String scalar(Object db, String sql, String argument, int maxChars) throws Exception {
         try (Cursor cursor = (Cursor) HostReflection.invoke(query, db, sql, new String[]{argument})) {
             if (cursor == null || !cursor.moveToFirst() || cursor.isNull(0)) return "";
             String value = cursor.getString(0);
@@ -248,14 +251,760 @@ public final class HostDirectory implements AutoCloseable {
         if (account.isBlank()) throw new HostNotReadyException();
         return account;
     }
+    public record ScriptAccount(String id, String alias) {}
+    /** Account and its independent custom ID from the same read-only database statement. */
+    public ScriptAccount scriptAccountAlias() throws Exception {
+        Object db = databaseIdentity();
+        String sql = "SELECT (SELECT substr(value,1,513) FROM userinfo WHERE id=? LIMIT 1), "
+                + "(SELECT substr(value,1,513) FROM userinfo WHERE id=? LIMIT 1)";
+        try (Cursor cursor = (Cursor) HostReflection.invoke(query, db, sql, new String[]{"2", "42"})) {
+            if (cursor == null || !cursor.moveToFirst()) throw new HostNotReadyException();
+            String id = cursor.isNull(0) ? "" : cursor.getString(0);
+            String alias = cursor.isNull(1) ? "" : cursor.getString(1);
+            if (id.length() > 512 || alias.length() > 512) throw new IllegalStateException("Directory result budget");
+            if (closed) throw new java.util.concurrent.RejectedExecutionException("Directory closed");
+            return new ScriptAccount(id, alias);
+        }
+    }
+    private static final String BIG_AVATAR_SQL = "SELECT substr(CASE WHEN reserved1<>'' THEN reserved1 ELSE reserved2 END,1,4097) FROM img_flag WHERE username=? LIMIT 1";
+    private static final String SMALL_AVATAR_SQL = "SELECT substr(CASE WHEN reserved2<>'' THEN reserved2 ELSE reserved1 END,1,4097) FROM img_flag WHERE username=? LIMIT 1";
+
     /** Bounded notification avatar URL from the same account database. */
     public String avatarUrl(String id) throws Exception {
-        return scalar("SELECT substr(CASE WHEN reserved1<>'' THEN reserved1 ELSE reserved2 END,1,4097) FROM img_flag WHERE username=? LIMIT 1", id, 4096);
+        return scalar(BIG_AVATAR_SQL, id, 4096);
     }
+    /** Select just one persisted URL; do not download, normalize or expose the backing row. */
+    public String scriptAvatarUrl(Object expectedDb, String id, boolean big) throws Exception {
+        Object db = databaseIdentity();
+        if (db != expectedDb) throw new IllegalStateException("Plugin database changed");
+        if (id.length() > ContactDirectoryProtocol.MAX_ID_CHARS)
+            throw new IllegalArgumentException("Directory argument budget");
+        return scalar(db, big ? BIG_AVATAR_SQL : SMALL_AVATAR_SQL, id, 4096);
+    }
+
+    private static final int SCRIPT_LABEL_KEY_CHARS = 512;
+    private static final int SCRIPT_LABEL_IDS_CHARS = 4096;
+    private static final int SCRIPT_LABEL_ROWS = 20_000;
+    private static final int SCRIPT_LABEL_READ_CHARS = 2 * 1024 * 1024;
+    private static final int SCRIPT_LABEL_RESULT_BYTES = 4 * 1024 * 1024;
+    private static final int SCRIPT_LABEL_DEFINITIONS = 1024;
+    private static final int SCRIPT_LABEL_LIST_BYTES = 8 * 1024 * 1024;
+    private static final String SCRIPT_LABEL_COLUMN = "contactLabelIds";
+    private static final String SCRIPT_LABEL_ID_SQL = "SELECT " + boundedScriptText("username", 512)
+            + " FROM rcontact WHERE " + SCRIPT_LABEL_COLUMN + "=? OR " + SCRIPT_LABEL_COLUMN + " LIKE ? OR "
+            + SCRIPT_LABEL_COLUMN + " LIKE ? OR " + SCRIPT_LABEL_COLUMN + " LIKE ? LIMIT " + (SCRIPT_LABEL_ROWS + 1);
+    private static final String SCRIPT_LABEL_MEMBERS_SQL = "SELECT " + boundedScriptText("username", 512)
+            + "," + boundedScriptText(SCRIPT_LABEL_COLUMN, SCRIPT_LABEL_IDS_CHARS) + " FROM rcontact WHERE "
+            + SCRIPT_LABEL_COLUMN + " IS NOT NULL AND " + SCRIPT_LABEL_COLUMN + "!='' LIMIT " + (SCRIPT_LABEL_ROWS + 1);
+
+    /** A contact-ID result from fixed statements, for one script worker and the bound database. */
+    public List<String> scriptContactLabelMembers(Object db, String key, boolean byName, Runnable checkOwner) throws Exception {
+        HostEnvironment.requireWorker();
+        if (key.length() > SCRIPT_LABEL_KEY_CHARS) throw new IllegalArgumentException("Script label argument budget");
+        String labelId = byName ? scriptLabelId(db, key, checkOwner) : key;
+        if (labelId.isEmpty() || !scriptLabelColumns(db, "rcontact", checkOwner, SCRIPT_LABEL_COLUMN, null))
+            return new java.util.ArrayList<>();
+        var members = new java.util.LinkedHashSet<String>();
+        int[] bytes = {0};
+        ScriptLabelToken matches = (raw, start, end) -> end - start == labelId.length() && raw.startsWith(labelId, start);
+        scanScriptLabelContacts(db, byName ? null : labelId, checkOwner, (id, labels) -> {
+            if ((byName && !visitScriptLabelTokens(labels, matches)) || members.contains(id)) return;
+            bytes[0] += scriptLabelMemberWeight(id);
+            if (bytes[0] > SCRIPT_LABEL_RESULT_BYTES) throw new IllegalStateException("Script label result budget");
+            members.add(id);
+        });
+        return new java.util.ArrayList<>(members);
+    }
+
+    public record ScriptLabelRow(String id, String name, List<String> members) {}
+    private record ScriptLabelDefinition(String id, String name) {}
+
+    /** Ordered labels plus only the membership lists those definitions can actually return. */
+    public List<ScriptLabelRow> scriptContactLabels(Object db, Runnable checkOwner) throws Exception {
+        HostEnvironment.requireWorker();
+        String table = scriptLabelTable(db, checkOwner);
+        if (table == null) return List.of();
+        String sql = "SELECT " + boundedScriptText("labelID", SCRIPT_LABEL_KEY_CHARS) + ","
+                + boundedScriptText("labelName", SCRIPT_LABEL_KEY_CHARS) + " FROM " + table
+                + " ORDER BY CAST(labelID AS INTEGER), labelName LIMIT " + (SCRIPT_LABEL_DEFINITIONS + 1);
+        var definitions = new java.util.ArrayList<ScriptLabelDefinition>();
+        var byId = new java.util.HashMap<String, java.util.LinkedHashSet<String>>();
+        int[] bytes = {0};
+        try (Cursor cursor = scriptDirectoryCursor(db, sql, new String[0], checkOwner)) {
+            int scanned = 0;
+            while (cursor.moveToNext()) {
+                checkOwner.run();
+                if (++scanned > SCRIPT_LABEL_DEFINITIONS) throw new IllegalStateException("Script label definition budget");
+                String id = scriptLabelText(cursor, 0, SCRIPT_LABEL_KEY_CHARS);
+                String name = scriptLabelText(cursor, 1, SCRIPT_LABEL_KEY_CHARS);
+                if (id.isEmpty() && name.isEmpty()) continue;
+                reserveScriptLabelList(bytes, 640 + 2 * (id.length() + name.length()));
+                definitions.add(new ScriptLabelDefinition(id, name));
+                if (!id.isEmpty()) byId.computeIfAbsent(id, unused -> new java.util.LinkedHashSet<>());
+            }
+        }
+        if (!byId.isEmpty() && scriptLabelColumns(db, "rcontact", checkOwner, SCRIPT_LABEL_COLUMN, null)) {
+            scanScriptLabelContacts(db, null, checkOwner, (id, labels) -> visitScriptLabelTokens(labels, (raw, start, end) -> {
+                var users = byId.get(raw.substring(start, end));
+                if (users != null && !users.contains(id)) {
+                    reserveScriptLabelList(bytes, scriptLabelMemberWeight(id));
+                    users.add(id);
+                }
+                return false; // all tokens, not just the first matching label
+            }));
+        }
+        var rows = new java.util.ArrayList<ScriptLabelRow>(definitions.size());
+        for (var label : definitions) {
+            checkOwner.run();
+            var users = byId.get(label.id());
+            List<String> list = List.of();
+            if (users != null && !users.isEmpty()) {
+                // Scratch list and the bean's defensive copy can overlap; duplicates are independent.
+                reserveScriptLabelList(bytes, 16 * users.size());
+                list = users.size() == 1 ? java.util.Collections.singletonList(users.iterator().next())
+                        : new java.util.ArrayList<>(users);
+            }
+            rows.add(new ScriptLabelRow(label.id(), label.name(), list));
+        }
+        return rows;
+    }
+
+    private static int scriptLabelMemberWeight(String id) { return 160 + 2 * id.length(); }
+
+    private static void reserveScriptLabelList(int[] bytes, int weight) {
+        if (weight > SCRIPT_LABEL_LIST_BYTES - bytes[0]) throw new IllegalStateException("Script label list budget");
+        bytes[0] += weight;
+    }
+
+    @FunctionalInterface private interface ScriptLabelContact { void accept(String id, String labels); }
+    private void scanScriptLabelContacts(Object db, String labelId, Runnable checkOwner, ScriptLabelContact visitor) throws Exception {
+        boolean byId = labelId != null;
+        String[] args = byId ? new String[]{labelId, labelId + ",%", "%," + labelId + ",%", "%," + labelId} : new String[0];
+        int scanned = 0, chars = 0;
+        try (Cursor cursor = scriptDirectoryCursor(db, byId ? SCRIPT_LABEL_ID_SQL : SCRIPT_LABEL_MEMBERS_SQL, args, checkOwner)) {
+            while (cursor.moveToNext()) {
+                checkOwner.run();
+                if (++scanned > SCRIPT_LABEL_ROWS) throw new IllegalStateException("Script label scan row budget");
+                String id = scriptLabelText(cursor, 0, 512);
+                String labels = byId ? "" : scriptLabelText(cursor, 1, SCRIPT_LABEL_IDS_CHARS);
+                chars += id.length() + labels.length();
+                if (chars > SCRIPT_LABEL_READ_CHARS) throw new IllegalStateException("Script label scan text budget");
+                if (!id.isEmpty()) visitor.accept(id, labels);
+            }
+        }
+        checkOwner.run();
+    }
+
+    private String scriptLabelId(Object db, String name, Runnable checkOwner) throws Exception {
+        String table = scriptLabelTable(db, checkOwner);
+        if (table == null) return "";
+        // Text equality is exact (even if the column has NOCASE collation). Keep source sort priority on duplicate names.
+        String sql = "SELECT " + boundedScriptText("labelID", SCRIPT_LABEL_KEY_CHARS) + " FROM " + table
+                + " WHERE CAST(labelName AS TEXT) COLLATE BINARY=? ORDER BY CAST(labelID AS INTEGER), labelName LIMIT 1";
+        try (Cursor cursor = scriptDirectoryCursor(db, sql, new String[]{name}, checkOwner)) {
+            return cursor.moveToFirst() ? scriptLabelText(cursor, 0, SCRIPT_LABEL_KEY_CHARS) : "";
+        }
+    }
+
+    private String scriptLabelTable(Object db, Runnable checkOwner) throws Exception {
+        for (String table : List.of("ContactLabel", "contactlabel")) {
+            try (Cursor cursor = scriptDirectoryCursor(db,
+                    "SELECT name FROM sqlite_master WHERE type='table' AND name=? LIMIT 1", new String[]{table}, checkOwner)) {
+                if (!cursor.moveToFirst()) continue;
+            }
+            if (scriptLabelColumns(db, table, checkOwner, "labelID", "labelName")) return table;
+        }
+        return null;
+    }
+
+    private boolean scriptLabelColumns(Object db, String table, Runnable checkOwner, String first, String second) throws Exception {
+        boolean firstFound = false, secondFound = second == null;
+        try (Cursor cursor = scriptDirectoryCursor(db, "PRAGMA table_info(" + table + ")", new String[0], checkOwner)) {
+            int columns = 0;
+            while (cursor.moveToNext()) {
+                checkOwner.run();
+                if (++columns > 128) throw new IllegalStateException("Script label schema budget");
+                String column = cursor.getString(1);
+                firstFound |= first.equalsIgnoreCase(column);
+                if (!secondFound) secondFound = second.equalsIgnoreCase(column);
+                if (firstFound && secondFound) return true;
+            }
+        }
+        return false;
+    }
+
+    private Cursor scriptDirectoryCursor(Object db, String sql, String[] args, Runnable checkOwner) throws Exception {
+        checkOwner.run();
+        if (databaseIdentity() != db) throw new IllegalStateException("Plugin database changed");
+        Cursor cursor = (Cursor) HostReflection.invoke(query, db, sql, args);
+        if (cursor == null) throw new HostNotReadyException();
+        return cursor;
+    }
+
+    private static String boundedScriptText(String column, int chars) {
+        // SQL substr(TEXT) stops at NUL. Retain the raw value and use a byte bound before crossing the cursor boundary.
+        return "CASE WHEN length(CAST(" + column + " AS BLOB))>" + (3 * chars)
+                + " THEN NULL ELSE coalesce(CAST(" + column + " AS TEXT),'') END";
+    }
+
+    private static String scriptLabelText(Cursor cursor, int column, int chars) {
+        String value = cursor.getString(column);
+        if (value == null || value.length() > chars) throw new IllegalStateException("Script label field budget");
+        return value;
+    }
+
+    @FunctionalInterface private interface ScriptLabelToken { boolean accept(String raw, int start, int end); }
+    private static boolean visitScriptLabelTokens(String labels, ScriptLabelToken token) {
+        int size = labels.length();
+        if (size > 0 && labels.charAt(size - 1) == '\0') size--;
+        for (int start = 0; start < size; ) {
+            int comma = labels.indexOf(',', start);
+            int end = comma < 0 ? size : comma;
+            int left = start, right = end;
+            while (left < right && labels.charAt(left) <= ' ') left++;
+            while (right > left && labels.charAt(right - 1) <= ' ') right--;
+            if (right > left && token.accept(labels, left, right)) return true;
+            start = end + 1;
+        }
+        return false;
+    }
+    private static final int SCRIPT_UNREAD_CHARS = 64;
+    private static final String SCRIPT_UNREAD_ONE = "SELECT " + boundedScriptText("unReadCount", SCRIPT_UNREAD_CHARS)
+            + " FROM rconversation WHERE username=? LIMIT 1";
+    private static final String SCRIPT_UNREAD_TOTAL = "SELECT IFNULL(SUM(unReadCount),0) AS total FROM rconversation WHERE username NOT LIKE ?";
+    private static final String SCRIPT_UNREAD_EXCLUDED = "wxid_hchat_group_%";
+
+    /** Source single-value and aggregate reads; no read receipt or conversation mutation. */
+    public int scriptUnreadCount(Object db, String talker, Runnable checkOwner) throws Exception {
+        HostEnvironment.requireWorker();
+        if (talker != null && talker.length() > ContactDirectoryProtocol.MAX_ID_CHARS)
+            throw new IllegalArgumentException("Unread talker budget");
+        String sql = talker == null ? SCRIPT_UNREAD_TOTAL : SCRIPT_UNREAD_ONE;
+        String[] args = {talker == null ? SCRIPT_UNREAD_EXCLUDED : talker};
+        try (Cursor cursor = scriptDirectoryCursor(db, sql, args, checkOwner)) {
+            if (!cursor.moveToFirst()) return 0;
+            String value = cursor.getString(0);
+            if (value == null && talker == null) return 0;
+            if (value == null || value.length() > SCRIPT_UNREAD_CHARS)
+                throw new IllegalStateException("Unread value budget");
+            try { return Integer.parseInt(value); }
+            catch (NumberFormatException invalid) { return 0; }
+        }
+    }
+
     public String displayName(String id) throws Exception {
         String value = scalar("SELECT substr(CASE WHEN conRemark<>'' THEN conRemark ELSE nickname END,1,4097) FROM rcontact WHERE username=? LIMIT 1", id, 4096);
         return value.isBlank() || value.equals("null") ? id : value;
     }
+    public enum ScriptContactText { NICKNAME, REMARK, FRIEND_NAME, CHATROOM_NAME }
+
+    /** One contact and one rendered field; does not read profile blobs, avatars or lists. */
+    public String scriptContactName(String id, ScriptContactText field) throws Exception {
+        String expression = switch (field) {
+            case NICKNAME -> "nickname";
+            case REMARK -> "conRemark";
+            case FRIEND_NAME -> "coalesce(nullif(conRemark,''),nullif(nickname,''),alias)";
+            case CHATROOM_NAME -> scriptDisplayNameExpression(id);
+        };
+        String value = scalar("SELECT substr(" + expression + ",1,4097) FROM rcontact WHERE username=? LIMIT 1", id, 4096);
+        return (field == ScriptContactText.FRIEND_NAME || field == ScriptContactText.CHATROOM_NAME)
+                && value.isEmpty() ? id : value;
+    }
+
+    private static String scriptDisplayNameExpression(String id) {
+        return isScriptChatroom(id) ? "nickname"
+                : "CASE WHEN conRemark<>'' AND nickname<>'' THEN conRemark || ' (' || nickname || ')' "
+                    + "ELSE coalesce(nullif(conRemark,''),nickname) END";
+    }
+    public static boolean isScriptChatroom(String id) {
+        return id != null && (id.endsWith("@chatroom") || id.endsWith("@im.chatroom"));
+    }
+
+    /** The PL count uses memberlist, not the union used by its public list method. */
+    public int scriptGroupMemberCount(String id) throws Exception {
+        String members = scalar("SELECT substr(memberlist,1,262145) FROM chatroom WHERE chatroomname=? LIMIT 1", id, 256 * 1024);
+        int count = 0;
+        for (int start = 0; start < members.length();) {
+            int end = members.indexOf(';', start);
+            if (end < 0) return count + 1;
+            if (end > start) count++;
+            start = end + 1;
+        }
+        return count;
+    }
+
+    /** Bounded PL member lookup on the wrapper already checked by the script owner. */
+    public List<String> scriptGroupMemberList(Object db, String id, Runnable checkOwner) throws Exception {
+        if (id.length() > ContactDirectoryProtocol.MAX_ID_CHARS)
+            throw new IllegalArgumentException("Directory argument budget");
+        ScriptRoomFields room = readScriptRoom(db, id, false, checkOwner);
+        return room == null ? List.of() : RoomMemberNames.memberIds(room.members(), room.data());
+    }
+
+    private record ScriptRoomFields(String members, String aligned, byte[] data) {}
+
+    /** One detached, bounded room row. Never query the old wrapper after the schema probe changes it. */
+    private ScriptRoomFields readScriptRoom(Object db, String group, boolean includeNames,
+                                           Runnable checkOwner) throws Exception {
+        boolean roomData = scriptHasRoomData(db, checkOwner);
+        String sql = "SELECT " + scriptRoomColumns("", includeNames, roomData)
+                + " FROM chatroom WHERE chatroomname=? LIMIT 1";
+        try (Cursor cursor = scriptDirectoryCursor(db, sql, new String[]{group}, checkOwner)) {
+            return cursor.moveToFirst() ? scriptRoomFields(cursor, 0, includeNames) : null;
+        }
+    }
+
+    private static String scriptRoomColumns(String qualifier, boolean includeNames, boolean roomData) {
+        int text = RoomMemberNames.MAX_ROOM_TEXT_CHARS, bytes = RoomMemberNames.MAX_ROOM_DATA_BYTES;
+        String member = qualifier + "memberlist", data = qualifier + "roomdata";
+        String fields = includeNames ? boundedScriptText(member, text) + ',' + boundedScriptText(qualifier + "displayname", text)
+                : "substr(" + member + ",1," + (text + 1) + ')';
+        return fields + ',' + (roomData ? "CASE WHEN typeof(" + data + ")='blob' THEN substr(" + data + ",1,"
+                + (bytes + 1) + ") END" : "NULL");
+    }
+
+    private static ScriptRoomFields scriptRoomFields(Cursor cursor, int offset, boolean includeNames) {
+        int text = RoomMemberNames.MAX_ROOM_TEXT_CHARS;
+        String members = includeNames ? scriptRoomText(cursor, offset, text) : cursor.isNull(offset) ? "" : cursor.getString(offset);
+        String aligned = includeNames ? scriptRoomText(cursor, offset + 1, text) : "";
+        int blob = offset + (includeNames ? 2 : 1);
+        return new ScriptRoomFields(members, aligned, cursor.isNull(blob) ? null : cursor.getBlob(blob));
+    }
+
+    private static final long SCRIPT_ROSTER_SCAN_INPUT_BYTES = 32L * 1024 * 1024;
+
+    /**
+     * Worker-only input to the PL history owner. Null room walks the source contact-group set once;
+     * an explicit room reads the current committed roster even if absent from the contact list.
+     * Empty value means a current member with no usable name, not a departure. The visitor stages
+     * detached rows; callers publish them only after traversal and their account check succeed.
+     */
+    public void scriptVisitRosterNames(Object db, String onlyRoom, Runnable checkOwner,
+            java.util.function.BiConsumer<String, java.util.Map<String, String>> visit) throws Exception {
+        if (onlyRoom != null) {
+            if (!isScriptChatroom(onlyRoom)) return;
+            if (onlyRoom.length() > ContactDirectoryProtocol.MAX_ID_CHARS)
+                throw new IllegalArgumentException("Directory argument budget");
+            ScriptRoomFields fields = readScriptRoom(db, onlyRoom, true, checkOwner);
+            if (fields != null) visitRosterNames(db, onlyRoom, fields, checkOwner, visit);
+        } else {
+            boolean roomData = scriptHasRoomData(db, checkOwner);
+            String sql = "SELECT " + boundedScriptText("r.username", 512) + ',' + scriptRoomColumns("c.", true, roomData)
+                    + " FROM rcontact r JOIN chatroom c ON c.rowid=(SELECT rowid FROM chatroom WHERE chatroomname=r.username LIMIT 1)"
+                    + " WHERE (r.username LIKE '%@chatroom' OR r.username LIKE '%@im.chatroom')"
+                    + " AND c.memberlist<>'' LIMIT " + (SCRIPT_GROUP_ROWS + 1);
+            long input = 0;
+            int rows = 0;
+            try (Cursor cursor = scriptDirectoryCursor(db, sql, new String[0], checkOwner)) {
+                while (cursor.moveToNext()) {
+                    checkOwner.run();
+                    if (++rows > SCRIPT_GROUP_ROWS) throw new IllegalArgumentException("Room roster scan capacity");
+                    String group = scriptRoomText(cursor, 0, 512);
+                    if (!isScriptChatroom(group)) continue;
+                    ScriptRoomFields fields = scriptRoomFields(cursor, 1, true);
+                    input += 2L * (group.length() + fields.members().length() + fields.aligned().length())
+                            + (fields.data() == null ? 0 : fields.data().length);
+                    if (input > SCRIPT_ROSTER_SCAN_INPUT_BYTES) throw new IllegalArgumentException("Room roster scan input capacity");
+                    visitRosterNames(db, group, fields, checkOwner, visit);
+                }
+            }
+        }
+        checkScriptRosterDatabase(db, checkOwner);
+    }
+
+    private void visitRosterNames(Object db, String group, ScriptRoomFields fields, Runnable checkOwner,
+            java.util.function.BiConsumer<String, java.util.Map<String, String>> visit) throws Exception {
+        var current = new java.util.LinkedHashSet<String>();
+        for (String raw : RoomMemberNames.memberIds(fields.members(), null)) current.add(RoomMemberNames.trimRosterText(raw));
+        if (current.isEmpty()) return;
+        var persisted = new java.util.HashMap<String, String>();
+        RoomMemberNames.persistedNames(fields.data(), fields.members(), fields.aligned(), current, persisted);
+        var names = new java.util.LinkedHashMap<String, String>();
+        int weight = 0;
+        for (String member : current) {
+            checkOwner.run();
+            String name = RoomMemberNames.trimRosterText(persisted.getOrDefault(member, ""));
+            if (name.equals(member)) name = "";
+            weight += 160 + 2 * (member.length() + name.length());
+            if (weight > SCRIPT_DIRECTORY_RESULT) throw new IllegalArgumentException("Room roster name capacity");
+            names.put(member, name);
+        }
+        checkScriptRosterDatabase(db, checkOwner);
+        visit.accept(group, names);
+    }
+
+    private void checkScriptRosterDatabase(Object db, Runnable checkOwner) throws Exception {
+        checkOwner.run();
+        if (databaseIdentity() != db) throw new IllegalStateException("Plugin database changed");
+    }
+
+    // Apply the existing directory result/profile input limits to the single-room projection.
+    private static final int SCRIPT_MEMBER_BATCH = 64, SCRIPT_MEMBER_ROW_WEIGHT = 1024;
+    private static final String SCRIPT_MEMBER_PROFILE_SQL = "SELECT " + boundedScriptText("r.username", 512)
+            + ',' + boundedScriptText("r.nickname", 4096) + ',' + boundedScriptText("r.conRemark", 4096)
+            + ',' + boundedScriptText("r.alias", 4096)
+            + ',' + boundedScriptText("(SELECT i.reserved1 FROM img_flag i WHERE i.username=r.username LIMIT 1)", 4096)
+            + ",CASE WHEN typeof(r.lvbuff)='blob' THEN substr(r.lvbuff,1,"
+            + (GroupRealNameTailContactProfile.MAX_LV_BYTES + 1) + ") END FROM rcontact r WHERE r.username IN (";
+
+    private record ScriptMemberProfile(String nickname, String remark, String alias, String avatar,
+                                       GroupRealNameTailContactProfile profile) {
+        private static final ScriptMemberProfile MISSING = new ScriptMemberProfile("", "", "", "",
+                GroupRealNameTailContactProfile.EMPTY);
+    }
+
+    private static String scriptMemberContactDisplay(String id, String nickname, String remark) {
+        if (isScriptChatroom(id)) return nickname.isEmpty() ? id : nickname;
+        if (remark.isEmpty()) return nickname.isEmpty() ? id : nickname;
+        return nickname.isEmpty() ? remark : remark + " (" + nickname + ')';
+    }
+
+    public enum ScriptRoomName { GROUP_NICK, GROUP_MEMBER, FRIEND_DISPLAY, FRIEND_NAME }
+
+    private static final String SCRIPT_MEMBER_NAMES_SQL = "SELECT " + boundedScriptText("nickname", 4096)
+            + ',' + boundedScriptText("conRemark", 4096) + ',' + boundedScriptText("alias", 4096)
+            + " FROM rcontact WHERE username=? LIMIT 1";
+
+    /** Like the roster read, priorName is internal and must be scoped to the same database/account/room. */
+    public String scriptRoomName(Object db, String room, String member, ScriptRoomName kind,
+                                 Runnable checkOwner, java.util.function.Function<String, String> priorName)
+            throws Exception {
+        if (member.length() > ContactDirectoryProtocol.MAX_ID_CHARS
+                || room != null && room.length() > ContactDirectoryProtocol.MAX_ID_CHARS)
+            throw new IllegalArgumentException("Directory argument budget");
+        String preferred = "";
+        if (isScriptChatroom(room)) {
+            ScriptRoomFields fields = readScriptRoom(db, room, true, checkOwner);
+            String raw = null;
+            if (fields != null) {
+                var names = new java.util.HashMap<String, String>();
+                RoomMemberNames.persistedNames(fields.data(), fields.members(), fields.aligned(), java.util.Set.of(member), names);
+                raw = names.get(member);
+            }
+            checkOwner.run();
+            if (databaseIdentity() != db) throw new IllegalStateException("Plugin database changed");
+            if (kind == ScriptRoomName.GROUP_NICK && raw != null) return raw;
+            if (raw == null || raw.isEmpty()) preferred = scriptPriorName(priorName, member);
+            else preferred = raw;
+            if (kind == ScriptRoomName.GROUP_NICK) return preferred;
+            if (preferred.isEmpty()) preferred = internalMemberName(room, member);
+            if (!preferred.isEmpty() && (kind == ScriptRoomName.GROUP_MEMBER
+                    || RoomMemberNames.notBlank(preferred, 0, preferred.length()))) return preferred;
+        } else if (kind == ScriptRoomName.GROUP_NICK) return "";
+
+        String nickname = "", remark = "", alias = "";
+        try (Cursor cursor = scriptDirectoryCursor(db, SCRIPT_MEMBER_NAMES_SQL, new String[]{member}, checkOwner)) {
+            if (cursor.moveToFirst()) {
+                nickname = scriptDirectoryText(cursor, 0, 4096);
+                remark = scriptDirectoryText(cursor, 1, 4096);
+                alias = scriptDirectoryText(cursor, 2, 4096);
+            }
+        }
+        // With a room, PL evaluates its group display chain first, including contact-formatted fallback.
+        if (room != null && preferred.isEmpty()) {
+            String display = scriptMemberContactDisplay(member, nickname, remark);
+            if (kind == ScriptRoomName.GROUP_MEMBER || RoomMemberNames.notBlank(display, 0, display.length())) return display;
+        }
+        // With no room, getFriendName uses remark > nickname > ID; display uses nickname > alias > ID.
+        if (kind == ScriptRoomName.FRIEND_NAME && room == null) {
+            if (!remark.isEmpty()) return remark;
+            return nickname.isEmpty() ? member : nickname;
+        }
+        if (!nickname.isEmpty()) return nickname;
+        return alias.isEmpty() ? member : alias;
+    }
+
+    private static String scriptPriorName(java.util.function.Function<String, String> priorName, String member) {
+        String value = priorName.apply(member);
+        if (value == null) return "";
+        if (value.length() > 4096) throw new IllegalArgumentException("Room name capacity");
+        return value.equals(member) || !RoomMemberNames.notBlank(value, 0, value.length()) ? "" : value;
+    }
+
+    /** Worker-side PL roster projection. The caller supplies prior names for this room/account only. */
+    public List<java.util.Map<String, Object>> scriptGroupMemberDetails(Object db, String group, Runnable checkOwner,
+            java.util.function.Function<String, String> priorName) throws Exception {
+        if (!isScriptChatroom(group)) return List.of();
+        if (group.length() > ContactDirectoryProtocol.MAX_ID_CHARS)
+            throw new IllegalArgumentException("Directory argument budget");
+        ScriptRoomFields room = readScriptRoom(db, group, true, checkOwner);
+        if (room == null) return List.of();
+        List<String> ids = RoomMemberNames.memberIds(room.members(), room.data());
+        if (ids.size() > SCRIPT_DIRECTORY_RESULT / SCRIPT_MEMBER_ROW_WEIGHT)
+            throw new IllegalArgumentException("Group member detail result capacity");
+        var names = new java.util.HashMap<String, String>();
+        RoomMemberNames.persistedNames(room.data(), room.members(), room.aligned(), java.util.Set.copyOf(ids), names);
+
+        var result = new java.util.ArrayList<java.util.Map<String, Object>>(ids.size());
+        int resultWeight = 0, profileInput = 0;
+        for (int start = 0; start < ids.size(); start += SCRIPT_MEMBER_BATCH) {
+            List<String> batch = ids.subList(start, Math.min(start + SCRIPT_MEMBER_BATCH, ids.size()));
+            var expected = java.util.Set.copyOf(batch);
+            var profiles = new java.util.HashMap<String, ScriptMemberProfile>();
+            int projectedWeight = resultWeight;
+            String sql = SCRIPT_MEMBER_PROFILE_SQL + String.join(",", java.util.Collections.nCopies(batch.size(), "?"))
+                    + ") LIMIT " + (batch.size() + 1);
+            try (Cursor cursor = scriptDirectoryCursor(db, sql, batch.toArray(new String[0]), checkOwner)) {
+                while (cursor.moveToNext()) {
+                    checkOwner.run();
+                    String id = scriptDirectoryText(cursor, 0, 512);
+                    if (!expected.contains(id) || profiles.containsKey(id))
+                        throw new IllegalStateException("Group member detail identity");
+                    byte[] lv = cursor.isNull(5) ? null : cursor.getBlob(5);
+                    if (lv != null && (lv.length > GroupRealNameTailContactProfile.MAX_LV_BYTES
+                            || (profileInput += lv.length) > SCRIPT_CONTACT_PROFILE_INPUT))
+                        throw new IllegalArgumentException("Group member detail profile input capacity");
+                    var profile = GroupRealNameTailContactProfile.parse(lv);
+                    checkProfileText(profile.province());
+                    checkProfileText(profile.city());
+                    var projected = new ScriptMemberProfile(scriptDirectoryText(cursor, 1, 4096),
+                            scriptDirectoryText(cursor, 2, 4096), scriptDirectoryText(cursor, 3, 4096),
+                            scriptDirectoryText(cursor, 4, 4096), profile);
+                    // Every accepted profile will appear in this result. Reject an impossible result
+                    // before retaining a full batch; this is a lower bound of the existing result charge.
+                    projectedWeight += SCRIPT_MEMBER_ROW_WEIGHT + 4 * (id.length() + projected.nickname().length()
+                            + projected.remark().length() + projected.alias().length() + projected.avatar().length()
+                            + profile.province().length() + profile.city().length());
+                    if (projectedWeight > SCRIPT_DIRECTORY_RESULT)
+                        throw new IllegalArgumentException("Group member detail result capacity");
+                    profiles.put(id, projected);
+                }
+            }
+            checkOwner.run();
+            if (databaseIdentity() != db) throw new IllegalStateException("Plugin database changed");
+            for (String id : batch) {
+                checkOwner.run();
+                ScriptMemberProfile row = profiles.getOrDefault(id, ScriptMemberProfile.MISSING);
+                String raw = names.get(id);
+                // Null denotes a missing key. A present empty room name suppresses history in the list API.
+                if (raw == null) raw = scriptPriorName(priorName, id);
+                String display = raw;
+                if (display.isEmpty()) {
+                    // Run the native fallback only after the profile cursor has closed and on the same DB.
+                    if (databaseIdentity() != db) throw new IllegalStateException("Plugin database changed");
+                    display = internalMemberName(group, id);
+                    if (display.isEmpty()) display = scriptMemberContactDisplay(id, row.nickname(), row.remark());
+                }
+                String province = row.profile().province();
+                String city = row.profile().city();
+                String region = row.profile().region();
+                resultWeight += SCRIPT_MEMBER_ROW_WEIGHT + 4 * (id.length() + raw.length() + display.length()
+                        + row.nickname().length() + row.remark().length() + row.alias().length() + row.avatar().length()
+                        + province.length() + city.length() + region.length());
+                if (resultWeight > SCRIPT_DIRECTORY_RESULT)
+                    throw new IllegalArgumentException("Group member detail result capacity");
+                var item = new java.util.LinkedHashMap<String, Object>();
+                item.put("wxid", id);
+                item.put("displayName", display);
+                item.put("groupNick", display);
+                item.put("groupNickName", display);
+                item.put("rawGroupNickName", raw);
+                item.put("nickname", row.nickname());
+                item.put("remarkName", row.remark());
+                item.put("customWxId", row.alias());
+                item.put("gender", row.profile().gender());
+                item.put("province", province);
+                item.put("city", city);
+                item.put("region", region);
+                item.put("avatarUrl", row.avatar());
+                result.add(item);
+            }
+        }
+        return result;
+    }
+
+    private static String scriptDirectoryText(Cursor cursor, int column, int limit) {
+        String value = cursor.getString(column);
+        if (value == null || value.length() > limit) throw new IllegalArgumentException("Script member field capacity");
+        return value;
+    }
+
+    public record ScriptContactRow(String id, String alias, String remark, String nickname,
+                                   String encryptedId, String avatar, String backupAvatar,
+                                   GroupRealNameTailContactProfile profile, int type) { }
+
+    private static final int SCRIPT_CONTACT_ROWS = 2048, SCRIPT_DIRECTORY_RESULT = 2 * 1024 * 1024;
+    private static final int SCRIPT_CONTACT_PROFILE_INPUT = 4 * 1024 * 1024;
+    private static final String SCRIPT_FRIENDS_WHERE = "(r.encryptUsername!='' OR r.username=(SELECT value FROM userinfo WHERE id=2)) "
+            + "AND r.verifyFlag=0 AND (r.type & 1)!=0 AND (r.type & 8)=0 AND (r.type & 32)=0 AND r.username NOT LIKE '%chatroom'";
+    private static final String SCRIPT_OFFICIAL_WHERE = "r.username LIKE 'gh\\_%' ESCAPE '\\' OR (r.verifyFlag IS NOT NULL AND r.verifyFlag!=0)";
+
+    /** Fixed source predicates and a single cursor; no profile data is retained by the host adapter. */
+    public <T> List<T> scriptContactList(Object expectedDb, boolean official, boolean includeEncryptedId,
+                                        Runnable check, java.util.function.Function<ScriptContactRow, T> project) throws Exception {
+        Object db = databaseIdentity();
+        if (db != expectedDb) throw new IllegalStateException("Plugin database changed");
+        String sql = "SELECT substr(r.username,1,513),substr(r.alias,1,4097),substr(r.conRemark,1,4097),substr(r.nickname,1,4097),"
+                + (includeEncryptedId ? "substr(r.encryptUsername,1,4097)" : "''")
+                + ",substr(i.reserved1,1,4097),substr(i.reserved2,1,4097),"
+                + "CASE WHEN typeof(r.lvbuff)='blob' THEN substr(r.lvbuff,1," + (GroupRealNameTailContactProfile.MAX_LV_BYTES + 1) + ") END,"
+                + "CASE WHEN typeof(r.type)='text' THEN substr(r.type,1,33) WHEN typeof(r.type)='blob' THEN NULL ELSE r.type END"
+                + " FROM rcontact r LEFT JOIN img_flag i ON r.username=i.username WHERE "
+                + (official ? SCRIPT_OFFICIAL_WHERE : SCRIPT_FRIENDS_WHERE) + " LIMIT " + (SCRIPT_CONTACT_ROWS + 1);
+        var values = new java.util.ArrayList<T>();
+        int resultBytes = 0, profileInput = 0;
+        try (Cursor rows = (Cursor) HostReflection.invoke(query, db, sql, new String[0])) {
+            if (rows == null) throw new IllegalStateException("Contact list unavailable");
+            while (rows.moveToNext()) {
+                check.run();
+                if (values.size() == SCRIPT_CONTACT_ROWS) throw new IllegalArgumentException("Contact list row capacity");
+                String id = scriptContactCell(rows, 0, 512);
+                String alias = scriptContactCell(rows, 1, 4096);
+                String remark = scriptContactCell(rows, 2, 4096);
+                String nickname = scriptContactCell(rows, 3, 4096);
+                String encryptedId = scriptContactCell(rows, 4, 4096);
+                String avatar = scriptContactCell(rows, 5, 4096);
+                String backupAvatar = scriptContactCell(rows, 6, 4096);
+                byte[] lv = rows.isNull(7) ? null : rows.getBlob(7);
+                if (lv != null && (lv.length > GroupRealNameTailContactProfile.MAX_LV_BYTES
+                        || (profileInput += lv.length) > SCRIPT_CONTACT_PROFILE_INPUT))
+                    throw new IllegalArgumentException("Contact list profile capacity");
+                var profile = GroupRealNameTailContactProfile.parse(lv);
+                // Logical row/key weight and UTF-16 allowance including derived display name/region.
+                resultBytes += 768 + 4 * (id.length() + alias.length() + remark.length() + nickname.length()
+                        + encryptedId.length() + avatar.length() + backupAvatar.length()
+                        + checkProfileText(profile.province()).length() + checkProfileText(profile.city()).length());
+                if (resultBytes > SCRIPT_DIRECTORY_RESULT) throw new IllegalArgumentException("Contact list result capacity");
+                values.add(project.apply(new ScriptContactRow(id, alias, remark, nickname, encryptedId, avatar,
+                        backupAvatar, profile, scriptContactType(rows))));
+            }
+        }
+        return values;
+    }
+
+    private static String scriptContactCell(Cursor row, int column, int limit) {
+        String text = row.isNull(column) ? "" : row.getString(column);
+        if (text.length() > limit) throw new IllegalArgumentException("Contact list cell capacity");
+        return text;
+    }
+
+    private static int scriptContactType(Cursor row) {
+        return switch (row.getType(8)) {
+            case Cursor.FIELD_TYPE_INTEGER -> (int) row.getLong(8);
+            case Cursor.FIELD_TYPE_FLOAT -> (int) row.getDouble(8);
+            case Cursor.FIELD_TYPE_STRING -> {
+                String type = scriptContactCell(row, 8, 32);
+                try { yield Integer.parseInt(type); }
+                catch (NumberFormatException malformed) { yield 0; }
+            }
+            default -> 0;
+        };
+    }
+
+    public record ScriptGroupRow(String id, String nickname, String remark, String owner,
+                                 List<String> memberIds, String rawDisplayNames) { }
+
+    private static final int SCRIPT_GROUP_ROWS = 512;
+
+    /** PL group objects use memberlist directly, not the roomdata union returned by getGroupMemberList. */
+    public <T> List<T> scriptGroupList(Object expectedDb, Runnable check,
+                                      java.util.function.Function<ScriptGroupRow, T> project) throws Exception {
+        Object db = databaseIdentity();
+        if (db != expectedDb) throw new IllegalStateException("Plugin database changed");
+        String sql = "SELECT substr(r.username,1,513),substr(r.nickname,1,4097),substr(r.conRemark,1,4097),"
+                + "substr(c.roomowner,1,513),substr(c.memberlist,1,262145),substr(c.displayname,1,262145)"
+                + " FROM rcontact r LEFT JOIN img_flag i ON r.username=i.username"
+                + " LEFT JOIN chatroom c ON c.rowid=(SELECT rowid FROM chatroom WHERE chatroomname=r.username LIMIT 1)"
+                + " WHERE r.username LIKE '%@chatroom' OR r.username LIKE '%@im.chatroom' LIMIT " + (SCRIPT_GROUP_ROWS + 1);
+        var values = new java.util.ArrayList<T>();
+        int weight = 0;
+        try (Cursor rows = (Cursor) HostReflection.invoke(query, db, sql, new String[0])) {
+            if (rows == null) throw new IllegalStateException("Group list unavailable");
+            while (rows.moveToNext()) {
+                check.run();
+                if (values.size() == SCRIPT_GROUP_ROWS) throw new IllegalArgumentException("Group list row capacity");
+                String id = scriptContactCell(rows, 0, 512);
+                String nickname = scriptContactCell(rows, 1, 4096);
+                String remark = scriptContactCell(rows, 2, 4096);
+                boolean chatroom = isScriptChatroom(id);
+                String owner = chatroom ? scriptContactCell(rows, 3, 512) : "";
+                String members = chatroom ? scriptContactCell(rows, 4, RoomMemberNames.MAX_ROOM_TEXT_CHARS) : "";
+                String rawNames = chatroom ? scriptContactCell(rows, 5, RoomMemberNames.MAX_ROOM_TEXT_CHARS) : "";
+                // Charge detached fields, temporary native text and the derived display values.
+                weight += 640 + 4 * (id.length() + nickname.length() + remark.length() + owner.length()
+                        + rawNames.length() + members.length());
+                if (weight > SCRIPT_DIRECTORY_RESULT) throw new IllegalArgumentException("Group list result capacity");
+                var memberIds = new java.util.ArrayList<String>();
+                for (int start = 0; start < members.length();) {
+                    int end = members.indexOf(';', start);
+                    if (end < 0) end = members.length();
+                    if (end > start) {
+                        check.run();
+                        int length = end - start;
+                        if (length > 512) throw new IllegalArgumentException("Group list member identity capacity");
+                        weight += 96 + 2 * length;
+                        if (weight > SCRIPT_DIRECTORY_RESULT) throw new IllegalArgumentException("Group list result capacity");
+                        memberIds.add(members.substring(start, end));
+                    }
+                    start = end + 1;
+                }
+                values.add(project.apply(new ScriptGroupRow(id, nickname, remark, owner,
+                        memberIds.size() <= 1 ? List.copyOf(memberIds) : memberIds, rawNames)));
+            }
+        }
+        return values;
+    }
+
+    public enum ScriptProfileField { GENDER, PROVINCE, CITY, REGION }
+
+    public Object scriptProfileField(Object expectedDb, String account, String id, ScriptProfileField field) throws Exception {
+        Object db = databaseIdentity();
+        if (db != expectedDb) throw new IllegalStateException("Plugin database changed");
+        if (id.length() > ContactDirectoryProtocol.MAX_ID_CHARS)
+            throw new IllegalArgumentException("Directory argument budget");
+        if (id.equals(account)) return scriptSelfProfileField(db, field);
+        String sql = "SELECT CASE WHEN typeof(lvbuff)='blob' THEN substr(lvbuff,1,"
+                + (GroupRealNameTailContactProfile.MAX_LV_BYTES + 1) + ") END FROM rcontact WHERE username=? LIMIT 1";
+        byte[] lv;
+        try (Cursor cursor = (Cursor) HostReflection.invoke(query, db, sql, new String[]{id})) {
+            if (cursor == null) throw new IllegalStateException("Contact profile unavailable");
+            lv = !cursor.moveToFirst() || cursor.isNull(0) ? null : cursor.getBlob(0);
+        }
+        if (lv != null && lv.length > GroupRealNameTailContactProfile.MAX_LV_BYTES)
+            throw new IllegalArgumentException("Contact profile input capacity");
+        GroupRealNameTailContactProfile profile = GroupRealNameTailContactProfile.parse(lv);
+        return switch (field) {
+            case GENDER -> profile.gender();
+            case PROVINCE -> checkProfileText(profile.province());
+            case CITY -> checkProfileText(profile.city());
+            case REGION -> {
+                if (profile.province().length() + profile.city().length() > 4096)
+                    throw new IllegalArgumentException("Contact profile text capacity");
+                yield checkProfileText(profile.region());
+            }
+        };
+    }
+
+    private Object scriptSelfProfileField(Object db, ScriptProfileField field) throws Exception {
+        String select = "SELECT substr(value,1,4097) FROM userinfo WHERE id=? LIMIT 1";
+        String[] codes = switch (field) {
+            case GENDER -> new String[]{"12290"};
+            case PROVINCE -> new String[]{"12293"};
+            case CITY -> new String[]{"12292"};
+            case REGION -> new String[]{"12293", "12292"};
+        };
+        String sql = field == ScriptProfileField.REGION ? "SELECT (" + select + "),(" + select + ")" : select;
+        try (Cursor cursor = (Cursor) HostReflection.invoke(query, db, sql, codes)) {
+            if (cursor == null) throw new IllegalStateException("Self profile unavailable");
+            boolean row = cursor.moveToFirst();
+            String first = !row || cursor.isNull(0) ? "" : checkProfileText(cursor.getString(0));
+            if (field == ScriptProfileField.GENDER) {
+                try { return Integer.parseInt(first); }
+                catch (NumberFormatException unknown) { return 0; }
+            }
+            if (field != ScriptProfileField.REGION) return first;
+            String province = first.trim();
+            String city = !row || cursor.isNull(1) ? "" : checkProfileText(cursor.getString(1)).trim();
+            if (province.isEmpty()) return city;
+            if (city.isEmpty() || province.equals(city)) return province;
+            return checkProfileText(province + " " + city);
+        }
+    }
+    private static String checkProfileText(String value) {
+        if (value.length() > 4096) throw new IllegalArgumentException("Contact profile text capacity");
+        return value;
+    }
+
     public record RealTailContact(String displayName, int gender, String region) { }
 
     /** Worker-only bounded source contact profile; no retained row, cursor or LV blob. */
@@ -314,19 +1063,81 @@ public final class HostDirectory implements AutoCloseable {
         if (closed) throw new java.util.concurrent.RejectedExecutionException("Directory closed");
         return result;
     }
-    /** Same verified host display-name entry used by the source project, member first. */
-    public String memberDisplayName(String group, String member) throws Exception {
-        HostEnvironment.requireWorker();
-        if (closed) throw new java.util.concurrent.RejectedExecutionException("Directory closed");
-        if (group == null || member == null || group.length() > 512 || member.length() > 512)
-            throw new IllegalArgumentException("Directory argument budget");
+    /** PL mentions use the persisted room nickname, never the host's remark-first display name. */
+    public java.util.Map<String, String> scriptMentionNames(Object db, String group,
+            java.util.Set<String> requested, Runnable checkOwner) throws Exception {
+        if (!isScriptChatroom(group) || group.length() > 512 || requested.size() > 64)
+            throw new IllegalArgumentException("Script mention lookup capacity");
+        if (requested.isEmpty()) return java.util.Map.of();
+        var names = new java.util.HashMap<String, String>();
+        ScriptRoomFields room = readScriptRoom(db, group, true, checkOwner);
+        if (room != null)
+            RoomMemberNames.persistedNames(room.data(), room.members(), room.aligned(), requested, names);
+        String contact = "SELECT " + boundedScriptText("nickname", 4096) + ',' + boundedScriptText("alias", 4096)
+                + " FROM rcontact WHERE username=? LIMIT 1";
+        for (String member : requested) {
+            if (!names.getOrDefault(member, "").isEmpty()) continue;
+            if (member.isEmpty() || member.length() > 512) throw new IllegalArgumentException("Script mention identity");
+            try (Cursor cursor = scriptDirectoryCursor(db, contact, new String[]{member}, checkOwner)) {
+                if (!cursor.moveToFirst()) continue;
+                String name = scriptRoomText(cursor, 0, 4096);
+                if (name.isEmpty()) name = scriptRoomText(cursor, 1, 4096);
+                if (!name.isEmpty()) names.put(member, name);
+            }
+        }
+        return names;
+    }
+
+    private boolean scriptHasRoomData(Object db, Runnable checkOwner) throws Exception {
+        try (Cursor schema = scriptDirectoryCursor(db, "PRAGMA table_info(chatroom)", new String[0], checkOwner)) {
+            int column = schema.getColumnIndexOrThrow("name"), count = 0;
+            while (schema.moveToNext()) {
+                checkOwner.run();
+                if (++count > 128) throw new IllegalStateException("Script room schema capacity");
+                if ("roomdata".equalsIgnoreCase(schema.getString(column))) return true;
+            }
+        }
+        return false;
+    }
+
+    private static String scriptRoomText(Cursor cursor, int column, int limit) {
+        String value = cursor.getString(column);
+        if (value == null || value.length() > limit) throw new IllegalStateException("Script mention name capacity");
+        return value;
+    }
+
+    /** PL favorite summaries use source contact formatting and a separate optional room nickname. */
+    public String scriptFavoriteSourceName(Object expectedDb, String group, String id) throws Exception {
+        if (databaseIdentity() != expectedDb) throw new IllegalStateException("Plugin database changed");
+        if (id.isEmpty() || id.length() > 512 || group != null && (!isScriptChatroom(group) || group.length() > 512))
+            throw new IllegalArgumentException("Favorite source identity capacity");
+        if (group == null) {
+            return scalar(expectedDb, "SELECT substr(" + scriptDisplayNameExpression(id)
+                    + ",1,4097) FROM rcontact WHERE username=? LIMIT 1", id, 4096);
+        }
+        String name = internalMemberName(group, id);
+        if (!name.isEmpty()) return name;
+        if (databaseIdentity() != expectedDb) throw new IllegalStateException("Plugin database changed");
+        try { return roomMemberName(expectedDb, group, id, true); }
+        catch (android.database.SQLException olderSchema) { return roomMemberName(expectedDb, group, id, false); }
+    }
+    private String internalMemberName(String group, String member) throws Exception {
         String name = "";
         try { name = (String) HostReflection.invoke(memberName, null, member, group); }
         catch (Exception unavailable) { /* Source behavior: try persisted room names next. */ }
         if (name != null) name = name.trim();
         if (name != null && name.length() > 4096) throw new IllegalStateException("Directory result budget");
         if (closed) throw new java.util.concurrent.RejectedExecutionException("Directory closed");
-        if (name != null && !name.isEmpty() && !name.equals(member)) return name;
+        return name == null || name.equals(member) ? "" : name;
+    }
+    /** Same verified host display-name entry used by the source project, member first. */
+    public String memberDisplayName(String group, String member) throws Exception {
+        HostEnvironment.requireWorker();
+        if (closed) throw new java.util.concurrent.RejectedExecutionException("Directory closed");
+        if (group == null || member == null || group.length() > 512 || member.length() > 512)
+            throw new IllegalArgumentException("Directory argument budget");
+        String name = internalMemberName(group, member);
+        if (!name.isEmpty()) return name;
         try { name = roomMemberName(group, member, true); }
         catch (IllegalArgumentException | java.util.concurrent.RejectedExecutionException capacity) { throw capacity; }
         catch (Exception unavailable) {
@@ -336,7 +1147,9 @@ public final class HostDirectory implements AutoCloseable {
         return name.isEmpty() ? displayName(member) : name;
     }
     private String roomMemberName(String group, String member, boolean roomData) throws Exception {
-        Object db = databaseIdentity();
+        return roomMemberName(databaseIdentity(), group, member, roomData);
+    }
+    private String roomMemberName(Object db, String group, String member, boolean roomData) throws Exception {
         try (Cursor cursor = (Cursor) HostReflection.invoke(query, db,
                 "SELECT " + (roomData ? "substr(roomdata,1,262145)" : "NULL")
                     + ",substr(memberlist,1,262145),substr(displayname,1,262145) FROM chatroom WHERE chatroomname=? LIMIT 1", new String[]{group})) {

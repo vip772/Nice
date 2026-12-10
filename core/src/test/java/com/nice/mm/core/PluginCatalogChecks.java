@@ -54,6 +54,30 @@ public final class PluginCatalogChecks {
                     entries.size() == 1
                             && entries.get(0).name().equals("测试插件")
                             && entries.get(0).id().equals("demo"));
+            String marker = "nice.usePlCompatibility();";
+            check(PluginCatalog.plBodyOffset(marker) == marker.length());
+            check(PluginCatalog.plBodyOffset(marker + "\r\nbody") == marker.length());
+            check(PluginCatalog.plBodyOffset(marker + "\nbody") == marker.length());
+            check(PluginCatalog.plBodyOffset(" " + marker) < 0);
+            check(PluginCatalog.plBodyOffset(marker + " x") < 0);
+            check(PluginCatalog.plBodyOffset("\n" + marker) < 0);
+            check(PluginCatalog.plBodyOffset("\ufeff" + marker) < 0);
+            check(PluginCatalog.plBodyOffset(marker + "\rbody") < 0);
+            Files.writeString(demo.resolve("info.prop"), "updateTime=" + "x".repeat(129) + "\n");
+            Files.writeString(demo.resolve("main.java"), marker + "\nvoid onLoad() {}");
+            var isolated = PluginCatalog.scan(root).get(0);
+            check(isolated.plModeUnsupported() && isolated.source().isEmpty() && isolated.runtime().isEmpty());
+            Files.writeString(demo.resolve("main.java"), "void onLoad() {}\n// " + marker);
+            var ordinary = PluginCatalog.scan(root).get(0);
+            check(ordinary.runtime().equals("isolated") && ordinary.updateTime().isEmpty()
+                    && !ordinary.plModeUnsupported());
+            Files.writeString(demo.resolve("main.java"), marker + "\nvoid onLoad() {}");
+            String meta = "runtime=host\napi=2\n";
+            Files.writeString(demo.resolve("info.prop"), meta + "updateTime=" + "x".repeat(129));
+            check(PluginCatalog.scan(root).get(0).updateTime() == null);
+            Files.writeString(demo.resolve("info.prop"), meta + "updateTime=" + "x".repeat(128));
+            var trusted = PluginCatalog.scan(root).get(0);
+            check(trusted.runtime().equals("host") && trusted.updateTime().length() == 128);
             Path outside = Files.createTempFile("nice-plugin-outside-", ".java");
             try {
                 Files.createSymbolicLink(root.resolve("escape"), outside.getParent());

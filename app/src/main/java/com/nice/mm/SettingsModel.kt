@@ -150,6 +150,8 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         private set
     var pluginBusy by mutableStateOf(false)
         private set
+    var pluginSettingsReturn by mutableStateOf(false)
+        private set
     private var pluginVisible = false
     private var pluginForeground = false
     private val pluginClient = android.os.Binder()
@@ -164,7 +166,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
     fun pluginsVisible(visible: Boolean) {
         pluginVisible = visible
         if (visible) { pluginRefreshPending = true; drainPluginRefresh() }
-        else { stopPluginWatch(); releasePluginShare() }
+        else { pluginSettingsReturn = false; stopPluginWatch(); releasePluginShare() }
     }
     fun pluginsResumed() {
         pluginForeground = true
@@ -239,6 +241,11 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
                             launch?.cancel()
                             message = "分享页面已关闭，可返回后重试。"
                         }
+                    } else if (action == PluginProtocol.OPEN_SETTINGS) {
+                        if (pluginVisible && pluginForeground) {
+                            pluginSettingsReturn = true
+                            return
+                        }
                     } else {
                         if (data.containsKey("plugins")) pluginSnapshot = data
                         if (action == PluginProtocol.DELETE) { pluginDeleted = id; message = "插件已删除" }
@@ -248,6 +255,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
                     3 -> "插件资源尚未释放，文件未删除，请稍后重试。"
                     4 -> "插件文件删除未完成，请检查目录权限后重试。"
                     5 -> "分享临时文件已达容量上限，请稍后再试。"
+                    PluginProtocol.SETTINGS_UNAVAILABLE -> "插件未运行或没有可用的设置入口。"
                     else -> "插件操作失败，请检查运行日志、目录与分享容量。"
                 }
                 if (action != PluginProtocol.LIST) pluginRefreshPending = true
@@ -288,6 +296,15 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         drainPluginRefresh()
     }
     fun sharePlugin(id: String) { if (!busy && !operating) pluginRequest(PluginProtocol.SHARE, id) }
+    fun openPluginSettings(id: String) {
+        if (!busy && !operating && pluginVisible && pluginForeground && ScriptPluginSettings.validId(id))
+            pluginRequest(PluginProtocol.OPEN_SETTINGS, id)
+    }
+    fun consumePluginSettingsReturn(): Boolean {
+        val requested = pluginSettingsReturn
+        pluginSettingsReturn = false
+        return requested && pluginVisible && pluginForeground && !cleared
+    }
     fun pluginShareConsumed(success: Boolean) {
         if (!success) pluginShare?.cancel()
         pluginShare = null
@@ -305,7 +322,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
     private fun cancelPluginRequest() {
         stopPluginWatch()
         pluginSequence++; pluginTimeout?.let(main::removeCallbacks); pluginTimeout = null
-        pluginBusy = false; pluginSnapshot = Bundle(); pluginRefreshPending = false
+        pluginBusy = false; pluginSnapshot = Bundle(); pluginRefreshPending = false; pluginSettingsReturn = false
         releasePluginShare(); pluginDeletePending = null; pluginDeleted = null
     }
     private var host: android.os.ResultReceiver? = null
@@ -350,6 +367,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
     }
     fun stopObserving() {
         pluginForeground = false
+        pluginSettingsReturn = false
         stopPluginWatch()
         releasePluginShare()
         if (!observing) return

@@ -1,8 +1,11 @@
 package com.nice.mm.runtime.plugin;
 
+import android.graphics.Bitmap;
 import android.view.*;
+import bsh.BshMethod;
 import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.host.HostReflection;
+import com.nice.mm.core.lifecycle.DeferredCleanup;
 import java.lang.reflect.*;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -12,27 +15,79 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class PluginMenus implements AutoCloseable {
     private final FeatureContext feature;
     private final ClassLoader loader;
+    private final Runnable retired;
     private final Map<Integer,Entry> entries=new ConcurrentHashMap<>();
     private final AtomicInteger ids=new AtomicInteger(0x4e490000);
     private final Map<MenuItem,Map<String,String>> bindings=Collections.synchronizedMap(new WeakHashMap<>());
     private final List<AutoCloseable> hooks=new ArrayList<>();
     private Class<?> messageType;
     private Field talker,content,id;
+    private volatile PlMessageMenus pl;
     private volatile boolean closed;
+    private boolean installed;
     private record Entry(PluginOwner owner,String title,String callback) {}
-    PluginMenus(FeatureContext feature,ClassLoader loader){this.feature=feature;this.loader=loader;}
+    PluginMenus(FeatureContext feature, ClassLoader loader, Runnable retired) {
+        this.feature=feature; this.loader=loader; this.retired=retired;
+    }
     public synchronized AutoCloseable add(PluginOwner owner,String title,String callback) throws Exception {
         owner.requireWorker();
         if(closed || entries.size()>=16 || title==null || title.length()>40 || callback==null || !callback.matches("[A-Za-z_][A-Za-z0-9_]{0,63}"))
             throw new IllegalArgumentException("Message menu capacity");
-        if(hooks.isEmpty()) install();
+        ensureInstalled();
         int itemId=ids.incrementAndGet();Entry entry=new Entry(owner,title,callback);entries.put(itemId,entry);
         return ()->{
             synchronized(PluginMenus.this){
                 entries.remove(itemId,entry);
-                if(entries.isEmpty())uninstall();
+                if(idle())uninstall();
             }
         };
+    }
+    PlMessageMenus.Handle addPl(PluginOwner owner, String title, String iconPath, boolean front,
+            java.util.function.Consumer<?> consumer, PluginFiles files) throws Exception {
+        owner.requireEnteredWorker();
+        String label = PlMessageMenus.title(title);
+        if (label == null || consumer == null) return null;
+        BshMethod callback = owner.capturePlDialog(consumer, t.mma.hooks.items.script.ScriptMessageBean.class);
+        synchronized (this) {
+            if (closed || owner.feature != feature) throw new IllegalStateException("Message menus closed");
+            if (pl == null) pl = new PlMessageMenus(this, loader);
+            pl.sweep();
+            pl.requireSlot(owner);
+        }
+        Bitmap icon = null;
+        if (iconPath != null && !PlScriptSettings.isBlank(iconPath)) try {
+            icon = PlPlusIcon.read(owner, files, PlScriptCompatibility.trimSpaces(iconPath));
+        } catch (java.io.IOException | IllegalArgumentException unavailable) {
+            // Like PL, keep a text action when its optional icon cannot be loaded.
+        }
+        synchronized (this) {
+            if (closed) throw new IllegalStateException("Message menus closed");
+            pl.requireSlot(owner);
+            ensureInstalled();
+            return pl.add(owner, label, front, callback, icon);
+        }
+    }
+    void removePl(PlMessageMenus.Entry entry) {
+        entry.disable();
+        retired.run();
+    }
+    void removePlOwner(PluginOwner owner) {
+        PlMessageMenus adapter = pl;
+        if (adapter != null) { adapter.removeOwner(owner); retired.run(); }
+    }
+    private synchronized boolean idle() { return entries.isEmpty() && (pl == null || pl.idle()); }
+    void releaseIdle() {
+        synchronized (this) {
+            if (pl != null) pl.sweep();
+            if (idle()) try { uninstall(); }
+            catch (Exception failure) { feature.reportCleanup(failure); }
+        }
+    }
+    private void ensureInstalled() throws Exception {
+        if (!installed) {
+            uninstall(); // Retry a failed partial install before attempting the same target again.
+            install();
+        }
     }
     private void install() throws Exception {
         messageType=Class.forName("com.tencent.mm.storage.e9",false,loader);
@@ -45,19 +100,30 @@ public final class PluginMenus implements AutoCloseable {
         try {
             hooks.add(feature.exclusiveModification(create,call->{
                 Object result=call.proceed();
-                try { if(!closed && !entries.isEmpty() && call.argument(0) instanceof Menu target && call.argument(1) instanceof View view) {
-                    bindings.clear();
-                    Map<String,String> message=snapshot(view.getTag());
-                    if(message!=null)for(var item:entries.entrySet()) {
-                        Entry entry=item.getValue();if(!entry.owner.active())continue;
-                        MenuItem added=target.add(0,item.getKey(),0,entry.title);bindings.put(added,message);
+                if (closed || !(call.argument(0) instanceof Menu target) || !(call.argument(1) instanceof View view)) return result;
+                try {
+                    if (!entries.isEmpty()) {
+                        bindings.clear();
+                        Map<String,String> message=snapshot(view.getTag());
+                        if(message!=null)for(var item:entries.entrySet()) {
+                            Entry entry=item.getValue();if(!entry.owner.active())continue;
+                            MenuItem added=target.add(0,item.getKey(),0,entry.title);bindings.put(added,message);
+                        }
                     }
-                }
                 } catch(Exception failure) {feature.report(failure);}
+                PlMessageMenus adapter = pl;
+                if (adapter != null) try { adapter.create(target, view); }
+                catch (Exception | LinkageError failure) { feature.report(new IllegalStateException("PL message menu creation unavailable")); }
                 return result;
             }));
             hooks.add(feature.exclusiveModification(click,call->{
                 if(!closed && call.argument(0) instanceof MenuItem item) {
+                    PlMessageMenus adapter = pl;
+                    if (adapter != null && PlMessageMenus.ownsId(item.getItemId())) {
+                        try { adapter.click(item.getItemId()); }
+                        catch (Exception | LinkageError failure) { feature.report(new IllegalStateException("PL message menu selection unavailable")); }
+                        return null;
+                    }
                     Entry entry=entries.get(item.getItemId());
                     if(entry!=null) {
                         Map<String,String> message=bindings.remove(item);
@@ -67,7 +133,11 @@ public final class PluginMenus implements AutoCloseable {
                 }
                 return call.proceed();
             }));
-        } catch(Exception failure) {uninstall();throw failure;}
+            installed = true;
+        } catch(Exception | Error failure) {
+            try { uninstall(); } catch (Exception cleanup) { failure.addSuppressed(cleanup); }
+            throw failure;
+        }
     }
     /** Menu-open only, depth/node/field limits. Never scans a view tree or queries the DB here. */
     private Map<String,String> snapshot(Object tag) {
@@ -96,12 +166,25 @@ public final class PluginMenus implements AutoCloseable {
         return null;
     }
     private synchronized void uninstall() throws Exception {
-        Exception error=null;
-        for(AutoCloseable hook:new ArrayList<>(hooks)) {
-            try{hook.close();hooks.remove(hook);}catch(Exception failure){error=failure;}
+        installed = false;
+        Exception error = null;
+        for (AutoCloseable hook : new ArrayList<>(hooks)) {
+            try {
+                hook.close();
+                if (hook instanceof DeferredCleanup deferred && !deferred.cleanupComplete())
+                    throw new IllegalStateException("Message menu hook cleanup pending");
+                hooks.remove(hook);
+            } catch (Exception failure) {
+                if (error == null) error = failure; else error.addSuppressed(failure);
+            }
         }
         bindings.clear();
-        if(error!=null)throw error;
+        if (error != null) throw error;
     }
-    @Override public void close() throws Exception {closed=true;entries.clear();uninstall();}
+    @Override public synchronized void close() throws Exception {
+        closed = true;
+        entries.clear();
+        if (pl != null) pl.clear();
+        uninstall();
+    }
 }

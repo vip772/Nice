@@ -70,5 +70,6 @@ public final class ScriptPluginFeature {
                     });
         // Separate read-only subscriptions share one physical Activity.onResume hook.
         com.nice.mm.runtime.plugin.PluginResumeEvents.attach(feature, runtime);
+        runtime.enablePlStoredInserts();
     }
 }

@@ -24,6 +24,13 @@ public final class CustomNotificationNativeChecks {
         invoke(addMsg(),null,new Object[]{new com.tencent.mm.modelbase.p0(new pc5.k4()),new pc5.p35(),null},a->new com.tencent.mm.modelbase.q0(message));
     }
     public static void coldReadiness()throws Throwable {
+        var module = Class.forName("com.nice.mm.runtime.host.customnotification.CustomNotificationNative")
+                .getDeclaredMethod("module", android.app.Notification.class);
+        module.setAccessible(true);
+        var script = new android.app.Notification.Builder(APP, "Nice_script_plugin_notice").build();
+        var unrelated = new android.app.Notification.Builder(APP, "Nice_script_plugin_notice_other").build();
+        check(Boolean.TRUE.equals(module.invoke(null, script)) && Boolean.FALSE.equals(module.invoke(null, unrelated)),
+                "generic PL notifications skip the native chat pipeline by exact channel only");
         for(String talker:List.of("friend","room@chatroom"))for(Boolean state:Arrays.asList(null,Boolean.FALSE,Boolean.TRUE))try(Run run=new Run()){
             run.rules(draft(talker).with("ignoreWechatDnd",false));if(state!=null)HostDirectory.dnd.put(talker,state);run.set(N,true);
             var message=message(talker,"first native message","",1,0);

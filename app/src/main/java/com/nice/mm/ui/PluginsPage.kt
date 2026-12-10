@@ -83,6 +83,9 @@ internal fun PluginsPage(model: SettingsModel, modifier: Modifier = Modifier) {
                     if (description.isNotBlank()) Text(description, style = MaterialTheme.typography.bodyMedium)
                     Text("微信最近反馈：" + pluginState(plugin.getString("state", "STOPPED")), style = MaterialTheme.typography.bodySmall)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (enabled && checked && plugin.getBoolean("canOpenSettings")) {
+                            TextButton(enabled = !model.busy && !model.pluginBusy, onClick = { model.openPluginSettings(id) }) { Text("插件设置") }
+                        }
                         if (index > 0) TextButton(enabled = !model.busy && !model.pluginBusy, onClick = { model.movePlugin(id, -1) }) { Text("上移") }
                         if (index < plugins.lastIndex) TextButton(enabled = !model.busy && !model.pluginBusy, onClick = { model.movePlugin(id, 1) }) { Text("下移") }
                         TextButton(enabled = !model.busy && !model.pluginBusy, onClick = { deleting = plugin }) { Text("删除") }
@@ -105,5 +108,6 @@ private fun pluginState(state: String): String = when (state) {
     "OVERLOADED" -> "事件积压，正在终止"; "CAPACITY" -> "已达同时运行上限（4个）"
     "MISSING" -> "插件文件缺失"; "CONNECTION_FAILED" -> "脚本进程连接失败"
     "UNAVAILABLE" -> "平台尚未就绪，请查看运行日志"
+    "PL_MODE_UNSUPPORTED" -> "PL 兼容脚本仅支持微信主进程的 host/API 2"
     else -> "运行失败或进程退出"
 }

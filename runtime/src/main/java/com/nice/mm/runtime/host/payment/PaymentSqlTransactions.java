@@ -229,6 +229,13 @@ public final class PaymentSqlTransactions implements AutoCloseable {
         if(first instanceof Error error)throw error;
         if(first instanceof RuntimeException failure)throw failure;
     }
+    public synchronized boolean hasPendingEvents(Object db) {
+        Journal current = journal(db);
+        return current != null && !current.events.isEmpty();
+    }
+    /** Includes detached deliveries whose callbacks are still entered. */
+    public boolean isDrained() { return transactions.used() == 0; }
+
     /** Used for ambiguous host failures; no events from that transaction may escape afterwards. */
     public synchronized void discard(Object db) {
         Journal current=journal(db);if(current==null)return;detach(db);release(current,0);transactions.replace(1,0);

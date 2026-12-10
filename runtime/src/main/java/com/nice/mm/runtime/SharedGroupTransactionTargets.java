@@ -5,14 +5,25 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
 
-/** Reviewed 3180 commit boundaries; both consumers observe phases and preserve the native call. */
+/** Reviewed 3180 commit boundaries; observers preserve the native call and have separate journals. */
 final class SharedGroupTransactionTargets {
     static final int CAPACITY = 7;
     private SharedGroupTransactionTargets() { }
 
     static boolean accepts(Executable executable, String feature) {
-        if (!(feature.equals("auto_redpacket") || feature.equals("group_leave_monitor"))
-                || !(executable instanceof Method method) || Modifier.isStatic(method.getModifiers())) return false;
+        return (feature.equals("auto_redpacket") || feature.equals("group_leave_monitor")) && target(executable);
+    }
+
+    static boolean acceptsScriptRoster(Executable executable, String feature) {
+        return com.nice.mm.core.feature.ScriptPluginSettings.ID.equals(feature) && target(executable);
+    }
+
+    static boolean acceptsManaged(Executable executable, String feature) {
+        return accepts(executable, feature) || acceptsScriptRoster(executable, feature);
+    }
+
+    private static boolean target(Executable executable) {
+        if (!(executable instanceof Method method) || Modifier.isStatic(method.getModifiers())) return false;
         String owner = method.getDeclaringClass().getName();
         String[] args = Arrays.stream(method.getParameterTypes()).map(Class::getName).toArray(String[]::new);
         String name = method.getName();
@@ -39,6 +50,6 @@ final class SharedGroupTransactionTargets {
     }
 
     static int order(Executable ignored, String feature) {
-        return feature.equals("auto_redpacket") ? 0 : 1;
+        return feature.equals("auto_redpacket") ? 0 : feature.equals("group_leave_monitor") ? 1 : 2;
     }
 }

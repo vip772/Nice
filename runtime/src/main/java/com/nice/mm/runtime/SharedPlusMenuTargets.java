@@ -1,16 +1,18 @@
 package com.nice.mm.runtime;
 
+import com.nice.mm.core.feature.ScriptPluginSettings;
 import java.lang.reflect.Executable;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
 
-/** Only the two reviewed 3180 plus-menu actions share these physical targets. */
+/** Only reviewed 3180 plus-menu contributors share these two physical targets. */
 final class SharedPlusMenuTargets {
     private SharedPlusMenuTargets() { }
 
     static boolean accepts(Executable executable, String owner) {
-        if (!owner.equals("quick_terminate") && !owner.equals("quick_settings")) return false;
+        if (!owner.equals("quick_terminate") && !owner.equals("quick_settings")
+                && !ScriptPluginSettings.ID.equals(owner)) return false;
         if (!(executable instanceof Method method) || Modifier.isStatic(method.getModifiers())
                 || Modifier.isAbstract(method.getModifiers())) return false;
         String declaring = method.getDeclaringClass().getName();
@@ -25,6 +27,6 @@ final class SharedPlusMenuTargets {
 
     static int order(Executable target, String owner) {
         if (!accepts(target, owner)) throw new IllegalArgumentException("Unsupported plus-menu owner");
-        return owner.equals("quick_terminate") ? 0 : 1;
+        return owner.equals("quick_terminate") ? 0 : owner.equals("quick_settings") ? 1 : 2;
     }
 }
