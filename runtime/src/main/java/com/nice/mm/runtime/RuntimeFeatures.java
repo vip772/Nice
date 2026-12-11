@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 final class RuntimeFeatures {
     private RuntimeFeatures() { }
     static void register(FeatureRegistry registry, android.app.Application application) {
+        var mentionRouting = new com.nice.mm.runtime.features.mention.TextMentionRouting();
         Map<String, FeatureRegistry.Installer> installers = Map.ofEntries(
                 Map.entry(com.nice.mm.core.feature.DisableHotUpdateSettings.ID,
                         context -> com.nice.mm.runtime.features.hotupdate.DisableHotUpdateFeature.install(context, application)),
@@ -87,7 +88,9 @@ final class RuntimeFeatures {
                 Map.entry(com.nice.mm.core.feature.SwipeQuoteSettings.ID,
                         context -> com.nice.mm.runtime.features.swipe.SwipeQuoteFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.MentionExtensionSettings.ID,
-                        context -> com.nice.mm.runtime.features.mention.MentionExtensionFeature.install(context, application)),
+                        context -> com.nice.mm.runtime.features.mention.MentionExtensionFeature.install(context, application, mentionRouting)),
+                Map.entry(com.nice.mm.core.feature.TextMentionSettings.ID,
+                        context -> com.nice.mm.runtime.features.mention.TextMentionFeature.install(context, application, mentionRouting)),
                 Map.entry(com.nice.mm.core.feature.AntiRecallSettings.ID,
                         context -> com.nice.mm.runtime.features.antirecall.AntiRecallFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.AutoRedPacketSettings.ID,

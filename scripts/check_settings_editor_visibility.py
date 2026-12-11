@@ -79,11 +79,21 @@ def check_mention_recall():
             ('AntiRecallPage.kt', 'Recall', ('KEEP_SELF', 'NOTICE_MARKER', 'NOTICE'))):
         source = (UI / filename).read_text()
         page = block(source, 'internal fun ' + filename[:-3] + '(')
-        gate = page.index('if (!model.value(Settings.ENABLED)) return@Column')
+        guard = ''
+        if prefix == 'Mention':
+            marker = 'if (!model.value(Settings.ENABLED)) {'
+            guard = block(page, marker)
+            assert 'return@Column' in guard and 'model.message' in guard
+            gate = page.index(marker)
+            text_switch = 'MentionSwitch(model, TextMentionSettings.ENABLED, TextMentionSettings.TITLE)'
+            assert page.count(text_switch) == 1 and page.index(text_switch) < gate
+        else:
+            gate = page.index('if (!model.value(Settings.ENABLED)) return@Column')
         assert page.index(prefix + 'Switch(model, Settings.ENABLED,') < gate
         for child in children:
             assert page.count(prefix + 'Switch(model, Settings.' + child + ',') == 1
             assert gate < page.index(prefix + 'Switch(model, Settings.' + child + ',')
+            assert prefix + 'Switch(model, Settings.' + child + ',' not in guard
         assert 'model.updateAll' not in source and 'defaultValue()' not in source
         switch = block(source, 'private fun ' + prefix + 'Switch(')
         assert 'MonitorSwitchRow(title, model.value(key), !model.busy)' in switch

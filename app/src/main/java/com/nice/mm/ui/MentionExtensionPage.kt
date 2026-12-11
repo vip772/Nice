@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nice.mm.SettingsModel
 import com.nice.mm.core.config.SettingKey
+import com.nice.mm.core.feature.TextMentionSettings
 import com.nice.mm.core.feature.MentionExtensionSettings as Settings
 
 /** Uses the surrounding Nice theme, including dark mode and dynamic color. */
@@ -15,7 +16,11 @@ internal fun MentionExtensionPage(model: SettingsModel) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("艾特扩展", style = MaterialTheme.typography.headlineSmall)
         MentionSwitch(model, Settings.ENABLED, "启用艾特扩展")
-        if (!model.value(Settings.ENABLED)) return@Column
+        MentionSwitch(model, TextMentionSettings.ENABLED, TextMentionSettings.TITLE)
+        if (!model.value(Settings.ENABLED)) {
+            if (model.message.isNotEmpty()) Text(model.message, style = MaterialTheme.typography.bodyMedium)
+            return@Column
+        }
 
         MentionSwitch(model, Settings.ALL, "艾特全体")
         if (model.value(Settings.ALL)) {

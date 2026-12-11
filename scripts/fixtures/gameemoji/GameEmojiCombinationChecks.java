@@ -23,7 +23,7 @@ public final class GameEmojiCombinationChecks {
                 else{prior.values.put(GameEmojiSettings.PICK_BEFORE_SEND.id(),true);registry.apply(prior.values,3180);}
                 check(prior.errors.isEmpty(),"Combined graph failures "+prior.errors);
                 check(registry.states().get(GameEmojiSettings.ID).equals("ENABLED"),"Game installed with all related consumers");
-                check(nativeHooks.size()==115,"Game shares existing sender/resume: ten-consumer graph remains 115 physical targets");
+                check(nativeHooks.size()==117,"Game shares existing sender/resume: ten-consumer graph remains 117 physical targets");
                 ForwardCombinationChecks.retain(existing);
                 var handles=(com.nice.mm.core.lifecycle.ResourceBudget)field(prior.services,RuntimeServices.class,"handles");
                 var owned=(com.nice.mm.core.lifecycle.ResourceBudget)field(prior.services,RuntimeServices.class,"ownedHandles");
@@ -32,19 +32,19 @@ public final class GameEmojiCombinationChecks {
                 registry.apply(prior.values,3180);prior.old(true);prior.apply();check(attempts==before,"Unrelated configuration preserves all native handles");
                 if(gameClosesFirst){prior.values.put(GameEmojiSettings.PICK_BEFORE_SEND.id(),false);registry.apply(prior.values,3180);}
                 else{prior.forward(false);prior.old(false);}
-                check(nativeHooks.size()==(gameClosesFirst?115:2),"Independent first close retains other consumers");
+                check(nativeHooks.size()==(gameClosesFirst?117:2),"Independent first close retains other consumers");
                 if(gameClosesFirst){prior.forward(false);prior.old(false);}
                 else{prior.values.put(GameEmojiSettings.PICK_BEFORE_SEND.id(),false);registry.apply(prior.values,3180);}
                 for(int cycle=0;cycle<20;cycle++) {
                     prior.values.put(GameEmojiSettings.PICK_BEFORE_SEND.id(),true);registry.apply(prior.values,3180);
-                    prior.old(true);prior.forward(true);check(prior.errors.isEmpty()&&nativeHooks.size()==115,"Full graph reopen");
+                    prior.old(true);prior.forward(true);check(prior.errors.isEmpty()&&nativeHooks.size()==117,"Full graph reopen");
                     prior.values.put(GameEmojiSettings.PICK_BEFORE_SEND.id(),false);registry.apply(prior.values,3180);
                     prior.forward(false);prior.old(false);Handler.drain();check(nativeHooks.isEmpty(),"Full graph closes to zero");
                 }
                 registry.close();
             }
         }
-        System.out.println("PASS ten-consumer production installer graph: 115 targets, both enable/close orders, 80 full reopens, unchanged native handles, measured game handles 5/8 and owned 3/4");
+        System.out.println("PASS ten-consumer production installer graph: 117 targets, both enable/close orders, 80 full reopens, unchanged native handles, measured game handles 5/8 and owned 3/4");
     }
     public static void main(String[] args) throws Exception {orders();}
 }

@@ -5,8 +5,12 @@ from pathlib import Path
 import re
 
 
+from text_mention_fixtures import native_types as text_mention_native_types
+
+
 def extend(fixtures: dict[str, str], root: Path):
     result = dict(fixtures)
+    result.update(text_mention_native_types())
     # Plugin transport boundary: type-correct doubles; default-off manual plugins do not bind.
     for name in ("IBinder", "Binder", "Messenger", "Message", "RemoteException"):
         result["android/os/" + name + ".java"] = (root / "scripts/fixtures/plugin/android/os" / (name + ".java")).read_text()

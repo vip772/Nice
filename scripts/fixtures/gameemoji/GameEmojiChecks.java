@@ -41,7 +41,7 @@ public final class GameEmojiChecks {
         try { invoke(sender(), receiver, args, values -> { b0.original(values); return null; }); }
         catch (NoSuchMethodException error) { throw new AssertionError(error); }
     }
-    private static Object invoke(Method target, Object receiver, Object[] args, Function<Object[], Object> original) {
+    static Object invoke(Executable target, Object receiver, Object[] args, Function<Object[], Object> original) {
         try {
             var hook = nativeHooks.get(target);
             if (hook == null) return original.apply(args);

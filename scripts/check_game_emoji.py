@@ -14,6 +14,7 @@ from message_details_fixtures import extend as message_extend
 from swipe_quote_fixtures import extend as swipe_extend
 from forward_fixtures import extend as forward_extend
 from game_emoji_fixtures import extend as game_extend
+from text_mention_fixtures import extend as text_extend
 from sdk_validation import load_sdk
 
 root = Path(__file__).resolve().parents[1]
@@ -25,7 +26,7 @@ for node in ast.parse(source.read_text()).body:
     nodes.append(node)
 namespace = {'__file__': str(source)}
 exec(compile(ast.Module(body=nodes, type_ignores=[]), str(source), 'exec'), namespace)
-fixtures = game_extend(forward_extend(swipe_extend(message_extend(profile_extend(balance_extend(namespace['fixtures'], root))))))
+fixtures = text_extend(game_extend(forward_extend(swipe_extend(message_extend(profile_extend(balance_extend(namespace['fixtures'], root)))))))
 java, kotlin, libs, deps = (namespace[key] for key in ('java', 'kotlin', 'libs', 'deps'))
 
 
@@ -76,13 +77,14 @@ def run(work):
     # retained exact-signature native getter fixture; top-level glob omits it.
     paths.append(root / 'scripts/fixtures/forward/im/t6.java')
     paths.extend((root / 'scripts/fixtures/gameemoji').glob('*.java'))
+    paths.append(root / 'scripts/fixtures/text-mention/TextMentionChecks.java')
     subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(work), *map(str, paths)], check=True)
     alias = work / 'com/tencent/mm/ui/chatting/viewitems/ix.class'
     alias.with_name('if.class').write_bytes(alias.read_bytes().replace(b'viewitems/ix', b'viewitems/if'))
     xml = next(Path('/root/.gradle/caches/modules-2/files-2.1/net.sf.kxml/kxml2/2.3.0').glob('*/*.jar'))
     runtime_cp = ':'.join(map(str, [xml, os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar')])) + ':' + cp
     for suite in ('GameEmojiChecks', 'GameEmojiSharingChecks', 'GameEmojiCombinationChecks',
-                  'ModificationBudgetChecks', 'ChatBindingChecks', 'ForwardSharedChecks', 'SnsFakeSharedChecks'):
+                  'BalanceCoexistenceChecks', 'ForwardCombinationChecks', 'ModificationBudgetChecks', 'ChatBindingChecks', 'ForwardSharedChecks', 'SnsFakeSharedChecks', 'TextMentionChecks'):
         subprocess.run(['java', '-Dnice.install.source=' + str(source), '-Dnice.install.files=' + str(work / 'host-files'),
                         '-Dnice.profile.files=' + str(work / 'profile-files'), '-cp', runtime_cp,
                         'com.nice.mm.runtime.' + suite], check=True, timeout=120)

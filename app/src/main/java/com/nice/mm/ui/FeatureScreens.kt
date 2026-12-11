@@ -17,6 +17,7 @@ import com.nice.mm.core.feature.GroupNicknameWidthSettings
 import com.nice.mm.core.feature.MemberTitleSettings
 import com.nice.mm.core.feature.MeEntryVisibilitySettings
 import com.nice.mm.core.feature.MentionExtensionSettings
+import com.nice.mm.core.feature.TextMentionSettings
 import com.nice.mm.core.feature.MonetSettings
 import com.nice.mm.core.feature.PinnedGroupSettings
 import com.nice.mm.core.feature.QuickReadSettings
@@ -147,7 +148,7 @@ internal object FeatureScreens {
             GameEmojiPage(model, route.substringAfter('/', ""), navigate)
             return
         }
-        if (route == MentionExtensionSettings.ROUTE) {
+        if (route == MentionExtensionSettings.ROUTE || route == TextMentionSettings.ROUTE) {
             MentionExtensionPage(model)
             return
         }

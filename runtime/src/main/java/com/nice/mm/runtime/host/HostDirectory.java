@@ -1167,6 +1167,14 @@ public final class HostDirectory implements AutoCloseable {
         String value = scalar("SELECT substr(memberlist,1,262145) FROM chatroom WHERE chatroomname=?", talker, 256 * 1024);
         return List.copyOf(Arrays.asList(value.split(";", 1001)));
     }
+    /** Read the current chat's roster from the caller's already captured account database. */
+    public List<String> members(Object db, String talker) throws Exception {
+        HostEnvironment.requireWorker();
+        if (closed) throw new java.util.concurrent.RejectedExecutionException("Directory closed");
+        if (talker == null || talker.length() > 512) throw new IllegalArgumentException("Directory argument budget");
+        String value = scalar(db, "SELECT substr(memberlist,1,262145) FROM chatroom WHERE chatroomname=?", talker, 256 * 1024);
+        return List.copyOf(Arrays.asList(value.split(";", 1001)));
+    }
     public record EmojiNames(String[] labels, String[] aliases) { }
     private record MentionContact(String remark, String nickname) { }
 

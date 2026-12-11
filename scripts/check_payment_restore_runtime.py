@@ -93,6 +93,12 @@ with tempfile.TemporaryDirectory(prefix='nice-restore-') as tmp:
     check_direct_store_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android),
                                 os.environ.get('NICE_NEW_GROUP_MUTE_COMPAT_REPORT'))
 
+    text_mention_report = os.environ.get('NICE_TEXT_MENTION_COMPAT_REPORT')
+    if text_mention_report:
+        check_direct_store_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android),
+                                    text_mention_report,
+                                    baseline='5e5d29a4dedf9e17c664b66bc60e70c71783f8e7',
+                                    feature='mention_text.enabled', check_upgrade=True)
     capsule_report = os.environ.get('NICE_HOME_CAPSULE_COMPAT_REPORT')
     if capsule_report:
         check_direct_store_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android),

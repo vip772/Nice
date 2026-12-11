@@ -27,8 +27,10 @@ public final class MentionExtensionFeature {
     private final boolean all;
     private final boolean hidden;
     private final String command;
-    private MentionExtensionFeature(FeatureContext context, Application application) throws Exception {
+    private final TextMentionRouting textRouting;
+    private MentionExtensionFeature(FeatureContext context, Application application, TextMentionRouting textRouting) throws Exception {
         this.context = context;
+        this.textRouting = textRouting;
         access = new HostReflection(context, application.getClassLoader());
         api = new WeChatMentionApi(context, access);
         reader = new MessageSnapshot.Reader(context, access, api.messageType());
@@ -39,10 +41,13 @@ public final class MentionExtensionFeature {
         ui = FeatureUi.open(context, application);
     }
     public static void install(FeatureContext context, Application application) throws Exception {
+        install(context, application, new TextMentionRouting());
+    }
+    public static void install(FeatureContext context, Application application, TextMentionRouting textRouting) throws Exception {
         if (!context.setting(MentionExtensionSettings.ALL) && !context.setting(MentionExtensionSettings.HIDDEN) &&
                 !context.setting(MentionExtensionSettings.EMOJI) && !context.setting(MentionExtensionSettings.HIGHLIGHT) &&
                 !context.setting(MentionExtensionSettings.NOTICE) && !context.setting(MentionExtensionSettings.AVATAR)) return;
-        MentionExtensionFeature runtime = new MentionExtensionFeature(context, application);
+        MentionExtensionFeature runtime = new MentionExtensionFeature(context, application, textRouting);
         runtime.install();
     }
     private void install() throws Exception {
@@ -51,7 +56,10 @@ public final class MentionExtensionFeature {
         EmojiMentions emoji = context.setting(MentionExtensionSettings.EMOJI)
                 ? new EmojiMentions(context, access, api, ui) : null;
         if (emoji != null) emoji.installDownstream();
-        if (all || hidden) installHidden();
+        if (all || hidden) {
+            installHidden();
+            textRouting.installProvenance(context, api.messageType().getClassLoader());
+        }
         MentionNotices notices = context.setting(MentionExtensionSettings.NOTICE)
                 ? new MentionNotices(context, api) : null;
         if (notices != null) notices.install();
@@ -90,7 +98,7 @@ public final class MentionExtensionFeature {
             }
             if (emoji != null && emoji.inScope()) return emoji.insert(call, message);
             if (scope == null && message.group() && message.direction() == 1 && message.type() == 1) {
-                Long replaced = replace(message);
+                Long replaced = textRouting.automatic(message.talker(), message.content()) ? null : replace(message);
                 if (replaced != null) return replaced;
             }
             return call.proceed();
@@ -99,6 +107,7 @@ public final class MentionExtensionFeature {
         if (all || hidden || context.setting(MentionExtensionSettings.HIGHLIGHT) || context.setting(MentionExtensionSettings.AVATAR) ||
                 context.setting(MentionExtensionSettings.NOTICE))
             new MentionRendering(context, access, api, reader, ui).install();
+        if (all) textRouting.ownCommand(context, command);
     }
     private void installHidden() throws Exception {
         Method route = access.method(access.type("com.tencent.mm.pluginsdk.model.app.k0"), "U",
