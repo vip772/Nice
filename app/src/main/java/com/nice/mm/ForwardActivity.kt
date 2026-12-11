@@ -46,6 +46,9 @@ class ForwardActivity : ComponentActivity() {
     private val main = Handler(Looper.getMainLooper())
     private val avatars = ForwardAvatarLoader()
     private val voice = ForwardVoicePlayer()
+    private var waveformSource by mutableStateOf<ParcelFileDescriptor?>(null)
+    private var waveformDurationMs by mutableIntStateOf(0)
+    private var waveformPeaks by mutableStateOf<FloatArray?>(null)
     private var voiceBusy by mutableStateOf(false)
     private var capsuleOnly by mutableStateOf(false)
     private var voicePreviewOnly by mutableStateOf(false)
@@ -118,6 +121,7 @@ class ForwardActivity : ComponentActivity() {
         pendingEdit = null; editSpec = null
         pendingSelection = null; switchingPage = false
         voiceBusy = false; playbackActions = false; savedVoicePath = ""; voiceInfo = VoicePlaybackInfo(); voice.clear()
+        clearWaveform()
         choices.clear(); selected = emptySet()
         main.removeCallbacks(timeout)
     }
@@ -128,6 +132,7 @@ class ForwardActivity : ComponentActivity() {
         pendingEdit = null; editSpec = null
         pendingSelection = null; switchingPage = true
         voiceBusy = false; playbackActions = false; savedVoicePath = ""; voiceInfo = VoicePlaybackInfo(); voice.clear()
+        clearWaveform()
         choices.clear(); selected = emptySet(); expected = -1
         ready = false; failed = false; status = "正在载入…"
         request(0)
@@ -228,7 +233,33 @@ class ForwardActivity : ComponentActivity() {
         status = data.getString("status").orEmpty().take(256)
         if (voicePreviewOnly && data.containsKey("voiceInfo")) voiceInfo = VoicePlaybackInfo.read(data.getBundle("voiceInfo"))
         if (playbackActions) savedVoicePath = data.getString("savedVoicePath").orEmpty().take(4096)
-        if (audio != null) voice.load(audio, data.getInt("duration", 0), autoPlay = !voicePreviewOnly)
+        if (audio != null) {
+            clearWaveform()
+            if (voicePreviewOnly) {
+                waveformDurationMs = data.getInt("duration", 0).coerceAtLeast(0)
+                waveformSource = VoiceWaveform.openIndependentSource(audio)
+            }
+            voice.load(audio, data.getInt("duration", 0), autoPlay = !voicePreviewOnly)
+        }
+    }
+
+    private fun clearWaveform() {
+        val source = waveformSource
+        waveformSource = null
+        waveformDurationMs = 0
+        waveformPeaks = null
+        runCatching { source?.close() }
+    }
+
+    private fun completeWaveform(source: ParcelFileDescriptor, peaks: FloatArray?) {
+        if (waveformSource !== source) {
+            runCatching { source.close() }
+            return
+        }
+        waveformSource = null
+        waveformDurationMs = 0
+        waveformPeaks = peaks
+        runCatching { source.close() }
     }
 
     private fun voiceAction(code: Int) {
@@ -360,6 +391,8 @@ class ForwardActivity : ComponentActivity() {
                 ) {
                     if (ready && kind == P.KIND_VOICE && voicePreviewOnly) {
                         VoicePlaybackPanel(voice, voiceInfo, status, voiceBusy, playbackActions, savedVoicePath,
+                            waveformSource = waveformSource, waveformDurationMs = waveformDurationMs,
+                            waveformPeaks = waveformPeaks, onWaveformDecoded = ::completeWaveform,
                             onSave = { voiceAction(P.SAVE_PLAYBACK) }, onForward = { voiceAction(P.FORWARD_PLAYBACK) })
                     } else Column(
                         modifier = Modifier.padding(20.dp),
@@ -519,6 +552,7 @@ class ForwardActivity : ComponentActivity() {
         choices.clear(); selected = emptySet()
         main.removeCallbacksAndMessages(null)
         avatars.close()
+        clearWaveform()
         voice.close()
     }
     override fun onResume() { super.onResume(); if (session.check()) voice.visible(true) }

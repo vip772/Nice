@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.text.format.Formatter
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -11,16 +12,27 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -33,6 +45,8 @@ import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
@@ -41,8 +55,27 @@ import kotlin.math.roundToInt
 @Composable
 internal fun VoicePlaybackPanel(
     player: ForwardVoicePlayer, info: VoicePlaybackInfo, status: String, busy: Boolean,
-    playbackActions: Boolean, savedPath: String, onSave: () -> Unit, onForward: () -> Unit,
+    playbackActions: Boolean, savedPath: String,
+    waveformSource: android.os.ParcelFileDescriptor?, waveformDurationMs: Int, waveformPeaks: FloatArray?,
+    onWaveformDecoded: (android.os.ParcelFileDescriptor, FloatArray?) -> Unit,
+    onSave: () -> Unit, onForward: () -> Unit,
 ) {
+    LaunchedEffect(waveformSource, waveformDurationMs) {
+        val source = waveformSource ?: return@LaunchedEffect
+        var peaks: FloatArray? = null
+        try {
+            peaks = withContext(Dispatchers.IO) {
+                val workerContext = currentCoroutineContext()
+                VoiceWaveform.decode(source, waveformDurationMs) { workerContext.isActive }
+            }
+        } catch (cancel: CancellationException) {
+            throw cancel
+        } catch (_: Exception) {
+            // Waveform analysis is optional; playback remains usable when the platform decoder rejects a format.
+        } finally {
+            onWaveformDecoded(source, peaks)
+        }
+    }
     val colors = MaterialTheme.colorScheme
     val actual = info.actualMs.takeIf { it > 0 } ?: player.duration.takeIf { player.prepared } ?: 0
     val comparable = info.declaredMs > 0 && actual > 0
@@ -84,7 +117,7 @@ internal fun VoicePlaybackPanel(
                     style = MaterialTheme.typography.bodySmall)
             }
             if (actionBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            PlaybackTransport(player, busy)
+            PlaybackTransport(player, busy, waveformPeaks)
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)) {
                 ForwardVoicePlayer.RATES.forEach { (rate, label) ->
@@ -173,23 +206,130 @@ private fun PlaybackDurationStatus(mismatch: Boolean?) {
 }
 
 @Composable
-private fun PlaybackTransport(player: ForwardVoicePlayer, busy: Boolean) {
+private fun PlaybackTransport(player: ForwardVoicePlayer, busy: Boolean, waveform: FloatArray?) {
     val duration = player.duration
     var drag by remember(duration) { mutableFloatStateOf(-1f) }
-    val shown = if (drag >= 0) (drag * duration).roundToInt() else player.position
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        FilledTonalButton(onClick = player::toggle, enabled = player.prepared && !busy,
-            contentPadding = PaddingValues(horizontal = 10.dp)) { Text(if (player.playing) "暂停" else "播放") }
-        Text(clock(shown), style = MaterialTheme.typography.labelMedium)
-        Slider(value = if (duration > 0) (shown.toFloat() / duration).coerceIn(0f, 1f) else 0f,
-            onValueChange = { drag = it }, onValueChangeFinished = {
-                if (drag >= 0) player.seekTo((drag * duration).roundToInt())
-                drag = -1f
-            }, enabled = player.prepared && duration > 0 && !busy, modifier = Modifier.weight(1f))
-        Text(knownTime(duration), style = MaterialTheme.typography.labelMedium)
+    val fraction = if (drag >= 0f) drag else if (duration > 0) player.position.toFloat() / duration else 0f
+    val shown = if (drag >= 0f) (drag * duration).roundToInt() else player.position
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        modifier = Modifier.fillMaxWidth().height(82.dp),
+        shape = RoundedCornerShape(48.dp),
+        color = colors.surfaceContainerHigh,
+        border = BorderStroke(1.dp, colors.outlineVariant),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            IconButton(onClick = player::toggle, enabled = player.prepared && !busy, modifier = Modifier.size(48.dp)) {
+                Icon(
+                    imageVector = if (player.playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                    contentDescription = if (player.playing) "暂停" else "播放",
+                )
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                PlaybackWaveform(waveform, fraction, Modifier.fillMaxWidth().height(28.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(clock(shown), Modifier.widthIn(min = 32.dp), style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1, softWrap = false)
+                    SeekTrack(
+                        modifier = Modifier.weight(1f),
+                        progress = fraction,
+                        enabled = player.prepared && duration > 0 && !busy,
+                        onValueChange = { drag = it },
+                        onValueChangeFinished = {
+                            if (drag >= 0f && duration > 0) player.seekTo((drag * duration).roundToInt())
+                            drag = -1f
+                        },
+                    )
+                    Text(knownTime(duration), Modifier.widthIn(min = 32.dp), style = MaterialTheme.typography.labelSmall,
+                        textAlign = TextAlign.End, maxLines = 1, softWrap = false)
+                }
+            }
+        }
     }
 }
+
+@Composable
+private fun PlaybackWaveform(values: FloatArray?, progress: Float, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    Canvas(modifier) {
+        val centerY = size.height / 2f
+        val data = values?.takeIf { it.isNotEmpty() }
+        if (data == null) {
+            drawLine(colors.outlineVariant, Offset(0f, centerY), Offset(size.width, centerY), 1.dp.toPx())
+            return@Canvas
+        }
+        val slot = size.width / data.size
+        val stroke = minOf(slot * .55f, 2.dp.toPx()).coerceAtLeast(1.dp.toPx())
+        data.forEachIndexed { index, amplitude ->
+            val halfHeight = (amplitude.coerceIn(0f, 1f) * size.height * .48f)
+            if (halfHeight > 0f) {
+                val x = (index + .5f) * slot
+                val color = if (index.toFloat() / data.size <= progress) colors.primary
+                    else colors.onSurfaceVariant.copy(alpha = .7f)
+                drawLine(color, Offset(x, centerY - halfHeight), Offset(x, centerY + halfHeight),
+                    strokeWidth = stroke, cap = StrokeCap.Round)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SeekTrack(
+    modifier: Modifier,
+    progress: Float,
+    enabled: Boolean,
+    onValueChange: (Float) -> Unit,
+    onValueChangeFinished: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val currentOnValueChange by rememberUpdatedState(onValueChange)
+    val currentOnValueChangeFinished by rememberUpdatedState(onValueChangeFinished)
+    val fraction = progress.coerceIn(0f, 1f)
+    Box(
+        modifier = modifier.height(32.dp)
+            .semantics {
+                progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f)
+                if (enabled) setProgress { value ->
+                    currentOnValueChange(value.coerceIn(0f, 1f))
+                    currentOnValueChangeFinished()
+                    true
+                }
+            }
+            .pointerInput(enabled) {
+                if (!enabled) return@pointerInput
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false)
+                    val width = size.width.toFloat()
+                    if (width <= 0f) return@awaitEachGesture
+                    currentOnValueChange((down.position.x / width).coerceIn(0f, 1f))
+                    down.consume()
+                    try {
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                            if (!change.pressed) break
+                            currentOnValueChange((change.position.x / width).coerceIn(0f, 1f))
+                            change.consume()
+                        }
+                    } finally {
+                        currentOnValueChangeFinished()
+                    }
+                }
+            },
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            val centerY = size.height / 2f
+            val stroke = 3.dp.toPx()
+            drawLine(colors.outlineVariant, Offset(0f, centerY), Offset(size.width, centerY), stroke, StrokeCap.Round)
+            drawLine(colors.primary, Offset(0f, centerY), Offset(size.width * fraction, centerY), stroke, StrokeCap.Round)
+        }
+    }
+}
+
 
 @Composable
 private fun PlaybackTakeoverSwitch(modifier: Modifier) {
