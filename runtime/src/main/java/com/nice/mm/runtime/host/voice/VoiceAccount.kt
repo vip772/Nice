@@ -1,0 +1,28 @@
+package com.nice.mm.runtime.host.voice
+
+import com.nice.mm.core.host.HostNotReadyException
+import com.nice.mm.core.host.HostReflection
+import java.lang.reflect.Method
+import java.lang.reflect.Modifier
+
+/** One account identity per voice feature generation; no shared account state. */
+internal class VoiceAccount private constructor(private val getter: Method, val id: String) {
+    fun isCurrent() = read(getter) == id
+
+    companion object {
+        fun capture(loader: ClassLoader): VoiceAccount {
+            val getter = HostReflection.findMethod(Class.forName("b41.y1", false, loader), "u")
+            check(Modifier.isStatic(getter.modifiers) && getter.returnType == String::class.java)
+            return VoiceAccount(getter, read(getter) ?: throw HostNotReadyException())
+        }
+
+        private fun read(getter: Method): String? = try {
+            (HostReflection.invoke(getter, null) as String?)?.takeIf(String::isNotBlank)
+        } catch (failure: Exception) {
+            // WeChat 3180 main process: y1.u -> b0.c -> gp0.m.c, which throws b41.c before login.
+            val type = failure.javaClass
+            if (type.name != "b41.c" || type.classLoader !== getter.declaringClass.classLoader) throw failure
+            null
+        }
+    }
+}

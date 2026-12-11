@@ -14,7 +14,6 @@ import android.widget.Toast
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.VoicePreviewSettings as S
 import com.nice.mm.core.feature.VoicePlaybackTakeoverSettings as T
-import com.nice.mm.core.host.HostNotReadyException
 import com.nice.mm.core.host.HostReflection
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.runtime.config.ForwardPickerProtocol as P
@@ -64,9 +63,7 @@ class VoicePreviewRuntime private constructor(
     }
     private val loader = application.classLoader
     private val source = VoicePreviewSource(loader)
-    private val self = HostReflection.findMethod(Class.forName("b41.y1", false, loader), "u")
-    private val account = (HostReflection.invoke(self, null) as? String)
-        ?.takeIf(String::isNotBlank) ?: throw HostNotReadyException()
+    private val account = VoiceAccount.capture(loader)
     private val ui = ForwardUi(feature, application)
     private val main = VoiceMainQueue(feature, ::active, ::retryClosedPlayback)
     private val busy = AtomicBoolean()
@@ -98,7 +95,7 @@ class VoicePreviewRuntime private constructor(
     private fun active() = !closed && feature.isActive
     private fun sameAccount(): Boolean {
         if (!active()) return false
-        if (HostReflection.invoke(self, null) == account) return true
+        if (account.isCurrent()) return true
         feature.requestReinstallation()
         return false
     }
@@ -286,7 +283,7 @@ class VoicePreviewRuntime private constructor(
             if (!current()) return null
             if (source.messageId(next.message) != next.id) return Result("语音消息已变化，请关闭后重试", info)
             audio.cleanup()
-            val input = source.playback(next.message, account)
+            val input = source.playback(next.message, account.id)
             info = input.info
             val file = input.file ?: return Result(input.status, info)
             val modified = file.lastModified()
@@ -343,7 +340,7 @@ class VoicePreviewRuntime private constructor(
     }
     private fun original(next: Operation, prepared: Prepared): File {
         check(valid(next) && source.messageId(next.message) == next.id)
-        val current = source.playback(next.message, account)
+        val current = source.playback(next.message, account.id)
         check(current.file == prepared.file && prepared.unchanged()) { "Prepared voice source changed" }
         return prepared.file
     }

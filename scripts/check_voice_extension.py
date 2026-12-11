@@ -115,7 +115,7 @@ public class PlaybackParams {
     fixtures['android/media/MediaPlayer.java'] = """package android.media;
 public class MediaPlayer {
  public static volatile MediaPlayer last;
- public int prepareCalls,starts,speedStarts,pauses,position; public boolean released,rejectSpeed; public float speed=1f;
+ public int prepareCalls,starts,speedStarts,pauses,position,positionReads; public boolean released,rejectSpeed; public float speed=1f;
  public MediaPlayer(){last=this;}
  public void setDataSource(java.io.FileDescriptor descriptor)throws java.io.IOException {
   if(!descriptor.valid())throw new java.io.IOException("closed descriptor");
@@ -128,7 +128,7 @@ public class MediaPlayer {
  public void setOnCompletionListener(OnCompletionListener listener){}
  public void setOnErrorListener(OnErrorListener listener){}
  public void prepareAsync(){prepareCalls++;} public void completePreparation(){prepared.onPrepared(this);}
- public int getDuration(){return 2320;} public int getCurrentPosition(){return position;}
+ public int getDuration(){return 2320;} public int getCurrentPosition(){positionReads++;return position;}
  public void start(){starts++;} public void pause(){pauses++;} public void seekTo(int value){position=value;}
  public void release(){released=true;}
  public PlaybackParams getPlaybackParams(){return new PlaybackParams().setSpeed(speed);}
@@ -196,6 +196,12 @@ public class SilkCodec {
     fixtures['com/nice/mm/runtime/VoiceTransferRuntimeChecks.java'] = (
         ROOT/'scripts/fixtures/voice/VoiceTransferRuntimeChecks.java').read_text()
     fixtures['fixture/DensityHooks.java'] = (ROOT/'scripts/fixtures/dpi/DensityHooks.java').read_text()
+    # WeChat 3180 b41.y1.u() can throw the account gate's exact exception before config storage is available.
+    fixtures['b41/c.java'] = 'package b41;public final class c extends RuntimeException {}'
+    key = 'b41/y1.java'
+    fixtures[key] = fixtures[key].replace('public static String u(){return current;}',
+        'public static volatile RuntimeException failure;public static String u(){'
+        'RuntimeException pending=failure;if(pending!=null)throw pending;return current;}')
     return fixtures
 
 def check_stable_playback_surface():
@@ -210,6 +216,9 @@ def check_stable_playback_surface():
     assert 'Text("关闭")' not in panel and 'Text("保存")' in panel and 'Text("转发")' in panel
     assert 'BackHandler { finish() }' in screen and 'onClick = { finish() }' in screen
     assert 'private var failed by mutableStateOf(false)' in screen and '(!playbackWindow || ready || failed)' in screen
+    transport = panel.split('private fun PlaybackTransport(', 1)[1].split('private fun SeekTrack(', 1)[0]
+    assert 'heightIn(min = 52.dp)' in transport and 'shape = MaterialTheme.shapes.small' in transport
+    assert 'val scrolling = player.playing && drag < 0f' in transport and 'player.waveformPosition(' in transport
     print('PASS playback source contract: one duration slot, no preparation-only geometry, manual actions and real error/dismissal preserved')
 
 

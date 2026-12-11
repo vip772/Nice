@@ -11,10 +11,10 @@ import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.FeatureInvocation
 import com.nice.mm.core.feature.MultiVoiceForwardSettings
 import com.nice.mm.core.feature.MultiVoiceMergeSettings
-import com.nice.mm.core.host.HostNotReadyException
 import com.nice.mm.core.host.HostReflection
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.runtime.host.HostEnvironment
+import com.nice.mm.runtime.host.voice.VoiceAccount
 import com.nice.mm.runtime.host.voice.VoiceMainQueue
 import com.nice.mm.runtime.host.voice.VoicePreviewSource
 import java.lang.ref.WeakReference
@@ -41,9 +41,7 @@ class VoiceTransferRuntime private constructor(
     }
     private val loader = application.classLoader
     private val source = VoicePreviewSource(loader)
-    private val self = HostReflection.findMethod(Class.forName("b41.y1", false, loader), "u")
-    private val account = (HostReflection.invoke(self, null) as? String)?.takeIf(String::isNotBlank)
-        ?: throw HostNotReadyException()
+    private val account = VoiceAccount.capture(loader)
     private val main = VoiceMainQueue(context, ::active)
     private val ui = ForwardUi(context, application)
     private val files = VoiceTransferFiles(context, application) { operation?.let(::valid) == true }
@@ -61,7 +59,7 @@ class VoiceTransferRuntime private constructor(
     private fun active() = !closed && context.isActive
     private fun sameAccount(): Boolean {
         if (!active()) return false
-        if (HostReflection.invoke(self, null) == account) return true
+        if (account.isCurrent()) return true
         context.requestReinstallation()
         return false
     }

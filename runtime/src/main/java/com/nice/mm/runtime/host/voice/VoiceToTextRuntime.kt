@@ -8,7 +8,6 @@ import android.view.View
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.FeatureInvocation
 import com.nice.mm.core.feature.VoiceToTextSettings as S
-import com.nice.mm.core.host.HostNotReadyException
 import com.nice.mm.core.host.HostReflection
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import java.lang.ref.WeakReference
@@ -46,20 +45,17 @@ class VoiceToTextRuntime private constructor(
         val convert = method("com.tencent.mm.ui.chatting.component.vo", "b", native,
             Boolean::class.javaPrimitiveType!!, Int::class.javaPrimitiveType!!,
             Int::class.javaPrimitiveType!!, Int::class.javaPrimitiveType!!)
-        val self = method("b41.y1", "u")
         init {
             check(binding.returnType == Void.TYPE && !Modifier.isStatic(binding.modifiers))
             check(msgId.returnType == Long::class.javaPrimitiveType && send.returnType == Int::class.javaPrimitiveType)
             check(converted.returnType == Boolean::class.javaPrimitiveType && queued.returnType == Boolean::class.javaPrimitiveType)
             check(Modifier.isStatic(downloaded.modifiers) && downloaded.returnType == Boolean::class.javaPrimitiveType)
             check(convert.returnType == Void.TYPE && !Modifier.isStatic(convert.modifiers))
-            check(Modifier.isStatic(self.modifiers) && self.returnType == String::class.java)
         }
     }
     private data class Candidate(val root: WeakReference<View>, val chat: Any, val message: Any, val id: Long)
     private val bridge = Bridge(application.classLoader)
-    private val account = (HostReflection.invoke(bridge.self, null) as? String)
-        ?.takeIf(String::isNotBlank) ?: throw HostNotReadyException()
+    private val account = VoiceAccount.capture(application.classLoader)
     private val chats = feature.setting(S.CHATS).split('|').filter(String::isNotEmpty).toHashSet()
     private val gate = VoiceToTextGate()
     private val queue = ArrayDeque<Candidate>()
@@ -73,7 +69,7 @@ class VoiceToTextRuntime private constructor(
     private fun active() = !closed && feature.isActive
     private fun sameAccount(): Boolean {
         if (!active()) return false
-        if (HostReflection.invoke(bridge.self, null) == account) return true
+        if (account.isCurrent()) return true
         feature.requestReinstallation()
         return false
     }

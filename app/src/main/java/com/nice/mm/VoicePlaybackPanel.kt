@@ -2,6 +2,7 @@ package com.nice.mm
 
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.SystemClock
 import android.text.format.Formatter
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -45,8 +46,6 @@ import java.util.Date
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
@@ -56,26 +55,9 @@ import kotlin.math.roundToInt
 internal fun VoicePlaybackPanel(
     player: ForwardVoicePlayer, info: VoicePlaybackInfo, status: String, busy: Boolean,
     playbackActions: Boolean, savedPath: String,
-    waveformSource: android.os.ParcelFileDescriptor?, waveformDurationMs: Int, waveformPeaks: FloatArray?,
-    onWaveformDecoded: (android.os.ParcelFileDescriptor, FloatArray?) -> Unit,
+    waveformPeaks: FloatArray?, waveformUnavailable: Boolean,
     onSave: () -> Unit, onForward: () -> Unit,
 ) {
-    LaunchedEffect(waveformSource, waveformDurationMs) {
-        val source = waveformSource ?: return@LaunchedEffect
-        var peaks: FloatArray? = null
-        try {
-            peaks = withContext(Dispatchers.IO) {
-                val workerContext = currentCoroutineContext()
-                VoiceWaveform.decode(source, waveformDurationMs) { workerContext.isActive }
-            }
-        } catch (cancel: CancellationException) {
-            throw cancel
-        } catch (_: Exception) {
-            // Waveform analysis is optional; playback remains usable when the platform decoder rejects a format.
-        } finally {
-            onWaveformDecoded(source, peaks)
-        }
-    }
     val colors = MaterialTheme.colorScheme
     val actual = info.actualMs.takeIf { it > 0 } ?: player.duration.takeIf { player.prepared } ?: 0
     val comparable = info.declaredMs > 0 && actual > 0
@@ -117,7 +99,7 @@ internal fun VoicePlaybackPanel(
                     style = MaterialTheme.typography.bodySmall)
             }
             if (actionBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            PlaybackTransport(player, busy, waveformPeaks)
+            PlaybackTransport(player, busy, waveformPeaks, waveformUnavailable)
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)) {
                 ForwardVoicePlayer.RATES.forEach { (rate, label) ->
@@ -206,20 +188,28 @@ private fun PlaybackDurationStatus(mismatch: Boolean?) {
 }
 
 @Composable
-private fun PlaybackTransport(player: ForwardVoicePlayer, busy: Boolean, waveform: FloatArray?) {
+private fun PlaybackTransport(player: ForwardVoicePlayer, busy: Boolean, waveform: FloatArray?, unavailable: Boolean) {
     val duration = player.duration
     var drag by remember(duration) { mutableFloatStateOf(-1f) }
     val fraction = if (drag >= 0f) drag else if (duration > 0) player.position.toFloat() / duration else 0f
     val shown = if (drag >= 0f) (drag * duration).roundToInt() else player.position
+    val scrolling = player.playing && drag < 0f && waveform != null && duration > 0
+    val frameTime = remember { mutableLongStateOf(0L) }
+    LaunchedEffect(scrolling) {
+        if (scrolling) while (true) {
+            // Only the waveform draw reads this state; no per-frame MediaPlayer or layout calls.
+            withFrameNanos { frameTime.longValue = SystemClock.uptimeMillis() }
+        }
+    }
     val colors = MaterialTheme.colorScheme
     Surface(
-        modifier = Modifier.fillMaxWidth().height(82.dp),
-        shape = RoundedCornerShape(48.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+        shape = MaterialTheme.shapes.small,
         color = colors.surfaceContainerHigh,
         border = BorderStroke(1.dp, colors.outlineVariant),
     ) {
         Row(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 6.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -230,7 +220,12 @@ private fun PlaybackTransport(player: ForwardVoicePlayer, busy: Boolean, wavefor
                 )
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                PlaybackWaveform(waveform, fraction, Modifier.fillMaxWidth().height(28.dp))
+                if (unavailable) Text("波形不可用", color = colors.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                else PlaybackWaveform(waveform, Modifier.fillMaxWidth().height(16.dp)) {
+                    if (drag >= 0f || duration <= 0) fraction
+                    else player.waveformPosition(frameTime.longValue) / duration
+                }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(clock(shown), Modifier.widthIn(min = 32.dp), style = MaterialTheme.typography.labelSmall,
                         maxLines = 1, softWrap = false)
@@ -253,26 +248,28 @@ private fun PlaybackTransport(player: ForwardVoicePlayer, busy: Boolean, wavefor
 }
 
 @Composable
-private fun PlaybackWaveform(values: FloatArray?, progress: Float, modifier: Modifier = Modifier) {
+private fun PlaybackWaveform(values: FloatArray?, modifier: Modifier, progress: () -> Float) {
     val colors = MaterialTheme.colorScheme
     Canvas(modifier) {
         val centerY = size.height / 2f
-        val data = values?.takeIf { it.isNotEmpty() }
-        if (data == null) {
-            drawLine(colors.outlineVariant, Offset(0f, centerY), Offset(size.width, centerY), 1.dp.toPx())
-            return@Canvas
-        }
-        val slot = size.width / data.size
-        val stroke = minOf(slot * .55f, 2.dp.toPx()).coerceAtLeast(1.dp.toPx())
-        data.forEachIndexed { index, amplitude ->
-            val halfHeight = (amplitude.coerceIn(0f, 1f) * size.height * .48f)
-            if (halfHeight > 0f) {
-                val x = (index + .5f) * slot
-                val color = if (index.toFloat() / data.size <= progress) colors.primary
-                    else colors.onSurfaceVariant.copy(alpha = .7f)
-                drawLine(color, Offset(x, centerY - halfHeight), Offset(x, centerY + halfHeight),
-                    strokeWidth = stroke, cap = StrokeCap.Round)
-            }
+        drawLine(colors.outlineVariant, Offset(0f, centerY), Offset(size.width, centerY), 1.dp.toPx())
+        val data = values ?: return@Canvas
+        // Scroll the real PCM envelope past the center; only a small viewport is drawn.
+        val visible = minOf(32, data.size)
+        val slot = size.width / visible
+        val cursor = progress().coerceIn(0f, 1f) * data.size - .5f
+        val first = (cursor - visible / 2f).toInt().coerceAtLeast(0)
+        val last = (cursor + visible / 2f).toInt().coerceAtMost(data.lastIndex)
+        val stroke = minOf(slot * .55f, 2.dp.toPx())
+        val future = colors.onSurfaceVariant.copy(alpha = .7f)
+        for (index in first..last) {
+            val halfHeight = data[index] * size.height * .43f
+            if (halfHeight <= 0f) continue
+            val x = size.width / 2f + (index - cursor) * slot
+            if (x !in stroke / 2f..size.width - stroke / 2f) continue
+            drawLine(if (index <= cursor) colors.primary else future,
+                Offset(x, centerY - halfHeight), Offset(x, centerY + halfHeight),
+                strokeWidth = stroke, cap = StrokeCap.Round)
         }
     }
 }
@@ -290,7 +287,7 @@ private fun SeekTrack(
     val currentOnValueChangeFinished by rememberUpdatedState(onValueChangeFinished)
     val fraction = progress.coerceIn(0f, 1f)
     Box(
-        modifier = modifier.height(32.dp)
+        modifier = modifier.height(28.dp)
             .semantics {
                 progressBarRangeInfo = ProgressBarRangeInfo(fraction, 0f..1f)
                 if (enabled) setProgress { value ->
@@ -325,7 +322,8 @@ private fun SeekTrack(
             val centerY = size.height / 2f
             val stroke = 3.dp.toPx()
             drawLine(colors.outlineVariant, Offset(0f, centerY), Offset(size.width, centerY), stroke, StrokeCap.Round)
-            drawLine(colors.primary, Offset(0f, centerY), Offset(size.width * fraction, centerY), stroke, StrokeCap.Round)
+            if (fraction > 0f) drawLine(colors.primary, Offset(0f, centerY), Offset(size.width * fraction, centerY),
+                stroke, StrokeCap.Round)
         }
     }
 }

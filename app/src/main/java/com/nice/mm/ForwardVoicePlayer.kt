@@ -4,6 +4,7 @@ import android.media.MediaPlayer
 import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
+import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableFloatStateOf
@@ -31,6 +32,7 @@ internal class ForwardVoicePlayer : AutoCloseable {
     var rate by mutableFloatStateOf(1f); private set
     var rateUnavailable by mutableStateOf(false); private set
     private var appliedRate = 1f
+    private var sampledAtMs = 0L
     private var visible = true
     private var autoPlay = true
     private val timeout = Runnable { if (!prepared) fail() }
@@ -38,10 +40,22 @@ internal class ForwardVoicePlayer : AutoCloseable {
         override fun run() {
             val media = player ?: return
             if (!playing || !visible || !prepared) return
-            try { position = media.currentPosition.coerceIn(0, duration) }
+            try { samplePosition(media) }
             catch (_: RuntimeException) { fail(); return }
-            main.postDelayed(this, 250)
+            main.postDelayed(this, POSITION_INTERVAL_MS)
         }
+    }
+
+    private fun samplePosition(media: MediaPlayer) {
+        position = media.currentPosition.coerceIn(0, duration)
+        sampledAtMs = SystemClock.uptimeMillis()
+    }
+
+    /** Draw-only interpolation between the existing player ticks; never touches MediaPlayer. */
+    fun waveformPosition(nowMs: Long): Float {
+        if (!playing) return position.toFloat()
+        val elapsed = (nowMs - sampledAtMs).coerceIn(0L, POSITION_INTERVAL_MS)
+        return (position + elapsed * appliedRate).coerceAtMost(duration.toFloat())
     }
 
     private inner class SourceRequest(descriptor: ParcelFileDescriptor) : Runnable, AutoCloseable {
@@ -109,7 +123,11 @@ internal class ForwardVoicePlayer : AutoCloseable {
         if (!prepared || RATES.none { it.first == next }) return
         rate = next
         rateUnavailable = false
-        if (playing) player?.let(::applyRate)
+        if (playing) player?.let { media ->
+            applyRate(media)
+            main.removeCallbacks(tick)
+            tick.run()
+        }
     }
     // On a prepared MediaPlayer, assigning non-zero speed also starts playback.
     private fun applyRate(media: MediaPlayer): Boolean {
@@ -129,20 +147,24 @@ internal class ForwardVoicePlayer : AutoCloseable {
         try {
             val media = player ?: return
             if (!applyRate(media)) media.start()
+            sampledAtMs = SystemClock.uptimeMillis()
             playing = true; main.removeCallbacks(tick); main.post(tick)
         }
         catch (_: RuntimeException) { fail() }
     }
     fun pause() {
-        if (playing) try { player?.pause() } catch (_: RuntimeException) { }
+        if (playing) try { player?.let { it.pause(); samplePosition(it) } } catch (_: RuntimeException) { }
         playing = false
         main.removeCallbacks(tick)
     }
     fun visible(value: Boolean) { visible = value; if (!value) pause() }
     fun seekTo(value: Int) {
         if (!prepared) return
-        try { position = value.coerceIn(0, duration); player?.seekTo(position) }
-        catch (_: RuntimeException) { fail() }
+        try {
+            position = value.coerceIn(0, duration)
+            sampledAtMs = SystemClock.uptimeMillis()
+            player?.seekTo(position)
+        } catch (_: RuntimeException) { fail() }
     }
     fun clear() {
         main.removeCallbacksAndMessages(null)
@@ -160,6 +182,7 @@ internal class ForwardVoicePlayer : AutoCloseable {
     }
     override fun close() { closed = true; visible = false; clear() }
     companion object {
+        private const val POSITION_INTERVAL_MS = 250L
         val RATES = listOf(0.5f to "0.5×", 0.75f to "0.75×", 1f to "1.0×", 1.5f to "1.5×", 2f to "2.0×")
         private val SOURCES = ThreadPoolExecutor(1, 1, 10, TimeUnit.SECONDS, ArrayBlockingQueue(1),
             { task -> Thread(task, "Nice-forward-voice") }, ThreadPoolExecutor.AbortPolicy()).apply {

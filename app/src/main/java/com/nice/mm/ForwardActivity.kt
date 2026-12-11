@@ -46,9 +46,9 @@ class ForwardActivity : ComponentActivity() {
     private val main = Handler(Looper.getMainLooper())
     private val avatars = ForwardAvatarLoader()
     private val voice = ForwardVoicePlayer()
-    private var waveformSource by mutableStateOf<ParcelFileDescriptor?>(null)
-    private var waveformDurationMs by mutableIntStateOf(0)
+    private var waveformRequest: VoiceWaveform.Request? = null
     private var waveformPeaks by mutableStateOf<FloatArray?>(null)
+    private var waveformUnavailable by mutableStateOf(false)
     private var voiceBusy by mutableStateOf(false)
     private var capsuleOnly by mutableStateOf(false)
     private var voicePreviewOnly by mutableStateOf(false)
@@ -234,32 +234,28 @@ class ForwardActivity : ComponentActivity() {
         if (voicePreviewOnly && data.containsKey("voiceInfo")) voiceInfo = VoicePlaybackInfo.read(data.getBundle("voiceInfo"))
         if (playbackActions) savedVoicePath = data.getString("savedVoicePath").orEmpty().take(4096)
         if (audio != null) {
+            val duration = data.getInt("duration", 0)
             clearWaveform()
             if (voicePreviewOnly) {
-                waveformDurationMs = data.getInt("duration", 0).coerceAtLeast(0)
-                waveformSource = VoiceWaveform.openIndependentSource(audio)
+                waveformRequest = VoiceWaveform.request(audio, duration, main, ::completeWaveform)
+                waveformUnavailable = waveformRequest == null
             }
-            voice.load(audio, data.getInt("duration", 0), autoPlay = !voicePreviewOnly)
+            voice.load(audio, duration, autoPlay = !voicePreviewOnly)
         }
     }
 
     private fun clearWaveform() {
-        val source = waveformSource
-        waveformSource = null
-        waveformDurationMs = 0
+        waveformRequest?.close()
+        waveformRequest = null
         waveformPeaks = null
-        runCatching { source?.close() }
+        waveformUnavailable = false
     }
 
-    private fun completeWaveform(source: ParcelFileDescriptor, peaks: FloatArray?) {
-        if (waveformSource !== source) {
-            runCatching { source.close() }
-            return
-        }
-        waveformSource = null
-        waveformDurationMs = 0
+    private fun completeWaveform(request: VoiceWaveform.Request, peaks: FloatArray?) {
+        if (waveformRequest !== request) return
+        waveformRequest = null
         waveformPeaks = peaks
-        runCatching { source.close() }
+        waveformUnavailable = peaks == null
     }
 
     private fun voiceAction(code: Int) {
@@ -391,8 +387,7 @@ class ForwardActivity : ComponentActivity() {
                 ) {
                     if (ready && kind == P.KIND_VOICE && voicePreviewOnly) {
                         VoicePlaybackPanel(voice, voiceInfo, status, voiceBusy, playbackActions, savedVoicePath,
-                            waveformSource = waveformSource, waveformDurationMs = waveformDurationMs,
-                            waveformPeaks = waveformPeaks, onWaveformDecoded = ::completeWaveform,
+                            waveformPeaks = waveformPeaks, waveformUnavailable = waveformUnavailable,
                             onSave = { voiceAction(P.SAVE_PLAYBACK) }, onForward = { voiceAction(P.FORWARD_PLAYBACK) })
                     } else Column(
                         modifier = Modifier.padding(20.dp),

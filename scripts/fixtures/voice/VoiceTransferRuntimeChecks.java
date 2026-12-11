@@ -319,6 +319,52 @@ public final class VoiceTransferRuntimeChecks {
         }finally{b41.y1.current="fixture-account";failUnhookTarget=null;}
         System.out.println("PASS actual unhook failure retains each feature's subscription charge / blocks reopen / retries, and account WAITING/resource-free recovery");
     }
+    static void coldAccountRecovery() throws Throwable {
+        var owners = List.of(FORWARD, MERGE, VoiceExtensionRuntimeChecks.PREVIEW,
+            VoicePlaybackChecks.TAP, VoiceExtensionRuntimeChecks.TEXT);
+        try (var s = new Session(false)) {
+            register(s);
+            for (var def : FeatureDefinitions.all()) if (def.id().equals(VoicePlaybackChecks.TAP)) {
+                s.registry.register(def, c -> com.nice.mm.runtime.features.voice.VoicePreviewFeature.install(c, s.app));
+            }
+            for (String owner : owners) s.values.put(owner + ".enabled", true);
+            b41.y1.failure = new b41.c();
+            s.apply();
+            for (String owner : owners) {
+                check("WAITING".equals(s.registry.states().get(owner)), owner + " awaits the account gate: " + s.registry.states());
+                check(VoiceExtensionRuntimeChecks.charged(s, "handles", owner) == 0 &&
+                    VoiceExtensionRuntimeChecks.charged(s, "cacheBytes", owner) == 0, "No inactive admission for " + owner);
+            }
+            check(s.registry.waitingForHost() && nativeHooks.isEmpty() && s.errors.isEmpty(), "Normal startup is not a lifecycle error");
+            b41.y1.failure = null;
+            s.apply();
+            for (String owner : owners) VoiceExtensionRuntimeChecks.enabled(s, owner);
+
+            // Invalidate a live takeover generation when the same native gate closes. Never swallow the native tap.
+            b41.y1.failure = new b41.c();
+            var row = new View(new Activity());
+            row.setTag(new com.tencent.mm.ui.chatting.viewitems.ps());
+            var original = new AtomicInteger();
+            VoicePlaybackChecks.tap(com.tencent.mm.ui.chatting.viewitems.bq.class, row,
+                VoiceExtensionRuntimeChecks.message(101, "friend"), original);
+            s.apply(); settle(s); s.apply();
+            check(original.get() == 1 && "WAITING".equals(s.registry.states().get(VoicePlaybackChecks.TAP)),
+                "A closed account gate allows native playback and invalidates its generation");
+            check(s.errors.isEmpty(), "The native gate must not be reported during tap invalidation");
+            b41.y1.failure = null;
+            s.apply(); VoiceExtensionRuntimeChecks.enabled(s, VoicePlaybackChecks.TAP);
+        } finally { b41.y1.failure = null; }
+        try (var s = new Session(false)) {
+            register(s);
+            var unexpected = new IllegalStateException("tested non-account failure");
+            b41.y1.failure = unexpected;
+            s.values.put(FORWARD + ".enabled", true);
+            s.apply();
+            check("FAILED".equals(s.registry.states().get(FORWARD)) && s.errors.contains(unexpected) && nativeHooks.isEmpty(),
+                "An unrelated account-read failure still reports and rolls back");
+        } finally { b41.y1.failure = null; }
+        System.out.println("PASS real voice installers: exact b41.c awaits login without error/resources, later installs, tap invalidation passes through, other errors remain FAILED");
+    }
     static void cancelUpload() throws Throwable {
         try(var s=new Session(false)) {
             s.enable();s.healthy();Path source=Path.of(System.getProperty("nice.install.files"),"cancel-upload.silk");Files.write(source,new byte[]{1,2,3});
@@ -339,6 +385,6 @@ public final class VoiceTransferRuntimeChecks {
         System.out.println("PASS per-operation cancellation before queued upload constructor and after constructor/before native network; no late sends and registered voice rollback");
     }
     public static void main(String[] args) throws Throwable {
-        deferredDiskCleanup();transitionsAndSharing();sharedAdapter();multiBusiness();admissionAndDeferredClose();existingConsumers();cleanupFailureAndAccounts();cancelUpload();
+        coldAccountRecovery();deferredDiskCleanup();transitionsAndSharing();sharedAdapter();multiBusiness();admissionAndDeferredClose();existingConsumers();cleanupFailureAndAccounts();cancelUpload();
     }
 }
