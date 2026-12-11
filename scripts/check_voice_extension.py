@@ -123,9 +123,10 @@ public class MediaPlayer {
  public interface OnPreparedListener{void onPrepared(MediaPlayer p);}
  public interface OnCompletionListener{void onCompletion(MediaPlayer p);}
  public interface OnErrorListener{boolean onError(MediaPlayer p,int what,int extra);}
- private OnPreparedListener prepared;
+ private OnPreparedListener prepared; private OnCompletionListener completed;
  public void setOnPreparedListener(OnPreparedListener listener){prepared=listener;}
- public void setOnCompletionListener(OnCompletionListener listener){}
+ public void setOnCompletionListener(OnCompletionListener listener){completed=listener;}
+ public void completePlayback(){completed.onCompletion(this);}
  public void setOnErrorListener(OnErrorListener listener){}
  public void prepareAsync(){prepareCalls++;} public void completePreparation(){prepared.onPrepared(this);}
  public int getDuration(){return 2320;} public int getCurrentPosition(){positionReads++;return position;}
@@ -216,10 +217,15 @@ def check_stable_playback_surface():
     assert 'Text("关闭")' not in panel and 'Text("保存")' in panel and 'Text("转发")' in panel
     assert 'BackHandler { finish() }' in screen and 'onClick = { finish() }' in screen
     assert 'private var failed by mutableStateOf(false)' in screen and '(!playbackWindow || ready || failed)' in screen
-    transport = panel.split('private fun PlaybackTransport(', 1)[1].split('private fun SeekTrack(', 1)[0]
+    transport = panel.split('private fun PlaybackTransport(', 1)[1].split('private val voiceBeatProfile', 1)[0]
     assert 'heightIn(min = 52.dp)' in transport and 'shape = MaterialTheme.shapes.small' in transport
-    assert 'val scrolling = player.playing && drag < 0f' in transport and 'player.waveformPosition(' in transport
-    print('PASS playback source contract: one duration slot, no preparation-only geometry, manual actions and real error/dismissal preserved')
+    playing_gate = transport.split('if (player.playing) {', 1)[1].split('                }\n                Row', 1)[0]
+    assert 'VoicePlaybackBeat(' in playing_gate and 'Text("波形不可用"' in playing_gate
+    assert transport.count('VoicePlaybackBeat(') == 1 and 'Canvas(' not in transport
+    beat = panel.split('private fun VoicePlaybackBeat(', 1)[1].split('private fun SeekTrack(', 1)[0]
+    assert 'player.waveformPosition(' in beat and 'val x = (index + .5f) * step' in beat
+    assert 'Offset(x, center - half), Offset(x, center + half)' in beat
+    print('PASS playback source contract: playing-only fixed-axis beat without idle space; duration, actions and dismissal preserved')
 
 
 def main():

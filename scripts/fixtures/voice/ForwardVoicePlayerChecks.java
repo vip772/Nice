@@ -8,6 +8,7 @@ import com.nice.mm.ForwardVoicePlayer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
+import static com.nice.mm.VoicePlaybackPanelKt.voiceBeatLevel;
 import static com.nice.mm.runtime.ForwardChecks.*;
 
 /** Actual player logic with the documented MediaPlayer callbacks and start/speed contract. */
@@ -25,7 +26,20 @@ public final class ForwardVoicePlayerChecks {
             Thread.sleep(1);
         }
     }
+    private static void beatLevels() {
+        var envelope = new float[]{0f, .25f, 1f, 0f};
+        check(voiceBeatLevel(envelope, 0f) == 0f && voiceBeatLevel(envelope, 1f) == 0f,
+                "The real silent ends remain silent");
+        check(voiceBeatLevel(envelope, .375f) == .5f && voiceBeatLevel(envelope, .625f) == 1f,
+                "Quiet and loud PCM peaks produce different vertical levels");
+        check(Math.abs(voiceBeatLevel(envelope, .5f) - Math.sqrt(.625f)) < 1e-6,
+                "Neighboring PCM levels interpolate continuously between bins");
+        var shortClip = new float[]{.25f};
+        check(voiceBeatLevel(shortClip, 0f) == .5f && voiceBeatLevel(shortClip, 1f) == .5f,
+                "A one-bin recording does not invent motion");
+    }
     public static void main(String[] ignored) throws Throwable {
+        beatLevels();
         var clip = Files.createTempFile(Path.of(System.getProperty("nice.install.files")), "player", ".amr").toFile();
         try (var player = new ForwardVoicePlayer()) {
             onUi(() -> player.load(ParcelFileDescriptor.open(clip, ParcelFileDescriptor.MODE_READ_ONLY), 2000, false));
@@ -60,12 +74,15 @@ public final class ForwardVoicePlayerChecks {
             });
             check(first.starts == 1 && player.getRateUnavailable() && player.getRate() == 1.5f,
                     "A failed speed change falls back to the applied rate and reports it");
+            onUi(first::completePlayback);
+            check(!player.getPlaying() && player.getPosition() == 0 && first.position == 0,
+                    "Natural completion exits the playing-only beat state and resets progress");
             onUi(() -> player.load(ParcelFileDescriptor.open(clip, ParcelFileDescriptor.MODE_READ_ONLY), 2000, true));
             var favorite = ready(first);
             check(first.released && favorite.starts == 1 && player.getPlaying(), "Existing favorite/forward preview retains autoplay");
         } finally { Files.deleteIfExists(clip.toPath()); }
         check(MediaPlayer.last.released && ParcelFileDescriptor.opened.get() == 0 && Handler.pending() == 0,
                 "Window close releases the player, descriptor and callbacks");
-        System.out.println("PASS real app player manual playback, capped speed-aware waveform clock, seek/pause, favorite autoplay and cleanup; Android media body is a double");
+        System.out.println("PASS real app player manual playback, PCM beat levels, capped speed-aware clock, seek/pause/completion, favorite autoplay and cleanup; Android media body is a double");
     }
 }

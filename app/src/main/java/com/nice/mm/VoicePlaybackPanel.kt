@@ -50,6 +50,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 @Composable
 internal fun VoicePlaybackPanel(
@@ -193,14 +194,6 @@ private fun PlaybackTransport(player: ForwardVoicePlayer, busy: Boolean, wavefor
     var drag by remember(duration) { mutableFloatStateOf(-1f) }
     val fraction = if (drag >= 0f) drag else if (duration > 0) player.position.toFloat() / duration else 0f
     val shown = if (drag >= 0f) (drag * duration).roundToInt() else player.position
-    val scrolling = player.playing && drag < 0f && waveform != null && duration > 0
-    val frameTime = remember { mutableLongStateOf(0L) }
-    LaunchedEffect(scrolling) {
-        if (scrolling) while (true) {
-            // Only the waveform draw reads this state; no per-frame MediaPlayer or layout calls.
-            withFrameNanos { frameTime.longValue = SystemClock.uptimeMillis() }
-        }
-    }
     val colors = MaterialTheme.colorScheme
     Surface(
         modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
@@ -220,11 +213,10 @@ private fun PlaybackTransport(player: ForwardVoicePlayer, busy: Boolean, wavefor
                 )
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                if (unavailable) Text("波形不可用", color = colors.onSurfaceVariant,
-                    style = MaterialTheme.typography.labelSmall, maxLines = 1)
-                else PlaybackWaveform(waveform, Modifier.fillMaxWidth().height(16.dp)) {
-                    if (drag >= 0f || duration <= 0) fraction
-                    else player.waveformPosition(frameTime.longValue) / duration
+                if (player.playing) {
+                    if (waveform != null && duration > 0) VoicePlaybackBeat(waveform, player, duration, drag)
+                    else if (unavailable) Text("波形不可用", color = colors.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelSmall, maxLines = 1)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(clock(shown), Modifier.widthIn(min = 32.dp), style = MaterialTheme.typography.labelSmall,
@@ -247,29 +239,43 @@ private fun PlaybackTransport(player: ForwardVoicePlayer, busy: Boolean, wavefor
     }
 }
 
+// Fixed relative heights, not fabricated frequency bands. Only the real voice level animates them.
+private val voiceBeatProfile = floatArrayOf(
+    .30f, .48f, .39f, .62f, .52f, .76f, .63f, .87f, .74f, 1f,
+    .79f, .91f, .67f, .78f, .54f, .65f, .41f, .52f, .33f,
+)
+
+/** Interpolate between PCM envelope bin centers to avoid stepping at the sample boundaries. */
+internal fun voiceBeatLevel(envelope: FloatArray, progress: Float): Float {
+    val cursor = (progress * envelope.size - .5f).coerceIn(0f, envelope.lastIndex.toFloat())
+    val left = cursor.toInt()
+    val right = minOf(left + 1, envelope.lastIndex)
+    return sqrt(envelope[left] + (envelope[right] - envelope[left]) * (cursor - left))
+}
+
 @Composable
-private fun PlaybackWaveform(values: FloatArray?, modifier: Modifier, progress: () -> Float) {
-    val colors = MaterialTheme.colorScheme
-    Canvas(modifier) {
-        val centerY = size.height / 2f
-        drawLine(colors.outlineVariant, Offset(0f, centerY), Offset(size.width, centerY), 1.dp.toPx())
-        val data = values ?: return@Canvas
-        // Scroll the real PCM envelope past the center; only a small viewport is drawn.
-        val visible = minOf(32, data.size)
-        val slot = size.width / visible
-        val cursor = progress().coerceIn(0f, 1f) * data.size - .5f
-        val first = (cursor - visible / 2f).toInt().coerceAtLeast(0)
-        val last = (cursor + visible / 2f).toInt().coerceAtMost(data.lastIndex)
-        val stroke = minOf(slot * .55f, 2.dp.toPx())
-        val future = colors.onSurfaceVariant.copy(alpha = .7f)
-        for (index in first..last) {
-            val halfHeight = data[index] * size.height * .43f
-            if (halfHeight <= 0f) continue
-            val x = size.width / 2f + (index - cursor) * slot
-            if (x !in stroke / 2f..size.width - stroke / 2f) continue
-            drawLine(if (index <= cursor) colors.primary else future,
-                Offset(x, centerY - halfHeight), Offset(x, centerY + halfHeight),
-                strokeWidth = stroke, cap = StrokeCap.Round)
+private fun VoicePlaybackBeat(envelope: FloatArray, player: ForwardVoicePlayer, duration: Int, drag: Float) {
+    val frameTime = remember { mutableLongStateOf(0L) }
+    val followsPlayback = drag < 0f
+    LaunchedEffect(followsPlayback) {
+        // Leaving the playing-only branch removes this effect and the entire Canvas.
+        if (followsPlayback) while (true) {
+            withFrameNanos { frameTime.longValue = SystemClock.uptimeMillis() }
+        }
+    }
+    val color = MaterialTheme.colorScheme.primary
+    Canvas(Modifier.fillMaxWidth().height(16.dp)) {
+        val progress = if (followsPlayback) player.waveformPosition(frameTime.longValue) / duration else drag
+        val level = voiceBeatLevel(envelope, progress)
+        if (level == 0f) return@Canvas
+        val step = size.width / voiceBeatProfile.size
+        val stroke = minOf(step * .55f, 2.dp.toPx())
+        val center = size.height / 2f
+        val height = (center - stroke / 2f) * level
+        for (index in voiceBeatProfile.indices) {
+            val x = (index + .5f) * step
+            val half = height * voiceBeatProfile[index]
+            drawLine(color, Offset(x, center - half), Offset(x, center + half), strokeWidth = stroke, cap = StrokeCap.Round)
         }
     }
 }
