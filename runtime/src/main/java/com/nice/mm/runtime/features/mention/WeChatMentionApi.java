@@ -73,6 +73,41 @@ final class WeChatMentionApi implements MentionNotices.Gateway {
         refreshAccount();
         return MentionPolicy.recipients(directory.get().members(talker), self);
     }
+    record EmojiRecipients(String account, java.lang.ref.WeakReference<Object> database, List<String> members) { }
+    record EmojiRoster(EmojiRecipients recipients, com.nice.mm.runtime.host.HostDirectory.EmojiNames names) { }
+
+    EmojiRoster emojiRoster(String talker) throws Exception {
+        var host = directory.get();
+        String account = host.account();
+        Object db = host.databaseIdentity();
+        var members = MentionPolicy.completeRecipients(host.members(talker), account);
+        if (members.isEmpty()) throw new IllegalStateException("Empty emoji roster");
+        var names = host.emojiMemberNames(db, talker, members, this::requireActive);
+        checkEmojiIdentity(host, account, db);
+        return new EmojiRoster(new EmojiRecipients(account, new java.lang.ref.WeakReference<>(db), members), names);
+    }
+
+    List<String> emojiRecipients(String talker, EmojiRecipients roster, int[] indexes) throws Exception {
+        var host = directory.get();
+        Object db = roster.database().get();
+        checkEmojiIdentity(host, roster.account(), db);
+        List<String> current = MentionPolicy.completeRecipients(host.members(talker), roster.account());
+        checkEmojiIdentity(host, roster.account(), db);
+        if (indexes == null) return current; // The explicit all action is independent of displayed search results.
+        List<String> chosen = com.nice.mm.runtime.config.EmojiChoiceProtocol.selected(roster.members(), indexes);
+        return java.util.Set.copyOf(current).containsAll(chosen) ? chosen : List.of();
+    }
+
+    private void checkEmojiIdentity(com.nice.mm.runtime.host.HostDirectory host, String account, Object db) throws Exception {
+        requireActive();
+        if (db == null || !account.equals(host.account()) || db != host.databaseIdentity())
+            throw new IllegalStateException("Emoji roster identity changed");
+    }
+
+    private void requireActive() {
+        if (!context.isActive()) throw new java.util.concurrent.RejectedExecutionException("Emoji generation closed");
+    }
+
     List<String> readyMembers(String talker) {
         Room room = rooms.get(talker);
         return room != null && room.expires() > android.os.SystemClock.elapsedRealtime() ? room.members() : List.of();

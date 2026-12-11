@@ -123,25 +123,36 @@ final class EmojiMentions {
             Object[] arguments = new Object[call.argumentCount()];
             for (int i = 0; i < arguments.length; i++) arguments[i] = call.argument(i);
             boolean accepted = ui.post(() -> {
-                boolean shown = ui.choices("发送表情", new String[]{"普通发送", "艾特发送（最多499位其他成员）"}, index -> {
-                    if (index == 0) resume(receiver, arguments, talker, List.of(), gameReplay);
-                    else {
-                        try { context.submit(() -> {
-                            try {
-                                List<String> members = api.members(talker);
-                                if (members.isEmpty()) { ui.notice("未取得当前账号或群成员，未发送"); return; }
-                                if (!ui.post(() -> resume(receiver, arguments, talker, members, gameReplay)))
-                                    ui.notice("发送队列已满，未发送，请重试");
-                            } catch (Exception failure) { context.report(failure); ui.notice("读取群成员失败，未发送"); }
-                        }); } catch (java.util.concurrent.RejectedExecutionException full) { ui.notice("发送队列已满，未发送，请重试"); }
-                    }
-                });
+                boolean shown = ui.emojiChoices(() -> {
+                    var roster = api.emojiRoster(talker);
+                    var recipients = roster.recipients();
+                    return new FeatureUi.EmojiRoster(roster.names().labels(), roster.names().aliases(),
+                            indexes -> sendToMembers(receiver, arguments, talker, recipients, indexes, gameReplay));
+                }, () -> resume(receiver, arguments, talker, List.of(), gameReplay));
                 if (!shown) ui.notice("未找到可用聊天窗口，表情未发送，请重试");
             });
             if (!accepted) return call.proceed();
             return null;
         });
     }
+    private void sendToMembers(Object receiver, Object[] args, String talker, WeChatMentionApi.EmojiRecipients roster,
+                               int[] indexes, GameEmojiReplay.Token gameReplay) {
+        try {
+            context.submit(() -> {
+                try {
+                    List<String> users = api.emojiRecipients(talker, roster, indexes);
+                    if (users.isEmpty()) { ui.notice("群成员选择已失效，表情未发送，请重试"); return; }
+                    if (!ui.post(() -> resume(receiver, args, talker, users, gameReplay)))
+                        ui.notice("发送队列已满，未发送，请重试");
+                } catch (Exception failure) {
+                    if (!context.isActive()) return;
+                    context.report(failure);
+                    ui.notice("账号或群成员已变化，或超过艾特上限，表情未发送");
+                }
+            });
+        } catch (java.util.concurrent.RejectedExecutionException full) { ui.notice("发送队列已满，未发送，请重试"); }
+    }
+
     private void resume(Object receiver, Object[] args, String talker, List<String> users,
                         GameEmojiReplay.Token gameReplay) {
         if (!context.isActive()) return;

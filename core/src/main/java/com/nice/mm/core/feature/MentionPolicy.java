@@ -29,7 +29,15 @@ public final class MentionPolicy {
         String body = content.substring(command.length()).stripLeading();
         return body.isBlank() ? "\u200B" : body;
     }
+    public static final int MAX_RECIPIENTS = 499;
     public static List<String> recipients(Collection<String> members, String self) {
+        return recipients(members, self, false);
+    }
+    /** Explicit all-members actions must not silently replace the roster with a prefix. */
+    public static List<String> completeRecipients(Collection<String> members, String self) {
+        return recipients(members, self, true);
+    }
+    private static List<String> recipients(Collection<String> members, String self, boolean complete) {
         if (self.isBlank()) return List.of();
         LinkedHashSet<String> result = new LinkedHashSet<>();
         for (String member : members) {
@@ -37,7 +45,8 @@ public final class MentionPolicy {
                     member.equals("weixin") || member.equals("filehelper")) continue;
             if (!validId(member)) throw new IllegalArgumentException("Invalid recipient");
             result.add(member);
-            if (result.size() == 499) break;
+            if (!complete && result.size() == MAX_RECIPIENTS) break;
+            if (result.size() > MAX_RECIPIENTS) throw new IllegalArgumentException("Emoji mention roster capacity");
         }
         return List.copyOf(result);
     }

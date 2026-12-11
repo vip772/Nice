@@ -9,6 +9,9 @@ import android.os.Looper;
 import android.os.ResultReceiver;
 import com.nice.mm.core.config.ConfigSchema;
 import com.nice.mm.core.feature.*;
+import com.nice.mm.core.lifecycle.SharedTasks;
+import com.nice.mm.core.lifecycle.TaskOwner;
+import com.nice.mm.runtime.host.HostDirectory;
 import com.nice.mm.runtime.features.gameemoji.GameEmojiFeature;
 import com.nice.mm.runtime.features.mention.MentionExtensionFeature;
 import com.nice.mm.runtime.host.gameemoji.GameEmojiHost;
@@ -19,21 +22,29 @@ import io.github.libxposed.api.XposedInterface;
 import java.lang.reflect.*;
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
+import static com.nice.mm.runtime.config.EmojiChoiceProtocol.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import static com.nice.mm.runtime.PaymentInstallationBudgetChecks.*;
 
 /** Real registry, game/mention installers, shared runtime and receiver transport; JVM platform bodies. */
 public final class GameEmojiChecks {
     static void check(boolean value, String label) { if (!value) throw new AssertionError(label); }
-    static Method sender() throws Exception {
+    static Method sender() throws NoSuchMethodException {
         return b0.class.getMethod("sj", String.class, EmojiInfo.class, com.tencent.mm.storage.e9.class,
                 com.tencent.mm.plugin.msg.MsgIdTalker.class, p95.d.class, int.class);
     }
     static Object[] arguments(EmojiInfo emoji, String talker) { return new Object[]{talker, emoji, null, null, null, 0}; }
     static void dispatch(Object receiver, Object[] args) {
+        try { invoke(sender(), receiver, args, values -> { b0.original(values); return null; }); }
+        catch (NoSuchMethodException error) { throw new AssertionError(error); }
+    }
+    private static Object invoke(Method target, Object receiver, Object[] args, Function<Object[], Object> original) {
         try {
-            var hook = nativeHooks.get(sender());
-            if (hook == null) { b0.original(args); return; }
+            var hook = nativeHooks.get(target);
+            if (hook == null) return original.apply(args);
             int[] calls = {0};
             var chain = (XposedInterface.Chain) Proxy.newProxyInstance(GameEmojiChecks.class.getClassLoader(),
                     new Class<?>[]{XposedInterface.Chain.class}, (self, method, values) -> switch (method.getName()) {
@@ -41,11 +52,11 @@ public final class GameEmojiChecks {
                         case "getArgs" -> Arrays.asList(args);
                         case "proceed", "proceedWith" -> {
                             check(++calls[0] == 1, "Host at most once per invocation");
-                            b0.original((Object[])values[values.length - 1]); yield null;
+                            yield original.apply((Object[])values[values.length - 1]);
                         }
                         default -> throw new AssertionError(method);
                     });
-            hook.intercept(chain);
+            return hook.intercept(chain);
         } catch (RuntimeException | Error error) { throw error; }
         catch (Throwable error) { throw new AssertionError(error); }
     }
@@ -56,7 +67,7 @@ public final class GameEmojiChecks {
         return emoji;
     }
     static void reset() {
-        b0.sends = 0; b0.last = null; b0.failing = false; b0.entry = GameEmojiChecks::dispatch;
+        b0.sends = 0; b0.last = null; b0.failing = false; b0.trace = null; b0.entry = GameEmojiChecks::dispatch;
         Context.launched = null; Context.launches = 0; Context.failLaunch = false;
     }
     static void result(EmojiInfo emoji, int type, int value) {
@@ -228,10 +239,144 @@ public final class GameEmojiChecks {
         try(var s=new Session()) {
             s.mention(true);s.mode(false,true);s.resume();var emoji=emoji(2);s.send(emoji,"room@chatroom");Handler.drain();
             s.reply("game_reply").send(4,null);Handler.drain();var reply=s.reply("choice");
-            s.mode(false,false);reply.send(0,null);Handler.drain();
-            check(b0.sends==1,"Game disable after choice preserves mention's already-owned send");result(emoji,2,4);
+            var picker = new Picker(reply); picker.attach(); reply.send(LOAD, null); settle(s);
+            check(picker.codes.equals(List.of(ROSTER)), "Game replay enters the same member picker");
+            s.mode(false,false); picker.select(0); settle(s);
+            check(b0.sends==1,"Game disable after choice preserves mention's already-owned selected send");result(emoji,2,4);
         }
         System.out.println("PASS real game/emoji-mention installers and async selectors: both install/close orders, one send, replay token propagation and ownership transfer on game close");
     }
-    public static void main(String[] args) throws Exception {fixedAndDetection();selectionAndCancel();failuresAndLifecycle();mentions();}
+    private static final String ROOM = "room@chatroom";
+    private static final String SELF = "fixture-account";
+    private static final List<String> MEMBERS = List.of(SELF, "wxid_a", "wxid_b", "wxid_c", "wxid_a", "notify@all");
+    private static TaskOwner mentionTasks(Session session) throws Exception {
+        var shared = (SharedTasks) field(session.services, RuntimeServices.class, "tasks");
+        synchronized (shared) {
+            return (TaskOwner)((Map<?,?>)field(shared, SharedTasks.class, "owners")).get(MentionExtensionSettings.ID);
+        }
+    }
+    private static void settle(Session session) throws Exception {
+        Handler.drain();
+        var tasks = mentionTasks(session);
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(4);
+        while (tasks.size() != 0 && System.nanoTime() < deadline) Thread.sleep(2);
+        check(tasks.size() == 0, "Mention worker actually exited");
+        Handler.drain();
+    }
+    private static final class Picker extends ResultReceiver {
+        final ResultReceiver reply;
+        final List<Integer> codes = new CopyOnWriteArrayList<>();
+        Bundle roster;
+        Picker(ResultReceiver reply) { super(null); this.reply = reply; }
+        @Override protected void onReceiveResult(int code, Bundle data) {
+            if (code == ROSTER) roster = data;
+            codes.add(code);
+        }
+        void attach() {
+            var data = new Bundle(); data.putParcelable("dismiss", this);
+            reply.send(ATTACHED, data);
+        }
+        void select(int... indexes) {
+            var data = new Bundle(); data.putIntArray(INDEXES, indexes);
+            reply.send(SELECTED, data);
+        }
+    }
+    private static Picker openPicker(Session s) {
+        int launches = Context.launches, sends = b0.sends;
+        s.send(emoji(0), ROOM); Handler.drain();
+        check(Context.launches == launches + 1 && b0.sends == sends
+                && Context.launched.getIntExtra(VERSION_EXTRA, 0) == VERSION, "Versioned choice before original send");
+        var picker = new Picker(s.reply("choice")); picker.attach();
+        return picker;
+    }
+    private static Picker loadPicker(Session s, int expected) throws Exception {
+        var picker = openPicker(s); picker.reply.send(LOAD, null); settle(s);
+        check(picker.codes.equals(List.of(ROSTER)) && picker.roster.keySet().equals(Set.of(LABELS, ALIASES)),
+                "Only display labels and aliases cross the bridge");
+        check(picker.roster.getStringArray(LABELS).length == expected
+                && picker.roster.getStringArray(ALIASES).length == expected, "Complete projected roster size");
+        return picker;
+    }
+    static void memberSelections() throws Exception {
+        var oldMembers = HostDirectory.memberIds;
+        HostDirectory.memberIds = MEMBERS;
+        try (var s = new Session()) {
+            s.mention(true); s.resume(); settle(s);
+            var inserted = new ArrayList<List<String>>();
+            var insert = com.tencent.mm.storage.f9.class.getMethod("Bb", com.tencent.mm.storage.e9.class, boolean.class);
+            b0.trace = args -> {
+                check(Looper.myLooper() == Looper.getMainLooper(), "Native send resumes on main");
+                var row = new com.tencent.mm.storage.e9();
+                row.field_talker = (String)args[0]; row.field_type = 47; row.field_isSend = 1;
+                invoke(insert, new com.tencent.mm.storage.f9(), new Object[]{row, true}, values -> {
+                    inserted.add(MentionPolicy.users(((com.tencent.mm.storage.e9)values[0]).G)); return (long)b0.sends;
+                });
+            };
+            int loads = HostDirectory.emojiLoads.get();
+            var ordinary = openPicker(s); ordinary.reply.send(ORDINARY, null); settle(s);
+            check(inserted.equals(List.of(List.of())) && HostDirectory.emojiLoads.get() == loads, "Ordinary sends without querying roster or adding mentions");
+
+            var selected = loadPicker(s, 3);
+            HostDirectory.memberIds = List.of(SELF, "wxid_c", "wxid_b", "wxid_a");
+            selected.select(2, 0); selected.select(1); settle(s);
+            check(inserted.get(1).equals(List.of("wxid_c", "wxid_a")) && b0.sends == 2,
+                    "Only checked indexes mapped against original order; no duplicate send");
+            var all = loadPicker(s, 3);
+            HostDirectory.memberIds = List.of(SELF, "wxid_d", "wxid_b", "filehelper");
+            all.reply.send(ALL, null); all.reply.send(ALL, null); settle(s);
+            check(inserted.get(2).equals(List.of("wxid_d", "wxid_b")) && b0.sends == 3,
+                    "All sends fresh eligible membership in native order");
+
+            var cancel = loadPicker(s, 2);
+            cancel.reply.send(CANCEL, null); cancel.select(0); settle(s);
+            openPicker(s).reply.send(SELECTED, null); settle(s); // Old app result cannot silently become all.
+            for (int[] indexes : new int[][]{ {}, {0, 0}, {2} }) {
+                loadPicker(s, 2).select(indexes); settle(s);
+            }
+            var departed = loadPicker(s, 2);
+            HostDirectory.memberIds = List.of(SELF, "wxid_b"); departed.select(0); settle(s);
+            var switched = loadPicker(s, 1);
+            HostDirectory.emojiAccount = "another-account"; switched.reply.send(ALL, null); settle(s);
+            check(s.errors.size() == 1 && b0.sends == 3, "Cancel, invalid, departed and switched account never send");
+            s.errors.clear(); HostDirectory.emojiAccount = SELF;
+
+            var full = new ArrayList<String>(); full.add(SELF);
+            for (int i = 0; i < MAX_MEMBERS; i++) full.add("test_member_" + i);
+            HostDirectory.memberIds = full;
+            loadPicker(s, MAX_MEMBERS).reply.send(ALL, null); settle(s);
+            check(b0.sends == 4 && inserted.get(3).equals(full.subList(1, full.size())), "499-member all is not truncated");
+            HostDirectory.memberIds = new ArrayList<>(full); HostDirectory.memberIds.add("over_limit");
+            var over = openPicker(s); over.reply.send(LOAD, null); settle(s);
+            check(over.codes.equals(List.of(LOAD_FAILED)) && s.errors.size() == 1, "Extra recipient rejects instead of partial all");
+            over.reply.send(CANCEL, null); settle(s); s.errors.clear();
+
+            HostDirectory.memberIds = MEMBERS;
+            var release = new CountDownLatch(1);
+            var owner = mentionTasks(s);
+            try {
+                for (int i = 0; i < 4; i++) owner.submit(() -> {
+                    try { release.await(); } catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); }
+                });
+                var saturated = openPicker(s); saturated.reply.send(LOAD, null); Handler.drain();
+                check(saturated.codes.equals(List.of(LOAD_FAILED)), "Shared task refusal fails without blocking or sending");
+                saturated.reply.send(CANCEL, null);
+            } finally { release.countDown(); }
+            settle(s);
+
+            var late = openPicker(s);
+            s.mention(false); // ATTACHED is already posted but not yet dispatched by the handler double.
+            late.reply.send(ALL, null); Handler.drain();
+            check(late.codes.equals(List.of(DISMISS)) && b0.sends == 4 && nativeHooks.isEmpty(),
+                    "Queued attachment dismissed after disable; old callback cannot send");
+            s.mention(true); s.resume();
+            var reopened = openPicker(s); late.reply.send(ORDINARY, null);
+            reopened.reply.send(CANCEL, null); settle(s);
+            check(b0.sends == 4 && inserted.size() == 4, "Old results do not reach the next generation");
+            s.healthy();
+        } finally { HostDirectory.memberIds = oldMembers; HostDirectory.emojiAccount = SELF; b0.trace = null; }
+        System.out.println("PASS member selection through production sender/insertion: ordinary, exact selected, fresh all, cancel/invalid/account/leave, 499 limit, task refusal and late attachment");
+    }
+    public static void main(String[] args) throws Exception {
+        fixedAndDetection(); selectionAndCancel(); failuresAndLifecycle(); mentions(); memberSelections();
+    }
 }

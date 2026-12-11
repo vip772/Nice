@@ -14,6 +14,7 @@ from message_details_fixtures import extend as message_extend
 from swipe_quote_fixtures import extend as swipe_extend
 from forward_fixtures import extend as forward_extend
 from game_emoji_fixtures import extend as game_extend
+from sdk_validation import load_sdk
 
 root = Path(__file__).resolve().parents[1]
 source = root / 'scripts/check_custom_balance.py'
@@ -46,15 +47,20 @@ print('PASS retained 3180 DEX hashes, exact sender/caller and all twelve inherit
 
 
 def run(work):
-    sdk = work / 'sdk'
-    sdk.mkdir(exist_ok=True)
-    cp = ':'.join(map(str, [sdk, *deps]))
-    subprocess.run(['java', '-Xmx640m', '-cp', ':'.join(map(str, libs.glob('*.jar'))),
-                    'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect',
-                    '-jvm-target', '17', '-classpath', cp, '-d', str(sdk), *map(str, kotlin + java)], check=True)
-    subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(sdk), *map(str, java)], check=True)
-    print('PASS current production core/runtime/script SDK/API102 compile', flush=True)
-    cp = ':'.join(map(str, [work, sdk, *deps]))
+    retained = os.environ.get('NICE_GAME_SDK_CLASSES')
+    if retained:
+        sdk, classpath_dependencies = load_sdk(retained)
+    else:
+        sdk = work / 'sdk'
+        sdk.mkdir(exist_ok=True)
+        cp = ':'.join(map(str, [sdk, *deps]))
+        subprocess.run(['java', '-Xmx640m', '-cp', ':'.join(map(str, libs.glob('*.jar'))),
+                        'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect',
+                        '-jvm-target', '17', '-classpath', cp, '-d', str(sdk), *map(str, kotlin + java)], check=True)
+        subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(sdk), *map(str, java)], check=True)
+        print('PASS current production core/runtime/script SDK/API102 compile', flush=True)
+        classpath_dependencies = deps
+    cp = ':'.join(map(str, [work, sdk, *classpath_dependencies]))
     paths = []
     for name, text in fixtures.items():
         path = work / 'fixtures' / name

@@ -33,6 +33,10 @@ android = '{http://schemas.android.com/apk/res/android}'
 for name in ('.GameEmojiActivity', '.EmojiChoiceActivity'):
     node = next(a for a in manifest.findall('application/activity') if a.get(android + 'name') == name)
     assert node.get(android + 'theme') == '@style/Theme.Nice.Choice'
+picker = (app / 'EmojiMemberPicker.kt').read_text()
+assert all(token in picker for token in ('VisibleEmojiMembers = 6', 'LazyColumn(', 'OutlinedTextField(',
+    'remember(labels)', 'enabled = ready && selected.isEmpty()', 'enabled = ready && selected.isNotEmpty()',
+    'imePadding()', 'toggleable(', 'Text("全体")', 'Text("发送")'))
 settings = (app / 'ui/GameEmojiPage.kt').read_text()
 assert 'PaymentChoiceRow(' in settings and 'RadioButton' not in settings
 print('PASS source guards: shared overlay consumers, spaced/wrapping capsules, transparent day/night themes and existing settings dropdown', flush=True)
@@ -55,6 +59,8 @@ java = {
  public static void drain(){while(!tasks.isEmpty())tasks.remove(0).action().run();}}''',
 'android/os/Bundle.java': '''package android.os; public class Bundle {private final java.util.Map<String,Object> values=new java.util.HashMap<>();
  public IBinder getBinder(String k){return (IBinder)values.get(k);}public void putBinder(String k,IBinder v){values.put(k,v);}
+ public void putStringArray(String k,String[] v){values.put(k,v);} public String[] getStringArray(String k){return (String[])values.get(k);}
+ public void putIntArray(String k,int[] v){values.put(k,v);} public int[] getIntArray(String k){return (int[])values.get(k);}
  public void putParcelable(String k,Object v){values.put(k,v);}@SuppressWarnings("unchecked")public <T>T getParcelable(String k){return (T)values.get(k);}}''',
 'android/os/ResultReceiver.java': '''package android.os; public class ResultReceiver {public ResultReceiver(Handler h){}
  protected void onReceiveResult(int c,Bundle b){}public void send(int c,Bundle b){onReceiveResult(c,b);}}''',
@@ -88,7 +94,7 @@ operator fun <T> MutableState<T>.getValue(owner: Any?, property: KProperty<*>): 
 operator fun <T> MutableState<T>.setValue(owner: Any?, property: KProperty<*>, newValue: T) { value = newValue }
 ''',
 'ActivityCompose.kt': '''package androidx.activity.compose
-fun androidx.activity.ComponentActivity.setContent(content: () -> Unit) { content() }
+fun androidx.activity.ComponentActivity.setContent(content: () -> Unit) { com.nice.mm.ChoiceUiChecks.render = content; content() }
 fun BackHandler(onBack: () -> Unit) { com.nice.mm.ChoiceUiChecks.back = onBack }
 ''',
 'Theme.kt': 'package com.nice.mm.ui.theme\nfun NiceTheme(snapshot: com.nice.mm.runtime.host.monet.MonetUiTheme.Snapshot? = null, content: () -> Unit) { content() }\n',
@@ -99,16 +105,31 @@ internal fun CapsuleChoiceOverlay(choices: List<CapsuleChoice>, onSelect: (Int) 
  com.nice.mm.ChoiceUiChecks.cancel = onDismiss
 }
 ''',
+'MemberPicker.kt': '''package com.nice.mm
+internal fun EmojiMemberPicker(labels: Array<String>?, aliases: Array<String>?, failed: Boolean,
+    onAll: () -> Unit, onSend: (IntArray) -> Unit, onDismiss: () -> Unit) {
+ ChoiceUiChecks.labels = labels
+ ChoiceUiChecks.pickerFailed = failed
+ ChoiceUiChecks.all = onAll
+ ChoiceUiChecks.send = onSend
+}
+''',
 'Checks.kt': '''package com.nice.mm
 import android.content.Intent
 import android.os.*
 import com.nice.mm.ui.choice.*
+import com.nice.mm.runtime.config.EmojiChoiceProtocol as P
 
 internal object ChoiceUiChecks {
  var options = emptyList<CapsuleChoice>()
  var select: (Int) -> Unit = {}
  var cancel: () -> Unit = {}
  var back: () -> Unit = {}
+ var render: () -> Unit = {}
+ var labels: Array<String>? = null
+ var pickerFailed = false
+ var all: () -> Unit = {}
+ var send: (IntArray) -> Unit = {}
  class Reply : ResultReceiver(null) {
   val values = mutableListOf<Int>()
   var dismiss: ResultReceiver? = null
@@ -191,6 +212,31 @@ internal object ChoiceUiChecks {
    when(action){0->cancel();1->back();else->dismiss!!.send(0,null)};page.onDestroy();check(values==listOf(-1))
   }
   println("PASS existing mention 0/1 values, handshake 2, duplicate suppression and blank/back/remote cancellation")
+  for(action in 0..3) {
+   val page=EmojiChoiceActivity()
+   val values=mutableListOf<Int>(); var dismiss:ResultReceiver?=null; var picked:IntArray?=null
+   val reply=object:ResultReceiver(null){override fun onReceiveResult(c:Int,b:Bundle?) {
+    if(c==P.ATTACHED)dismiss=b?.getParcelable("dismiss") else {values+=c; picked=b?.getIntArray(P.INDEXES)}
+   }}
+   page.intent=Intent().putExtra("choice",reply).putExtra(P.VERSION_EXTRA,P.VERSION).also {it.extras.putBinder(HostSession.EXTRA,Binder())}
+   page.onCreate(null); val choose=select; choose(P.SELECTED); choose(P.SELECTED); render()
+   check(values==listOf(P.LOAD)&&!page.isFinishing&&labels==null)
+   all();send(intArrayOf(1));check(values==listOf(P.LOAD))
+   val names=Array(8){"member $it"}; val aliases=Array(8){if(it==7) "群备注" else ""}
+   if(action==3) dismiss!!.send(P.LOAD_FAILED,null) else dismiss!!.send(P.ROSTER,Bundle().apply {
+    putStringArray(P.LABELS,names);putStringArray(P.ALIASES,aliases)
+   });render()
+   if(action==3) {check(pickerFailed&&labels==null); all(); send(intArrayOf(1)); check(values.size==1); back()}
+   else {
+    check(labels!!.contentEquals(names)&&!pickerFailed)
+    check(P.matchingRows(names,aliases,"群备注")==listOf(7)&&P.matchingRows(names,aliases,"MEMBER 1")==listOf(1))
+    when(action){0-> {all();all()}; 1-> {send(intArrayOf());send(intArrayOf(7,1));send(intArrayOf(0))}; else->back()}
+   }
+   page.onDestroy();check(values==listOf(P.LOAD, when(action){0->P.ALL;1->P.SELECTED;else->P.CANCEL}))
+   if(action==1)check(picked!!.contentEquals(intArrayOf(7,1)))else check(picked==null)
+  }
+  check(P.displayText("\u200B".repeat(14)).isEmpty())
+  println("PASS member request on At only; search, distinct all/selection, once-only, cancel and load failure")
  }
 }
 '''
@@ -203,7 +249,9 @@ with tempfile.TemporaryDirectory(prefix='nice-choice-ui-') as temporary:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
         sources.append(path)
-    sources.extend([app / 'HostSession.java', root / 'core/src/main/java/com/nice/mm/core/feature/GameEmojiResults.java'])
+    sources.extend([app / 'HostSession.java', root / 'core/src/main/java/com/nice/mm/core/feature/GameEmojiResults.java',
+                    root / 'core/src/main/java/com/nice/mm/core/feature/MentionPolicy.java',
+                    root / 'runtime/src/main/java/com/nice/mm/runtime/config/EmojiChoiceProtocol.java'])
     output = work / 'classes'
     output.mkdir()
     subprocess.run(['javac', '--release', '17', '-d', str(output), *map(str, sources)], check=True)

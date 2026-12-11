@@ -1,6 +1,7 @@
 package com.nice.mm.runtime.host;
 import android.database.Cursor;
 import com.nice.mm.runtime.config.ContactDirectoryProtocol;
+import com.nice.mm.runtime.config.EmojiChoiceProtocol;
 import com.nice.mm.core.host.HostReflection;
 import com.nice.mm.core.host.HostNotReadyException;
 import com.nice.mm.core.realtail.GroupRealNameTailContactProfile;
@@ -1166,6 +1167,48 @@ public final class HostDirectory implements AutoCloseable {
         String value = scalar("SELECT substr(memberlist,1,262145) FROM chatroom WHERE chatroomname=?", talker, 256 * 1024);
         return List.copyOf(Arrays.asList(value.split(";", 1001)));
     }
+    public record EmojiNames(String[] labels, String[] aliases) { }
+    private record MentionContact(String remark, String nickname) { }
+
+    /** Ordered name projection for this room's already validated roster, not a contact export. */
+    public EmojiNames emojiMemberNames(Object db, String group, List<String> ids, Runnable checkOwner) throws Exception {
+        HostEnvironment.requireWorker();
+        if (!isScriptChatroom(group) || group.length() > 512 || ids.isEmpty() || ids.size() > EmojiChoiceProtocol.MAX_MEMBERS)
+            throw new IllegalArgumentException("Emoji roster capacity");
+        var requested = java.util.Set.copyOf(ids);
+        ScriptRoomFields room = readScriptRoom(db, group, true, checkOwner);
+        if (room == null) throw new IllegalStateException("Emoji room unavailable");
+        var groupNames = new java.util.HashMap<String, String>();
+        RoomMemberNames.persistedNames(room.data(), room.members(), room.aligned(), requested, groupNames);
+        var contacts = new java.util.HashMap<String, MentionContact>();
+        int limit = EmojiChoiceProtocol.NAME_CHARS;
+        String sql = "SELECT substr(username,1,257),substr(conRemark,1," + limit + "),substr(nickname,1," + limit +
+                ") FROM rcontact WHERE username IN (" + String.join(",", java.util.Collections.nCopies(ids.size(), "?")) +
+                ") LIMIT " + (ids.size() + 1);
+        try (Cursor cursor = scriptDirectoryCursor(db, sql, ids.toArray(String[]::new), checkOwner)) {
+            while (cursor.moveToNext()) {
+                checkOwner.run();
+                String id = cursor.getString(0);
+                if (!requested.contains(id) || contacts.putIfAbsent(id, new MentionContact(
+                        cursor.getString(1), cursor.getString(2))) != null)
+                    throw new IllegalStateException("Invalid emoji roster contact");
+            }
+        }
+        String[] labels = new String[ids.size()], aliases = new String[ids.size()];
+        for (int i = 0; i < ids.size(); i++) {
+            String id = ids.get(i);
+            MentionContact contact = contacts.get(id);
+            String remark = EmojiChoiceProtocol.displayText(contact == null ? null : contact.remark());
+            String nickname = EmojiChoiceProtocol.displayText(contact == null ? null : contact.nickname());
+            String groupName = EmojiChoiceProtocol.displayText(groupNames.get(id));
+            labels[i] = !remark.isEmpty() ? remark : !groupName.isEmpty() ? groupName
+                    : !nickname.isEmpty() ? nickname : "群成员 " + (i + 1);
+            aliases[i] = groupName + '\n' + remark + '\n' + nickname;
+        }
+        checkScriptRosterDatabase(db, checkOwner);
+        return new EmojiNames(labels, aliases);
+    }
+
     /** Current membership; SQL and retained text are bounded, no Cursor escapes. */
     public List<String> groups() throws Exception {
         HostEnvironment.requireWorker();
