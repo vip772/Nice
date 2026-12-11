@@ -17,7 +17,45 @@ import java.util.Map;
 public final class MentionChecks {
     private MentionChecks() { }
     private static void check(boolean value) { if (!value) throw new AssertionError(); }
+
+    private static void checkHiddenZeroWidth() {
+        String zero = "\u200B";
+        String at = "@" + zero.repeat(14);
+        String body = "保留" + zero + "正文";
+        int one = MentionPolicy.users(MentionPolicy.merge("", List.of("member"))).size();
+        int two = MentionPolicy.users(MentionPolicy.merge("", List.of("member", "other"))).size();
+        checkHidden("native separator", body, at + "\u2005" + body, one, List.of());
+        checkHidden("unseparated nickname at end", body, body + at, one, List.of("联系人备注"));
+        checkHidden("single U+200B before a space", body, "@" + zero + " " + body, one, List.of());
+        checkHidden("bare nickname before punctuation", "，" + body, at + "，" + body, one, List.of());
+        checkHidden("bare nickname before newline", "\n" + body, at + "\n" + body, one, List.of());
+        checkHidden("empty body keeps placeholder", zero, at, one, List.of());
+        checkHidden("two bare mentions", body, at + " " + at + " " + body, two, List.of());
+        String mixed = at + " 保留 @甲\u2005" + body;
+        checkHidden("bare and native together", "保留 " + body, mixed, two, List.of());
+        checkHidden("keep unassigned zero-width text before native mention", at + " 保留 " + body, mixed, one, List.of());
+        checkHidden("native followed by bare", "保留 " + body, "@甲\u2005保留 " + at + " " + body, two, List.of());
+        checkHidden("regular contact-name fallback counts first", at + " " + body, at + " @甲 " + body, one, List.of("甲"));
+        checkHidden("no recipient list", null, at + " " + body, MentionPolicy.users("").size(), List.of());
+        String inline = at + " " + body + MentionPolicy.merge("", List.of("member"));
+        int inlineCount = MentionPolicy.users(MentionPolicy.messageSource(inline)).size();
+        check(inlineCount == one);
+        checkHidden("body source does not authorize the new fallback", null, inline, inlineCount, List.of());
+        checkHidden("standalone zero width is not a mention", null, zero + body, one, List.of());
+        checkHidden("no boundary before visible text", null, at + body, one, List.of());
+        checkHidden("too many unassigned candidates", null, at + " " + at + " " + body, one, List.of());
+        checkHidden("not all recipients matched", null, at + " " + body, two, List.of());
+        checkHidden("still accept native visible nickname with U+200B", body, at + "可见名\u2005" + body,
+                one, List.of());
+        checkHidden("still accept repeated native mention", body, "@甲\u2005@甲\u2005" + body, one, List.of());
+    }
+
+    private static void checkHidden(String label, String expected, String text, int count, List<String> names) {
+        if (!java.util.Objects.equals(expected, MentionPolicy.hidden(text, count, names))) throw new AssertionError(label);
+    }
+
     public static void main(String[] args) throws Exception {
+        checkHiddenZeroWidth();
         for (List<String> users : List.of(List.<String>of(), List.of("self"), List.of("SELF", "SELF"),
                 List.of("self", "other", "other"), List.of("notify@all"),
                 List.of("announcement@all", "notify@all"))) {

@@ -104,28 +104,53 @@ public final class MentionPolicy {
         List<String> sorted = names.stream().filter(n -> !n.isEmpty()).distinct()
                 .sorted((a, b) -> Integer.compare(b.length(), a.length())).collect(java.util.stream.Collectors.toList());
         StringBuilder out = new StringBuilder();
-        int removed = 0;
+        StringBuilder withoutBare = null;
+        int removed = 0, bareCount = 0, copiedThrough = 0;
+        int separator = content.indexOf('\u2005');
         for (int i = 0; i < content.length();) {
             if (content.charAt(i) != '@') { out.append(content.charAt(i++)); continue; }
-            int end = content.indexOf('\u2005', i + 1);
-            if (end > i + 1 && !emailAt(content, i, content.substring(i + 1, end))) {
-                i = end + 1; removed++; continue;
+            if (separator >= 0 && separator <= i) separator = content.indexOf('\u2005', i + 1);
+            int bareEnd = i + 1;
+            while (bareEnd < content.length() && content.charAt(bareEnd) == '\u200B') bareEnd++;
+            if (bareEnd == i + 1 || !nameBoundary(content, bareEnd)) bareEnd = -1;
+            // A bare zero-width nickname must not consume text up to a later @'s native separator.
+            int nextAt = bareEnd >= 0 && separator > bareEnd ? content.indexOf('@', bareEnd) : -1;
+            if (separator > i + 1 && (nextAt < 0 || nextAt > separator) &&
+                    !emailAt(content, i, content.substring(i + 1, separator))) {
+                i = separator + 1; removed++; continue;
             }
             String found = null;
             for (String name : sorted) {
                 int after = i + 1 + name.length();
-                if (content.startsWith(name, i + 1) && (after == content.length() ||
-                        Character.isWhitespace(content.charAt(after)) ||
-                        "，。！？：；、,.!?;:()（）[]【】".indexOf(content.charAt(after)) >= 0) &&
+                if (content.startsWith(name, i + 1) && nameBoundary(content, after) &&
                         !emailAt(content, i, name)) { found = name; break; }
             }
-            if (found == null) { out.append(content.charAt(i++)); continue; }
-            i += found.length() + 1;
-            if (i < content.length() && content.charAt(i) == ' ') i++;
-            removed++;
+            if (found != null) {
+                i += found.length() + 1;
+                if (i < content.length() && content.charAt(i) == ' ') i++;
+                removed++;
+            } else if (bareEnd >= 0) {
+                // Preserve this text unless the original recipient count needs exactly these candidates.
+                if (withoutBare == null) withoutBare = new StringBuilder();
+                withoutBare.append(out, copiedThrough, out.length());
+                if (bareEnd < content.length() && content.charAt(bareEnd) == ' ') bareEnd++;
+                out.append(content, i, bareEnd);
+                copiedThrough = out.length();
+                bareCount++;
+                i = bareEnd;
+            } else out.append(content.charAt(i++));
         }
-        if (removed < count) return null;
-        return out.toString().isBlank() ? "\u200B" : out.toString();
+        if (removed < count) {
+            // Do not interpret a source fragment typed into the body as authority for this fallback.
+            if (bareCount != count - removed || !messageSource(content).isEmpty()) return null;
+            out = withoutBare.append(out, copiedThrough, out.length());
+        }
+        String result = out.toString();
+        return result.isBlank() ? "\u200B" : result;
+    }
+    private static boolean nameBoundary(String content, int after) {
+        return after == content.length() || Character.isWhitespace(content.charAt(after)) ||
+                "，。！？：；、,.!?;:()（）[]【】".indexOf(content.charAt(after)) >= 0;
     }
     private static boolean emailAt(String content, int at, String token) {
         return at > 0 && (Character.isLetterOrDigit(content.charAt(at - 1)) ||
