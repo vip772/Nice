@@ -98,7 +98,12 @@ public final class FloatingFooterRenderingChecks {
         final Activity activity = new Activity();
         final ChattingUILayout layout = new ChattingUILayout(activity, null);
         final ChattingScrollLayout scroll = new ChattingScrollLayout(activity);
-        final ChatFooter footer = new ChatFooter(activity, null);
+        final ChatFooter footer = new ChatFooter(activity, null) {
+            @Override public void getLocationInWindow(int[] out) {
+                super.getLocationInWindow(out);
+                out[1] += Math.round(getTranslationY());
+            }
+        };
         final RelativeLayout root = new RelativeLayout(activity);
         final LinearLayout input = new LinearLayout(activity), inputBody = new LinearLayout(activity);
         final ChatFooterBottom panel = new ChatFooterBottom(activity);
@@ -439,40 +444,102 @@ public final class FloatingFooterRenderingChecks {
         System.out.println("PASS composer exact title fill, both panel modes and isolation across live chat layouts");
     }
 
-    private static void actualListClearance() throws Exception {
-        for (boolean above : new boolean[]{false,true}) {
-            View recycler = new View(new Activity()); recycler.height=800;recycler.top=0;
-            recycler.setPadding(0,0,0,7);
-            Object immersive = new Object();
-            try (Session session = new Session(above)) {
-                ChatFooter footer = new ChatFooter(new Activity(),null);footer.top=700;footer.height=70;
-                Object state=call(session.owner,"state",footer);
-                Field listField=state.getClass().getDeclaredField("recycler");listField.setAccessible(true);
-                listField.set(state,new java.lang.ref.WeakReference<View>(recycler));
-                for(int cycle=0;cycle<20;cycle++) {
-                    footer.top=700;
-                    main(()->call(session.owner,"reserveListSpace",state));
-                    check(recycler.getPaddingBottom()==107,"Both modes reserve measured viewport/card overlap, not panel-height guess");
-                    int scroll=recycler.getScrollY();
-                    main(()->call(session.owner,"reserveListSpace",state));
-                    check(recycler.getPaddingBottom()==107 && recycler.getScrollY()==scroll,"Steady frames do not scroll or feed owned padding into baseline");
-                    main(()->com.nice.mm.runtime.host.floating.FloatingListPadding.set(immersive,recycler,120));
-                    main(()->call(session.owner,"reserveListSpace",state));
-                    check(recycler.getPaddingBottom()==127,"Immersive and footer reserve max, not sum");
-                    main(()->com.nice.mm.runtime.host.floating.FloatingListPadding.release(immersive,recycler));
-                    footer.top=650;
-                    main(()->call(session.owner,"reserveListSpace",state));
-                    check(recycler.getPaddingBottom()==157,"Keyboard/card motion adjusts exact overlap");
-                    footer.top=820;
-                    main(()->call(session.owner,"reserveListSpace",state));
-                    check(recycler.getPaddingBottom()==7,"No physical overlap leaves native spacing only");
+    private static final class Viewport {
+        final com.tencent.mm.ui.chatting.view.MMChattingListView wrapper;
+        final androidx.recyclerview.widget.RecyclerView recycler;
+        int paddingWrites, scrolls;
+        boolean atBottom = true;
+
+        Viewport(Tree tree) {
+            wrapper = new com.tencent.mm.ui.chatting.view.MMChattingListView(tree.activity);
+            recycler = new androidx.recyclerview.widget.RecyclerView(tree.activity) {
+                @Override public void getLocationInWindow(int[] out) {
+                    out[0] = 0; out[1] = Math.round(wrapper.getTranslationY());
                 }
-            }
-            check(recycler.getPaddingBottom()==7,"Footer closes only its list claim");
+                @Override public void setPadding(int l, int t, int r, int b) {
+                    super.setPadding(l, t, r, b); paddingWrites++;
+                }
+                @Override public boolean canScrollVertically(int direction) { return direction > 0 && !atBottom; }
+                @Override public void scrollBy(int x, int y) { scrolls++; }
+            };
+            var content = new com.tencent.mm.pluginsdk.ui.chat.ChattingContent(tree.activity);
+            tree.scroll.addView(content, new FrameLayout.LayoutParams(300, 800));
+            content.addView(wrapper, new FrameLayout.LayoutParams(300, 800));
+            wrapper.addView(recycler, new FrameLayout.LayoutParams(300, 800));
+            recycler.height = 800; recycler.setPadding(0, 0, 0, 7); tree.footer.top = 700;
         }
-        System.out.println("PASS actual footer/list clearance both modes x20, stable no-scroll frames, shared max ownership, keyboard motion, no-overlap and close; geometry/layout JVM doubles, not ART/pixels");
     }
+
+    private static void actualListClearance() throws Exception {
+        Object immersive = new Object();
+        for (boolean above : new boolean[]{false, true}) {
+            for (int cycle = 0; cycle < 20; cycle++) try (Session session = new Session(above)) {
+                Tree tree = new Tree(false); Viewport viewport = new Viewport(tree);
+                View recycler = viewport.recycler;
+                tree.attach(); tree.frame();
+                check(recycler.getPaddingBottom() == 107 && viewport.scrolls == 1,
+                    "Both modes reserve viewport/card overlap and preserve a list already at its end");
+                tree.frame();
+                check(viewport.scrolls == 1, "Steady frames do not scroll or feed owned padding into baseline");
+                main(() -> com.nice.mm.runtime.host.floating.FloatingListPadding.set(immersive, recycler, 120));
+                tree.frame();
+                check(recycler.getPaddingBottom() == 127, "Immersive and footer reserve max, not sum");
+                main(() -> com.nice.mm.runtime.host.floating.FloatingListPadding.release(immersive, recycler));
+                viewport.atBottom = false;
+                main(() -> {
+                    tree.footer.top = 650;
+                    for (var listener : tree.footer.layouts) listener.onLayoutChange(tree.footer, 0, 650, 300, 750, 0, 700, 300, 800);
+                });
+                check(recycler.getPaddingBottom() == 107, "Child layout does not write padding before the whole viewport is placed");
+                tree.frame();
+                check(recycler.getPaddingBottom() == 157 && viewport.scrolls == 1,
+                    "Pre-draw reserves grown overlap without jumping while reading history");
+                tree.footer.top = 820; tree.frame();
+                check(recycler.getPaddingBottom() == 7, "No overlap leaves native spacing only");
+                call(session.delegate, "disableAll");
+                check(recycler.getPaddingBottom() == 7, "Footer closes only its list claim");
+            }
+        }
+        System.out.println("PASS actual footer/list clearance both modes x20: one post-layout sample, steady no-scroll, shared max, reading history and close");
+    }
+
+    // A stable viewport with a short list exercises 3180's padding -> bottomSpace -> wrapper Y link.
+    // No device timing claim: model just these native inputs around the actual Footer owner.
+    private static void listPaddingDoesNotChaseNativeOffset() throws Exception {
+        for (boolean above : new boolean[]{true, false}) try (Session session = new Session(above)) {
+            Tree tree = new Tree(false);
+            Viewport viewport = new Viewport(tree);
+            var wrapper = viewport.wrapper;
+            var recycler = viewport.recycler;
+            tree.attach(); tree.frame();
+            check(recycler.getPaddingBottom() == 107, "Closed keyboard reserves 100px above native base");
+            int initialWrites = viewport.paddingWrites, initialScrolls = viewport.scrolls;
+            int[] pads = new int[8];
+            main(() -> tree.footer.setTranslationY(-300));
+            for (int i = 0; i < pads.length; i++) {
+                // getBottomSpace() at the last visible item and ChattingScrollLayout.c().
+                int slack = Math.max(0, 800 - recycler.getPaddingBottom() - 553);
+                main(() -> wrapper.setTranslationY(Math.min(0, tree.footer.getTranslationY() + slack)));
+                tree.frame(); pads[i] = recycler.getPaddingBottom();
+            }
+            check(Arrays.stream(pads).allMatch(pad -> pad == 107)
+                    && viewport.paddingWrites == initialWrites && viewport.scrolls == initialScrolls,
+                "Fixed input and IME must not feed native short-list offset back into padding: " + Arrays.toString(pads));
+            check(553 + wrapper.getTranslationY() <= 400, "Native slack remains blank above the floating input");
+            // When native scrolling independently adds an offset, preserve that component.
+            main(() -> { tree.scroll.b(300, false, 0, 24); wrapper.setTranslationY(-276); });
+            tree.frame();
+            check(recycler.getPaddingBottom() == 131, "Native inter-translation is not mistaken for padding feedback");
+            int afterOffset = viewport.paddingWrites;
+            main(() -> wrapper.setTranslationY(-160.25f)); tree.frame();
+            check(viewport.paddingWrites == afterOffset, "A fractional native compensation frame cannot rewrite stable padding");
+            call(session.delegate, "disableAll");
+            check(recycler.getPaddingBottom() == 7, "Closing restores the original native padding");
+        }
+        System.out.println("PASS physical Footer owner with native short-list feedback model, both panel modes: stable padding, no extra scrolls, independent native offset and restore");
+    }
+
     public static void main(String[] args) throws Exception {
-        actualListClearance(); inputAndFade(); aboveMarginNativeRewrite(); firstCardColor(); followPublishedHeader(); nativeInPlace(); replacedPanelOwnership(); restoredCardReturnsAfterFailure(); shadowRetirementReturnsAfterFailure(); shadowCleanupDebt(); Handler.drain();
+        listPaddingDoesNotChaseNativeOffset(); actualListClearance(); inputAndFade(); aboveMarginNativeRewrite(); firstCardColor(); followPublishedHeader(); nativeInPlace(); replacedPanelOwnership(); restoredCardReturnsAfterFailure(); shadowRetirementReturnsAfterFailure(); shadowCleanupDebt(); Handler.drain();
     }
 }

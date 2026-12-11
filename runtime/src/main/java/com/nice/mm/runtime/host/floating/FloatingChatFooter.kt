@@ -300,6 +300,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         var app = WeakReference<View>(null)
         var body = WeakReference<View>(null)
         var recycler = WeakReference<View?>(null)
+        var listHost = WeakReference<View>(null)
         var bubble = WeakReference<View>(null)
         var scroll = WeakReference<View>(null)
         var layout = WeakReference<View>(null)
@@ -344,7 +345,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
                 safely { unobserve(this@FooterState) }
                 // Cached footer may be reattached to another conversation/window.
                 safely { recycler.get()?.let { FloatingListPadding.release(this@FloatingChatFooter, it) } }
-                recycler.clear(); bubble.clear(); layout.clear(); scroll.clear()
+                recycler.clear(); listHost.clear(); bubble.clear(); layout.clear(); scroll.clear()
                 listOverlap = -1; listPadding = -1
                 keyboardScroll = 0
             }
@@ -607,6 +608,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
             val bottom = (gap * density).toInt() + nav
             applyAboveMargins(footer, lp, (side * density).toInt(), bottom, state.inputHeight)
         }
+        // Footer and list can still have different layout epochs inside a child layout callback.
         reserveListSpace(state)
         if (panelAbove) liftBubble(state)
     }
@@ -635,7 +637,6 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         val bottomGap = (gap * footer.resources.displayMetrics.density).toInt() + navigationInset(footer)
         if (panelAbove) {
             applyAboveMargins(footer, lp, (side * footer.resources.displayMetrics.density).toInt(), bottomGap, state.inputHeight)
-
         } else {
             val panelHeight = state.panel.get()?.layoutParams?.height ?: return
             if (panelHeight <= 0) return
@@ -644,17 +645,16 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
                 lp.topMargin = 0; lp.bottomMargin = target; footer.requestLayout()
             }
         }
-        reserveListSpace(state)
     }
 
-    /** Cached list + footer geometry only: no traversal, reflection, task or scroll on steady frames. */
+    /** Sample once at pre-draw, after native layout has placed both sides. */
     private fun reserveListSpace(state: FooterState) {
         val footer = state.footer.get() ?: return
         val recycler = state.recycler.get() ?: return
+        val wrapper = state.listHost.get() ?: return
+        val scroll = state.scroll.get() ?: return
         if (!footer.isAttachedToWindow || !recycler.isAttachedToWindow || recycler.height <= 0) return
-        recycler.getLocationInWindow(listLocation)
-        footer.getLocationInWindow(footerLocation)
-        val overlap = if (footer.isShown) (listLocation[1] + recycler.height - footerLocation[1]).coerceAtLeast(0) else 0
+        val overlap = if (footer.isShown) listOverlap(footer, recycler, wrapper, scroll) else 0
         if (state.listOverlap == overlap && state.listPadding == recycler.paddingBottom) return
         val previous = recycler.paddingBottom
         val atBottom = !recycler.canScrollVertically(1)
@@ -663,6 +663,20 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         state.listPadding = target
         // Only keep an already bottom-anchored conversation at its end. Reading history stays put.
         if (atBottom && target > previous) recycler.scrollBy(0, target - previous)
+    }
+
+    private fun listOverlap(footer: View, recycler: View, wrapper: View, scroll: View): Int {
+        recycler.getLocationInWindow(listLocation)
+        footer.getLocationInWindow(footerLocation)
+        // 3180 ChattingScrollLayout.c() sets the wrapper's Y from footer Y + inter-offset
+        // + unused list space. That space already subtracts this RecyclerView's padding.
+        // Reserve against the full-list viewport (no unused space), not that feedback.
+        val layoutOverlap = listLocation[1] - wrapper.translationY.roundToInt() + recycler.height - footerLocation[1]
+        if (layoutOverlap <= 0) return 0
+        val inter = if (targets.listOffsetTarget.getInt(scroll) == 0) 0
+            else invoke(targets.listInterTranslation, scroll) as Int
+        val fullListTranslation = (footer.translationY + inter).coerceAtMost(0f)
+        return (layoutOverlap + fullListTranslation.roundToInt()).coerceAtLeast(0)
     }
 
     private fun applyAboveMargins(footer: View, lp: ViewGroup.MarginLayoutParams?, sidePx: Int, bottom: Int, inputHeight: Int) {
@@ -800,6 +814,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         val recycler = host?.let { unique(it, stopAtRecycler = true) { candidate -> targets.recycler.isInstance(candidate) } }
         state.recycler.get()?.takeIf { it !== recycler }?.let { FloatingListPadding.release(this, it) }
         state.recycler = WeakReference(recycler)
+        state.listHost = WeakReference(host)
         state.listOverlap = -1; state.listPadding = -1
         var bubble: View? = null
         for (index in 0 until scroll.childCount) {
@@ -1106,6 +1121,9 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         val setPortHeight = named(app, "setPortHeighPx", Void.TYPE, Integer.TYPE)
         val keyboardHeight = named(footer, "getKeyBordHeightPX", Integer.TYPE)
         val yFromBottom = named(footer, "getYFromBottom", Integer.TYPE)
+        // Pure read of the independent native offset. A zero interpolation target is the common path.
+        val listInterTranslation = named(scroll, "getInterTranslationY", Integer.TYPE)
+        val listOffsetTarget = field(scroll, "m", Integer.TYPE)
         // The intentional typo "keyborPx" is WeChat's own, copied faithfully.
         val refresh = locate("refresh", FOOTER, listOf("MicroMsg.ChatFooter", "[refreshBottomHeight] keyborPx:%d"), listOf("int"))
         val switchPanel = locate("switch", FOOTER, listOf("MicroMsg.ChatFooter", "switchPanel: %s, %s"), listOf("int", "boolean", "int"))

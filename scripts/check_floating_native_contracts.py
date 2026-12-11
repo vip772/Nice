@@ -33,6 +33,7 @@ methods = [
 'Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->getKeyBordHeightPX()I',
 'Lcom/tencent/mm/pluginsdk/ui/chat/AppPanel;->setPortHeighPx(I)V',
 'Lcom/tencent/mm/pluginsdk/ui/chat/ChattingScrollLayout;->b(IZII)V',
+'Lcom/tencent/mm/pluginsdk/ui/chat/ChattingScrollLayout;->getInterTranslationY()I',
 'Lcom/tencent/mm/pluginsdk/ui/chat/b9;->v()V',
 'Llv5/f0;->b(III)V',
 'Lcom/tencent/mm/ui/tipsbar/ChatTipsBarGroup;-><init>(Landroid/content/Context;Landroid/util/AttributeSet;)V',
@@ -50,6 +51,7 @@ fields = [
 'Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->f:Lcom/tencent/mm/pluginsdk/ui/ChatFooterPanel;',
 'Lcom/tencent/mm/pluginsdk/ui/chat/AppPanel;->p0:I',
 'Lcom/tencent/mm/pluginsdk/ui/chat/AppPanel;->W:Z',
+'Lcom/tencent/mm/pluginsdk/ui/chat/ChattingScrollLayout;->m:I',
 'Lcom/tencent/mm/ui/widget/EdgeToEdgeWrapperLayout;->C:I',
 ]
 code = r'''
