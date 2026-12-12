@@ -31,8 +31,14 @@ internal class HomeMediaView(context: Context, private val recoverPlayback: Bool
     private var image: ImageView? = null
     var onPlaybackRequirementChanged: (() -> Unit)? = null
     val needsPlaybackChecks: Boolean
-        get() = decodePending || texture != null || animated != null || movieView != null
+        get() = decodePending || decodeRejected || texture != null || animated != null || movieView != null
+    private class DecodeRequest(val generation: Int, val file: File, val revision: Long) {
+        @Volatile var result: Decoded? = null
+    }
+    private data class Decoded(val movie: Movie?, val drawable: Drawable?)
+    private val pendingDecode = java.util.concurrent.atomic.AtomicReference<DecodeRequest?>()
     private var decodePending = false
+    private var decodeRejected = false
     private var restartPending = false
     private var recoveryAttempts = 0
     private var recoveryQueued = false
@@ -59,14 +65,15 @@ internal class HomeMediaView(context: Context, private val recoverPlayback: Bool
         if (!recoverPlayback || disposed || !active || recoveryQueued || recoveryAttempts >= 2) return
         recoveryAttempts++
         recoveryQueued = true
-        postDelayed(recovery, 500L * recoveryAttempts)
+        if (!postDelayed(recovery, 500L * recoveryAttempts)) recoveryQueued = false
     }
 
     fun load(file: File?, revision: Long) {
-        if (disposed || (currentPath == file?.path && currentRevision == revision)) return
+        if (disposed || (currentPath == file?.path && currentRevision == revision && !decodeRejected)) return
         generation++
         removeCallbacks(recovery); recoveryQueued = false; recoveryAttempts = 0
-        decodePending=false
+        pendingDecode.getAndSet(null)?.result = null
+        decodePending=false; decodeRejected=false
         stopVideo()
         animated?.stop();animated=null;movieView?.playing=false;movieView=null;image=null
         texture=null;removeAllViews()
@@ -88,9 +95,10 @@ internal class HomeMediaView(context: Context, private val recoverPlayback: Bool
             if(active) startVideo()
             return
         }
-        val request=generation
+        val request = DecodeRequest(generation, file, revision)
+        pendingDecode.set(request)
         decodePending=true
-        loader.execute {
+        try { loader.execute {
             var movie: Movie? = null
             var drawable: Drawable? = null
             val decodeLease = services.attachments.acquire(file)
@@ -116,28 +124,43 @@ internal class HomeMediaView(context: Context, private val recoverPlayback: Bool
                 }
             } catch(error:Throwable) { HomeLog.e("[Nice:HomeExtension] 媒体解码失败",error) }
             finally { decodeLease?.close() }
-            services.main.post {
-                if(disposed || generation!=request) return@post
-                decodePending=false
-                if(movie!=null) {
-                    movieView=GifView(context,movie!!).also { addView(it,LayoutParams(-1,-1)) }
-                } else if(drawable!=null) {
-                    animated=drawable as? Animatable
-                    if(Build.VERSION.SDK_INT>=28 && drawable is android.graphics.drawable.AnimatedImageDrawable)
-                        (drawable as android.graphics.drawable.AnimatedImageDrawable).repeatCount=android.graphics.drawable.AnimatedImageDrawable.REPEAT_INFINITE
-                    image=(if (adjustablePhoto && animated == null) AdjustablePhotoView(context, "${file.name}_${revision}")
-                        else ImageView(context).apply { scaleType=ImageView.ScaleType.CENTER_CROP }).apply { setImageDrawable(drawable) }
-                    addView(image,LayoutParams(-1,-1))
-                }
-                onPlaybackRequirementChanged?.invoke()
-                if(active) resumePlayback(restartPending)
-            }
+            if (pendingDecode.get() !== request || !services.isActive()) return@execute
+            request.result = Decoded(movie, drawable)
+            services.main.post { deliverDecoded() }
+        } } catch (failure: java.util.concurrent.RejectedExecutionException) {
+            pendingDecode.compareAndSet(request, null)
+            decodePending=false; decodeRejected=true
+            services.feature.report(failure)
         }
+    }
+    private fun deliverDecoded() {
+        val request = pendingDecode.get() ?: return
+        val result = request.result ?: return
+        if (!pendingDecode.compareAndSet(request, null)) return
+        request.result = null
+        if (disposed || generation != request.generation || !services.isActive()) return
+        decodePending=false
+        val movie = result.movie
+        val drawable = result.drawable
+        if (movie != null) {
+            movieView=GifView(context,movie).also { addView(it,LayoutParams(-1,-1)) }
+        } else if (drawable != null) {
+            animated=drawable as? Animatable
+            if(Build.VERSION.SDK_INT>=28 && drawable is android.graphics.drawable.AnimatedImageDrawable)
+                drawable.repeatCount=android.graphics.drawable.AnimatedImageDrawable.REPEAT_INFINITE
+            image=(if (adjustablePhoto && animated == null) AdjustablePhotoView(context, "${request.file.name}_${request.revision}")
+                else ImageView(context).apply { scaleType=ImageView.ScaleType.CENTER_CROP }).apply { setImageDrawable(drawable) }
+            addView(image,LayoutParams(-1,-1))
+        }
+        onPlaybackRequirementChanged?.invoke()
+        if(active) resumePlayback(restartPending)
     }
     fun setPlayback(visible:Boolean,restart:Boolean=false) {
         if(disposed) return
+        deliverDecoded()
         val changed=active!=visible
         active=visible
+        if (visible && changed && decodeRejected) load(currentPath?.let(::File), currentRevision)
         if(!visible) {
             restartPending=false
             animated?.stop();movieView?.playing=false;stopVideo()
@@ -193,6 +216,8 @@ internal class HomeMediaView(context: Context, private val recoverPlayback: Bool
         removeCallbacks(recovery); recoveryQueued = false
         onPlaybackRequirementChanged=null
         generation++
+        pendingDecode.getAndSet(null)?.result = null
+        decodePending=false; decodeRejected=false
         image?.setImageDrawable(null)
         image = null; animated = null; movieView = null
         texture?.surfaceTextureListener = null; texture = null

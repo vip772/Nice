@@ -1382,17 +1382,10 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                             override fun beforeHookedMethod(param: ImmersiveCall) {
                                 if (!alive() || !backgroundRenderingEnabled) return
                                 val view = param.thisObject as? View ?: return
-                                val owner = wechatControllerForGradient(view)
-                                var ancestor = view.parent as? View
-                                var desktopGradient = false
-                                repeat(6) {
-                                    val parent = ancestor ?: return@repeat
-                                    if (parent.javaClass.name == APP_BRAND_DESKTOP_CONTAINER)
-                                        desktopGradient = true
-                                    ancestor = parent.parent as? View
-                                }
-                                if (owner == null && !desktopGradient) return
-                                if (owner != null) protectWechatGl(owner)
+                                // The mini-program desktop has its own native gradient for its labels.
+                                // Only the homepage controller's backdrop is replaced by our wallpaper.
+                                val owner = wechatControllerForGradient(view) ?: return
+                                protectWechatGl(owner)
                                 val activity = findActivity(view) ?: return
                                 if (
                                     activity.javaClass.name != LAUNCHER_ACTIVITY ||

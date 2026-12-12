@@ -133,8 +133,8 @@ public final class QuickTerminateMenu implements DeferredCleanup {
                     if (menu.action == Action.TERMINATE) {
                         Process.killProcess(Process.myPid());
                         System.exit(0);
-                    } else if (!SettingsEntry.openSettings()) {
-                        menu.report(new IllegalStateException("Settings entry unavailable"));
+                    } else {
+                        SettingsEntry.openSettings();
                     }
                 }
             } catch (Exception failure) { menu.report(failure); }
@@ -191,6 +191,7 @@ public final class QuickTerminateMenu implements DeferredCleanup {
     }
 
     private void attach(Object helper) throws Exception {
+        if (action == Action.SETTINGS && !SettingsEntry.isReady()) return;
         SparseArray<Object> current = items(helper);
         if (current == null) return;
         menus.removeIf(menu -> menu.helper.get() == null);

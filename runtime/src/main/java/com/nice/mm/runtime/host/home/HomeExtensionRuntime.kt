@@ -29,8 +29,11 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
     private val main = services.main
     private val worker = services.worker
     private val avatarWorker = services.worker
-    // Accessed only on main; repeated requests share a single download.
-    private val avatarRequests = mutableMapOf<String, MutableList<(Bitmap?) -> Unit>>()
+    // Registry/callbacks stay on main. Only the bounded completion slot crosses threads.
+    private class AvatarRequest(val callbacks: MutableList<(Bitmap?) -> Unit>) {
+        @Volatile var result: Result<Bitmap?>? = null
+    }
+    private val avatarRequests = mutableMapOf<String, AvatarRequest>()
     private val avatarDisk by lazy { java.io.File(context.hostContext().cacheDir, "nice-home-contact-avatars").apply { mkdirs() } }
     private val musicDataKeys = setOf("title", "artist", "url", "cover", "lyric", "source", "source_id", "music_favorites", HomeExtensionSettings.LYRIC_X, HomeExtensionSettings.LYRIC_Y, HomeExtensionSettings.LYRIC_COLOR, HomeExtensionSettings.LYRIC_ALPHA)
     private val sessions = WeakHashMap<ListView, Session>()
@@ -192,6 +195,7 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
 
 
         pendingAttach.clear()
+        avatarRequests.values.forEach { it.result = null }
         avatarRequests.clear()
         releaseSafely { avatars.close() }
         cleanupFailure?.let { throw it }
@@ -199,9 +203,10 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
     private fun requestAvatar(url: String, callback: (Bitmap?) -> Unit) {
         if (destroyed || !services.isActive()) return
         avatars.get(url)?.let { callback(it); return }
-        avatarRequests[url]?.let { if (it.size < 16) it.add(callback) else callback(null); return }
+        avatarRequests[url]?.let { if (it.callbacks.size < 16) it.callbacks.add(callback) else callback(null); return }
         if (avatarRequests.size >= 16) { callback(null); return }
-        avatarRequests[url] = mutableListOf(callback)
+        val request = AvatarRequest(mutableListOf(callback))
+        avatarRequests[url] = request
         try { avatarWorker.execute {
             if (destroyed || !services.isActive()) return@execute
             val result = runCatching {
@@ -246,25 +251,31 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
                     }
                 } finally { connection.disconnect(); services.untrack(connection) }
             }
-            if (!destroyed && services.isActive()) main.post {
-                val callbacks = avatarRequests.remove(url).orEmpty()
-                if (!destroyed && services.isActive()) {
-                    result.getOrNull()?.let { avatars.put(url, it) }
-                    result.exceptionOrNull()?.let { HomeLog.e("[Nice:HomeExtension] 头像加载失败", it) }
-                    callbacks.forEach { callback ->
-                        runCatching { callback(result.getOrNull()) }
-                            .onFailure { HomeLog.e("[Nice:HomeExtension] 头像回调失败", it) }
-                    }
-                }
-            }
+            request.result = result
+            if (!destroyed && services.isActive()) main.post { deliverAvatar(url, request) }
         } } catch (_: java.util.concurrent.RejectedExecutionException) {
-            val callbacks = avatarRequests.remove(url).orEmpty()
-            if (!destroyed) callbacks.forEach { callback ->
-                runCatching { callback(null) }
-            }
+            request.result = Result.success(null)
+            deliverAvatar(url, request)
         }
     }
-
+    private fun deliverAvatar(url: String, request: AvatarRequest) {
+        val result = request.result ?: return
+        if (avatarRequests[url] !== request) return
+        avatarRequests.remove(url)
+        request.result = null
+        if (destroyed || !services.isActive()) return
+        result.exceptionOrNull()?.let { HomeLog.e("[Nice:HomeExtension] 头像加载失败", it) }
+        result.getOrNull()?.let { avatars.put(url, it) }
+        request.callbacks.forEach { callback ->
+            runCatching { callback(result.getOrNull()) }
+                .onFailure { HomeLog.e("[Nice:HomeExtension] 头像回调失败", it) }
+        }
+    }
+    private fun deliverCompletedAvatars() {
+        // A refused UI receipt must not strand requests/targets. Drain on existing
+        // visibility/focus events, without timers or another download.
+        avatarRequests.toList().forEach { (url, request) -> deliverAvatar(url, request) }
+    }
     private data class Contact(val id: String, val name: String, val avatar: String, val group: Boolean, val fallbackAvatar: String)
     private inner class Session(list: ListView) {
         private val ctx = list.context
@@ -338,6 +349,7 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
         }
         private fun refreshVisibleContacts() {
             if (!contactsVisible()) return
+            deliverCompletedAvatars()
             if (contactsDirty) { contactsDirty = false; updateContactsPanel() }
             refreshContactsIfNeeded()
             retryMissingAvatars()
@@ -364,7 +376,7 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
             photoHolder = null; photoSignature = null
         }
         fun invalidateContacts() { loadedAt = 0L; safeRender() }
-        private var loading = false
+        @Volatile private var loading = false
         private var cache = emptyList<Contact>()
         private var contactsPanel: View? = null
         private var contactsGeneration = 0
@@ -696,9 +708,9 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
                         }
                     }
                 }
-                if (!destroyed) main.post {
-                    if (destroyed || !services.isActive()) return@post
+                val delivered = !destroyed && main.post {
                     loading = false
+                    if (destroyed || !services.isActive()) return@post
                     val currentConfig = prefs.getBoolean(HomeExtensionSettings.FAVORITES, false).toString() + prefs.getString(HomeExtensionSettings.FAVORITE_IDS, "")
                     if (currentConfig != config) { refreshContactsIfNeeded(); return@post }
                     result.onSuccess { next ->
@@ -713,6 +725,9 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
                         HomeLog.e("[Nice:HomeExtension] 联系人刷新失败，保留缓存", it)
                     }
                 }
+                // Admission can fail after the worker has finished. A later visible event
+                // must be able to request fresh data instead of waiting for a lost callback.
+                if (!delivered) loading = false
             } } catch (failure: java.util.concurrent.RejectedExecutionException) {
                 loading = false
                 loadedAt = System.currentTimeMillis() - 25_000L
@@ -762,12 +777,13 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
                     else if (fallback != null) loadAvatar(fallback, view, token, attempt)
                     else if (attempt < 2) {
                         activeAvatarTargets.add(view)
-                        main.postDelayed({
+                        val accepted = main.postDelayed({
                             ref.get()?.let {
                                 activeAvatarTargets.remove(it)
                                 if (!destroyed && contactsGeneration == token && contactsVisible()) loadAvatar(url, it, token, attempt + 1)
                             }
                         }, (attempt + 1) * 2000L)
+                        if (!accepted) activeAvatarTargets.remove(view)
                     }
                 }
             }

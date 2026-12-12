@@ -24,11 +24,12 @@ internal class HomeWeather(private val services: HomeServices) {
     data class City(val name: String, val latitude: Double, val longitude: Double)
     private val worker = services.worker
     private val main = services.main
-    private val inFlight = HashSet<String>()
+    private val inFlight = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
     private val listeners = HashMap<String, MutableList<java.lang.ref.WeakReference<() -> Unit>>>()
-    private val failures = object : LinkedHashMap<String, Long>() {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?) = size > 16
-    }
+    private val failures: MutableMap<String, Long> = java.util.Collections.synchronizedMap(
+        object : LinkedHashMap<String, Long>() {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?) = size > 16
+        })
     private fun privateRequest(path: String): JSONObject {
         check(credentials.available()) { "Private weather configuration unavailable" }
         return request("https://$HOST$path")
@@ -57,7 +58,7 @@ internal class HomeWeather(private val services: HomeServices) {
                 out.toString("UTF-8")
             }
             return JSONObject(data)
-        } finally { connection.disconnect(); HomeServices.require().untrack(connection) }
+        } finally { connection.disconnect(); services.untrack(connection) }
     }
     internal fun normalize(now: JSONObject, forecast: JSONObject): JSONObject {
         val humidity = now.getDouble("humidity").also { check(it.isFinite() && it in 0.0..1.0) }
@@ -194,6 +195,7 @@ internal class HomeWeather(private val services: HomeServices) {
         var locating = false
         var locationRequest = 0L
         var locationCleanup: (() -> Unit)? = null
+        var refreshOnFocus: () -> Unit = {}
         var manualRefresh: () -> Unit = {}
         var weekPage = false
         var swipePage: (Boolean) -> Unit = {}
@@ -202,6 +204,10 @@ internal class HomeWeather(private val services: HomeServices) {
         val cardBackground = GradientDrawable().apply { cornerRadius = 24 * density }
         fun dp(value: Int) = (value * density + .5f).toInt()
         val panel: LinearLayout = object : LinearLayout(context) {
+            override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+                super.onWindowFocusChanged(hasWindowFocus)
+                if (hasWindowFocus && isAttachedToWindow) refreshOnFocus()
+            }
             private var downX = 0f
             private var downY = 0f
             private var horizontal = false
@@ -467,10 +473,11 @@ val sky = LinearLayout(context).apply {
                     val url = "https://api.open-meteo.com/v1/forecast?latitude=$latitude&longitude=$longitude&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto&forecast_days=${if(showWeek) 7 else 1}"
                     validated(normalizeBackup(request(url))).apply { put("saved", System.currentTimeMillis()) }
                 }.getOrNull()
-                if (result != null) storage.edit().putString(requestKey, result.toString()).apply()
-                main.post {
-                    inFlight.remove(requestKey)
+                try {
+                    if (result != null && services.isActive()) storage.edit().putString(requestKey, result.toString()).apply()
                     if (result == null) failures[requestKey] = System.currentTimeMillis() else failures.remove(requestKey)
+                } finally { inFlight.remove(requestKey) }
+                main.post {
                     notifyCards(requestKey)
                     scheduleUpdate()
                 }
@@ -499,6 +506,7 @@ val sky = LinearLayout(context).apply {
                 main.postDelayed(automaticUpdate, delay.coerceIn(60_000L, CACHE_TTL))
             }
         }
+        refreshOnFocus = { refresh(); fetch(); scheduleUpdate() }
         manualRefresh = manual@{
             if (locating || inFlight.contains(key) || !panel.isAttachedToWindow) return@manual
             fun message(value: String) = android.widget.Toast.makeText(context, value, android.widget.Toast.LENGTH_SHORT).show()
@@ -587,7 +595,11 @@ val sky = LinearLayout(context).apply {
                 override fun onProviderDisabled(provider: String) {}
             }
             services.trackLocation(manager, listener)
-            main.postDelayed(timeout, 20_000L)
+            if (!main.postDelayed(timeout, 20_000L)) {
+                locationCleanup?.invoke()
+                refresh()
+                return@manual
+            }
             val started = providers.map { provider ->
                 runCatching {
                     @Suppress("DEPRECATION")

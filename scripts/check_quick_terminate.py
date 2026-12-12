@@ -63,9 +63,10 @@ assert 'bodyMedium' not in page and 'navigate' not in page
 assert 'QuickSettingsSettings.ROUTE' in screens and 'QuickSettingsSettings.ROUTE' in app
 assert 'QuickSettingsFeature.install' in (root / 'runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java').read_text()
 entry = (root / 'runtime/src/main/java/com/nice/mm/runtime/entry/SettingsEntry.java').read_text()
-launcher = entry.split('public static boolean openSettings()', 1)[1].split('public static boolean openRoute', 1)[0]
-assert 'HOST_SESSION' in launcher and 'com.nice.mm.CONNECT' in launcher and 'ReceiverTransport.remote(owner.settingsTransport)' in launcher
-assert 'com.nice.mm.ROUTE' not in launcher and 'FLAG_ACTIVITY_NEW_TASK' in launcher
+launcher = entry.split('private boolean launch(', 1)[1].split('private static boolean allowedRoute', 1)[0]
+assert 'HOST_SESSION' in launcher and 'com.nice.mm.CONNECT' in launcher and 'ReceiverTransport.remote(transport)' in launcher
+assert 'if (route != null)' in launcher and 'FLAG_ACTIVITY_NEW_TASK' in launcher
+assert 'owner.launch(owner.application, null)' in entry.split('public static boolean openSettings()', 1)[1].split('public static boolean openRoute', 1)[0]
 print('PASS shared existing settings page with two direct switches/no descriptions and session/transport-preserving root settings launch', flush=True)
 
 

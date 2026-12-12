@@ -23,7 +23,7 @@ public final class SettingsEntry implements AutoCloseable {
     private static volatile SettingsEntry active;
     private final android.os.IBinder hostSession = new android.os.Binder();
     private final Application application;
-    private android.os.ResultReceiver settingsTransport;
+    private volatile android.os.ResultReceiver settingsTransport;
     private volatile boolean closed;
     private volatile Location location;
     private record Location(Class<?> parent, Class<?> front) { }
@@ -37,9 +37,10 @@ public final class SettingsEntry implements AutoCloseable {
         customNotificationMembers = new com.nice.mm.runtime.host.HostGroupMembersPage(loader);
     }
 
-    public static void install(Application application, XposedInterface api, ClassLoader loader,
-                               ResourceScope scope, Consumer<Throwable> errors,
-                               Consumer<android.os.ResultReceiver> reconnect) throws Exception {
+    /** Available to direct settings launches before the optional native item is installed. */
+    public static SettingsEntry prepare(Application application, ClassLoader loader, ResourceScope scope,
+                                        Consumer<Throwable> errors,
+                                        Consumer<android.os.ResultReceiver> reconnect) {
         SettingsEntry owner = new SettingsEntry(application, loader, errors);
         if (!scope.own(owner)) throw new IllegalStateException("Entry owner rejected");
         var contacts = new com.nice.mm.runtime.host.HostContactPage(loader);
@@ -76,6 +77,12 @@ public final class SettingsEntry implements AutoCloseable {
                 reconnect.accept(reply);
             }
         };
+        active = owner;
+        return owner;
+    }
+    public void installNativeItem(XposedInterface api, ClassLoader loader, ResourceScope scope,
+                                  Consumer<Throwable> errors) throws Exception {
+        SettingsEntry owner = this;
         Class<?> page = Class.forName(PREFIX + "MainSettingsUI", false, loader);
         Class<?> group = Class.forName(PREFIX + "settings.SettingGroupMain", false, loader);
         Class<?> personal = Class.forName(PREFIX + "settings.SettingGroupPersonalInfo", false, loader);
@@ -108,17 +115,8 @@ public final class SettingsEntry implements AutoCloseable {
                     Location current = owner.location;
                     return newLocation.newInstance(current.parent(), current.front());
                 case "c8":
-                    if (!owner.closed) {
-                        try {
-                            Context context = (Context) args[0];
-                            android.os.Bundle session = new android.os.Bundle();
-                            session.putBinder("com.nice.mm.HOST_SESSION", owner.hostSession);
-                            context.startActivity(new Intent().setClassName("com.nice.mm", "com.nice.mm.MainActivity")
-                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                                    .putExtras(session)
-                                    .putExtra("com.nice.mm.CONNECT", com.nice.mm.runtime.config.ReceiverTransport.remote(owner.settingsTransport)));
-                        } catch (RuntimeException failure) { errors.accept(failure); }
-                    }
+                    try { owner.launch((Context) args[0], null); }
+                    catch (RuntimeException failure) { errors.accept(failure); }
                     return null;
                 default:
                     if (Modifier.isAbstract(method.getModifiers()))
@@ -174,34 +172,33 @@ public final class SettingsEntry implements AutoCloseable {
                         errors.accept(failure); return result;
                     }
                 }));
-        active = owner;
+    }
+    public static boolean isReady() {
+        SettingsEntry owner = active;
+        return owner != null && !owner.closed && owner.settingsTransport != null;
     }
     public static boolean openSettings() {
         SettingsEntry owner = active;
-        if (owner == null || owner.closed || owner.settingsTransport == null) return false;
-        try {
-            android.os.Bundle session = new android.os.Bundle();
-            session.putBinder("com.nice.mm.HOST_SESSION", owner.hostSession);
-            owner.application.startActivity(new Intent().setClassName("com.nice.mm", "com.nice.mm.MainActivity")
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                    .putExtras(session)
-                    .putExtra("com.nice.mm.CONNECT", com.nice.mm.runtime.config.ReceiverTransport.remote(owner.settingsTransport)));
-            return true;
-        } catch (RuntimeException failure) { return false; }
+        return owner != null && owner.launch(owner.application, null);
     }
-
     public static boolean openRoute(String route) {
         SettingsEntry owner = active;
-        if (owner == null || owner.closed || owner.settingsTransport == null || !allowedRoute(route)) return false;
-        try {
-            android.os.Bundle session = new android.os.Bundle();
-            session.putBinder("com.nice.mm.HOST_SESSION", owner.hostSession);
-            owner.application.startActivity(new Intent().setClassName("com.nice.mm", "com.nice.mm.MainActivity")
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                    .putExtras(session).putExtra("com.nice.mm.ROUTE", route)
-                    .putExtra("com.nice.mm.CONNECT", com.nice.mm.runtime.config.ReceiverTransport.remote(owner.settingsTransport)));
-            return true;
-        } catch (RuntimeException failure) { return false; }
+        if (owner == null || !allowedRoute(route)) return false;
+        try { return owner.launch(owner.application, route); }
+        catch (RuntimeException failure) { return false; }
+    }
+    private boolean launch(Context context, String route) {
+        android.os.ResultReceiver transport = settingsTransport;
+        if (closed || transport == null) return false;
+        android.os.Bundle session = new android.os.Bundle();
+        session.putBinder("com.nice.mm.HOST_SESSION", hostSession);
+        Intent intent = new Intent().setClassName("com.nice.mm", "com.nice.mm.MainActivity")
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                .putExtras(session)
+                .putExtra("com.nice.mm.CONNECT", com.nice.mm.runtime.config.ReceiverTransport.remote(transport));
+        if (route != null) intent.putExtra("com.nice.mm.ROUTE", route);
+        context.startActivity(intent);
+        return true;
     }
     private static boolean allowedRoute(String route) {
         if ("conversation-analysis/ai".equals(route)) return true;

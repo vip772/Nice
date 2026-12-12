@@ -51,6 +51,7 @@ def main():
              'runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java',
              'runtime/src/main/java/com/nice/mm/runtime/host/RoomMemberNames.java',
              'runtime/src/main/java/com/nice/mm/runtime/config/ContactDirectoryProtocol.java',
+             'runtime/src/main/java/com/nice/mm/runtime/config/EmojiChoiceProtocol.java',
              'runtime/src/main/java/com/nice/mm/runtime/config/ConfigConnectionReceiver.java']
     if args.source_ref:
         tracked = subprocess.check_output(['git', 'ls-tree', '-r', '--name-only', args.source_ref,

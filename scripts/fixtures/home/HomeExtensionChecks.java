@@ -278,6 +278,8 @@ public final class HomeExtensionChecks {
         System.out.println("PASS location unregister failure retains generation, retry releases the original listener");
     }
     @FunctionalInterface interface CheckedAction { void run() throws Exception; }
+    // HEAD retires qh0.p.C/x51.q.i provenance hooks (specified-mention review);
+    // old + forward + game = 115, termination adds 3, home adds 3 (resume is shared).
     static void combinations()throws Exception{
         for(boolean homeFirst:new boolean[]{false,true})for(boolean homeClosesFirst:new boolean[]{false,true})try(var prior=new ForwardCombinationChecks.Session()){
             var registry=new FeatureRegistry(ConfigSchema.standard(),prior.services,"com.tencent.mm",prior.errors::add);
@@ -297,14 +299,14 @@ public final class HomeExtensionChecks {
             Runnable off=()->{prior.values.put(HomeExtensionSettings.ENABLED.id(),false);registry.apply(prior.values,3180);Handler.drain();registry.apply(prior.values,3180);};
             if(homeFirst)on.run();else oldOn.run();var previous=new HashMap<>(nativeHooks);
             if(homeFirst)oldOn.run();else on.run();ForwardCombinationChecks.retain(previous);
-            check(prior.errors.isEmpty()&&nativeHooks.size()==123&&list.headers==1&&adapter.observers.size()==1,"Existing120 + list2 + native jo5.y0 row guard + shared Activity resume "+prior.errors);
+            check(prior.errors.isEmpty()&&nativeHooks.size()==121&&list.headers==1&&adapter.observers.size()==1,"Existing118 + list2 + native jo5.y0 row guard + shared Activity resume: hooks="+nativeHooks.size()+", headers="+list.headers+", observers="+adapter.observers.size()+", errors="+prior.errors);
             if(homeClosesFirst)off.run();else oldOff.run();
-            check(nativeHooks.size()==(homeClosesFirst?120:4),"First close leaves other graph");
+            check(nativeHooks.size()==(homeClosesFirst?118:4),"First close leaves other graph");
             if(homeClosesFirst)oldOff.run();else off.run();check(nativeHooks.isEmpty(),"Both sides close to zero");
-            for(int i=0;i<20;i++){on.run();oldOn.run();check(nativeHooks.size()==123,"Full graph opens");off.run();oldOff.run();check(nativeHooks.isEmpty()&&list.headers==0&&adapter.observers.isEmpty(),"Full mounted graph closes");}
+            for(int i=0;i<20;i++){on.run();oldOn.run();check(nativeHooks.size()==121,"Full graph opens");off.run();oldOff.run();check(nativeHooks.isEmpty()&&list.headers==0&&adapter.observers.isEmpty(),"Full mounted graph closes");}
             registry.close();associated.close();Handler.drain();registry.close();associated.close();
         }
-        System.out.println("PASS homepage plus eleven related consumers including game/termination: 123 physical targets with native jo5.y0 header mounted, both enable/close orders and 80 full graph reopens with zero residual resources");
+        System.out.println("PASS homepage plus eleven related consumers including game/termination: 121 physical targets with native jo5.y0 header mounted, both enable/close orders and 80 full graph reopens with zero residual resources");
     }
     static void reverseFailures()throws Exception{
         try(var prior=new ForwardCombinationChecks.Session()){

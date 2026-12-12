@@ -50,7 +50,11 @@ public class Application extends android.content.Context {
  public void registerActivityLifecycleCallbacks(ActivityLifecycleCallbacks next){listener=next;registrations++;if(failRegister)throw new IllegalStateException("register");}
  public void unregisterActivityLifecycleCallbacks(ActivityLifecycleCallbacks value){removals++;if(failRemove)throw new IllegalStateException("remove");if(listener==value)listener=null;}
 }''',
+'android/database/SQLException.java': 'package android.database;public class SQLException extends RuntimeException {private static final long serialVersionUID=1L;}',
 'android/database/Cursor.java': '''package android.database;public interface Cursor extends AutoCloseable {
+ int FIELD_TYPE_INTEGER=1,FIELD_TYPE_FLOAT=2,FIELD_TYPE_STRING=3;
+ default int getType(int column){throw new UnsupportedOperationException("analysis cursor outside startup fixture");}
+ default double getDouble(int column){throw new UnsupportedOperationException("analysis cursor outside startup fixture");}
  boolean moveToFirst();boolean moveToNext();boolean isNull(int column);String getString(int column);byte[] getBlob(int column);void close();
  // Startup checks only read the scalar account column; analysis query bodies are outside this fixture.
  default int getColumnIndexOrThrow(String name){throw new UnsupportedOperationException("analysis cursor outside startup fixture");}
@@ -123,7 +127,9 @@ public class Context {
 }''',
 'android/content/BroadcastReceiver.java': 'package android.content;public abstract class BroadcastReceiver {public int result=1;public abstract void onReceive(Context context,Intent intent);public int getResultCode(){return result;}public void setResultCode(int code){result=code;}public boolean isOrderedBroadcast(){return true;}}',
 'com/nice/mm/runtime/entry/SettingsEntry.java': '''package com.nice.mm.runtime.entry;public class SettingsEntry {
- public static void install(android.app.Application app,io.github.libxposed.api.XposedInterface api,ClassLoader loader,com.nice.mm.core.lifecycle.ResourceScope resources,java.util.function.Consumer<Throwable> errors,java.util.function.Consumer<android.os.ResultReceiver> ready){app.settingsInstalls++;app.reconnect=ready;}
+ public static SettingsEntry prepare(android.app.Application app,ClassLoader loader,com.nice.mm.core.lifecycle.ResourceScope resources,java.util.function.Consumer<Throwable> errors,java.util.function.Consumer<android.os.ResultReceiver> ready){app.reconnect=ready;return new SettingsEntry(app);}
+ private final android.app.Application app;private SettingsEntry(android.app.Application app){this.app=app;}
+ public void installNativeItem(io.github.libxposed.api.XposedInterface api,ClassLoader loader,com.nice.mm.core.lifecycle.ResourceScope resources,java.util.function.Consumer<Throwable> errors){app.settingsInstalls++;}
 }''',
 'android/content/ContentResolver.java':'''package android.content;
 public final class ContentResolver {

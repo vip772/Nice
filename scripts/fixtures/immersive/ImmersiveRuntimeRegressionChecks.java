@@ -464,7 +464,7 @@ public final class ImmersiveRuntimeRegressionChecks {
         adapter,
         new Object[] {holder, 0},
         null);
-    var recycler = new androidx.recyclerview.widget.RecyclerView(activity);
+    var recycler = new com.tencent.mm.pluginsdk.ui.tools.ChattingRecyclerView(activity);
     recycler.addView(row);
     var footer = new com.tencent.mm.pluginsdk.ui.chat.ChatFooter(activity);
     hook(footer.getClass().getMethod("onAttachedToWindow"), footer, new Object[0], null);

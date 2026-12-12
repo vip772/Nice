@@ -15,6 +15,8 @@ public final class QuickTerminateCombinationChecks {
         values.put(QuickTerminateSettings.ENABLED.id(),enabled);
         registry.apply(values,3180);Handler.drain();registry.apply(values,3180);
     }
+    // Specified-mention removed the two former provenance targets; the retained
+    // forward/game graph is 115, plus the three independent launcher-menu targets.
     static void orders()throws Exception{
         for(boolean terminateFirst:new boolean[]{false,true})for(boolean terminateClosesFirst:new boolean[]{false,true})try(var prior=new ForwardCombinationChecks.Session()){
             var registry=new FeatureRegistry(ConfigSchema.standard(),prior.services,"com.tencent.mm",prior.errors::add);
@@ -29,7 +31,7 @@ public final class QuickTerminateCombinationChecks {
             var initial=new HashMap<>(nativeHooks);
             if(terminateFirst){prior.old(true);prior.forward(true);prior.values.put(GameEmojiSettings.PICK_BEFORE_SEND.id(),true);games.apply(prior.values,3180);}
             else termination(registry,prior.values,true);
-            ForwardCombinationChecks.retain(initial);check(prior.errors.isEmpty()&&nativeHooks.size()==120,"Eleven consumers: existing 117 plus independent two modify and one after");
+            ForwardCombinationChecks.retain(initial);check(prior.errors.isEmpty()&&nativeHooks.size()==118,"Eleven consumers: existing 115 plus independent two modify and one after");
             var menu=new com.tencent.mm.ui.wg(QuickTerminateChecks.original());QuickTerminateChecks.show(menu);QuickTerminateChecks.click(menu,0);
             check(menu.clicks==1&&menu.s.size()==3,"Menu still works while all related features enabled");
             check(QuickTerminateChecks.icon(QuickTerminateChecks.render(menu.r,2,null)).filter==-1,"White icon while related graph enabled");
@@ -37,19 +39,19 @@ public final class QuickTerminateCombinationChecks {
             check(attempts==installed,"Unrelated config preserves new and old hooks");
             if(terminateClosesFirst)termination(registry,prior.values,false);
             else{prior.values.put(GameEmojiSettings.PICK_BEFORE_SEND.id(),false);games.apply(prior.values,3180);prior.forward(false);prior.old(false);}
-            check(nativeHooks.size()==(terminateClosesFirst?117:3),"First close preserves the other graph");
+            check(nativeHooks.size()==(terminateClosesFirst?115:3),"First close preserves the other graph");
             if(terminateClosesFirst){prior.values.put(GameEmojiSettings.PICK_BEFORE_SEND.id(),false);games.apply(prior.values,3180);prior.forward(false);prior.old(false);}
             else termination(registry,prior.values,false);
             check(nativeHooks.isEmpty(),"Combined closes to zero");
             for(int cycle=0;cycle<20;cycle++){
                 termination(registry,prior.values,true);prior.old(true);prior.forward(true);prior.values.put(GameEmojiSettings.PICK_BEFORE_SEND.id(),true);games.apply(prior.values,3180);
-                check(nativeHooks.size()==120&&prior.errors.isEmpty(),"Full eleven-owner reopen");
+                check(nativeHooks.size()==118&&prior.errors.isEmpty(),"Full eleven-owner reopen");
                 prior.values.put(GameEmojiSettings.PICK_BEFORE_SEND.id(),false);games.apply(prior.values,3180);prior.forward(false);prior.old(false);termination(registry,prior.values,false);
                 check(nativeHooks.isEmpty(),"Reopened graph releases");
             }
             registry.close();games.close();Handler.drain();registry.close();games.close();
         }
-        System.out.println("PASS eleven-consumer graph 120 targets, both enable/close orders, 80 full reopens and independent menu/handles");
+        System.out.println("PASS eleven-consumer graph 118 targets, both enable/close orders, 80 full reopens and independent menu/handles");
     }
     static void failures()throws Exception{
         try(var prior=new ForwardCombinationChecks.Session()){
@@ -60,7 +62,7 @@ public final class QuickTerminateCombinationChecks {
             failTarget=QuickTerminateChecks.CLICK;prior.values.put(QuickTerminateSettings.ENABLED.id(),true);
             try{registry.apply(prior.values,3180);}finally{failTarget=null;}
             Handler.drain();check(registry.states().get(QuickTerminateSettings.ID).equals("FAILED"),"New feature failure explicit");
-            ForwardCombinationChecks.retain(existing);check(nativeHooks.size()==117,"New failure preserves existing graph");prior.errors.clear();termination(registry,prior.values,true);
+            ForwardCombinationChecks.retain(existing);check(nativeHooks.size()==115,"New failure preserves existing graph");prior.errors.clear();termination(registry,prior.values,true);
             prior.forward(false);prior.old(false);existing=new HashMap<>(nativeHooks);failAt=attempts+1;
             try{
                 var configure=BalanceCoexistenceChecks.class.getDeclaredMethod("configure",java.util.Map.class,String.class,boolean.class);configure.setAccessible(true);

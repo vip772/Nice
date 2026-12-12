@@ -36,6 +36,7 @@ public final class HostRuntime implements AutoCloseable {
     private volatile boolean observing;
     private volatile boolean configurationUnavailable = true;
     private volatile boolean awaitingInitialConfiguration;
+    private SettingsEntry settingsEntry;
     private boolean settingsEntryAttempted;
     private boolean loadedReported;
     private volatile boolean reportPending = true;
@@ -88,6 +89,7 @@ public final class HostRuntime implements AutoCloseable {
                 version = Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
                 services.initializeHost(context);
                 RuntimeFeatures.register(features, context);
+                prepareSettingsEntry();
                 // Business hooks must not wait for the optional settings proxy (especially
                 // after an APK update). A cold provider can become visible after first resume.
                 awaitingInitialConfiguration = true;
@@ -124,13 +126,20 @@ public final class HostRuntime implements AutoCloseable {
             }
         });
     }
+    private void prepareSettingsEntry() {
+        if (version != 3180L) return;
+        try {
+            settingsEntry = SettingsEntry.prepare(context, context.getClassLoader(), resources,
+                    error -> enqueueError("settings.entry", error), this::connectFromSettings);
+        } catch (RuntimeException failure) { reportError("settings.entry", failure); }
+    }
     private void installSettingsEntry() {
         if (closed.get() || settingsEntryAttempted) return;
         settingsEntryAttempted = true;
         try {
-            if (version == 3180L) SettingsEntry.install(context, api, context.getClassLoader(), resources,
-                    error -> enqueueError("settings.entry", error), this::connectFromSettings);
-            else reportError("settings.unsupported_version", new IllegalStateException());
+            if (settingsEntry != null) settingsEntry.installNativeItem(api, context.getClassLoader(), resources,
+                    error -> enqueueError("settings.entry", error));
+            else if (version != 3180L) reportError("settings.unsupported_version", new IllegalStateException());
         } catch (Exception failure) { reportError("settings.entry", failure); }
     }
     private void requestRefresh() {

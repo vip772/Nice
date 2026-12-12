@@ -17,7 +17,13 @@ public final class ForwardCombinationChecks {
         var method=owner.getClass().getDeclaredMethod(name,types);method.setAccessible(true);
         try{return method.invoke(owner,args);}catch(InvocationTargetException e){if(e.getCause() instanceof Exception x)throw x;throw new AssertionError(e.getCause());}
     }
-    static void retain(Map<Executable,io.github.libxposed.api.XposedInterface.Hooker> previous){previous.forEach((m,h)->check(nativeHooks.get(m)==h,"Another feature retains its physical hook "+m));}
+    static void retain(Map<Executable,io.github.libxposed.api.XposedInterface.Hooker> previous){
+        previous.forEach((m,h)->check(nativeHooks.get(m)==h,"Another feature retains its physical hook "+m));
+        check(nativeHooks.keySet().stream().noneMatch(m ->
+                m.getDeclaringClass().getName().equals("qh0.p") && m.getName().equals("C") ||
+                m.getDeclaringClass().getName().equals("x51.q") && m.getName().equals("i")),
+                "Retired text-mention provenance targets must remain absent");
+    }
     static final class Session implements AutoCloseable {
         final AutoCloseable old;final RuntimeServices services;final Map<String,Object> values;final List<Throwable> errors;
         final FeatureRegistry forward;final Application app=new Application();

@@ -32,7 +32,7 @@ public final class QuickSettingsChecks {
                     registry.register(definition, c -> QuickTerminateFeature.install(c, app));
             }
             SettingsEntry.opens = 0;
-            SettingsEntry.available = true;
+            SettingsEntry.available = true; SettingsEntry.failLaunch = false;
             Process.kills = 0;
             Process.failing = true;
         }
@@ -65,8 +65,12 @@ public final class QuickSettingsChecks {
             check(SettingsEntry.opens == 1 && Process.kills == 0 && menu.dismisses == 1 && menu.clicks == 0, "Dismiss then open settings, never terminate/host-dispatch private ID");
             click(menu, 0); check(menu.clicks == 1 && menu.lastId == 10, "Ordinary item executes once");
             SettingsEntry.available = false; click(menu, position(menu, "Nice"));
-            check(SettingsEntry.opens == 1 && Process.kills == 0 && menu.clicks == 1 && s.errors.size() == 1, "Unavailable settings bridge fails closed");
+            check(SettingsEntry.opens == 1 && Process.kills == 0 && menu.clicks == 1 && s.errors.isEmpty(), "Closed settings bridge fails closed without a synthetic error");
             SettingsEntry.available = true; s.errors.clear();
+            SettingsEntry.failLaunch = true; click(menu, position(menu, "Nice"));
+            check(s.errors.size() == 1 && s.errors.get(0) instanceof android.content.ActivityNotFoundException,
+                    "Preserve actual launch failure type");
+            SettingsEntry.failLaunch = false; s.errors.clear();
             int installed = attempts;
             s.values.put(ConfigSchema.LOGGING_ENABLED.id(), true); s.apply();
             check(attempts == installed, "Unrelated configuration does not reinstall");

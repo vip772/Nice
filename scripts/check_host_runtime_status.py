@@ -98,7 +98,8 @@ public final class ContentResolver {
  'com/nice/mm/runtime/config/ConfigConnectionReceiver.java': 'package com.nice.mm.runtime.config;public class ConfigConnectionReceiver {public static final String REPLY="reply";public static boolean hasReadGrant(android.content.Context context){return false;}public static void requestReadGrant(android.content.Context context,java.util.function.IntConsumer onComplete){onComplete.accept(0);}}',
  'com/nice/mm/runtime/config/ReceiverTransport.java': 'package com.nice.mm.runtime.config;public class ReceiverTransport {public static android.os.ResultReceiver remote(android.os.ResultReceiver receiver){return receiver;}}',
  'com/nice/mm/runtime/entry/SettingsEntry.java': '''package com.nice.mm.runtime.entry;public class SettingsEntry {
- public static void install(android.app.Application app,io.github.libxposed.api.XposedInterface api,ClassLoader loader,com.nice.mm.core.lifecycle.ResourceScope resources,java.util.function.Consumer<Throwable> errors,java.util.function.Consumer<android.os.ResultReceiver> ready){}
+ public static SettingsEntry prepare(android.app.Application app,ClassLoader loader,com.nice.mm.core.lifecycle.ResourceScope resources,java.util.function.Consumer<Throwable> errors,java.util.function.Consumer<android.os.ResultReceiver> ready){return new SettingsEntry();}
+ public void installNativeItem(io.github.libxposed.api.XposedInterface api,ClassLoader loader,com.nice.mm.core.lifecycle.ResourceScope resources,java.util.function.Consumer<Throwable> errors){}
 }''',
  'com/nice/mm/runtime/platform/HostRecoverySignals.java': '''package com.nice.mm.runtime.platform;public class HostRecoverySignals implements AutoCloseable {
  public static java.util.function.BooleanSupplier needed,waiting;public static Runnable refresh;

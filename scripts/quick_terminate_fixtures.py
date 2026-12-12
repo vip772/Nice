@@ -80,9 +80,12 @@ public class ImageView extends android.view.View {
 }
 """
     # Explicit platform doubles for the vector drawable and settings-launch boundary.
+    result['android/content/ActivityNotFoundException.java'] = '''package android.content;
+public class ActivityNotFoundException extends RuntimeException {private static final long serialVersionUID=1L;}'''
     result['com/nice/mm/runtime/entry/SettingsEntry.java'] = """package com.nice.mm.runtime.entry;
 public final class SettingsEntry {public static int opens;public static boolean available=true;
- public static boolean openSettings(){if(!available)return false;opens++;return true;}}"""
+ public static boolean failLaunch;public static boolean isReady(){return available;}
+ public static boolean openSettings(){if(!available)return false;if(failLaunch)throw new android.content.ActivityNotFoundException();opens++;return true;}}"""
     result['android/graphics/ColorFilter.java'] = 'package android.graphics;public class ColorFilter {}'
     result['android/graphics/PixelFormat.java'] = 'package android.graphics;public class PixelFormat {public static final int TRANSLUCENT=-3;}'
     result['android/graphics/Rect.java'] = result['android/graphics/Rect.java'].replace('public int width()',
