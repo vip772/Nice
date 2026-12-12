@@ -1116,7 +1116,35 @@ public final class FriendDirectRuntimeChecks {
         }
         System.out.println("PASS multiwindow source selection follows resumed decor regardless of publish order");
     }
+    private static void memberAvatarLookup() throws Exception {
+        try (Session session = new Session()) {
+            session.set(ID, true);
+            Object currentStore = field(session.owner(), "store");
+            Class<?> type = currentStore.getClass();
+            Method avatar = type.getDeclaredMethod("avatar", String.class);
+            avatar.setAccessible(true);
+            {
+                Db.avatarUrl = "https://example.invalid/member-small";
+                check(avatar.invoke(currentStore, "friend001").equals(Db.avatarUrl), "Friend direct reads the shared username/URL projection");
+                Db.avatarUrl = "";
+                check(avatar.invoke(currentStore, "friend001").equals(""), "Missing avatar keeps the bounded empty placeholder");
+                b41.y1.account = "changed";
+                try {
+                    avatar.invoke(currentStore, "friend001");
+                    throw new AssertionError("Old account avatar lookup accepted");
+                } catch (InvocationTargetException expected) { checks++; }
+                b41.y1.account = "self";
+            }
+        }
+        System.out.println("PASS production FriendDirectStore/shared member-avatar projection, missing URL and account retirement");
+    }
     public static void main(String[] args) throws Exception {
+        if (args.length > 0 && args[0].equals("avatars")) {
+            memberAvatarLookup(); standaloneAndNavigation(); replyRowBindings(); independentOrders();
+            lateAndAccount(); unavailableAndCleanupFailure(); pagingAndImages(); cancelledAvatarRetry();
+            System.out.println("PASS member/avatar scope: " + checks + " assertions; " + cycles + " lifecycle cycles; no media-send acceptance");
+            return;
+        }
         if (args.length > 0 && args[0].equals("ui")) { replyRowBindings(); replyUi(); pagingAndImages(); return; }
         if (args.length > 0 && args[0].equals("reply")) { replyUi(); replyRuntime(); return; }
         if (args.length > 0 && args[0].equals("album")) { nativeAlbumContracts(); return; }

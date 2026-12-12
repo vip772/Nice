@@ -59,9 +59,11 @@ final class FriendDirectStore implements AutoCloseable {
     GroupStatisticsQuery.Database reads() { return reads; }
     String avatar(String id) throws Exception {
         requireCurrent();
-        String result = directory.avatarUrl(id);
+        String[] result = directory.specifiedMemberAvatars(database.get(), java.util.List.of(id), () -> {
+            if (!currentIdentity()) throw new IllegalStateException("Friend direct avatar identity changed");
+        });
         requireCurrent();
-        return result;
+        return result[0];
     }
 
     /** Same verified constant-work 3180 getters as statistics; no SQL or reflection lookup on UI. */

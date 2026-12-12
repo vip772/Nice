@@ -48,9 +48,17 @@ public final class DpiRuntime {
                 "c", void.class, false, Configuration.class, DisplayMetrics.class, boolean.class);
         Method resourcesUpdate = exact(Resources.class, "updateConfiguration", void.class, false,
                 Configuration.class, DisplayMetrics.class);
+        // AppBrand window metrics bypass Resources and read Display directly. Adapt only these
+        // returned UI copies; the device metrics used by WeChat's restart check stay untouched.
+        Method appbrandWindow = exact(Class.forName(
+                "com.tencent.mm.plugin.appbrand.platform.window.activity.r0", false, loader),
+                "D", DisplayMetrics.class, true, android.app.Activity.class, boolean.class);
+        Method appbrandHalfScreen = exact(Class.forName(
+                "com.tencent.mm.plugin.appbrand.widget.halfscreen.f", false, loader),
+                "getVDisplayMetrics", DisplayMetrics.class, false);
         if (resourceGetters.size() != 7) throw new NoSuchMethodException("Density getter declaration changed");
         for (Method method : resourceGetters) context.modify(method, runtime::resource);
-        for (Method method : List.of(effective, capsule)) context.modify(method, call -> {
+        for (Method method : List.of(effective, capsule, appbrandWindow, appbrandHalfScreen)) context.modify(method, call -> {
             Object result = call.proceed();
             if (!runtime.live() || !(result instanceof DisplayMetrics source)) return result;
             // Never overwrite WeChat's saved physical/system metrics with our target.

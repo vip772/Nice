@@ -74,7 +74,7 @@ final class WeChatMentionApi implements MentionNotices.Gateway {
         return MentionPolicy.recipients(directory.get().members(talker), self);
     }
     record EmojiRecipients(String account, java.lang.ref.WeakReference<Object> database, List<String> members) { }
-    record EmojiRoster(EmojiRecipients recipients, com.nice.mm.runtime.host.HostDirectory.EmojiNames names) { }
+    record EmojiRoster(EmojiRecipients recipients, com.nice.mm.runtime.host.HostDirectory.EmojiNames names, String[] avatars) { }
 
     EmojiRoster emojiRoster(String talker) throws Exception {
         var host = directory.get();
@@ -83,8 +83,9 @@ final class WeChatMentionApi implements MentionNotices.Gateway {
         var members = MentionPolicy.completeRecipients(host.members(talker), account);
         if (members.isEmpty()) throw new IllegalStateException("Empty emoji roster");
         var names = host.emojiMemberNames(db, talker, members, this::requireActive);
+        var avatars = host.specifiedMemberAvatars(db, members, this::requireActive);
         checkEmojiIdentity(host, account, db);
-        return new EmojiRoster(new EmojiRecipients(account, new java.lang.ref.WeakReference<>(db), members), names);
+        return new EmojiRoster(new EmojiRecipients(account, new java.lang.ref.WeakReference<>(db), members), names, avatars);
     }
 
     List<String> emojiRecipients(String talker, EmojiRecipients roster, int[] indexes) throws Exception {

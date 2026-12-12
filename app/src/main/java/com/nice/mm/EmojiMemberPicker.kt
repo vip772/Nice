@@ -79,14 +79,9 @@ internal fun EmojiMemberPicker(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
-                                    if (saveOnly) {
-                                        avatar?.invoke(index)
-                                        Text(labels[index], Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                        Checkbox(checked, onCheckedChange = null)
-                                    } else {
-                                        Checkbox(checked, onCheckedChange = null)
-                                        Text(labels[index], maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    }
+                                    avatar?.invoke(index)
+                                    Text(labels[index], Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    Checkbox(checked, onCheckedChange = null)
                                 }
                             }
                         }

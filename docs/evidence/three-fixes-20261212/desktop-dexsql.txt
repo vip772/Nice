@@ -1,0 +1,16 @@
++--------+------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| name   | descriptor                                                                                                                                                       |
++--------+------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| <init> | Lcom/tencent/mm/plugin/taskbar/ui/b0;-><init>(Landroid/content/Context;Lcom/tencent/mm/plugin/taskbar/ui/t;Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;)V |
+| f      | Lcom/tencent/mm/plugin/taskbar/ui/b0;->f(III)V                                                                                                                   |
+| m      | Lcom/tencent/mm/plugin/taskbar/ui/b0;->m(ZZII)V                                                                                                                  |
+| n      | Lcom/tencent/mm/plugin/taskbar/ui/b0;->n(Z)V                                                                                                                     |
+| y      | Lcom/tencent/mm/plugin/taskbar/ui/b0;->y(F)V                                                                                                                     |
++--------+------------------------------------------------------------------------------------------------------------------------------------------------------------------+
++----------------------------------------------------------------------------------------------------------------------------------+----------------------------------------------+
+| method                                                                                                                           | callee                                       |
++----------------------------------------------------------------------------------------------------------------------------------+----------------------------------------------+
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->f(III)V                                                                                   | Lcom/tencent/mm/plugin/taskbar/ui/b0;->y(F)V |
+| Lcom/tencent/mm/ui/conversation/ConversationListView;->onConfigurationChanged(Landroid/content/res/Configuration;)V              | Lcom/tencent/mm/plugin/taskbar/ui/b0;->y(F)V |
+| Lcom/tencent/mm/ui/conversation/recycler/ConversationRecyclerView;->onConfigurationChanged(Landroid/content/res/Configuration;)V | Lcom/tencent/mm/plugin/taskbar/ui/b0;->y(F)V |
++----------------------------------------------------------------------------------------------------------------------------------+----------------------------------------------+

@@ -27,7 +27,7 @@ public final class FeatureUi implements AutoCloseable, Application.ActivityLifec
     private final ArrayDeque<Runnable> queue = new ArrayDeque<>();
     private WeakReference<Activity> resumed = new WeakReference<>(null);
     /** A null selection is only delivered for the explicit all-members action. */
-    public record EmojiRoster(String[] labels, String[] aliases, Consumer<int[]> send) { }
+    public record EmojiRoster(String[] labels, String[] aliases, String[] avatars, Consumer<int[]> send) { }
     public record SpecifiedRoster(String[] labels, String[] aliases, String[] avatars, int[] initial, Consumer<int[]> save) { }
     private record Roster(String[] labels, String[] aliases, String[] avatars, int[] initial, Consumer<int[]> submit) { }
     private static final class Choice {
@@ -113,7 +113,7 @@ public final class FeatureUi implements AutoCloseable, Application.ActivityLifec
     public boolean emojiChoices(Callable<EmojiRoster> load, Runnable ordinary) {
         return enqueue(new Choice(false, () -> {
             var data = load.call();
-            return new Roster(data.labels(), data.aliases(), null, null, data.send());
+            return new Roster(data.labels(), data.aliases(), data.avatars(), null, data.send());
         }, ordinary));
     }
     public boolean specifiedChoices(Callable<SpecifiedRoster> load) {
@@ -146,7 +146,8 @@ public final class FeatureUi implements AutoCloseable, Application.ActivityLifec
                     var roster = load.call();
                     if (choice.specified ? EmojiChoiceProtocol.validSpecified(roster.labels(), roster.aliases(),
                             roster.avatars(), roster.initial()) :
-                            EmojiChoiceProtocol.validRoster(roster.labels(), roster.aliases())) result = roster;
+                            EmojiChoiceProtocol.validRoster(roster.labels(), roster.aliases()) &&
+                            EmojiChoiceProtocol.validAvatars(roster.avatars(), roster.labels().length)) result = roster;
                 } catch (Exception failure) {
                     if (current(choice)) context.report(failure);
                 }
@@ -177,10 +178,8 @@ public final class FeatureUi implements AutoCloseable, Application.ActivityLifec
         Bundle rows = new Bundle();
         rows.putStringArray(EmojiChoiceProtocol.LABELS, roster.labels());
         rows.putStringArray(EmojiChoiceProtocol.ALIASES, roster.aliases());
-        if (choice.specified) {
-            rows.putStringArray(EmojiChoiceProtocol.AVATARS, roster.avatars());
-            rows.putIntArray(EmojiChoiceProtocol.INITIAL, roster.initial());
-        }
+        rows.putStringArray(EmojiChoiceProtocol.AVATARS, roster.avatars());
+        if (choice.specified) rows.putIntArray(EmojiChoiceProtocol.INITIAL, roster.initial());
         page.send(EmojiChoiceProtocol.ROSTER, rows);
     }
 

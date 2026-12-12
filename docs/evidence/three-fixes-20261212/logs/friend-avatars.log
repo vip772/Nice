@@ -1,0 +1,9 @@
+PASS production FriendDirectStore/shared member-avatar projection, missing URL and account retirement
+PASS default-off/friend-alone, exact label target, no new hooks, real cache rejection, five-row Nice list, background avatar misses and private navigation
+PASS actual roster reply target, recycled placeholder/current recipient, stale/closed gates and ordinary navigation separation
+PASS80 actual installer cycles: both enable orders, both independent close orders, 20 repetitions each
+PASS actual unexited-worker debt, blocked reenable, late result, switched group, account change and paused stale click isolation
+PASS unavailable count/null page distinction, native dismiss debt/retry and partial lifecycle registration rollback
+PASS recycled scrolling beyond five rows, 3-page/8-image bounds, shrinking/failed page, avatar revisit, stale result and failed cleanup ownership
+PASS cancelled/offscreen avatar retry while true null failure remains suppressed
+PASS member/avatar scope: 2296 assertions; 80 lifecycle cycles; no media-send acceptance

@@ -1,0 +1,62 @@
+{
+  "base": "68a9dbc167fac9c1a539af955d8b5da4a43b8fc6",
+  "versionName": "1.0.139",
+  "versionCode": 148,
+  "scope": "three targeted fixes",
+  "sdk": {
+    "directional_sources": 17,
+    "matched_production_inputs": 1073,
+    "kotlin_returncode": 0,
+    "java_returncode": 0
+  },
+  "local_checks": {
+    "immersive": {
+      "returncode": 0,
+      "assertions": 1020,
+      "cycles": 20
+    },
+    "choice": {
+      "returncode": 0
+    },
+    "friend_avatars": {
+      "returncode": 0,
+      "assertions": 2296,
+      "cycles": 80
+    },
+    "dpi": {
+      "returncode": 0,
+      "assertions": [
+        558,
+        1188,
+        1580,
+        282
+      ]
+    }
+  },
+  "dpi_budget": {
+    "before": [
+      16,
+      16
+    ],
+    "after": [
+      18,
+      18
+    ],
+    "global_limits_changed": false
+  },
+  "friend_full_suite": {
+    "result": "FAIL_UNRESOLVED",
+    "stage": "Selected descriptor reached actual production prepare copy",
+    "media_acceptance": false
+  },
+  "device_acceptance": {
+    "passed": 0,
+    "total": 3
+  },
+  "gradle": false,
+  "apk": false,
+  "android_r8": false,
+  "art": false,
+  "pixels": false,
+  "long_term_performance": false
+}

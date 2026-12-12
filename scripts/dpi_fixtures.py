@@ -87,3 +87,29 @@ public final class w9 extends com.tencent.mm.plugin.appbrand.widget.a {
 import android.content.res.Configuration;import android.util.DisplayMetrics;import fixture.DensityHooks;
 public class f { public DisplayMetrics a(DisplayMetrics m,Configuration c){return (DisplayMetrics)DensityHooks.call(f.class,"a",this,new Class<?>[]{DisplayMetrics.class,Configuration.class},new Object[]{m,c},v->{DisplayMetrics copy=new DisplayMetrics();copy.setTo((DisplayMetrics)v[0]);copy.densityDpi=560;copy.density=3.5f;copy.scaledDensity=4.2f;return copy;});} }''',
 }
+
+# Native return bodies are explicit doubles; signatures and raw Display read are verified in 3180.
+FIXTURES['com/tencent/mm/plugin/appbrand/platform/window/activity/r0.java'] = """package com.tencent.mm.plugin.appbrand.platform.window.activity;
+import android.util.DisplayMetrics;
+import fixture.DensityHooks;
+public final class r0 {
+ public static DisplayMetrics D(android.app.Activity activity, boolean subtractNavigation) {
+  return (DisplayMetrics) DensityHooks.call(r0.class, "D", null,
+   new Class<?>[]{android.app.Activity.class, boolean.class}, new Object[]{activity, subtractNavigation}, args -> {
+    DisplayMetrics result = new DisplayMetrics(); new android.view.Display().getRealMetrics(result); return result;
+   });
+ }
+}"""
+FIXTURES['com/tencent/mm/plugin/appbrand/widget/halfscreen/f.java'] = """package com.tencent.mm.plugin.appbrand.widget.halfscreen;
+import android.util.DisplayMetrics;
+import fixture.DensityHooks;
+public final class f {
+ public static DisplayMetrics saved;
+ public DisplayMetrics getVDisplayMetrics() {
+  return (DisplayMetrics) DensityHooks.call(f.class, "getVDisplayMetrics", this,
+   new Class<?>[]{}, new Object[]{}, args -> {
+    DisplayMetrics result = new DisplayMetrics(); new android.view.Display().getRealMetrics(result);
+    result.widthPixels = 640; result.heightPixels = 900; saved = result; return result;
+   });
+ }
+}"""

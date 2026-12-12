@@ -1,0 +1,15 @@
+PASS compile-kotlin; log=/tmp/nice-three-fixes-20261212/friend/compile-kotlin.log
+PASS compile-java; log=/tmp/nice-three-fixes-20261212/friend/compile-java.log
+PASS compile-platform; log=/tmp/nice-three-fixes-20261212/friend/compile-platform.log
+PASS compile-tests; log=/tmp/nice-three-fixes-20261212/friend/compile-tests.log
+PASS default-off/friend-alone, exact label target, no new hooks, real cache rejection, five-row Nice list, background avatar misses and private navigation
+PASS actual roster reply target, recycled placeholder/current recipient, stale/closed gates and ordinary navigation separation
+PASS20 actual reply UI cycles: native emoji/album two-button contract, callback insertion/deletion, Unicode bounds, adaptive wrap-height slot shrink, picker/busy gating, failure retention and native close debt/retry
+PASS native Album exact host list dispatch, foreign slot/listener preservation, per-request code/nonce isolation, first-result wins, mixed decode rejection, queue retry and closed cleanup-only debt
+PASS production Sender.prepare/discard: 70 real copy/delete cycles; exactly-64 admission, 65th refusal, descriptor closure, and capacity reopens after cleanup
+PASS runtime host-first/new-tool/late-result/new-operation/account isolation and zero automatic send
+Exception in thread "main" java.lang.AssertionError: Selected descriptor reached actual production prepare copy; incoming=com.nice.mm.runtime.host.frienddirect.FriendDirectRuntime$Incoming@4fb0f2b9, pickerAway=false, pickerReturning=false, pickerWaiting=false, work=com.nice.mm.runtime.host.frienddirect.FriendDirectRuntime$Work@79924b, resumed=com.tencent.mm.ui.chatting.ChattingUI@7b9a4292, activity=com.tencent.mm.ui.chatting.ChattingUI@7b9a4292, errors=[]
+	at com.nice.mm.runtime.FriendDirectRuntimeChecks.check(FriendDirectRuntimeChecks.java:41)
+	at com.nice.mm.runtime.FriendDirectRuntimeChecks.pickerReplyCycle(FriendDirectRuntimeChecks.java:560)
+	at com.nice.mm.runtime.FriendDirectRuntimeChecks.replyRuntime(FriendDirectRuntimeChecks.java:847)
+	at com.nice.mm.runtime.FriendDirectRuntimeChecks.main(FriendDirectRuntimeChecks.java:1126)

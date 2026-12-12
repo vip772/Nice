@@ -112,7 +112,10 @@ public class GradientDrawable extends Drawable {
   if(sql.contains("COUNT(*)"))rows.add(new Object[]{unavailableCount?-1:friendTotal});
   else {if(nullPage)return null;int offset=Integer.parseInt(args[2]);for(int i=offset;i<Math.min(friendTotal,offset+33);i++)rows.add(new Object[]{(args[0].startsWith("two")?"two":"friend")+String.format("%03d",i),"昵称"+i});}
  }
- else if(sql.contains("FROM img_flag"))rows.add(new Object[]{avatarUrl});
+ else if(sql.contains("FROM img_flag")) {
+  if(sql.startsWith("SELECT username,")) for(String id:args)rows.add(new Object[]{id,avatarUrl});
+  else rows.add(new Object[]{avatarUrl});
+ }
  else if(sql.contains("FROM chatroom"))rows.add''')
     source = source.replace('java.util.List<Object[]> rows=new java.util.ArrayList<>();', '''
  if(sql.contains("FROM img_flag")){var signal=avatarEntered;var gate=avatarRelease;if(signal!=null){avatarEntered=null;signal.countDown();if(gate!=null){boolean interrupted=false;for(;;)try{gate.await();break;}catch(InterruptedException error){interrupted=true;}if(interrupted)Thread.currentThread().interrupt();}}}

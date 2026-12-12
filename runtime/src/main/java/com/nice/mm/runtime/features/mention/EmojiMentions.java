@@ -126,7 +126,7 @@ final class EmojiMentions {
                 boolean shown = ui.emojiChoices(() -> {
                     var roster = api.emojiRoster(talker);
                     var recipients = roster.recipients();
-                    return new FeatureUi.EmojiRoster(roster.names().labels(), roster.names().aliases(),
+                    return new FeatureUi.EmojiRoster(roster.names().labels(), roster.names().aliases(), roster.avatars(),
                             indexes -> sendToMembers(receiver, arguments, talker, recipients, indexes, gameReplay));
                 }, () -> resume(receiver, arguments, talker, List.of(), gameReplay));
                 if (!shown) ui.notice("未找到可用聊天窗口，表情未发送，请重试");

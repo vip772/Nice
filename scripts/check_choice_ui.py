@@ -109,11 +109,15 @@ internal fun CapsuleChoiceOverlay(choices: List<CapsuleChoice>, onSelect: (Int) 
 }
 ''',
 'MemberPicker.kt': '''package com.nice.mm
-internal class ForwardAvatarLoader { fun close() {} }
-internal fun PickedMemberAvatar(url: String, loader: ForwardAvatarLoader) {}
+internal class ForwardAvatarLoader {
+ var closed = false
+ fun close() { check(!closed); closed = true; ChoiceUiChecks.closedLoaders++ }
+}
+internal fun PickedMemberAvatar(url: String, loader: ForwardAvatarLoader) { check(!loader.closed); ChoiceUiChecks.avatarUrl = url }
 internal fun EmojiMemberPicker(labels: Array<String>?, aliases: Array<String>?, failed: Boolean,
     onAll: () -> Unit, onSend: (IntArray) -> Unit, onDismiss: () -> Unit, saveOnly: Boolean = false,
     initial: IntArray? = null, avatar: (@androidx.compose.runtime.Composable (Int) -> Unit)? = null) {
+ ChoiceUiChecks.avatar = avatar
  ChoiceUiChecks.saveOnly = saveOnly
  ChoiceUiChecks.initial = initial
  ChoiceUiChecks.labels = labels
@@ -135,6 +139,9 @@ internal object ChoiceUiChecks {
  var back: () -> Unit = {}
  var render: () -> Unit = {}
  var labels: Array<String>? = null
+ var avatar: ((Int) -> Unit)? = null
+ var avatarUrl = ""
+ var closedLoaders = 0
  var pickerFailed = false
  var saveOnly = false
  var initial: IntArray? = null
@@ -235,14 +242,19 @@ internal object ChoiceUiChecks {
    val names=Array(8){"member $it"}; val aliases=Array(8){if(it==7) "群备注" else ""}
    if(action==3) dismiss!!.send(P.LOAD_FAILED,null) else dismiss!!.send(P.ROSTER,Bundle().apply {
     putStringArray(P.LABELS,names);putStringArray(P.ALIASES,aliases)
+    if(action != 2) putStringArray(P.AVATARS,Array(8){"https://example.invalid/avatar/$it"})
    });render()
    if(action==3) {check(pickerFailed&&labels==null); all(); send(intArrayOf(1)); check(values.size==1); back()}
    else {
     check(labels!!.contentEquals(names)&&!pickerFailed)
+    if(action != 2) { check(avatar != null); avatar!!.invoke(7); check(avatarUrl=="https://example.invalid/avatar/7") }
+    else check(avatar == null) // A pre-avatar host still provides a usable roster.
     check(P.matchingRows(names,aliases,"群备注")==listOf(7)&&P.matchingRows(names,aliases,"MEMBER 1")==listOf(1))
     when(action){0-> {all();all()}; 1-> {send(intArrayOf());send(intArrayOf(7,1));send(intArrayOf(0))}; else->back()}
    }
-   page.onDestroy();check(values==listOf(P.LOAD, when(action){0->P.ALL;1->P.SELECTED;else->P.CANCEL}))
+   val closedBefore = closedLoaders
+   page.onDestroy();check(closedLoaders == closedBefore + 1)
+   check(values==listOf(P.LOAD, when(action){0->P.ALL;1->P.SELECTED;else->P.CANCEL}))
    if(action==1)check(picked!!.contentEquals(intArrayOf(7,1)))else check(picked==null)
   }
   for (selection in listOf(intArrayOf(), intArrayOf(1, 0))) {
@@ -266,7 +278,11 @@ internal object ChoiceUiChecks {
    check(codes==listOf(P.LOAD,P.SAVE_SPECIFIED)&&picked!!.contentEquals(selection))
   }
   println("PASS specified picker opens directly, restores selection, saves/clears without an emoji result")
+  check(P.validAvatars(arrayOf("", "https://example.invalid/a"), 2))
+  check(!P.validAvatars(arrayOf("x".repeat(P.AVATAR_CHARS+1)), 1))
+  check(!P.validAvatars(arrayOf(""), 2))
   check(P.displayText("\u200B".repeat(14)).isEmpty())
+  println("PASS emoji avatars follow roster indexes, legacy roster without avatars remains usable, window loader closes; malformed avatar arrays rejected")
   println("PASS member request on At only; search, distinct all/selection, once-only, cancel and load failure")
  }
 }

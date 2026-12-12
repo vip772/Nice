@@ -14,8 +14,11 @@ public final class EmojiChoiceProtocol {
     public static final String SPECIFIED = "specified_member_picker", AVATARS = "avatars", INITIAL = "initial";
     public static final int AVATAR_CHARS = 256;
     public static boolean validSpecified(String[] labels, String[] aliases, String[] avatars, int[] initial) {
-        if (!validRoster(labels, aliases) || avatars == null || avatars.length != labels.length ||
-                !validIndexes(initial, labels.length)) return false;
+        return validRoster(labels, aliases) && validAvatars(avatars, labels.length) &&
+                validIndexes(initial, labels.length);
+    }
+    public static boolean validAvatars(String[] avatars, int count) {
+        if (avatars == null || avatars.length != count || count < 1 || count > MAX_MEMBERS) return false;
         for (String avatar : avatars) if (avatar == null || avatar.length() > AVATAR_CHARS) return false;
         return true;
     }

@@ -623,6 +623,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         snapshotWeakViewKeys(wechatGradientControllers).forEach { release { it.invalidate() } }
         wechatGradientControllers.clear()
         wechatTaskControllers.clear()
+        wechatDesktopVisibleMethod = null
         hookedMembers.clear()
         installedPhases.clear()
         suppressedDynamicContainers.keys.toList().forEach { view ->
@@ -1090,6 +1091,10 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
 
     private val wechatTaskControllers = WeakHashMap<View, WeakReference<Any>>()
     private val wechatGradientControllers = WeakHashMap<View, WeakReference<Any>>()
+    private var wechatDesktopVisibleMethod: java.lang.reflect.Method? = null
+
+    private fun isWechatDesktopVisible(owner: Any): Boolean =
+        KavaReflector.invoke(wechatDesktopVisibleMethod, owner) != false
 
     /**
      * Snapshot weak View keys through the iterator. Kotlin Collection.toList() first reads size;
@@ -1305,6 +1310,11 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                 "com.tencent.mm.plugin.taskbar.ui.b0",
                 context.hostClassLoader(),
             )
+        // 3180 k() is the native header-visibility contract, including list position.
+        wechatDesktopVisibleMethod =
+            findWechatVerifiedMethod(controllerClass, "k")?.takeIf {
+                it.returnType == Boolean::class.javaPrimitiveType
+            }
         KavaReflector.declaredConstructors(controllerClass).forEach { constructor ->
             installed =
                 hookOnce(
@@ -1382,9 +1392,10 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                             override fun beforeHookedMethod(param: ImmersiveCall) {
                                 if (!alive() || !backgroundRenderingEnabled) return
                                 val view = param.thisObject as? View ?: return
-                                // The mini-program desktop has its own native gradient for its labels.
-                                // Only the homepage controller's backdrop is replaced by our wallpaper.
+                                // This gradient is shared by the homepage and expanded mini-program
+                                // desktop. Keep its native contrast while the header is visible.
                                 val owner = wechatControllerForGradient(view) ?: return
+                                if (isWechatDesktopVisible(owner)) return
                                 protectWechatGl(owner)
                                 val activity = findActivity(view) ?: return
                                 if (
@@ -1519,6 +1530,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                             parent = node.parent as? View
                         }
                         val controller = owner ?: return@hookOnce
+                        if (isWechatDesktopVisible(controller)) return@hookOnce
                         val activity = findActivity(view) ?: return@hookOnce
                         if (
                             activity.javaClass.name != LAUNCHER_ACTIVITY ||

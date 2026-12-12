@@ -228,6 +228,7 @@ def main():
     parser.add_argument('--sdk', type=Path, required=True)
     parser.add_argument('--work', type=Path)
     parser.add_argument('--ui-only', action='store_true', help='Compile current roster/reply UI only; do not validate runtime integration')
+    parser.add_argument('--avatar-only', action='store_true', help='Run current production member/avatar lifecycle checks, excluding media sending')
     args = parser.parse_args()
     assert (args.sdk / 'com/nice/mm/runtime/RuntimeServices.class').is_file(), 'Completed production SDK required'
     source = ROOT / 'scripts/check_immersive_first_chat.py'
@@ -278,7 +279,7 @@ def main():
         before = hashes()
         (work / 'inputs-before.json').write_text(json.dumps(before, indent=2) + '\n')
         result = {'returncode': None, 'sdk': str(args.sdk.resolve()), 'input_count': len(before), 'stages': {},
-                  'production_substitutions': False, 'ui_only': args.ui_only, 'gradle': False, 'apk': False, 'device': False,
+                  'production_substitutions': False, 'ui_only': args.ui_only, 'avatar_only': args.avatar_only, 'gradle': False, 'apk': False, 'device': False,
                   'boundary': 'Current SDK-compiled Nice production; Android/3180 doubles; not ART/R8/pixels/real decode/performance'}
 
         def execute(stage, command, timeout=300):
@@ -315,7 +316,7 @@ def main():
         execute('runtime', ['java', '-ea', '-Djava.awt.headless=true',
                             '-Dnice.install.source=' + str(ROOT / 'scripts/check_custom_balance.py'),
                             '-Dnice.install.files=' + str(work / 'files'), '-cp', runtime_cp,
-                            'com.nice.mm.runtime.FriendDirectRuntimeChecks', *(['ui'] if args.ui_only else [])])
+                            'com.nice.mm.runtime.FriendDirectRuntimeChecks', *(['ui'] if args.ui_only else ['avatars'] if args.avatar_only else [])])
         after = hashes()
         result['changed_inputs'] = [name for name in before if before[name] != after[name]]
         result['returncode'] = 0 if before == after else 1

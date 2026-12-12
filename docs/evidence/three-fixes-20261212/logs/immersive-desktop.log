@@ -1,0 +1,2 @@
+PASS immersive desktop draw boundaries: 1020 assertions, 20 enable/close cycles; current callbacks, cached owner lookup, native-visible/hidden/list-position and unavailable contract
+Boundary: no ART, actual gradient pixels, contrast measurement or device performance acceptance.

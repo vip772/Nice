@@ -43,7 +43,8 @@ class EmojiChoiceActivity : ComponentActivity() {
         val specified = intent.getBooleanExtra(Protocol.SPECIFIED, false)
         val pickerVersion = intent.getIntExtra(Protocol.VERSION_EXTRA, 0)
         if (specified && pickerVersion != Protocol.VERSION) { finishChoice(Protocol.CANCEL); return }
-        if (specified) { picking = true; avatarLoader = ForwardAvatarLoader() }
+        if (specified) picking = true
+        avatarLoader = ForwardAvatarLoader()
         val page = java.lang.ref.WeakReference(this)
         val dismiss = object : ResultReceiver(android.os.Handler(mainLooper)) {
             override fun onReceiveResult(code: Int, data: Bundle?) {
@@ -55,10 +56,12 @@ class EmojiChoiceActivity : ComponentActivity() {
                 if (code != Protocol.ROSTER) return
                 val labels = data?.getStringArray(Protocol.LABELS)
                 val aliases = data?.getStringArray(Protocol.ALIASES)
-                val avatars = if (specified) data?.getStringArray(Protocol.AVATARS) else null
+                val avatars = data?.getStringArray(Protocol.AVATARS)
                 val initial = if (specified) data?.getIntArray(Protocol.INITIAL) else null
                 if (labels == null || aliases == null || !(if (specified)
-                    Protocol.validSpecified(labels, aliases, avatars, initial) else Protocol.validRoster(labels, aliases)))
+                    Protocol.validSpecified(labels, aliases, avatars, initial)
+                    else Protocol.validRoster(labels, aliases) &&
+                        (avatars == null || Protocol.validAvatars(avatars, labels.size))))
                     owner.failed = true
                 else owner.roster = Roster(labels, aliases, avatars, initial)
             }

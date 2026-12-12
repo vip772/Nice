@@ -1,0 +1,16 @@
++--------------------+-----------------------------------------------------------------------------------------------------------------------+--------------+
+| name               | descriptor                                                                                                            | access_flags |
++--------------------+-----------------------------------------------------------------------------------------------------------------------+--------------+
+| D                  | Lcom/tencent/mm/plugin/appbrand/platform/window/activity/r0;->D(Landroid/app/Activity;Z)Landroid/util/DisplayMetrics; | 9            |
+| getVDisplayMetrics | Lcom/tencent/mm/plugin/appbrand/platform/window/activity/r0;->getVDisplayMetrics()Landroid/util/DisplayMetrics;       | 1            |
+| getVDisplayMetrics | Lcom/tencent/mm/plugin/appbrand/widget/halfscreen/f;->getVDisplayMetrics()Landroid/util/DisplayMetrics;               | 1            |
++--------------------+-----------------------------------------------------------------------------------------------------------------------+--------------+
++-----------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------+
+| method                                                                                                          | callee                                                                                                                |
++-----------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------+
+| Lcom/tencent/mm/plugin/appbrand/AppBrandRuntimeContainer;->getVDisplayMetrics()Landroid/util/DisplayMetrics;    | Lcom/tencent/mm/plugin/appbrand/platform/window/activity/r0;->D(Landroid/app/Activity;Z)Landroid/util/DisplayMetrics; |
+| Lcom/tencent/mm/plugin/appbrand/page/m7;->N3(Landroid/view/View;)I                                              | Lcom/tencent/mm/plugin/appbrand/platform/window/activity/r0;->D(Landroid/app/Activity;Z)Landroid/util/DisplayMetrics; |
+| Lcom/tencent/mm/plugin/appbrand/platform/window/activity/r0;->getVDisplayMetrics()Landroid/util/DisplayMetrics; | Lcom/tencent/mm/plugin/appbrand/platform/window/activity/r0;->D(Landroid/app/Activity;Z)Landroid/util/DisplayMetrics; |
+| Lcom/tencent/mm/plugin/webview/ui/tools/newjsapi/z2;->invoke()Ljava/lang/Object;                                | Lcom/tencent/mm/plugin/appbrand/platform/window/activity/r0;->D(Landroid/app/Activity;Z)Landroid/util/DisplayMetrics; |
+| Ljn1/d;->a(Ljn1/d;ZILjava/lang/Object;)I                                                                        | Lcom/tencent/mm/plugin/appbrand/platform/window/activity/r0;->D(Landroid/app/Activity;Z)Landroid/util/DisplayMetrics; |
++-----------------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------------------------------------------+
