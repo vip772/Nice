@@ -77,14 +77,18 @@ def run(work):
     # retained exact-signature native getter fixture; top-level glob omits it.
     paths.append(root / 'scripts/fixtures/forward/im/t6.java')
     paths.extend((root / 'scripts/fixtures/gameemoji').glob('*.java'))
-    paths.append(root / 'scripts/fixtures/text-mention/TextMentionChecks.java')
+    paths.append(root / 'scripts/fixtures/text-mention/SpecifiedMentionInstallationChecks.java')
     subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(work), *map(str, paths)], check=True)
     alias = work / 'com/tencent/mm/ui/chatting/viewitems/ix.class'
     alias.with_name('if.class').write_bytes(alias.read_bytes().replace(b'viewitems/ix', b'viewitems/if'))
     xml = next(Path('/root/.gradle/caches/modules-2/files-2.1/net.sf.kxml/kxml2/2.3.0').glob('*/*.jar'))
     runtime_cp = ':'.join(map(str, [xml, os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar')])) + ':' + cp
-    for suite in ('GameEmojiChecks', 'GameEmojiSharingChecks', 'GameEmojiCombinationChecks',
-                  'BalanceCoexistenceChecks', 'ForwardCombinationChecks', 'ModificationBudgetChecks', 'ChatBindingChecks', 'ForwardSharedChecks', 'SnsFakeSharedChecks', 'TextMentionChecks'):
+    suites = ('GameEmojiChecks', 'GameEmojiSharingChecks', 'GameEmojiCombinationChecks',
+              'BalanceCoexistenceChecks', 'ForwardCombinationChecks', 'ModificationBudgetChecks',
+              'ChatBindingChecks', 'ForwardSharedChecks', 'SnsFakeSharedChecks', 'SpecifiedMentionInstallationChecks')
+    if os.environ.get('NICE_SPECIFIED_MENTION_ONLY') == '1':
+        suites = ('SpecifiedMentionInstallationChecks',)
+    for suite in suites:
         subprocess.run(['java', '-Dnice.install.source=' + str(source), '-Dnice.install.files=' + str(work / 'host-files'),
                         '-Dnice.profile.files=' + str(work / 'profile-files'), '-cp', runtime_cp,
                         'com.nice.mm.runtime.' + suite], check=True, timeout=120)

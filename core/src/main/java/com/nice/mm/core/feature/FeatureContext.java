@@ -162,6 +162,13 @@ public final class FeatureContext {
         session.acquire(() -> resources.modify(method, id(), call ->
                 isActive() ? callback.invoke(call) : call.proceed()));
     }
+    /** Releasable specified-mode subscription; uses the same approved shared/independent targets. */
+    public AutoCloseable specifiedMentionModification(Executable method, FeatureInterceptor callback) throws Exception {
+        requireActive();
+        if (!MentionExtensionSettings.ID.equals(id())) throw new IllegalArgumentException("Wrong specified mention owner");
+        return session.lease(() -> resources.modify(method, id(), call ->
+                isActive() ? callback.invoke(call) : call.proceed()));
+    }
     /** Reviewed plugin adapter: individually releasable, with raw script access kept exclusive. */
     public AutoCloseable exclusiveModification(Executable method, FeatureInterceptor callback) throws Exception {
         requireActive();

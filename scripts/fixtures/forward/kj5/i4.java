@@ -17,9 +17,11 @@ public class i4 implements ContextMenu {
     }
     public i4(Context context){}
     public MenuItem add(int group,int id,int order,CharSequence title){
+        var drawable = new Drawable[1];
         var item=(MenuItem)Proxy.newProxyInstance(getClass().getClassLoader(),new Class<?>[]{MenuItem.class},(self,m,args)->switch(m.getName()){
             case "getItemId","hashCode"->id;case "getGroupId"->group;case "getOrder"->order;case "getTitle"->title;case "equals"->self==args[0];
-            case "setIcon"->{if(args[0] instanceof Integer icon)icons.put(id,icon);yield self;}
+            case "getIcon"->drawable[0];
+            case "setIcon"->{if(args[0] instanceof Integer icon)icons.put(id,icon);else drawable[0]=(Drawable)args[0];yield self;}
             default->m.getReturnType()==MenuItem.class?self:m.getReturnType()==boolean.class?false:null;});
         d.add(item);return item;
     }

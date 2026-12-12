@@ -40,6 +40,7 @@ record MessageSnapshot(long id, long serverId, long time, int type, int directio
                     string(talker.get(nativeMessage), 256), "", "");
         }
         String talker(Object nativeMessage) throws IllegalAccessException { return string(talker.get(nativeMessage), 256); }
+        String msgSource(Object nativeMessage) throws IllegalAccessException { return (String) source.get(nativeMessage); }
         int type(Object nativeMessage) throws IllegalAccessException { return type.getInt(nativeMessage); }
         int direction(Object nativeMessage) throws IllegalAccessException { return direction.getInt(nativeMessage); }
         MessageSnapshot read(Object nativeMessage) throws IllegalAccessException {

@@ -28,13 +28,17 @@ public final class FeatureUi implements AutoCloseable, Application.ActivityLifec
     private WeakReference<Activity> resumed = new WeakReference<>(null);
     /** A null selection is only delivered for the explicit all-members action. */
     public record EmojiRoster(String[] labels, String[] aliases, Consumer<int[]> send) { }
+    public record SpecifiedRoster(String[] labels, String[] aliases, String[] avatars, int[] initial, Consumer<int[]> save) { }
+    private record Roster(String[] labels, String[] aliases, String[] avatars, int[] initial, Consumer<int[]> submit) { }
     private static final class Choice {
-        Callable<EmojiRoster> load;
+        final boolean specified;
+        Callable<Roster> load;
         Runnable ordinary;
         ResultReceiver page;
-        EmojiRoster roster;
+        Roster roster;
         boolean requested, loaded;
-        Choice(Callable<EmojiRoster> load, Runnable ordinary) {
+        Choice(boolean specified, Callable<Roster> load, Runnable ordinary) {
+            this.specified = specified;
             this.load = load;
             this.ordinary = ordinary;
         }
@@ -107,15 +111,27 @@ public final class FeatureUi implements AutoCloseable, Application.ActivityLifec
         post(() -> Toast.makeText(application, text, Toast.LENGTH_SHORT).show());
     }
     public boolean emojiChoices(Callable<EmojiRoster> load, Runnable ordinary) {
+        return enqueue(new Choice(false, () -> {
+            var data = load.call();
+            return new Roster(data.labels(), data.aliases(), null, null, data.send());
+        }, ordinary));
+    }
+    public boolean specifiedChoices(Callable<SpecifiedRoster> load) {
+        return enqueue(new Choice(true, () -> {
+            var data = load.call();
+            return new Roster(data.labels(), data.aliases(), data.avatars(), data.initial(), data.save());
+        }, null));
+    }
+    private boolean enqueue(Choice choice) {
         if (closed || !context.isActive() || choices.size() + (current == null ? 0 : 1) >= 4) return false;
-        choices.addLast(new Choice(load, ordinary));
+        choices.addLast(choice);
         showNext();
         return true;
     }
     private boolean current(Choice choice) { return current == choice && !closed && context.isActive(); }
 
     private void loadRoster(Choice choice) {
-        Callable<EmojiRoster> load;
+        Callable<Roster> load;
         synchronized (choice) {
             if (choice.page == null) return;
             load = choice.requested ? null : choice.load;
@@ -125,10 +141,12 @@ public final class FeatureUi implements AutoCloseable, Application.ActivityLifec
         try {
             context.submit(() -> {
                 if (!current(choice)) return;
-                EmojiRoster result = null;
+                Roster result = null;
                 try {
                     var roster = load.call();
-                    if (EmojiChoiceProtocol.validRoster(roster.labels(), roster.aliases())) result = roster;
+                    if (choice.specified ? EmojiChoiceProtocol.validSpecified(roster.labels(), roster.aliases(),
+                            roster.avatars(), roster.initial()) :
+                            EmojiChoiceProtocol.validRoster(roster.labels(), roster.aliases())) result = roster;
                 } catch (Exception failure) {
                     if (current(choice)) context.report(failure);
                 }
@@ -137,7 +155,7 @@ public final class FeatureUi implements AutoCloseable, Application.ActivityLifec
         } catch (RejectedExecutionException full) { completeRoster(choice, null); }
     }
 
-    private void completeRoster(Choice choice, EmojiRoster roster) {
+    private void completeRoster(Choice choice, Roster roster) {
         synchronized (choice) {
             if (!current(choice)) return;
             choice.roster = roster;
@@ -148,7 +166,7 @@ public final class FeatureUi implements AutoCloseable, Application.ActivityLifec
 
     private void deliverRoster(Choice choice) {
         ResultReceiver page;
-        EmojiRoster roster;
+        Roster roster;
         synchronized (choice) {
             if (!current(choice) || !choice.loaded) return;
             page = choice.page;
@@ -159,6 +177,10 @@ public final class FeatureUi implements AutoCloseable, Application.ActivityLifec
         Bundle rows = new Bundle();
         rows.putStringArray(EmojiChoiceProtocol.LABELS, roster.labels());
         rows.putStringArray(EmojiChoiceProtocol.ALIASES, roster.aliases());
+        if (choice.specified) {
+            rows.putStringArray(EmojiChoiceProtocol.AVATARS, roster.avatars());
+            rows.putIntArray(EmojiChoiceProtocol.INITIAL, roster.initial());
+        }
         page.send(EmojiChoiceProtocol.ROSTER, rows);
     }
 
@@ -180,7 +202,7 @@ public final class FeatureUi implements AutoCloseable, Application.ActivityLifec
                 if (!current(choice)) return;
                 if (index == EmojiChoiceProtocol.LOAD) { loadRoster(choice); return; }
                 current = null;
-                EmojiRoster roster;
+                Roster roster;
                 Runnable ordinary;
                 synchronized (choice) {
                     roster = choice.roster;
@@ -189,12 +211,19 @@ public final class FeatureUi implements AutoCloseable, Application.ActivityLifec
                 }
                 try {
                     if (context.isActive()) {
-                        if (index == EmojiChoiceProtocol.ORDINARY) ordinary.run();
+                        if (choice.specified) {
+                            if (index == EmojiChoiceProtocol.SAVE_SPECIFIED) {
+                                int[] rows = data == null ? null : data.getIntArray(EmojiChoiceProtocol.INDEXES);
+                                if (roster != null && EmojiChoiceProtocol.validIndexes(rows, roster.labels().length))
+                                    roster.submit().accept(rows);
+                                else notice("选择无效，未保存艾特名单");
+                            }
+                        } else if (index == EmojiChoiceProtocol.ORDINARY) ordinary.run();
                         else if (index == EmojiChoiceProtocol.ALL || index == EmojiChoiceProtocol.SELECTED) {
                             int[] indexes = data == null ? null : data.getIntArray(EmojiChoiceProtocol.INDEXES);
                             if (roster != null && (index == EmojiChoiceProtocol.ALL ? data == null
                                     : indexes != null && indexes.length > 0 && indexes.length <= roster.labels().length))
-                                roster.send().accept(indexes);
+                                roster.submit().accept(indexes);
                             else notice("群成员选择无效，表情未发送，请重试");
                         }
                     }
@@ -208,12 +237,13 @@ public final class FeatureUi implements AutoCloseable, Application.ActivityLifec
             activity.startActivity(MonetUiTheme.attach(new Intent().putExtras(session).setClassName("com.nice.mm", "com.nice.mm.EmojiChoiceActivity")
                     .putExtra("choice", ReceiverTransport.remote(reply))
                     .putExtra(EmojiChoiceProtocol.VERSION_EXTRA, EmojiChoiceProtocol.VERSION)
+                    .putExtra(EmojiChoiceProtocol.SPECIFIED, choice.specified)
                     .addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)));
         } catch (RuntimeException failure) {
             current = null;
             choice.release();
             context.report(failure);
-            notice("无法显示发送选择，表情未发送，请重试");
+            notice(choice.specified ? "无法打开艾特名单，请重试" : "无法显示发送选择，表情未发送，请重试");
             if (!choices.isEmpty()) main.post(this::showNext);
         }
     }

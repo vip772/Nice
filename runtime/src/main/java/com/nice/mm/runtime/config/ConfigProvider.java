@@ -101,6 +101,17 @@ public final class ConfigProvider extends ContentProvider {
                 case SnsFakeConfigProtocol.METHOD:
                     boolean saved = new ConfigStore(context).updateSnsFake(SnsFakeConfigProtocol.decode(extras));
                     Bundle fake = new Bundle(); fake.putBoolean("ok", saved); fake.putBoolean("conflict", !saved); return fake;
+                case "specified-mentions-update":
+                    if (self || extras == null || extras.size() != 4 ||
+                            !(extras.get("account") instanceof String account) ||
+                            !(extras.get("room") instanceof String room) ||
+                            !(extras.get("expected") instanceof String expected) ||
+                            expected.length() > com.nice.mm.core.feature.SpecifiedMentionTargets.MAX_BYTES ||
+                            !(extras.get("ids") instanceof String[] ids) ||
+                            ids.length > com.nice.mm.core.feature.MentionPolicy.MAX_RECIPIENTS)
+                        throw new IllegalArgumentException("Invalid specified mention update");
+                    return new ConfigStore(context).updateSpecifiedMentions(account, room, expected,
+                            java.util.Arrays.asList(ids));
                 case "pinned-groups-update":
                     if (extras == null || extras.size() > 5) throw new IllegalArgumentException("Pinned group update capacity");
                     new ConfigStore(context).updatePinnedGroups(extras);

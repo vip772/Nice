@@ -85,8 +85,12 @@ def check_mention_recall():
             guard = block(page, marker)
             assert 'return@Column' in guard and 'model.message' in guard
             gate = page.index(marker)
-            text_switch = 'MentionSwitch(model, TextMentionSettings.ENABLED, TextMentionSettings.TITLE)'
-            assert page.count(text_switch) == 1 and page.index(text_switch) < gate
+            child = 'if (model.value(Settings.HIDDEN)) {'
+            assert gate < page.index(child)
+            picker = block(page, child)
+            assert 'MonitorSwitchRow(TextMentionSettings.TITLE' in picker
+            assert 'model.update(TextMentionSettings.CARRIER, if (it) specified else 0)' in picker
+            assert 'TextMentionSettings.ENABLED' not in page
         else:
             gate = page.index('if (!model.value(Settings.ENABLED)) return@Column')
         assert page.index(prefix + 'Switch(model, Settings.ENABLED,') < gate

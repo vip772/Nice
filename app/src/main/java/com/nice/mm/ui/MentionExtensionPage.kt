@@ -16,7 +16,6 @@ internal fun MentionExtensionPage(model: SettingsModel) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("艾特扩展", style = MaterialTheme.typography.headlineSmall)
         MentionSwitch(model, Settings.ENABLED, "启用艾特扩展")
-        MentionSwitch(model, TextMentionSettings.ENABLED, TextMentionSettings.TITLE)
         if (!model.value(Settings.ENABLED)) {
             if (model.message.isNotEmpty()) Text(model.message, style = MaterialTheme.typography.bodyMedium)
             return@Column
@@ -27,6 +26,12 @@ internal fun MentionExtensionPage(model: SettingsModel) {
             MentionInput(model, Settings.COMMAND, "触发指令")
         }
         MentionSwitch(model, Settings.HIDDEN, "隐藏艾特")
+        if (model.value(Settings.HIDDEN)) {
+            val specified = com.nice.mm.core.feature.SpecifiedMentionTargets.CARRIER
+            MonitorSwitchRow(TextMentionSettings.TITLE, model.value(TextMentionSettings.CARRIER) == specified, !model.busy) {
+                model.update(TextMentionSettings.CARRIER, if (it) specified else 0)
+            }
+        }
         MentionSwitch(model, Settings.EMOJI, "表情艾特")
         MentionSwitch(model, Settings.HIGHLIGHT, "艾特高亮")
         if (model.value(Settings.HIGHLIGHT)) {

@@ -10,6 +10,9 @@ import java.util.*;
 public final class StoreArchiveTool { private static final String FEATURE = System.getProperty("nice.compat.feature", "disable_hot_update.enabled");
     private static final String PARENT_FEATURE = System.getProperty("nice.compat.parent", "");
     private static final String INTEGER_FEATURE = System.getProperty("nice.compat.integer", "");
+    private static final String STRING_FEATURE = System.getProperty("nice.compat.text", "");
+    private static final String STRING_VALUE = System.getProperty("nice.compat.text.value", "");
+    private static final int INTEGER_DEFAULT = Integer.getInteger("nice.compat.integer.default", 2);
     private static final boolean RETAINED_KEY = Boolean.getBoolean("nice.compat.retained_key");
     private static final int INTEGER_VALUE = Integer.getInteger("nice.compat.integer.value", 4);
     private static void check(boolean condition) {
@@ -25,6 +28,7 @@ public final class StoreArchiveTool { private static final String FEATURE = Syst
             if (RETAINED_KEY || !action.equals("create-previous")) values.put(FEATURE, Boolean.valueOf(args[3]));
             if (!PARENT_FEATURE.isEmpty()) values.put(PARENT_FEATURE, Boolean.valueOf(args[3]));
             if (!action.equals("create-previous") && !INTEGER_FEATURE.isEmpty()) values.put(INTEGER_FEATURE, INTEGER_VALUE);
+            if (!action.equals("create-previous") && !STRING_FEATURE.isEmpty()) values.put(STRING_FEATURE, STRING_VALUE);
             values.put(ConfigSchema.LOGGING_ENABLED.id(), true);
             values.put("input_hint.template", "规则${totalMsg}\n名单😀");
             for (var slot : FloatingHomeBarSettings.SLOTS) {
@@ -44,7 +48,8 @@ public final class StoreArchiveTool { private static final String FEATURE = Syst
             if (action.startsWith("verify-upgrade")) {
                 var values = store.read();
                 check((RETAINED_KEY ? Boolean.valueOf(args[4]) : Boolean.FALSE).equals(values.get(FEATURE)));
-                if (!INTEGER_FEATURE.isEmpty()) check(Integer.valueOf(2).equals(values.get(INTEGER_FEATURE)));
+                if (!INTEGER_FEATURE.isEmpty()) check(Integer.valueOf(INTEGER_DEFAULT).equals(values.get(INTEGER_FEATURE)));
+                if (!STRING_FEATURE.isEmpty()) check("".equals(values.get(STRING_FEATURE)));
                 if (!PARENT_FEATURE.isEmpty()) check(Boolean.valueOf(args[4]).equals(values.get(PARENT_FEATURE)));
                 check(Boolean.TRUE.equals(values.get(ConfigSchema.LOGGING_ENABLED.id())));
                 check("图标0".equals(values.get(FloatingHomeBarSettings.SLOTS.get(0).label().id())));
@@ -53,6 +58,8 @@ public final class StoreArchiveTool { private static final String FEATURE = Syst
                 check(ConfigStore.SCHEMA.keys().stream().anyMatch(key -> key.id().equals(FEATURE)) == RETAINED_KEY);
                 if (!INTEGER_FEATURE.isEmpty())
                     check(ConfigStore.SCHEMA.keys().stream().noneMatch(key -> key.id().equals(INTEGER_FEATURE)));
+                if (!STRING_FEATURE.isEmpty())
+                    check(ConfigStore.SCHEMA.keys().stream().noneMatch(key -> key.id().equals(STRING_FEATURE)));
                 store.update(ConfigSchema.LOGGING_ENABLED.id(), false);
                 store.update(FloatingHomeBarSettings.SLOTS.get(0).label().id(), "旧版已编辑");
             } else if ((action.equals("verify") || action.equals("verify-local"))) {
@@ -60,6 +67,7 @@ public final class StoreArchiveTool { private static final String FEATURE = Syst
                 check(Boolean.valueOf(args[4]).equals(values.get(FEATURE)));
                 if (!PARENT_FEATURE.isEmpty()) check(Boolean.valueOf(args[4]).equals(values.get(PARENT_FEATURE)));
                 if (!INTEGER_FEATURE.isEmpty()) check(Integer.valueOf(INTEGER_VALUE).equals(values.get(INTEGER_FEATURE)));
+                if (!STRING_FEATURE.isEmpty()) check(STRING_VALUE.equals(values.get(STRING_FEATURE)));
                 check(Boolean.FALSE.equals(values.get(ConfigSchema.LOGGING_ENABLED.id())));
                 check("规则${totalMsg}\n名单😀".equals(values.get("input_hint.template")));
                 check("旧版已编辑".equals(values.get(FloatingHomeBarSettings.SLOTS.get(0).label().id())));

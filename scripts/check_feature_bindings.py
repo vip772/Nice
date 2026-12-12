@@ -125,14 +125,19 @@ public final class FeatureBindingChecks {
                     .filter(definition -> definition.id().equals(com.nice.mm.core.feature.ChatToolbarSettings.ID)).findFirst().orElseThrow();
             check(!toolbar.enabledIn(defaults) && toolbar.requiresInstallation(defaults),
                     "toolbar retains source base footer hooks while visible buttons remain default-off");
-            if (defaults.containsKey("mention_text.enabled")) {
-                Map<String,Object> both = new java.util.HashMap<>(defaults);
-                both.put("mention_text.enabled", true);
-                both.put("mention_extension.enabled", true);
-                registry.apply(both, 3180L);
-                check("ENABLED".equals(registry.states().get("mention_text"))
-                        && "ENABLED".equals(registry.states().get("mention_extension")), "Both mention owners installed");
-                check(StubCalls.mentionCalls() == 2, "The real binding passes one router to both owners");
+            if (defaults.containsKey("mention_extension.hidden_carrier")) {
+                check(defaults.containsKey("mention_text.enabled"), "Legacy text field remains in the schema");
+                Map<String,Object> mode = new java.util.HashMap<>(defaults);
+                mode.put("mention_text.enabled", true);
+                mode.put("mention_extension.hidden", true);
+                mode.put("mention_extension.hidden_carrier", 3);
+                registry.apply(mode, 3180L);
+                check(!"ENABLED".equals(registry.states().get("mention_extension"))
+                        && !registry.states().containsKey("mention_text"), "Carrier cannot bypass the parent");
+                mode.put("mention_extension.enabled", true);
+                registry.apply(mode, 3180L);
+                check("ENABLED".equals(registry.states().get("mention_extension"))
+                        && !registry.states().containsKey("mention_text"), "One owner for the mention extension");
             }
             checkEnvelope();
             System.out.println("PASS real RuntimeFeatures.register: definitions/installers exact, DPI before home-bar, remaining order preserved, required source base hooks and declared default-on installers execute");
@@ -182,17 +187,9 @@ public final class FeatureBindingChecks {
 STUB_CALLS = r'''package com.nice.mm.runtime;
 public final class StubCalls {
     private static int count, mentionCalls;
-    private static Object mentionRouting;
     private StubCalls() { }
     public static synchronized void hit(String ignored) { count++; }
     public static synchronized int count() { return count; }
-    public static synchronized void mention(Object routing) {
-        if (routing == null || (mentionRouting != null && mentionRouting != routing))
-            throw new AssertionError("Distinct routers for mention owners");
-        mentionRouting = routing;
-        mentionCalls++;
-        count++;
-    }
     public static synchronized int mentionCalls() { return mentionCalls; }
 }
 '''
@@ -300,12 +297,6 @@ def write_stubs(work: Path, source: str) -> list[Path]:
 
     write("android/app/Application.java", APPLICATION)
     write("com/nice/mm/runtime/StubCalls.java", STUB_CALLS)
-    mention_package = "com.nice.mm.runtime.features.mention"
-    mention_owner = mention_package + ".TextMentionRouting"
-    uses_mention_routing = f"new {mention_owner}(" in source
-    if uses_mention_routing:
-        write(mention_owner.replace('.', '/') + '.java',
-              f'package {mention_package}; public final class TextMentionRouting {{ }}')
     grouped: dict[str, set[str]] = {}
     for fqcn, method in runtime_bindings(source):
         grouped.setdefault(fqcn, set()).add(method)
@@ -321,10 +312,6 @@ def write_stubs(work: Path, source: str) -> list[Path]:
     }}
     public static void {method}(FeatureContext context, ClassLoader loader) {{
         StubCalls.hit("{fqcn}.{method}");
-    }}''')
-            if uses_mention_routing and package == mention_package and simple in ('MentionExtensionFeature', 'TextMentionFeature'):
-                overloads.append(f'''    public static void {method}(FeatureContext context, Application application, TextMentionRouting routing) {{
-        StubCalls.mention(routing);
     }}''')
         body = f'''package {package};
 import android.app.Application;

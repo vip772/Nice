@@ -7,6 +7,8 @@ import com.nice.mm.core.host.HostReflection;
 import com.nice.mm.core.feature.FeatureInvocation;
 import com.nice.mm.core.feature.MentionExtensionSettings;
 import com.nice.mm.core.feature.MentionPolicy;
+import com.nice.mm.core.feature.SpecifiedMentionTargets;
+import com.nice.mm.core.feature.TextMentionSettings;
 import com.nice.mm.core.lifecycle.BudgetCache;
 import com.nice.mm.runtime.platform.FeatureUi;
 import java.lang.reflect.Method;
@@ -27,10 +29,9 @@ public final class MentionExtensionFeature {
     private final boolean all;
     private final boolean hidden;
     private final String command;
-    private final TextMentionRouting textRouting;
-    private MentionExtensionFeature(FeatureContext context, Application application, TextMentionRouting textRouting) throws Exception {
+    private final SpecifiedMentionRuntime specified;
+    private MentionExtensionFeature(FeatureContext context, Application application) throws Exception {
         this.context = context;
-        this.textRouting = textRouting;
         access = new HostReflection(context, application.getClassLoader());
         api = new WeChatMentionApi(context, access);
         reader = new MessageSnapshot.Reader(context, access, api.messageType());
@@ -39,15 +40,16 @@ public final class MentionExtensionFeature {
         hidden = context.setting(MentionExtensionSettings.HIDDEN);
         command = context.setting(MentionExtensionSettings.COMMAND);
         ui = FeatureUi.open(context, application);
+        int carrier = context.setting(TextMentionSettings.CARRIER);
+        specified = SpecifiedMentionTargets.active(
+                context.setting(MentionExtensionSettings.ENABLED), hidden, carrier)
+                ? new SpecifiedMentionRuntime(context, application, api, ui, reader, all ? command : null) : null;
     }
     public static void install(FeatureContext context, Application application) throws Exception {
-        install(context, application, new TextMentionRouting());
-    }
-    public static void install(FeatureContext context, Application application, TextMentionRouting textRouting) throws Exception {
         if (!context.setting(MentionExtensionSettings.ALL) && !context.setting(MentionExtensionSettings.HIDDEN) &&
                 !context.setting(MentionExtensionSettings.EMOJI) && !context.setting(MentionExtensionSettings.HIGHLIGHT) &&
                 !context.setting(MentionExtensionSettings.NOTICE) && !context.setting(MentionExtensionSettings.AVATAR)) return;
-        MentionExtensionFeature runtime = new MentionExtensionFeature(context, application, textRouting);
+        MentionExtensionFeature runtime = new MentionExtensionFeature(context, application);
         runtime.install();
     }
     private void install() throws Exception {
@@ -56,10 +58,7 @@ public final class MentionExtensionFeature {
         EmojiMentions emoji = context.setting(MentionExtensionSettings.EMOJI)
                 ? new EmojiMentions(context, access, api, ui) : null;
         if (emoji != null) emoji.installDownstream();
-        if (all || hidden) {
-            installHidden();
-            textRouting.installProvenance(context, api.messageType().getClassLoader());
-        }
+        if (all || hidden) installHidden();
         MentionNotices notices = context.setting(MentionExtensionSettings.NOTICE)
                 ? new MentionNotices(context, api) : null;
         if (notices != null) notices.install();
@@ -77,6 +76,11 @@ public final class MentionExtensionFeature {
                 return result;
             }
             if (message.direction() != 1 || !message.group()) return call.proceed();
+            if (specified != null && specified.beforeInsert(nativeMessage, message)) {
+                Object result = call.proceed();
+                specified.afterInsert(result);
+                return result;
+            }
             try { message = reader.read(nativeMessage); }
             catch (Exception failure) { context.report(failure); return call.proceed(); }
             Replacement scope = replacement.get();
@@ -98,7 +102,7 @@ public final class MentionExtensionFeature {
             }
             if (emoji != null && emoji.inScope()) return emoji.insert(call, message);
             if (scope == null && message.group() && message.direction() == 1 && message.type() == 1) {
-                Long replaced = textRouting.automatic(message.talker(), message.content()) ? null : replace(message);
+                Long replaced = replace(message);
                 if (replaced != null) return replaced;
             }
             return call.proceed();
@@ -107,7 +111,13 @@ public final class MentionExtensionFeature {
         if (all || hidden || context.setting(MentionExtensionSettings.HIGHLIGHT) || context.setting(MentionExtensionSettings.AVATAR) ||
                 context.setting(MentionExtensionSettings.NOTICE))
             new MentionRendering(context, access, api, reader, ui).install();
-        if (all) textRouting.ownCommand(context, command);
+        if (specified != null) {
+            try { specified.install(access); }
+            catch (Exception | LinkageError failure) {
+                specified.close();
+                context.report(failure);
+            }
+        }
     }
     private void installHidden() throws Exception {
         Method route = access.method(access.type("com.tencent.mm.pluginsdk.model.app.k0"), "U",
@@ -120,6 +130,8 @@ public final class MentionExtensionFeature {
             Object result = call.proceed();
             try {
                 MessageSnapshot message = reader.header(call.argument(0));
+                if (specified != null && result instanceof String text)
+                    result = specified.sourceFor(message, text, call.argument(0));
                 String key = message.talker() + ":" + message.id();
                 Pending entry = pending.get(key);
                 if (entry == null) return result;
@@ -131,7 +143,7 @@ public final class MentionExtensionFeature {
     }
     private Long replace(MessageSnapshot message) {
         String body = all ? MentionPolicy.body(message.content(), command) : null;
-        if (body == null && (!hidden || message.content().indexOf('@') < 0)) return null;
+        if (body == null && (!hidden || specified != null || message.content().indexOf('@') < 0)) return null;
         boolean mainThread = Looper.myLooper() == Looper.getMainLooper();
         try {
             List<String> users;

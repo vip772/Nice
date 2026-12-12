@@ -13,7 +13,9 @@ import java.util.Map;
 /** Production sharing predicate/order/manager; Android declarations and native installation are doubles. */
 public final class MenuGridSharingChecks {
     private static final String GRID = "message_menu_grid";
-    private static final List<String> MENU_OWNERS = List.of("message_forward", "script_plugins", "conversation_analysis", "edit_message");
+    private static final String SPECIFIED = "mention_extension";
+    private static final List<String> MENU_OWNERS = List.of("message_forward", "script_plugins",
+            "conversation_analysis", "edit_message", "voice_preview", SPECIFIED);
     private static int assertions;
     private MenuGridSharingChecks() { }
     private static void check(boolean value, String message) {
@@ -38,9 +40,11 @@ public final class MenuGridSharingChecks {
             };
         }
         Object invoke(Method method, Object receiver, List<String> trace, Throwable failure) throws Throwable {
+            return invoke(method, receiver, trace, failure, new kj5.i4(), new android.view.View(), null);
+        }
+        Object invoke(Method method, Object receiver, List<String> trace, Throwable failure, Object... args) throws Throwable {
             FeatureInvocation call = new FeatureInvocation() {
                 boolean proceeded;
-                final Object[] args = {new kj5.i4(), new android.view.View(), null};
                 @Override public Object receiver() { return receiver; }
                 @Override public Object argument(int i) { return args[i]; }
                 @Override public int argumentCount() { return args.length; }
@@ -77,7 +81,11 @@ public final class MenuGridSharingChecks {
         check(SharedForwardTargets.accepts(create, GRID), "Grid shares only the reviewed menu-creation declaration");
         check(!SharedForwardTargets.accepts(click, GRID) && !SharedForwardTargets.accepts(done, GRID), "Grid does not gain click/send-completion permissions");
         check(!SharedForwardTargets.accepts(create, "unreviewed_feature"), "Unknown owners reject");
-        for (String owner : MENU_OWNERS) check(SharedForwardTargets.accepts(create, owner), "Existing create consumer retained: " + owner);
+        for (String owner : MENU_OWNERS) {
+            check(SharedForwardTargets.accepts(create, owner) && SharedForwardTargets.accepts(click, owner),
+                    "Exact create and click contracts for " + owner);
+        }
+        check(!SharedForwardTargets.accepts(done, SPECIFIED), "Specified mentions do not share forward completion");
         check(SharedForwardTargets.accepts(click, "message_forward") && SharedForwardTargets.accepts(done, "swipe_quote"), "Existing click/completion permissions retained");
         check(!SharedForwardTargets.accepts(Other.class.getDeclaredMethod("a", kj5.i4.class, android.view.View.class,
                 android.view.ContextMenu.ContextMenuInfo.class), GRID), "Same spelling on another declaration is not accepted");
@@ -143,8 +151,72 @@ public final class MenuGridSharingChecks {
         }
         check(errors.isEmpty(), "Only host/setup failures were injected, no swallowed module failures");
     }
+    private static void allMenuOwners(Method create) throws Throwable {
+        var builder = new com.tencent.mm.ui.chatting.viewitems.o0();
+        var dispatch = new com.tencent.mm.ui.chatting.viewitems.r0();
+        var click = dispatch.getClass().getDeclaredMethod("onMMMenuItemSelected", android.view.MenuItem.class, int.class);
+        var item = new android.view.MenuItem() { };
+        for (boolean opensFirst : new boolean[]{false, true}) for (boolean closesFirst : new boolean[]{false, true}) {
+            List<String> order = new ArrayList<>(MENU_OWNERS);
+            order.remove(SPECIFIED);
+            order.add(GRID);
+            order.add(opensFirst ? 0 : order.size(), SPECIFIED);
+            Native nativeHooks = new Native(); ResourceBudget budget = handles(1);
+            List<Throwable> errors = new ArrayList<>();
+            SharedChatBindings bindings = manager(nativeHooks, budget, errors);
+            List<String> trace = new ArrayList<>();
+            for (int round = 0; round < 20; round++) {
+                Map<String, AutoCloseable> createOwners = new HashMap<>(), clickOwners = new HashMap<>();
+                for (String owner : order) {
+                    createOwners.put(owner, bindings.subscribe(create, owner, call -> {
+                        Object result = call.proceed(); trace.add(owner); return result;
+                    }));
+                    if (owner.equals(GRID)) continue;
+                    // Consumer doubles use the position argument as a distinct owner token.
+                    int token = MENU_OWNERS.indexOf(owner) + 1;
+                    clickOwners.put(owner, bindings.subscribe(click, owner, call -> {
+                        if (!Integer.valueOf(token).equals(call.argument(1))) return call.proceed();
+                        trace.add(owner); return null;
+                    }));
+                }
+                var physicalCreate = nativeHooks.hooks.get(create);
+                var physicalClick = nativeHooks.hooks.get(click);
+                check(nativeHooks.hooks.size() == 2 && budget.used() == 13 && budget.used(SPECIFIED) == 2,
+                        "Seven create and six click subscribers retain two physical hooks");
+                reject(() -> bindings.subscribe(create, SPECIFIED, FeatureInvocation::proceed), "Specified quota is exhausted");
+                check(budget.used() == 13, "Refused lease adds no charge");
+                trace.clear(); nativeHooks.invoke(create, builder, trace, null);
+                check(trace.size() == 8 && trace.get(0).equals("native") && trace.get(7).equals(GRID)
+                        && trace.containsAll(MENU_OWNERS), "Grid runs after every contribution; native runs once");
+                clickDispatch(nativeHooks, click, dispatch, item, clickOwners, trace);
+                for (String owner : order) if (owner.equals(SPECIFIED) == closesFirst) {
+                    createOwners.remove(owner).close();
+                    AutoCloseable lease = clickOwners.remove(owner);
+                    if (lease != null) lease.close();
+                }
+                check(nativeHooks.hooks.get(create) == physicalCreate && nativeHooks.hooks.get(click) == physicalClick
+                        && budget.used() == (closesFirst ? 11 : 2), "Remaining owners retain the same hooks and exact charges");
+                trace.clear(); nativeHooks.invoke(create, builder, trace, null);
+                check(trace.size() == createOwners.size() + 1 && trace.get(0).equals("native")
+                        && trace.containsAll(createOwners.keySet()), "Retired owners no longer contribute");
+                clickDispatch(nativeHooks, click, dispatch, item, clickOwners, trace);
+                for (var lease : clickOwners.values()) lease.close();
+                for (var lease : createOwners.values()) lease.close();
+                check(nativeHooks.hooks.isEmpty() && budget.used() == 0 && errors.isEmpty(), "Final close releases every menu subscription");
+            }
+            check(nativeHooks.installed == 40 && nativeHooks.closed == 40, "Two hooks installed and removed once per cycle");
+        }
+    }
+    private static void clickDispatch(Native nativeHooks, Method click, Object receiver, android.view.MenuItem item,
+                                      Map<String, AutoCloseable> clickOwners, List<String> trace) throws Throwable {
+        for (int token = 0; token <= MENU_OWNERS.size(); token++) {
+            String owner = token == 0 ? "native" : MENU_OWNERS.get(token - 1);
+            trace.clear(); nativeHooks.invoke(click, receiver, trace, null, item, token);
+            check(trace.equals(List.of(clickOwners.containsKey(owner) ? owner : "native")), "Only the live matching owner or native handles a click");
+        }
+    }
     public static void main(String[] args) throws Throwable {
-        Method target = create(); contracts(target); coexistence(target); failuresAndCycles(target);
-        System.out.println("PASS message-menu-grid sharing: " + assertions + " assertions; all four existing create consumers, both installation/close orders, native-once/error, admission, rollback, failed-unhook retention/retry and 20 cycles; no ART");
+        Method target = create(); contracts(target); coexistence(target); failuresAndCycles(target); allMenuOwners(target);
+        System.out.println("PASS message-menu-grid sharing: " + assertions + " assertions; seven create/six click owners, 80 combined cycles, both orders, admission and retry; consumer/native doubles");
     }
 }

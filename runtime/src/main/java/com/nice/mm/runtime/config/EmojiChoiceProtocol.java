@@ -10,6 +10,24 @@ public final class EmojiChoiceProtocol {
     public static final String VERSION_EXTRA = "emoji_member_picker";
     public static final int VERSION = 1;
     public static final int CANCEL = -1, ORDINARY = 0, SELECTED = 1, ATTACHED = 2, LOAD = 3, ALL = 4;
+    public static final int SAVE_SPECIFIED = 5;
+    public static final String SPECIFIED = "specified_member_picker", AVATARS = "avatars", INITIAL = "initial";
+    public static final int AVATAR_CHARS = 256;
+    public static boolean validSpecified(String[] labels, String[] aliases, String[] avatars, int[] initial) {
+        if (!validRoster(labels, aliases) || avatars == null || avatars.length != labels.length ||
+                !validIndexes(initial, labels.length)) return false;
+        for (String avatar : avatars) if (avatar == null || avatar.length() > AVATAR_CHARS) return false;
+        return true;
+    }
+    public static boolean validIndexes(int[] indexes, int count) {
+        if (indexes == null || count < 0 || count > MAX_MEMBERS || indexes.length > count) return false;
+        boolean[] seen = new boolean[count];
+        for (int index : indexes) {
+            if (index < 0 || index >= count || seen[index]) return false;
+            seen[index] = true;
+        }
+        return true;
+    }
     public static final int DISMISS = 0, ROSTER = 1, LOAD_FAILED = 2;
     public static final String LABELS = "labels", ALIASES = "aliases", INDEXES = "indexes";
     public static final int MAX_MEMBERS = MentionPolicy.MAX_RECIPIENTS;

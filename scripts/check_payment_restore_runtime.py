@@ -43,6 +43,15 @@ fixtures['BubbleRestoreChecks.java'] = (root / 'scripts/fixtures/bubble/restore/
 fixtures['ConfigProviderIsolationChecks.java'] = (root / 'scripts/fixtures/restore/ConfigProviderIsolationChecks.java').read_text()
 fixtures['ForwardConfigStoreChecks.java'] = (root / 'scripts/fixtures/restore/ForwardConfigStoreChecks.java').read_text()
 fixtures['RestoreValidationChecks.java'] = (root / 'scripts/fixtures/restore/RestoreValidationChecks.java').read_text()
+fixtures['SpecifiedMentionStoreChecks.java'] = (root / 'scripts/fixtures/restore/SpecifiedMentionStoreChecks.java').read_text()
+fixtures['android/os/Binder.java'] = fixtures['android/os/Binder.java'].replace('public static int getCallingUid(){return 100;}',
+    'public static int fixtureUid=100;public static int getCallingUid(){return fixtureUid;}')
+fixtures['android/content/pm/PackageManager.java'] = fixtures['android/content/pm/PackageManager.java'].replace(
+    'return new String[]{"com.tencent.mm"};', 'return new String[]{uid==101?"com.tencent.mm":"other.package"};')
+fixtures['android/os/Bundle.java'] = fixtures['android/os/Bundle.java'].replace('public void putString(',
+    'public void putStringArray(String k,String[] v){values.put(k,v);}public void putString(')
+fixtures['android/content/ContentResolver.java'] = fixtures['android/content/ContentResolver.java'].replace('public class ContentResolver {',
+    'public class ContentResolver {public static ContentProvider fixtureProvider;public android.os.Bundle call(android.net.Uri uri,String m,String a,android.os.Bundle e){return fixtureProvider.call(m,a,e);}')
 with tempfile.TemporaryDirectory(prefix='nice-restore-') as tmp:
     work = Path(tmp)
     android = Path('/usr/lib/android-sdk/platforms/android-36/android.jar')
@@ -66,7 +75,7 @@ with tempfile.TemporaryDirectory(prefix='nice-restore-') as tmp:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
         sources.append(path)
-    for name in ['ConfigStore', 'CustomAvatarMedia', 'HomeBarIconMedia', 'PaymentMediaStore', 'PaymentBackupArchive', 'MemberTitleConfigProtocol', 'GroupLeaveMonitorConfig', 'ConfigProvider', 'PaymentConfigProtocol', 'AnalysisConfigProtocol', 'SnsFakeConfigProtocol']:
+    for name in ['ConfigStore', 'CustomAvatarMedia', 'HomeBarIconMedia', 'PaymentMediaStore', 'PaymentBackupArchive', 'MemberTitleConfigProtocol', 'GroupLeaveMonitorConfig', 'ConfigProvider', 'SpecifiedMentionConfig', 'PaymentConfigProtocol', 'AnalysisConfigProtocol', 'SnsFakeConfigProtocol']:
         relative = 'runtime/src/main/java/com/nice/mm/runtime/config/' + name + '.java'
         if name == 'ConfigStore' and os.environ.get('NICE_RESTORE_REVISION'):
             archived = work / 'production' / (name + '.java')
@@ -85,6 +94,8 @@ with tempfile.TemporaryDirectory(prefix='nice-restore-') as tmp:
     subprocess.run(['java', '-cp', tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android), 'BubbleRestoreChecks'], check=True, timeout=45)
     subprocess.run(['java', '-Xmx256m', '-cp', tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android), 'AvatarRestoreChecks'], check=True, timeout=90)
     subprocess.run(['java', '-Xmx256m', '-cp', tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android), 'HomeBarIconRestoreChecks'], check=True, timeout=45)
+    if not os.environ.get('NICE_RESTORE_REVISION'):
+        subprocess.run(['java', '-cp', tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android), 'SpecifiedMentionStoreChecks'], check=True, timeout=30)
     from check_config_store_compatibility import check_store_archives
     check_store_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android),
                          os.environ.get('NICE_CONFIG_STORE_COMPAT_REPORT'),
@@ -99,6 +110,14 @@ with tempfile.TemporaryDirectory(prefix='nice-restore-') as tmp:
                                     text_mention_report,
                                     baseline='5e5d29a4dedf9e17c664b66bc60e70c71783f8e7',
                                     feature='mention_text.enabled', check_upgrade=True)
+    specified_report = os.environ.get('NICE_SPECIFIED_MENTION_COMPAT_REPORT')
+    if specified_report:
+        check_direct_store_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android), specified_report,
+                                    baseline='f43bf824bd8a354a1e42f340371c9fed0af40d96',
+                                    feature='mention_text.enabled', retained_key=True, check_upgrade=True,
+                                    integer_feature='mention_extension.hidden_carrier', integer_value=3, integer_default=0,
+                                    string_feature='mention_extension.specified_targets',
+                                    string_value='acct_a' + chr(9) + 'hidden_mentions_targets_123@chatroom' + chr(9) + 'wxid_x,wxid_y')
     capsule_report = os.environ.get('NICE_HOME_CAPSULE_COMPAT_REPORT')
     if capsule_report:
         check_direct_store_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android),

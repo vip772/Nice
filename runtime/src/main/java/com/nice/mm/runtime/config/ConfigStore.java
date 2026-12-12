@@ -95,6 +95,32 @@ public final class ConfigStore {
         if (request.acknowledge()) notifyCommitted();
         return true;
     }
+    /** Merge just one room against the authoritative snapshot. The active picker owns its updated snapshot. */
+    public android.os.Bundle updateSpecifiedMentions(String account, String room, String expected,
+                                                     java.util.List<String> requested) throws IOException {
+        requireWorker();
+        var reply = new android.os.Bundle();
+        var key = com.nice.mm.core.feature.MentionExtensionSettings.SPECIFIED_TARGETS;
+        synchronized (LOCK) {
+            var values = new TreeMap<>(readLocked());
+            var settings = com.nice.mm.core.feature.MentionExtensionSettings.ENABLED;
+            var hidden = com.nice.mm.core.feature.MentionExtensionSettings.HIDDEN;
+            var carrier = com.nice.mm.core.feature.TextMentionSettings.CARRIER;
+            if (!com.nice.mm.core.feature.SpecifiedMentionTargets.active(Boolean.TRUE.equals(values.get(settings.id())),
+                    Boolean.TRUE.equals(values.get(hidden.id())), (Integer) values.getOrDefault(carrier.id(), 0))) return reply;
+            String previous = (String) values.getOrDefault(key.id(), "");
+            var lists = com.nice.mm.core.feature.SpecifiedMentionTargets.decode(previous);
+            if (!String.join(",", lists.get(account, room)).equals(expected)) return reply;
+            String next = lists.updated(account, room, requested);
+            if (!next.equals(previous)) {
+                values.put(key.id(), next);
+                writeLocked(ConfigCodec.encode(SCHEMA, values, false));
+            }
+            reply.putString("targets", next);
+            reply.putBoolean("ok", true);
+        }
+        return reply;
+    }
     public void updateHome(android.os.Bundle changes) throws IOException {
         requireWorker();
         synchronized (LOCK) {

@@ -139,29 +139,29 @@ public final class BalanceCoexistenceChecks {
             try (var s = new Session()) {
                 s.apply();s.healthy();check(nativeHooks.isEmpty(), "All off");
                 s.set(balanceFirst ? List.of(CustomBalanceSettings.ID) : OTHERS, true);s.healthy();
-                check(nativeHooks.size() == (balanceFirst ? 11 : 78), "Single side fixture target count");
+                check(nativeHooks.size() == (balanceFirst ? 11 : 76), "Single side fixture target count");
                 var original = hooks();s.set(IDS, true);s.healthy();retains(original);
-                check(nativeHooks.size() == 89, "Full production combination");balanceValue(true);
+                check(nativeHooks.size() == 87, "Full production combination");balanceValue(true);
                 var full = hooks();int installed = attempts;
                 s.values.put(ConfigSchema.LOGGING_ENABLED.id(), true);s.apply();s.healthy();
                 check(attempts == installed, "General configuration does not reinstall");retains(full);
                 var otherHooks = new HashMap<>(full);
                 otherHooks.keySet().removeIf(target -> target.getDeclaringClass().getName().matches(
                         "com\\.robinhood\\.ticker\\.TickerView|com\\.tencent\\.mm\\.plugin\\.(wallet_core\\.ui\\.view\\.WcPayMoneyLoadingView|mall\\.ui\\.MallWalletSectionCellView)|com\\.tencent\\.kinda\\.framework\\.WxCrossServices"));
-                check(otherHooks.size() == 78, "Existing graph excludes exact balance classes");
+                check(otherHooks.size() == 76, "Existing graph excludes exact balance classes");
                 s.values.put(CustomBalanceSettings.BALANCE_AMOUNT.id(), "20.00");s.apply();s.healthy();retains(otherHooks);
                 s.values.put(CustomBalanceSettings.BALANCE_AMOUNT.id(), "10.00");s.apply();s.healthy();retains(otherHooks);
                 s.set(balanceClosesFirst ? List.of(CustomBalanceSettings.ID) : OTHERS, false);s.healthy();
-                check(nativeHooks.size() == (balanceClosesFirst ? 78 : 11), "Independent first close");
+                check(nativeHooks.size() == (balanceClosesFirst ? 76 : 11), "Independent first close");
                 balanceValue(!balanceClosesFirst);s.set(IDS, false);s.healthy();
                 check(nativeHooks.isEmpty(), "All physical targets close");
                 for (int cycle = 0; cycle < 20; cycle++) {
-                    s.set(IDS, true);s.healthy();check(nativeHooks.size() == 89, "Reopen complete graph");
+                    s.set(IDS, true);s.healthy();check(nativeHooks.size() == 87, "Reopen complete graph");
                     s.set(IDS, false);s.healthy();check(nativeHooks.isEmpty(), "Close complete graph");
                 }
             }
         }
-        System.out.println("PASS complete production installers: both install/close orders, existing=78 / balance=11 / combined=89 fixture targets (message adds 3 unique; swipe adds 7 unique; chat bindings shared), independent config, direct/nested Ticker, 80 full reopen cycles, no hook/cache/handle/listener residue");
+        System.out.println("PASS complete production installers: both install/close orders, existing=76 / balance=11 / combined=87 fixture targets (message adds 3 unique; swipe adds 7 unique; chat bindings shared), independent config, direct/nested Ticker, 80 full reopen cycles, no hook/cache/handle/listener residue");
     }
     private static void eachExistingFeature() throws Throwable {
         for (String id : OTHERS) for (boolean balanceFirst : new boolean[]{false, true}) {
@@ -183,9 +183,9 @@ public final class BalanceCoexistenceChecks {
                 configure(s.values, CustomBalanceSettings.ID, true);attempts = 0;failAt = position;
                 try { s.registry.apply(s.values, 3180);s.awaitTasks();Handler.drain(); } finally { failAt = -1; }
                 check(s.registry.states().get(CustomBalanceSettings.ID).equals("FAILED"), "Balance failure surfaced");
-                check(nativeHooks.equals(baseline), "Failure preserves all 78 existing handles");
+                check(nativeHooks.equals(baseline), "Failure preserves all 76 existing handles");
                 for (String id : OTHERS) check(s.registry.states().get(id).equals("ENABLED"), "Existing state " + id);
-                s.errors.clear();s.apply();s.healthy();check(nativeHooks.size() == 89, "Retry after install failure");
+                s.errors.clear();s.apply();s.healthy();check(nativeHooks.size() == 87, "Retry after install failure");
             } finally { failAt = -1; }
         }
         for (String id : OTHERS) {
@@ -214,7 +214,11 @@ public final class BalanceCoexistenceChecks {
         try (var s = new Session()) {
             s.set(IDS, true);s.healthy();
             var targets = (RuntimeServices.ModificationTargets) field(s.services, RuntimeServices.class, "modifying");
-            check(targets.size() + targets.observationSize() == 89 && nativeHooks.size() == 89, "All modifying and observation physical targets match API102 entry");
+            check(targets.size() + targets.observationSize() == 87 && nativeHooks.size() == 87, "All modifying and observation physical targets match API102 entry");
+            check(nativeHooks.keySet().stream().noneMatch(target ->
+                    (target.getDeclaringClass().getName().equals("qh0.p") && target.getName().equals("C")) ||
+                    (target.getDeclaringClass().getName().equals("x51.q") && target.getName().equals("i"))),
+                    "Retired text provenance targets must not be reinstalled by the existing mention modes");
             var usage = new TreeMap<String, Integer>();
             RuntimeServices.ModificationTargets.LIMITS.keySet().forEach(id -> usage.put(id, targets.used(id)));
             System.out.println("FULL_OWNER_USAGE " + usage);

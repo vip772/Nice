@@ -50,7 +50,7 @@ public final class MentionPolicy {
         }
         return List.copyOf(result);
     }
-    private static boolean validId(String id) {
+    static boolean validId(String id) {
         return !id.isBlank() && id.length() <= 256 && id.chars().noneMatch(c ->
                 ",<>&]\\\"'".indexOf(c) >= 0 || Character.isWhitespace(c) || Character.isISOControl(c));
     }
@@ -169,6 +169,12 @@ public final class MentionPolicy {
     public static String xml(String title, String source) {
         return "<msg><appmsg><title>" + title.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;") +
                 "</title><type>57</type></appmsg>" + source + "</msg>";
+    }
+    public static String specifiedTextXml(String body, String source) {
+        String escaped = body.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\r", "&#13;");
+        return "<msg><appmsg appid=\"\" sdkver=\"0\"><title>" + escaped + "</title><des>" + escaped +
+                "</des><action>view</action><type>1</type><content>" + escaped +
+                "</content></appmsg>" + source + "</msg>";
     }
     /** Cross-generation avatar metadata: no message text, source XML or recipient list. */
     public record AvatarSummary(boolean announcement, boolean all, int count, String single) {

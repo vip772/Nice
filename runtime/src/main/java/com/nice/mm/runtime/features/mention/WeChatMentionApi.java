@@ -135,9 +135,19 @@ final class WeChatMentionApi implements MentionNotices.Gateway {
         }); } catch (java.util.concurrent.RejectedExecutionException full) { context.report(full); }
     }
     public String displayName(String id) throws Exception { return directory.get().displayName(id); }
+    com.nice.mm.runtime.host.HostDirectory directory() throws Exception { return directory.get(); }
+    /** Identity check only; do not query an account or group from a main-thread callback. */
+    Object storageIdentity() throws Exception {
+        Object storage = HostReflection.invoke(coreStorage, null);
+        return storage == null ? null : database.get(storage);
+    }
     long sendHidden(String talker, String body, String source) throws Exception {
         if (!context.isActive()) return -1;
-        Object appMessage = HostReflection.invoke(parse, null, MentionPolicy.xml(body, source));
+        return sendXmlAppMsg(talker, parseXmlAppMsg(MentionPolicy.xml(body, source)), source);
+    }
+    Object parseXmlAppMsg(String xml) throws Exception { return HostReflection.invoke(parse, null, xml); }
+    long sendXmlAppMsg(String talker, Object appMessage, String source) throws Exception {
+        if (!context.isActive() || appMessage == null) return -1;
         Object result = HostReflection.invoke(send, null, appMessage, "", "", talker, "", null,
                 "Nice_mention_" + System.nanoTime(), "", "", identity.newInstance(0L, talker), false, "", source);
         if (!(result instanceof Pair<?, ?> pair) || !(pair.first instanceof Number code) || code.intValue() != 0 ||

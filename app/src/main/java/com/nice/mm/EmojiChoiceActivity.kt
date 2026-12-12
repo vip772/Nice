@@ -5,6 +5,7 @@ import android.os.ResultReceiver
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -16,7 +17,9 @@ import com.nice.mm.runtime.host.monet.MonetUiTheme
 
 /** Translucent Compose surface; no host theme or framework AlertDialog is involved. */
 class EmojiChoiceActivity : ComponentActivity() {
-    private data class Roster(val labels: Array<String>, val aliases: Array<String>)
+    private data class Roster(val labels: Array<String>, val aliases: Array<String>,
+                              val avatars: Array<String>?, val initial: IntArray?)
+    private var avatarLoader: ForwardAvatarLoader? = null
     private var delivered = false
     private var picking by mutableStateOf(false)
     private var failed by mutableStateOf(false)
@@ -37,6 +40,10 @@ class EmojiChoiceActivity : ComponentActivity() {
         @Suppress("DEPRECATION")
         val target = intent.getParcelableExtra<ResultReceiver>("choice")
         if (target == null) { finish(); return }
+        val specified = intent.getBooleanExtra(Protocol.SPECIFIED, false)
+        val pickerVersion = intent.getIntExtra(Protocol.VERSION_EXTRA, 0)
+        if (specified && pickerVersion != Protocol.VERSION) { finishChoice(Protocol.CANCEL); return }
+        if (specified) { picking = true; avatarLoader = ForwardAvatarLoader() }
         val page = java.lang.ref.WeakReference(this)
         val dismiss = object : ResultReceiver(android.os.Handler(mainLooper)) {
             override fun onReceiveResult(code: Int, data: Bundle?) {
@@ -48,14 +55,18 @@ class EmojiChoiceActivity : ComponentActivity() {
                 if (code != Protocol.ROSTER) return
                 val labels = data?.getStringArray(Protocol.LABELS)
                 val aliases = data?.getStringArray(Protocol.ALIASES)
-                if (labels == null || aliases == null || !Protocol.validRoster(labels, aliases)) owner.failed = true
-                else owner.roster = Roster(labels, aliases)
+                val avatars = if (specified) data?.getStringArray(Protocol.AVATARS) else null
+                val initial = if (specified) data?.getIntArray(Protocol.INITIAL) else null
+                if (labels == null || aliases == null || !(if (specified)
+                    Protocol.validSpecified(labels, aliases, avatars, initial) else Protocol.validRoster(labels, aliases)))
+                    owner.failed = true
+                else owner.roster = Roster(labels, aliases, avatars, initial)
             }
         }
         target.send(Protocol.ATTACHED, Bundle().apply {
             putParcelable("dismiss", com.nice.mm.runtime.config.ReceiverTransport.remote(dismiss))
         })
-        val pickerVersion = intent.getIntExtra(Protocol.VERSION_EXTRA, 0)
+        if (specified) target.send(Protocol.LOAD, null)
         val theme = MonetUiTheme.fromIntent(intent)
         setContent {
             NiceTheme(theme) {
@@ -71,16 +82,25 @@ class EmojiChoiceActivity : ComponentActivity() {
                         }
                     },
                     onDismiss = { finishChoice(Protocol.CANCEL) }
-                ) else EmojiMemberPicker(
-                    labels = roster?.labels, aliases = roster?.aliases, failed = failed,
-                    onAll = { if (roster != null) finishChoice(Protocol.ALL) },
-                    onSend = { rows ->
-                        if (roster != null && rows.isNotEmpty()) finishChoice(Protocol.SELECTED, Bundle().apply {
-                            putIntArray(Protocol.INDEXES, rows)
-                        })
-                    },
-                    onDismiss = { finishChoice(Protocol.CANCEL) }
-                )
+                ) else {
+                    val rows = roster
+                    val loader = avatarLoader
+                    val urls = rows?.avatars
+                    val avatar: (@Composable (Int) -> Unit)? = if (loader != null && urls != null)
+                        { index -> PickedMemberAvatar(urls[index], loader) } else null
+                    EmojiMemberPicker(
+                        labels = rows?.labels, aliases = rows?.aliases, failed = failed,
+                        onAll = { if (!specified && rows != null) finishChoice(Protocol.ALL) },
+                        onSend = { indexes ->
+                            if (rows != null && (specified || indexes.isNotEmpty())) finishChoice(
+                                if (specified) Protocol.SAVE_SPECIFIED else Protocol.SELECTED,
+                                Bundle().apply { putIntArray(Protocol.INDEXES, indexes) }
+                            )
+                        },
+                        onDismiss = { finishChoice(Protocol.CANCEL) },
+                        saveOnly = specified, initial = rows?.initial, avatar = avatar
+                    )
+                }
             }
         }
     }
@@ -102,6 +122,8 @@ class EmojiChoiceActivity : ComponentActivity() {
     override fun onDestroy() {
         if (isFinishing && !delivered) finishChoice(Protocol.CANCEL)
         roster = null
+        avatarLoader?.close()
+        avatarLoader = null
         session.close()
         super.onDestroy()
     }

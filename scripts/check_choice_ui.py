@@ -35,8 +35,9 @@ for name in ('.GameEmojiActivity', '.EmojiChoiceActivity'):
     assert node.get(android + 'theme') == '@style/Theme.Nice.Choice'
 picker = (app / 'EmojiMemberPicker.kt').read_text()
 assert all(token in picker for token in ('VisibleEmojiMembers = 6', 'LazyColumn(', 'OutlinedTextField(',
-    'remember(labels)', 'enabled = ready && selected.isEmpty()', 'enabled = ready && selected.isNotEmpty()',
-    'imePadding()', 'toggleable(', 'Text("全体")', 'Text("发送")'))
+    'remember(labels, initial)', 'if (!saveOnly) OutlinedButton', 'enabled = ready && selected.isEmpty()',
+    'enabled = ready && (saveOnly || selected.isNotEmpty())', 'avatar?.invoke(index)',
+    'imePadding()', 'toggleable(', 'Text("全体")', 'Text(if (saveOnly) "保存" else "发送")'))
 settings = (app / 'ui/GameEmojiPage.kt').read_text()
 assert 'PaymentChoiceRow(' in settings and 'RadioButton' not in settings
 print('PASS source guards: shared overlay consumers, spaced/wrapping capsules, transparent day/night themes and existing settings dropdown', flush=True)
@@ -67,6 +68,7 @@ java = {
 'android/content/Intent.java': '''package android.content; public class Intent {private final android.os.Bundle extras=new android.os.Bundle();
  private final java.util.Map<String,Object> values=new java.util.HashMap<>();public android.os.Bundle getExtras(){return extras;}
  public Intent putExtra(String k,Object v){values.put(k,v);return this;}public int getIntExtra(String k,int d){Object v=values.get(k);return v instanceof Integer?(Integer)v:d;}
+ public boolean getBooleanExtra(String k,boolean d){Object v=values.get(k);return v instanceof Boolean?(Boolean)v:d;}
  @SuppressWarnings("unchecked")public <T>T getParcelableExtra(String k){return (T)values.get(k);}}''',
 'android/view/Window.java': 'package android.view;public class Window {public void setBackgroundDrawableResource(int id){}}',
 'android/view/MotionEvent.java': 'package android.view;public class MotionEvent {}',
@@ -88,6 +90,7 @@ java = {
 kotlin = {
 'Runtime.kt': '''package androidx.compose.runtime
 import kotlin.reflect.KProperty
+@Target(AnnotationTarget.FUNCTION, AnnotationTarget.TYPE) annotation class Composable
 class MutableState<T>(var value: T)
 fun <T> mutableStateOf(value: T) = MutableState(value)
 operator fun <T> MutableState<T>.getValue(owner: Any?, property: KProperty<*>): T = value
@@ -106,8 +109,13 @@ internal fun CapsuleChoiceOverlay(choices: List<CapsuleChoice>, onSelect: (Int) 
 }
 ''',
 'MemberPicker.kt': '''package com.nice.mm
+internal class ForwardAvatarLoader { fun close() {} }
+internal fun PickedMemberAvatar(url: String, loader: ForwardAvatarLoader) {}
 internal fun EmojiMemberPicker(labels: Array<String>?, aliases: Array<String>?, failed: Boolean,
-    onAll: () -> Unit, onSend: (IntArray) -> Unit, onDismiss: () -> Unit) {
+    onAll: () -> Unit, onSend: (IntArray) -> Unit, onDismiss: () -> Unit, saveOnly: Boolean = false,
+    initial: IntArray? = null, avatar: (@androidx.compose.runtime.Composable (Int) -> Unit)? = null) {
+ ChoiceUiChecks.saveOnly = saveOnly
+ ChoiceUiChecks.initial = initial
  ChoiceUiChecks.labels = labels
  ChoiceUiChecks.pickerFailed = failed
  ChoiceUiChecks.all = onAll
@@ -128,6 +136,8 @@ internal object ChoiceUiChecks {
  var render: () -> Unit = {}
  var labels: Array<String>? = null
  var pickerFailed = false
+ var saveOnly = false
+ var initial: IntArray? = null
  var all: () -> Unit = {}
  var send: (IntArray) -> Unit = {}
  class Reply : ResultReceiver(null) {
@@ -235,6 +245,27 @@ internal object ChoiceUiChecks {
    page.onDestroy();check(values==listOf(P.LOAD, when(action){0->P.ALL;1->P.SELECTED;else->P.CANCEL}))
    if(action==1)check(picked!!.contentEquals(intArrayOf(7,1)))else check(picked==null)
   }
+  for (selection in listOf(intArrayOf(), intArrayOf(1, 0))) {
+   val page = EmojiChoiceActivity()
+   val codes = mutableListOf<Int>()
+   var picked: IntArray? = null
+   var channel: ResultReceiver? = null
+   val reply=object:ResultReceiver(null){override fun onReceiveResult(c:Int,b:Bundle?) {
+    if (c == P.ATTACHED) channel=b?.getParcelable("dismiss") else {codes+=c;picked=b?.getIntArray(P.INDEXES)}
+   }}
+   page.intent=Intent().putExtra("choice",reply).putExtra(P.VERSION_EXTRA,P.VERSION).putExtra(P.SPECIFIED,true).also {it.extras.putBinder(HostSession.EXTRA,Binder())}
+   page.onCreate(null)
+   check(saveOnly && codes==listOf(P.LOAD) && labels==null)
+   channel!!.send(P.ROSTER,Bundle().apply {
+    putStringArray(P.LABELS,arrayOf("one","two"));putStringArray(P.ALIASES,arrayOf("", ""))
+    putStringArray(P.AVATARS,arrayOf("", ""));putIntArray(P.INITIAL,intArrayOf(1))
+   });render()
+   check(initial!!.contentEquals(intArrayOf(1)))
+   all();check(codes==listOf(P.LOAD))
+   send(selection);send(intArrayOf(0));page.onDestroy()
+   check(codes==listOf(P.LOAD,P.SAVE_SPECIFIED)&&picked!!.contentEquals(selection))
+  }
+  println("PASS specified picker opens directly, restores selection, saves/clears without an emoji result")
   check(P.displayText("\u200B".repeat(14)).isEmpty())
   println("PASS member request on At only; search, distinct all/selection, once-only, cancel and load failure")
  }

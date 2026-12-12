@@ -4,7 +4,7 @@ import com.nice.mm.core.config.BackupPolicy;
 import com.nice.mm.core.config.SettingKey;
 import java.util.List;
 
-/** Restorable preferences; contains no contacts, messages or runtime identities. */
+/** Restorable preferences; specified recipients are stored by account and group, never by message. */
 public final class MentionExtensionSettings {
     public static final String ID = "mention_extension";
     public static final String ROUTE = "mention-extension";
@@ -22,8 +22,11 @@ public final class MentionExtensionSettings {
     public static final SettingKey<String> AVATAR_COLOR = color("avatar_color", "#FF0000,#FF0000,#FF0000", 3);
     public static final SettingKey<String> POSITION = new SettingKey<>(ID + ".position", ID,
             String.class, "above", 1, BackupPolicy.INCLUDE, v -> v.equals("above") || v.equals("below"));
+    public static final SettingKey<String> SPECIFIED_TARGETS = new SettingKey<>(ID + ".specified_targets", ID,
+            String.class, "", 1, BackupPolicy.INCLUDE, SpecifiedMentionTargets::valid);
     public static final List<SettingKey<?>> ALL_SETTINGS = List.of(ENABLED, ALL, HIDDEN, EMOJI,
-            HIGHLIGHT, NOTICE, AVATAR, COMMAND, HIGHLIGHT_COLOR, NOTICE_COLOR, AVATAR_COLOR, POSITION);
+            HIGHLIGHT, NOTICE, AVATAR, COMMAND, HIGHLIGHT_COLOR, NOTICE_COLOR, AVATAR_COLOR, POSITION,
+            TextMentionSettings.ENABLED, TextMentionSettings.CARRIER, SPECIFIED_TARGETS);
     private MentionExtensionSettings() { }
     private static SettingKey<Boolean> flag(String name) {
         return new SettingKey<>(ID + "." + name, ID, Boolean.class, false, 1, BackupPolicy.INCLUDE, v -> true);

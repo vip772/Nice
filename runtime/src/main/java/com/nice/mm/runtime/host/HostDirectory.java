@@ -1217,6 +1217,30 @@ public final class HostDirectory implements AutoCloseable {
         return new EmojiNames(labels, aliases);
     }
 
+    /** Small avatars for the specified picker, in the exact already-validated room order. */
+    public String[] specifiedMemberAvatars(Object db, List<String> ids, Runnable checkOwner) throws Exception {
+        HostEnvironment.requireWorker();
+        if (ids.isEmpty() || ids.size() > EmojiChoiceProtocol.MAX_MEMBERS)
+            throw new IllegalArgumentException("Specified member capacity");
+        var indexes = new java.util.HashMap<String, Integer>();
+        for (int i = 0; i < ids.size(); i++) indexes.put(ids.get(i), i);
+        var avatars = new String[ids.size()];
+        java.util.Arrays.fill(avatars, "");
+        String sql = "SELECT username,substr(CASE WHEN reserved2<>'' THEN reserved2 ELSE reserved1 END,1," +
+                (EmojiChoiceProtocol.AVATAR_CHARS + 1) + ") FROM img_flag WHERE username IN (" +
+                String.join(",", java.util.Collections.nCopies(ids.size(), "?")) + ") LIMIT " + ids.size();
+        try (Cursor cursor = scriptDirectoryCursor(db, sql, ids.toArray(String[]::new), checkOwner)) {
+            while (cursor.moveToNext()) {
+                checkOwner.run();
+                Integer index = indexes.get(cursor.getString(0));
+                String url = cursor.getString(1);
+                if (index != null && url != null && url.length() <= EmojiChoiceProtocol.AVATAR_CHARS)
+                    avatars[index] = url;
+            }
+        }
+        checkScriptRosterDatabase(db, checkOwner);
+        return avatars;
+    }
     /** Current membership; SQL and retained text are bounded, no Cursor escapes. */
     public List<String> groups() throws Exception {
         HostEnvironment.requireWorker();
