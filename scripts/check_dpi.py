@@ -41,4 +41,5 @@ with tempfile.TemporaryDirectory(prefix='nice-dpi-check-') as tmp:
     subprocess.run(['java', '-cp', cp, 'com.nice.mm.runtime.DpiStartupChecks'], check=True, timeout=60)
     subprocess.run(['java', '-cp', cp, 'com.nice.mm.runtime.DpiRuntimeChecks'], check=True, timeout=60)
     subprocess.run(['java', '-cp', cp, 'com.nice.mm.runtime.DpiChildChecks'], check=True, timeout=60)
+    subprocess.run(['java', '-cp', cp, 'com.nice.mm.runtime.DpiXwebChecks'], check=True, timeout=60)
 print('PASS current-source DPI installer, native dispatch doubles, schema and budgets; no Android/ART/real visual or performance acceptance')

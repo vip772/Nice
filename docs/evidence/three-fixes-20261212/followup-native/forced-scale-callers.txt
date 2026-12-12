@@ -1,0 +1,6 @@
++--------------------------------------------------------------------------------------------------------------------------------------------------------+-------------------------+
+| method                                                                                                                                                 | value                   |
++--------------------------------------------------------------------------------------------------------------------------------------------------------+-------------------------+
+| Lcom/tencent/mm/plugin/sns/ad/landingpage/component/view/AdThumbPlayerVideoView;->setForceScaleFullScreen(Z)V                                          | setForceScaleFullScreen |
+| Lcom/tencent/mm/plugin/sns/storage/AdLandingPagesStorage/AdLandingPageComponent/component/widget/AdlandingVideoSightView;->setForceScaleFullScreen(Z)V | setForceScaleFullScreen |
++--------------------------------------------------------------------------------------------------------------------------------------------------------+-------------------------+

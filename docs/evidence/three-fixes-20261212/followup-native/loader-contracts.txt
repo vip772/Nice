@@ -1,0 +1,25 @@
++--------------------------------------------------------------------------------------------------+
+| descriptor                                                                                       |
++--------------------------------------------------------------------------------------------------+
+| Lcom/tencent/xweb/XWebCoreWrapper;-><init>()V                                                    |
+| Lcom/tencent/xweb/XWebCoreWrapper;->getBridgeClass(Ljava/lang/String;)Ljava/lang/Class;          |
+| Lcom/tencent/xweb/XWebCoreWrapper;->getBridgeObject(Ljava/lang/Object;)Ljava/lang/Object;        |
+| Lcom/tencent/xweb/XWebCoreWrapper;->getBridgePackageName()Ljava/lang/String;                     |
+| Lcom/tencent/xweb/XWebCoreWrapper;->getClass(Ljava/lang/String;)Ljava/lang/Class;                |
+| Lcom/tencent/xweb/XWebCoreWrapper;->getWebViewCoreClassLoader()Ljava/lang/ClassLoader;           |
+| Lcom/tencent/xweb/XWebCoreWrapper;->hasFeature(I)Z                                               |
+| Lcom/tencent/xweb/XWebCoreWrapper;->invokeNativeChannel(I[Ljava/lang/Object;)Z                   |
+| Lcom/tencent/xweb/XWebCoreWrapper;->invokeRuntimeChannel(I[Ljava/lang/Object;)Ljava/lang/Object; |
+| Ln76/l;-><init>(Ln76/i;)V                                                                        |
+| Ln76/l;->a(Ljava/lang/String;)Ljava/lang/Class;                                                  |
+| Ln76/l;->b()Ljava/lang/ClassLoader;                                                              |
+| Ln76/l;->c(ZZ)Z                                                                                  |
+| Ln76/l;->d()Z                                                                                    |
+| Ln76/l;->e()Z                                                                                    |
+| Ln76/l;->f()Z                                                                                    |
+| Ln76/l;->g(I[Ljava/lang/Object;)Ljava/lang/Object;                                               |
+| Ln76/l;->h()Z                                                                                    |
+| Ln76/l;->i()V                                                                                    |
+| Ln76/l;->j(Z)Z                                                                                   |
+| Ln76/l;->k(Ljava/lang/ClassLoader;)Z                                                             |
++--------------------------------------------------------------------------------------------------+

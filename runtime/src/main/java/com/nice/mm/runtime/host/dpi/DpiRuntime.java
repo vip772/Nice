@@ -6,6 +6,7 @@ import android.util.DisplayMetrics;
 import com.nice.mm.core.feature.DpiSettings;
 import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.feature.FeatureInvocation;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
@@ -17,6 +18,7 @@ public final class DpiRuntime {
     private final ThreadLocal<Boolean> updating = new ThreadLocal<>();
     private final ThreadLocal<Boolean> appbrandUpdating = new ThreadLocal<>();
     private volatile boolean armed;
+    private ClassLoader xwebLoader;
     private DpiRuntime(FeatureContext context) { this.context = context; dpi = context.setting(DpiSettings.DPI); }
     public static void install(FeatureContext context, Application application) throws Exception {
         DpiRuntime runtime = new DpiRuntime(context);
@@ -56,9 +58,23 @@ public final class DpiRuntime {
         Method appbrandHalfScreen = exact(Class.forName(
                 "com.tencent.mm.plugin.appbrand.widget.halfscreen.f", false, loader),
                 "getVDisplayMetrics", DisplayMetrics.class, false);
+        // The alternate window manager seeds its own metrics from Display, not r0.D().
+        Class<?> alternateWindow = Class.forName("af.g", false, loader);
+        Method alternateMetrics = exact(alternateWindow, "getDisplayMetrics", DisplayMetrics.class, false);
+        Method alternateViewport = exact(alternateWindow, "getVDisplayMetrics", DisplayMetrics.class, false, boolean.class);
+        // Pinus uses a separate runtime ClassLoader. Observe its exact acquisition boundary,
+        // before callers can initialize the renderer; never hook global ClassLoader/Display.
+        Class<?> pinus = Class.forName("n76.l", false, loader);
+        Method coreLoader = exact(pinus, "b", ClassLoader.class, false);
+        Field currentLoader = pinus.getDeclaredField("c");
+        Field channel = Class.forName("n76.k", false, loader).getDeclaredField("a");
+        if (currentLoader.getType() != ClassLoader.class || Modifier.isStatic(currentLoader.getModifiers())
+                || channel.getType() != pinus || !Modifier.isStatic(channel.getModifiers()))
+            throw new NoSuchFieldException("XWeb loader contract changed");
+        currentLoader.setAccessible(true); channel.setAccessible(true);
         if (resourceGetters.size() != 7) throw new NoSuchMethodException("Density getter declaration changed");
         for (Method method : resourceGetters) context.modify(method, runtime::resource);
-        for (Method method : List.of(effective, capsule, appbrandWindow, appbrandHalfScreen)) context.modify(method, call -> {
+        for (Method method : List.of(effective, capsule, appbrandWindow, appbrandHalfScreen, alternateMetrics, alternateViewport)) context.modify(method, call -> {
             Object result = call.proceed();
             if (!runtime.live() || !(result instanceof DisplayMetrics source)) return result;
             // Never overwrite WeChat's saved physical/system metrics with our target.
@@ -97,11 +113,41 @@ public final class DpiRuntime {
             if (runtime.live()) sizing.scale(call);
             return call.proceed();
         });
+        context.modify(coreLoader, call -> {
+            Object result = call.proceed(); // Host loading and exceptions are never intercepted.
+            if (runtime.live() && result instanceof ClassLoader core) {
+                try { runtime.installXwebDensity(core); }
+                catch (Exception | LinkageError failure) {
+                    // A changed runtime/denied hook is a failed generation, not silent success.
+                    runtime.context.report(failure);
+                    runtime.armed = false;
+                    runtime.context.abortInstallation();
+                }
+            }
+            return result;
+        });
         // A partial installation has no density side effects. Callback guards also cover late close.
         runtime.armed = true;
+        // Adopt an already acquired loader without calling b() or starting XWeb ourselves.
+        Object activeChannel = channel.get(null);
+        if (activeChannel != null && currentLoader.get(activeChannel) instanceof ClassLoader core)
+            runtime.installXwebDensity(core);
         // Touch the application resources once. Existing/new contexts are repaired by the same getters
         // and ResourcesImpl update path; no retained Context/Activity, timer or tree scan.
         application.getResources().getConfiguration();
+    }
+    private synchronized void installXwebDensity(ClassLoader loader) throws Exception {
+        if (!live() || xwebLoader == loader) return;
+        if (xwebLoader != null) throw new IllegalStateException("XWeb core replacement requires restart");
+        // One lazy, generation-owned target. The kernel owns its cached scale; only adapt
+        // the return value so native-side recreation cannot erase the requested density.
+        Method scale = exact(Class.forName("org.chromium.ui.display.PhysicalDisplayAndroid", false, loader),
+                "getForcedDIPScale", float.class, true);
+        context.modify(scale, call -> {
+            Object original = call.proceed();
+            return live() ? dpi / 160f : original;
+        });
+        xwebLoader = loader;
     }
     private boolean live() { return armed && context.isActive(); }
     private Object update(FeatureInvocation call) throws Throwable {

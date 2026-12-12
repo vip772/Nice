@@ -72,6 +72,7 @@ public class ImmersiveNativeFixtures implements Opcodes {
   public static void main(String[] args) throws Exception {
     JSONArray items = new JSONArray(Files.readString(Path.of(args[0])));
     Path out = Path.of(args[1]);
+    boolean desktopState = args.length > 2 && args[2].equals("--desktop-state");
     Set<String> defined = new HashSet<>(), dependencies = new HashSet<>();
     for (int i = 0; i < items.length(); i++)
       defined.add(Type.getType(items.getJSONObject(i).getString("class")).getInternalName());
@@ -91,7 +92,9 @@ public class ImmersiveNativeFixtures implements Opcodes {
       JSONArray fields = item.getJSONArray("fields");
       for (int j = 0; j < fields.length(); j++) {
         JSONObject field = fields.getJSONObject(j);
-        if (!Set.of("d", "g", "m", "o", "v", "q", "u", "C").contains(field.getString("name")))
+        boolean desktopField = desktopState && name.equals("com/tencent/mm/plugin/taskbar/ui/b0")
+            && Set.of("P", "x0", "I").contains(field.getString("name"));
+        if (!desktopField && !Set.of("d", "g", "m", "o", "v", "q", "u", "C").contains(field.getString("name")))
           continue;
         String desc = field.getString("type");
         dep(Type.getType(desc), dependencies);
@@ -109,7 +112,9 @@ public class ImmersiveNativeFixtures implements Opcodes {
       for (int j = 0; j < methods.length(); j++) {
         JSONObject method = methods.getJSONObject(j);
         String m = method.getString("name"), desc = method.getString("signature");
-        if (!names.contains(m)) continue;
+        boolean desktopMethod = desktopState && name.equals("com/tencent/mm/plugin/taskbar/ui/b0")
+            && Set.of("onScrollStateChanged", "k").contains(m);
+        if (!desktopMethod && !names.contains(m)) continue;
         if (m.equals("<init>")
             && !Set.of(
                     "com/tencent/mm/ui/chatting/ChattingImageBGView",

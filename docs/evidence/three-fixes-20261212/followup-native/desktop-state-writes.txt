@@ -1,0 +1,25 @@
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------+------------+
+| method                                                                                                                                                           | field_name | using_type |
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------+------------+
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;-><init>(Landroid/content/Context;Lcom/tencent/mm/plugin/taskbar/ui/t;Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;)V | I          | put        |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;-><init>(Landroid/content/Context;Lcom/tencent/mm/plugin/taskbar/ui/t;Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;)V | P          | put        |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;-><init>(Landroid/content/Context;Lcom/tencent/mm/plugin/taskbar/ui/t;Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;)V | Q          | put        |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;-><init>(Landroid/content/Context;Lcom/tencent/mm/plugin/taskbar/ui/t;Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;)V | x0         | put        |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;-><init>(Landroid/content/Context;Lcom/tencent/mm/plugin/taskbar/ui/t;Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;)V | y0         | put        |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->b(I)V                                                                                                                     | I          | put        |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->b(I)V                                                                                                                     | x0         | put        |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->f(III)V                                                                                                                   | y0         | put        |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->f(III)V                                                                                                                   | y0         | put        |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->m(ZZII)V                                                                                                                  | P          | put        |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->m(ZZII)V                                                                                                                  | I          | put        |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->n(Z)V                                                                                                                     | P          | put        |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->onScrollStateChanged(Landroid/widget/AbsListView;I)V                                                                      | Q          | put        |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->onScrollStateChanged(Landroid/widget/AbsListView;I)V                                                                      | Q          | put        |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->onScrollStateChanged(Landroid/widget/AbsListView;I)V                                                                      | Q          | put        |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->onScrollStateChanged(Landroid/widget/AbsListView;I)V                                                                      | x0         | put        |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->u(Landroid/view/MotionEvent;)V                                                                                            | y0         | put        |
+| Lcom/tencent/mm/plugin/taskbar/ui/h0;->run()V                                                                                                                    | x0         | put        |
+| Lcom/tencent/mm/plugin/taskbar/ui/h0;->run()V                                                                                                                    | I          | put        |
+| Lcom/tencent/mm/ui/conversation/p3;->B()V                                                                                                                        | I          | put        |
+| Lpo5/m0;->B()V                                                                                                                                                   | I          | put        |
++------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------+------------+

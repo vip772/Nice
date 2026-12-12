@@ -1,0 +1,17 @@
+PASS retained SDK input identity: 1073 current production files; reused compilation, not a fresh build
+compile-native-generator: 0; log=/tmp/nice-mini-followup-20261212/desktop-final4/compile-native-generator.log
+generate-native: 0; log=/tmp/nice-mini-followup-20261212/desktop-final4/generate-native.log
+compile-platform: 0; log=/tmp/nice-mini-followup-20261212/desktop-final4/compile-platform.log
+compile-desktop: 0; log=/tmp/nice-mini-followup-20261212/desktop-final4/compile-desktop.log
+runtime: 0; log=/tmp/nice-mini-followup-20261212/desktop-final4/runtime.log
+PASS native desktop transition install failures/retry and exact/one-below observer capacity; observed 56/96 after targets
+PASS immersive desktop draw boundaries: 2036 assertions, 20 enable/close cycles; current callbacks, cancelled pull/rebound, committed-but-moving, idle/aligned, closing/reopening and unavailable contracts
+Observed desktop harness peak: 56/96 after, 136/160 handles; not RAM or all device dynamic paths
+Boundary: no ART, actual gradient pixels, contrast measurement or device performance acceptance.
+installation: 0; log=/tmp/nice-mini-followup-20261212/desktop-final4/installation.log
+PASS old 64-observer partition fails actual production install; original quota exception survives and all resources release
+PASS complete native-declaration install independently with side disabled: 20 cycles, 69/96 success observers, zero residual handles/listeners
+PASS complete immersive install with exact side/header targets: both enable/close orders, 80 cycles and no cross-owner cleanup
+PASS exact native install refusal, original exception/rollback and same-configuration recovery
+PASS dynamic list-hook failure: no UI-thread throw, original error reported, generation cleanup and same-setting recovery
+Boundary: native signatures and real resource logic verified; ART interception, image pixels and performance need device acceptance

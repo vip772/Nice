@@ -1,0 +1,74 @@
+Retained XWeb 1560039 JADX context; source method declarations and Smali reviewed separately.
+70:     public static float getForcedDIPScale() {
+71:         float f;
+72:         Float f2 = sForcedDIPScale;
+73:         if (f2 == null) {
+74:             String switchValue = CommandLine.sInstance.getSwitchValue("force-device-scale-factor");
+75:             float f3 = 0.0f;
+76:             if (switchValue != null) {
+77:                 try {
+78:                     f = Float.valueOf(switchValue).floatValue();
+79:                 } catch (NumberFormatException unused) {
+80:                     f = 0.0f;
+81:                 }
+82:                 if (f <= 0.0f) {
+83:                     String concat = "Ignoring invalid forced DIP scale: ".concat(switchValue);
+84:                     if (Log.sCallbackLog != null) {
+85:                         XWebCommJni.Xlog("DisplayAndroid", 1, concat);
+86:                     } else {
+87:                         android.util.Log.w("DisplayAndroid", concat);
+88:                     }
+89:                 } else {
+90:                     f3 = f;
+91:                 }
+92:             }
+93:             f2 = Float.valueOf(f3);
+94:             sForcedDIPScale = f2;
+95:         }
+96:         return f2.floatValue();
+97:     }
+98:
+99:     /* JADX WARN: Code restructure failed: missing block: B:12:0x0038, code lost:
+100:
+227:         Rect scaleToEnclosingRect;
+228:         Rect rect;
+229:         Display display;
+230:         WindowManager windowManager = this.mWindowManager;
+231:         Display display2 = this.mDisplay;
+232:         Context context = this.mWindowContext;
+233:         DisplayMetrics displayMetrics = context.getResources().getDisplayMetrics();
+234:         float f = displayMetrics.density;
+235:         if (getForcedDIPScale() > 0.0f) {
+236:             float forcedDIPScale = getForcedDIPScale();
+237:             float f2 = displayMetrics.density;
+238:             float f3 = forcedDIPScale / f2;
+239:             displayMetrics.density = f2 * f3;
+240:             displayMetrics.xdpi *= f3;
+241:             displayMetrics.ydpi *= f3;
+242:         } else {
+290:             updateFromConfiguration();
+291:             return;
+292:         }
+293:         Point point = new Point();
+294:         DisplayMetrics displayMetrics = new DisplayMetrics();
+295:         display.getRealSize(point);
+296:         display.getRealMetrics(displayMetrics);
+297:         if (getForcedDIPScale() > 0.0f) {
+298:             float forcedDIPScale = getForcedDIPScale();
+299:             float f = displayMetrics.density;
+300:             float f2 = forcedDIPScale / f;
+301:             displayMetrics.density = f * f2;
+302:             displayMetrics.xdpi *= f2;
+303:             displayMetrics.ydpi *= f2;
+304:         } else {
+305:             boolean z = DeviceInfo.getInstance().mIDeviceInfo.isAutomotive;
+306:             CommandLine commandLine = CommandLine.sInstance;
+307:             if (z && commandLine.hasSwitch("automotive-web-ui-scale-up-enabled")) {
+308:                 DisplayUtil.scaleUpDisplayMetricsForAutomotive(ContextUtils.sApplicationContext, displayMetrics);
+309:             } else if (DeviceInfo.getInstance().mIDeviceInfo.isXr && commandLine.hasSwitch("xr-web-ui-scale-up-enabled")) {
+310:                 DisplayUtil.scaleUpDisplayMetricsForXr(ContextUtils.sApplicationContext, displayMetrics);
+311:             }
+312:         }
+313:         Rect scaleToEnclosingRect = DisplayUtil.scaleToEnclosingRect(new Rect(0, 0, point.x, point.y), 1.0f / displayMetrics.density);
+314:         updateCommon(scaleToEnclosingRect, new Rect(scaleToEnclosingRect), point.x, point.y, displayMetrics.density, displayMetrics.xdpi, displayMetrics.ydpi, display);
+315:     }

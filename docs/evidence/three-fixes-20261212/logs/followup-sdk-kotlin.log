@@ -1,0 +1,63 @@
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:286:18: warning: 'static field SYSTEM_UI_FLAG_LAYOUT_STABLE: Int' is deprecated. Deprecated in Java.
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:287:22: warning: 'static field SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN: Int' is deprecated. Deprecated in Java.
+                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:288:22: warning: 'static field SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION: Int' is deprecated. Deprecated in Java.
+                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:372:58: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+        var originalNavigationBarColor = activity.window.navigationBarColor
+                                                         ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:375:33: warning: 'var navigationBarDividerColor: Int' is deprecated. Deprecated in Java.
+                activity.window.navigationBarDividerColor
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:558:17: warning: expression is unused.
+                Unit
+                ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:613:19: warning: expression is unused.
+        release { Unit }
+                  ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:1850:68: warning: unnecessary non-null assertion (!!) on a non-null receiver of type 'Throwable'.
+                if (failure == null) failure = problem else failure!!.addSuppressed(problem)
+                                                                   ^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:3152:17: warning: expression is unused.
+                Unit
+                ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:3957:24: warning: unnecessary safe call on a non-null receiver of type 'String'.
+        return "8.0.78"?.takeIf { it.isNotBlank() }?.also { chatChromeVersionName = it }
+                       ^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4261:13: warning: 'when' is exhaustive so 'else' is redundant here.
+            else -> false
+            ^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4815:59: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+                state.originalNavigationBarColor = window.navigationBarColor
+                                                          ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4817:70: warning: 'var navigationBarDividerColor: Int' is deprecated. Deprecated in Java.
+                    state.originalNavigationBarDividerColor = window.navigationBarDividerColor
+                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4834:24: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+            if (window.navigationBarColor != Color.TRANSPARENT)
+                       ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4835:24: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+                window.navigationBarColor = Color.TRANSPARENT
+                       ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4837:28: warning: 'var navigationBarDividerColor: Int' is deprecated. Deprecated in Java.
+                if (window.navigationBarDividerColor != Color.TRANSPARENT)
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4838:28: warning: 'var navigationBarDividerColor: Int' is deprecated. Deprecated in Java.
+                    window.navigationBarDividerColor = Color.TRANSPARENT
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4861:24: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+            if (window.navigationBarColor == Color.TRANSPARENT) {
+                       ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4862:24: warning: 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+                window.navigationBarColor = state.originalNavigationBarColor
+                       ^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4867:28: warning: 'var navigationBarDividerColor: Int' is deprecated. Deprecated in Java.
+                    window.navigationBarDividerColor == Color.TRANSPARENT
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^
+runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt:4869:71: warning: 'var navigationBarDividerColor: Int' is deprecated. Deprecated in Java.
+                state.originalNavigationBarDividerColor?.let { window.navigationBarDividerColor = it }
+                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^

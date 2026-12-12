@@ -1,0 +1,7 @@
+{
+  "result": "PASS",
+  "returncode": 0,
+  "classes": 183,
+  "default_output": "byte-identical to HEAD",
+  "boundary": "JVM fixture generator only; not Android behavior"
+}

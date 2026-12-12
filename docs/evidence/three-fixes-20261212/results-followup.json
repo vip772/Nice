@@ -1,0 +1,74 @@
+{
+  "baseline": "304d33954827c1a37e72944abb6d54a31098092e",
+  "branch": "dev",
+  "version": "1.0.139 (148)",
+  "local_result": "PASS",
+  "device_result": "PENDING",
+  "checks": {
+    "directional_sdk": {
+      "returncode": 0,
+      "compiled_sources": [
+        "core/src/main/java/com/nice/mm/core/feature/FeatureDefinitions.java",
+        "runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt",
+        "runtime/src/main/java/com/nice/mm/runtime/host/dpi/DpiRuntime.java"
+      ],
+      "matched_production_inputs": 1073
+    },
+    "dpi": {
+      "returncode": 0,
+      "assertions": [
+        558,
+        1188,
+        1605,
+        330,
+        5226
+      ],
+      "pinus_cold_warm_cycles": 160
+    },
+    "desktop": {
+      "returncode": 0,
+      "assertions": 2036,
+      "cycles": 20,
+      "native_declaration_cycles": 20,
+      "shared_owner_cycles": 80,
+      "behavior_harness_after": 56,
+      "native_harness_after": 69,
+      "behavior_harness_handles": 136
+    },
+    "project": {
+      "returncode": 0,
+      "initial_attempt": "interrupted at tool 180s deadline; not pass"
+    },
+    "fixture_generator_default": {
+      "result": "PASS",
+      "returncode": 0,
+      "classes": 183,
+      "default_output": "byte-identical to HEAD",
+      "boundary": "JVM fixture generator only; not Android behavior"
+    },
+    "python_syntax": {
+      "returncode": 0
+    },
+    "diff_check": {
+      "returncode": 0
+    }
+  },
+  "budget": {
+    "dpi_before": 18,
+    "dpi_after": 22,
+    "dpi_fixed": 21,
+    "dpi_lazy": 1,
+    "global_limits_changed": false,
+    "immersive_after_limit": 96,
+    "immersive_handles_limit": 160
+  },
+  "acceptance": {
+    "emoji_mentions": "USER_CONFIRMED_PASSED; unchanged this follow-up",
+    "friend_direct_avatar": "NOT_NEWLY_CONFIRMED",
+    "mini_program_dpi": "PENDING_NEW_DEVICE_TEST",
+    "desktop_stable_open_background": "PENDING_NEW_DEVICE_TEST"
+  },
+  "commit_performed": false,
+  "push_performed": false,
+  "boundary": "Pre-commit local snapshot. No Gradle/APK/R8/ART/real Chromium pixels/Binder IPC/long-run device performance acceptance; no CI tracking."
+}

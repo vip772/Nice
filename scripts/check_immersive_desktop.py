@@ -41,7 +41,7 @@ def platform_fixtures():
     container = 'com/tencent/mm/plugin/taskbar/ui/TaskBarContainer.java'
     body = fixtures[container]
     end = body.rfind('}')
-    fixtures[container] = body[:end] + 'public b0 d;\n' + body[end:]
+    fixtures[container] = body[:end] + 'public b0 d; public android.view.View y;\n' + body[end:]
     fixtures['com/tencent/mm/plugin/taskbar/ui/t.java'] = '''package com.tencent.mm.plugin.taskbar.ui;
 public interface t { android.view.View a(); int getFirstVisiblePosition(); }
 '''
@@ -52,6 +52,7 @@ public class b0 {
     public final t f;
     public final TaskBarContainer g;
     public int n;
+    public boolean P, x0, I;
     public android.view.View u, v;
     public com.tencent.mm.plugin.multitask.ui.bg.DynamicBgContainer q;
     public b0(android.content.Context context, t scroll, TaskBarContainer container) {
@@ -61,7 +62,9 @@ public class b0 {
     public void y(float value) {}
     public void f(int a, int b, int c) {}
     public void m(boolean a, boolean b, int c, int d) {}
-    public void n(boolean value) {}
+    public void n(boolean value) {P=false;}
+    public void onScrollStateChanged(android.widget.AbsListView list,int state) {if(state==0)x0=false;}
+    public void b(int reason) {I=true;x0=true;}
 }
 '''
     for name in ('com/tencent/mm/dynamicbackground/view/GradientColorBackgroundView',
@@ -79,6 +82,10 @@ public class MainUIView extends android.widget.RelativeLayout {
     public MainUIView(android.content.Context context, android.util.AttributeSet attrs) { super(context); }
 }
 '''
+    name = 'android/widget/AbsListView.java'
+    body = fixtures[name]
+    end = body.rfind('}')
+    fixtures[name] = body[:end] + 'public interface OnScrollListener {int SCROLL_STATE_IDLE=0;}\n' + body[end:]
     return fixtures
 
 
@@ -116,19 +123,27 @@ def run(work, sdk_directory):
             '-d', str(tests), str(fixture_root / 'ImmersiveNativeFixtures.java')])
     inventory = ROOT / 'docs/evidence/home-side/immersive-install/host-3180-declarations.json'
     command('generate-native', ['java', '--add-exports', exports, '-cp', cp,
-                                'ImmersiveNativeFixtures', str(inventory), str(native)])
+                                'ImmersiveNativeFixtures', str(inventory), str(native), '--desktop-state'])
     command('compile-platform', ['javac', '--release', '17', '-cp', cp, '-d', str(platform),
                                  *map(str, paths)])
     alias = platform / 'com/tencent/mm/ui/chatting/viewitems/ix.class'
     alias.with_name('if.class').write_bytes(alias.read_bytes().replace(b'viewitems/ix', b'viewitems/if'))
     runtime_cp = ':'.join(map(str, [platform, tests, native, sdk, json_jar, *dependencies]))
     command('compile-desktop', ['javac', '--release', '17', '-cp', runtime_cp, '-d', str(tests),
-                               str(fixture_root / 'ImmersiveDesktopChecks.java')])
+                               str(fixture_root / 'ImmersiveDesktopChecks.java'),
+                               str(fixture_root / 'ImmersiveInstallRegressionChecks.java')])
     command('runtime', ['java', '-ea', '-Djava.awt.headless=true',
                        '-Dnice.install.source=' + str(ROOT / 'scripts/check_custom_balance.py'),
                        '-Dnice.install.files=' + str(work / 'host-files'), '-cp', runtime_cp,
                        'com.nice.mm.runtime.ImmersiveDesktopChecks'])
     print((work / 'runtime.log').read_text(), end='')
+    # Installation suite requires retained native declarations before smaller behavior doubles.
+    install_cp = ':'.join(map(str, [native, platform, tests, sdk, json_jar, *dependencies]))
+    command('installation', ['java', '-ea', '-Djava.awt.headless=true',
+                            '-Dnice.install.source=' + str(ROOT / 'scripts/check_custom_balance.py'),
+                            '-Dnice.install.files=' + str(work / 'host-files-install'), '-cp', install_cp,
+                            'com.nice.mm.runtime.ImmersiveInstallRegressionChecks'])
+    print((work / 'installation.log').read_text(), end='')
     (work / 'result.json').write_text(json.dumps({
         'result': 'PASS', 'sdk': str(sdk_directory),
         'boundary': 'JVM Android/WeChat bodies; not ART, pixels or device acceptance',

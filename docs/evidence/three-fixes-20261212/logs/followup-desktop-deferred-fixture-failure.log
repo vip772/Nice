@@ -1,0 +1,4 @@
+Exception in thread "main" java.lang.AssertionError: partial transition installation releases all hooks/handles
+	at com.nice.mm.runtime.ImmersiveDesktopChecks.check(ImmersiveDesktopChecks.java:19)
+	at com.nice.mm.runtime.ImmersiveDesktopChecks.transitionFailures(ImmersiveDesktopChecks.java:78)
+	at com.nice.mm.runtime.ImmersiveDesktopChecks.main(ImmersiveDesktopChecks.java:115)

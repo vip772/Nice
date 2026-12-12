@@ -113,3 +113,59 @@ public final class f {
    });
  }
 }"""
+
+# Precise 3180 alternate-window/Pinus boundary doubles. Kernel classes are deliberately
+# loaded child-first, because the host loader cannot resolve the installed XWeb core.
+FIXTURES.update({
+'af/g.java': """package af;
+import android.util.DisplayMetrics;
+import fixture.DensityHooks;
+public abstract class g {
+ public final DisplayMetrics saved = new DisplayMetrics();
+ public final DisplayMetrics getDisplayMetrics() {
+  return (DisplayMetrics) DensityHooks.call(g.class, "getDisplayMetrics", this, new Class<?>[]{}, new Object[]{}, args -> saved);
+ }
+ public DisplayMetrics getVDisplayMetrics(boolean wide) {
+  return (DisplayMetrics) DensityHooks.call(g.class, "getVDisplayMetrics", this, new Class<?>[]{boolean.class}, new Object[]{wide}, args -> {
+   DisplayMetrics result=new DisplayMetrics();result.setTo(saved);result.widthPixels=wide?1280:640;result.heightPixels=900;return result;
+  });
+ }
+}
+""",
+'n76/k.java': """package n76;public final class k {public static final l a=new l();}
+""",
+'n76/l.java': """package n76;
+import fixture.DensityHooks;
+public class l {
+ public ClassLoader c=new fixture.PinusClassLoader();
+ public int calls;
+ public synchronized ClassLoader b() {
+  return (ClassLoader) DensityHooks.call(l.class,"b",this,new Class<?>[]{},new Object[]{},args->{calls++;return c;});
+ }
+}
+""",
+'fixture/PinusClassLoader.java': """package fixture;
+public final class PinusClassLoader extends ClassLoader {
+ public PinusClassLoader(){super(PinusClassLoader.class.getClassLoader());}
+ @Override protected synchronized Class<?> loadClass(String name,boolean resolve) throws ClassNotFoundException {
+  if(!name.equals("org.chromium.ui.display.PhysicalDisplayAndroid"))return super.loadClass(name,resolve);
+  Class<?> type=findLoadedClass(name);
+  if(type==null)try(var input=getParent().getResourceAsStream(name.replace('.','/')+".class")){
+   if(input==null)throw new ClassNotFoundException(name);
+   byte[] bytes=input.readAllBytes();type=defineClass(name,bytes,0,bytes.length);
+  }catch(java.io.IOException failure){throw new ClassNotFoundException(name,failure);}
+  if(resolve)resolveClass(type);return type;
+ }
+}
+""",
+'org/chromium/ui/display/PhysicalDisplayAndroid.java': """package org.chromium.ui.display;
+import fixture.DensityHooks;
+/** The scale getter is the actual kernel contract; no native Chromium/UI is simulated. */
+public final class PhysicalDisplayAndroid {
+ public static float sForcedDIPScale;
+ public static float getForcedDIPScale(){
+  return (Float)DensityHooks.call(PhysicalDisplayAndroid.class,"getForcedDIPScale",null,new Class<?>[]{},new Object[]{},args->sForcedDIPScale);
+ }
+}
+""",
+})

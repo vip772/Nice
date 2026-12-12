@@ -1,0 +1,38 @@
++---------------------------------------------------------------------------------------------------------------------+-------------------------------------------------+
+| method                                                                                                              | callee                                          |
++---------------------------------------------------------------------------------------------------------------------+-------------------------------------------------+
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->h(Landroid/content/res/Configuration;)V                        | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lcom/tencent/mm/plugin/taskbar/ui/TaskBarContainer;->l()V                                                           | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->b(I)V                                                                        | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->b(I)V                                                                        | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->b(I)V                                                                        | Lcom/tencent/mm/plugin/taskbar/ui/b0;->n(Z)V    |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->f(III)V                                                                      | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->f(III)V                                                                      | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->f(III)V                                                                      | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->f(III)V                                                                      | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->f(III)V                                                                      | Lcom/tencent/mm/plugin/taskbar/ui/b0;->m(ZZII)V |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->f(III)V                                                                      | Lcom/tencent/mm/plugin/taskbar/ui/b0;->m(ZZII)V |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->f(III)V                                                                      | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->f(III)V                                                                      | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->f(III)V                                                                      | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->i()V                                                                         | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->m(ZZII)V                                                                     | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->m(ZZII)V                                                                     | Lcom/tencent/mm/plugin/taskbar/ui/b0;->n(Z)V    |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->p()V                                                                         | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lcom/tencent/mm/plugin/taskbar/ui/b0;->p()V                                                                         | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lcom/tencent/mm/plugin/taskbar/ui/g0;->run()V                                                                       | Lcom/tencent/mm/plugin/taskbar/ui/b0;->m(ZZII)V |
+| Lcom/tencent/mm/plugin/taskbar/ui/h0;->run()V                                                                       | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lcom/tencent/mm/plugin/taskbar/ui/h0;->run()V                                                                       | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lcom/tencent/mm/plugin/taskbar/ui/i0;->run()V                                                                       | Lcom/tencent/mm/plugin/taskbar/ui/b0;->m(ZZII)V |
+| Lcom/tencent/mm/plugin/taskbar/ui/p0;->onClick(Landroid/view/View;)V                                                | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lcom/tencent/mm/plugin/taskbar/ui/q0;->onClick(Landroid/view/View;)V                                                | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lcom/tencent/mm/ui/conversation/ConversationListView;->t()Z                                                         | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lcom/tencent/mm/ui/conversation/p3;->onPause()V                                                                     | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lcom/tencent/mm/ui/conversation/p3;->onResume()V                                                                    | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lcom/tencent/mm/ui/conversation/recycler/ConversationRecyclerView;->dispatchTouchEvent(Landroid/view/MotionEvent;)Z | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lcom/tencent/mm/ui/conversation/recycler/ConversationRecyclerView;->o1()Z                                           | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lcom/tencent/mm/ui/conversation/recycler/ConversationRecyclerView;->onDraw(Landroid/graphics/Canvas;)V              | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lpo5/m0;->onPause()V                                                                                                | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lpo5/m0;->onResume()V                                                                                               | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
+| Lpo5/y;->onScrolled(Landroidx/recyclerview/widget/RecyclerView;II)V                                                 | Lcom/tencent/mm/plugin/taskbar/ui/b0;->k()Z     |
++---------------------------------------------------------------------------------------------------------------------+-------------------------------------------------+

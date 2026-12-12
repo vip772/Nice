@@ -1,0 +1,4 @@
+Exception in thread "main" java.lang.AssertionError: Old 64 quota must fail
+	at com.nice.mm.runtime.ImmersiveInstallRegressionChecks.check(ImmersiveInstallRegressionChecks.java:17)
+	at com.nice.mm.runtime.ImmersiveInstallRegressionChecks.oldQuota(ImmersiveInstallRegressionChecks.java:51)
+	at com.nice.mm.runtime.ImmersiveInstallRegressionChecks.main(ImmersiveInstallRegressionChecks.java:286)

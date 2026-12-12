@@ -1,0 +1,6 @@
+PASS old 64-observer partition fails actual production install; original quota exception survives and all resources release
+PASS complete native-declaration install independently with side disabled: 20 cycles, 69/96 success observers, zero residual handles/listeners
+PASS complete immersive install with exact side/header targets: both enable/close orders, 80 cycles and no cross-owner cleanup
+PASS exact native install refusal, original exception/rollback and same-configuration recovery
+PASS dynamic list-hook failure: no UI-thread throw, original error reported, generation cleanup and same-setting recovery
+Boundary: native signatures and real resource logic verified; ART interception, image pixels and performance need device acceptance

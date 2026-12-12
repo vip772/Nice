@@ -624,6 +624,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         wechatGradientControllers.clear()
         wechatTaskControllers.clear()
         wechatDesktopVisibleMethod = null
+        wechatDesktopStateFields = null
         hookedMembers.clear()
         installedPhases.clear()
         suppressedDynamicContainers.keys.toList().forEach { view ->
@@ -1092,9 +1093,29 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     private val wechatTaskControllers = WeakHashMap<View, WeakReference<Any>>()
     private val wechatGradientControllers = WeakHashMap<View, WeakReference<Any>>()
     private var wechatDesktopVisibleMethod: java.lang.reflect.Method? = null
-
-    private fun isWechatDesktopVisible(owner: Any): Boolean =
-        KavaReflector.invoke(wechatDesktopVisibleMethod, owner) != false
+    private var wechatDesktopStateFields: List<java.lang.reflect.Field>? = null
+    private fun isWechatDesktopVisible(owner: Any): Boolean {
+        val fields = wechatDesktopStateFields ?: return true
+        val visible = wechatDesktopVisibleMethod ?: return true
+        // 3180 sets P before smoothScrollBy finishes. x0 is cleared at native idle;
+        // I marks closing. The opening scroll aligns the header's top to zero.
+        return runCatching {
+                fields[0].getBoolean(owner) &&
+                    !fields[1].getBoolean(owner) &&
+                    !fields[2].getBoolean(owner) &&
+                    (fields[3].get(owner) as? View)?.let {
+                        it.height > 0 && it.top >= 0
+                    } == true && visible.invoke(owner) == true
+            }
+            .getOrDefault(true)
+    }
+    private fun invalidateWechatDesktop(owner: Any?) {
+        listOf("u", "v", "q").forEach { field ->
+            (readNativeField(owner, field) as? View)?.invalidate()
+        }
+        val container = readNativeField(owner, "g") as? View
+        (readNativeField(container, "y") as? View)?.invalidate()
+    }
 
     /**
      * Snapshot weak View keys through the iterator. Kotlin Collection.toList() first reads size;
@@ -1310,11 +1331,33 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                 "com.tencent.mm.plugin.taskbar.ui.b0",
                 context.hostClassLoader(),
             )
-        // 3180 k() is the native header-visibility contract, including list position.
+        // Resolve state metadata at installation, never during drawing.
         wechatDesktopVisibleMethod =
             findWechatVerifiedMethod(controllerClass, "k")?.takeIf {
                 it.returnType == Boolean::class.javaPrimitiveType
             }
+        wechatDesktopStateFields =
+            listOf("P", "x0", "I", "g").mapNotNull { name ->
+                KavaReflector.findDeclaredField(controllerClass, name)?.takeIf {
+                    if (name == "g") View::class.java.isAssignableFrom(it.type)
+                    else it.type == Boolean::class.javaPrimitiveType
+                }
+            }.takeIf { it.size == 4 }
+        findWechatVerifiedMethod(
+                controllerClass, "onScrollStateChanged", android.widget.AbsListView::class.java,
+                Int::class.javaPrimitiveType!!,
+            )?.let { method ->
+                installed = hookOnce("desktop-idle", method, after = { param ->
+                    if (param.args[1] == android.widget.AbsListView.OnScrollListener.SCROLL_STATE_IDLE) {
+                        invalidateWechatDesktop(param.thisObject)
+                    }
+                }) || installed
+            }
+        findWechatVerifiedMethod(controllerClass, "b", Int::class.javaPrimitiveType!!)?.let { method ->
+            installed = hookOnce("desktop-close", method, after = { param ->
+                invalidateWechatDesktop(param.thisObject)
+            }) || installed
+        }
         KavaReflector.declaredConstructors(controllerClass).forEach { constructor ->
             installed =
                 hookOnce(
@@ -1355,9 +1398,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                                 applyWechatControllerChrome(param.thisObject)
                                 if (name != "f") {
                                     val owner = param.thisObject
-                                    listOf("u", "v", "q").forEach { field ->
-                                        (readNativeField(owner, field) as? View)?.invalidate()
-                                    }
+                                    invalidateWechatDesktop(owner)
                                     val container = readNativeField(owner, "g") as? View
                                     (readNativeField(container, "o") as? View)?.let { title ->
                                         title.invalidate()
@@ -1393,7 +1434,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                                 if (!alive() || !backgroundRenderingEnabled) return
                                 val view = param.thisObject as? View ?: return
                                 // This gradient is shared by the homepage and expanded mini-program
-                                // desktop. Keep its native contrast while the header is visible.
+                                // desktop. Restore contrast only once the native opening scroll settles.
                                 val owner = wechatControllerForGradient(view) ?: return
                                 if (isWechatDesktopVisible(owner)) return
                                 protectWechatGl(owner)
