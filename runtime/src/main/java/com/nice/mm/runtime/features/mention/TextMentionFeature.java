@@ -25,7 +25,7 @@ public final class TextMentionFeature implements DeferredCleanup {
     private final TextMentionRouting routing;
     private final Object generation = new Object();
     private final ThreadLocal<Boolean> artResult = new ThreadLocal<>();
-    private final Field group, body, source;
+    private final Field group, body, source, flag;
     private boolean closed;
     private int inFlight;
 
@@ -37,16 +37,13 @@ public final class TextMentionFeature implements DeferredCleanup {
         group = TextMentionRouting.field(worker, "m", String.class);
         body = TextMentionRouting.field(worker, "n", String.class);
         source = TextMentionRouting.field(worker, "p", Map.class);
+        flag = TextMentionRouting.field(worker, "o", int.class);
     }
 
     public static void install(FeatureContext context, Application application, TextMentionRouting routing) throws Exception {
         var loader = application.getClassLoader();
         var worker = TextMentionRouting.type(loader, "com.tencent.mm.ui.chatting.component.pm");
         var composer = TextMentionRouting.type(loader, "com.tencent.mm.ui.chatting.component.om");
-        var init = worker.getDeclaredConstructor(composer, boolean.class,
-                String.class, TextMentionRouting.type(loader, "com.tencent.mm.storage.y3"), String.class, boolean.class, String.class,
-                String.class, String.class, int.class, Map.class, String.class, String.class, TextMentionRouting.type(loader, "tn3.f4"),
-                android.content.Context.class);
         var run = worker.getDeclaredMethod("run");
         if (!Runnable.class.isAssignableFrom(worker) || Modifier.isStatic(run.getModifiers()) || run.getReturnType() != void.class)
             throw new NoSuchMethodException("Text send worker descriptor");
@@ -57,9 +54,8 @@ public final class TextMentionFeature implements DeferredCleanup {
         context.own(runtime);
         context.modify(run, runtime::dispatch);
         context.modify(art, runtime::excludeArtResult);
-        context.modify(init, runtime::prepare);
     }
-
+    @SuppressWarnings("unchecked") // The chat worker's native source is a Map<String, String>.
     private Object excludeArtResult(FeatureInvocation call) throws Throwable {
         if (!Integer.valueOf(ART_SMILEY_RESULT).equals(call.argument(0)) || artResult.get() != null) return call.proceed();
         artResult.set(Boolean.TRUE);
@@ -67,30 +63,28 @@ public final class TextMentionFeature implements DeferredCleanup {
         finally { artResult.remove(); }
     }
 
-    @SuppressWarnings("unchecked") // The chat worker's native source is a Map<String, String>.
-    private Object prepare(FeatureInvocation call) throws Throwable {
-        // Preserve special sends, redirected targets, and the native/manual mention list.
-        if (artResult.get() == null && !Boolean.TRUE.equals(call.argument(1)) &&
-                call.argument(6) instanceof String room && room.endsWith("@chatroom") &&
-                room.equals(call.argument(7)) && call.argument(8) instanceof String text && !text.isEmpty() && !routing.hasCommand(text)) {
-            Map<String, String> map = (Map<String, String>) call.argument(10);
-            if (map == null || !map.containsKey(AT_LIST)) {
-                call.argument(10, new NativeTextMentionSource(map == null ? Map.of() : map, generation));
-                call.argument(9, (Integer)call.argument(9) | NATIVE_SOURCE_FLAG);
-            }
-        }
-        return call.proceed();
-    }
 
     private Object dispatch(FeatureInvocation call) throws Throwable {
         Object worker = call.receiver();
-        if (!(source.get(worker) instanceof NativeTextMentionSource map) || !map.belongsTo(generation))
+        if (artResult.get() != null) return call.proceed();
+        String room, text;
+        Map<String, String> map;
+        int flags;
+        try {
+            room = (String) group.get(worker);
+            text = (String) body.get(worker);
+            map = (Map<String, String>) source.get(worker);
+            flags = flag.getInt(worker);
+        } catch (ReflectiveOperationException failure) {
+            context.report(failure);
             return call.proceed();
-        String text = (String)body.get(worker);
-        if (routing.hasCommand(text)) return call.proceed();
+        }
+        // Preserve special sends, redirected targets, and the native/manual mention list.
+        if (room == null || !room.endsWith("@chatroom") || text == null || text.isEmpty() ||
+                map != null && map.containsKey(AT_LIST) || routing.hasCommand(text))
+            return call.proceed();
         if (!enter()) { notice.post(); return null; }
         try {
-            String room = (String)group.get(worker);
             String roster;
             try {
                 HostEnvironment.requireWorker();
@@ -110,9 +104,21 @@ public final class TextMentionFeature implements DeferredCleanup {
             }
             if (!context.isActive()) return null;
             if (routing.hasCommand(text)) return call.proceed();
-            map.put(AT_LIST, roster);
+            // The native worker reads these fields inside run(); writing them here is the only
+            // injection point that survives the host's own constructor dispatch.
+            try {
+                var merged = map == null ? new NativeTextMentionSource(Map.of(), generation)
+                        : new NativeTextMentionSource(map, generation);
+                merged.put(AT_LIST, roster);
+                source.set(worker, merged);
+                flag.setInt(worker, flags | NATIVE_SOURCE_FLAG);
+            } catch (ReflectiveOperationException failure) {
+                context.report(failure);
+                notice.post();
+                return null;
+            }
             // Legacy insertion is synchronous here. Deferred branches recover provenance from the native argument.
-            return routing.withSource(call, map, room, text);
+            return routing.withSource(call, source.get(worker), room, text);
         } finally { leave(); }
     }
 
