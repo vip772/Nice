@@ -13,7 +13,9 @@ public final class DpiSettingChecks {
         var definition = FeatureDefinitions.all().stream().filter(d -> d.id().equals(DpiSettings.ID)).findFirst().orElseThrow();
         check(definition.category() == FeatureCategory.ADVANCED && definition.route().equals(DpiSettings.ROUTE), "Catalog route/category");
         check(!definition.enabledIn(schema.defaults()) && schema.defaults().get(DpiSettings.DPI.id()).equals(400), "Default off/400");
-        check(definition.budget().equals(new FeatureBudget(16,16,0,0,0,0,0,0,0,0)), "16 hook/handle envelope only");
+        // Existing 16 targets plus full-screen and half-screen AppBrand window metrics.
+        check(definition.budget().equals(new FeatureBudget(18,18,0,0,0,0,0,0,0,0)), "18 hook/handle envelope only");
+        check(definition.resourceLimit() == 18, "Resource limit matches all 18 density targets");
         check(DpiSettings.PROCESSES.size() == 11 && DpiSettings.childProcess("com.tencent.mm:appbrand4")
                 && !DpiSettings.childProcess("com.tencent.mm:push") && !DpiSettings.childProcess("com.tencent.mm")
                 && !DpiSettings.childProcess("com.other.app"), "Exact process isolation");

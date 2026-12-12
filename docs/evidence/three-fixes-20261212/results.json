@@ -58,5 +58,17 @@
   "android_r8": false,
   "art": false,
   "pixels": false,
-  "long_term_performance": false
+  "long_term_performance": false,
+  "build_gate_repair": {
+    "ci_failed_commit": "2efbba9d4f76fa90d0f16f134c95d136902adae9",
+    "failure": "DpiSettingChecks expected 16 targets/handles instead of 18",
+    "changed_production": false,
+    "changed_workflow": false,
+    "budget_changed_again": false,
+    "local_command": "JAVA_HOME=/usr/lib/jvm/java-17-openjdk-arm64 PATH=/usr/lib/jvm/java-17-openjdk-arm64/bin:$PATH python3 scripts/check_project.py",
+    "jdk": 17,
+    "returncode": 0,
+    "dpi_assertions": 302,
+    "remote_ci_verified": false
+  }
 }
