@@ -1,3 +1,5 @@
+> **PL 入库观察器（1.0.139／148）**：保留首次失败的异常类型；有新入库回调所有者时可重新申请，不增加轮询。旧报错首次触发仍未确认，详见[本轮审查](evidence/composer-chrome-20261212/REVIEW.md)。
+
 > **当前空间目录（1.0.137／146）**：插件运行、列表、删除和ZIP统一使用微信 `Application.getExternalMediaDirs()[0]` 下的 `Nice/脚本插件`；页面显示真实路径。下方 `/storage/emulated/0/...` 仅为主用户示例，私有空间以页面为准。主媒体目录不可用时明确失败，不回退其他用户或卷；不自动跨空间迁移文件。源码／本地检查及实机边界见[首次注入修复审查](evidence/first-inject-ui-20261204/REVIEW.md)。
 
 > 提交阶段补记：用户最新要求将全部本地修改提交推送；以下“仅本地保存”、旧HEAD及Git状态保留为提交前历史快照，当前交付范围见[提交交付记录](evidence/plugin-management/DELIVERY.md)。JNI优化尚未实施，新版实机、Android/R8和长期性能仍待验收。

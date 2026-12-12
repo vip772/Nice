@@ -28,7 +28,8 @@ def run(checks, work, sdk, suite='all', runtime_source=None):
     java = sorted(CORE.rglob('*.java')) + sorted(RUNTIME.glob('Shared*.java'))
     java += [RUNTIME / name for name in ('RuntimeServices.java', 'host/HostEnvironment.java', 'host/HostDirectory.java',
              'host/HostDomains.java', 'host/payment/PaymentTextSender.java', 'host/payment/PaymentNetwork.java',
-             'host/monet/MonetUiTheme.java', 'platform/HostRecoverySignals.java', 'config/ReceiverTransport.java')]
+             'host/monet/MonetUiTheme.java', 'platform/HostRecoverySignals.java',
+             'config/EmojiChoiceProtocol.java', 'config/ReceiverTransport.java')]
     inputs = [*java, *kotlin, FIXTURES / 'NativeActionChecks.java', FIXTURES / 'action_fixtures.py', Path(__file__)]
     before = {str(path): hashlib.sha256(path.read_bytes()).hexdigest() for path in inputs}
     (work / 'input-sha256.json').write_text(json.dumps(before, indent=2) + '\n')

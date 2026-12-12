@@ -274,7 +274,7 @@ public final class HostPluginRuntime
             plStoredLease = feature.successfulObservation(next.target(), call -> storedInsert(next, call));
             if (!closed) plStoredInserts = next;
         } catch (Exception | LinkageError unavailable) {
-            feature.report(new IllegalStateException("PL message observer unavailable"));
+            feature.report(new IllegalStateException("PL message observer unavailable", unavailable));
         }
     }
 
@@ -603,6 +603,16 @@ public final class HostPluginRuntime
             }
         }
         var recipients = compatible == null ? List.<PluginOwner>of() : List.copyOf(compatible);
+        // A new stored-message consumer is a new admission event even when room
+        // history keeps the observer requested. Do not retry on ordinary mailbox wakes.
+        if (plStoredInsertsEnabled && plStoredAttempted && plStoredInserts == null) {
+            for (PluginOwner owner : recipients) {
+                if (!plMessageOwners.contains(owner)) {
+                    plStoredAttempted = false;
+                    break;
+                }
+            }
+        }
         int count = (int) states.values().stream().filter("RUNNING"::equals).count();
         boolean recheck = roomEpochCheck.getAndSet(false);
         boolean roomUsers = hosts.values().stream().anyMatch(owner -> owner.plCompatible() && owner.active());

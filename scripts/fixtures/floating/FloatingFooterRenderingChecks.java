@@ -539,7 +539,42 @@ public final class FloatingFooterRenderingChecks {
         System.out.println("PASS physical Footer owner with native short-list feedback model, both panel modes: stable padding, no extra scrolls, independent native offset and restore");
     }
 
+    private static void editorFillFollowsOuterCard() throws Exception {
+        for (boolean above : new boolean[]{true, false}) for (int i = 0; i < 20; i++) {
+            var tree = new Tree(i % 2 == 0);
+            var editor = new LinearLayout(tree.activity);
+            editor.setId(0x7f0a1c39); // Native t8/d9e, not the voice button or editor control.
+            var nativeFill = new ColorDrawable(0xff1e1e1e);
+            editor.setBackground(nativeFill);
+            editor.setPadding(3, 5, 7, 11);
+            tree.inputBody.addView(editor);
+            try (Session session = new Session(above)) {
+                tree.attach(); tree.frame();
+                Drawable clear = editor.getBackground();
+                check(clear != nativeFill && clear.getOpacity() == android.graphics.PixelFormat.TRANSPARENT,
+                        "Native inner fill must not paint over the outer rounded card");
+                check(tree.input.getBackground() == tree.inputNative && editor.getParent() == tree.inputBody,
+                        "Outer fill and native editors keep their identities");
+                check(editor.getPaddingLeft() == 3 && editor.getPaddingTop() == 5
+                        && editor.getPaddingRight() == 7 && editor.getPaddingBottom() == 11,
+                        "Background handoff does not change editor geometry");
+                var newer = new ColorDrawable(0xff191919);
+                main(() -> editor.setBackground(newer)); // Native C(...) replaces the inner drawable.
+                tree.frame(); tree.frame();
+                check(editor.getBackground() == clear, "Late native writes reuse one clear renderer");
+                if (i % 2 != 0) {
+                    main(() -> editor.setBackground(null));
+                    tree.frame();
+                }
+                call(session.delegate, "disableAll");
+                check(editor.getBackground() == (i % 2 == 0 ? newer : null),
+                        "Closing preserves the most recent native background, including null");
+            }
+        }
+        System.out.println("PASS actual floating input d9e fill: 40 cycles, late native writes, stable marker and restoration");
+    }
+
     public static void main(String[] args) throws Exception {
-        listPaddingDoesNotChaseNativeOffset(); actualListClearance(); inputAndFade(); aboveMarginNativeRewrite(); firstCardColor(); followPublishedHeader(); nativeInPlace(); replacedPanelOwnership(); restoredCardReturnsAfterFailure(); shadowRetirementReturnsAfterFailure(); shadowCleanupDebt(); Handler.drain();
+        editorFillFollowsOuterCard(); listPaddingDoesNotChaseNativeOffset(); actualListClearance(); inputAndFade(); aboveMarginNativeRewrite(); firstCardColor(); followPublishedHeader(); nativeInPlace(); replacedPanelOwnership(); restoredCardReturnsAfterFailure(); shadowRetirementReturnsAfterFailure(); shadowCleanupDebt(); Handler.drain();
     }
 }

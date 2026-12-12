@@ -4,9 +4,12 @@ import android.app.Activity
 import android.app.Application
 import android.content.Context
 import android.content.ContextWrapper
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorFilter
 import android.graphics.Outline
 import android.graphics.Paint
+import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
@@ -294,6 +297,15 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         var shadow: FloatingFooterShadow? = null
     }
 
+    /** Never draws; unlike a ColorDrawable, a host setBackgroundColor replaces it. */
+    private class ClearEditorFill : Drawable() {
+        override fun draw(canvas: Canvas) = Unit
+        override fun setAlpha(alpha: Int) = Unit
+        override fun setColorFilter(colorFilter: ColorFilter?) = Unit
+        @Suppress("OVERRIDE_DEPRECATION")
+        override fun getOpacity(): Int = PixelFormat.TRANSPARENT
+    }
+
     private inner class FooterState(footer: View) {
         val footer = WeakReference(footer)
         var panel = WeakReference<View>(null)
@@ -325,6 +337,8 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         var lastContentBottom = Float.NaN
         var lastCardTop = Float.NaN
         var input = WeakReference<View>(null)
+        var editor = WeakReference<View>(null)
+        var clearEditorFill: Drawable? = null
         var emoji = WeakReference<View>(null)
         // Above: input/app/emoji. Below: Footer outline and the actual bl8 fill.
         val cards = ArrayList<FooterCard>(3)
@@ -372,6 +386,13 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         state.input = WeakReference(unique(footer) {
             it.id == INPUT_CONTAINER_ID && it is LinearLayout
         })
+        val editor = state.input.get()?.findViewById<View>(EDITOR_FILL_ID) as? LinearLayout
+        val previousEditor = state.editor.get()
+        if (editor !== previousEditor) {
+            previousEditor?.let(mutations::release)
+            state.editor = WeakReference(editor)
+            state.clearEditorFill = null
+        }
         discoverLazyApp(state)
         state.layout = WeakReference(ancestor(footer) { targets.chatLayout.isInstance(it) })
         if (!state.watching) {
@@ -443,6 +464,16 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         }
         val colors = MonetUiTheme.current(footer.context)
         val headerFill = FloatingChromeFill.color(state.layout.get())
+        // d9e is an inner, native text-entry fill, not the card surface. ChatFooter.C
+        // can replace it when theme/input state changes. Let bl8 supply the sole fill;
+        // keep the editor, padding, voice button and native mode handling in place.
+        state.editor.get()?.let { editor ->
+            val current = MonetSurfaceHandoff.logicalBackground(editor)
+            if (current != null && current !== state.clearEditorFill) {
+                val clear = state.clearEditorFill ?: ClearEditorFill().also { state.clearEditorFill = it }
+                mutations.setBackground(editor, clear)
+            }
+        }
         for (card in state.cards) {
             if (panelAbove || card.kind != CARD_INPUT || input == null) refreshCardColor(card, colors, headerFill)
             if (card.kind != CARD_FILL) refreshCardShadow(state, card)
@@ -586,7 +617,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
     private fun beforeDraw(state: FooterState) {
         val footer = state.footer.get() ?: return
         if (!footer.isAttachedToWindow) return
-        // No discovery, reflection lookup, posts or logging. Two cached Field.get calls
+        // No discovery, reflection lookup, posts or logging. Cached native fields
         // recognize native fade-end lazy panels before this frame records their contents.
         refreshCards(state)
         val nav = navigationInset(footer)
@@ -1072,6 +1103,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         const val PANEL_SMILEY = 2
         const val PANEL_APP = 3
         const val INPUT_CONTAINER_ID = 0x7f0a0f94 // t8 / bl8
+        const val EDITOR_FILL_ID = 0x7f0a1c39 // t8 / d9e, ChatFooter.C's N
         const val CARD_INPUT = 0
         const val CARD_APP = 1
         const val CARD_EMOJI = 2

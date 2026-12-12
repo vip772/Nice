@@ -12,7 +12,8 @@ java=[*list((root/'core/src/main/java').rglob('*.java')),*list((root/'script-eng
 java.extend(root/'runtime/src/main/java/com/nice/mm/runtime/plugin'/f'{name}.java' for name in names)
 java.append(root/'runtime/src/main/java/com/nice/mm/runtime/PlusMenuRowStamp.java')
 java.extend(root/'runtime/src/main/java/com/nice/mm/runtime/host'/f'{name}.java' for name in ['HostDirectory','RoomMemberNames','HostEnvironment','HostLocators','DexKitBackend','ColdStartDexIndex'])
-java.append(root/'runtime/src/main/java/com/nice/mm/runtime/config/ContactDirectoryProtocol.java')
+java.extend(root/'runtime/src/main/java/com/nice/mm/runtime/config'/f'{name}.java'
+            for name in ('ContactDirectoryProtocol', 'EmojiChoiceProtocol'))
 java.extend(root/'runtime/src/main/java/com/nice/mm/runtime/platform'/f'{name}.java' for name in ['HostRecoverySignals','MessageStorage'])
 java.extend(root/'runtime/src/main/java'/name for name in ['t/mma/hooks/api/model/ContactLabelBean.java',
     'me/hd/wauxv/plugin/api/callback/PluginCallBack.java','me/hd/wauxv/data/bean/info/GroupInfo.java',

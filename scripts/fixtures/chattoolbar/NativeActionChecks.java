@@ -365,7 +365,45 @@ public final class NativeActionChecks {
         }
         System.out.println("PASS native "+scenario+" recovery/remount and visibility/thread/Activity gates: "+(scenario.equals("all")?60:20)+" owner cycles; explicit native doubles only");
     }
+    private static void unifiedComposerMount() throws Throwable {
+        for (int round = 0; round < 20; round++) try (Session session = new Session(true)) {
+            session.enable();
+            Tree tree = new Tree();
+            var shell = (ViewGroup) tree.host.getParent();
+            var strip = new LinearLayout(tree.activity);
+            var row = new LinearLayout(tree.activity);
+            tree.host.setId(0x7f0a0f94); // t8/bl8
+            mainThread(() -> {
+                shell.removeView(shell.getChildAt(0));
+                shell.addView(strip, 0, new LinearLayout.LayoutParams(300, 0));
+                shell.removeView(tree.panel);
+                tree.host.addView(row);
+                tree.host.addView(tree.panel);
+            });
+            Action move = () -> {
+                tree.host.removeView(tree.panel);
+                shell.addView(tree.panel, 0, new LinearLayout.LayoutParams(300, 100));
+            };
+            if (round % 2 == 0) mainThread(move); // Floating ownership before toolbar mount.
+            mainThread(() -> tree.attach(session));
+            if (round % 2 != 0) mainThread(move); // Toolbar ownership before native reparent.
+            mainThread(() -> call(session.owner, "attachFooter", tree.footer));
+            View toolbar = (View) field(binding(session, tree.footer), "root");
+            check(toolbar.getParent() == tree.host && tree.host.getChildAt(0) == toolbar
+                    && tree.host.getChildAt(1) == row && strip.getChildCount() == 0,
+                    "After either mount order the toolbar stays in bl8, never in the displaced blr strip");
+            mainThread(() -> { shell.removeView(tree.panel); tree.host.addView(tree.panel); });
+            mainThread(() -> call(session.owner, "attachFooter", tree.footer));
+            check(toolbar.getParent() == tree.host && tree.host.getChildAt(1) == row,
+                    "Restoring the panel position keeps the live toolbar and the native input row in place");
+            mainThread(() -> session.app.destroy(tree.activity));
+            check(toolbar.getParent() == null && row.getParent() == tree.host,
+                    "Closing toolbar releases only the injected row");
+        }
+        System.out.println("PASS toolbar mounts in rounded input in both reparent orders (20 cycles)");
+    }
     private static void cachedFooter() throws Throwable {
+        unifiedComposerMount();
         for (int round = 0; round < 20; round++) try (Session session = new Session(true)) {
             session.enable(); Tree tree = new Tree(); tree.adapter.count = 1;
             mainThread(() -> { tree.attach(session);call(session.owner,"snapshotToolsNow",tree.panel); });

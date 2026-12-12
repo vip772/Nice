@@ -127,6 +127,7 @@ public class ColorDrawable extends Drawable {
         'public void setBounds(int a,int b,int c,int d){}',
         'private final android.graphics.Rect bounds=new android.graphics.Rect();public void setBounds(int a,int b,int c,int d){bounds.left=a;bounds.top=b;bounds.right=c;bounds.bottom=d;}').replace(
         'public android.graphics.Rect getBounds(){return new android.graphics.Rect();}', 'public android.graphics.Rect getBounds(){return bounds;}')
+    add('android/graphics/PixelFormat.java', 'public static final int TRANSPARENT=-2;')
     f['android/animation/StateListAnimator.java'] = 'package android.animation;public class StateListAnimator {}'
     if 'interface AnimatorUpdateListener' not in f['android/animation/ValueAnimator.java']:
         add('android/animation/ValueAnimator.java', 'public interface AnimatorUpdateListener {void onAnimationUpdate(ValueAnimator animator);}')

@@ -336,6 +336,14 @@ class ChatToolbarRuntime private constructor(
     }
 
     private fun findToolbarHost(footer: ViewGroup): LinearLayout? {
+        // Floating footer reparents ChatFooterBottom to index 0 of t8's root.
+        // Locate bl8 by identity so either attach order uses the SAME input card,
+        // never the preceding blr strip that now occupies the old index.
+        val shell = footer.getChildAt(0) as? ViewGroup
+        if (shell != null) for (index in 0 until shell.childCount) {
+            val child = shell.getChildAt(index)
+            if (child is LinearLayout && child.id == COMPOSER_HOST_ID) return child
+        }
         (childAtPath(footer, 0, 1) as? LinearLayout)?.let { return it }
         val scores = LinkedHashMap<LinearLayout, Int>()
         walk(footer, skip = { it.javaClass.name == APP_PANEL_CLASS }) { view ->
@@ -1018,6 +1026,7 @@ class ChatToolbarRuntime private constructor(
     )
     companion object {
         const val TOOLBAR_TAG = "Nice:ChatToolbar"
+        private const val COMPOSER_HOST_ID = 0x7f0a0f94 // t8 / bl8
         const val MAX_BINDINGS = 32
         const val MAX_GRIDS = 32
         const val MAX_GRID_ITEMS = 256

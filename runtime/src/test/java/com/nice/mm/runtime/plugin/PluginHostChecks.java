@@ -1505,13 +1505,31 @@ public final class PluginHostChecks {
                 }
             };
             String plain = ScriptPluginSettings.selection(Set.of("plain"));
+            writePlugin(root, "receiver", PHASE2_HOST, """
+                    nice.usePlCompatibility();
+                    void onLoad() { useOnHandleMsg("stored"); }
+                    void stored(Object message) {}
+                    """);
             String both = ScriptPluginSettings.selection(Set.of("plain", "roster"));
-            try (Fixture f = new Fixture(root, true, plain, app, true)) {
+            try (Fixture f = new Fixture(root, true, plain, app, true, true)) {
                 waitStoredOwner(f, "plain", null);
                 check(reads.get() == 0 && f.resources.roster.isEmpty());
+                f.resources.failStoredInstall = true;
                 HostPluginRuntime.configure(configuration(true, true, both));
                 var owner = waitStoredOwner(f, "roster", null);
-                check(f.resources.roster.size() == 7 && f.resources.storedInstalls == 1 && f.resources.storedSlots.used() == 1);
+                check(f.resources.roster.size() == 7 && f.resources.storedInstalls == 1 && f.resources.storedObserver == null);
+                check(f.resources.errors.stream().anyMatch(error -> error.getCause() instanceof IllegalStateException
+                        && "fixture install fails".equals(error.getCause().getMessage())));
+                f.resources.failStoredInstall = false;
+                f.request(PluginProtocol.LIST);
+                check(f.resources.storedInstalls == 1); // No periodic retry while only the old demand persists.
+                String withReceiver = ScriptPluginSettings.selection(Set.of("plain", "roster", "receiver"));
+                HostPluginRuntime.configure(configuration(true, true, withReceiver));
+                var receiver = waitStoredOwner(f, "receiver", null);
+                check(f.resources.storedInstalls == 2 && f.resources.storedObserver != null && f.resources.storedHooks.used() == 1);
+                HostPluginRuntime.configure(configuration(true, true, both));
+                waitStoredRetired(f, receiver);
+                check(f.resources.roster.size() == 7 && f.resources.storedHooks.used() == 1 && f.resources.storedSlots.used() == 1);
                 check(rosterInvoke(owner, "nick", "departed").equals("Before"));
                 check(rosterInvoke(owner, "member", "departed").equals("Before"));
                 check(rosterInvoke(owner, "display", "departed").equals("Before"));
