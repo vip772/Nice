@@ -1,7 +1,7 @@
 name: Android verification
 on:
   push:
-    branches: [dev, main]
+    branches: [dev, main, dev2]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -30,7 +30,7 @@ jobs:
       - name: Architecture and lifecycle checks
         run: python3 scripts/check_project.py
       - name: Restore fixed signing key
-        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev2')
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -48,7 +48,7 @@ jobs:
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/nice-release.jks" >> "$GITHUB_ENV"
           echo "EXPECTED_SIGNER_SHA256=$(sha256sum "$RUNNER_TEMP/nice-release.der" | cut -d ' ' -f 1)" >> "$GITHUB_ENV"
       - name: Restore private homepage weather configuration
-        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main')
+        if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev2')
         env:
           NICE_WEATHER_CONFIGURATION: ${{ secrets.NICE_WEATHER_CONFIGURATION }}
         shell: bash
