@@ -1,7 +1,6 @@
 package com.nice.mm.runtime;
 
 import android.app.Application;
-import android.os.Build;
 import android.os.Bundle;
 import com.nice.mm.core.config.ConfigCodec;
 import com.nice.mm.core.config.ConfigSchema;
@@ -35,7 +34,6 @@ final class HostChildRuntime implements AutoCloseable {
     private final FeatureRegistry features;
     private final RuntimeServices services;
     private final boolean supportsDpi;
-    private boolean hostInitialized;
     private AutoCloseable observerLease;
     private HostRecoverySignals recoverySignals;
     private final android.database.ContentObserver observer = new android.database.ContentObserver(null) {
@@ -46,7 +44,6 @@ final class HostChildRuntime implements AutoCloseable {
     private final AtomicBoolean closed = new AtomicBoolean(), started = new AtomicBoolean(), connecting = new AtomicBoolean();
     private final ErrorBudget errors = new ErrorBudget(TimeUnit.SECONDS.toNanos(5));
     private volatile boolean unavailable = true, awaitingInitialConfiguration = true, logging;
-    private long version;
 
     HostChildRuntime(Application application, XposedInterface api, String process) {
         if (!DisableHotUpdateSettings.childProcess(process)) throw new IllegalArgumentException("Unsupported host child process");
@@ -71,17 +68,29 @@ final class HostChildRuntime implements AutoCloseable {
         if (!started.compareAndSet(false, true) || closed.get()) return;
         submit(null, () -> {
             try {
-                var info = application.getPackageManager().getPackageInfo("com.tencent.mm", 0);
-                version = Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
-                if (version != 3180L) { close(); return; }
+                services.initializeHost(application);
+                if (!services.hostEnvironment().profile().recognized()) { close(); return; }
                 recoverySignals = resources.acquire(() -> HostRecoverySignals.open(application,
                         () -> !closed.get() && (unavailable || features.needsRecovery()),
-                        () -> !closed.get() && awaitingInitialConfiguration, this::request));
+                        () -> !closed.get() && awaitingInitialConfiguration, this::request, this::checkHost));
                 connect();
             } catch (Exception failure) { error(failure); close(); }
         });
     }
     private void request() { submit("refresh", this::connect); }
+    private final AtomicBoolean hostCheckPending = new AtomicBoolean();
+    private void checkHost() {
+        if (closed.get() || !hostCheckPending.compareAndSet(false, true)) return;
+        try {
+            control.submit(null, () -> {
+                hostCheckPending.set(false);
+                if (!closed.get() && !services.hostCurrent()) { features.close(); close(); }
+            });
+        } catch (RejectedExecutionException rejected) {
+            hostCheckPending.set(false);
+            if (!closed.get()) error(rejected);
+        }
+    }
     private void submit(String key, Runnable work) {
         if (closed.get()) return;
         try { control.submit(key, () -> { if (!closed.get()) work.run(); }); }
@@ -115,14 +124,14 @@ final class HostChildRuntime implements AutoCloseable {
             configuration.latch(values);
             if (closed.get()) return;
             boolean hotUpdate = Boolean.TRUE.equals(values.get(DisableHotUpdateSettings.ENABLED.id()));
-            if (hotUpdate && !hostInitialized) { services.initializeHost(application); hostInitialized = true; }
             if (hotUpdate && observerLease == null) {
                 observerLease = resources.lease(() -> {
                     application.getContentResolver().registerContentObserver(ConfigStore.URI, false, observer);
                     return () -> application.getContentResolver().unregisterContentObserver(observer);
                 });
             }
-            features.apply(values, version);
+            services.hostCurrent();
+            features.apply(values, services.hostEnvironment());
             unavailable = false;
             awaitingInitialConfiguration = false;
             if (!hotUpdate && !features.needsRecovery() && observerLease != null) {

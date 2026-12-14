@@ -61,7 +61,7 @@ public final class PaymentVideoSender implements com.nice.mm.core.lifecycle.Defe
 
     public PaymentVideoSender(FeatureContext owner, Context context, long version, ClassLoader loader) throws Exception {
         HostEnvironment.requireWorker();
-        if (version != 3180L) throw new IllegalArgumentException("Payment video version unsupported");
+        com.nice.mm.core.host.versions.HostVersions.requireLegacyVersion(version);
         this.owner = owner;
         Context app = context.getApplicationContext();
         application = app == null ? context : app;

@@ -10,7 +10,7 @@ import java.lang.reflect.Field;
 import java.util.*;
 import java.util.concurrent.*;
 
-/** Real child controller, grant receiver, managed hooks and lifecycle adapter, explicit platform/Binder doubles. */
+/** Real child controller/grant/hooks/lifecycle; explicit host identity/platform doubles, no APK/ART recognition. */
 public final class DpiChildChecks {
     private static int checks;
     private static void check(boolean value, String label) { checks++; if (!value) throw new AssertionError(label); }
@@ -43,8 +43,11 @@ public final class DpiChildChecks {
             FeatureRegistry registry=(FeatureRegistry)field(runtime,"features");
             check(registry.states().keySet().equals(Set.of(DpiSettings.ID, DisableHotUpdateSettings.ID)),"child registers only DPI/hot-update definitions");
             check(app.callbacks.size()==1,"one lifecycle signal, no config observer");
-            int calls=app.resolver.calls;app.resolver.snapshot=snapshot(false);app.callbacks.get(0).onActivityResumed(null);drain(runtime);
-            check(app.resolver.calls==calls && DensityHooks.hooks.size()==22,"editing config is restart-bound, no child polling");
+            int calls=app.resolver.calls, identityChecks=app.currentChecks;app.resolver.snapshot=snapshot(false);
+            for(int cycle=0;cycle<20;cycle++){app.callbacks.get(0).onActivityResumed(null);drain(runtime);}
+            check(app.currentChecks==identityChecks+20 && app.captures==1,"healthy resume checks current identity once, startup captures once");
+            check(app.resolver.calls==calls && DensityHooks.hooks.size()==22 && android.os.Handler.pending()==0,
+                    "editing config is restart-bound; healthy resume does not read config or poll");
             close(runtime);check(app.callbacks.isEmpty(),"child unregisters recovery");
             Application next=new Application();next.resolver.snapshot=snapshot(false);
             HostChildRuntime disabled=new HostChildRuntime(next,DensityHooks.api(),"com.tencent.mm:appbrand0");disabled.start();drain(disabled);close(disabled);
@@ -83,11 +86,41 @@ public final class DpiChildChecks {
                     "lifecycle retry restores the same restart-bound configuration");
             close(retrying); check(failed.callbacks.isEmpty(), "retrying child releases lifecycle registration");
         }
+        for(int change=0;change<3;change++) {
+            Application app=new Application();app.resolver.snapshot=snapshot(true);
+            HostChildRuntime runtime=new HostChildRuntime(app,DensityHooks.api(),"com.tencent.mm:tools");runtime.start();drain(runtime);
+            check(DensityHooks.hooks.size()==22,"identity change starts from installed child");
+            int calls=app.resolver.calls, identityChecks=app.currentChecks;
+            var stale=app.callbacks.get(0);
+            if(change==0)app.hostBuild++;
+            else if(change==1)app.hostLoader=new ClassLoader(app.hostLoader){};
+            else app.hostElement=new Object();
+            stale.onActivityResumed(null);drain(runtime);
+            check(((java.util.concurrent.atomic.AtomicBoolean)field(runtime,"closed")).get(),"identity change closes child runtime");
+            close(runtime);
+            check(app.currentChecks==identityChecks+1 && app.captures==1 && app.resolver.calls==calls,
+                    "changed identity is checked without recapture or configuration read");
+            check(app.callbacks.isEmpty() && android.os.Handler.pending()==0,
+                    "identity change unregisters lifecycle and leaves no retry");
+            // DPI is restart-bound: unhooking does not restore previously mutated resource values.
+            var nativeConfig=new android.content.res.Configuration();nativeConfig.densityDpi=600;
+            var nativeMetrics=new android.util.DisplayMetrics();nativeMetrics.densityDpi=600;nativeMetrics.density=3.75f;
+            app.resources.updateConfiguration(nativeConfig,nativeMetrics);
+            check(app.resources.impl.config.densityDpi==600 && app.resources.impl.metrics.densityDpi==600,
+                    "closed child no longer intercepts subsequent native resource updates");
+            stale.onActivityResumed(null);
+            check(app.currentChecks==identityChecks+1 && app.resolver.calls==calls && DensityHooks.hooks.isEmpty(),
+                    "late resume cannot revive invalidated child");
+        }
+        Application unknownBuild=new Application();unknownBuild.knownBuild=false;unknownBuild.resolver.snapshot=snapshot(true);
+        HostChildRuntime unknown=new HostChildRuntime(unknownBuild,DensityHooks.api(),"com.tencent.mm:tools");unknown.start();drain(unknown);close(unknown);
+        check(unknownBuild.captures==1 && unknownBuild.resolver.calls==0 && unknownBuild.callbacks.isEmpty(),
+                "explicit unknown build at version 3180 exits before configuration or hooks");
         Application unsupported=new Application();unsupported.packages.info.versionCode=3181;unsupported.resolver.snapshot=snapshot(true);
         HostChildRuntime old=new HostChildRuntime(unsupported,DensityHooks.api(),"com.tencent.mm:tools");old.start();drain(old);close(old);
         check(unsupported.resolver.calls==0 && unsupported.callbacks.isEmpty(),"unsupported version has no configuration/hook setup");
         try {new HostChildRuntime(new Application(),DensityHooks.api(),"another.package:push");throw new AssertionError("unsupported child accepted");}
         catch(IllegalArgumentException expected){check(true,"foreign package process refused");}
-        System.out.println("PASS real HostChildRuntime/config grant/lifecycle/managed installer: " + checks + " assertions; snapshot/Binder/platform doubles, not real Android subprocess or IPC acceptance");
+        System.out.println("PASS real HostChildRuntime/config grant/lifecycle/managed installer: " + checks + " assertions; healthy resume identity-only checks, build/loader/element invalidation and unknown-build exit; explicit host identity/snapshot/Binder/platform doubles, not APK recognition, ART or real subprocess/IPC acceptance");
     }
 }

@@ -40,7 +40,7 @@ internal class GroupRealNameTailServices private constructor(
     private val rows = RealNameTailRows(feature)
     private val loader = application.classLoader
     private val contract = MemberTitleContract(loader)
-    private val payload = PaymentMessagePayload(3180L, loader)
+    private val payload = PaymentMessagePayload(feature.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS).versionCode(), loader)
     private val storedType = Class.forName("com.tencent.mm.modelbase.q0", false, loader)
     private val messageType = Class.forName("com.tencent.mm.storage.e9", false, loader)
     private val storedMessage = field(storedType, "a", messageType)

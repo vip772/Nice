@@ -49,6 +49,7 @@ public final class HostRecoverySignals implements Application.ActivityLifecycleC
     private final Application application;
     private final BooleanSupplier needed;
     private final Runnable refresh;
+    private final Runnable resumed;
     private final BooleanSupplier waiting;
     private final android.os.Handler handler;
     private static final long[] RETRY_DELAYS = {250, 500, 1000, 2000, 4000};
@@ -57,11 +58,12 @@ public final class HostRecoverySignals implements Application.ActivityLifecycleC
     private Runnable pendingRetry;
     private volatile boolean closed;
     private HostRecoverySignals(Application application, BooleanSupplier needed,
-                                BooleanSupplier waiting, Runnable refresh) {
+                                BooleanSupplier waiting, Runnable refresh, Runnable resumed) {
         this.application = Objects.requireNonNull(application);
         this.needed = Objects.requireNonNull(needed);
         this.waiting = waiting;
         this.refresh = Objects.requireNonNull(refresh);
+        this.resumed = Objects.requireNonNull(resumed);
         handler = waiting == null ? null : new android.os.Handler(android.os.Looper.getMainLooper());
     }
     public static HostRecoverySignals open(Application application, BooleanSupplier needed, Runnable refresh) {
@@ -69,7 +71,12 @@ public final class HostRecoverySignals implements Application.ActivityLifecycleC
     }
     public static HostRecoverySignals open(Application application, BooleanSupplier needed,
                                            BooleanSupplier waiting, Runnable refresh) {
-        HostRecoverySignals signals = new HostRecoverySignals(application, needed, waiting, refresh);
+        return open(application, needed, waiting, refresh, () -> { });
+    }
+    /** Resume identity checks enqueue work even when the runtime is otherwise healthy. */
+    public static HostRecoverySignals open(Application application, BooleanSupplier needed,
+                                           BooleanSupplier waiting, Runnable refresh, Runnable resumed) {
+        HostRecoverySignals signals = new HostRecoverySignals(application, needed, waiting, refresh, resumed);
         try { application.registerActivityLifecycleCallbacks(signals); }
         catch (RuntimeException | Error failure) {
             signals.closed = true;
@@ -126,6 +133,7 @@ public final class HostRecoverySignals implements Application.ActivityLifecycleC
             }
         }
         if (needed.getAsBoolean()) refresh.run();
+        else resumed.run();
         dependenciesChanged();
     }
     @Override public void close() {

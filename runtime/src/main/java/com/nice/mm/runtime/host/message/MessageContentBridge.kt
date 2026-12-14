@@ -24,8 +24,9 @@ internal class MessageContentBridge(
     private val resources: MessageResources,
 ) : AutoCloseable {
     private val hostSession = Binder()
-    private val textSender = PaymentTextSender(context, 3180L, application.classLoader)
-    private val xmlSender = PaymentXmlSender(context, 3180L, application.classLoader)
+    private val profile = context.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS)
+    private val textSender = PaymentTextSender(context, profile.versionCode(), application.classLoader)
+    private val xmlSender = PaymentXmlSender(context, profile.versionCode(), application.classLoader)
     private val selfMethod = Class.forName("b41.y1", false, application.classLoader)
         .getDeclaredMethod("u").apply { isAccessible = true }
     private val account = (HostReflection.invoke(selfMethod, null) as? String).orEmpty()

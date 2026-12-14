@@ -69,6 +69,15 @@ final class PaymentAmountStore implements AutoCloseable {
     boolean contains(String id) { throw new AssertionError(); }
     public void close() { }
 }''',
+    'com/nice/mm/runtime/config/GroupLeaveInviteCountStore.java': '''package com.nice.mm.runtime.config;
+final class GroupLeaveInviteCountStore implements AutoCloseable {
+    static final Object SERIAL = new Object();
+    static final String NAME = "nice-group-invite-counts-v1.db";
+    GroupLeaveInviteCountStore(android.content.Context context) { throw new AssertionError("Invitation SQLite path outside logging suite"); }
+    int add(String account, String room, String inviter, int delta) { throw new AssertionError(); }
+    void applyReset(String epoch, java.util.Collection<String> rooms) { throw new AssertionError(); }
+    public void close() { }
+}''',
     'com/nice/mm/runtime/config/TransferRecordStore.java': """package com.nice.mm.runtime.config;
 final class TransferRecordStore implements AutoCloseable {
  enum Result {ADDED,DUPLICATE,STALE}
@@ -136,9 +145,11 @@ public final class FeatureStatusDisplayChecks {
         line(false, "DISABLED", "示例功能：配置已关闭 · 微信最近反馈：已停用");
         line(true, "FAILED", "示例功能：微信最近反馈：安装或清理失败");
         line(false, "FAILED", "示例功能：配置已关闭 · 微信最近反馈：安装或清理失败");
-        line(true, "UNSUPPORTED", "示例功能：微信最近反馈：当前微信版本或进程不支持");
-        line(false, "UNSUPPORTED", "示例功能：配置已关闭 · 微信最近反馈：当前微信版本或进程不支持");
-        System.out.println("PASS: production app status display, 22 configuration/host combinations; only closed configuration, disabled host and errors appear");
+        line(true, "UNSUPPORTED", "示例功能：微信最近反馈：当前微信构建、进程或必需能力不支持");
+        line(false, "UNSUPPORTED", "示例功能：配置已关闭 · 微信最近反馈：当前微信构建、进程或必需能力不支持");
+        line(true, "PARTIAL", "示例功能：微信最近反馈：部分能力不可用");
+        line(false, "PARTIAL", "示例功能：配置已关闭 · 微信最近反馈：部分能力不可用");
+        System.out.println("PASS: production app status display, 26 configuration/host combinations; closed configuration, disabled host, unsupported/partial capabilities and errors appear");
     }
 }''',
     'com/nice/mm/runtime/config/LoggingChecks.java': '''package com.nice.mm.runtime.config;
@@ -167,7 +178,7 @@ public final class LoggingChecks {
         List<String> history = diagnostics.snapshot().getStringArrayList("logs");
         for (boolean logging : new boolean[]{false, true}) {
             store.update(ConfigSchema.LOGGING_ENABLED.id(), logging);
-            for (String state : new String[]{"DISABLED", "STARTING", "WAITING", "ENABLED", "STOPPING", "FAILED", "UNSUPPORTED"}) {
+            for (String state : new String[]{"DISABLED", "STARTING", "WAITING", "ENABLED", "STOPPING", "FAILED", "UNSUPPORTED", "PARTIAL"}) {
                 Bundle report = event("state");
                 for (var feature : com.nice.mm.core.feature.FeatureDefinitions.all())
                     report.putString("feature." + feature.id(), state);
@@ -221,6 +232,11 @@ public final class LoggingChecks {
         check(diagnostics.snapshot().getStringArrayList("logs").isEmpty());
         store.report(sequenced("state", session, 100, 5, "已加载"));
         check("已加载".equals(diagnostics.snapshot().getString("state")));
+        store.report(sequenced("state", session, 100, 6, "部分功能未适配"));
+        check("部分功能未适配".equals(diagnostics.snapshot().getString("state")));
+        store.report(sequenced("state", session, 100, 7, "部分功能可用"));
+        check("部分功能可用".equals(diagnostics.snapshot().getString("state")));
+        check(diagnostics.snapshot().getStringArrayList("logs").isEmpty());
     }
 
     public static void main(String[] args) throws Exception {
@@ -363,7 +379,7 @@ with tempfile.TemporaryDirectory(prefix='nice-logging-') as directory:
                 for name in ['ConfigStore.java', 'RuntimeDiagnostics.java', 'PaymentConfigProtocol.java',
                              'PaymentMediaStore.java', 'PaymentBackupArchive.java',
                              'AnalysisConfigProtocol.java', 'SnsFakeConfigProtocol.java',
-                             'MemberTitleConfigProtocol.java']]
+                             'MemberTitleConfigProtocol.java', 'GroupLeaveMonitorConfig.java']]
     classes = work / 'classes'
     classes.mkdir()
     data = work / 'data'

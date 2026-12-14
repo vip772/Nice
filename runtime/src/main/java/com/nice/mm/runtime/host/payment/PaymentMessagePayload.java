@@ -15,7 +15,7 @@ public final class PaymentMessagePayload {
     private final java.util.List<java.lang.reflect.Method> entryPoints;
     public PaymentMessagePayload(long version, ClassLoader loader) throws Exception {
         HostEnvironment.requireWorker();
-        if (version != 3180L) throw new IllegalArgumentException("Payment message version unsupported");
+        com.nice.mm.core.host.versions.HostVersions.requireLegacyVersion(version);
         payloadType = Class.forName("pc5.k4", false, loader);
         wrapperType = Class.forName("com.tencent.mm.modelbase.p0", false, loader);
         stringType = Class.forName("pc5.q16", false, loader);

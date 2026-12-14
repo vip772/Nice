@@ -15,7 +15,7 @@ public final class PaymentTextSender {
 
     public PaymentTextSender(FeatureContext context, long version, ClassLoader loader) throws Exception {
         HostEnvironment.requireWorker();
-        if (version != 3180L) throw new IllegalArgumentException("Payment text version unsupported");
+        com.nice.mm.core.host.versions.HostVersions.requireLegacyVersion(version);
         this.context = context;
         network = new PaymentNetwork(context, version, loader);
         Class<?> type = Class.forName("v51.r0", false, loader);

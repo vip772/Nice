@@ -28,8 +28,23 @@ public final class ColdStartDexIndexChecks {
     private static HostIdentity.Source source(Path path) throws IOException {
         return new HostIdentity.Source(path.toString(), Files.size(path), Files.getLastModifiedTime(path).toMillis());
     }
-    private static HostIdentity identity(HostIdentity.Source source, long version, String process) {
-        return new HostIdentity(MAIN, process, version, 1, ColdStartDexIndexChecks.class.getClassLoader(), List.of(source));
+    private static HostIdentity identity(HostIdentity.Source source, long version, String process) throws IOException {
+        var entries = new java.util.ArrayList<com.nice.mm.core.host.HostBuildInfo.DexEntry>();
+        int count;
+        try (var zip = new java.util.zip.ZipFile(source.path())) {
+            count = zip.size();
+            for (int i = 1; ; i++) {
+                String name = i == 1 ? "classes.dex" : "classes" + i + ".dex";
+                var entry = zip.getEntry(name);
+                if (entry == null) break;
+                entries.add(new com.nice.mm.core.host.HostBuildInfo.DexEntry(name, entry.getSize(), entry.getCrc()));
+            }
+        }
+        var build = new com.nice.mm.core.host.HostBuildInfo(MAIN, version, "8.0.78", 1,
+                List.of(new com.nice.mm.core.host.HostBuildInfo.SourceInventory(source, entries, count)), true);
+        ClassLoader loader = ColdStartDexIndexChecks.class.getClassLoader();
+        return new HostIdentity(build, process, loader, List.of(new HostIdentity.LoaderSource(loader, new Object(), source)),
+                com.nice.mm.runtime.host.versions.v8078.HostBuildEvidence.select(build));
     }
     private static List<String> read(DexLocator.Factory factory, HostIdentity.Source source, DexQuery query) throws Exception {
         try (var backend = factory.open(source)) { return backend.methods(query); }
@@ -89,6 +104,7 @@ public final class ColdStartDexIndexChecks {
         var split = new HostIdentity(MAIN, MAIN, 3180, 1, ColdStartDexIndexChecks.class.getClassLoader(), List.of(base, replica));
         check(ColdStartDexIndex.select(split, scanner) == scanner, "split hosts unchanged");
         var bad = ColdStartDexIndex.select(identity(different, 3180, MAIN), scanner);
+        check(bad == scanner, "unrecognised DEX inventory is not a recognized profile");
         check(read(bad, different, voice).equals(expected.get(voice)), "unrecognised DEX inventory returns scanner result");
         check(opens.get() == 4 && closes.get() == 4, "one CRC mismatch must invoke real fallback scope");
         var stale = ColdStartDexIndex.select(identity(replica, 3180, MAIN), scanner);

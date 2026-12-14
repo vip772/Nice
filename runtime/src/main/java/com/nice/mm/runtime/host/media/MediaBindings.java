@@ -1,7 +1,8 @@
 package com.nice.mm.runtime.host.media;
 
 import android.app.Activity;
-import android.app.Application;
+import com.nice.mm.core.feature.FeatureContext;
+import com.nice.mm.core.host.HostCapability;
 import android.content.Intent;
 import com.nice.mm.core.host.HostReflection;
 import java.lang.reflect.Field;
@@ -28,10 +29,8 @@ final class MediaBindings {
         field.setAccessible(true);
         return field;
     }
-    static void requireHost(Application application) throws Exception {
-        if (!"com.tencent.mm".equals(application.getPackageName()) ||
-                !"8.0.78".equals(application.getPackageManager().getPackageInfo("com.tencent.mm", 0).versionName))
-            throw new IllegalStateException("Unsupported media host");
+    static void requireHost(FeatureContext context) {
+        context.requireHostCapability(HostCapability.LEGACY_CONTRACTS);
     }
     static boolean chatSend(Activity activity, int sourceDefault) {
         Intent intent = activity.getIntent();

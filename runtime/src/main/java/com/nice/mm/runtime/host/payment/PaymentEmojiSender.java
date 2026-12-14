@@ -22,7 +22,7 @@ public final class PaymentEmojiSender {
             "field_state","field_groupId","field_name","field_content","field_reserved4","field_temp"};
     public PaymentEmojiSender(FeatureContext owner, long version, ClassLoader loader) throws Exception {
         HostEnvironment.requireWorker();
-        if (version != 3180L) throw new IllegalArgumentException("Payment emoji version unsupported");
+        com.nice.mm.core.host.versions.HostVersions.requireLegacyVersion(version);
         this.owner = owner;
         feature = Class.forName("com.tencent.mm.feature.emoji.b0", false, loader);
         Class<?> info = Class.forName("com.tencent.mm.storage.emotion.EmojiInfo", false, loader);

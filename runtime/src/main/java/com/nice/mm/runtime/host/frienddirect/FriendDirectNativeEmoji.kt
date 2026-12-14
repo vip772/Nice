@@ -86,7 +86,7 @@ internal class FriendDirectNativeEmoji(
 
     init {
         HostEnvironment.requireWorker()
-        require(version == 3180L) { "Friend direct native emoji version unsupported" }
+        com.nice.mm.core.host.versions.HostVersions.requireLegacyVersion(version)
         panelType = Class.forName("com.tencent.mm.view.SmileyPanelImpl", false, loader)
         val footer = Class.forName("com.tencent.mm.pluginsdk.ui.ChatFooterPanel", false, loader)
         check(View::class.java.isAssignableFrom(panelType) && footer.isAssignableFrom(panelType))

@@ -1,15 +1,43 @@
 package com.nice.mm.core.host;
 import java.util.List;
 import java.util.Objects;
-/** Immutable runtime snapshot. Loader identity prevents reusing metadata across patch loaders. */
-public record HostIdentity(String packageName, String process, long version, long updateTime,
-                           ClassLoader loader, List<Source> sources) {
+/** Immutable build and actual loader-source snapshot; elements live only with this host identity. */
+public record HostIdentity(HostBuildInfo buildInfo, String process, ClassLoader loader,
+                           List<LoaderSource> loaderSources, HostProfile profile) {
     public record Source(String path, long size, long modified) {
         public Source { Objects.requireNonNull(path); }
     }
+    public record LoaderSource(ClassLoader loader, Object element, Source source) {
+        public LoaderSource { Objects.requireNonNull(loader); Objects.requireNonNull(element); Objects.requireNonNull(source); }
+    }
     public HostIdentity {
-        Objects.requireNonNull(packageName); Objects.requireNonNull(process); Objects.requireNonNull(loader);
-        sources = List.copyOf(sources);
-        if (sources.isEmpty() || sources.size() > 32) throw new IllegalArgumentException("Host DEX sources");
+        Objects.requireNonNull(buildInfo); Objects.requireNonNull(process); Objects.requireNonNull(loader);
+        Objects.requireNonNull(profile);
+        loaderSources = List.copyOf(loaderSources);
+        if (loaderSources.size() > 32) throw new IllegalArgumentException("Loader source budget");
+        if (profile.recognized() && (!buildInfo.loaderSourcesVerified() || loaderSources.isEmpty()
+                || buildInfo.versionCode() != profile.versionCode()))
+            throw new IllegalArgumentException("Unverified host profile");
+    }
+    /** Old test fixtures have no production build evidence and therefore remain UNKNOWN. */
+    public HostIdentity(String packageName, String process, long version, long updateTime,
+                        ClassLoader loader, List<Source> sources) {
+        this(new HostBuildInfo(packageName, version, "", updateTime,
+                sources.stream().map(s -> new HostBuildInfo.SourceInventory(s, List.of(), 0)).toList(), false),
+                process, loader, List.of(), HostProfile.UNKNOWN);
+    }
+    public String packageName() { return buildInfo.packageName(); }
+    public long version() { return buildInfo.versionCode(); }
+    public long updateTime() { return buildInfo.updateTime(); }
+    public List<Source> sources() { return buildInfo.sources().stream().map(HostBuildInfo.SourceInventory::source).toList(); }
+    public boolean sameRuntime(HostIdentity other) {
+        if (other == null || loader != other.loader || !process.equals(other.process)
+                || !buildInfo.equals(other.buildInfo) || profile != other.profile
+                || loaderSources.size() != other.loaderSources.size()) return false;
+        for (int i = 0; i < loaderSources.size(); i++) {
+            LoaderSource a = loaderSources.get(i), b = other.loaderSources.get(i);
+            if (a.loader() != b.loader() || a.element() != b.element() || !a.source().equals(b.source())) return false;
+        }
+        return true;
     }
 }

@@ -36,7 +36,7 @@ internal class ForwardVoices(private val host: ForwardHost) {
     private val upload = host.targets.type("v61.o")
     private val normalUpload = upload.getDeclaredConstructor(String::class.java, Integer.TYPE).apply { isAccessible = true }
     private val cdnUpload = upload.getDeclaredConstructor(String::class.java, java.lang.Boolean.TYPE).apply { isAccessible = true }
-    private val network = PaymentNetwork(context, 3180L, host.loader)
+    private val network = PaymentNetwork(context, context.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS).versionCode(), host.loader)
 
     fun canSendSilently(): Boolean = context.isActive()
 

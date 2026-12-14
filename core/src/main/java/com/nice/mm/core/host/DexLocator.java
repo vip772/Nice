@@ -24,19 +24,33 @@ public final class DexLocator implements AutoCloseable {
     private final Map<DexQuery, Boolean> failures = new HashMap<>();
     private final AtomicBoolean scanning = new AtomicBoolean();
     private volatile boolean closed;
+    private final Runnable checkCurrent;
     public DexLocator(HostIdentity identity, Factory factory, Runnable checkWorker, int capacity) {
+        this(identity, factory, checkWorker, capacity, () -> { });
+    }
+    public DexLocator(HostIdentity identity, Factory factory, Runnable checkWorker, int capacity, Runnable checkCurrent) {
         if (capacity < 1 || capacity > 256) throw new IllegalArgumentException();
         this.identity = java.util.Objects.requireNonNull(identity);
         this.factory = java.util.Objects.requireNonNull(factory);
+        this.checkCurrent = java.util.Objects.requireNonNull(checkCurrent);
         this.checkWorker = java.util.Objects.requireNonNull(checkWorker); this.capacity = capacity;
+    }
+    private void requireCurrent() {
+        if (closed) throw new RejectedExecutionException("DEX locator closed");
+        try { checkCurrent.run(); }
+        catch (RuntimeException failure) {
+            close();
+            throw new RejectedExecutionException("Host identity changed or unavailable", failure);
+        }
+        if (closed) throw new RejectedExecutionException("DEX locator closed");
     }
     public Method locate(DexQuery query, String verifiedFastPath) throws Exception {
         checkWorker.run();
-        if (closed) throw new RejectedExecutionException("DEX locator closed");
+        requireCurrent();
         if (verifiedFastPath != null) {
             try {
                 Method method = MethodDescriptor.resolve(verifiedFastPath, identity.loader());
-                if (MethodDescriptor.matches(method, query)) return method;
+                if (MethodDescriptor.matches(method, query)) { requireCurrent(); return method; }
             } catch (ReflectiveOperationException | IllegalArgumentException ignored) { /* Fall back once. */ }
         }
         return locateCandidates(query, false).get(0);
@@ -64,7 +78,7 @@ public final class DexLocator implements AutoCloseable {
         return locateCandidates(query, multiple, false);
     }
     private List<Method> locateCandidates(DexQuery query, boolean multiple, boolean optional) throws Exception {
-        if (closed) throw new RejectedExecutionException("DEX locator closed");
+        requireCurrent();
         synchronized (this) {
             List<String> cached = descriptors.get(query);
             if (cached != null) return resolve(cached, multiple);
@@ -104,6 +118,7 @@ public final class DexLocator implements AutoCloseable {
                     }
                 }
             }
+            requireCurrent();
             if (candidates.isEmpty()) {
                 synchronized (this) {
                     if (closed) throw new RejectedExecutionException("DEX locator closed");

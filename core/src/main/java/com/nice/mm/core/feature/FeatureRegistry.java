@@ -19,7 +19,8 @@ public final class FeatureRegistry implements AutoCloseable {
     private final String process;
     private final java.util.function.BiConsumer<String, Throwable> errors;
     private boolean started;
-    private final Map<String, String> availability = new LinkedHashMap<>();
+    private final Map<String, FeatureStatus> availability = new LinkedHashMap<>();
+    private final Map<String, FeatureEnvironment> appliedEnvironments = new LinkedHashMap<>();
     private volatile boolean recoveryNeeded;
     private volatile boolean hostWaiting;
     private final java.util.concurrent.atomic.AtomicLong invalidationRevision = new java.util.concurrent.atomic.AtomicLong();
@@ -61,7 +62,14 @@ public final class FeatureRegistry implements AutoCloseable {
         installers.put(definition.id(), installer);
         controllers.put(definition.id(), controller);
     }
+    /** Historical fixture entrypoint; production runtimes must supply a verified environment. */
     public synchronized void apply(Map<String, ?> input, long hostVersion) {
+        apply(input, FeatureEnvironment.legacyCompatibility(), hostVersion);
+    }
+    public synchronized void apply(Map<String, ?> input, FeatureEnvironment environment) {
+        apply(input, Objects.requireNonNull(environment), null);
+    }
+    private void apply(Map<String, ?> input, FeatureEnvironment environment, Long legacyVersion) {
         Map<String, Object> config = schema.validate(input);
         started = true;
         long observedInvalidation = invalidationRevision.get();
@@ -69,24 +77,32 @@ public final class FeatureRegistry implements AutoCloseable {
         boolean waiting = false;
         for (FeatureDefinition definition : definitions.values()) {
             FeatureController controller = controllers.get(definition.id());
-            boolean supported = definition.supportsProcess(process) && definition.versions().contains(hostVersion);
-            availability.put(definition.id(), !supported && definition.requiresInstallation(config) ? "UNSUPPORTED" : "");
-            if (!supported || !definition.requiresInstallation(config)) {
+            boolean requested = definition.requiresInstallation(config);
+            FeatureStatus admission = admission(definition, environment, legacyVersion);
+            boolean supported = admission.availability() != FeatureStatus.Availability.UNSUPPORTED;
+            availability.put(definition.id(), new FeatureStatus(admission.availability(), controller.state(),
+                    admission.missingRequired(), admission.missingOptional(), requested));
+            if (!supported || !requested) {
                 controller.close();
                 applied.remove(definition.id());
+                appliedEnvironments.remove(definition.id());
                 failed |= controller.state() == FeatureController.State.FAILED;
                 continue;
             }
             Map<String, Object> settings = new LinkedHashMap<>();
             for (SettingKey<?> key : definition.settings()) settings.put(key.id(), config.get(key.id()));
             Map<String, Object> snapshot = Map.copyOf(settings);
-            if (!sameInstallation(definition, snapshot, applied.get(definition.id()))) controller.close();
+            FeatureEnvironment relevant = relevantEnvironment(definition, environment);
+            if (!sameInstallation(definition, snapshot, applied.get(definition.id()))
+                    || !relevant.equals(appliedEnvironments.get(definition.id()))) controller.close();
             if (controller.enable(session -> installers.get(definition.id()).install(
                     new FeatureContext(definition, snapshot, session, resources,
-                            failure -> errors.accept(definition.id(), failure)))))
+                            failure -> errors.accept(definition.id(), failure), environment)))) {
                 applied.put(definition.id(), snapshot);
-            else {
+                appliedEnvironments.put(definition.id(), relevant);
+            } else {
                 applied.remove(definition.id());
+                appliedEnvironments.remove(definition.id());
                 failed = true;
                 waiting |= controller.state() == FeatureController.State.WAITING;
             }
@@ -95,13 +111,45 @@ public final class FeatureRegistry implements AutoCloseable {
         recoveryNeeded = failed;
         appliedInvalidation = observedInvalidation;
     }
+    private FeatureStatus admission(FeatureDefinition definition, FeatureEnvironment environment, Long legacyVersion) {
+        var missingRequired = new java.util.LinkedHashSet<com.nice.mm.core.host.HostCapability>();
+        var missingOptional = new LinkedHashMap<com.nice.mm.core.host.HostCapability, String>();
+        boolean supported = definition.supportsProcess(process);
+        if (legacyVersion != null) supported &= definition.versions().contains(legacyVersion);
+        else {
+            supported &= environment.profile().recognized() && definition.requirements().declared();
+            for (CapabilityRequirement requirement : definition.requirements().contracts()) {
+                if (environment.supports(requirement.capability())) continue;
+                if (requirement.required()) missingRequired.add(requirement.capability());
+                else missingOptional.put(requirement.capability(), requirement.missingBehavior());
+            }
+            supported &= missingRequired.isEmpty();
+        }
+        FeatureStatus.Availability state = !supported ? FeatureStatus.Availability.UNSUPPORTED
+                : missingOptional.isEmpty() ? FeatureStatus.Availability.AVAILABLE : FeatureStatus.Availability.PARTIAL;
+        return new FeatureStatus(state, FeatureController.State.DISABLED, missingRequired, missingOptional);
+    }
+    private static FeatureEnvironment relevantEnvironment(FeatureDefinition definition, FeatureEnvironment environment) {
+        var capabilities = new java.util.HashSet<com.nice.mm.core.host.HostCapability>();
+        for (CapabilityRequirement requirement : definition.requirements().contracts())
+            if (environment.supports(requirement.capability())) capabilities.add(requirement.capability());
+        return new FeatureEnvironment(environment.profile(), capabilities);
+    }
+    public synchronized Map<String, FeatureStatus> featureStatuses() {
+        Map<String, FeatureStatus> result = new LinkedHashMap<>();
+        for (var entry : controllers.entrySet()) {
+            FeatureStatus admission = availability.getOrDefault(entry.getKey(), new FeatureStatus(
+                    FeatureStatus.Availability.AVAILABLE, FeatureController.State.DISABLED, java.util.Set.of(), Map.of()));
+            FeatureController.State state = entry.getValue().state();
+            result.put(entry.getKey(), new FeatureStatus(state == FeatureController.State.FAILED
+                    ? FeatureStatus.Availability.INSTALL_FAILED : admission.availability(), state,
+                    admission.missingRequired(), admission.missingOptional(), admission.installationRequested()));
+        }
+        return Map.copyOf(result);
+    }
     public synchronized Map<String, String> states() {
         Map<String, String> result = new LinkedHashMap<>();
-        for (var entry : controllers.entrySet()) {
-            String reason = availability.getOrDefault(entry.getKey(), "");
-            var state = entry.getValue().state();
-            result.put(entry.getKey(), reason.isEmpty() || state == FeatureController.State.FAILED ? state.name() : reason);
-        }
+        featureStatuses().forEach((id, status) -> result.put(id, status.runtimeState()));
         return Map.copyOf(result);
     }
     /** A changed external storage generation must reopen only its owner on the next apply. */
@@ -164,6 +212,7 @@ public final class FeatureRegistry implements AutoCloseable {
     @Override public synchronized void close() {
         for (FeatureController controller : controllers.values()) controller.close();
         applied.clear();
+        appliedEnvironments.clear();
         availability.clear();
         recoveryNeeded = false;
         hostWaiting = false;

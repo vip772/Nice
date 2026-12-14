@@ -98,16 +98,24 @@ public final class ContentResolver {
  'com/nice/mm/runtime/config/ConfigConnectionReceiver.java': 'package com.nice.mm.runtime.config;public class ConfigConnectionReceiver {public static final String REPLY="reply";public static boolean hasReadGrant(android.content.Context context){return false;}public static void requestReadGrant(android.content.Context context,java.util.function.IntConsumer onComplete){onComplete.accept(0);}}',
  'com/nice/mm/runtime/config/ReceiverTransport.java': 'package com.nice.mm.runtime.config;public class ReceiverTransport {public static android.os.ResultReceiver remote(android.os.ResultReceiver receiver){return receiver;}}',
  'com/nice/mm/runtime/entry/SettingsEntry.java': '''package com.nice.mm.runtime.entry;public class SettingsEntry {
- public static SettingsEntry prepare(android.app.Application app,ClassLoader loader,com.nice.mm.core.lifecycle.ResourceScope resources,java.util.function.Consumer<Throwable> errors,java.util.function.Consumer<android.os.ResultReceiver> ready){return new SettingsEntry();}
- public void installNativeItem(io.github.libxposed.api.XposedInterface api,ClassLoader loader,com.nice.mm.core.lifecycle.ResourceScope resources,java.util.function.Consumer<Throwable> errors){}
+ public static int prepared,installed,closed;
+ public static SettingsEntry prepare(android.app.Application app,ClassLoader loader,com.nice.mm.core.lifecycle.ResourceScope resources,java.util.function.Consumer<Throwable> errors,java.util.function.Consumer<android.os.ResultReceiver> ready){prepared++;return new SettingsEntry();}
+ public void installNativeItem(io.github.libxposed.api.XposedInterface api,ClassLoader loader,com.nice.mm.core.lifecycle.ResourceScope resources,java.util.function.Consumer<Throwable> errors){installed++;}
+ public void close(){closed++;}
 }''',
  'com/nice/mm/runtime/platform/HostRecoverySignals.java': '''package com.nice.mm.runtime.platform;public class HostRecoverySignals implements AutoCloseable {
- public static java.util.function.BooleanSupplier needed,waiting;public static Runnable refresh;
- public static HostRecoverySignals open(android.app.Application app,java.util.function.BooleanSupplier needed,java.util.function.BooleanSupplier waiting,Runnable refresh){HostRecoverySignals.needed=needed;HostRecoverySignals.waiting=waiting;HostRecoverySignals.refresh=refresh;return new HostRecoverySignals();}
+ public static java.util.function.BooleanSupplier needed,waiting;public static Runnable refresh,hostCheck;
+ public static HostRecoverySignals open(android.app.Application app,java.util.function.BooleanSupplier needed,java.util.function.BooleanSupplier waiting,Runnable refresh,Runnable hostCheck){HostRecoverySignals.needed=needed;HostRecoverySignals.waiting=waiting;HostRecoverySignals.refresh=refresh;HostRecoverySignals.hostCheck=hostCheck;return new HostRecoverySignals();}
  public void dependenciesChanged(){}public void resetRetryWindow(){}public void close(){}
 }''',
  'com/nice/mm/runtime/RuntimeServices.java': '''package com.nice.mm.runtime;
 public class RuntimeServices implements com.nice.mm.core.feature.FeatureResources,AutoCloseable {
+ public static volatile com.nice.mm.core.feature.FeatureEnvironment environment=knownEnvironment();
+ public static volatile boolean current=true;public static int currentChecks;
+ public static com.nice.mm.core.feature.FeatureEnvironment knownEnvironment(){return new com.nice.mm.core.feature.FeatureEnvironment(com.nice.mm.core.host.HostProfile.V8078_3180,java.util.EnumSet.allOf(com.nice.mm.core.host.HostCapability.class));}
+ public com.nice.mm.core.feature.FeatureEnvironment hostEnvironment(){return environment;}
+ public long hostVersion(){return 3180;}
+ public boolean hostCurrent(){currentChecks++;if(!current)environment=new com.nice.mm.core.feature.FeatureEnvironment(com.nice.mm.core.host.HostProfile.UNKNOWN,java.util.Set.of());return current;}
  public RuntimeServices(io.github.libxposed.api.XposedInterface api,java.util.function.Consumer<Throwable> errors){}
  public void initializeHost(android.app.Application app){}public void setRecovery(Runnable action){}
  public com.nice.mm.core.lifecycle.TaskOwner tasks(String id,java.util.function.Consumer<Throwable> errors){throw new AssertionError("No business tasks in status fixture");}
@@ -119,11 +127,16 @@ public class RuntimeServices implements com.nice.mm.core.feature.FeatureResource
  'com/nice/mm/runtime/RuntimeFeatures.java': '''package com.nice.mm.runtime;
 import com.nice.mm.core.feature.*;
 public class RuntimeFeatures {
- public static volatile boolean unavailable=true;public static volatile int attempts;
+ public static volatile boolean unavailable=true,optionalFixture;public static volatile int attempts;
  public static void register(FeatureRegistry registry,android.app.Application app){
-  for(var definition:FeatureDefinitions.all())registry.register(definition,context->{
-   if(definition.id().equals("auto_transfer")){attempts++;if(unavailable)throw new IllegalStateException("fixture database not initialized");}
-  });
+  for(var original:FeatureDefinitions.all()){
+   var definition=optionalFixture&&original.id().equals("auto_transfer") ? original.withRequirements(new FeatureRequirements(java.util.List.of(
+    CapabilityRequirement.required(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS),
+    CapabilityRequirement.optional(com.nice.mm.core.host.HostCapability.HOME_BAR_RENDER,"Fixture-only native transfer fallback")),"Optional status persistence fixture")) : original;
+   registry.register(definition,context->{
+    if(definition.id().equals("auto_transfer")){attempts++;if(unavailable)throw new IllegalStateException("fixture database not initialized");}
+   });
+  }
  }
 }''',
  'com/nice/mm/runtime/HostStatusChecks.java': '''package com.nice.mm.runtime;
@@ -149,6 +162,50 @@ public class HostStatusChecks {
  static void refresh(HostRuntime runtime)throws Exception {HostRecoverySignals.refresh.run();flush(runtime);flush(runtime);}
  static Bundle status()throws Exception{return new RuntimeDiagnostics(new android.content.Context()).snapshot();}
  static Bundle report(String session,long started,long sequence,String event,String health){var b=new Bundle();b.putString("session",session);b.putLong("startedAt",started);b.putLong("sequence",sequence);b.putString("event",event);b.putString("state",health);return b;}
+ static void capabilityStatusChecks(Map<String,Object> config)throws Exception {
+  // The build evidence and service resource installation are explicit doubles; admission is production.
+  var missing=java.util.EnumSet.allOf(com.nice.mm.core.host.HostCapability.class);missing.remove(com.nice.mm.core.host.HostCapability.DIRECTORY);
+  int attempts=RuntimeFeatures.attempts;
+  for(boolean unknown:new boolean[]{true,false}) {
+   java.nio.file.Files.deleteIfExists(new java.io.File(android.content.Context.directory,"runtime-status.json").toPath());
+   RuntimeServices.environment=new FeatureEnvironment(unknown?com.nice.mm.core.host.HostProfile.UNKNOWN:com.nice.mm.core.host.HostProfile.V8078_3180,missing);
+   var app=new android.app.Application();var resolver=new android.content.ContentResolver();app.resolver=resolver;resolver.configuration=config;
+   var runtime=new HostRuntime(app,new io.github.libxposed.api.XposedInterface());runtime.start();flush(runtime);flush(runtime);flush(runtime);
+   check("UNSUPPORTED".equals(status().getString("feature.auto_transfer")));
+   check("部分功能未适配".equals(status().getString("state"))&&RuntimeFeatures.attempts==attempts);
+   var registry=(FeatureRegistry)field(runtime,"features");
+   check(registry.featureStatuses().get("auto_transfer").availability()==FeatureStatus.Availability.UNSUPPORTED);
+   if(!unknown){
+    check("ENABLED".equals(status().getString("feature.quick_settings")));
+    check(registry.featureStatuses().get("auto_transfer").missingRequired().equals(Set.of(com.nice.mm.core.host.HostCapability.DIRECTORY)));
+   }
+   RuntimeServices.environment=RuntimeServices.knownEnvironment();refresh(runtime);
+   check("ENABLED".equals(status().getString("feature.auto_transfer"))&&++attempts==RuntimeFeatures.attempts);
+   check(!HostRecoverySignals.needed.getAsBoolean());
+   runtime.close();check(((com.nice.mm.core.lifecycle.ControlScheduler)field(runtime,"control")).awaitTermination(4,TimeUnit.SECONDS));
+  }
+  java.nio.file.Files.deleteIfExists(new java.io.File(android.content.Context.directory,"runtime-status.json").toPath());
+  RuntimeFeatures.optionalFixture=true;
+  var optionalMissing=java.util.EnumSet.allOf(com.nice.mm.core.host.HostCapability.class);optionalMissing.remove(com.nice.mm.core.host.HostCapability.HOME_BAR_RENDER);
+  RuntimeServices.environment=new FeatureEnvironment(com.nice.mm.core.host.HostProfile.V8078_3180,optionalMissing);
+  var app=new android.app.Application();var resolver=new android.content.ContentResolver();app.resolver=resolver;resolver.configuration=config;
+  var runtime=new HostRuntime(app,new io.github.libxposed.api.XposedInterface());runtime.start();flush(runtime);flush(runtime);flush(runtime);
+  if(!"PARTIAL".equals(status().getString("feature.auto_transfer"))||!"部分功能可用".equals(status().getString("state")))
+   throw new AssertionError("Partial fixture: "+status().getString("feature.auto_transfer")+" / "+status().getString("state")+" / "+((FeatureRegistry)field(runtime,"features")).states());
+  check(((FeatureRegistry)field(runtime,"features")).featureStatuses().get("auto_transfer").availability()==FeatureStatus.Availability.PARTIAL);
+  RuntimeServices.environment=RuntimeServices.knownEnvironment();refresh(runtime);
+  check("ENABLED".equals(status().getString("feature.auto_transfer"))&&"已加载".equals(status().getString("state")));
+  int before=RuntimeServices.currentChecks,entryClosed=com.nice.mm.runtime.entry.SettingsEntry.closed;
+  check(!HostRecoverySignals.needed.getAsBoolean());RuntimeServices.current=false;
+  var control=(com.nice.mm.core.lifecycle.ControlScheduler)field(runtime,"control");
+  withWorkerHeld(control,()->{for(int i=0;i<20;i++)HostRecoverySignals.hostCheck.run();check(control.pendingCount()==1);});
+  flush(runtime);flush(runtime);
+  check(RuntimeServices.currentChecks>before&&"UNSUPPORTED".equals(status().getString("feature.auto_transfer")));
+  check(com.nice.mm.runtime.entry.SettingsEntry.closed>entryClosed);
+  check(((com.nice.mm.core.lifecycle.ResourceScope)field(runtime,"settingsResources")).isClosed());
+  runtime.close();check(((com.nice.mm.core.lifecycle.ControlScheduler)field(runtime,"control")).awaitTermination(4,TimeUnit.SECONDS));
+  RuntimeServices.current=true;RuntimeServices.environment=RuntimeServices.knownEnvironment();RuntimeFeatures.optionalFixture=false;
+ }
  public static void main(String[] args)throws Exception {
   android.content.Context.directory=new java.io.File(args[0]);
   var app=new android.app.Application();var resolver=new android.content.ContentResolver();app.resolver=resolver;
@@ -157,6 +214,7 @@ public class HostStatusChecks {
   check(RuntimeFeatures.attempts==1&&HostRecoverySignals.needed.getAsBoolean());
   check(status().getString("state").equals("部分功能异常"));
   check(status().getString("feature.auto_transfer").equals("FAILED"));
+  check(((FeatureRegistry)field(runtime,"features")).featureStatuses().get("auto_transfer").availability()==FeatureStatus.Availability.INSTALL_FAILED);
   check(status().getString("framework").equals("fixture") && status().getString("hostCode").equals("3180"));
   check("DISABLED".equals(status().getString("feature.member_title")));
    check(Boolean.FALSE.equals(com.nice.mm.runtime.host.membertitle.MemberTitleServices.lastConfiguration.get(MemberTitleSettings.ENABLED.id())));
@@ -258,7 +316,8 @@ public class HostStatusChecks {
   r2.configuration=config;var runtime2=new HostRuntime(app2,new io.github.libxposed.api.XposedInterface());runtime2.start();flush(runtime2);flush(runtime2);
   check(HostRecoverySignals.needed.getAsBoolean());r2.reportFail=false;refresh(runtime2);check(!HostRecoverySignals.needed.getAsBoolean());
   runtime2.close();check(((com.nice.mm.core.lifecycle.ControlScheduler)field(runtime2,"control")).awaitTermination(4,TimeUnit.SECONDS));
-  System.out.println("PASS production HostRuntime + real control/registry + RuntimeDiagnostics: startup failure, failed-feature truth, event recovery, delayed error after recovery, unchanged-state suppression, config loss/reconnect, reset isolation, close, report failure/retry, persisted current error, out-of-order/session rejection; explicit platform/API/services/installers doubles, not device acceptance");
+  capabilityStatusChecks(config);
+  System.out.println("PASS production HostRuntime + real control/registry + RuntimeDiagnostics: UNKNOWN build, required capability isolation/recovery, optional PARTIAL (custom fixture), invalidated identity, install_failed truth, startup failure, event recovery, delayed error after recovery, unchanged-state suppression, config loss/reconnect, reset isolation, close, report failure/retry, persisted current error, out-of-order/session rejection; explicit platform/API/services/installers doubles, not device acceptance");
  }
 }'''
 })

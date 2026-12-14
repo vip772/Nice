@@ -17,7 +17,7 @@ public final class PaymentImageSender {
     private final Method service, send;
     public PaymentImageSender(FeatureContext owner, Context context, long version, ClassLoader loader) throws Exception {
         HostEnvironment.requireWorker();
-        if (version != 3180L) throw new IllegalArgumentException("Payment image version unsupported");
+        com.nice.mm.core.host.versions.HostVersions.requireLegacyVersion(version);
         this.owner = owner;
         Context app = context.getApplicationContext();
         application = app == null ? context : app;

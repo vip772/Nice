@@ -58,7 +58,7 @@ public final class AutoCacheRuntime implements DeferredCleanup {
         chats = selected.isEmpty() ? Set.of() : Set.copyOf(java.util.Arrays.asList(selected.split("\\|")));
         store = new CacheStore(context, loader);
         nativeCache = new NativeMediaCache(store, loader);
-        payload = new PaymentMessagePayload(3180, loader);
+        payload = new PaymentMessagePayload(context.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS).versionCode(), loader);
         Class<?> raw = Class.forName("pc5.k4", false, loader);
         messageType = CacheStore.field(raw, "g", int.class);
         messageId = CacheStore.field(raw, "r", long.class);
@@ -73,7 +73,7 @@ public final class AutoCacheRuntime implements DeferredCleanup {
     }
     public static void install(FeatureContext context, Application application) throws Exception {
         HostEnvironment.requireWorker();
-        MediaBindings.requireHost(application);
+        MediaBindings.requireHost(context);
         AutoCacheRuntime runtime = new AutoCacheRuntime(context, application.getClassLoader());
         context.own(runtime);
         context.modify(runtime.payload.resultEntryPoint(), call -> {

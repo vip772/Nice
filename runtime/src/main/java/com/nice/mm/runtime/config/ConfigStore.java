@@ -351,6 +351,7 @@ public final class ConfigStore {
     }
     /** The journal is already durable; this exception must not roll back committed attachments. */
     public static final class PostCommitCleanupException extends IOException {
+        private static final long serialVersionUID = 1L;
         private PostCommitCleanupException(IOException cause) {
             super("Configuration committed; invitation count cleanup pending", cause);
         }

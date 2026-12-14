@@ -23,7 +23,7 @@ public final class RuntimeDiagnostics {
     private static final java.util.List<String> FEATURE_FIELDS = com.nice.mm.core.feature.FeatureDefinitions.all().stream()
             .map(definition -> "feature." + definition.id()).toList();
     private static final java.util.Set<String> FEATURE_STATES = java.util.Set.of(
-            "DISABLED", "STARTING", "WAITING", "ENABLED", "STOPPING", "FAILED", "UNSUPPORTED");
+            "DISABLED", "STARTING", "WAITING", "ENABLED", "STOPPING", "FAILED", "UNSUPPORTED", "PARTIAL");
     private final AtomicFile file;
 
     public RuntimeDiagnostics(Context context) {
@@ -71,7 +71,7 @@ public final class RuntimeDiagnostics {
                 long now = System.currentTimeMillis();
                 status.put("lastReport", now);
                 String health = report.getString("state");
-                if (health != null && !java.util.Set.of("已加载", "等待微信初始化", "部分功能异常", "加载或功能异常").contains(health))
+                if (health != null && !java.util.Set.of("已加载", "等待微信初始化", "部分功能异常", "加载或功能异常", "部分功能未适配", "部分功能可用").contains(health))
                     throw new IllegalArgumentException("Invalid runtime health");
                 status.put("state", health != null ? health : event.equals("loaded") ? "已加载" : "加载或功能异常");
                 root.put("status", status);

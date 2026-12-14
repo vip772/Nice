@@ -20,7 +20,7 @@ public final class PaymentFileSender {
     private final Field miniUser, miniPath, miniWeb, miniType;
     public PaymentFileSender(FeatureContext owner, long version, ClassLoader loader) throws Exception {
         HostEnvironment.requireWorker();
-        if (version != 3180L) throw new IllegalArgumentException("Payment file version unsupported");
+        com.nice.mm.core.host.versions.HostVersions.requireLegacyVersion(version);
         this.owner = owner;
         Class<?> logic = Class.forName("com.tencent.mm.pluginsdk.model.app.k0", false, loader);
         Class<?> message = Class.forName("com.tencent.mm.opensdk.modelmsg.WXMediaMessage", false, loader);

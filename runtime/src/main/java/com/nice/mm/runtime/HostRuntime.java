@@ -28,6 +28,7 @@ public final class HostRuntime implements AutoCloseable {
     private final AtomicBoolean started = new AtomicBoolean();
     private final AtomicBoolean cleanupClaimed = new AtomicBoolean();
     private final AtomicBoolean grantInFlight = new AtomicBoolean();
+    private final AtomicBoolean hostCheckPending = new AtomicBoolean();
     private final com.nice.mm.core.lifecycle.ErrorBudget errorBudget =
             new com.nice.mm.core.lifecycle.ErrorBudget(TimeUnit.SECONDS.toNanos(5));
     private final long startupNanos = System.nanoTime();
@@ -37,6 +38,7 @@ public final class HostRuntime implements AutoCloseable {
     private volatile boolean configurationUnavailable = true;
     private volatile boolean awaitingInitialConfiguration;
     private SettingsEntry settingsEntry;
+    private ResourceScope settingsResources;
     private boolean settingsEntryAttempted;
     private boolean loadedReported;
     private volatile boolean reportPending = true;
@@ -72,7 +74,32 @@ public final class HostRuntime implements AutoCloseable {
         recoverySignals = resources.acquire(() -> com.nice.mm.runtime.platform.HostRecoverySignals.open(
                 context, () -> !closed.get() && (configurationUnavailable || features.needsRecovery() || reportPending),
                 () -> !closed.get() && (awaitingInitialConfiguration || features.waitingForHost()),
-                this::requestRefresh));
+                this::requestRefresh, this::requestHostCheck));
+    }
+    private void requestHostCheck() {
+        if (closed.get() || !hostCheckPending.compareAndSet(false, true)) return;
+        try {
+            // Ordinary slot plus an atomic coalescer leaves both existing keyed slots intact.
+            control.submit(null, () -> {
+                hostCheckPending.set(false);
+                if (closed.get()) return;
+                if (!services.hostCurrent()) {
+                    retireSettingsEntry();
+                    refresh();
+                }
+            });
+        } catch (RejectedExecutionException rejected) {
+            hostCheckPending.set(false);
+            if (!closed.get()) close();
+        }
+    }
+    private void retireSettingsEntry() {
+        settingsEntryAttempted = true;
+        try {
+            if (settingsEntry != null) settingsEntry.close(); // Disable transports before unhooking.
+        } finally {
+            if (settingsResources != null) settingsResources.close();
+        }
     }
     public void start() {
         if (closed.get() || !started.compareAndSet(false, true)) return;
@@ -86,8 +113,8 @@ public final class HostRuntime implements AutoCloseable {
             try {
                 android.content.pm.PackageInfo info = context.getPackageManager().getPackageInfo("com.tencent.mm", 0);
                 hostInfo = info;
-                version = Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode;
                 services.initializeHost(context);
+                version = services.hostVersion();
                 RuntimeFeatures.register(features, context);
                 prepareSettingsEntry();
                 // Business hooks must not wait for the optional settings proxy (especially
@@ -127,19 +154,27 @@ public final class HostRuntime implements AutoCloseable {
         });
     }
     private void prepareSettingsEntry() {
-        if (version != 3180L) return;
+        if (!services.hostEnvironment().capabilities().contains(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS)) return;
         try {
-            settingsEntry = SettingsEntry.prepare(context, context.getClassLoader(), resources,
+            ResourceScope entryScope = new ResourceScope(7, error -> enqueueError("settings.cleanup", error), true);
+            settingsResources = entryScope;
+            resources.acquire(() -> new com.nice.mm.core.lifecycle.DeferredCleanup() {
+                @Override public void close() { entryScope.close(); }
+                @Override public boolean cleanupComplete() { return entryScope.isClosed() && entryScope.size() == 0; }
+            });
+            settingsEntry = SettingsEntry.prepare(context, context.getClassLoader(), settingsResources,
                     error -> enqueueError("settings.entry", error), this::connectFromSettings);
-        } catch (RuntimeException failure) { reportError("settings.entry", failure); }
+        } catch (Exception failure) { reportError("settings.entry", failure); }
     }
     private void installSettingsEntry() {
         if (closed.get() || settingsEntryAttempted) return;
+        if (!services.hostCurrent()) { retireSettingsEntry(); return; }
         settingsEntryAttempted = true;
         try {
-            if (settingsEntry != null) settingsEntry.installNativeItem(api, context.getClassLoader(), resources,
+            if (settingsEntry != null) settingsEntry.installNativeItem(api, context.getClassLoader(), settingsResources,
                     error -> enqueueError("settings.entry", error));
-            else if (version != 3180L) reportError("settings.unsupported_version", new IllegalStateException());
+            else if (!services.hostEnvironment().profile().recognized())
+                reportError("settings.unsupported_build", new IllegalStateException());
         } catch (Exception failure) { reportError("settings.entry", failure); }
     }
     private void requestRefresh() {
@@ -190,8 +225,11 @@ public final class HostRuntime implements AutoCloseable {
             if (paymentEpoch != null && !paymentEpoch.equals(nextPaymentEpoch))
                 features.invalidate(com.nice.mm.core.feature.AutoRedPacketSettings.ID);
             com.nice.mm.runtime.host.conversationanalysis.ConversationAnalysisRuntimeConfig.configure(reply.getBundle("conversationAnalysis"));
+            if (!services.hostCurrent()) retireSettingsEntry(); // Permanently invalidate this runtime's profile.
+            var environment = services.hostEnvironment();
             try {
-                if (version == 3180L) com.nice.mm.runtime.host.monet.MonetUiTheme.configure(context, configuration);
+                if (environment.capabilities().contains(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS))
+                    com.nice.mm.runtime.host.monet.MonetUiTheme.configure(context, configuration);
                 else com.nice.mm.runtime.host.monet.MonetUiTheme.clear();
             } catch (RuntimeException failure) {
                 com.nice.mm.runtime.host.monet.MonetUiTheme.clear();
@@ -199,10 +237,11 @@ public final class HostRuntime implements AutoCloseable {
             }
             if (closed.get()) { com.nice.mm.runtime.host.monet.MonetUiTheme.clear(); return false; }
             dpiConfiguration.latch(configuration);
-            features.apply(configuration, version);
+            features.apply(configuration, environment);
             com.nice.mm.runtime.host.menugrid.MessageMenuGridRuntime.configure(configuration);
             com.nice.mm.runtime.host.entryvisibility.EntryVisibilityRuntime.configure(configuration);
-            if (version == 3180L) com.nice.mm.runtime.host.monet.MonetServices.configurePalette(context, configuration);
+            if (environment.capabilities().contains(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS))
+                com.nice.mm.runtime.host.monet.MonetServices.configurePalette(context, configuration);
             com.nice.mm.runtime.host.homebar.HomeBarOwner.configure(configuration);
             com.nice.mm.runtime.host.chattime.ChatTimeStyleRuntime.configure(configuration);
             com.nice.mm.runtime.host.chattoolbar.ChatToolbarRuntime.configure(configuration);
@@ -244,12 +283,15 @@ public final class HostRuntime implements AutoCloseable {
     private String currentHealth(java.util.Map<String, String> states) {
         if (closed.get() || configurationUnavailable) return "加载或功能异常";
         if (states.containsValue("FAILED")) return "部分功能异常";
+        if (states.containsValue("UNSUPPORTED")) return "部分功能未适配";
+        if (states.containsValue("PARTIAL")) return "部分功能可用";
         return states.containsValue("WAITING") ? "等待微信初始化" : "已加载";
     }
     /** State is current registry/config health. Error history cannot overwrite a recovered generation. */
     private void publishStatus() {
         if (closed.get()) return;
-        var states = features.states();
+        var states = new java.util.TreeMap<String, String>();
+        features.featureStatuses().forEach((id, featureStatus) -> states.put(id, featureStatus.runtimeState()));
         String health = currentHealth(states);
         boolean initialLoad = !loadedReported && !configurationUnavailable;
         if (!initialLoad && !reportPending && health.equals(reportedHealth) && states.equals(reportedStates)) return;
@@ -323,7 +365,8 @@ public final class HostRuntime implements AutoCloseable {
         try { status = !loadedReported && hostInfo != null ? loadStatus(hostInfo) : new Bundle(); }
         catch (RuntimeException ignored) { status = new Bundle(); }
         status.putString("event", "error"); status.putString("reason", reason.toString());
-        var states = features.states();
+        var states = new java.util.TreeMap<String, String>();
+        features.featureStatuses().forEach((id, featureStatus) -> states.put(id, featureStatus.runtimeState()));
         String health = currentHealth(states);
         putHealth(status, states, health);
         if (send(status)) {

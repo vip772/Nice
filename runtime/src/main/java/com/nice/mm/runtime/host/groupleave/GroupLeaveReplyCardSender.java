@@ -20,7 +20,7 @@ final class GroupLeaveReplyCardSender {
 
     GroupLeaveReplyCardSender(FeatureContext owner, Context context, long version, ClassLoader loader) throws Exception {
         HostEnvironment.requireWorker();
-        if (version != 3180L) throw new IllegalArgumentException("Group leave card version unsupported");
+        com.nice.mm.core.host.versions.HostVersions.requireLegacyVersion(version);
         this.owner = owner;
         Class<?> message = Class.forName("com.tencent.mm.opensdk.modelmsg.WXMediaMessage", false, loader);
         Class<?> webpage = Class.forName("com.tencent.mm.opensdk.modelmsg.WXWebpageObject", false, loader);

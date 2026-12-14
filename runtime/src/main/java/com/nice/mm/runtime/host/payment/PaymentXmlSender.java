@@ -21,7 +21,7 @@ public final class PaymentXmlSender {
 
     public PaymentXmlSender(FeatureContext context, long version, ClassLoader loader) throws Exception {
         HostEnvironment.requireWorker();
-        if (version != 3180L) throw new IllegalArgumentException("Payment XML version unsupported");
+        com.nice.mm.core.host.versions.HostVersions.requireLegacyVersion(version);
         this.context = context;
         Class<?> app = Class.forName("dx0.r", false, loader);
         Class<?> id = Class.forName("com.tencent.mm.plugin.msg.MsgIdTalker", false, loader);

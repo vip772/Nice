@@ -13,9 +13,10 @@ public final class ScriptPluginFeature {
     private ScriptPluginFeature() {}
 
     public static void install(FeatureContext feature, Application application) throws Exception {
+        var profile = feature.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS);
         HostPluginRuntime runtime = HostPluginRuntime.open(feature, application);
         PaymentMessagePayload payloads =
-                new PaymentMessagePayload(3180L, application.getClassLoader());
+                new PaymentMessagePayload(profile.versionCode(), application.getClassLoader());
         for (var method : payloads.entryPoints())
             feature.modify(
                     method,

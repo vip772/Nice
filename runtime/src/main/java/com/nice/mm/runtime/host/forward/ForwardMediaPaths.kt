@@ -18,7 +18,7 @@ internal class ForwardImages(private val host: ForwardHost) {
     private val tokenContract = host.targets.type("rn3.u0")
     private val tokenPath = host.targets.method("wb0.b", "tj", String::class.java, String::class.java, java.lang.Boolean.TYPE)
 
-    private val sender = com.nice.mm.runtime.host.payment.PaymentImageSender(host.context, host.application, 3180, host.loader)
+    private val sender = com.nice.mm.runtime.host.payment.PaymentImageSender(host.context, host.application, host.context.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS).versionCode(), host.loader)
     fun canSendSilently() = true
     fun send(talker: String, path: String) = host.sameAccount() && sender.send(talker, path)
     fun sendOriginal(talker: String, path: String) = send(talker, path)
@@ -49,7 +49,7 @@ internal class ForwardVideos(private val host: ForwardHost) {
     private val service = host.targets.type("ph5.n0").getDeclaredMethod("c", Class::class.java).apply { isAccessible = true }
     private val contract = host.targets.type("ab5.q")
     private val path = host.targets.method("qi0.d", "kj", String::class.java, String::class.java)
-    private val sender = com.nice.mm.runtime.host.payment.PaymentVideoSender(host.context, host.application, 3180, host.loader)
+    private val sender = com.nice.mm.runtime.host.payment.PaymentVideoSender(host.context, host.application, host.context.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS).versionCode(), host.loader)
     fun send(talker: String, path: String) = host.sameAccount() && sender.send(talker, path)
     fun ensureThumbPath(video: String, existing: String): String {
         if (existing.isNotBlank() && File(existing).isFile) return existing

@@ -59,6 +59,7 @@ with tempfile.TemporaryDirectory(prefix='nice-payment-payload-') as tmp:
  for name,text in fixtures.items():
   p=path/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text);sources.append(p)
  sources.append(root/'runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentMessagePayload.java')
+ sources.append(root/'core/src/main/java/com/nice/mm/core/host/versions/HostVersions.java')
  subprocess.run(['javac','--release','17','-Xlint:all','-Werror','-d',tmp,*map(str,sources)],check=True)
  subprocess.run(['java','-cp',tmp,'PayloadChecks'],check=True)
 output=root/'docs/evidence/auto-transfer/message-time-repair/payload-3180.json'

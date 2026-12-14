@@ -34,9 +34,7 @@ final class EmojiMentions {
         requests = context.cache();
         context.own(() -> { synchronized (requestKeys) { requestKeys.clear(); } });
         Class<?> emoji = access.type("com.tencent.mm.storage.emotion.EmojiInfo");
-        sender = access.method(access.type("com.tencent.mm.feature.emoji.b0"), "sj", String.class,
-                emoji, api.messageType(), access.type("com.tencent.mm.plugin.msg.MsgIdTalker"),
-                access.type("p95.d"), int.class);
+        sender = com.nice.mm.runtime.host.gameemoji.GameEmojiHost.sender(context, access);
         scene = access.type("c72.y").getDeclaredConstructor(String.class, String.class, emoji, long.class, int.class, int.class);
         Method selected = null;
         for (Method method : access.type("pc5.kk0").getDeclaredMethods()) {

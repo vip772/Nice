@@ -1,4 +1,6 @@
-"""Configuration/Android lifecycle boundaries for the real HostChildRuntime, not Binder/process tests."""
+"""Child lifecycle/config isolation only; explicit host identity and Binder/platform doubles.
+Production build recognition/DEX evidence is exercised separately by check_host_build.py.
+"""
 from pathlib import Path
 from check_host_database_startup import literal_fixtures
 
@@ -55,12 +57,34 @@ public class Context {
 'android/app/Application.java': '''package android.app;import android.content.res.Resources;import android.os.Bundle;import java.util.*;
 public class Application extends android.content.Context {
  public final Resources resources=new Resources();public final List<ActivityLifecycleCallbacks> callbacks=new ArrayList<>();
- public ClassLoader getClassLoader(){return getClass().getClassLoader();} public Resources getResources(){return resources;}
+ public ClassLoader hostLoader=getClass().getClassLoader();public Object hostElement=new Object();
+ public long hostBuild=1;public boolean knownBuild=true;public int captures,currentChecks;
+ public ClassLoader getClassLoader(){return hostLoader;} public Resources getResources(){return resources;}
  public void registerActivityLifecycleCallbacks(ActivityLifecycleCallbacks c){callbacks.add(c);}public void unregisterActivityLifecycleCallbacks(ActivityLifecycleCallbacks c){callbacks.remove(c);}
  public interface ActivityLifecycleCallbacks {
  void onActivityCreated(Activity a,Bundle b);void onActivityStarted(Activity a);void onActivityResumed(Activity a);void onActivityPaused(Activity a);
  void onActivityStopped(Activity a);void onActivitySaveInstanceState(Activity a,Bundle b);void onActivityDestroyed(Activity a);}
 }''',
+# This identity double deliberately bypasses APK/ART recognition; never production build evidence.
+'com/nice/mm/runtime/host/HostEnvironment.java': '''package com.nice.mm.runtime.host;
+ import com.nice.mm.core.host.*;import java.util.List;
+ public final class HostEnvironment {
+  public static void requireWorker(){if(android.os.Looper.myLooper()==android.os.Looper.getMainLooper())throw new IllegalStateException("main-thread fixture");}
+  private static HostIdentity snapshot(android.app.Application app){
+   long version=app.packages.info.getLongVersionCode();
+   var source=new HostIdentity.Source("/fixture/child-lifecycle.apk",1,app.hostBuild);
+   var build=new HostBuildInfo("com.tencent.mm",version,"explicit-child-fixture",app.hostBuild,
+    List.of(new HostBuildInfo.SourceInventory(source,List.of(),0)),true);
+   return new HostIdentity(build,"com.tencent.mm:tools",app.getClassLoader(),
+    List.of(new HostIdentity.LoaderSource(app.getClassLoader(),app.hostElement,source)),
+    version==3180&&app.knownBuild?HostProfile.V8078_3180:HostProfile.UNKNOWN);
+  }
+  public static HostIdentity capture(android.app.Application app){requireWorker();app.captures++;return snapshot(app);}
+  public static void requireCurrent(android.app.Application app,HostIdentity expected){
+   requireWorker();app.currentChecks++;
+   if(!expected.sameRuntime(snapshot(app)))throw new IllegalStateException("fixture host identity changed");
+  }
+ }''',
 # Cross-loader Parcel/Binder transport is explicitly outside this local regression.
 'com/nice/mm/runtime/config/ReceiverTransport.java': '''package com.nice.mm.runtime.config;public final class ReceiverTransport {
  public static android.os.ResultReceiver remote(android.os.ResultReceiver local){return local;} }''',

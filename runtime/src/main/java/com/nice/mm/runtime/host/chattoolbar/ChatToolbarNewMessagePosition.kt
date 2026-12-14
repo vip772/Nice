@@ -10,8 +10,8 @@ import kotlin.math.roundToInt
 
 /**
  * Footer-owned input-row positioning for the source-verified WeChat 8.0.78/3180 layout.
- * The owning feature must gate installation to versionCode 3180; this adapter intentionally
- * has no dependency on the source project's version utility.
+ * The owning feature validates its required host contracts before creating this adapter;
+ * draw callbacks use that generation's active flag without package-manager I/O.
  */
 internal class ChatToolbarNewMessagePosition(
     private val footer: ViewGroup,
@@ -82,14 +82,7 @@ internal class ChatToolbarNewMessagePosition(
 
     private fun attachVerified() {
         val host = footer.context
-        val info = host.packageManager.getPackageInfo(host.packageName, 0)
-        @Suppress("DEPRECATION")
-        val versionCode = if (android.os.Build.VERSION.SDK_INT >= 28) {
-            info.longVersionCode
-        } else {
-            info.versionCode.toLong()
-        }
-        if (info.versionName != "8.0.78" || versionCode != 3180L) return
+        if (!isActive()) return
 
         var root: View = footer
         var depth = 0

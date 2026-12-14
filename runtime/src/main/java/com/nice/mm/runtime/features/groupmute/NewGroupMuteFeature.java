@@ -11,9 +11,7 @@ public final class NewGroupMuteFeature {
 
     public static void install(FeatureContext context, Application application) throws Exception {
         HostEnvironment.requireWorker();
-        var host = HostEnvironment.capture(application);
-        if (!"com.tencent.mm".equals(host.process()) || host.version() != 3180L)
-            throw new IllegalStateException("New group mute supports WeChat 3180 main process only");
-        NewGroupMuteRuntime.install(context, host.loader());
+        context.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS);
+        NewGroupMuteRuntime.install(context, application.getClassLoader());
     }
 }

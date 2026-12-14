@@ -60,7 +60,7 @@ internal class ForwardHost @JvmOverloads constructor(val context: FeatureContext
     val favoriteVoiceDialog by lazy { FavoriteVoiceDialog(this) }
     private val coordinatorState = lazy { SelectedMessagesRuntimeCoordinator(this) { _, error -> error?.let(context::report) } }
     val coordinator by coordinatorState
-    val network by lazy { com.nice.mm.runtime.host.payment.PaymentNetwork(context, 3180, loader) }
+    val network by lazy { com.nice.mm.runtime.host.payment.PaymentNetwork(context, context.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS).versionCode(), loader) }
     fun message() = this
     fun sender() = messageSender
     fun messages() = messageSender

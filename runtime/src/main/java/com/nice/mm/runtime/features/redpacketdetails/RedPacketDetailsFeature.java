@@ -10,9 +10,7 @@ public final class RedPacketDetailsFeature {
     private RedPacketDetailsFeature() { }
     public static void install(FeatureContext context, Application application) throws Exception {
         HostEnvironment.requireWorker();
-        var host = HostEnvironment.capture(application);
-        if (!"com.tencent.mm".equals(host.process()) || host.version() != 3180L)
-            throw new IllegalStateException("Red packet details supports WeChat 3180 main process only");
-        RedPacketDetailsRuntime.install(context, application, host.loader());
+        context.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS);
+        RedPacketDetailsRuntime.install(context, application, application.getClassLoader());
     }
 }

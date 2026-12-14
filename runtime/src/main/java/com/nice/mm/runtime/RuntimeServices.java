@@ -13,14 +13,46 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     private final FeatureResourcePlan plan;
     private final com.nice.mm.core.host.HostCapabilities capabilities;
     private final ResourceBudget capabilityLeases, scopedSubscriptions;
-    public void initializeHost(android.app.Application application) throws Exception {
+    private volatile com.nice.mm.core.host.HostIdentity hostIdentity;
+    private volatile android.app.Application hostApplication;
+    private volatile boolean hostInvalidated;
+    private boolean hostInitializationAttempted;
+    public com.nice.mm.core.feature.FeatureEnvironment hostEnvironment() {
+        var identity = hostIdentity;
+        return com.nice.mm.runtime.host.versions.v8078.HostCapabilityManifest.environment(
+                identity == null || hostInvalidated ? com.nice.mm.core.host.HostProfile.UNKNOWN : identity.profile());
+    }
+    /** Called only on the event-driven control worker, never from native/UI callbacks. */
+    public boolean hostCurrent() {
+        if (hostInvalidated || hostIdentity == null || hostApplication == null) return false;
+        try {
+            com.nice.mm.runtime.host.HostEnvironment.requireCurrent(hostApplication, hostIdentity);
+            return true;
+        } catch (IllegalStateException changed) { hostInvalidated = true; return false; }
+    }
+    public long hostVersion() { return hostIdentity == null ? 0L : hostIdentity.version(); }
+    public synchronized void initializeHost(android.app.Application application) throws Exception {
+        java.util.Objects.requireNonNull(application);
+        if (hostInitializationAttempted) throw new IllegalStateException("Host identity initialization is one-shot");
+        hostInitializationAttempted = true;
         var identity = com.nice.mm.runtime.host.HostEnvironment.capture(application);
-        capabilities.register(com.nice.mm.runtime.host.HostDomains.DIRECTORY,
-                () -> com.nice.mm.runtime.host.HostLocators.directory(identity));
-        capabilities.register(com.nice.mm.runtime.host.HostDomains.DEX,
-                () -> com.nice.mm.runtime.host.HostLocators.open(identity));
-        capabilities.register(com.nice.mm.runtime.host.HostDomains.HOME_BAR_RENDER,
-                () -> new com.nice.mm.runtime.host.homebar.HomeBarRenderResources(cacheBytes, cacheEntries));
+        try {
+            capabilities.register(com.nice.mm.runtime.host.HostDomains.DIRECTORY,
+                    () -> {
+                        com.nice.mm.runtime.host.HostEnvironment.requireCurrent(application, identity);
+                        return com.nice.mm.runtime.host.HostLocators.directory(identity);
+                    });
+            capabilities.register(com.nice.mm.runtime.host.HostDomains.DEX,
+                    () -> com.nice.mm.runtime.host.HostLocators.open(identity,
+                            () -> com.nice.mm.runtime.host.HostEnvironment.requireCurrent(application, identity)));
+            capabilities.register(com.nice.mm.runtime.host.HostDomains.HOME_BAR_RENDER,
+                    () -> new com.nice.mm.runtime.host.homebar.HomeBarRenderResources(cacheBytes, cacheEntries));
+            hostApplication = application;
+            hostIdentity = identity;
+        } catch (Exception | Error failure) {
+            hostInvalidated = true;
+            throw failure;
+        }
     }
     @Override public <T extends AutoCloseable> com.nice.mm.core.host.CapabilityLease<T> capability(
             com.nice.mm.core.host.CapabilityKey<T> key) throws Exception {
@@ -579,7 +611,10 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
             }
         };
     }
-    @Override public void close() {
+    @Override public synchronized void close() {
+        hostInvalidated = true;
+        hostIdentity = null;
+        hostApplication = null;
         recovery = null;
         try { capabilities.close(); } finally { try { tasks.close(); } finally { hooks.close(); } }
     }

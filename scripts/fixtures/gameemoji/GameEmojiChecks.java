@@ -291,10 +291,17 @@ public final class GameEmojiChecks {
     }
     private static Picker loadPicker(Session s, int expected) throws Exception {
         var picker = openPicker(s); picker.reply.send(LOAD, null); settle(s);
-        check(picker.codes.equals(List.of(ROSTER)) && picker.roster.keySet().equals(Set.of(LABELS, ALIASES)),
-                "Only display labels and aliases cross the bridge");
+        check(picker.codes.equals(List.of(ROSTER)) && picker.roster.keySet().equals(Set.of(LABELS, ALIASES, AVATARS)),
+                "Only display labels, aliases and avatar projections cross the bridge");
+        String[] avatars = picker.roster.getStringArray(AVATARS);
         check(picker.roster.getStringArray(LABELS).length == expected
-                && picker.roster.getStringArray(ALIASES).length == expected, "Complete projected roster size");
+                && picker.roster.getStringArray(ALIASES).length == expected
+                && validAvatars(avatars, expected), "Complete projected roster and valid avatar sizes");
+        List<String> members = MentionPolicy.completeRecipients(HostDirectory.memberIds, SELF);
+        check(members.size() == expected, "Projected avatar fixture recipient count");
+        for (int i = 0; i < expected; i++)
+            check(avatars[i].equals("https://example.invalid/avatar/" + members.get(i)),
+                    "Avatar projection preserves captured roster order");
         return picker;
     }
     static void memberSelections() throws Exception {

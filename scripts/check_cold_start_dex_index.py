@@ -49,6 +49,10 @@ with tempfile.TemporaryDirectory(prefix='nice-cold-dex-index-') as temp:
     host_method.parent.mkdir()
     host_method.write_text('package yl; public final class x0 { public boolean stop() { return true; } }\n')
     fixture = root / 'scripts/fixtures/coldstartdex/ColdStartDexIndexChecks.java'
-    subprocess.run(['javac', '--release', '17', '-cp', classpath, '-d', work, fixture, host_method], check=True)
+    production = list((root / 'core/src/main/java').rglob('*.java'))
+    production += [root / 'runtime/src/main/java/com/nice/mm/runtime/host' / name for name in
+                   ('ColdStartDexIndex.java', 'versions/v8078/HostBuildEvidence.java')]
+    subprocess.run(['javac', '--release', '17', '-cp', classpath, '-d', work,
+                    *map(str, production), fixture, host_method], check=True)
     subprocess.run(['java', '-cp', f'{work}:{classpath}', 'com.nice.mm.runtime.host.ColdStartDexIndexChecks',
                     args.host_apk.resolve(), *variants], check=True, timeout=30)

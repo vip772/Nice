@@ -104,7 +104,7 @@ public final class GroupLeaveReplyRuntime implements DeferredCleanup {
         this.application = app == null ? application : app;
         this.version = version;
         this.loader = Objects.requireNonNull(loader);
-        if (version != 3180L) throw new IllegalArgumentException("Group leave replies support host 3180 only");
+        com.nice.mm.core.host.versions.HostVersions.requireLegacyVersion(version);
 
         // Register deferred cache cleanup first, then this owner, then reserve before parsing any
         // JSON settings. Reverse ResourceScope close therefore stops this runtime before asking the

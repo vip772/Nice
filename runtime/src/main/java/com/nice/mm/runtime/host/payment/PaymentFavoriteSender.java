@@ -27,7 +27,7 @@ public final class PaymentFavoriteSender implements com.nice.mm.core.lifecycle.D
     private final PaymentVoiceSender voices;
     public PaymentFavoriteSender(FeatureContext owner, Context context, long version, ClassLoader loader, PaymentDirectory accountDirectory) throws Exception {
         HostEnvironment.requireWorker();
-        if (version != 3180L) throw new IllegalArgumentException("Payment favorite version unsupported");
+        com.nice.mm.core.host.versions.HostVersions.requireLegacyVersion(version);
         this.owner = owner;
         this.accountDirectory = java.util.Objects.requireNonNull(accountDirectory);
         Context app = context.getApplicationContext(); application = app == null ? context : app;

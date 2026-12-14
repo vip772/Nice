@@ -9,7 +9,7 @@ import com.nice.mm.runtime.host.HostEnvironment
 object MessageForwardInstaller {
     @JvmStatic fun install(context: FeatureContext, application: Application) {
         HostEnvironment.requireWorker()
-        check(application.packageName == "com.tencent.mm" && application.packageManager.getPackageInfo(application.packageName, 0).versionName == "8.0.78")
+        context.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS)
         // Account-not-ready must reach the registry before opening the disk owner, whose close is asynchronous.
         val massSendStorage = OfficialMassSendSender.loadStorage(ForwardTargets(context, application.classLoader))
         val host = ForwardHost(context, application)

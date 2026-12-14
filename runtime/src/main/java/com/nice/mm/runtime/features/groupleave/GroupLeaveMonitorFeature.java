@@ -16,9 +16,7 @@ public final class GroupLeaveMonitorFeature {
                 || feature.setting(GroupLeaveMonitorSettings.INVITE_DETAIL_ENABLE)
                 || feature.setting(GroupLeaveMonitorSettings.REPLY_ENABLE);
         if (!active) throw new IllegalStateException("Group leave monitor has no enabled behavior");
-        var host = HostEnvironment.capture(application);
-        if (!"com.tencent.mm".equals(host.process()) || host.version() != 3180L)
-            throw new IllegalStateException("Group leave monitor supports WeChat 3180 only");
+        feature.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS);
         new GroupLeaveMonitorRuntime(feature, application);
     }
 }

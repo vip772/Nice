@@ -51,3 +51,55 @@ with tempfile.TemporaryDirectory(prefix='nice-host-session-') as output:
     sources = list(directory.rglob('*.java')) + [root/'app/src/main/java/com/nice/mm/HostSession.java']
     subprocess.run(['javac', '--release', '17', '-d', output, *map(str, sources)], check=True)
     subprocess.run(['java', '-cp', output, 'SessionCheck'], check=True)
+
+# Recovery signals are a separate production owner; this test uses explicit lifecycle/Handler doubles.
+recovery_fixtures = {
+'android/os/Bundle.java': 'package android.os; public class Bundle {}',
+'android/os/Looper.java': 'package android.os; public class Looper { public static Looper getMainLooper(){return new Looper();} }',
+'android/os/Handler.java': '''package android.os; public class Handler {
+ public static int posted,pending; public Handler(Looper looper){}
+ public boolean postDelayed(Runnable task,long delay){posted++;pending++;return true;}
+ public void removeCallbacks(Runnable task){pending--;}
+}''',
+'android/app/Activity.java': 'package android.app; public class Activity {}',
+'android/app/Application.java': '''package android.app; public class Application {
+ public ActivityLifecycleCallbacks listener; public int registrations,removals;
+ public void registerActivityLifecycleCallbacks(ActivityLifecycleCallbacks value){listener=value;registrations++;}
+ public void unregisterActivityLifecycleCallbacks(ActivityLifecycleCallbacks value){if(listener==value)listener=null;removals++;}
+ public interface ActivityLifecycleCallbacks {
+ void onActivityCreated(Activity a,android.os.Bundle b);void onActivityStarted(Activity a);void onActivityResumed(Activity a);
+ void onActivityPaused(Activity a);void onActivityStopped(Activity a);void onActivitySaveInstanceState(Activity a,android.os.Bundle b);void onActivityDestroyed(Activity a);
+ }
+}''',
+'RecoveryResumeCheck.java': '''import android.app.*;import android.os.Handler;
+ import com.nice.mm.runtime.platform.HostRecoverySignals;
+ public final class RecoveryResumeCheck {
+ static void check(boolean value){if(!value)throw new AssertionError();}
+ public static void main(String[] args){
+  var app=new Application();int[] refresh={0},resumed={0};
+  var signals=HostRecoverySignals.open(app,()->false,()->false,()->refresh[0]++,()->resumed[0]++);
+  var activity=new Activity();
+  for(int i=0;i<20;i++){app.listener.onActivityResumed(activity);app.listener.onActivityPaused(activity);}
+  check(resumed[0]==20&&refresh[0]==0&&Handler.posted==0&&Handler.pending==0);
+  app.listener.onActivityResumed(activity);check(HostRecoverySignals.resumedActivity()==activity);
+  check(resumed[0]==21&&refresh[0]==0&&Handler.posted==0);
+  signals.close();signals.onActivityResumed(activity);
+  check(resumed[0]==21&&refresh[0]==0&&app.listener==null&&HostRecoverySignals.resumedActivity()==null);
+  var three=HostRecoverySignals.open(app,()->false,()->refresh[0]++);app.listener.onActivityResumed(activity);three.close();
+  var four=HostRecoverySignals.open(app,()->false,()->false,()->refresh[0]++);app.listener.onActivityResumed(activity);four.close();
+  check(refresh[0]==0&&Handler.posted==0&&Handler.pending==0&&app.registrations==3&&app.removals==3);
+  System.out.println("PASS: healthy resume invokes explicit resumed callback for 20 cycles, no refresh/timer/poll; closed callback isolation and legacy 3/4-argument opens retained");
+ }
+}''',
+}
+with tempfile.TemporaryDirectory(prefix='nice-recovery-resume-') as output:
+    directory = Path(output)
+    sources = []
+    for name, text in recovery_fixtures.items():
+        path = directory / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text + '\n')
+        sources.append(path)
+    sources.append(root / 'runtime/src/main/java/com/nice/mm/runtime/platform/HostRecoverySignals.java')
+    subprocess.run(['javac', '--release', '17', '-d', output, *map(str, sources)], check=True)
+    subprocess.run(['java', '-cp', output, 'RecoveryResumeCheck'], check=True)

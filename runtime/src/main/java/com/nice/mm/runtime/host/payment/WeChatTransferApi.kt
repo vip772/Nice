@@ -36,7 +36,7 @@ class WeChatTransferApi(
 
     init {
         HostEnvironment.requireWorker()
-        require(version == 3180L)
+        com.nice.mm.core.host.versions.HostVersions.requireLegacyVersion(version)
         val operation = Class.forName("com.tencent.mm.plugin.remittance.model.n0", false, loader)
         val operationTypes = arrayOf(String::class.java, String::class.java, Int::class.javaPrimitiveType!!,
             String::class.java, String::class.java, Int::class.javaPrimitiveType!!, String::class.java,

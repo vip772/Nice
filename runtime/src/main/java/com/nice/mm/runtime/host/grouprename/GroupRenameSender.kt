@@ -17,7 +17,7 @@ internal class GroupRenameSender(
     private val current: () -> Boolean,
     private val mentionName: (String, String) -> String,
 ) : AutoCloseable {
-    private val text = PaymentTextSender(feature, 3180L, loader)
+    private val text = PaymentTextSender(feature, feature.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS).versionCode(), loader)
     private val messageType = Class.forName("com.tencent.mm.opensdk.modelmsg.WXMediaMessage", false, loader)
     private val webType = Class.forName("com.tencent.mm.opensdk.modelmsg.WXWebpageObject", false, loader)
     private val messageConstructor = messageType.getDeclaredConstructor()

@@ -78,6 +78,6 @@ with tempfile.TemporaryDirectory(prefix="nice-group-count-lifecycle-") as temp:
     # The snapshot diagnostic is deliberately isolated from configuration failure handling.
     host_runtime = (ROOT / "runtime/src/main/java/com/nice/mm/runtime/HostRuntime.java").read_text()
     assert 'reportError("group_leave_monitor.cleanup"' in host_runtime
-    assert host_runtime.index('features.apply(configuration, version);') < host_runtime.index(
+    assert host_runtime.index('features.apply(configuration, environment);') < host_runtime.index(
         'reportError("group_leave_monitor.cleanup"')
     print("PASS HostRuntime applies the snapshot before reporting cleanup debt")

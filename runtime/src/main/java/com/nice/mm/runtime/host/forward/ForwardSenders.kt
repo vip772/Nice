@@ -11,8 +11,8 @@ import java.io.File
 
 /** Stateless native send adapters use this feature's generation and account, never another feature's switch. */
 internal class ForwardMessageSender(private val host: ForwardHost) {
-    private val text = PaymentTextSender(host.context, 3180, host.loader)
-    private val xml = PaymentXmlSender(host.context, 3180, host.loader)
+    private val text = PaymentTextSender(host.context, host.context.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS).versionCode(), host.loader)
+    private val xml = PaymentXmlSender(host.context, host.context.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS).versionCode(), host.loader)
     private val raw = host.targets.type("v51.r0").getDeclaredConstructor(String::class.java, String::class.java,
         Integer.TYPE, Integer.TYPE, java.lang.Long.TYPE, String::class.java).apply { isAccessible = true }
     fun sendText(talker: String, content: String): Boolean = host.sameAccount() && text.sendText(talker, content)
@@ -25,7 +25,7 @@ internal class ForwardMessageSender(private val host: ForwardHost) {
 }
 
 internal class ForwardMedia(private val host: ForwardHost) {
-    private val files by lazy { PaymentFileSender(host.context, 3180, host.loader) }
+    private val files by lazy { PaymentFileSender(host.context, host.context.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS).versionCode(), host.loader) }
     private val emoji by lazy { ForwardEmojis(host) }
     private val favorite by lazy { ForwardFavorites(host) }
     fun images() = host.images
@@ -117,7 +117,7 @@ internal class ForwardFavorites(private val host: ForwardHost) {
 }
 
 internal class ForwardEmojis(private val host: ForwardHost) {
-    private val sender = PaymentEmojiSender(host.context, 3180, host.loader)
+    private val sender = PaymentEmojiSender(host.context, host.context.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS).versionCode(), host.loader)
     private val service = host.targets.type("ph5.n0").getDeclaredMethod("c", Class::class.java).apply { isAccessible = true }
     private val feature = host.targets.type("com.tencent.mm.feature.emoji.b0")
     private val manager = feature.getDeclaredMethod("fj").apply { isAccessible = true }

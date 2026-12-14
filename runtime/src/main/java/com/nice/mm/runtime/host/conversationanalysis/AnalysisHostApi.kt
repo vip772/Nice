@@ -15,7 +15,7 @@ internal class AnalysisHostApi(
     internal val avatars by lazy { AnalysisAvatarLoader(this) }
     private val account = directory.account()
     private val imageSender =
-        PaymentImageSender(feature, application, 3180L, application.classLoader)
+        PaymentImageSender(feature, application, feature.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS).versionCode(), application.classLoader)
 
     fun requireWorker() {
         HostEnvironment.requireWorker()

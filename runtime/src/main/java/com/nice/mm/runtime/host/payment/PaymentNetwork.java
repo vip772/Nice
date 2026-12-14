@@ -16,7 +16,7 @@ public final class PaymentNetwork {
     private final Method send;
     public PaymentNetwork(FeatureContext context, long version, ClassLoader loader) throws Exception {
         HostEnvironment.requireWorker();
-        if (version != 3180L) throw new IllegalArgumentException("Payment network version unsupported");
+        com.nice.mm.core.host.versions.HostVersions.requireLegacyVersion(version);
         this.context = context;
         requestType = Class.forName("com.tencent.mm.modelbase.m1", false, loader);
         Class<?> queueType = Class.forName("com.tencent.mm.modelbase.r1", false, loader);

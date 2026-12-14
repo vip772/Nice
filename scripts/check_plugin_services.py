@@ -1,4 +1,8 @@
-"""Production broker and isolated worker lifecycle, deterministic Android doubles only."""
+"""Production broker and isolated worker lifecycle with explicit Android/host-identity doubles.
+
+HostEnvironment supplies a reviewed-profile fixture, not APK/loader recognition evidence;
+production capture and unknown-build refusal are covered by check_host_build.py separately.
+"""
 from pathlib import Path
 import subprocess,sys,tempfile
 from check_message_menu_grid import kotlin_environment
@@ -11,7 +15,10 @@ names=['PluginProtocol','PluginScript','IsolatedPluginService','PluginBrokerServ
 java=[*list((root/'core/src/main/java').rglob('*.java')),*list((root/'script-engine/src/main/java').rglob('*.java'))]
 java.extend(root/'runtime/src/main/java/com/nice/mm/runtime/plugin'/f'{name}.java' for name in names)
 java.append(root/'runtime/src/main/java/com/nice/mm/runtime/PlusMenuRowStamp.java')
-java.extend(root/'runtime/src/main/java/com/nice/mm/runtime/host'/f'{name}.java' for name in ['HostDirectory','RoomMemberNames','HostEnvironment','HostLocators','DexKitBackend','ColdStartDexIndex'])
+# HostEnvironment is the explicit reviewed-profile fixture below; keep the real
+# HostLocators admission and HostDirectory reflection/database adapter under test.
+java.extend(root/'runtime/src/main/java/com/nice/mm/runtime/host'/f'{name}.java' for name in ['HostDirectory','RoomMemberNames','HostLocators','DexKitBackend','ColdStartDexIndex'])
+java.append(root/'runtime/src/main/java/com/nice/mm/runtime/host/versions/v8078/HostBuildEvidence.java')
 java.extend(root/'runtime/src/main/java/com/nice/mm/runtime/config'/f'{name}.java'
             for name in ('ContactDirectoryProtocol', 'EmojiChoiceProtocol'))
 java.extend(root/'runtime/src/main/java/com/nice/mm/runtime/platform'/f'{name}.java' for name in ['HostRecoverySignals','MessageStorage'])

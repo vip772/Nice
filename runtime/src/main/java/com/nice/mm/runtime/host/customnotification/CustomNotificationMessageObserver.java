@@ -28,7 +28,7 @@ final class CustomNotificationMessageObserver {
     private final Field source;
     CustomNotificationMessageObserver(FeatureContext feature, ClassLoader loader, Consumer<Message> consume) throws Exception {
         this.feature = feature;
-        payloads = new PaymentMessagePayload(3180L, loader);
+        payloads = new PaymentMessagePayload(feature.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS).versionCode(), loader);
         resultClass = Class.forName("com.tencent.mm.modelbase.q0", false, loader);
         messageClass = Class.forName("com.tencent.mm.storage.e9", false, loader);
         stored = field(resultClass, "a", messageClass);

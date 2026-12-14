@@ -140,8 +140,7 @@ object SwipeQuoteInstaller {
     @JvmStatic
     fun install(context: FeatureContext, application: Application) {
         HostEnvironment.requireWorker()
-        check(application.packageName == "com.tencent.mm" &&
-            application.packageManager.getPackageInfo(application.packageName, 0).versionName == "8.0.78")
+        context.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS)
         val host = SwipeHost(context, application)
         context.own(host)
         val runtime = SwipeQuoteRuntime(context, host, host.resources) { _, failure ->

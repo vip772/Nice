@@ -20,7 +20,7 @@ public final class HalfScreenAlbumRuntime {
     private HalfScreenAlbumRuntime() { }
 
     public static void install(FeatureContext context, Application application) throws Exception {
-        MediaBindings.requireHost(application);
+        MediaBindings.requireHost(context);
         ClassLoader loader = application.getClassLoader();
         Class<?> fragment = MediaBindings.type(loader, "androidx.fragment.app.Fragment");
         Class<?> launcher = MediaBindings.type(loader, "hc5.l");

@@ -67,9 +67,7 @@ public final class GroupLeaveMonitorRuntime implements AutoCloseable, DeferredCl
         this.feature = java.util.Objects.requireNonNull(feature);
         this.application = java.util.Objects.requireNonNull(application);
         loader = application.getClassLoader();
-        var host = HostEnvironment.capture(application);
-        if (!"com.tencent.mm".equals(host.process()) || host.version() != 3180L)
-            throw new IllegalStateException("Group leave monitor host version unsupported");
+        var profile = feature.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS);
         queueCache = feature.<String, GroupLeaveMonitorRuntime>cache(this);
         feature.own(this); // reverse cleanup closes the owner before its deferred cache wrapper
         long reservation = COORDINATOR_RESERVATION_BYTES;
@@ -85,7 +83,7 @@ public final class GroupLeaveMonitorRuntime implements AutoCloseable, DeferredCl
         notice = new GroupLeaveNoticeRuntime(feature, application);
         if (feature.setting(GroupLeaveMonitorSettings.REPLY_ENABLE)) {
             Map<String, Object> canonical = canonicalConfiguration(feature);
-            reply = new GroupLeaveReplyRuntime(feature, application, host.version(), loader, canonical,
+            reply = new GroupLeaveReplyRuntime(feature, application, profile.versionCode(), loader, canonical,
                     this::resolveMemberInfo, feature::report);
         } else reply = null;
         membership = new GroupLeaveMembershipRuntime(feature, this);
@@ -103,7 +101,7 @@ public final class GroupLeaveMonitorRuntime implements AutoCloseable, DeferredCl
     }
 
     private void installInviteMessages() throws Exception {
-        PaymentMessagePayload payloads = new PaymentMessagePayload(3180L, loader);
+        PaymentMessagePayload payloads = new PaymentMessagePayload(feature.hostProfile().versionCode(), loader);
         feature.modify(payloads.resultEntryPoint(), call -> {
             Object result = call.proceed();
             if (result != null && feature.isActive()) {

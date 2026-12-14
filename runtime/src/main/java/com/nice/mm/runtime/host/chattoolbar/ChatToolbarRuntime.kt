@@ -129,7 +129,7 @@ class ChatToolbarRuntime private constructor(
         chatExtra = nativeMethod(fragmentType, "getStringExtra", String::class.java, String::class.java)
         launcherFragment = nativeMethod(launcherType, "getCurrentFragmet", Class.forName("com.tencent.mm.ui.MMFragment", false, loader))
         activityFragment = nativeMethod(chattingActivityType, "o7", fragmentType)
-        textSender = PaymentTextSender(feature, HOST_VERSION, loader)
+        textSender = PaymentTextSender(feature, feature.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS).versionCode(), loader)
         for (parameters in listOf(
             arrayOf(Context::class.java, AttributeSet::class.java),
             arrayOf(Context::class.java, AttributeSet::class.java, Integer.TYPE),
@@ -1037,7 +1037,6 @@ class ChatToolbarRuntime private constructor(
         const val MAX_CALLBACKS = MAX_BINDINGS * 3 + 8
         // Admission weight: config/parsed replies + bounded native/action/UI ledgers + retained cleanup debt.
         const val STATE_BYTES = 8L * 1024 * 1024
-        private const val HOST_VERSION = 3180L
         private const val CHAT_FOOTER_CLASS = "com.tencent.mm.pluginsdk.ui.chat.ChatFooter"
         private const val APP_PANEL_CLASS = "com.tencent.mm.pluginsdk.ui.chat.AppPanel"
         private const val CHAT_PACKAGE = "com.tencent.mm.pluginsdk.ui.chat"

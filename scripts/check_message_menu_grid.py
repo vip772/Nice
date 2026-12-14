@@ -168,7 +168,7 @@ def static_checks():
     registry = (CORE / 'com/nice/mm/core/feature/FeatureRegistry.java').read_text()
     assert 'MessageMenuGridSettings.ID' in registry, 'Numeric options should preserve the source owner generation'
     host = (RUNTIME / 'HostRuntime.java').read_text()
-    activation = host.index('features.apply(configuration, version);')
+    activation = host.index('features.apply(configuration, environment);')
     update = host.index('MessageMenuGridRuntime.configure(configuration);')
     assert activation < update < host.index('paymentEpoch = nextPaymentEpoch;'), 'Apply next-menu configuration after activation'
     sources = list((RUNTIME / 'host/menugrid').glob('*.kt')) + list((RUNTIME / 'features/menugrid').glob('*'))

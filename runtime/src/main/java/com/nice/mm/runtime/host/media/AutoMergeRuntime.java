@@ -17,7 +17,7 @@ public final class AutoMergeRuntime {
                            Field state, Field adapter, Field media, Field paths, Method type, Field path) { }
     private AutoMergeRuntime() { }
     public static void install(FeatureContext context, Application application) throws Exception {
-        MediaBindings.requireHost(application);
+        MediaBindings.requireHost(context);
         Binding[] bindings = {resolve(application.getClassLoader(), false), resolve(application.getClassLoader(), true)};
         AtomicBoolean reported = new AtomicBoolean();
         for (Binding binding : bindings) context.modify(binding.refresh(), call -> {

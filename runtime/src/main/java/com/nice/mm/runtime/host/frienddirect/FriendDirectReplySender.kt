@@ -55,9 +55,10 @@ class FriendDirectReplySender(
     }
 
     private val app = application.applicationContext ?: application
-    private val textSender = PaymentTextSender(feature, HOST_VERSION, loader)
-    private val imageSender = PaymentImageSender(feature, app, HOST_VERSION, loader)
-    private val videoSender = PaymentVideoSender(feature, app, HOST_VERSION, loader)
+    private val profile = feature.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS)
+    private val textSender = PaymentTextSender(feature, profile.versionCode(), loader)
+    private val imageSender = PaymentImageSender(feature, app, profile.versionCode(), loader)
+    private val videoSender = PaymentVideoSender(feature, app, profile.versionCode(), loader)
     private val directory = File(app.filesDir, DIRECTORY_NAME)
     private val attachments = IdentityHashMap<Attachment, State>()
     private val cleanupFiles = LinkedHashMap<String, CleanupFile>()
@@ -432,7 +433,6 @@ class FriendDirectReplySender(
 
     companion object {
         const val MAX_TEXT_CHARS = 4096
-        private const val HOST_VERSION = 3180L
         private const val MAX_ID_CHARS = 512
         private const val MAX_LABEL_CHARS = 80
         private const val MAX_MIME_CHARS = 128

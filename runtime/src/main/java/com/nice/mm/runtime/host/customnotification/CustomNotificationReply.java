@@ -14,8 +14,9 @@ final class CustomNotificationReply {
     CustomNotificationReply(FeatureContext feature, ClassLoader loader, CustomNotificationAccount account,
                             CustomNotificationMessageObserver messages) throws Exception {
         this.account = account; this.messages = messages;
-        text = new PaymentTextSender(feature, 3180, loader);
-        xml = new PaymentXmlSender(feature, 3180, loader);
+        var profile = feature.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS);
+        text = new PaymentTextSender(feature, profile.versionCode(), loader);
+        xml = new PaymentXmlSender(feature, profile.versionCode(), loader);
     }
     boolean send(CustomNotificationDelivery.Action action, String reply, java.util.function.BooleanSupplier current) throws Exception {
         account.verify();

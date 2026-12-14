@@ -67,6 +67,6 @@ with tempfile.TemporaryDirectory(prefix='nice-payment-network-') as tmp:
  path=Path(tmp);sources=[]
  for name,text in fixtures.items():
   p=path/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text);sources.append(p)
- sources.extend(root/name for name in ('runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentNetwork.java','runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentTextSender.java','core/src/main/java/com/nice/mm/core/host/HostReflection.java'))
+ sources.extend(root/name for name in ('runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentNetwork.java','runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentTextSender.java','core/src/main/java/com/nice/mm/core/host/HostReflection.java','core/src/main/java/com/nice/mm/core/host/versions/HostVersions.java'))
  subprocess.run(['javac','--release','17','-Xlint:all','-Werror','-d',tmp,*map(str,sources)],check=True)
  subprocess.run(['java','-cp',tmp,'NetworkChecks'],check=True)

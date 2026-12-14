@@ -86,15 +86,19 @@ public final class BalanceCoexistenceChecks {
         void apply() throws Exception { for(int pass=0;pass<3;pass++){ registry.apply(values, 3180);awaitTasks();Handler.drain();Thread.sleep(2); } }
         void awaitTasks() throws Exception {
             var shared = (com.nice.mm.core.lifecycle.SharedTasks) field(services, RuntimeServices.class, "tasks");
+            var swipeCleanup = (com.nice.mm.core.lifecycle.SharedTasks) field(null,
+                    Class.forName("com.nice.mm.runtime.host.swipe.SwipeFiles"), "CLEANUP");
             long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(3);
             while (true) {
-                java.util.List<com.nice.mm.core.lifecycle.TaskOwner> owners;
-                synchronized (shared) {
-                    var map = (Map<?, ?>) field(shared, shared.getClass(), "owners");
-                    owners = map.values().stream().map(value -> (com.nice.mm.core.lifecycle.TaskOwner) value).toList();
+                java.util.List<com.nice.mm.core.lifecycle.TaskOwner> owners = new ArrayList<>();
+                // SwipeFiles owns a separate cleanup lane. Its real exit precedes the
+                // next apply retry; general feature-task idleness alone is insufficient.
+                for (var pool : List.of(shared, swipeCleanup)) synchronized (pool) {
+                    var map = (Map<?, ?>) field(pool, pool.getClass(), "owners");
+                    owners.addAll(map.values().stream().map(value -> (com.nice.mm.core.lifecycle.TaskOwner) value).toList());
                 }
                 if (owners.stream().allMatch(owner -> owner.size() == 0)) return;
-                check(System.nanoTime() < deadline, "Startup fixture work must actually exit");
+                check(System.nanoTime() < deadline, "Startup and swipe cleanup fixture work must actually exit");
                 Thread.sleep(1);
             }
         }

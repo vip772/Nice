@@ -849,8 +849,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
 
     /** 8.0.78 F0 posts v5: account status -> V1 -> preference visibility + notify. */
     private fun installDiscoverStatusBeforeDraw(): Boolean {
-        val version = runCatching { "8.0.78" }.getOrNull()
-        if (version != "8.0.78") return false
+        context.feature.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS)
         val loader = context.hostClassLoader()
         val taskClass = KavaReflector.loadClass("com.tencent.mm.ui.v5", loader) ?: return false
         if (!Runnable::class.java.isAssignableFrom(taskClass)) return false
@@ -1010,7 +1009,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
 
     /** 8.0.78 onDraw reads o after super.onDraw, then paints the taskbar backup footer. */
     private fun installConversationPullDownShadeHook(clazz: Class<*>?): Boolean {
-        if (chatChromeVersionName() != "8.0.78" || clazz == null) return false
+        if (!hasChatChromeContract() || clazz == null) return false
         val draw =
             KavaReflector.findDeclaredMethod(clazz, "onDraw", Canvas::class.java)?.takeIf {
                 it.returnType == Void.TYPE
@@ -3813,7 +3812,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                                         BackgroundBeautySettings.DEFAULT_ENABLE,
                                     ) &&
                                     hasBackgroundImage(BackgroundBeautySettings.Slot.CHAT) &&
-                                    chatChromeVersionName() == "8.0.78"
+                                    hasChatChromeContract()
                             if (enabled) state.inputUnderlay.apply(scroll)
                             else state.inputUnderlay.restore(scroll)
                         } catch (e: Throwable) {
@@ -3945,17 +3944,10 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         return best
     }
 
-    // APK versionName is stable for this runtime. current() rebuilds the full
-    // patch fingerprint, so keep it out of per-layout compatibility checks.
-    // Missing startup values are retried; no public version API policy changes.
-    private var chatChromeVersionName: String? = null
-
-    private fun chatChromeVersionName(): String? {
-        chatChromeVersionName?.let {
-            return it
-        }
-        return "8.0.78"?.takeIf { it.isNotBlank() }?.also { chatChromeVersionName = it }
-    }
+    // The control worker validates the build before installation; render callbacks only read
+    // the generation's immutable capability snapshot and never touch package/DEX metadata.
+    private fun hasChatChromeContract(): Boolean =
+        context.feature.supports(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS)
 
     private fun applyChatChromeRoot(state: HostState, root: View) {
         val layout =
@@ -3989,7 +3981,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         applySpeechSurfaces(state, layout ?: root)
         applyChatVoiceSurfaces(state, layout ?: root)
         applyChatFooterTransparency(state, layout ?: root)
-        if (chatChromeVersionName() == "8.0.78") {
+        if (hasChatChromeContract()) {
             val scroll =
                 findVisibleDescendant(layout ?: root, ChatInputMessageUnderlay.SCROLL) as? ViewGroup
             if (scroll != null)

@@ -9,7 +9,8 @@ public final class FeatureStatusDisplay {
         String feedback = switch (hostState == null ? "" : hostState) {
             case "DISABLED" -> "已停用";
             case "FAILED" -> "安装或清理失败";
-            case "UNSUPPORTED" -> "当前微信版本或进程不支持";
+            case "UNSUPPORTED" -> "当前微信构建、进程或必需能力不支持";
+            case "PARTIAL" -> "部分能力不可用";
             default -> null;
         };
         if (feedback == null) return configuredEnabled ? null : title + "：配置已关闭";

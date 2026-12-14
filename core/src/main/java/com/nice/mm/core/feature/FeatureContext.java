@@ -17,11 +17,18 @@ public final class FeatureContext {
     private final FeatureController.Session session;
     private final FeatureResources resources;
     private final Consumer<Throwable> errors;
+    private final FeatureEnvironment environment;
     private TaskOwner tasks;
 
     FeatureContext(FeatureDefinition definition, Map<String, Object> configuration,
                    FeatureController.Session session, FeatureResources resources, Consumer<Throwable> errors) {
+        this(definition, configuration, session, resources, errors, FeatureEnvironment.legacyCompatibility());
+    }
+    FeatureContext(FeatureDefinition definition, Map<String, Object> configuration,
+                   FeatureController.Session session, FeatureResources resources, Consumer<Throwable> errors,
+                   FeatureEnvironment environment) {
         this.definition = definition;
+        this.environment = Objects.requireNonNull(environment);
         this.configuration = Map.copyOf(configuration);
         this.session = session;
         this.resources = resources;
@@ -93,6 +100,15 @@ public final class FeatureContext {
         }
     }
 
+    public com.nice.mm.core.host.HostProfile hostProfile() { requireActive(); return environment.profile(); }
+    public boolean supports(com.nice.mm.core.host.HostCapability capability) {
+        requireActive();
+        return environment.supports(capability);
+    }
+    public com.nice.mm.core.host.HostProfile requireHostCapability(com.nice.mm.core.host.HostCapability capability) {
+        if (!supports(capability)) throw new UnsupportedOperationException("Required host capability unavailable: " + capability.id());
+        return environment.profile();
+    }
     public String moduleApkPath() { requireActive(); return resources.moduleApkPath(); }
     public String id() { return definition.id(); }
     public boolean isActive() { return session.isActive(); }

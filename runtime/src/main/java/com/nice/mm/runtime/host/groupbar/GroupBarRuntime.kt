@@ -119,9 +119,7 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
 
     fun install(): Boolean {
         try {
-            val host = context.hostContext()
-            if (host.packageManager.getPackageInfo(host.packageName, 0).versionName != "8.0.78")
-                return true
+            context.feature.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS)
             val loader = context.hostClassLoader()
             fun type(name: String) = Class.forName(name, false, loader)
             val list = type("com.tencent.mm.ui.conversation.ConversationListView")

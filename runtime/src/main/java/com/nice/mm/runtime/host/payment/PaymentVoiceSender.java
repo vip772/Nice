@@ -19,7 +19,7 @@ public final class PaymentVoiceSender {
     private final Constructor<?> normalUpload, cdnUpload;
     public PaymentVoiceSender(FeatureContext owner, android.content.Context context, long version, ClassLoader loader) throws Exception {
         HostEnvironment.requireWorker();
-        if (version != 3180L) throw new IllegalArgumentException("Payment voice version unsupported");
+        com.nice.mm.core.host.versions.HostVersions.requireLegacyVersion(version);
         this.owner = owner; codec = new PaymentVoiceCodec(owner, context); network = new PaymentNetwork(owner, version, loader);
         Class<?> logic = Class.forName("v61.d1", false, loader);
         start = logic.getDeclaredMethod("h", String.class, String.class);

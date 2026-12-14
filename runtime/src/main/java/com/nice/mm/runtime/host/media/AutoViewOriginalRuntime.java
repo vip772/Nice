@@ -66,7 +66,7 @@ public final class AutoViewOriginalRuntime implements DeferredCleanup {
         context.<String, AutoViewOriginalRuntime>cache().put("original-page-state", this, 64 * 1024);
     }
     public static void install(FeatureContext context, Application application) throws Exception {
-        MediaBindings.requireHost(application);
+        MediaBindings.requireHost(context);
         AutoViewOriginalRuntime runtime = new AutoViewOriginalRuntime(context, application);
         context.own(runtime);
         Class<?> page = runtime.pager.getDeclaringClass();

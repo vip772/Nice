@@ -13,6 +13,7 @@ from balance_coexistence_fixtures import extend as balance_extend
 from profile_extension_fixtures import extend as profile_extend
 from message_details_fixtures import extend as message_extend
 from media_feature_fixtures import extend as media_extend
+from sdk_validation import load_sdk
 from half_album_fixtures import extend as half_album_extend
 
 root = Path(__file__).resolve().parents[1]
@@ -28,8 +29,13 @@ fixtures = half_album_extend(media_extend(message_extend(profile_extend(balance_
 java, kotlin, libs, deps = (namespace[key] for key in ('java', 'kotlin', 'libs', 'deps'))
 
 def run(work):
-    sdk = work / 'sdk'
-    if not os.environ.get('NICE_MEDIA_FIXTURE_ONLY'):
+    retained = os.environ.get('NICE_MEDIA_SDK_CLASSES')
+    if retained:
+        sdk, classpath_dependencies = load_sdk(retained)
+    else:
+        sdk = work / 'sdk'
+        classpath_dependencies = deps
+    if not retained and not os.environ.get('NICE_MEDIA_FIXTURE_ONLY'):
         if sdk.exists():
             shutil.rmtree(sdk)
         sdk.mkdir(parents=True)
@@ -40,7 +46,7 @@ def run(work):
                         *map(str, kotlin), *map(str, java)], check=True)
         subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(sdk), *map(str, java)], check=True)
         print('PASS current complete core/runtime/script-engine SDK/API102 compilation', flush=True)
-    cp = ':'.join(map(str, [work, sdk, *deps]))
+    cp = ':'.join(map(str, [work, sdk, *classpath_dependencies]))
     xml = next(Path('/root/.gradle/caches/modules-2/files-2.1/net.sf.kxml/kxml2/2.3.0').glob('*/*.jar'))
     cp = str(xml) + ':' + cp
     paths = []

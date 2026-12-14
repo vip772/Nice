@@ -11,7 +11,20 @@ import java.util.Set;
 public record FeatureDefinition(String id, String title, String keywords, String route,
                                 SettingKey<Boolean> enabled, List<SettingKey<?>> settings,
                                 Set<String> processes, Set<Long> versions, int resourceLimit,
-                                List<SettingKey<Boolean>> activationSwitches, FeatureBudget budget, FeatureCategory category) {
+                                List<SettingKey<Boolean>> activationSwitches, FeatureBudget budget, FeatureCategory category,
+                                FeatureRequirements requirements) {
+    /** Source-compatible constructor for existing fixtures and metadata builders. */
+    public FeatureDefinition(String id, String title, String keywords, String route,
+                             SettingKey<Boolean> enabled, List<SettingKey<?>> settings,
+                             Set<String> processes, Set<Long> versions, int resourceLimit,
+                             List<SettingKey<Boolean>> activationSwitches, FeatureBudget budget, FeatureCategory category) {
+        this(id, title, keywords, route, enabled, settings, processes, versions, resourceLimit,
+                activationSwitches, budget, category, FeatureRequirements.UNDECLARED);
+    }
+    public FeatureDefinition withRequirements(FeatureRequirements next) {
+        return new FeatureDefinition(id, title, keywords, route, enabled, settings, processes, versions,
+                resourceLimit, activationSwitches, budget, category, Objects.requireNonNull(next));
+    }
     public FeatureDefinition(String id, String title, String keywords, String route,
                              SettingKey<Boolean> enabled, List<SettingKey<?>> settings,
                              Set<String> processes, Set<Long> versions, int resourceLimit) {
@@ -51,6 +64,7 @@ public record FeatureDefinition(String id, String title, String keywords, String
                 activationSwitches, budget, Objects.requireNonNull(category));
     }
     public FeatureDefinition {
+        Objects.requireNonNull(requirements);
         Objects.requireNonNull(budget);
         Objects.requireNonNull(id);
         Objects.requireNonNull(title);

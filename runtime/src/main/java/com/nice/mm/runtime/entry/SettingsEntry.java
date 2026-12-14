@@ -105,6 +105,11 @@ public final class SettingsEntry implements AutoCloseable {
         Class<?> proxy = ProxyBuilder.forClass(jumpItem).parentClassLoader(loader).dexCache(cache)
                 .constructorArgTypes(activity).buildProxyClass();
         java.lang.reflect.InvocationHandler handler = (instance, method, args) -> {
+            if (owner.closed) {
+                if (!Modifier.isAbstract(method.getModifiers()))
+                    return ProxyBuilder.callSuper(instance, method, args == null ? new Object[0] : args);
+                return inactiveValue(method.getReturnType());
+            }
             switch (method.getName()) {
                 case "M7": return KEY;
                 case "O7": return "Nice";
@@ -128,7 +133,7 @@ public final class SettingsEntry implements AutoCloseable {
         own(scope, api.hook(constructor).setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
                 .intercept(chain -> {
                     Object result = chain.proceed();
-                    ProxyBuilder.setInvocationHandler(chain.getThisObject(), handler);
+                    if (!owner.closed) ProxyBuilder.setInvocationHandler(chain.getThisObject(), handler);
                     return result;
                 }));
         own(scope, api.hook(personalLocation).setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
@@ -165,6 +170,7 @@ public final class SettingsEntry implements AutoCloseable {
                         HashMap<String, Object> original = (HashMap<String, Object>) result;
                         HashMap<String, Object> patched = new HashMap<>(original);
                         Object instance = constructor.newInstance(chain.getArg(0));
+                        if (owner.closed) return result;
                         ProxyBuilder.setInvocationHandler(instance, handler);
                         patched.put(KEY, instance);
                         return patched;
@@ -208,6 +214,18 @@ public final class SettingsEntry implements AutoCloseable {
         String id = android.net.Uri.decode(suffix);
         return com.nice.mm.core.feature.CustomFriendAvatarSettings.validId(id)
                 && android.net.Uri.encode(id).equals(suffix);
+    }
+    /** An abstract host contract has no native implementation to resume after this owner closes. */
+    private static Object inactiveValue(Class<?> type) {
+        if (type == boolean.class) return false;
+        if (type == byte.class) return (byte) 0;
+        if (type == short.class) return (short) 0;
+        if (type == char.class) return '\0';
+        if (type == int.class) return 0;
+        if (type == long.class) return 0L;
+        if (type == float.class) return 0F;
+        if (type == double.class) return 0D;
+        return null; // references and void
     }
     private static void own(ResourceScope scope, XposedInterface.HookHandle handle) {
         if (!scope.own(handle::unhook)) throw new IllegalStateException("Entry hook rejected");

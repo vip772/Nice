@@ -286,8 +286,9 @@ class AutoTransferFeature private constructor(
         private const val HANDLED_CLEANUP_INTERVAL_NANOS = 60 * 1_000_000_000L
         private const val TRANSFER_FRESHNESS_MS = 2 * 60 * 1000L
         @JvmStatic fun install(feature: FeatureContext, application: Application) {
+            feature.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS)
             val host = HostEnvironment.capture(application)
-            check(host.process() == "com.tencent.mm" && host.version() == 3180L &&
+            check(host.process() == "com.tencent.mm" &&
                 feature.setting(com.nice.mm.core.feature.AutoTransferSettings.ENABLED))
             AutoTransferFeature(feature, application, host.version(), host.loader())
         }

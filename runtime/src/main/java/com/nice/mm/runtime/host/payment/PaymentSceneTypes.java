@@ -14,7 +14,7 @@ public final class PaymentSceneTypes {
     private final Scene open;
     private final Scene unionOpen;
     public PaymentSceneTypes(long version, ClassLoader loader) throws ReflectiveOperationException {
-        if (version != 3180L) throw new IllegalArgumentException("Payment scene version unsupported");
+        com.nice.mm.core.host.versions.HostVersions.requireLegacyVersion(version);
         receive = resolve(loader, "n6", int.class, int.class, String.class, String.class, int.class, String.class, String.class);
         unionReceive = resolve(loader, "o6", int.class, int.class, String.class, String.class, int.class, String.class);
         open = resolve(loader, "h6", int.class, int.class, String.class, String.class, String.class, String.class, String.class, String.class, String.class, String.class);

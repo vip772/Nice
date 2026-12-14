@@ -4,13 +4,15 @@ import com.nice.mm.core.host.HostIdentity;
 public final class HostLocators {
     private HostLocators() { }
     public static HostDirectory directory(HostIdentity identity) throws Exception {
-        if (identity.version() != 3180L || !identity.process().equals("com.tencent.mm"))
+        if (!identity.profile().recognized() || !identity.process().equals("com.tencent.mm"))
             throw new UnsupportedOperationException("Directory version unsupported");
         return new HostDirectory(identity.loader());
     }
-    public static DexLocator open(HostIdentity identity) {
+    public static DexLocator open(HostIdentity identity, Runnable requireCurrent) {
         HostEnvironment.requireWorker();
+        if (!identity.profile().recognized()) throw new UnsupportedOperationException("DEX build unsupported");
+        requireCurrent.run();
         return new DexLocator(identity, ColdStartDexIndex.select(identity, DexKitBackend::new),
-                HostEnvironment::requireWorker, 128);
+                HostEnvironment::requireWorker, 128, requireCurrent);
     }
 }
