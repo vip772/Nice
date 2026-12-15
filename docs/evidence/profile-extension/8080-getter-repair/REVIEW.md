@@ -28,5 +28,6 @@
 - `NICE_GROUP_SDK=/tmp/nice-wechat8080-sdk-final/runtime python3 -B scripts/check_profile_extension_8080.py --manifest` 退出 0。脚本分别以 3180、3220 正式能力清单环境编译当前资料页生产安装器并运行 JVM 边界；两版均覆盖五项独立安装、头部身份／行刷新和关闭、资料数据路径、资源容量与失败清理。3220 测试夹具只在 `lm.f2` 提供 `a1()`，没有 `b1()`。这是明确宿主／Android／原生Hook替身，不是微信设备验收。
 - 定向编译首次暴露新版夹具的服务接口转换仍匹配旧 `Object` 返回声明；按共用夹具真实的 `lp0.a` 声明修正后，3180 与 3220 最终均退出 0。`python3 -B -m py_compile scripts/check_profile_extension_8080.py` 与 `git diff --check` 均退出 0。
 - `python3 -B scripts/check_project.py` 退出 0（JDK 17），项目源码守卫、宿主版本／能力与核心配置／生命周期回归通过。
-- 本轮未运行完整 Nice SDK/API102/Compose 重编译、Gradle、Android/R8 或构建 APK。
-- 源码根因和目标合同已核实，微信 ART 上的 Hook 安装、资料页真实显示／回填及新版设备验收仍待复测。当前证据不能证明所有资料数据路径均在实机通过。
+- 用户随后反馈：微信 8.0.80（3220）资料页扩展实机验证成功。本记录登记该用户验收结果；设备型号、逐项开关组合和场景覆盖未提供，不作扩展推断。
+- 本轮未运行完整 Nice SDK/API102/Compose 重编译、Gradle、Android/R8 或构建 APK；也没有至少 60 分钟的同条件性能数据。
+- 源码根因和目标合同已核实，实机成功以用户反馈为依据；未提供的其它功能、设备、构建和长期性能范围仍按各自证据状态记录。

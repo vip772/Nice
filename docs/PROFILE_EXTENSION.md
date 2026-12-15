@@ -37,6 +37,8 @@ Nice 自有文件存储替代 pl 的 Hchat SharedPreferences，以满足项目�
 
 资源预算、完整目标与首次兼容证据见[原审查记录](evidence/profile-extension/REVIEW.md)；1.0.42修复依据见[修复审查](evidence/profile-extension/repair/REVIEW.md)，8.0.80头部 getter 故障与修复见[本轮审查](evidence/profile-extension/8080-getter-repair/REVIEW.md)，本地检查回执见[历史检查记录](evidence/profile-extension/repair/checks.json)。本地 SDK/API102/Compose 与 JVM 回归不代表 Android/R8 或真实微信验收，不能据此承诺零掉帧或内存收益。
 
+用户随后反馈 8.0.80（3220）资料页扩展实机验证成功；具体设备、逐项开关组合及长期性能测量未提供。范围见[8.0.80头部修复审查](evidence/profile-extension/8080-getter-repair/REVIEW.md)。
+
 ## 集中实机验收
 
 用户对1.0.41的实机反馈为微信ID成功，添加时间、实名尾字、进群时间、邀请人四项不生效。1.0.42四项复测0/4，不能把本地回归计为手机修复通过。由用户统一操作手机：
