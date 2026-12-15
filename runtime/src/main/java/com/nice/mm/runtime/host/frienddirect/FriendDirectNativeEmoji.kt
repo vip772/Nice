@@ -9,6 +9,7 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import com.nice.mm.core.feature.FeatureContext
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.host.HostReflection
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.runtime.host.HostEnvironment
@@ -19,13 +20,13 @@ import java.lang.reflect.Proxy
 import java.util.function.BooleanSupplier
 
 /**
- * 3180's own independently constructed SmileyPanel. No ChatFooter, listener borrowing, Hook or replay.
+ * Independent SmileyPanel for the selected host. No ChatFooter, listener borrowing, Hook or replay.
  * The runtime aggregates this owner into its existing main-thread cleanup and single worker slot.
  * One panel (including failed cleanup) and one selected native object may be retained at a time.
  */
 internal class FriendDirectNativeEmoji(
     private val feature: FeatureContext,
-    version: Long,
+    profile: HostProfile,
     private val loader: ClassLoader,
     private val store: FriendDirectStore,
 ) : DeferredCleanup {
@@ -86,14 +87,18 @@ internal class FriendDirectNativeEmoji(
 
     init {
         HostEnvironment.requireWorker()
-        com.nice.mm.core.host.versions.HostVersions.requireLegacyVersion(version)
+        val modern = when (profile) {
+            HostProfile.V8078_3180 -> false
+            HostProfile.V8080_3220 -> true
+            else -> error("Unsupported emoji panel profile")
+        }
         panelType = Class.forName("com.tencent.mm.view.SmileyPanelImpl", false, loader)
         val footer = Class.forName("com.tencent.mm.pluginsdk.ui.ChatFooterPanel", false, loader)
         check(View::class.java.isAssignableFrom(panelType) && footer.isAssignableFrom(panelType))
         infoType = Class.forName("com.tencent.mm.api.IEmojiInfo", false, loader)
         emojiType = Class.forName("com.tencent.mm.storage.emotion.EmojiInfo", false, loader)
-        selectType = Class.forName("com.tencent.mm.pluginsdk.ui.chat.hg", false, loader)
-        val baseSelect = Class.forName("com.tencent.mm.pluginsdk.ui.chat.g7", false, loader)
+        selectType = Class.forName(if (modern) "com.tencent.mm.pluginsdk.ui.chat.xf" else "com.tencent.mm.pluginsdk.ui.chat.hg", false, loader)
+        val baseSelect = Class.forName(if (modern) "com.tencent.mm.pluginsdk.ui.chat.y6" else "com.tencent.mm.pluginsdk.ui.chat.g7", false, loader)
         textType = Class.forName("com.tencent.mm.pluginsdk.ui.k0", false, loader)
         check(infoType.isInterface && selectType.isInterface && textType.isInterface && baseSelect.isAssignableFrom(selectType))
         instance(selectType, "a", Void.TYPE, Boolean::class.javaPrimitiveType!!, Int::class.javaPrimitiveType!!)
@@ -120,18 +125,20 @@ internal class FriendDirectNativeEmoji(
         md5 = instance(infoType, "getMd5", String::class.java)
         name = instance(infoType, "getName", String::class.java)
         panelManager = panelType.getDeclaredField("f").apply { isAccessible = true }
-        searchDialog = panelManager.type.getDeclaredField("F").apply { isAccessible = true }
+        searchDialog = panelManager.type.getDeclaredField(if (modern) "G" else "F").apply { isAccessible = true }
         check(Dialog::class.java.isAssignableFrom(searchDialog.type))
         destroyedFlag = panelType.getDeclaredField("h").apply { isAccessible = true }
         check(destroyedFlag.type == Boolean::class.javaPrimitiveType && !Modifier.isStatic(destroyedFlag.modifiers))
         featureType = Class.forName("com.tencent.mm.feature.emoji.b0", false, loader)
-        service = HostReflection.findMethod(Class.forName("ph5.n0", false, loader), "c", Class::class.java)
+        service = HostReflection.findMethod(Class.forName(if (modern) "fi5.n0" else "ph5.n0", false, loader), "c", Class::class.java)
         check(Modifier.isStatic(service.modifiers))
-        manager = instance(featureType, "fj", Class.forName("b72.h", false, loader))
-        nativeSend = instance(manager.returnType, "Y", Void.TYPE, String::class.java, emojiType,
-            Class.forName("com.tencent.mm.storage.e9", false, loader), Class.forName("p95.d", false, loader), Int::class.javaPrimitiveType!!)
-        messages = MessageStorage(loader)
-        table = instance(Class.forName("com.tencent.mm.storage.f9", false, loader), "Za", String::class.java, String::class.java)
+        manager = instance(featureType, if (modern) "Ij" else "fj", Class.forName(if (modern) "i82.h" else "b72.h", false, loader))
+        nativeSend = instance(manager.returnType, if (modern) "Z" else "Y", Void.TYPE, String::class.java, emojiType,
+            Class.forName(if (modern) "com.tencent.mm.storage.f9" else "com.tencent.mm.storage.e9", false, loader),
+            Class.forName(if (modern) "ga5.d" else "p95.d", false, loader), Int::class.javaPrimitiveType!!)
+        messages = MessageStorage(loader, profile)
+        table = instance(Class.forName(if (modern) "com.tencent.mm.storage.g9" else "com.tencent.mm.storage.f9", false, loader),
+            if (modern) "mb" else "Za", String::class.java, String::class.java)
     }
 
     /** Must be called on main. An unsuccessfully configured instance stays owned for cleanup retry. */

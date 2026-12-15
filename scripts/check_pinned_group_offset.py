@@ -13,6 +13,7 @@ class Field(val name:String) {var isAccessible=false;fun getInt(o:Any)=if(o is L
 object GroupBarReflection {fun findFieldRecursive(c:Class<*>,n:String):Field?=Field(n)}
 class Session(val list:ListView) {
  val viewRef=WeakReference<View>(list);val scrollField=Field("offset");val controllerField=Field("controller")
+ val taskBarField=Field("i");val controllerOffset=Field("n")
  var nativeScrollOffset:Int?=null;var appliedScrollInset=0;var nativeOffsetUpdating=false;var offsetAppliedDuringUpdate=false
  val isNativeList=true;val reserveHeight=44;var floatingInset=2;var enabled=true;var hasVisibleGroups=true;var headerOpen=false
  fun selectNativeTop(v:View){list.selections++}

@@ -61,7 +61,8 @@ final class PlScriptText {
             owner.requireEnteredWorker();
             verifyAccount();
             Text text = prepare(talker, content);
-            if (sender == null) sender = new NativeSender(owner.application.getClassLoader());
+            if (sender == null) sender = new NativeSender(owner.application.getClassLoader(),
+                    owner.feature.hostProfile() == com.nice.mm.core.host.HostProfile.V8080_3220);
             Object queue = HostReflection.invoke(sender.queue, null);
             if (queue == null || Thread.currentThread().isInterrupted()) return false;
             // The original row is written by the native constructor, not by Nice.
@@ -127,11 +128,11 @@ final class PlScriptText {
         final Method queue, submit;
         final Constructor<?> plain, mention;
 
-        NativeSender(ClassLoader loader) throws Exception {
-            Class<?> scene = Class.forName("com.tencent.mm.modelbase.m1", false, loader);
-            Class<?> queueType = Class.forName("com.tencent.mm.modelbase.r1", false, loader);
-            Class<?> text = Class.forName("v51.r0", false, loader);
-            queue = Class.forName("gp0.j1", false, loader).getDeclaredMethod("e");
+        NativeSender(ClassLoader loader, boolean modern) throws Exception {
+            Class<?> scene = Class.forName(modern ? "com.tencent.mm.modelbase.n1" : "com.tencent.mm.modelbase.m1", false, loader);
+            Class<?> queueType = Class.forName(modern ? "com.tencent.mm.modelbase.s1" : "com.tencent.mm.modelbase.r1", false, loader);
+            Class<?> text = Class.forName(modern ? "q61.s0" : "v51.r0", false, loader);
+            queue = Class.forName(modern ? "zp0.j1" : "gp0.j1", false, loader).getDeclaredMethod("e");
             submit = queueType.getDeclaredMethod("h", scene, int.class);
             if (!scene.isAssignableFrom(text) || queue.getReturnType() != queueType
                     || !Modifier.isStatic(queue.getModifiers()) || Modifier.isStatic(submit.getModifiers())

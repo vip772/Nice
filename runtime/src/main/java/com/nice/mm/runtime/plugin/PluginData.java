@@ -184,7 +184,7 @@ public final class PluginData implements AutoCloseable {
         if (!owner.plCompatible()) throw new IllegalStateException("PL invocation required");
         try {
             return readPlDirectory((host, db) -> {
-                if (favorites == null) favorites = new PlFavoriteReader(owner.application.getClassLoader());
+                if (favorites == null) favorites = new PlFavoriteReader(owner.application.getClassLoader(), owner.feature.hostProfile());
                 return favorites.read(id, limit, owner::check, () -> verify(host, db),
                         (group, person) -> host.scriptFavoriteSourceName(db, group, person));
             });

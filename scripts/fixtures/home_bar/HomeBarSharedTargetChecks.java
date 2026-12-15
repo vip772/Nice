@@ -194,7 +194,7 @@ public final class HomeBarSharedTargetChecks {
         rejectedEntrancesAndRetry(change);
         rejectedEntrancesAndRetry(method(com.tencent.mm.ui.FrostedContentView.class, "getFrostedEnabled"));
         rejectedEntrancesAndRetry(method(com.tencent.mm.ui.FrostedContentView.class, "setFrostedEnabled", boolean.class));
-        System.out.println("PASS production SharedHomeBarTargets/RuntimeServices: exact 3180 target-owner contracts, one physical hook, per-owner charges, independent close, 20 reopen cycles, all management-entry conflicts, failed unhook retained/retried");
+        System.out.println("PASS production SharedHomeBarTargets/RuntimeServices: exact common target-owner contracts, one physical hook, per-owner charges, independent close, 20 reopen cycles, all management-entry conflicts, failed unhook retained/retried");
     }
     private HomeBarSharedTargetChecks() { }
 }

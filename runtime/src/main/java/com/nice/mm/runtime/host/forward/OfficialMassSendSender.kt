@@ -589,21 +589,24 @@ internal class OfficialMassSendSender(
     }
 
     private fun locateRuntime(storage: Any?): MassSendRuntime {
-        val scene = host.targets.type("dm3.g0")
-        val info = host.targets.type("dm3.y")
-        val end = host.targets.exact("Ldm3/g0;->onGYNetEnd(IIILjava/lang/String;Lcom/tencent/mm/network/y0;[B)V")
-        val protocol = host.targets.type("pc5.kk0")
+        val modern = host.profile == com.nice.mm.core.host.HostProfile.V8080_3220
+        val pkg = if (modern) "qn3" else "dm3"
+        val scene = host.targets.type("$pkg.g0")
+        val info = host.targets.type("$pkg.y")
+        val end = host.targets.exact("L$pkg/g0;->onGYNetEnd(IIILjava/lang/String;Lcom/tencent/mm/network/y0;[B)V")
+        val protocol = host.targets.type(if (modern) "gd5.el0" else "pc5.kk0")
         fun field(name: String) = protocol.getField(name)
         val emoji = MassSendEmojiRuntime(protocol.getDeclaredConstructor(),
             KavaReflector.findMethodRecursive(protocol, "toByteArray")!!,
-            field("d"),field("e"),field("f"),field("g"),host.targets.type("pc5.p16").getDeclaredConstructor(),
+            field("d"),field("e"),field("f"),field("g"),host.targets.type(if (modern) "gd5.p26" else "pc5.p16").getDeclaredConstructor(),
             field("h"),field("m"),field("q"))
         return MassSendRuntime(scene.getDeclaredConstructor(info, java.lang.Boolean.TYPE, Integer.TYPE),
             info.getDeclaredConstructor(), end, info.getField("e"), storage,
-            host.targets.exact("Ldm3/z;->Z0(Ljava/lang/String;Ljava/lang/String;II)Ldm3/y;"),
+            host.targets.exact("L$pkg/z;->${if (modern) "q1" else "Z0"}(Ljava/lang/String;Ljava/lang/String;II)L$pkg/y;"),
             "m", null, null, emoji, NativeSubmitRuntime(
-                host.targets.exact("Lb41/h9;->e()Lcom/tencent/mm/modelbase/r1;"),
-                host.targets.exact("Lcom/tencent/mm/modelbase/r1;->g(Lcom/tencent/mm/modelbase/m1;)Z")))
+                host.targets.exact(if (modern) "Lw41/i9;->e()Lcom/tencent/mm/modelbase/s1;" else "Lb41/h9;->e()Lcom/tencent/mm/modelbase/r1;"),
+                host.targets.exact(if (modern) "Lcom/tencent/mm/modelbase/s1;->g(Lcom/tencent/mm/modelbase/n1;)Z"
+                    else "Lcom/tencent/mm/modelbase/r1;->g(Lcom/tencent/mm/modelbase/m1;)Z")))
     }
 
     private fun buildEmojiBytes(
@@ -709,14 +712,15 @@ internal class OfficialMassSendSender(
     }
 
     companion object {
-        fun loadStorage(targets: ForwardTargets): Any? {
-            val getter = targets.exact("Ldm3/k0;->cj()Ldm3/z;")
+        fun loadStorage(targets: ForwardTargets, profile: com.nice.mm.core.host.HostProfile): Any? {
+            val modern = profile == com.nice.mm.core.host.HostProfile.V8080_3220
+            val getter = targets.exact(if (modern) "Lqn3/k0;->Fj()Lqn3/z;" else "Ldm3/k0;->cj()Ldm3/z;")
             check(Modifier.isStatic(getter.modifiers))
             return try {
                 KavaReflector.invokeOrThrow(getter, null)
             } catch (failure: RuntimeException) {
-                // cj() performs the host account check. Do not mask other storage errors.
-                if (failure.javaClass !== targets.type("b41.c")) throw failure
+                // Both storage getters check account readiness before returning their service.
+                if (failure.javaClass !== targets.type(if (modern) "w41.c" else "b41.c")) throw failure
                 throw HostNotReadyException().apply { initCause(failure) }
             }
         }

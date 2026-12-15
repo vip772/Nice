@@ -12,7 +12,7 @@ class Context {val packageName="com.tencent.mm";val packageManager=android.conte
 ''',
     'Resources.kt': '''package android.content.res
 class Metrics {var density=1f}
-class Resources {val displayMetrics=Metrics();fun getIdentifier(n:String,t:String,p:String)=when(n){"bki"->1;"bm2"->2;"bm4"->3;"ssr"->4;else->0}}
+class Resources {val displayMetrics=Metrics();fun getIdentifier(n:String,t:String,p:String)=when(n){"bki"->1;"bm2"->2;"bm4"->3;"ssr"->4;"sup"->5;else->0}}
 ''',
     'View.kt': '''package android.view
 import android.content.Context

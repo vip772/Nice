@@ -1,5 +1,6 @@
 package com.nice.mm.runtime.features.antirecall;
 import com.nice.mm.core.feature.FeatureContext;
+import com.nice.mm.core.host.HostProfile;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import static com.nice.mm.runtime.features.antirecall.RecallAccess.*;
@@ -12,7 +13,8 @@ final class SelfRecallProtection {
     private final Field id, talker;
     SelfRecallProtection(FeatureContext context, ClassLoader loader, RecallNotices notices) throws Exception {
         this.context = context; this.notices = notices;
-        Class<?> message = Class.forName("com.tencent.mm.storage.e9", false, loader);
+        boolean modern = context.hostProfile() == HostProfile.V8080_3220;
+        Class<?> message = Class.forName(modern ? "com.tencent.mm.storage.f9" : "com.tencent.mm.storage.e9", false, loader);
         id = field(message, "field_msgId"); talker = field(message, "field_talker");
         Class<?> scene = Class.forName("com.tencent.mm.modelsimple.d1", false, loader);
         Field sceneId = field(scene, "e"), sceneTalker = field(scene, "f");
@@ -20,12 +22,18 @@ final class SelfRecallProtection {
         Method callback = method(scene, "onGYNetEnd", int.class, int.class, int.class, String.class,
                 Class.forName("com.tencent.mm.network.y0", false, loader), byte[].class);
         Method wording = method(scene, "J", String.class, String.class, message, String.class);
-        Method media = method(Class.forName("b41.aa", false, loader), "f", message, boolean.class);
-        Method processing = method(Class.forName("rn3.p1", false, loader), "d", message);
-        context.modify(processing, call -> active.get() != null && matches(call.argument(0)) ? null : call.proceed());
-        Class<?> storage = Class.forName("com.tencent.mm.storage.f9", false, loader);
-        Method update = method(storage, "Qc", long.class, message, boolean.class);
+        Method media = modern
+                ? method(Class.forName("w41.ba", false, loader), "g", message, boolean.class, Class.forName("w41.ja", false, loader))
+                : method(Class.forName("b41.aa", false, loader), "f", message, boolean.class);
+        Method processing = method(Class.forName(modern ? "ep3.r1" : "rn3.p1", false, loader), "d", message);
+        Class<?> storage = Class.forName(modern ? "com.tencent.mm.storage.g9" : "com.tencent.mm.storage.f9", false, loader);
+        Method update = method(storage, modern ? "Sd" : "Qc", long.class, message, boolean.class);
         Method late = method(Class.forName("com.tencent.mm.modelsimple.b1", false, loader), "run");
+        if (sceneId.getType() != long.class || sceneTalker.getType() != String.class
+                || callback.getReturnType() != void.class || wording.getReturnType() != void.class
+                || media.getReturnType() != void.class || processing.getReturnType() != void.class
+                || update.getReturnType() != int.class) throw new NoSuchMethodException("Self recall descriptor");
+        context.modify(processing, call -> active.get() != null && matches(call.argument(0)) ? null : call.proceed());
         context.modify(wording, call -> active.get() != null && matches(call.argument(2)) ? null : call.proceed());
         context.modify(media, call -> active.get() != null && matches(call.argument(0)) ? null : call.proceed());
         context.modify(update, call -> {
@@ -33,7 +41,7 @@ final class SelfRecallProtection {
             return target != null && ((Number) call.argument(0)).longValue() == target.id() ? 1 : call.proceed();
         });
         // Both methods only mutate the message in memory. Prevent subsequent event consumers from seeing a revoked copy.
-        context.modify(method(message, "k1", int.class), call -> active.get() != null && matches(call.receiver()) ? null : call.proceed());
+        context.modify(method(message, modern ? "j1" : "k1", int.class), call -> active.get() != null && matches(call.receiver()) ? null : call.proceed());
         context.modify(method(message, "setType", int.class), call -> active.get() != null && matches(call.receiver()) ? null : call.proceed());
         context.modify(method(message, "v3"), call -> active.get() != null && matches(call.receiver()) ? null : call.proceed());
         Class<?> event = Class.forName("com.tencent.mm.autogen.events.RevokeNativeMsgEvent", false, loader);

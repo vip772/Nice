@@ -9,7 +9,7 @@ import java.io.Closeable
 import kotlin.math.roundToInt
 
 /**
- * Footer-owned input-row positioning for the source-verified WeChat 8.0.78/3180 layout.
+ * Footer-owned input-row positioning for the selected build's verified t8 layout.
  * The owning feature validates its required host contracts before creating this adapter;
  * draw callbacks use that generation's active flag without package-manager I/O.
  */
@@ -17,6 +17,7 @@ internal class ChatToolbarNewMessagePosition(
     private val footer: ViewGroup,
     private val toolbar: View,
     private val isActive: () -> Boolean = { true },
+    private val modern: Boolean = false,
     private val onError: (Throwable) -> Unit,
 ) : Closeable {
     private class Chip(val id: Int) {
@@ -93,7 +94,8 @@ internal class ChatToolbarNewMessagePosition(
         fun named(name: String): Int = root.resources.getIdentifier(name, "id", host.packageName)
 
         val contentId = named(CONTENT_ID)
-        val inputId = named(INPUT_ID)
+        // ssr still exists in the 3220 resource table but is not t8's input row.
+        val inputId = named(if (modern) "sup" else "ssr")
         val historyId = named(HISTORY_ID)
         val quoteId = named(QUOTE_ID)
         if (contentId == 0 || inputId == 0 || historyId == 0 || quoteId == 0) return
@@ -252,7 +254,6 @@ internal class ChatToolbarNewMessagePosition(
         const val CHAT_LAYOUT = "com.tencent.mm.pluginsdk.ui.chat.ChattingUILayout"
         const val CHAT_CONTENT = "com.tencent.mm.pluginsdk.ui.chat.ChattingContent"
         const val CONTENT_ID = "bki"
-        const val INPUT_ID = "ssr"
         const val HISTORY_ID = "bm4"
         const val QUOTE_ID = "bm2"
         const val MAX_ANCESTOR_DEPTH = 24

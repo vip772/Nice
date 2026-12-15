@@ -40,21 +40,22 @@ final class PaymentVideo8080 implements DeferredCleanup {
     private final Method account;
     private final Object scheduler, preparedState, finishState, cancelState;
     private final Set<Record> records = new HashSet<>();
-    private boolean closed, cleanupQueued;
+    private boolean closed, cleanupQueued, cleanupRequested;
     private int activeCalls;
     private TaskOwner cleanupOwner;
 
     private static final class Record {
         final AutoCloseable permit;
-        final File thumbnail;
-        final String recipient, filename;
+        File thumbnail;
+        String filename;
         final BooleanSupplier current;
         final CountDownLatch ready = new CountDownLatch(1);
         Object task, receiver, listener, identity;
-        boolean terminal, prepared, accepted, registering, registered, dispatching;
-        Record(AutoCloseable permit, File thumbnail, String recipient, String filename, BooleanSupplier current) {
-            this.permit = permit; this.thumbnail = thumbnail; this.recipient = recipient;
-            this.filename = filename; this.current = current;
+        boolean terminal, completing, prepared, accepted, registered;
+        boolean starting = true;
+        Record(AutoCloseable permit, BooleanSupplier current) {
+            this.permit = permit;
+            this.current = current;
         }
     }
 
@@ -118,7 +119,6 @@ final class PaymentVideo8080 implements DeferredCleanup {
         if (guard == null) throw new IllegalArgumentException("Payment video operation guard");
         synchronized (this) { activeCalls++; }
         boolean success = false;
-        File thumb = null;
         Record record = null;
         try {
             if (!current(guard) || recipient == null || recipient.isEmpty() || recipient.length() > 512
@@ -130,20 +130,25 @@ final class PaymentVideo8080 implements DeferredCleanup {
                     || scopeValue.get(scopeAccount.get(accountValue)) == null) return false;
             Object receiver = HostReflection.invoke(service, null, serviceKey);
             if (!create.getDeclaringClass().isInstance(receiver) || !current(guard)) return false;
-            thumb = File.createTempFile("nice_payment_video_", ".jpg", application.getCacheDir());
-            int seconds = thumbnail(input, thumb);
+            // One reservation, one registration, even when setup fails partway through.
+            synchronized (this) {
+                if (closed) return false;
+                record = new Record(budget.reserve(owner.id(), 1), guard);
+                records.add(record);
+            }
+            record.thumbnail = File.createTempFile("nice_payment_video_", ".jpg", application.getCacheDir());
+            int seconds = thumbnail(input, record.thumbnail);
             if (seconds <= 0 || !current(guard)) return false;
             String name = (String) HostReflection.invoke(filename, null, recipient);
             if (name == null || name.isEmpty() || name.length() > 512) return false;
-            Object video = element.newInstance(name, input.getAbsolutePath(), thumb.getAbsolutePath(), false,
+            Object video = element.newInstance(name, input.getAbsolutePath(), record.thumbnail.getAbsolutePath(), false,
                     seconds, null, null, 0x60, null);
             // Native constructor defaults the cross parameters; thumbnail/raw/duration are explicit.
             Object request = params.newInstance(recipient, video, false, null);
-            record = new Record(budget.reserve(owner.id(), 1), thumb, recipient,
-                    name.startsWith("NS") ? name : "NS" + name, guard);
+            record.filename = name.startsWith("NS") ? name : "NS" + name;
             record.receiver = receiver;
             record.task = HostReflection.invoke(create, receiver, request);
-            if (record.task == null || !current(guard)) { record.terminal = true; return false; }
+            if (record.task == null || !current(guard)) return false;
             Record entered = record;
             record.listener = Proxy.newProxyInstance(loader, new Class<?>[]{listenerType}, (proxy, method, args) -> {
                 if (method.getDeclaringClass() == Object.class) return switch (method.getName()) {
@@ -154,21 +159,19 @@ final class PaymentVideo8080 implements DeferredCleanup {
                 if (method.getName().equals("D6") && args != null && args.length == 1) event(entered, args[0]);
                 return null;
             });
+            if (!current(guard)) return false;
+            record.registered = true; // An add that throws may already have installed the listener.
+            HostReflection.invoke(addListener, receiver, record.listener);
+            if (!current(guard)) return false;
             synchronized (this) {
-                if (closed || !owner.isActive()) { record.terminal = true; return false; }
-                records.add(record); record.registering = true;
-            }
-            try { record.registered = true; HostReflection.invoke(addListener, receiver, record.listener); }
-            finally { synchronized (this) { record.registering = false; } }
-            if (!current(guard)) { record.terminal = true; return false; }
-            synchronized (this) { record.dispatching = true; }
-            try {
-                if (!current(guard)) { record.terminal = true; return false; }
+                if (closed || !owner.isActive()) return false;
                 record.accepted = true;
+            }
+            try {
                 HostReflection.invoke(dispatch, scheduler, record.task);
             } catch (Exception failure) {
                 stop(record); throw failure;
-            } finally { synchronized (this) { record.dispatching = false; } }
+            } finally { finishSetup(record); }
             if (completion != null) {
                 boolean interrupted = false;
                 for (;;) try { record.ready.await(); break; }
@@ -186,17 +189,20 @@ final class PaymentVideo8080 implements DeferredCleanup {
             }
             return true;
         } finally {
-            if (record != null) {
-                synchronized (this) {
-                    if (!record.accepted) record.terminal = true;
-                    if (!records.contains(record) && record.terminal) records.add(record);
-                }
-                cleanup();
-            } else if (thumb != null && thumb.exists() && !thumb.delete())
-                owner.reportCleanup(new IllegalStateException("Payment video thumbnail cleanup failed"));
-            synchronized (this) { activeCalls--; }
-            if (completion != null) try { completion.accept(success); } catch (Throwable failure) { owner.reportCleanup(failure); }
+            try {
+                if (record != null && !record.accepted) finishSetup(record);
+                if (completion != null) try { completion.accept(success); } catch (Throwable failure) { owner.reportCleanup(failure); }
+            } finally { synchronized (this) { activeCalls--; } }
         }
+    }
+
+    private void finishSetup(Record record) {
+        synchronized (this) {
+            record.starting = false;
+            if (!record.accepted) record.terminal = true;
+            if (!record.terminal) return; // Otherwise a synchronous event already signalled exit.
+        }
+        cleanup();
     }
 
     private static int thumbnail(File input, File thumb) throws Exception {
@@ -219,20 +225,24 @@ final class PaymentVideo8080 implements DeferredCleanup {
         try {
             if (event == null || eventTask.get(event) != record.task) return;
             Object state = eventState.get(event);
+            if (state == cancelState) return; // Cancellation is not native execution exit.
+            if (state != preparedState && state != finishState) return;
             synchronized (this) {
-                if (!records.contains(record) || record.terminal) return;
+                if (!records.contains(record) || !record.accepted || record.terminal || record.completing) return;
+                // Claim once, but don't let a concurrent close or dispatch exit clean up yet.
+                record.completing = true;
+            }
+            try {
                 if (state == preparedState) {
                     record.identity = eventId.get(event);
                     record.prepared = ((Number) HostReflection.invoke(code, event)).intValue() == 0;
-                    // prepare has exited and copied inputs into native-owned storage.
-                    record.terminal = true;
-                } else if (state == finishState) record.terminal = true;
-                else if (state == cancelState) return; // cancellation is not native execution exit
-                else return;
+                }
+                if (!current(record.current)) stop(record);
+            } finally {
+                record.ready.countDown();
+                synchronized (this) { record.completing = false; record.terminal = true; }
+                cleanup();
             }
-            if (!current(record.current)) stop(record);
-            record.ready.countDown();
-            cleanup();
         } catch (Throwable failure) { owner.reportCleanup(failure); }
     }
 
@@ -243,29 +253,46 @@ final class PaymentVideo8080 implements DeferredCleanup {
     }
 
     private void cleanup() {
+        RuntimeException enqueueFailure;
         synchronized (this) {
-            if (cleanupQueued || records.stream().noneMatch(r -> r.terminal && !r.registering && !r.dispatching)) return;
+            if (cleanupQueued) { cleanupRequested = true; return; }
+            if (records.stream().noneMatch(r -> r.terminal && !r.starting)) return;
             cleanupQueued = true;
             try {
                 TaskOwner next = CLEANUP.open(cleanupId, 1, owner::reportCleanup);
                 cleanupOwner = next;
                 next.submit(() -> {
                     Record[] snapshot;
-                    synchronized (this) { snapshot = records.stream().filter(r -> r.terminal && !r.registering && !r.dispatching).toArray(Record[]::new); }
+                    synchronized (this) {
+                        cleanupRequested = false;
+                        snapshot = records.stream().filter(r -> r.terminal && !r.starting).toArray(Record[]::new);
+                    }
                     for (Record record : snapshot) try {
                         if (record.registered) {
                             HostReflection.invoke(removeListener, record.receiver, record.listener);
                             record.registered = false;
                         }
-                        if (record.thumbnail.exists() && !record.thumbnail.delete())
+                        if (record.thumbnail != null && record.thumbnail.exists() && !record.thumbnail.delete())
                             throw new IllegalStateException("Payment video thumbnail cleanup failed");
                         record.permit.close();
                         synchronized (this) { records.remove(record); }
                         record.ready.countDown();
                     } catch (Throwable failure) { owner.reportCleanup(failure); }
-                }, () -> { next.close(); synchronized (this) { cleanupQueued = false; } });
-            } catch (RuntimeException failure) { cleanupQueued = false; owner.reportCleanup(failure); }
+                }, () -> {
+                    next.close();
+                    boolean requested;
+                    synchronized (this) { cleanupQueued = false; requested = cleanupRequested; }
+                    // Only a new signal after the snapshot warrants another pass, never failure alone.
+                    if (requested) cleanup();
+                });
+                return;
+            } catch (RuntimeException failure) {
+                cleanupQueued = false;
+                if (cleanupOwner != null) cleanupOwner.close();
+                enqueueFailure = failure;
+            }
         }
+        owner.reportCleanup(enqueueFailure);
     }
 
     @Override public synchronized boolean cleanupComplete() {
@@ -273,7 +300,10 @@ final class PaymentVideo8080 implements DeferredCleanup {
     }
     @Override public void close() {
         Record[] snapshot;
-        synchronized (this) { closed = true; snapshot = records.toArray(Record[]::new); }
+        synchronized (this) {
+            closed = true;
+            snapshot = records.stream().filter(r -> r.accepted).toArray(Record[]::new);
+        }
         for (Record record : snapshot) stop(record);
         cleanup();
     }

@@ -19,6 +19,8 @@ import static com.nice.mm.runtime.PaymentInstallationBudgetChecks.*;
 public final class VoiceTransferRuntimeChecks {
     static final String RETIRED="chat_voice_save", FORWARD="multi_voice_forward", MERGE="multi_voice_merge";
     static final List<String> IDS=List.of(FORWARD,MERGE);
+    // This JVM has no ActivityThread to own the chat page while its picker is visible.
+    static final Activity SOURCE = new Activity();
     static final Method CREATE=VoiceExtensionRuntimeChecks.CREATE, CLICK=VoiceExtensionRuntimeChecks.CLICK;
     static final Method MULTI_CREATE, MULTI_CLICK;
     static final Constructor<?> CONSTRUCTOR;
@@ -181,15 +183,26 @@ public final class VoiceTransferRuntimeChecks {
         };
     }
     static ForwardPickerChecks.Client openMulti(Session s,String id) throws Throwable {
-        var page=new Activity();
-        var owner=capture(page,List.of(VoiceExtensionRuntimeChecks.message(51,"friend"),VoiceExtensionRuntimeChecks.message(52,"friend")));
+        var owner=capture(SOURCE,List.of(VoiceExtensionRuntimeChecks.message(51,"friend"),VoiceExtensionRuntimeChecks.message(52,"friend")));
         var item=menu(owner).findItem(id.equals(FORWARD)?0x4E43564D:0x4E43564E);
         check(item!=null,"Multi voice action installed");
         onUi(()->dispatch(MULTI_CLICK,owner,new Object[]{item,0},a->null));
         var client=new ForwardPickerChecks.Client(android.content.Context.launched);client.request(0);return client;
     }
     static ForwardPickerChecks.Client multiStart(Session s,String id) throws Throwable {
-        var client=openMulti(s,id);settle(s);client.request(0);return client;
+        var client=openMulti(s,id);awaitMulti(s,client,1);client.request(0);return client;
+    }
+    static void awaitMulti(Session s,ForwardPickerChecks.Client client,int revision) throws Exception {
+        // Completion is posted after worker accounting reaches zero. Observe the UI protocol.
+        long end=System.nanoTime()+TimeUnit.SECONDS.toNanos(10);
+        while(client.dismissed==0 && (revision==0 || client.revision<revision)) {
+            Handler.drain();
+            check(System.nanoTime()<end,"Missing multi reply: revision="+client.revision+", errors="+s.errors);
+            Thread.sleep(1);
+        }
+        settle(s);
+        check(revision==0 ? client.dismissed==1 : client.dismissed==0 && client.revision==revision,
+            "Multi reply: expected="+revision+", revision="+client.revision+", dismissed="+client.dismissed+", errors="+s.errors);
     }
     static void choose(ForwardPickerChecks.Client client,int index) {
         var data=new android.os.Bundle();data.putInt("revision",client.revision);
@@ -211,7 +224,7 @@ public final class VoiceTransferRuntimeChecks {
                     if(id.equals(MERGE)) {
                         var model=client.pages.get(client.pages.size()-1);
                         check(model.getBoolean("capsuleOnly")&&model.getStringArrayList("titles").equals(List.of("转发","保存")),"Nice merge capsules and order");
-                        choose(client,save?1:0);settle(s);
+                        choose(client,save?1:0);awaitMulti(s,client,save?0:3);
                         if(!save)client.request(0);
                     }
                     if(!save) {
@@ -220,7 +233,7 @@ public final class VoiceTransferRuntimeChecks {
                         var metadata=new org.json.JSONObject(model.getStringArrayList("contactMetadata").get(0));
                         check(metadata.getJSONArray("aliases").toString().contains("alias-b")&&metadata.getJSONArray("labels").getString(0).equals("Family"),"Aliases and contact labels delivered");
                         check(metadata.getString("backupAvatar").equals("https://example.invalid/b"),"Source backup avatar preserved in protocol");
-                        choose(client,0);settle(s);
+                        choose(client,0);awaitMulti(s,client,0);
                         check(com.tencent.mm.modelbase.r1.sent.size()-sent==(id.equals(FORWARD)?2:1),"Sequential original versus single merged send");
                     } else {
                         var directory=Path.of(s.app.getExternalMediaDirs()[0].getPath(),"Nice/Voice");
@@ -265,7 +278,7 @@ public final class VoiceTransferRuntimeChecks {
             settle(s);s.apply();Handler.drain();s.apply();VoiceExtensionRuntimeChecks.enabled(s,MERGE);
             check(client.dismissed>=1,"Retired window closed and late result isolated");
             wb0.b.entered=null;wb0.b.release=null;
-            var retry=multiStart(s,MERGE);choose(retry,1);settle(s);
+            var retry=multiStart(s,MERGE);choose(retry,1);awaitMulti(s,retry,0);
             check(retry.dismissed==1,"Fresh generation saves merged audio after actual old exit");
             check(s.errors.isEmpty(),"Deferred close errors "+s.errors);Files.delete(input);
         } finally {if(wb0.b.release!=null)wb0.b.release.countDown();wb0.b.entered=null;wb0.b.release=null;wb0.b.voicePath="";}

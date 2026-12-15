@@ -5,6 +5,9 @@ import android.os.Handler;
 import com.nice.mm.core.config.ConfigSchema;
 import com.nice.mm.core.feature.*;
 import com.nice.mm.core.host.HostCapabilities;
+import com.nice.mm.core.host.HostCapability;
+import com.nice.mm.core.host.HostProfile;
+import com.nice.mm.runtime.host.versions.HostCapabilityManifest;
 import com.nice.mm.runtime.host.HostDirectory;
 import com.nice.mm.runtime.host.HostDomains;
 import com.nice.mm.runtime.host.groupbar.GroupBarServices;
@@ -14,6 +17,9 @@ import java.util.*;
 
 /** Production installer and owner; Android/native/database bodies are explicitly JVM fixtures. */
 public final class PinnedGroupInstallChecks {
+    private static final boolean modern = Boolean.getBoolean("nice.pinned.modern");
+    private static final HostProfile profile = modern ? HostProfile.V8080_3220 : HostProfile.V8078_3180;
+    private static final FeatureEnvironment environment = HostCapabilityManifest.environment(profile);
     private static void check(boolean value) { if (!value) throw new AssertionError(); }
     private static void check(boolean value, String reason) { if (!value) throw new AssertionError(reason); }
     private static Object active() throws Exception {
@@ -33,8 +39,8 @@ public final class PinnedGroupInstallChecks {
         var first = new com.tencent.mm.plugin.taskbar.ui.TaskBarContainer(application);
         var type = Class.forName("com.tencent.mm.plugin.taskbar.ui.TaskBarContainer");
         Class<?> contract = Class.forName("com.nice.mm.runtime.host.groupbar.GroupBarBackdrop$Companion$Contract");
-        var constructor = contract.getDeclaredConstructor(Class.class); constructor.setAccessible(true);
-        Object binding = constructor.newInstance(type);
+        var constructor = contract.getDeclaredConstructor(Class.class, boolean.class); constructor.setAccessible(true);
+        Object binding = constructor.newInstance(type, modern);
         var method = contract.getDeclaredMethod("forTaskBar", Object.class); method.setAccessible(true);
         AutoCloseable a = (AutoCloseable) method.invoke(binding, first);
         AutoCloseable b = (AutoCloseable) method.invoke(binding, first);
@@ -76,8 +82,8 @@ public final class PinnedGroupInstallChecks {
             Object session = allocator.allocateInstance(sessionType);
             var first = new com.tencent.mm.plugin.taskbar.ui.TaskBarContainer(application);
             Class<?> contract = Class.forName("com.nice.mm.runtime.host.groupbar.GroupBarBackdrop$Companion$Contract");
-            var constructor = contract.getDeclaredConstructor(Class.class); constructor.setAccessible(true);
-            Object binding = constructor.newInstance(first.getClass());
+            var constructor = contract.getDeclaredConstructor(Class.class, boolean.class); constructor.setAccessible(true);
+            Object binding = constructor.newInstance(first.getClass(), modern);
             var forTaskBar = contract.getDeclaredMethod("forTaskBar", Object.class); forTaskBar.setAccessible(true);
             AutoCloseable owner = (AutoCloseable) forTaskBar.invoke(binding, first);
             var backdrop = sessionType.getDeclaredField("backdrop"); backdrop.setAccessible(true); backdrop.set(session, owner);
@@ -100,9 +106,9 @@ public final class PinnedGroupInstallChecks {
         try {
             var taskbar = new com.tencent.mm.plugin.taskbar.ui.TaskBarContainer(application);
             Class<?> contract = Class.forName("com.nice.mm.runtime.host.groupbar.GroupBarBackdrop$Companion$Contract");
-            var constructor = contract.getDeclaredConstructor(Class.class); constructor.setAccessible(true);
+            var constructor = contract.getDeclaredConstructor(Class.class, boolean.class); constructor.setAccessible(true);
             var forTaskBar = contract.getDeclaredMethod("forTaskBar", Object.class); forTaskBar.setAccessible(true);
-            var binding = constructor.newInstance(taskbar.getClass());
+            var binding = constructor.newInstance(taskbar.getClass(), modern);
             try (AutoCloseable owner = (AutoCloseable) forTaskBar.invoke(binding, taskbar)) {
                 var visible = owner.getClass().getDeclaredMethod("setVisible", boolean.class); visible.setAccessible(true);
                 var role = com.nice.mm.core.feature.MonetPalette.Role.BACKGROUND;
@@ -144,10 +150,20 @@ public final class PinnedGroupInstallChecks {
             var registry = new FeatureRegistry(ConfigSchema.standard(), services, "com.tencent.mm", errors::add);
             registry.register(definition, context -> com.nice.mm.runtime.features.groupbar.PinnedGroupFeature.install(context, new Application()));
             var config = new HashMap<String,Object>(ConfigSchema.standard().defaults());
-            registry.apply(config, 3180); check(active() == null && RuntimeHookChecks.hooks.isEmpty());
+            registry.apply(config, environment); check(active() == null && RuntimeHookChecks.hooks.isEmpty());
             config.put(PinnedGroupSettings.ENABLED.id(), true);
-            registry.apply(config, 3180);
-            check(registry.states().get("pinned_groups").equals("ENABLED"));
+            for (var cap : List.of(HostCapability.PINNED_GROUPS, HostCapability.DIRECTORY)) {
+                var available = new HashSet<>(environment.capabilities());
+                available.remove(cap);
+                registry.apply(config, new FeatureEnvironment(profile, available));
+                check(registry.states().get("pinned_groups").equals("UNSUPPORTED"));
+                check(active() == null && RuntimeHookChecks.hooks.isEmpty());
+            }
+            registry.apply(config, environment);
+            if (!errors.isEmpty()) throw new AssertionError("Installation failed", errors.get(0));
+            check(registry.states().get("pinned_groups").equals("ENABLED"), registry.states().toString());
+            String source = modern ? "cp5.e" : "jo5.e";
+            check(RuntimeHookChecks.hooks.keySet().stream().filter(e -> e.getDeclaringClass().getName().equals(source)).count() == 2);
             backdropChecks(new Application());
             sessionBackdropChecks(new Application());
             transitionBackdropPalette(new Application());
@@ -156,9 +172,10 @@ public final class PinnedGroupInstallChecks {
             int count = RuntimeHookChecks.hooks.size();
             config.put(PinnedGroupSettings.STYLE.id(), cycle % 2);
             config.put(PinnedGroupSettings.TRANSPARENCY.id(), cycle);
-            registry.apply(config, 3180); GroupBarServices.configure(config);
+            registry.apply(config, environment); GroupBarServices.configure(config);
             check(active() == previous && RuntimeHookChecks.hooks.size() == count);
-            config.put(PinnedGroupSettings.ENABLED.id(), false); registry.apply(config, 3180);
+            config.put(PinnedGroupSettings.ENABLED.id(), false);
+            registry.apply(config, cycle % 2 == 0 ? environment : HostCapabilityManifest.environment(HostProfile.UNKNOWN));
             drain(registry);
             Field targets = RuntimeServices.class.getDeclaredField("modifying"); targets.setAccessible(true);
             check(((RuntimeServices.ModificationTargets) targets.get(services)).size() == 0);
@@ -173,7 +190,7 @@ public final class PinnedGroupInstallChecks {
         registry.register(definition, context -> com.nice.mm.runtime.features.groupbar.PinnedGroupFeature.install(context, new Application()));
         var config = new HashMap<String,Object>(ConfigSchema.standard().defaults()); config.put(PinnedGroupSettings.ENABLED.id(), true);
         RuntimeHookChecks.failInstall = true;
-        try { registry.apply(config,3180); check(registry.states().get("pinned_groups").equals("FAILED")); }
+        try { registry.apply(config,environment); check(registry.states().get("pinned_groups").equals("FAILED")); }
         finally { RuntimeHookChecks.failInstall = false; }
         drain(registry); services.close();
         for (String stage : List.of("database", "account", "write")) {
@@ -186,11 +203,11 @@ public final class PinnedGroupInstallChecks {
                 startup.register(definition, context -> com.nice.mm.runtime.features.groupbar.PinnedGroupFeature.install(context, new Application()));
                 HostDirectory.ready = !stage.equals("database"); HostDirectory.accountReady = !stage.equals("account"); HostDirectory.writeReady = !stage.equals("write");
                 try {
-                    startup.apply(config, 3180);
+                    startup.apply(config, environment);
                     check(startup.states().get("pinned_groups").equals("WAITING") && startup.waitingForHost());
                     check(active() == null && RuntimeHookChecks.hooks.isEmpty() && startupErrors.isEmpty());
                     HostDirectory.ready = true; HostDirectory.accountReady = true; HostDirectory.writeReady = true;
-                    startup.apply(config, 3180);
+                    startup.apply(config, environment);
                     check(startup.states().get("pinned_groups").equals("ENABLED") && !startup.waitingForHost());
                     check(active() != null && !RuntimeHookChecks.hooks.isEmpty());
                 } finally {

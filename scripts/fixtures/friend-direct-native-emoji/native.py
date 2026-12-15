@@ -51,7 +51,8 @@ public class EmojiInfo implements com.tencent.mm.api.IEmojiInfo {
 ''',
     'com/tencent/mm/storage/e9.java': '''package com.tencent.mm.storage;public class e9 {}''',
     'com/tencent/mm/storage/f9.java': '''package com.tencent.mm.storage;public class f9 {}''',
-    'tn3/c4.java': '''package tn3;public interface c4 {}''',
+    'lp0/a.java': '''package lp0;public interface a {}''',
+    'tn3/c4.java': '''package tn3;public interface c4 extends lp0.a {}''',
     'com/tencent/mm/plugin/messenger/foundation/h2.java': '''package com.tencent.mm.plugin.messenger.foundation;
 public class h2 implements tn3.c4 {public com.tencent.mm.storage.f9 lj(){return new com.tencent.mm.storage.f9();}}
 ''',

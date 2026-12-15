@@ -3,6 +3,7 @@ package com.nice.mm.runtime.host;
 import android.os.Bundle;
 import android.os.ResultReceiver;
 import android.os.SystemClock;
+import com.nice.mm.core.host.HostProfile;
 import com.nice.mm.core.lifecycle.SharedTasks;
 import com.nice.mm.core.lifecycle.TaskOwner;
 import com.nice.mm.runtime.config.CustomNotificationGroupMembersProtocol;
@@ -30,6 +31,7 @@ public final class HostGroupMembersPage implements AutoCloseable {
     private final SharedTasks tasks = new SharedTasks(1, 1, 1);
     private final TaskOwner owner = tasks.open("settings.custom_notification.members", MAX_PENDING_REQUESTS, ignored -> { });
     private final ClassLoader loader;
+    private final HostProfile profile;
     private final AtomicBoolean closed = new AtomicBoolean();
     private final Map<String, Session> sessions = new HashMap<>();
     // Guarded by sessions; cancellation keeps its task charged until that worker actually exits.
@@ -67,7 +69,12 @@ public final class HostGroupMembersPage implements AutoCloseable {
     /** The list exists only for one worker call; no second full member-list copy is made. */
     private record Snapshot(List<String> members, byte[] fingerprint, int total) { }
 
-    public HostGroupMembersPage(ClassLoader loader) { this.loader = loader; }
+    public HostGroupMembersPage(ClassLoader loader) { this(loader, HostProfile.V8078_3180); }
+
+    public HostGroupMembersPage(ClassLoader loader, HostProfile profile) {
+        this.loader = loader;
+        this.profile = profile;
+    }
 
     @SuppressWarnings("deprecation")
     public void request(Bundle data) {
@@ -302,7 +309,7 @@ public final class HostGroupMembersPage implements AutoCloseable {
         if (closed.get()) throw new java.util.concurrent.RejectedExecutionException("Group member picker closed");
         HostDirectory current = directory;
         if (current == null) {
-            current = new HostDirectory(loader);
+            current = new HostDirectory(loader, profile);
             directory = current;
         }
         if (closed.get()) {

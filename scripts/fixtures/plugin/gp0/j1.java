@@ -4,7 +4,7 @@ public class j1 {public static final b0 STORE=new b0();public static b0 x(){retu
  public static Runnable afterQueue;public static boolean queueAvailable=true;
  public static com.tencent.mm.modelbase.r1 e(){if(afterQueue!=null)afterQueue.run();return queueAvailable?QUEUE:null;}
  public static final com.tencent.mm.plugin.messenger.foundation.h2 MESSAGE_SERVICE=new com.tencent.mm.plugin.messenger.foundation.h2();
- public static Object v(Class<?> type){return type==tn3.c4.class?MESSAGE_SERVICE:null;}
+ public static lp0.a v(Class<?> type){return type==tn3.c4.class?MESSAGE_SERVICE:null;}
  public static class Storage {public Database f=new Database();}
  public static class Database implements qf5.k0 {
   public int closes,writes,accountReads,aliasReads;public String accountValue="account",aliasValue;public boolean change;public java.util.List<Object[]> rows=java.util.List.<Object[]>of(new Object[]{1L,"row"});

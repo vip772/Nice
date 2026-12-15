@@ -19,6 +19,7 @@ import com.nice.mm.core.lifecycle.ResourceBudget;
 import com.nice.mm.runtime.RuntimeServices;
 import com.nice.mm.runtime.host.HostDomains;
 import com.nice.mm.runtime.host.HostDirectory;
+import com.nice.mm.runtime.host.versions.HostCapabilityManifest;
 import com.nice.mm.runtime.host.chattoolbar.ChatToolbarRuntime;
 import com.tencent.mm.pluginsdk.ui.chat.AppPanel;
 import com.tencent.mm.pluginsdk.ui.chat.ChatFooter;
@@ -33,6 +34,13 @@ import java.util.concurrent.atomic.AtomicInteger;
 /** Real owner/installers/managers; Android, native declarations and API102 bodies are doubles. */
 public final class NativeActionChecks {
     private static final String ID = ChatToolbarSettings.ID;
+    private static final boolean MODERN = Boolean.getBoolean("nice.toolbar.modern");
+    private static final HostProfile PROFILE = MODERN ? HostProfile.V8080_3220 : HostProfile.V8078_3180;
+    private static final boolean CANDIDATE = MODERN && Boolean.getBoolean("nice.candidate");
+    private static final FeatureEnvironment PUBLISHED = HostCapabilityManifest.environment(PROFILE);
+    private static final FeatureEnvironment ENV = CANDIDATE
+            ? new FeatureEnvironment(PROFILE, Set.of(HostCapability.DEX, HostCapability.DIRECTORY, HostCapability.CHAT_TOOLBAR))
+            : PUBLISHED;
     private static final Map<Executable, XposedInterface.Hooker> HOOKS = new LinkedHashMap<>();
     private static int assertions, attempts, failAt = -1;
     private static Executable failUnhook;
@@ -104,8 +112,13 @@ public final class NativeActionChecks {
     }
     private static List<String> locate(DexQuery query) {
         return switch (query.id()) {
-            case "chat_toolbar.init_grid", "chat_toolbar.init_grid_0" -> List.of("Lcom/tencent/mm/pluginsdk/ui/chat/AppPanel;->initAppGrid()V");
-            case "chat_toolbar.measure", "chat_toolbar.measure_0" -> List.of("Lcom/tencent/mm/pluginsdk/ui/chat/AppPanel;->onMeasure(II)V");
+            case "chat_toolbar.init_grid", "chat_toolbar.init_grid_0" -> MODERN
+                    ? List.of("Lcom/tencent/mm/pluginsdk/ui/chat/AppPanel;->r(Lcom/tencent/mm/pluginsdk/ui/chat/AppPanel;)V",
+                            "Lcom/tencent/mm/pluginsdk/ui/chat/AppPanel;->initAppGrid()V")
+                    : List.of("Lcom/tencent/mm/pluginsdk/ui/chat/AppPanel;->initAppGrid()V");
+            case "chat_toolbar.measure", "chat_toolbar.measure_0" -> MODERN
+                    ? List.of("Lcom/tencent/mm/pluginsdk/ui/chat/g;->a(II)V", "Lcom/tencent/mm/pluginsdk/ui/chat/AppPanel;->onMeasure(II)V")
+                    : List.of("Lcom/tencent/mm/pluginsdk/ui/chat/AppPanel;->onMeasure(II)V");
             case "chat_toolbar.init_grid_1", "chat_toolbar.measure_1" -> List.of();
             default -> throw new AssertionError("unexpected native lookup " + query.id());
         };
@@ -123,21 +136,21 @@ public final class NativeActionChecks {
         Session(boolean enabled) throws Exception {
             check(HOOKS.isEmpty() && Handler.pending() == 0, "previous real generation fully released");
             ((HostCapabilities) field(services, "capabilities")).register(HostDomains.DEX, () -> new DexLocator(
-                    new HostIdentity("com.tencent.mm", "com.tencent.mm", 3180, 1, getClass().getClassLoader(),
+                    new HostIdentity("com.tencent.mm", "com.tencent.mm", PROFILE.versionCode(), 1, getClass().getClassLoader(),
                             List.of(new HostIdentity.Source("toolbar-fixture.dex", 1, 1))),
                     source -> new DexLocator.Backend() {
                         public List<String> methods(DexQuery query) { return locate(query); }
                         public void close() { }
                     }, () -> {}, 32));
             ((HostCapabilities) field(services, "capabilities")).register(HostDomains.DIRECTORY,
-                    () -> new HostDirectory(getClass().getClassLoader()));
+                    () -> new HostDirectory(getClass().getClassLoader(), PROFILE));
             gp0.j1.account = "fixture-account"; gp0.j1.storage.f = new gp0.j1.Database();
             com.tencent.mm.modelbase.r1.allowSend = false; com.tencent.mm.modelbase.r1.failAfterSend = null;
             com.tencent.mm.modelbase.r1.sent.clear(); android.content.Context.launched = null; android.content.Context.failLaunch = false;
             FeatureDefinition definition = FeatureDefinitions.all().stream().filter(item -> item.id().equals(ID)).findFirst().orElseThrow();
             registry.register(definition, next -> {
                 context = next; installs++;
-                ChatToolbarRuntime.install(next, app);
+                com.nice.mm.runtime.features.chattoolbar.ChatToolbarFeature.install(next, app);
                 owner = (ChatToolbarRuntime) ((WeakReference<?>) field(ChatToolbarRuntime.class, "current")).get();
                 check(owner != null, "actual installer publishes this owned generation");
             });
@@ -146,10 +159,11 @@ public final class NativeActionChecks {
             values.put(ChatToolbarSettings.ITEMS.id(), ChatToolbarSettings.saveItems(ChatToolbarSettings.defaultItems().stream()
                     .map(item -> new ChatToolbarSettings.Item(item.id(), item.id().equals("album") || item.id().equals("system_camera"))).toList()));
         }
-        void apply() { registry.apply(values, 3180); }
+        void apply() { registry.apply(values, ENV); }
         void enable() {
             apply();
             check("ENABLED".equals(registry.states().get(ID)), "actual owner installer enabled " + registry.states() + errors);
+            check(context.hostProfile() == PROFILE && (!MODERN || !context.supports(HostCapability.LEGACY_CONTRACTS)), "exact toolbar profile");
             Handler.drain();
         }
         void configure(boolean enabled) {
@@ -197,6 +211,7 @@ public final class NativeActionChecks {
         final AdapterView.OnItemClickListener click = (parent, item, position, id) -> { clicks++; seen[0]=parent;seen[1]=item;seen[2]=position;seen[3]=id; };
         final AdapterView.OnItemLongClickListener longClick = (parent, item, position, id) -> { longs++;seen[0]=parent;seen[1]=item;seen[2]=position;seen[3]=id;return true; };
         Tree() {
+            if (MODERN) host.setId(0x7f0a0f9b);
             activity.fragment.root=layout;
             ((ViewGroup) activity.getWindow().getDecorView()).addView(layout);
             layout.addView(footer); LinearLayout shell = new LinearLayout(activity); footer.addView(shell);
@@ -289,9 +304,17 @@ public final class NativeActionChecks {
             check(tree.panel.initCalls == beforeReturn, "camera return must not reinitialize an already usable native AppGrid");
             check(tree.longs == 1 && row.getChildCount() == 2, "resume preserves toolbar actions without replaying capture");
 
-            Method nativeInit = AppPanel.class.getDeclaredMethod("initAppGrid");
-            mainThread(() -> nativeSignal(nativeInit, tree.panel));
+            Method nativeInit = MODERN ? AppPanel.class.getDeclaredMethod("r", AppPanel.class) : AppPanel.class.getDeclaredMethod("initAppGrid");
+            if (MODERN) {
+                AppPanel.class.getField("onMeasured").set(tree.panel, (Runnable) () -> {
+                    try { nativeSignal(nativeInit, null, tree.panel); }
+                    catch (Throwable failure) { throw new AssertionError(failure); }
+                });
+            }
+            mainThread(() -> gridSignal(nativeInit, tree.panel));
             check(tree.panel.initCalls == beforeReturn + 1, "host-requested initialization is still executed once");
+            check(tree.panel.measureCalls == 1 && tree.panel.lastWidth == 1080 && tree.panel.lastHeight == 193,
+                    "one portrait measurement even with synchronous 3220 re-entry: " + session.errors);
             mainThread(() -> {
                 session.app.pause(tree.activity);
                 tree.grid.adapter = null;
@@ -304,19 +327,27 @@ public final class NativeActionChecks {
                 call(session.owner,"snapshotToolsNow",tree.panel);
             });
             check(row.getChildCount() == 1, "native album without long listener has no synthetic camera button");
+            session.configure(false);
+            int measure = tree.panel.measureCalls, init = tree.panel.initCalls;
+            mainThread(() -> gridSignal(nativeInit, tree.panel));
+            check(HOOKS.containsKey(nativeInit) && tree.panel.initCalls == init + 1 && tree.panel.measureCalls == measure,
+                    "user disable keeps the grid hook but does not measure or reinitialize twice");
         }
         System.out.println("PASS 20 camera handoffs: native action once, warm resume reuses grids, missing adapter recovers, host init and no-listener semantics preserved");
     }
-    private static void nativeSignal(Method target, Object receiver) throws Throwable {
+    private static void gridSignal(Method target, AppPanel panel) throws Throwable {
+        if (MODERN) nativeSignal(target, null, panel); else nativeSignal(target, panel);
+    }
+    private static void nativeSignal(Method target, Object receiver, Object... arguments) throws Throwable {
         int[] calls={0};
         var chain=(XposedInterface.Chain)proxy(XposedInterface.Chain.class,(self,method,args)->switch(method.getName()){
             case "getThisObject" -> receiver;
-            case "getArgs" -> java.util.List.of();
-            case "proceed", "proceedWith" -> {check(++calls[0]==1,"native signal executes once");yield target.invoke(receiver);}
+            case "getArgs" -> Arrays.asList(arguments);
+            case "proceed", "proceedWith" -> {check(++calls[0]==1,"native signal executes once");yield target.invoke(receiver,arguments);}
             default -> throw new AssertionError(method);
         });
         var hook=HOOKS.get(target);
-        if(hook==null)target.invoke(receiver);else hook.intercept(chain);
+        if(hook==null)target.invoke(receiver,arguments);else hook.intercept(chain);
     }
     private static void nativeRecovery() throws Throwable {
         String scenario=System.getProperty("nice.recovery.case","all");
@@ -324,8 +355,10 @@ public final class NativeActionChecks {
         for(int round=0;round<20;round++)try(Session session=new Session(true)){
             session.enable();Tree tree=new Tree();tree.adapter.count=1;
             // Existing content becomes visible between native enter-begin and doResume, without Activity resume.
-            Method begin=tree.activity.fragment.getClass().getDeclaredMethod("a1");
-            Method enter=tree.activity.fragment.getClass().getDeclaredMethod("L0");
+            Method begin=tree.activity.fragment.getClass().getDeclaredMethod(MODERN ? "Z0" : "a1");
+            Method enter=tree.activity.fragment.getClass().getDeclaredMethod(MODERN ? "K0" : "L0");
+            Method exit=tree.activity.fragment.getClass().getDeclaredMethod(MODERN ? "b1" : "c1");
+            check(HOOKS.keySet().containsAll(List.of(begin,enter,exit)), "distinct chat lifecycle signals installed");
             Method attached=ChatFooter.class.getDeclaredMethod("onAttachedToWindow");
             mainThread(()->{tree.layout.setVisibility(View.GONE);nativeSignal(enter,tree.activity.fragment);});
             check(list(session.owner,"bindings").isEmpty(),"hidden native resume cannot adopt a footer");
@@ -372,7 +405,8 @@ public final class NativeActionChecks {
             var shell = (ViewGroup) tree.host.getParent();
             var strip = new LinearLayout(tree.activity);
             var row = new LinearLayout(tree.activity);
-            tree.host.setId(0x7f0a0f94); // t8/bl8
+            tree.host.setId(MODERN ? 0x7f0a0f9b : 0x7f0a0f94); // t8/bl8
+            if (MODERN) strip.setId(0x7f0a0f94); // old ID is not a modern composer
             mainThread(() -> {
                 shell.removeView(shell.getChildAt(0));
                 shell.addView(strip, 0, new LinearLayout.LayoutParams(300, 0));
@@ -431,6 +465,10 @@ public final class NativeActionChecks {
     private static void closeOnce() throws Throwable {
         try (Session session = new Session(false)) {
             session.enable(); Tree tree = new Tree(); mainThread(() -> tree.attach(session));
+            check(HOOKS.size() == 6 && budget(session,"capabilityLeases").used(ID) == 0,
+                    "default off installs only the six base targets, no lazy leases");
+            check(((View)field(binding(session,tree.footer),"root")).getVisibility() == View.GONE,
+                    "default-off root is present but hidden");
             List<Runnable> late = Handler.allSnapshot();
             session.owner.close(); Handler.drain();
             check(session.owner.cleanupComplete(), "first worker close completes after one queued UI cleanup");
@@ -488,7 +526,7 @@ public final class NativeActionChecks {
         System.out.println("PASS actual owner deferred cleanup: failed listener removal keeps cache/owned charge and blocks replacement until retry completes");
     }
     private static void installationFailures() throws Throwable {
-        for(int failed=1;failed<=5;failed++)try(Session session=new Session(true)) {
+        for(int failed=1;failed<=7;failed++)try(Session session=new Session(true)) {
             attempts=0;failAt=failed;session.apply();failAt=-1;
             check("FAILED".equals(session.registry.states().get(ID))&&!session.errors.isEmpty(),"actual install failure surfaces at hook "+failed);
             for(int retry=0;retry<3;retry++){session.registry.close();Handler.drain();}
@@ -563,9 +601,9 @@ public final class NativeActionChecks {
         for (int round=0;round<20;round++) for(boolean indexFirst:new boolean[]{true,false}) try(Session session=new Session(true)) {
             session.enable();Tree tree=new Tree();mainThread(() -> tree.attach(session));
             android.os.ResultReceiver result=openReply(session,tree);Dismiss dismiss=handshake(result);
-            mainThread(() -> {session.app.pause(tree.activity);call(session.owner,"onChatTransition");});
+            mainThread(() -> {session.app.pause(tree.activity);nativeSignal(tree.activity.fragment.getClass().getDeclaredMethod(MODERN?"b1":"c1"), tree.activity.fragment);});
             if(indexFirst) {result.send(2,null);Handler.drain();check(com.tencent.mm.modelbase.r1.sent.isEmpty(),"selected index waits for the original host resume");}
-            mainThread(() -> {call(session.owner,"onChatTransition");session.app.resume(tree.activity);});
+            mainThread(() -> {nativeSignal(tree.activity.fragment.getClass().getDeclaredMethod(MODERN?"Z0":"a1"), tree.activity.fragment);session.app.resume(tree.activity);});
             if(!indexFirst) {check(com.tencent.mm.modelbase.r1.sent.isEmpty(),"host resume waits for its selected index");result.send(2,null);Handler.drain();}
             settled(session);result.send(2,null);result.send(1,null);Handler.drain();settled(session);
             check(com.tencent.mm.modelbase.r1.sent.size()==1 && com.tencent.mm.modelbase.r1.sent.get(0).text.equals("duplicate")
@@ -574,7 +612,7 @@ public final class NativeActionChecks {
             check(field(session.owner,"replyRequest")==null && dismiss.calls==0,"selected reply clears its content snapshot and consumes no cancellation");
             check(session.errors.isEmpty(),"normal protocol order has no reported failures: "+session.errors);
         }
-        System.out.println("PASS real reply bridge: 40 result/resume order cycles, exact raw duplicate JSON, paused a1/c1 same-chat signals, one native-double text request and duplicate-index suppression");
+        System.out.println("PASS real reply bridge: 40 result/resume order cycles, exact raw duplicate JSON, paused same-chat signals, one native-double text request and duplicate-index suppression");
     }
     private static void replyRefusals() throws Throwable {
         for(String change:List.of("config","target","account","database","footer","destroy","cancel","close","start-failure")) try(Session session=new Session(true)) {
@@ -664,9 +702,36 @@ public final class NativeActionChecks {
                 check(session.errors.isEmpty(),"in-flight lifecycle order has no transport/worker errors: "+session.errors);
             } finally {release.countDown();}
         }
-        System.out.println("PASS conditional real owner ordering: index then resume then same-chat a1/c1 before actual worker entry sends once, changed target refuses and never replays; real 3180 ordering remains unverified");
+        System.out.println("PASS conditional owner ordering: index then resume then same-chat transition before worker entry sends once, changed target refuses and never replays; device ordering unverified");
+    }
+    private static void profileGates() throws Throwable {
+        check(PUBLISHED.supports(HostCapability.CHAT_TOOLBAR) != CANDIDATE, "candidate and published toolbar runs are distinct");
+        check(!MODERN || !PUBLISHED.supports(HostCapability.LEGACY_CONTRACTS), "no blanket legacy contract");
+        for (boolean enabled : new boolean[]{false,true}) try (Session session = new Session(enabled)) {
+            for (var missing : List.of(HostCapability.CHAT_TOOLBAR, HostCapability.DIRECTORY, HostCapability.DEX)) {
+                var caps = new HashSet<>(ENV.capabilities());
+                caps.remove(missing);
+                session.registry.apply(session.values, new FeatureEnvironment(PROFILE, caps));
+                check("UNSUPPORTED".equals(session.registry.states().get(ID)) && session.installs == 0,
+                        "missing " + missing + " rejects even the base owner");
+                session.empty();
+            }
+            session.enable();
+            var first = session.context;
+            var unknown = HostCapabilityManifest.environment(HostProfile.UNKNOWN);
+            session.registry.apply(session.values, unknown);
+            check(!first.isActive() && HOOKS.isEmpty() && budget(session,"cacheBytes").used(ID) == ChatToolbarSettings.STATE_BYTES,
+                    "on profile loss old owner is inactive but remains charged until UI cleanup");
+            Handler.drain();
+            session.registry.apply(session.values, unknown);
+            check("UNSUPPORTED".equals(session.registry.states().get(ID)) && !first.isActive(), "profile loss closes old toolbar");
+            session.empty();
+            session.enable();
+            check(session.context != first && session.installs == 2, "restored profile uses a fresh owner");
+        }
     }
     public static void main(String[] args) throws Throwable {
+        System.out.println("Testing " + PROFILE + (CANDIDATE ? " toolbar candidate" : " published toolbar"));
         String suite=args.length==0?"all":args[0];
         switch(suite) {
             case "actions" -> {actions();systemCamera();}
@@ -675,10 +740,10 @@ public final class NativeActionChecks {
             case "close" -> closeOnce();
             case "replies" -> {replyOrders();replyRefusals();}
             case "inflight" -> replyInFlightTransition();
-            case "owner" -> {cachedFooter();closeOnce();boundaries();cleanupDebt();installationFailures();}
-            case "all" -> {actions();systemCamera();cachedFooter();closeOnce();boundaries();cleanupDebt();installationFailures();replyOrders();replyRefusals();replyInFlightTransition();}
+            case "owner" -> {profileGates();cachedFooter();closeOnce();boundaries();cleanupDebt();installationFailures();}
+            case "all" -> {profileGates();actions();systemCamera();cachedFooter();closeOnce();boundaries();cleanupDebt();installationFailures();replyOrders();replyRefusals();replyInFlightTransition();}
             default -> throw new IllegalArgumentException(suite);
         }
-        System.out.println("PASS "+assertions+" actual ChatToolbarRuntime owner assertions; Android/host/API102 bodies are explicit JVM doubles, no ART/R8/pixels/sends/performance acceptance");
+        System.out.println("PASS "+PROFILE+" "+assertions+" actual ChatToolbarRuntime owner assertions; Android/host/API102 bodies are explicit JVM doubles, no ART/R8/pixels/sends/performance acceptance");
     }
 }

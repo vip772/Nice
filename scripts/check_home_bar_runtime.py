@@ -11,6 +11,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import tempfile
 
@@ -21,7 +22,14 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--sdk", type=Path, help="Completed production SDK for unchanged dependencies")
 parser.add_argument("--work", type=Path, help="Fresh retained work directory for logs and source hashes")
 parser.add_argument("--suite", choices=("resources", "central", "owner", "all"), default="all")
+parser.add_argument("--profile", choices=("8078", "8080"), default="8078")
+parser.add_argument("--inventory-8080", type=Path, help="Fresh inspect_immersive_host.py declarations for 8080")
+parser.add_argument("--candidate", action="store_true", help="only for the isolated 8080 display contract runs")
 args = parser.parse_args()
+if args.profile == "8080" and not args.inventory_8080:
+    parser.error("--profile 8080 requires --inventory-8080")
+if args.candidate and args.profile != "8080":
+    parser.error("--candidate only applies to 8080")
 if args.suite != "resources":
     parser.error("--sdk is required outside --suite resources") if args.sdk is None else None
     if not (args.sdk / "com/nice/mm/runtime/RuntimeServices.class").is_file():
@@ -63,7 +71,27 @@ def fixture_inputs():
 
 def fingerprints(paths):
     return {str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path):
-            hashlib.sha256(path.read_bytes()).hexdigest() for path in sorted(set(paths))}
+             hashlib.sha256(path.read_bytes()).hexdigest() for path in sorted(set(paths))}
+
+
+def modern_host(fixtures, drivers, work):
+    # The replacement host has no po5.y/P fallback. The renderer must resolve its own
+    # listener, use R for both open and close, and install with a3/Z0/b1 on that same build.
+    path = 'com/tencent/mm/plugin/taskbar/ui/b0.java'
+    fixtures[path] = re.sub(r'\bP\b', 'R', fixtures[path])
+    fixtures['ip5/z.java'] = fixtures.pop('po5/y.java').replace('package po5;', 'package ip5;').replace('class y ', 'class z ')
+    path = 'com/tencent/mm/ui/chatting/ChattingUIFragment.java'
+    fixtures[path] = fixtures[path].replace('a1()', 'Z0()').replace('c1()', 'b1()')
+    path = 'com/tencent/mm/ui/chatting/component/v2.java'
+    fixtures[path.replace('v2', 'a3')] = re.sub(r'\bv2\b', 'a3', fixtures.pop(path))
+    result = []
+    for driver in drivers:
+        if driver.name == 'HomeBarRuntimeChecks.java':
+            text = driver.read_text().replace('po5.y', 'ip5.z').replace('taskbar.P', 'taskbar.R').replace('3180L', '3220L')
+            driver = work / driver.name
+            driver.write_text(text)
+        result.append(driver)
+    return result
 
 
 def run(work):
@@ -88,16 +116,15 @@ def run(work):
             run_command(["java", "-ea", "-cp", str(current), "com.nice.mm.runtime.HomeBarRenderResourceChecks"], log)
     else:
         fixtures, libs, deps = fixture_inputs()
-        java = core + [RUNTIME / name for name in (
-            "RuntimeServices.java", "RuntimeFeatures.java", "SharedChatBindings.java", "SharedHomeBarTargets.java",
-            "SharedHomeSurfaceTargets.java", "SharedFloatingTargets.java", "SharedEntryLifecycleTargets.java", "config/PaymentMediaStore.java",
+        java = core + sorted(RUNTIME.glob('Shared*.java')) + [RUNTIME / name for name in (
+            "RuntimeServices.java", "RuntimeFeatures.java", "host/versions/HostCapabilityManifest.java",
+            "host/versions/v8080/GameEmojiDispatch.java", "host/chat/ChatBindingContract.java", "config/PaymentMediaStore.java",
             "features/floating/FloatingHomeBarFeature.java",
             "host/HostDomains.java", "host/homebar/HomeBarUi.java", "host/homebar/HomeBarIconLoader.java",
             "host/homebar/HomeBarRenderResources.java",
             "platform/HostRecoverySignals.java")]
-        kotlin = sorted((RUNTIME / "host/homebar").glob("*.kt"))
+        kotlin = sorted((RUNTIME / "host/homebar").glob("*.kt")) + sorted((RUNTIME / "host/immersive").glob("*.kt"))
         kotlin += [RUNTIME / "host/floating/FloatingMutationLedger.kt", RUNTIME / "host/NativeFrostHandoff.kt",
-                   RUNTIME / "host/immersive/BackgroundBeautyRuntime.kt",
                    ROOT / "app/src/main/java/com/nice/mm/host/homebar/RenderResources.kt",
                    ROOT / "app/src/main/java/com/nice/mm/host/homebar/NativeIconBitmaps.kt"]
         driver_names = ["HomeBarCentralBudgetChecks", "HomeBarAppResourceChecks"]
@@ -106,15 +133,18 @@ def run(work):
         if args.suite in ("all", "owner"):
             driver_names.append("HomeBarRuntimeChecks")
         drivers = [FIXTURES / (name + ".java") for name in driver_names]
+        drivers.append(ROOT / 'scripts/fixtures/immersive/AppearanceEnvironment.java')
         fixture_drivers = [ROOT / "runtime/src/test/java/com/nice/mm/runtime" / name for name in
                            ("PaymentInstallationBudgetChecks.java", "TransferInstallationBudgetChecks.java")]
         fixture_drivers.append(ROOT / "scripts/fixtures/balance/CustomBalanceRuntimeChecks.java")
         native_generator = ROOT / "scripts/fixtures/immersive/ImmersiveNativeFixtures.java"
-        inventory = ROOT / "docs/evidence/home-side/immersive-install/host-3180-declarations.json"
+        inventory = args.inventory_8080 if args.profile == '8080' else ROOT / "docs/evidence/home-side/immersive-install/host-3180-declarations.json"
         inputs += [*java, *kotlin, *drivers, *fixture_drivers, native_generator, inventory,
                    FIXTURES / "platform.py", ROOT / "scripts/floating_install_fixtures.py",
                    ROOT / "scripts/first_chat_fixtures.py"]
         before = fingerprints(inputs)
+        if args.profile == '8080':
+            drivers = modern_host(fixtures, drivers, work)
         sdk_cp = ":".join(map(str, [current, args.sdk, *deps]))
         runtime_cp = ":".join(map(str, [platform, tests, native, current, args.sdk,
                 Path(os.environ.get("NICE_TEST_JSON_JAR", "/tmp/join-json-20240303.jar")), *deps]))
@@ -144,7 +174,8 @@ def run(work):
                          *map(str, [*drivers, *resource_java[1:]])], log)
             suites = ["HomeBarRenderResourceChecks", *driver_names]
             for name in suites:
-                run_command(["java", "-ea", "-Dnice.install.source=" + str(ROOT / "scripts/check_custom_balance.py"),
+                run_command(["java", "-ea", "-Dnice.profile=" + ('V8080_3220' if args.profile == '8080' else 'V8078_3180'),
+                             "-Dnice.candidate=" + str(args.candidate).lower(), "-Dnice.install.source=" + str(ROOT / "scripts/check_custom_balance.py"),
                              "-Dnice.install.files=" + str(work / "files"), "-cp", runtime_cp,
                              "com.nice.mm.runtime." + name], log)
     if before != fingerprints(inputs):

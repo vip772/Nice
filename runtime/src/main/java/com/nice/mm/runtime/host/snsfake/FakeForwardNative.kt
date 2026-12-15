@@ -48,6 +48,7 @@ class FakeForwardNative(
     private val installed = AtomicBoolean()
     private val operation = ReentrantLock()
     private val handles = CopyOnWriteArrayList<AutoCloseable>()
+    private val localLookup = ThreadLocal<String>()
     private val deleting = java.util.concurrent.ConcurrentHashMap.newKeySet<Long>()
     private val main = Handler(Looper.getMainLooper())
     private val refreshQueued = AtomicBoolean()
@@ -157,7 +158,7 @@ class FakeForwardNative(
         }
     }
 
-    /** Three exclusive, individually releasable API102 managed modifications; no DB in callbacks. */
+    /** Four owned modifications. Reuse the legacy dialog's lookup without issuing an extra query. */
     fun installProtections() {
         requireWorker()
         requireActive()
@@ -176,14 +177,27 @@ class FakeForwardNative(
                     }
                 }
             })
+            own(context.exclusiveModification(native.byLocalId) { call ->
+                val key = localLookup.get()
+                val row = call.proceed()
+                if (key == null || key != call.argument(0) || row == null) return@exclusiveModification row
+                val id = native.id.getLong(row)
+                if (!protects(id)) return@exclusiveModification row
+                // w.a returns immediately on a missing row. Keep the original ID registered
+                // until the worker verifies that the local removal completed.
+                submitDelete(id)
+                null
+            })
             own(context.exclusiveModification(native.oldDelete) { call ->
                 val owner = call.receiver()
                 val view = owner?.let { native.oldView.get(it) as? View }
-                val id = normalize(view?.tag as? String)
-                if (id == null || !protects(id)) call.proceed() else {
-                    // Do not call proceed, even if admission, lookup or local deletion fails.
-                    submitDelete(id)
-                    null
+                val key = view?.tag as? String ?: return@exclusiveModification call.proceed()
+                if (!key.startsWith("sns_table_") || !active() || registered().isEmpty())
+                    return@exclusiveModification call.proceed()
+                val previous = localLookup.get()
+                localLookup.set(key)
+                try { call.proceed() } finally {
+                    if (previous == null) localLookup.remove() else localLookup.set(previous)
                 }
             })
             own(context.exclusiveModification(native.newDelete) { call ->
@@ -349,10 +363,6 @@ class FakeForwardNative(
     companion object {
         private const val SOURCE_TYPE = 6
         private fun unsigned(value: Long) = BigInteger(java.lang.Long.toUnsignedString(value))
-        private fun normalize(raw: String?): Long? {
-            val text = raw?.trim()?.removePrefix("sns_table_")?.removePrefix("ad_table_") ?: return null
-            return text.toLongOrNull() ?: runCatching { java.lang.Long.parseUnsignedLong(text) }.getOrNull()
-        }
         internal fun rangeId(older: Long?, newer: Long?, offset: Long): Long? {
             if (offset <= 0L) return null
             val lower = older?.let(::unsigned) ?: BigInteger.ZERO
@@ -402,6 +412,7 @@ class FakeForwardNative(
         val storage = method(type("com.tencent.mm.plugin.sns.model.p4"), if (current) "mk" else "Jj", store, static = true)
         val database = field(store, "d", type(if (current) "com.tencent.mm.plugin.sns.storage.r2" else "com.tencent.mm.plugin.sns.storage.p2"))
         val lookup = method(store, if (current) "V1" else "L1", info, long)
+        val byLocalId = method(store, if (current) "I2" else "u2", info, string)
         val query = method(store, if (current) "n2" else "Q1", Cursor::class.java, string, int, int)
         val insert = method(store, if (current) "y5" else "M4", int, info)
         val delete = method(store, "delete", bool, long)

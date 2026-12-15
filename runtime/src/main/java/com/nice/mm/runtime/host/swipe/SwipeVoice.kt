@@ -1,11 +1,11 @@
 package com.nice.mm.runtime.host.swipe
 
-import android.content.ContentValues
 import android.media.MediaMetadataRetriever
 import com.nice.mm.core.host.HostReflection
 import com.nice.mm.core.lifecycle.ResourceBudget
 import com.nice.mm.runtime.host.HostEnvironment
 import com.nice.mm.runtime.host.payment.PaymentNetwork
+import com.nice.mm.runtime.host.voice.VoiceMediaBindings
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -19,25 +19,16 @@ import me.yun.silk.SilkCodec
 /** Owned file work and networking stay on workers; the native upload timer needs the UI Looper. */
 internal class SwipeVoice(private val host: SwipeHost) {
     private val context = host.context
-    private val logic = host.targets.type("v61.d1")
+    private val media = VoiceMediaBindings(host.loader, host.targets.profile)
+    private val logic = media.logic
     private val start = logic.getDeclaredMethod("h", String::class.java, String::class.java).apply { isAccessible = true }
     private val finish = logic.getDeclaredMethod("u", String::class.java, Integer.TYPE, Integer.TYPE,
-        host.targets.type("com.tencent.mm.storage.e9"), String::class.java).apply { isAccessible = true }
+        media.message, String::class.java).apply { isAccessible = true }
     private val remove = logic.getDeclaredMethod("b", String::class.java).apply { isAccessible = true }
-    private val query = logic.getDeclaredMethod("k", String::class.java).apply { isAccessible = true }
-    private val values = host.targets.type("v61.c1").getDeclaredMethod("b").apply { isAccessible = true }
-    private val service = host.targets.type("ph5.n0").getDeclaredMethod("c", Class::class.java).apply { isAccessible = true }
-    private val contract = host.targets.type("qv.h1")
-    private val resourceKey = host.targets.type("ou5.x").getField("j").get(null)
-    private val fullPath = host.targets.method("pv.p0", "ej", String::class.java,
-        host.targets.type("ou5.x"), String::class.java, java.lang.Boolean.TYPE)
-    private val messagePath = host.targets.method("wb0.b", "Dj", String::class.java,
-        host.targets.type("com.tencent.mm.storage.e9"), String::class.java, java.lang.Boolean.TYPE)
-    private val messagePathContract = host.targets.type("rn3.u0")
-    private val upload = host.targets.type("v61.o")
+    private val upload = host.targets.type(if (media.modern) "q71.o" else "v61.o")
     private val normalUpload = upload.getDeclaredConstructor(String::class.java, Integer.TYPE).apply { isAccessible = true }
     private val cdnUpload = upload.getDeclaredConstructor(String::class.java, java.lang.Boolean.TYPE).apply { isAccessible = true }
-    private val network = PaymentNetwork(context, context.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS).versionCode(), host.loader)
+    private val network = PaymentNetwork(context, host.targets.profile.versionCode(), host.loader)
 
     fun canSendSilently(): Boolean = context.isActive()
 
@@ -51,12 +42,7 @@ internal class SwipeVoice(private val host: SwipeHost) {
     fun resolvePath(nativeMessage: Any?, fileName: String): String {
         HostEnvironment.requireWorker()
         if (!host.sameAccount() || fileName.isBlank()) return ""
-        val resolved = runCatching {
-            if (!messagePath.parameterTypes[0].isInstance(nativeMessage)) return@runCatching ""
-            val target = HostReflection.invoke(service, null, messagePathContract)
-            if (!messagePath.declaringClass.isInstance(target)) return@runCatching ""
-            HostReflection.invoke(messagePath, target, nativeMessage, fileName, false) as? String ?: ""
-        }.getOrDefault("")
+        val resolved = nativeMessage?.let { media.originalPath(it, fileName) }.orEmpty()
         return if (resolved.length in 1..4096 && File(resolved).isFile && File(resolved).canRead()) resolved
             else resolvePath(fileName)
     }
@@ -64,18 +50,10 @@ internal class SwipeVoice(private val host: SwipeHost) {
     fun storedDurationMillis(fileName: String): Int {
         HostEnvironment.requireWorker()
         if (fileName.isBlank() || !host.sameAccount()) return 0
-        return runCatching {
-            val info = HostReflection.invoke(query, null, fileName) ?: return 0
-            val fields = HostReflection.invoke(values, info) as? ContentValues ?: return 0
-            fields.getAsLong("VoiceLength")?.coerceIn(0L, Int.MAX_VALUE.toLong())?.toInt() ?: 0
-        }.getOrDefault(0)
+        return runCatching { media.storedDuration(fileName) }.getOrDefault(0)
     }
 
-    private fun path(name: String, create: Boolean): String {
-        val target = HostReflection.invoke(service, null, contract) ?: return ""
-        if (!fullPath.declaringClass.isInstance(target)) return ""
-        return HostReflection.invoke(fullPath, target, resourceKey, name, create) as? String ?: ""
-    }
+    private fun path(name: String, create: Boolean): String = media.fullPath(name, create)
 
     fun send(talker: String, sourcePath: String, durationMillis: Int): Boolean {
         HostEnvironment.requireWorker()

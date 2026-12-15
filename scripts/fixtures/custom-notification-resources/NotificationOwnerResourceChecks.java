@@ -31,6 +31,13 @@ public final class NotificationOwnerResourceChecks {
             for(TaskOwner owner:List.copyOf(owners)){
                 Future<?>[] futures;synchronized(owner){futures=((Set<?>)field(owner,"tasks")).toArray(new Future<?>[0]);}
                 for(Future<?> future:futures)try{future.get(5,TimeUnit.SECONDS);}catch(CancellationException expected){}
+                // A cancelled Future may still be inside the platform loader. Wait for
+                // TaskOwner to observe the worker's actual return before draining UI cleanup.
+                long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(5);
+                while(owner.size()!=0){
+                    if(System.nanoTime()>=deadline)throw new AssertionError("ringtone worker did not exit");
+                    TimeUnit.MILLISECONDS.sleep(1);
+                }
             }
         }
         public void close(){shared.close();}

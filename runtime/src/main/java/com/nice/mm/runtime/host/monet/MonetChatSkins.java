@@ -15,13 +15,8 @@ import java.util.IdentityHashMap;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
-/** Presentation-only resources verified in WeChat 3180. Never matches user image content. */
+/** Presentation-only resources verified per host build. Never matches user image content. */
 final class MonetChatSkins {
-    static final int CARD = 0x7f0a0f6d;
-    static final int PACKET = 0x7f0a05c5;
-    static final int PACKET_BACK = 0x7f0a05c0;
-    static final int PACKET_FRONT = 0x7f0a05c2;
-
     enum Skin {
         CARD_IN, CARD_OUT, CARD_NEUTRAL,
         TRANSFER_ACTIVE, TRANSFER_DONE, TRANSFER_EXPIRED, PACKET_SHELL, PACKET_ART
@@ -32,9 +27,22 @@ final class MonetChatSkins {
     private final Predicate<Drawable> nativeColors;
 
     MonetChatSkins(Resources resources, Resources.Theme theme, Function<Drawable.ConstantState, Object> patchKey,
-                   Predicate<Drawable> nativeColors) {
+                   Predicate<Drawable> nativeColors, boolean modern) {
         this.patchKey = patchKey;
         this.nativeColors = nativeColors;
+        if (modern) {
+            // Some obfuscated names were reused for different drawables. These match the
+            // original selectors by their resolved leaves and day/night payloads, not name.
+            register(resources, theme, Skin.CARD_IN, 0x7f0804bb, 0x7f0804c6, 0x7f0804c7, 0x7f080468, 0x7f080469);
+            register(resources, theme, Skin.CARD_OUT, 0x7f080544, 0x7f080546, 0x7f080547, 0x7f08049f);
+            register(resources, theme, Skin.CARD_NEUTRAL, 0x7f080515, 0x7f0818de, 0x7f080571,
+                    0x7f080c0c, 0x7f08178f, 0x7f080479);
+            register(resources, theme, Skin.TRANSFER_ACTIVE, 0x7f0803c9, 0x7f0803d6, 0x7f080015, 0x7f08001e);
+            register(resources, theme, Skin.TRANSFER_DONE, 0x7f0803ce, 0x7f0803db, 0x7f08001c, 0x7f080025);
+            register(resources, theme, Skin.TRANSFER_EXPIRED, 0x7f0803d4, 0x7f0803e1, 0x7f08001d, 0x7f080026);
+            register(resources, theme, Skin.PACKET_SHELL, 0x7f081088, 0x7f081089, 0x7f081093, 0x7f081094);
+            return;
+        }
         // mi/ob: shared link, contact, mini-program, file, location and other message shells.
         register(resources, theme, Skin.CARD_IN, 0x7f0804b6, 0x7f0804c1, 0x7f0804c2, 0x7f080463, 0x7f080464);
         register(resources, theme, Skin.CARD_OUT, 0x7f08053e, 0x7f080540, 0x7f080541, 0x7f08049a);
@@ -48,7 +56,12 @@ final class MonetChatSkins {
         register(resources, theme, Skin.PACKET_SHELL, 0x7f0810ea, 0x7f0810eb, 0x7f0810f5, 0x7f0810f6);
     }
 
-    static boolean isArtworkResource(int id) {
+    static boolean isArtworkResource(int id, boolean modern) {
+        if (modern) return switch (id) {
+            case 0x7f0803e6, 0x7f08106b, 0x7f08106c, 0x7f08106d, 0x7f08121e, 0x7f08121f,
+                    0x7f081220, 0x7f081221, 0x7f081222, 0x7f081223 -> true;
+            default -> false;
+        };
         return switch (id) {
             case 0x7f0803e1, 0x7f0810cd, 0x7f0810ce, 0x7f0810cf, 0x7f0812a6, 0x7f0812a7,
                     0x7f0812a8, 0x7f0812a9, 0x7f0812aa, 0x7f0812ab -> true;

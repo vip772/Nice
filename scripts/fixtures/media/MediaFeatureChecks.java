@@ -126,8 +126,8 @@ public final class MediaFeatureChecks {
         System.out.println("PASS all seven media native installation failure points rollback and retry");
     }
     private static GalleryItem$MediaItem item(int type,String path) {var value=new GalleryItem$MediaItem(){public int getType(){return type;}};value.e=path;return value;}
-    private static void gallery() throws Exception {
-        try(var s=new Session()) {
+    static void gallery(FeatureEnvironment environment) throws Exception {
+        try(var s=new Session(environment)) {
             s.set("auto_original_image",true);s.set("auto_merge",true);s.healthy();
             var album=new AlbumPreviewUI();album.getIntent().putExtra("GalleryUI_ToUser","wxid_peer");
             var create=AlbumPreviewUI.class.getDeclaredMethod("onCreate",android.os.Bundle.class);
@@ -152,8 +152,8 @@ public final class MediaFeatureChecks {
         }
         System.out.println("PASS album/preview raw flags and merge native clicks, chat/source filtering, selected media, repeated refresh and host exception propagation");
     }
-    private static void pages() throws Exception {
-        try(var s=new Session()) {
+    static void pages(FeatureEnvironment environment) throws Exception {
+        try(var s=new Session(environment)) {
             s.set("auto_view_original",true);var page=new ImageGalleryUI();var action=new View(APP);action.setOnClickListener(v->{});page.views.put(101,action);
             var resume=ImageGalleryUI.class.getDeclaredMethod("onResume");var destroy=ImageGalleryUI.class.getDeclaredMethod("onDestroy");
             mainThread(()->invoke(resume,page,new Object[0],()->{page.onResume();return null;}));Handler.drain();check(action.clicks==1&&page.n.listeners.size()==1,"Resume attaches one listener and views original");
@@ -161,14 +161,17 @@ public final class MediaFeatureChecks {
             for(int index=1;index<=300;index++){final int next=index;Looper.onMain(()->page.n.select(next));Handler.expire();}
             check(action.clicks==301,"Long galleries keep working after 256 success positions");
             Looper.onMain(()->page.n.select(301));page.n.current=302;Handler.expire();check(action.clicks==301,"Stale retry cannot click a different current page");
-            var stale=page.n.listeners.get(0);page.n.failRemove=true;s.values.put("auto_view_original.enabled",false);s.registry.apply(s.values,3180);Handler.drain();s.registry.apply(s.values,3180);Handler.drain();
+            var stale=page.n.listeners.get(0);page.n.failRemove=true;s.values.put("auto_view_original.enabled",false);s.apply();
             check(s.registry.states().get("auto_view_original").equals("FAILED"),"Failed remove retains ownership for retry");
+            check(budget(s.services, RuntimeServices.class,"cacheBytes")==65536,"Unremoved listener keeps page state charged");
             Looper.onMain(()->stale.onPageSelected(400));Handler.expire();check(action.clicks==301,"Late listener inactive after close");
-            page.n.failRemove=false;s.errors.clear();s.apply();s.healthy();check(page.n.listeners.isEmpty(),"Cleanup retry removes native listener");
+            s.set("auto_view_original",true);check(!hasHook(resume)&&page.n.listeners.size()==1,"Old debt blocks a new generation");
+            page.n.failRemove=false;s.errors.clear();s.set("auto_view_original",false);s.healthy();check(page.n.listeners.isEmpty(),"Cleanup retry removes native listener");
+            check(budget(s.services, RuntimeServices.class,"cacheBytes")==0,"Actual detach returns cache reservation");
             s.set("auto_view_original",true);mainThread(()->invoke(resume,page,new Object[0],()->{page.onResume();return null;}));Handler.drain();
             mainThread(()->invoke(destroy,page,new Object[0],()->{page.onDestroy();return null;}));check(page.n.listeners.isEmpty(),"Destroy removes listener before native destruction");s.healthy();
         }
         System.out.println("PASS view-original actual page hooks, 301 pages, idempotence, stale-page guard, late listeners and removal failure/retry");
     }
-    public static void main(String[] args) throws Exception { lifecycle();rollback();gallery();pages();AutoOriginalImage8080Checks.run(); }
+    public static void main(String[] args) throws Exception { lifecycle();rollback();gallery(null);pages(null);AutoOriginalImage8080Checks.run(); }
 }

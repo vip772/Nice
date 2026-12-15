@@ -7,6 +7,7 @@ import android.graphics.Bitmap
 import android.graphics.drawable.Icon
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.RoundAvatarSettings as S
+import com.nice.mm.core.host.HostCapability
 import com.nice.mm.runtime.host.HostEnvironment
 import com.nice.mm.runtime.host.avatar.AvatarTargets
 import java.lang.reflect.Executable
@@ -16,12 +17,12 @@ object RoundAvatarRuntime {
     @JvmStatic
     fun install(feature: FeatureContext, application: Application) {
         HostEnvironment.requireWorker()
+        val profile = feature.requireHostCapability(HostCapability.ROUND_AVATAR)
+        val targets = AvatarTargets(feature, application.classLoader, profile)
         val images = RoundAvatarBitmaps(feature)
         feature.own(images)
         feature.cache<String, RoundAvatarBitmaps>(images).put("round-avatar", images, S.STATE_BYTES)
         val factor = S.factor(feature.setting(S.RADIUS_PERCENT))
-        val targets = AvatarTargets(feature, application.classLoader)
-        feature.own(com.nice.mm.runtime.host.avatar.AvatarShapeState.open(feature, factor))
         fun radius(target: Executable, index: Int, maskIndex: Int) {
             feature.modify(target) { call ->
                 if (feature.isActive()) {
@@ -86,5 +87,7 @@ object RoundAvatarRuntime {
             }
             call.proceed()
         }
+        // Expose shared shape precedence only after every required physical installation succeeded.
+        feature.own(com.nice.mm.runtime.host.avatar.AvatarShapeState.open(feature, factor))
     }
 }

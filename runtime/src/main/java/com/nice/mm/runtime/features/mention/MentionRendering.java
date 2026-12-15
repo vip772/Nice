@@ -50,6 +50,8 @@ final class MentionRendering {
         CharSequence rendered;
         BindFrame(MessageSnapshot message) { this.message = message; }
     }
+    @FunctionalInterface
+    private interface RowLookup { Object read(Object adapter, int position) throws Exception; }
     private final ThreadLocal<BindFrame> binding = new ThreadLocal<>();
     private final boolean highlight, notice, avatar;
     private java.lang.ref.WeakReference<View> pressedView = new java.lang.ref.WeakReference<>(null);
@@ -83,29 +85,43 @@ final class MentionRendering {
             installBinding();
         installSetters();
     }
-    private void installBinding() throws Exception {
-        Class<?> adapter = access.type("com.tencent.mm.ui.chatting.adapter.k");
+    private RowLookup rows(Class<?> adapter) throws Exception {
+        if (api.modern) {
+            Method get = access.method(adapter, "getItem", int.class);
+            if (Modifier.isStatic(get.getModifiers()) || get.getReturnType() != Object.class)
+                throw new NoSuchMethodException("Mention message getter");
+            return (owner, position) -> HostReflection.invoke(get, owner, position);
+        }
         Field items = access.field(adapter, "data");
         Field model = access.field(access.type("am5.d"), "d");
         Field nativeMessage = access.field(access.type("hn5.a"), "b");
-        context.modify(access.method(adapter, "E0", access.type("vv5.s0"), int.class), call -> {
+        return (owner, position) -> {
+            Object data = items.get(owner);
+            if (!(data instanceof List<?> list) || position < 0 || position >= list.size()) return null;
+            Object value = list.get(position);
+            if (!model.getDeclaringClass().isInstance(value)) return null;
+            Object wrapped = model.get(value);
+            return wrapped == null ? null : nativeMessage.get(wrapped);
+        };
+    }
+    private void installBinding() throws Exception {
+        Class<?> adapter = access.type("com.tencent.mm.ui.chatting.adapter.k");
+        RowLookup rows = rows(adapter);
+        Method bind = access.method(adapter, api.modern ? "C0" : "E0", access.type(api.modern ? "qw5.s0" : "vv5.s0"), int.class);
+        if (bind.getReturnType() != void.class || Modifier.isStatic(bind.getModifiers()))
+            throw new NoSuchMethodException("Mention full binding");
+        context.modify(bind, call -> {
             BindFrame previous = binding.get();
             binding.remove();
             try {
-                Object data = items.get(call.receiver());
                 int position = (Integer) call.argument(1);
-                Object value = data instanceof List<?> list && position >= 0 && position < list.size()
-                        ? list.get(position) : null;
-                if (model.getDeclaringClass().isInstance(value)) {
-                    Object wrapped = model.get(value);
-                    Object nativeValue = wrapped == null ? null : nativeMessage.get(wrapped);
-                    if (nativeValue != null) {
-                        String talker = reader.talker(nativeValue);
-                        if (talker.endsWith("@chatroom")) {
-                            if (highlight && highlightType(reader.type(nativeValue)))
-                                binding.set(new BindFrame(reader.read(nativeValue)));
-                            if (context.setting(MentionExtensionSettings.ALL)) api.prepareRoom(talker);
-                        }
+                Object nativeValue = position < 0 ? null : rows.read(call.receiver(), position);
+                if (api.messageType().isInstance(nativeValue)) {
+                    String talker = reader.talker(nativeValue);
+                    if (talker.endsWith("@chatroom")) {
+                        if (highlight && highlightType(reader.type(nativeValue)))
+                            binding.set(new BindFrame(reader.read(nativeValue)));
+                        if (context.setting(MentionExtensionSettings.ALL)) api.prepareRoom(talker);
                     }
                 }
             } catch (Exception failure) { context.report(failure); }
@@ -118,12 +134,25 @@ final class MentionRendering {
         Set<Method> setters = new HashSet<>();
         Set<Method> touches = new HashSet<>();
         context.own(() -> ui.cleanup(() -> { pressedView.clear(); pressed = null; }));
-        for (String name : List.of("com.tencent.mm.view.x2c.X2CTextView",
-                "com.tencent.neattextview.textview.view.NeatTextView", "com.tencent.mm.ui.widget.MMNeat7extView")) {
+        var renderers = api.modern
+                ? List.of("com.tencent.neattextview.textview.view.NeatTextView", "com.tencent.mm.ui.widget.MMNeat7extView")
+                : List.of("com.tencent.mm.view.x2c.X2CTextView", "com.tencent.neattextview.textview.view.NeatTextView",
+                          "com.tencent.mm.ui.widget.MMNeat7extView");
+        for (String name : renderers) {
             Class<?> type = access.type(name);
             if (highlight) {
                 Method touch = access.method(type, "onTouchEvent", MotionEvent.class);
                 if (touch.getDeclaringClass() != View.class && touch.getDeclaringClass() != TextView.class) touches.add(touch);
+            }
+            if (api.modern) {
+                // Do not capture setHint or unrelated AppCompat methods with the same argument types.
+                for (Method setter : List.of(access.method(type, "b", CharSequence.class),
+                        access.method(type, "c", CharSequence.class, TextView.BufferType.class, Boolean.class))) {
+                    if (setter.getDeclaringClass() != type || setter.getReturnType() != void.class || Modifier.isStatic(setter.getModifiers()))
+                        throw new NoSuchMethodException("Mention text setter");
+                    setters.add(setter);
+                }
+                continue;
             }
             for (Class<?> current = type; current != null && current != View.class && current != TextView.class;
                  current = current.getSuperclass()) {
@@ -199,7 +228,7 @@ final class MentionRendering {
                 }
             });
             context.after(access.method(access.type("com.tencent.mm.ui.chatting.viewitems.b0"), "o", holder,
-                    access.type("gk5.d"), String.class, api.messageType()), call -> {
+                    access.type(api.modern ? "wk5.d" : "gk5.d"), String.class, api.messageType()), call -> {
                 try {
                     Object row = root.get(call.argument(0)), view = image.get(call.argument(0));
                     Object nativeValue = call.argument(3);

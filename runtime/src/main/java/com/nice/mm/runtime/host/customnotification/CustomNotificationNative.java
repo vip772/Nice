@@ -1,7 +1,6 @@
 package com.nice.mm.runtime.host.customnotification;
 
 import android.app.Notification;
-import android.app.PendingIntent;
 import android.os.Bundle;
 import com.nice.mm.core.feature.CustomNotificationSettings.Rule;
 import com.nice.mm.core.feature.FeatureContext;
@@ -15,6 +14,9 @@ final class CustomNotificationNative {
     static final String NATIVE_TEXT = "nice.custom_notification.native_text";
     static final String NATIVE_SUMMARY = "nice.custom_notification.native_summary";
     static final String NATIVE_UNREAD = "nice.custom_notification.native_unread";
+    private static final String GENERATION = "nice.custom_notification.native_generation";
+    private static final String OVERSIZE = "nice.custom_notification.native_oversize";
+    private final String generation = java.util.UUID.randomUUID().toString();
     private final CustomNotificationRuntime runtime;
     private final FeatureContext feature;
     private final ThreadLocal<ArrayDeque<Boolean>> cleanup = new ThreadLocal<>();
@@ -27,46 +29,76 @@ final class CustomNotificationNative {
         Field server = CustomNotificationMessageObserver.field(item, "i", long.class);
         Field unread = CustomNotificationMessageObserver.field(item, "m", int.class);
         feature.modify(targets.item(), call -> {
+            Notification notification = null;
             if (runtime.active()) try {
-                Notification notification = (Notification) notice.get(call.receiver());
-                String chat = CustomNotificationMessageObserver.text(talker, call.receiver(), 512);
-                if (notification != null) {
-                    if (notification.extras == null) notification.extras = new Bundle();
-                    notification.extras.putString(CustomNotificationDelivery.TALKER, chat);
-                    notification.extras.putLong(NATIVE_ID, server.getLong(call.receiver()));
-                    notification.extras.putInt(NATIVE_UNREAD, unread.getInt(call.receiver()));
+                notification = (Notification) notice.get(call.receiver());
+                if (notification != null && !module(notification)) {
+                    String chat = (String) talker.get(call.receiver());
+                    Bundle extras = notification.extras;
+                    Rule rule = runtime.rule(chat);
+                    if (rule == null || extras != null && extras.containsKey(GENERATION)
+                            && (!generation.equals(extras.getString(GENERATION))
+                            || !chat.equals(extras.getString(CustomNotificationDelivery.TALKER)))) {
+                        clearNative(extras);
+                    } else {
+                        if (extras == null) notification.extras = extras = new Bundle();
+                        extras.putString(GENERATION, generation);
+                        extras.putString(CustomNotificationDelivery.TALKER, chat);
+                        extras.putLong(NATIVE_ID, server.getLong(call.receiver()));
+                        extras.putInt(NATIVE_UNREAD, unread.getInt(call.receiver()));
+                    }
                 }
             } catch (Exception failure) { feature.report(failure); }
-            return call.proceed();
+            try { return call.proceed(); }
+            finally { if (notification != null) clearNative(notification.extras); }
         });
-        Class<?> payload = targets.type("tm.a");
+        Method builder = targets.builder();
+        Class<?> payload = builder.getParameterTypes()[0];
         Field payloadTalker = CustomNotificationMessageObserver.field(payload, "o", String.class);
         Field text = CustomNotificationMessageObserver.field(payload, "f", String.class);
         Field summary = CustomNotificationMessageObserver.field(payload, "g", String.class);
-        feature.modify(targets.builder(), call -> {
+        feature.modify(builder, call -> {
             Object result = call.proceed();
-            if (runtime.active() && result instanceof Notification notification) try {
+            if (runtime.active() && result instanceof Notification notification && !module(notification)) try {
+                clearNative(notification.extras);
                 Object argument = call.argument(0);
-                if (notification.extras == null) notification.extras = new Bundle();
-                notification.extras.putString(CustomNotificationDelivery.TALKER,
-                        CustomNotificationMessageObserver.text(payloadTalker, argument, 512));
-                notification.extras.putString(NATIVE_TEXT, CustomNotificationMessageObserver.text(text, argument, 32768));
-                notification.extras.putString(NATIVE_SUMMARY, CustomNotificationMessageObserver.text(summary, argument, 32768));
+                String chat = argument == null ? null : (String) payloadTalker.get(argument);
+                Rule rule = runtime.rule(chat);
+                if (rule == null) return result;
+                Bundle extras = notification.extras;
+                if (extras == null) notification.extras = extras = new Bundle();
+                extras.putString(GENERATION, generation);
+                extras.putString(CustomNotificationDelivery.TALKER, chat);
+                if (rule.showDetail() && rule.mode() != 0) {
+                    String detail = selected((String) text.get(argument));
+                    if (detail == null) extras.putBoolean(OVERSIZE, true);
+                    else if (!detail.isEmpty()) extras.putString(NATIVE_TEXT, detail);
+                    else {
+                        String fallback = selected((String) summary.get(argument));
+                        if (fallback == null) extras.putBoolean(OVERSIZE, true);
+                        else if (!fallback.isEmpty()) extras.putString(NATIVE_SUMMARY, fallback);
+                    }
+                }
             } catch (Exception failure) { feature.report(failure); }
             return result;
         });
         for (Method post : targets.posts()) feature.modify(post, call -> {
             Object last = call.argument(call.argumentCount() - 1);
             if (!(last instanceof Notification notification) || !runtime.active() || module(notification)) return call.proceed();
-            // takeNative returns true only for deliberate suppression or a fully admitted worker command.
-            return runtime.takeNative(notification) ? null : call.proceed();
+            Bundle extras = notification.extras;
+            if (extras == null || !extras.containsKey(GENERATION)) return call.proceed();
+            // Do not forward private builder fields to Android or either avatar owner.
+            boolean consumed;
+            try { consumed = generation.equals(extras.getString(GENERATION)) && runtime.takeNative(notification); }
+            finally { clearNative(extras); }
+            return consumed ? null : call.proceed();
         });
         feature.modify(targets.processor(), call -> {
             boolean preserve = false;
             try {
-                var message = messages.snapshot(call.argument(0));
+                var message = call.argument(6) instanceof String chat ? messages.snapshot(call.argument(0), chat) : null;
                 if (message != null) {
-                    runtime.observeNativeMessage(message);
+                    runtime.receive(message, false);
                     preserve = runtime.preserveCleanup(message);
                 }
             } catch (Exception failure) { feature.report(failure); }
@@ -78,12 +110,19 @@ final class CustomNotificationNative {
         feature.modify(targets.foreground(), call -> {
             String chat = call.argument(1) instanceof String value ? value : "";
             Rule rule = runtime.rule(chat);
-            boolean suppress = rule != null && rule.enabled() && (rule.mode() == 0 || CustomNotificationRules.muted(rule));
-            push(sound, rule != null && rule.enabled() && !rule.sound());
+            boolean suppress = rule != null && (rule.mode() == 0 || CustomNotificationRules.muted(rule));
+            push(sound, rule != null && !rule.sound());
             try { return suppress ? null : call.proceed(); }
             finally { pop(sound); }
         });
         for (Method target : targets.sounds()) feature.modify(target, call -> enabled(sound) ? null : call.proceed());
+    }
+    private static void clearNative(Bundle extras) {
+        if (extras == null || !extras.containsKey(GENERATION)) return;
+        extras.remove(GENERATION);
+        extras.remove(CustomNotificationDelivery.TALKER);
+        extras.remove(NATIVE_ID); extras.remove(NATIVE_UNREAD);
+        extras.remove(NATIVE_TEXT); extras.remove(NATIVE_SUMMARY); extras.remove(OVERSIZE);
     }
     private static void push(ThreadLocal<ArrayDeque<Boolean>> local, boolean enabled) {
         ArrayDeque<Boolean> stack = local.get();
@@ -109,10 +148,11 @@ final class CustomNotificationNative {
         return channel != null && (channel.equals("Nice_script_plugin_notice")
                 || channel.startsWith("Nice_custom_notification_") || channel.startsWith("Nice_keyword_notification_"));
     }
-    static CustomNotificationDelivery.Payload payload(Notification notification) {
+    static CustomNotificationDelivery.Payload payload(Notification notification, boolean showDetail) {
         Bundle extras = notification.extras;
         String text = "";
-        if (extras != null) {
+        if (showDetail && extras != null) {
+            if (extras.getBoolean(OVERSIZE, false)) return null;
             // Read only the first usable source; unselected styled text must not allocate copies.
             text = selected(extras.getString(NATIVE_TEXT));
             if (text != null && text.isEmpty()) text = selected(extras.getString(NATIVE_SUMMARY));

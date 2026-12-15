@@ -3,39 +3,71 @@ package com.nice.mm.runtime.host.sidepanel
 import android.content.ContentValues
 import android.database.Cursor
 import com.nice.mm.core.host.HostNotReadyException
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.host.HostReflection
 import com.nice.mm.core.host.MethodDescriptor
 import java.lang.reflect.Modifier
 
 /** Source shortcut's native unread operation, using the registered conversation service. */
 internal class PanelMarkRead(private val owner: PanelServices) {
-    private val contract = Class.forName("tn3.c4", false, owner.application.classLoader)
+    private val loader = owner.application.classLoader
+    private val profile = owner.feature.hostProfile()
+    private val modern = when (profile) {
+        HostProfile.V8078_3180 -> false
+        HostProfile.V8080_3220 -> true
+        else -> error("Unsupported side panel profile")
+    }
+    private val contract = Class.forName(if (modern) "gp3.c4" else "tn3.c4", false, loader)
     private val service =
         MethodDescriptor.resolve(
-            "Lgp0/j1;->v(Ljava/lang/Class;)Llp0/a;",
-            owner.application.classLoader,
+            if (modern) "Lzp0/j1;->v(Ljava/lang/Class;)Leq0/a;"
+            else "Lgp0/j1;->v(Ljava/lang/Class;)Llp0/a;", loader,
         )
     private val conversationStore =
         MethodDescriptor.resolve(
-            "Lcom/tencent/mm/plugin/messenger/foundation/h2;->ej()Lcom/tencent/mm/storage/l4;",
-            owner.application.classLoader,
+            if (modern) "Lcom/tencent/mm/plugin/messenger/foundation/h2;->Hj()Lcom/tencent/mm/storage/m4;"
+            else "Lcom/tencent/mm/plugin/messenger/foundation/h2;->ej()Lcom/tencent/mm/storage/l4;", loader,
         )
     private val method =
         MethodDescriptor.resolve(
-            "Lcom/tencent/mm/storage/l4;->b0(Ljava/lang/String;)Z",
-            owner.application.classLoader,
+            if (modern) "Lcom/tencent/mm/storage/m4;->b0(Ljava/lang/String;)Z"
+            else "Lcom/tencent/mm/storage/l4;->b0(Ljava/lang/String;)Z", loader,
         )
-    private val messages =
-        com.nice.mm.runtime.platform.MessageStorage(owner.application.classLoader)
+    private val messages = com.nice.mm.runtime.platform.MessageStorage(loader, profile)
     private val partition =
-        HostReflection.findMethod(
-            Class.forName("com.tencent.mm.storage.f9", false, owner.application.classLoader),
-            "Za",
-            String::class.java,
+        MethodDescriptor.resolve(
+            if (modern) "Lcom/tencent/mm/storage/g9;->mb(Ljava/lang/String;)Ljava/lang/String;"
+            else "Lcom/tencent/mm/storage/f9;->Za(Ljava/lang/String;)Ljava/lang/String;", loader,
         )
+    // This build no longer declares a one-long message getter. O3 uses a sequence, not an ID.
+    private val lookup = if (modern) MethodDescriptor.resolve(
+        "Lcom/tencent/mm/storage/g9;->U3(Ljava/lang/String;J)Lcom/tencent/mm/storage/f9;", loader,
+    ) else null
+    private val save = if (modern) MethodDescriptor.resolve(
+        "Lcom/tencent/mm/storage/g9;->Qd(JLcom/tencent/mm/storage/f9;)I", loader,
+    ) else null
+    private val messageId = lookup?.let { HostReflection.findField(it.returnType, "field_msgId") }
+    private val messageContent = lookup?.let { HostReflection.findField(it.returnType, "field_content") }
+    private val setContent = if (modern) MethodDescriptor.resolve(
+        "Lcom/tencent/mm/storage/f9;->a1(Ljava/lang/String;)V", loader,
+    ) else null
+    private val contentDirty = messageContent?.let { HostReflection.findField(it.declaringClass, "o") }
 
-    private fun rows(sql: String, args: Array<String> = emptyArray()): List<Map<String, String>> {
-        val database = owner.directory.databaseIdentity()
+    init {
+        check(Modifier.isStatic(service.modifiers))
+        check(listOfNotNull(conversationStore, method, partition, lookup, save, setContent).none { Modifier.isStatic(it.modifiers) })
+        if (modern) {
+            check(messageId?.type == java.lang.Long.TYPE && messageContent?.type == String::class.java)
+            check(contentDirty?.type == java.lang.Boolean.TYPE && !Modifier.isStatic(contentDirty.modifiers))
+        }
+    }
+
+    private fun requireCurrent(database: Any) {
+        check(owner.isActive() && database === owner.directory.databaseIdentity()) { "Side panel account changed" }
+    }
+
+    private fun rows(database: Any, sql: String, args: Array<String> = emptyArray()): List<Map<String, String>> {
+        requireCurrent(database)
         val query =
             HostReflection.findMethod(
                 database.javaClass,
@@ -57,6 +89,7 @@ internal class PanelMarkRead(private val owner: PanelServices) {
     }
 
     private fun update(
+        database: Any,
         table: String,
         values: ContentValues,
         where: String,
@@ -74,6 +107,7 @@ internal class PanelMarkRead(private val owner: PanelServices) {
                 Array<String>::class.java,
                 Int::class.javaPrimitiveType!!,
             )
+        requireCurrent(database)
         return (HostReflection.invoke(setter, db, table, values, where, args, 0) as Number).toInt()
     }
 
@@ -94,8 +128,29 @@ internal class PanelMarkRead(private val owner: PanelServices) {
         return table
     }
 
-    private fun updateNativeVoice(id: Long, content: String): Boolean {
+    private fun updateNativeVoice(database: Any, talker: String, voice: Map<String, String>, content: String): Boolean {
+        val id = voice.getValue("msgId").toLong()
         val storage = messages.get()
+        if (modern) {
+            val serverId = voice["msgSvrId"]?.toLongOrNull()?.takeIf { it > 0 } ?: return false
+            val message = HostReflection.invoke(lookup!!, storage, talker, serverId) ?: return false
+            val field = messageContent!!
+            val original = field.get(message)
+            if (id <= 0 || messageId!!.getLong(message) != id || original != voice["content"]) return false
+            // lm.d8.convertTo() only serializes content after the native setter marks it dirty.
+            val dirty = contentDirty!!
+            val wasDirty = dirty.getBoolean(message)
+            requireCurrent(database)
+            return try {
+                HostReflection.invoke(setContent!!, message, content)
+                if (!dirty.getBoolean(message) || field.get(message) != content) return false
+                requireCurrent(database)
+                (HostReflection.invoke(save!!, storage, id, message) as Number).toInt() > 0
+            } finally {
+                field.set(message, original)
+                dirty.setBoolean(message, wasDirty)
+            }
+        }
         var type: Class<*>? = storage.javaClass
         val methods = ArrayList<java.lang.reflect.Method>()
         while (type != null && type != Any::class.java) {
@@ -121,6 +176,7 @@ internal class PanelMarkRead(private val owner: PanelServices) {
         setter.isAccessible = true
         val field = HostReflection.findField(message.javaClass, "field_content")
         val original = field.get(message)
+        requireCurrent(database)
         field.set(message, content)
         return try {
             ((HostReflection.invoke(setter, storage, id, message) as? Number)?.toInt() ?: 0) > 0
@@ -130,16 +186,19 @@ internal class PanelMarkRead(private val owner: PanelServices) {
     }
 
     fun clear() {
+        check(owner.isActive())
+        val database = owner.directory.databaseIdentity()
         val storage = nativeStorage()
         val targets =
             rows(
+                database,
                 "SELECT username,unReadCount,unReadMuteCount,atCount,hbMarkRed,attrflag,msgType,isSend,content FROM rconversation WHERE " +
                     "IFNULL(unReadCount,0)>0 OR IFNULL(unReadMuteCount,0)>0 OR IFNULL(atCount,0)>0 OR IFNULL(hbMarkRed,0)>0 OR " +
                     "(IFNULL(attrflag,0)&17825792)!=0 OR ((CAST(IFNULL(msgType,'0') AS INTEGER)&65535)=34 AND IFNULL(isSend,0)=0)"
             )
         var failures = 0
         for (target in targets.distinctBy { it["username"] }) {
-            check(owner.isActive())
+            requireCurrent(database)
             val id = target["username"].orEmpty()
             if (id.isBlank()) continue
             val flags = target["attrflag"]?.toIntOrNull() ?: 0
@@ -147,7 +206,7 @@ internal class PanelMarkRead(private val owner: PanelServices) {
             if ((target["hbMarkRed"]?.toIntOrNull() ?: 0) > 0) values.put("hbMarkRed", 0)
             if (flags and 0x01000000 != 0) values.put("attrflag", flags and 0x01000000.inv())
             if (
-                values.size() > 0 && update("rconversation", values, "username=?", arrayOf(id)) <= 0
+                values.size() > 0 && update(database, "rconversation", values, "username=?", arrayOf(id)) <= 0
             )
                 failures++
             val content = target["content"].orEmpty()
@@ -159,9 +218,11 @@ internal class PanelMarkRead(private val owner: PanelServices) {
                     // The source falls back to the message table with an original-content
                     // predicate.
                     val table = messageTable(id)
+                    val columns = if (modern) "msgId,msgSvrId,content" else "msgId,content"
                     val recent =
                         rows(
-                            "SELECT msgId,content FROM \"$table\" WHERE talker=? AND (type&65535)=34 AND isSend=0 ORDER BY createTime DESC LIMIT 8",
+                            database,
+                            "SELECT $columns FROM \"$table\" WHERE talker=? AND (type&65535)=34 AND isSend=0 ORDER BY createTime DESC LIMIT 8",
                             arrayOf(id),
                         )
                     val voice =
@@ -170,13 +231,15 @@ internal class PanelMarkRead(private val owner: PanelServices) {
                                 playedVoiceContent(it["content"].orEmpty()) != null
                             }
                     if (voice != null) {
-                        val patch = ContentValues().apply { put("content", played) }
+                        val marked = if (modern) requireNotNull(playedVoiceContent(voice.getValue("content"))) else played
+                        val patch = ContentValues().apply { put("content", marked) }
                         if (
                             runCatching {
-                                    updateNativeVoice(voice.getValue("msgId").toLong(), played)
+                                    updateNativeVoice(database, id, voice, marked)
                                 }
                                 .getOrDefault(false) ||
                                 update(
+                                    database,
                                     table,
                                     patch,
                                     "msgId=? AND content=?",
@@ -184,8 +247,9 @@ internal class PanelMarkRead(private val owner: PanelServices) {
                                 ) > 0
                         )
                             update(
+                                database,
                                 "rconversation",
-                                patch,
+                                if (marked == played) patch else ContentValues().apply { put("content", played) },
                                 "username=? AND content=?",
                                 arrayOf(id, content),
                             )
@@ -193,9 +257,11 @@ internal class PanelMarkRead(private val owner: PanelServices) {
                     } else failures++
                 }
             }
+            requireCurrent(database)
             if (HostReflection.invoke(method, storage, id) != true) failures++
         }
         if (failures > 0) error("Unread operations incomplete")
+        requireCurrent(database)
         (owner.application.getSystemService(android.content.Context.NOTIFICATION_SERVICE)
                 as? android.app.NotificationManager)
             ?.cancelAll()

@@ -8,21 +8,34 @@ import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.host.CapabilityLease;
 import com.nice.mm.core.host.DexLocator;
 import com.nice.mm.core.host.DexQuery;
-import com.nice.mm.core.host.HostReflection;
+import com.nice.mm.core.host.HostCapability;
+import com.nice.mm.core.host.HostProfile;
 import com.nice.mm.runtime.host.HostDomains;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.List;
 
-/** Exact 8.0.78/3180 contracts; fallback queries use source anchors and revalidate the full shape. */
+/** Resolve only the admitted build's declarations, including when a DEX query is needed. */
 final class CustomNotificationTargets {
     private final FeatureContext feature;
-    private final ClassLoader loader;
+    final ClassLoader loader;
+    final HostProfile profile;
+    final boolean modern;
     private CapabilityLease<DexLocator> dex;
-    CustomNotificationTargets(FeatureContext feature, ClassLoader loader) { this.feature = feature; this.loader = loader; }
+    CustomNotificationTargets(FeatureContext feature, ClassLoader loader) {
+        this.feature = feature; this.loader = loader;
+        profile = feature.requireHostCapability(HostCapability.CUSTOM_NOTIFICATION);
+        modern = switch (profile) {
+            case V8078_3180 -> false;
+            case V8080_3220 -> true;
+            default -> throw new UnsupportedOperationException("Notification profile unsupported");
+        };
+    }
+    Class<?> message() throws ClassNotFoundException { return type(modern ? "com.tencent.mm.storage.f9" : "com.tencent.mm.storage.e9"); }
+    String kernel() { return modern ? "zp0.j1" : "gp0.j1"; }
     Class<?> type(String name) throws ClassNotFoundException { return Class.forName(name, false, loader); }
     Method exact(String owner, String name, Class<?> result, boolean isStatic, Class<?>... parameters) throws Exception {
-        Method method = HostReflection.findMethod(type(owner), name, parameters);
+        Method method = type(owner).getDeclaredMethod(name, parameters);
         validate(method, result, isStatic, parameters);
         return method;
     }
@@ -37,22 +50,18 @@ final class CustomNotificationTargets {
         try { return exact(owner, name, result, isStatic, parameters); }
         catch (ClassNotFoundException | NoSuchMethodException absent) {
             if (dex == null) dex = feature.capability(HostDomains.DEX);
-            Method method = dex.get().locate(new DexQuery("custom_notification." + id, 1, List.of(anchor), owner,
+            Method method = dex.get().locate(new DexQuery("custom_notification." + id, 2, List.of(anchor), owner,
                     result.getName(), java.util.Arrays.stream(parameters).map(Class::getName).toList(),
                     isStatic ? Modifier.STATIC : 0), null);
             validate(method, result, isStatic, parameters);
-            // Sharing is admitted only for the fixed, audited declaration, even after a DEX query.
+            if (!method.getName().equals(name) || method.getDeclaringClass() != type(owner))
+                throw new NoSuchMethodException("Notification declaration mismatch");
             return method;
         }
     }
     Method builder() throws Exception {
-        Method method = locate("builder", "com.tencent.mm.booter.notification.e0", "b", "MicroMsg.Notification.AppMsg.Handle",
-                Notification.class, false, type("tm.a"));
-        // This target is shared with both avatar owners. A shape-compatible renamed DEX
-        // candidate would become an extra exclusive hook instead of the audited shared target.
-        if (!method.getDeclaringClass().getName().equals("com.tencent.mm.booter.notification.e0") || !method.getName().equals("b"))
-            throw new NoSuchMethodException("Notification builder sharing signature");
-        return method;
+        return locate("builder", "com.tencent.mm.booter.notification.e0", "b", "MicroMsg.Notification.AppMsg.Handle",
+                Notification.class, false, type(modern ? "wm.a" : "tm.a"));
     }
     Method item() throws Exception {
         return exact("com.tencent.mm.booter.notification.NotificationItem", "a", void.class, false, Context.class);
@@ -60,7 +69,7 @@ final class CustomNotificationTargets {
     Method processor() throws Exception {
         return locate("processor", "com.tencent.mm.booter.notification.m0", "a",
                 "in sample Notify: needSound: %B, needShake: %B, msgContent: ==, msgType: %d, talker: %s, customNotify: %s, isRevokeMessage:%b",
-                void.class, false, type("com.tencent.mm.storage.e9"), long.class, boolean.class, boolean.class,
+                void.class, false, message(), long.class, boolean.class, boolean.class,
                 String.class, int.class, String.class, String.class, Intent.class, boolean.class);
     }
     Method cleanup() throws Exception {
@@ -72,9 +81,9 @@ final class CustomNotificationTargets {
                 true, x, String.class, String.class, int.class, int.class, boolean.class);
     }
     List<Method> sounds() throws Exception {
-        return List.of(locate("sound_o", "vm.o", "a", "playSound playHandler == null", void.class, false,
+        return List.of(locate("sound_o", modern ? "ym.o" : "vm.o", "a", "playSound playHandler == null", void.class, false,
                         String.class, boolean.class, boolean.class),
-                locate("sound_x", "vm.x", "a", "playSound playHandler == null", void.class, false,
+                locate("sound_x", modern ? "ym.x" : "vm.x", "a", "playSound playHandler == null", void.class, false,
                         String.class, boolean.class, boolean.class));
     }
     List<Method> posts() throws Exception {

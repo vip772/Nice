@@ -21,7 +21,7 @@ internal data class FakeEntry(
         pendingLikes.isEmpty() && pendingComments.isEmpty()
 }
 
-/** 3180 wire contract. Unknown fields and real nodes are copied byte-for-byte.
+/** Shared 3180/3220 wire contract. Unknown fields and real nodes are copied byte-for-byte.
  * No host objects, contacts or caches are accessed by merge.
  * Oversize/malformed input is explicitly rejected, never silently truncated/acknowledged.
  */

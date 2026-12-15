@@ -2,6 +2,7 @@ package com.nice.mm.runtime;
 
 import static com.nice.mm.runtime.SnsTestSupport.*;
 import com.nice.mm.core.feature.SnsWire;
+import com.nice.mm.runtime.host.snsfake.LocalPostIds;
 import java.lang.reflect.Method;
 import java.util.*;
 import com.tencent.mm.plugin.sns.model.q2;
@@ -191,6 +192,49 @@ public final class SnsRefreshChecks {
         check(RuntimeHookChecks.hooks.isEmpty(), "access matrix cleanup");
     }
 
+    private static void localPostIsolation() throws Throwable {
+        for (boolean writerFirst : new boolean[]{false, true}) {
+            var store = new com.tencent.mm.plugin.sns.storage.f2();
+            com.tencent.mm.plugin.sns.model.p4.store = store;
+            com.tencent.mm.modelbase.r1.sent.clear();
+            b41.y1.current = "fixture-account";
+            var local = new HashSet<>(Set.of(771L));
+            LocalPostIds writer = writerFirst ? LocalPostIds.register("fixture-account", () -> local) : null;
+            try (var h = new Harness()) {
+                h.apply(true, false);
+                cached(store, 771, "local");
+                if (!writerFirst) writer = LocalPostIds.register("fixture-account", () -> local);
+                cached(store, 772, "ordinary");
+                refresh(true, 0, 0);
+                check(com.tencent.mm.modelbase.r1.sent.size() == 1, "only ordinary post may request details");
+                response(pending(772), 1, -1, 0, 0, 0);
+                cached(store, 773, "restored while queued");
+                var scene = new l3(); scene.e = true;
+                call(end(l3.class), scene, endArgs(0,0), args -> null);
+                local.add(773L);
+                android.os.Handler.drain();
+                check(com.tencent.mm.modelbase.r1.sent.isEmpty(), "queued local detail escaped");
+                h.apply(false, false);
+                h.apply(true, false);
+                cached(store, 771, "still local after restart");
+                refresh(true, 0, 0);
+                check(com.tencent.mm.modelbase.r1.sent.isEmpty(), "restored owner must still be excluded");
+                writer.close();
+                try (var other = LocalPostIds.register("another-account", () -> local)) {
+                    writer.close();
+                    check(LocalPostIds.contains("another-account",771), "stale close cleared new owner");
+                    cached(store, 771, "same id in another account");
+                    refresh(true, 0, 0);
+                    response(pending(771), 1, -1, 0, 0, 0);
+                    check(h.errors.isEmpty(), "local detail isolation errors " + h.errors);
+                }
+            } finally { if (writer != null) writer.close(); }
+            check(!LocalPostIds.contains("fixture-account",771) && !LocalPostIds.contains("another-account",771),
+                    "local index released");
+        }
+        System.out.println("PASS local-only posts excluded before/after install, queued restoration, restart, account and stale close");
+    }
+
     public static void main(String[]args)throws Throwable {
         if (args.length == 1 && args[0].equals("republish-cooldown")) {
             republishMarkedDuringCooldown();
@@ -201,6 +245,7 @@ public final class SnsRefreshChecks {
             recentViewedPriority();
             return;
         }
+        localPostIsolation();
         accessMatrix();
         var store=new com.tencent.mm.plugin.sns.storage.f2();com.tencent.mm.plugin.sns.model.p4.store=store;
         com.tencent.mm.modelbase.r1.sent.clear();b41.y1.current="fixture-account";

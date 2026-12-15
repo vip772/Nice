@@ -87,16 +87,25 @@ public final class AutoOriginalImage8080Checks {
         check(environment.profile() == HostProfile.V8080_3220 && environment.supports(HostCapability.AUTO_ORIGINAL_IMAGE)
                         && !environment.supports(HostCapability.LEGACY_CONTRACTS),
                 "Production 8080 manifest grants original-image support without legacy adapters");
-        try (var session = new MediaFeatureChecks.Session(environment)) {
+        // Exercise refusal with only the raw-image contract and directory, not a frozen list
+        // of unsupported peers in the published manifest. Each peer needs its own contract.
+        var rawOnly = new FeatureEnvironment(environment.profile(), Set.of(HostCapability.AUTO_ORIGINAL_IMAGE, HostCapability.DIRECTORY));
+        try (var session = new MediaFeatureChecks.Session(rawOnly)) {
             for (String id : MediaFeatureChecks.IDS) session.values.put(id + ".enabled", true);
             session.apply();
-            check("ENABLED".equals(session.registry.states().get(ID)), "Production 8080 manifest admits the real raw-image installer");
-            check(session.contexts.keySet().equals(Set.of(ID)), "Unsupported media installers never run on 8080");
-            for (String id : List.of("auto_cache", "auto_merge", "auto_view_original")) {
+            check(session.contexts.keySet().equals(Set.of(ID)), "No peer installer can borrow the raw-image contract");
+            Map.of("auto_cache", HostCapability.AUTO_CACHE, "auto_merge", HostCapability.AUTO_MERGE,
+                    "auto_view_original", HostCapability.AUTO_VIEW_ORIGINAL).forEach((id, contract) -> {
                 var status = session.registry.featureStatuses().get(id);
-                check("UNSUPPORTED".equals(status.runtimeState()) && status.missingRequired().contains(HostCapability.LEGACY_CONTRACTS),
-                        "8080 keeps unreviewed media adapter unavailable: " + id);
-            }
+                check("UNSUPPORTED".equals(status.runtimeState()) && status.missingRequired().equals(Set.of(contract)),
+                        "8080 peer requires its exact contract: " + id);
+            });
+            check(PaymentInstallationBudgetChecks.nativeHooks.keySet().equals(Set.of(create(false), create(true)))
+                    && session.errors.isEmpty(), "All requested, only raw-image supported and installed");
+        }
+        try (var session = new MediaFeatureChecks.Session(environment)) {
+            session.set(ID, true);
+            check("ENABLED".equals(session.registry.states().get(ID)), "Production 8080 manifest admits the real raw-image installer");
             check(PaymentInstallationBudgetChecks.nativeHooks.keySet().equals(Set.of(create(false), create(true))),
                     "8080 raw-image support installs exactly the two reviewed onCreate methods");
             check(PaymentInstallationBudgetChecks.budget(session.services, RuntimeServices.class, "handles") == 2
@@ -155,7 +164,7 @@ public final class AutoOriginalImage8080Checks {
             session.apply();
             session.values.put(ID + ".enabled", false); session.apply();
             check("DISABLED".equals(session.registry.states().get(ID)) && PaymentInstallationBudgetChecks.nativeHooks.isEmpty()
-                            && session.errors.isEmpty(), "Explicit disable releases 8080 hooks without affecting unsupported peers");
+                            && session.errors.isEmpty(), "Explicit disable releases 8080 raw-image hooks");
         }
         System.out.println("PASS production manifest V8080 auto_original_image admission; both onCreate Intent flags/source/talker/quote filtering; "
                 + "host once/result/exception; capability removal/restore/unknown/disable/late callbacks; assertions=" + assertions);

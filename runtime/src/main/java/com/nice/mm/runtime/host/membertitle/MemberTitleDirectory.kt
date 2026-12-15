@@ -7,7 +7,7 @@ import com.nice.mm.runtime.host.HostDirectory
 import com.nice.mm.runtime.host.HostEnvironment
 import java.lang.ref.WeakReference
 
-/** Worker-only reads through the existing 3180 directory lease; no database object escapes. */
+/** Worker-only reads through the selected host's directory lease; no database object escapes. */
 internal class MemberTitleDirectory(private val directory: HostDirectory) {
     val account: String = directory.account()
     private val identity = WeakReference(directory.databaseIdentity())

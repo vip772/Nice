@@ -46,15 +46,10 @@ final class SharedHomeSurfaceTargets {
         if (!(executable instanceof Method method) || Modifier.isStatic(method.getModifiers()))
             return false;
         String declaring = method.getDeclaringClass().getName();
-        if (owner.equals("home_capsule_list") || owner.equals("home_text_color")) {
-            boolean list = declaring.equals("cp5.a1") && method.getName().equals("getView")
-                    && method.getReturnType() == android.view.View.class
-                    && Arrays.equals(method.getParameterTypes(), new Class<?>[]{int.class, android.view.View.class, android.view.ViewGroup.class});
-            boolean recycler = declaring.equals("ip5.o") && method.getName().equals("h")
-                    && method.getReturnType() == void.class
-                    && Arrays.equals(Arrays.stream(method.getParameterTypes()).map(Class::getName).toArray(String[]::new),
-                            new String[]{"qw5.s0", "qw5.c", "int", "int", "boolean", "java.util.List"});
-            if (list || recycler && owner.equals("home_capsule_list")) return true;
+        if (conversation8080(method)) {
+            // The header only guards recycled ListView rows. It never wraps a RecyclerView bind.
+            return owner.equals("home_capsule_list") || declaring.equals("cp5.a1")
+                    && (owner.equals("home_extension") || owner.equals("home_text_color"));
         }
         boolean visibility = visibility(method);
         boolean binding =

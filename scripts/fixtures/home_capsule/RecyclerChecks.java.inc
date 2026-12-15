@@ -1,6 +1,55 @@
+    private static FeatureEnvironment sharedFixture() {
+        return new FeatureEnvironment(com.nice.mm.core.host.HostProfile.V8080_3220, Set.of(
+                com.nice.mm.core.host.HostCapability.HOME_CAPSULE_LIST,
+                com.nice.mm.core.host.HostCapability.HOME_TEXT_COLOR,
+                com.nice.mm.core.host.HostCapability.HOME_EXTENSION,
+                com.nice.mm.core.host.HostCapability.FOUR_PAGE_IMMERSIVE,
+                com.nice.mm.core.host.HostCapability.DIRECTORY,
+                com.nice.mm.core.host.HostCapability.DEX));
+    }
     private static void recycler() throws Throwable {
         Method target = ip5.o.class.getDeclaredMethod("h", qw5.s0.class, qw5.c.class,
                 int.class, int.class, boolean.class, List.class);
+        Method listTarget = binding("cp5.a1");
+        check(SharedHomeSurfaceTargets.accepts(listTarget, "home_extension")
+                && !SharedHomeSurfaceTargets.accepts(target, "home_extension")
+                && !SharedHomeSurfaceTargets.acceptsAfter(target, "home_extension"), "Header only shares ListView");
+        check(!SharedHomeSurfaceTargets.accepts(listTarget, "four_page_immersive")
+                && SharedHomeSurfaceTargets.acceptsAfter(listTarget, "four_page_immersive"), "Immersive observes success only");
+        for (boolean headerFirst : new boolean[]{false, true}) for (boolean closeHeader : new boolean[]{false,true}) {
+            try (Run run = new Run(true)) {
+                var trace = new ArrayList<String>();
+                run.register("home_extension", ctx -> ctx.modify(listTarget, call -> {
+                    trace.add("header"); Object value = call.proceed(); trace.add("return"); return value;
+                }));
+                run.register("four_page_immersive", ctx -> ctx.after(listTarget, call -> trace.add("immersive")));
+                run.register("home_text_color", ctx -> ctx.modify(listTarget, call -> {
+                    trace.add("colour"); Object value = call.proceed(); trace.add("coloured"); return value;
+                }));
+                View row = run.row();
+                for (int cycle = 0; cycle < 20; cycle++) {
+                    run.values.put(HomeExtensionSettings.ENABLED.id(), headerFirst);
+                    run.values.put(ImmersiveSettings.ENABLE.id(), !headerFirst);
+                    run.apply(false);
+                    run.values.put(HomeExtensionSettings.ENABLED.id(), true);
+                    run.values.put(ImmersiveSettings.ENABLE.id(), true);
+                    run.values.put(HomeTextColorSettings.ENABLED.id(), true);
+                    run.apply(true); run.healthy();
+                    trace.clear();
+                    run.invoke(listTarget, new cp5.a1(), new Object[]{0, row, run.list}, () -> { trace.add("native"); return row; });
+                    check(trace.equals(List.of("header", "colour", "native", "immersive", "coloured", "return")), "Shared binding order " + trace);
+                    run.values.put((closeHeader ? HomeExtensionSettings.ENABLED : ImmersiveSettings.ENABLE).id(), false);
+                    run.flush(); trace.clear(); run.bind("cp5.a1", row);
+                    check(trace.contains("header") != closeHeader && trace.contains("immersive") == closeHeader,
+                            "Independent observer/modifier removal");
+                    run.values.put(HomeExtensionSettings.ENABLED.id(), false);
+                    run.values.put(ImmersiveSettings.ENABLE.id(), false);
+                    run.values.put(HomeTextColorSettings.ENABLED.id(), false);
+                    run.apply(false);
+                    check(nativeHooks.isEmpty() && run.errors.isEmpty(), "No shared binding residue");
+                }
+            }
+        }
         for (int style : new int[]{HomeCapsuleSettings.CAPSULE, HomeCapsuleSettings.CARD})
                 for (int strength = 0; strength <= 4; strength++)
                 for (boolean glass : new boolean[]{false, true}) try (Run run = new Run()) {

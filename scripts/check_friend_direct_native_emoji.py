@@ -56,7 +56,7 @@ def extend(fixtures):
         assert count == 1, 'Native message partition signature changed'
     key = 'gp0/j1.java'
     if not re.search(r'\bv\(Class', f[key]):
-        add(key, 'public static Object v(Class<?> type){return new com.tencent.mm.plugin.messenger.foundation.h2();}')
+        add(key, 'public static lp0.a v(Class<?> type){return new com.tencent.mm.plugin.messenger.foundation.h2();}')
     marker = 'public android.database.Cursor B(String sql,String[] args){'
     assert marker in f[key], 'Friend-direct read-only query boundary changed'
     f[key] = f[key].replace(marker, marker +

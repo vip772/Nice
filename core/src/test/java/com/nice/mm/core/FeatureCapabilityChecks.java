@@ -136,7 +136,15 @@ public final class FeatureCapabilityChecks {
                     "red_packet_details", "custom_balance", "remove_restrictions", "new_group_mute",
                     "group_member_history", "group_nickname_width", "group_rename_monitor",
                     "group_leave_monitor", "profile_extension", "message_details", "auto_cache",
-                    "auto_original_image", "monet_color", "voice_to_text").contains(feature.id());
+                    "auto_original_image", "monet_color", "voice_to_text", "four_page_immersive",
+                    "floating_home_bar", "home_side_panel", "home_extension", "round_avatar",
+                    "custom_friend_avatar", "half_screen_album", "auto_merge", "auto_view_original",
+                    "custom_notification", "pinned_groups", "chat_toolbar", "voice_preview",
+                    "voice_playback_takeover", "multi_voice_forward", "multi_voice_merge",
+                    "friend_direct", "member_title", "sns_fake_like", "sns_fake_comment", "sns_fake_forward",
+                    "real_name_tail", "conversation_analysis", "message_forward", "swipe_quote",
+                    "anti_recall", "mention_extension", "script_plugins",
+                    "message_menu_grid", "quick_read", "auto_redpacket", "auto_transfer").contains(feature.id());
             boolean requiresLegacy = feature.requirements().contracts().stream().anyMatch(requirement -> requirement.required()
                     && requirement.capability() == HostCapability.LEGACY_CONTRACTS);
             check(requiresLegacy != migrated, "reviewed adapter boundary: " + feature.id());
@@ -156,6 +164,8 @@ public final class FeatureCapabilityChecks {
                 "quick_terminate", Set.of(HostCapability.QUICK_TERMINATE_MENU),
                 "quick_settings", Set.of(HostCapability.QUICK_TERMINATE_MENU, HostCapability.SETTINGS_ENTRY),
                 "auto_cache", Set.of(HostCapability.DIRECTORY, HostCapability.AUTO_CACHE),
+                "auto_redpacket", Set.of(HostCapability.DIRECTORY, HostCapability.PAYMENT_AUTO_REDPACKET),
+                "auto_transfer", Set.of(HostCapability.DIRECTORY, HostCapability.PAYMENT_AUTO_TRANSFER),
                 "voice_to_text", Set.of(HostCapability.DIRECTORY, HostCapability.VOICE_TO_TEXT)).entrySet()) {
             var feature = FeatureDefinitions.all().stream().filter(candidate -> candidate.id().equals(entry.getKey())).findFirst().orElseThrow();
             check(feature.requirements().contracts().stream().filter(CapabilityRequirement::required)

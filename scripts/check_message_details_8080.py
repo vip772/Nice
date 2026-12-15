@@ -86,6 +86,11 @@ for version in a.profiles:
     folder=work/str(version);platform=folder/'platform';tests=folder/'tests'
     platform.mkdir(parents=True);tests.mkdir()
     host=dict(values)
+    if version==8078:
+        # Match MessageStorage's real interface return type in older external fixtures.
+        host['lp0/a.java']='package lp0;public interface a {}'
+        host['tn3/c4.java']='package tn3;public interface c4 extends lp0.a {}'
+        host['gp0/j1.java']=host['gp0/j1.java'].replace('static Object v(Class<?> key)', 'static lp0.a v(Class<?> key)')
     if version==8080:
         host.pop('com/tencent/mm/storage/f9.java',None)
         converted={}

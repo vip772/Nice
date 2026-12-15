@@ -46,9 +46,8 @@ final class CustomNotificationDelivery implements DeferredCleanup {
     private final List<Entry> entries = new ArrayList<>(64);
     private final Object publication = new Object();
     private static final java.util.regex.Pattern UNREAD_PREFIX = java.util.regex.Pattern.compile("^\\[\\d+条].*", java.util.regex.Pattern.DOTALL);
-    private boolean closed, cleanupQueued;
+    private boolean closed, cleanupQueued, cleanupRequested;
     private int textChars, reservedChars;
-    private TaskOwner cleanupOwner;
     record Payload(String title, String text, long when, long localId, long serverId, int unread,
                    PendingIntent nativeIntent) { }
     static final class Entry {
@@ -258,8 +257,12 @@ final class CustomNotificationDelivery implements DeferredCleanup {
         requestCleanup();
     }
     void finishAction(Entry entry) {
-        synchronized (this) { entry.replyBusy = false; entry.users--; }
-        if (closed || entry.retiring) requestCleanup();
+        synchronized (this) {
+            entry.replyBusy = false;
+            entry.users--;
+            if (!closed && !entry.retiring) return;
+        }
+        requestCleanup();
     }
     void completeReply(Action action, String reply, boolean sent) throws Exception {
         synchronized (publication) { completeReplySerial(action, reply, sent); }
@@ -350,40 +353,48 @@ final class CustomNotificationDelivery implements DeferredCleanup {
     }
     private void requestCleanup() {
         synchronized (this) {
-            if (cleanupQueued || entries.stream().noneMatch(e -> e.users == 0 && !e.cleaning && (closed || e.retiring))) return;
+            if (entries.stream().noneMatch(e -> e.users == 0 && !e.cleaning && (closed || e.retiring))) return;
+            if (cleanupQueued) { cleanupRequested = true; return; }
             cleanupQueued = true;
         }
         try {
-            synchronized (this) {
-                if (cleanupOwner == null || cleanupOwner.isClosed()) cleanupOwner = CLEANUP.open(feature.id(), 1, feature::report);
-                cleanupOwner.submit(this::cleanupWorker);
+            TaskOwner owner = CLEANUP.open(feature.id(), 1, feature::report);
+            try {
+                owner.submit(this::cleanupWorker, () -> {
+                    owner.close();
+                    boolean more;
+                    synchronized (this) { cleanupQueued = false; more = cleanupRequested; }
+                    if (more) requestCleanup();
+                });
+            } catch (RuntimeException rejected) {
+                owner.close();
+                throw rejected;
             }
         } catch (RuntimeException failure) { synchronized (this) { cleanupQueued = false; } feature.report(failure); }
     }
     private void cleanupWorker() {
         List<Entry> snapshot = new ArrayList<>();
         synchronized (this) {
+            // A later action can become idle while Binder is cancelling this batch. Only
+            // a new request should schedule another pass, after the single task slot exits.
+            cleanupRequested = false;
             for (Entry entry : entries) if (entry.users == 0 && !entry.cleaning && (closed || entry.retiring)) {
                 entry.cleaning = true; snapshot.add(entry);
             }
         }
-        try {
-            for (Entry entry : snapshot) {
-                boolean success = true;
-                if (entry.published) try { manager.cancel(TAG, entry.id); entry.published = false; }
-                catch (Throwable failure) { success = false; feature.report(failure); }
-                cancelSupersededIntents(entry, List.of());
-                synchronized (this) {
-                    entry.cleaning = false;
-                    if (success && entry.intents.isEmpty()) {
-                        for (String line : entry.lines) textChars -= line.length();
-                        entry.lines.clear(); entries.remove(entry); entry.released = true;
-                        try { entry.permit.close(); } catch (Exception failure) { feature.report(failure); }
-                    }
+        for (Entry entry : snapshot) {
+            boolean success = true;
+            if (entry.published) try { manager.cancel(TAG, entry.id); entry.published = false; }
+            catch (Throwable failure) { success = false; feature.report(failure); }
+            cancelSupersededIntents(entry, List.of());
+            synchronized (this) {
+                entry.cleaning = false;
+                if (success && entry.intents.isEmpty()) {
+                    for (String line : entry.lines) textChars -= line.length();
+                    entry.lines.clear(); entries.remove(entry); entry.released = true;
+                    try { entry.permit.close(); } catch (Exception failure) { feature.report(failure); }
                 }
             }
-        } finally {
-            synchronized (this) { cleanupQueued = false; cleanupOwner.close(); }
         }
     }
     static long normalizeTime(long value) { return value <= 0 ? System.currentTimeMillis() : value < 100_000_000_000L ? value * 1000 : value; }

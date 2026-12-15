@@ -27,7 +27,8 @@ final class SharedChatNameBindings {
 
     static boolean accepts(Executable executable, String feature) {
         boolean nicknameWidth = feature.equals("group_nickname_width");
-        if (!(feature.equals("member_title") || feature.equals("real_name_tail") || nicknameWidth)
+        boolean title = feature.equals("member_title");
+        if (!(title || feature.equals("real_name_tail") || nicknameWidth)
                 || !(executable instanceof Method method)
                 || Modifier.isStatic(method.getModifiers())
                 || method.getReturnType() != void.class) return false;
@@ -38,13 +39,13 @@ final class SharedChatNameBindings {
                 && Arrays.stream(parameters).map(Class::getName).toList().equals(Arrays.asList(
                         "com.tencent.mm.ui.chatting.viewitems.h0", "gk5.d",
                         "com.tencent.mm.storage.e9", "java.lang.String"));
-        boolean currentNicknameBinder = nicknameWidth
-                && owner.equals("com.tencent.mm.ui.chatting.viewitems.b0")
+        boolean currentNicknameBinder = owner.equals("com.tencent.mm.ui.chatting.viewitems.b0")
                 && method.getName().equals("p")
                 && Arrays.stream(parameters).map(Class::getName).toList().equals(Arrays.asList(
                         "com.tencent.mm.ui.chatting.viewitems.h0", "wk5.d",
                         "com.tencent.mm.storage.f9", "java.lang.String"));
-        boolean refresh = owner.equals("com.tencent.mm.ui.chatting.component.q2")
+        boolean refresh = (owner.equals("com.tencent.mm.ui.chatting.component.q2")
+                || owner.equals("com.tencent.mm.ui.chatting.component.v2"))
                 && method.getName().equals("w0") && parameters.length == 0;
         return binder || currentNicknameBinder || !nicknameWidth && refresh;
     }

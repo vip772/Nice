@@ -32,10 +32,9 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
-/** 3180 PL plus-menu participant; native UI state is confined to the main looper. */
+/** PL plus-menu participant. Native UI state is confined to the main looper. */
 final class PlPlusMenus implements DeferredCleanup {
     private static final int MAX_MENUS = 4, MAX_ITEMS = 32, MAX_TITLE = 128;
-    private static final int ICON_ID = 0x7f0a38f8;
     private static final long DEDUP_MILLIS = 1500;
     private static int nextId = -0x51000000;
     private static synchronized int newId() {
@@ -203,7 +202,7 @@ final class PlPlusMenus implements DeferredCleanup {
     private void install() throws Exception {
         if (binding != null) return;
         releaseLeases(); // Retry failed partial installation, never double-subscribe.
-        Binding candidate = new Binding(loader);
+        Binding candidate = new Binding(loader, feature.hostProfile() == com.nice.mm.core.host.HostProfile.V8080_3220);
         try {
             leases.add(feature.plPlusMenuModification(candidate.show, this::show, () -> true));
             leases.add(feature.plPlusMenuModification(candidate.click, this::click, this::rowsDetached));
@@ -438,7 +437,7 @@ final class PlPlusMenus implements DeferredCleanup {
             if (row == null) return;
             Entry entry = menu.rows.get(row);
             PlusMenuRowStamp.bind(view, helper, row, target.positions, entry == null ? null : entry.enabled);
-            if (entry != null && entry.enabled.get() && entry.icon != null && view.findViewById(ICON_ID) instanceof ImageView image) {
+            if (entry != null && entry.enabled.get() && entry.icon != null && view.findViewById(target.iconId) instanceof ImageView image) {
                 image.setVisibility(View.VISIBLE);
                 image.setImageDrawable(new PlPlusIcon(entry.icon));
             }
@@ -450,12 +449,14 @@ final class PlPlusMenus implements DeferredCleanup {
         final Field positions, adapter, adapterHelper, context, wrapped, itemId;
         final Method show, click, render, dismiss;
         final Constructor<?> itemMaker, wrapperMaker;
-        Binding(ClassLoader loader) throws Exception {
-            helper = Class.forName("com.tencent.mm.ui.wg", false, loader);
-            wrapper = Class.forName("com.tencent.mm.ui.tg", false, loader);
-            Class<?> base = Class.forName("com.tencent.mm.ui.tools.hd", false, loader);
-            Class<?> item = Class.forName("com.tencent.mm.ui.ug", false, loader);
-            Class<?> list = Class.forName("com.tencent.mm.ui.rg", false, loader);
+        final int iconId;
+        Binding(ClassLoader loader, boolean modern) throws Exception {
+            iconId = modern ? 0x7f0a3896 : 0x7f0a38f8;
+            helper = Class.forName(modern ? "com.tencent.mm.ui.zg" : "com.tencent.mm.ui.wg", false, loader);
+            wrapper = Class.forName(modern ? "com.tencent.mm.ui.wg" : "com.tencent.mm.ui.tg", false, loader);
+            Class<?> base = Class.forName(modern ? "com.tencent.mm.ui.tools.kd" : "com.tencent.mm.ui.tools.hd", false, loader);
+            Class<?> item = Class.forName(modern ? "com.tencent.mm.ui.xg" : "com.tencent.mm.ui.ug", false, loader);
+            Class<?> list = Class.forName(modern ? "com.tencent.mm.ui.ug" : "com.tencent.mm.ui.rg", false, loader);
             if (helper.getSuperclass() != base || !BaseAdapter.class.isAssignableFrom(list))
                 throw new NoSuchMethodException("Unsupported PL plus hierarchy");
             positions = field(helper, "s", SparseArray.class);

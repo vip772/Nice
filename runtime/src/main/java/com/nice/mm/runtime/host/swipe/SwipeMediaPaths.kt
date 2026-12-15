@@ -9,14 +9,18 @@ import java.lang.reflect.Method
 /** Source path resolution: native path, direct file, then a feature-owned VFS materialization. */
 internal class SwipeImages(private val host: SwipeHost) {
     private val paths = SwipePathFiles(host, "image", 32L * 1024 * 1024)
-    private val owner = host.targets.type("l51.l0")
-    private val getter = host.targets.type("l51.b1").getDeclaredMethod("ej").apply {
+    private val modern = host.targets.modern
+    private val owner = host.targets.type(if (modern) "g61.k0" else "l51.l0")
+    private val getter = host.targets.type(if (modern) "g61.a1" else "l51.b1").getDeclaredMethod(if (modern) "Hj" else "ej").apply {
         check(returnType == owner && java.lang.reflect.Modifier.isStatic(modifiers)); isAccessible = true
     }
-    private val best = host.targets.method("l51.l0", "C2", String::class.java, host.targets.type("com.tencent.mm.storage.e9"))
-    private val service = host.targets.type("ph5.n0").getDeclaredMethod("c", Class::class.java).apply { isAccessible = true }
-    private val tokenContract = host.targets.type("rn3.u0")
-    private val tokenPath = host.targets.method("wb0.b", "tj", String::class.java, String::class.java, java.lang.Boolean.TYPE)
+    private val best = host.targets.method(owner.name, if (modern) "M2" else "C2", String::class.java, host.targets.message)
+    private val service = host.targets.type(if (modern) "fi5.n0" else "ph5.n0").getDeclaredMethod("c", Class::class.java).apply {
+        check(java.lang.reflect.Modifier.isStatic(modifiers)); isAccessible = true
+    }
+    private val tokenContract = host.targets.type(if (modern) "ep3.u0" else "rn3.u0")
+    private val tokenPath = host.targets.method(if (modern) "mc0.b" else "wb0.b", if (modern) "Xj" else "tj",
+        String::class.java, String::class.java, java.lang.Boolean.TYPE)
 
     fun resolveBestAvailablePath(message: Any): String {
         HostEnvironment.requireWorker()

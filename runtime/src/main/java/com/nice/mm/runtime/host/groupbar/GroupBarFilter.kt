@@ -95,7 +95,7 @@ internal class GroupBarFilter(
     }
 }
 
-/** Only used inside jo5.e.g's scoped native query; never rewrites arbitrary module queries. */
+/** Only used inside the homepage loader's scoped query, never for arbitrary module queries. */
 internal object GroupBarSql {
     fun rewrite(sql: String, predicate: String?, explicitOfficial: String? = null): String {
         if (predicate == null || "hchat_group_bar" in sql) return sql

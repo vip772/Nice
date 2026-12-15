@@ -20,7 +20,7 @@ internal class AvatarResources(private val feature: FeatureContext) : DeferredCl
     private val updates = KeyedCallbacks(dispatcher, UPDATE_BUDGET, "custom_friend_avatar", 2,
         { !closed && feature.isActive() }, feature::report)
     private val cleanup = KeyedCallbacks(dispatcher, CLEANUP_BUDGET, "custom_friend_avatar", 1,
-        { true }, feature::report)
+        { true }, feature::reportCleanup)
 
     fun update(key: String = "refresh", action: () -> Unit): Boolean = updates.post(key, 0, action)
     fun restore(action: () -> Unit) {

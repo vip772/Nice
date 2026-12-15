@@ -13,14 +13,15 @@ FIXTURES = {
     'com/tencent/mm/ui/chatting/viewitems/ps.java': f'''package {PREFIX}.ui.chatting.viewitems;
         import {PREFIX}.storage.e9;
         public class ps {{ private final e9 message; public ps(e9 value) {{ message=value; }} public e9 c() {{ return message; }} }}''',
-    'tn3/c4.java': 'package tn3; public interface c4 {}',
+    'lp0/a.java': 'package lp0; public interface a {}',
+    'tn3/c4.java': 'package tn3; public interface c4 extends lp0.a {}',
     'com/tencent/mm/plugin/messenger/foundation/h2.java': f'''package {PREFIX}.plugin.messenger.foundation;
         import {PREFIX}.storage.f9;
         public final class h2 implements tn3.c4 {{ private final f9 store; public h2(f9 store) {{ this.store=store; }} public f9 lj() {{ return store; }} }}''',
     'gp0/b0.java': 'package gp0; public final class b0 { public qf5.k0 f; public b0(qf5.k0 db) { f=db; } }',
     'gp0/j1.java': 'package gp0; public final class j1 { public static j1 m; public b0 d; public static tn3.c4 service; '
         'public static b0 x() { return m == null ? null : m.d; } '
-        'public static Object v(Class<?> type) { return type.isInstance(service)?service:null; }}',
+        'public static lp0.a v(Class<?> type) { return type.isInstance(service)?service:null; }}',
 }
 
 
@@ -88,7 +89,7 @@ def replay_quote(work):
     print('PASS captured quote SQL: bounded table discovery, scoped/global ID, timed/recent ordering, row and aggregate payload refusal')
 
 
-def run_menus(work, fixtures, classpath):
+def run_menus(work, fixtures, classpath, modern=False):
     required = fixtures / 'com/nice/mm/runtime/QuickSettingsChecks.class'
     if not required.is_file():
         raise ValueError('menu fixture input must be the quick-menu JVM compilation output')
@@ -118,15 +119,19 @@ def run_menus(work, fixtures, classpath):
             public final class r0 {{ public int calls; public void onMMMenuItemSelected(android.view.MenuItem row,int index) {{ calls++; }} }}""",
         'b41/u1.java': 'package b41; public final class u1 { public static String l(String room,String person){return person;} }',
     })
+    plugin = ROOT / 'scripts/fixtures/plugin'
+    for name in ('com/tencent/mm/storage/f9.java', 'qf5/k0.java', 'com/nice/mm/runtime/host/HostEnvironment.java'):
+        sources[name] = (plugin/name).read_text()
+    sources['PlMessageMenuChecks.java'] = (ROOT/'scripts/fixtures/pl-menu-message/PlMessageMenuChecks.java').read_text()
     generated = []
     for name, source in sources.items():
+        if modern and not name.startswith('android/'):
+            from plugin_profile_fixtures import modern_abi
+            name,source = modern_abi(name,source)
         f = work / 'fixture-source' / name
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(source)
         generated.append(f)
-    plugin = ROOT / 'scripts/fixtures/plugin'
-    generated += [plugin / name for name in ('com/tencent/mm/storage/f9.java','qf5/k0.java')]
-    generated.append(ROOT / 'scripts/fixtures/pl-menu-message/PlMessageMenuChecks.java')
     # Quick-menu tests provide a directory double; this chain must exercise the real account-bound reader.
     package = Path('com/nice/mm/runtime/host')
     production = next(Path(entry) / package for entry in classpath.split(':')

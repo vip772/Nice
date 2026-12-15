@@ -6,6 +6,8 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.drawable.Icon;
 import com.nice.mm.core.feature.*;
+import com.nice.mm.core.host.HostCapability;
+import com.nice.mm.core.host.HostProfile;
 import com.nice.mm.core.lifecycle.*;
 import com.nice.mm.runtime.features.roundavatar.RoundAvatarFeature;
 import com.nice.mm.runtime.host.roundavatar.RoundAvatarBitmaps;
@@ -37,6 +39,34 @@ public final class RoundAvatarChecks {
             custom.flush(); releaseAliases(); custom.flush(); custom.close();
         }
     }
+    static void admission() throws Exception {
+        check(!MODERN || !ENV.supports(HostCapability.LEGACY_CONTRACTS), "modern avatar must not borrow legacy admission");
+        for (var missing : List.of(HostCapability.DEX, HostCapability.DIRECTORY,
+                HostCapability.ROUND_AVATAR, HostCapability.CUSTOM_FRIEND_AVATAR)) {
+            try (Both both = new Both()) {
+                Run run = both.custom;
+                run.values.put(CustomFriendAvatarSettings.ENABLED.id(),true);
+                run.values.put(RoundAvatarSettings.ENABLED.id(),true);
+                var remaining = EnumSet.copyOf(ENV.capabilities());
+                check(remaining.remove(missing), "missing published avatar prerequisite " + PROFILE + ":" + missing);
+                run.registry.apply(run.values, new FeatureEnvironment(PROFILE,remaining));
+                boolean customBlocked = missing != HostCapability.ROUND_AVATAR;
+                boolean roundBlocked = missing == HostCapability.DEX || missing == HostCapability.ROUND_AVATAR;
+                check(run.registry.featureStatuses().get(ID).missingRequired().equals(customBlocked ? Set.of(missing) : Set.of()), "exact custom gate");
+                check(run.registry.featureStatuses().get(ROUND).missingRequired().equals(roundBlocked ? Set.of(missing) : Set.of()), "exact round gate");
+                check(HOOKS.size() == (customBlocked ? (roundBlocked ? 0 : 7) : 12), "only admitted owner may install");
+                check((run.feature == null) == customBlocked && (both.feature == null) == roundBlocked, "blocked before installer");
+                run.flush(); both.healthy(); run.healthy();
+                check(HOOKS.size()==14 && budget(run.services,"cacheBytes")==85L*1024*1024,"real two-owner budget");
+                var unknown = new FeatureEnvironment(HostProfile.UNKNOWN, ENV.capabilities());
+                for (int pass=0; pass<3; pass++) {run.registry.apply(run.values,unknown); run.settle();}
+                check(HOOKS.isEmpty() && budget(run.services,"cacheBytes")==0 && budget(run.services,"capabilityLeases")==0,"identity loss releases both owners");
+                check("UNSUPPORTED".equals(run.registry.states().get(ID)) && "UNSUPPORTED".equals(run.registry.states().get(ROUND)),"unknown rejects all grants");
+                run.flush(); both.healthy(); run.healthy();
+            }
+        }
+        System.out.println("PASS " + PROFILE + " exact avatar requirements, independent refusal, identity loss and 85MiB recovery");
+    }
     static void radius() throws Throwable {
         try (Both both = new Both()) {
             both.custom.flush();check(HOOKS.isEmpty(),"default off");both.round(true);both.healthy();check(HOOKS.size()==7,"three native and four notification targets");
@@ -44,7 +74,7 @@ public final class RoundAvatarChecks {
                 both.custom.values.put(RoundAvatarSettings.RADIUS_PERCENT.id(),percent);both.custom.flush();both.healthy();
                 float desired=percent/100f;
                 invoke(legacy(),null,new Object[]{image(),"friend",.06f,false},true,1,a->{check(a[2].equals(desired)&&a[3].equals(false),"legacy radius/force");return null;});
-                var scope=new com.tencent.mm.sdk.coroutines.LifecycleScope();var d=new ds1.e(scope,"friend",.06f,false,null,15,null);
+                var scope=new com.tencent.mm.sdk.coroutines.LifecycleScope();var d=constructor().newInstance(scope,"friend",.06f,false,null,15,null);
                 invoke(constructor(),d,new Object[]{scope,"friend",.06f,false,null,15,null},true,1,a->{check(a[2].equals(desired)&&a[5].equals(11),"constructor mask clears only bit 4");return null;});
                 invoke(rebind(),null,new Object[]{d,scope,"friend",.06f,false,null,15,null},false,1,a->{check(a[3].equals(desired)&&a[6].equals(11),"modify argument and last int mask");return null;});
             }
@@ -141,7 +171,7 @@ public final class RoundAvatarChecks {
             if(existingRound)both.round(true);else both.custom.enable(true);
             failAt=attempts+position;
             both.custom.values.put(existingRound?CustomFriendAvatarSettings.ENABLED.id():RoundAvatarSettings.ENABLED.id(),true);
-            both.custom.registry.apply(both.custom.values,3180);both.custom.settle();
+            both.custom.registry.apply(both.custom.values,ENV);both.custom.settle();
             failAt=-1;
             check(!both.custom.errors.isEmpty(),"new physical position refused");
             check(HOOKS.size()==(existingRound?7:12),"failed peer never removes healthy owner: round="+existingRound+" pos="+position+" hooks="+HOOKS.size());
@@ -154,7 +184,7 @@ public final class RoundAvatarChecks {
     static void refusalAndRollback() throws Throwable {
         for(int position=1;position<=7;position++)try(Both both=new Both()) {
             attempts=0;failAt=position;both.custom.values.put(RoundAvatarSettings.ENABLED.id(),true);
-            both.custom.registry.apply(both.custom.values,3180);both.custom.settle();failAt=-1;
+            both.custom.registry.apply(both.custom.values,ENV);both.custom.settle();failAt=-1;
             check(!both.custom.errors.isEmpty()&&HOOKS.isEmpty(),"partial round install rollback "+position);
             both.round(false);both.custom.errors.clear();both.round(true);both.healthy();
         }
@@ -186,5 +216,5 @@ public final class RoundAvatarChecks {
         check(!SharedAvatarTargets.accepts(draw(),ROUND),"unreviewed avatar draw denied");
         System.out.println("PASS seven partial failures, shared unhook charge/retry, weighted refusal, exact32MiB/256 publication limits and retired processor pass-through; no real GC/performance claim");
     }
-    public static void main(String[] args) throws Throwable { radius();notifications();coexist();configurationTransitions();reverseFailures();refusalAndRollback(); }
+    public static void main(String[] args) throws Throwable { admission();radius();notifications();coexist();configurationTransitions();reverseFailures();refusalAndRollback(); }
 }

@@ -1,15 +1,15 @@
 package com.nice.mm.runtime.host.media;
 
 import android.app.Activity;
+import android.content.Intent;
 import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.host.HostCapability;
-import android.content.Intent;
 import com.nice.mm.core.host.HostReflection;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 
-/** Exact 3180 declarations are resolved once on the installation worker. */
+/** Exact host declarations are resolved once on the installation worker. */
 final class MediaBindings {
     private MediaBindings() { }
     static Class<?> type(ClassLoader loader, String name) throws ClassNotFoundException {
@@ -28,9 +28,6 @@ final class MediaBindings {
             throw new NoSuchFieldException("Media field declaration");
         field.setAccessible(true);
         return field;
-    }
-    static void requireHost(FeatureContext context) {
-        context.requireHostCapability(HostCapability.LEGACY_CONTRACTS);
     }
     static void requireHost(FeatureContext context, HostCapability capability) {
         context.requireHostCapability(capability);

@@ -89,41 +89,42 @@ final class SpecifiedMentionRuntime implements AutoCloseable {
     }
 
     void install(HostReflection access) throws Exception {
-        Class<?> worker = access.type("com.tencent.mm.ui.chatting.component.pm");
+        boolean modern = api.modern;
+        Class<?> worker = access.type(modern ? "com.tencent.mm.ui.chatting.component.an" : "com.tencent.mm.ui.chatting.component.pm");
         room = access.field(worker, "m");
         body = access.field(worker, "n");
         source = access.field(worker, "p");
         Method run = access.method(worker, "run");
-        Class<?> composer = access.type("com.tencent.mm.ui.chatting.component.om");
+        Class<?> composer = access.type(modern ? "com.tencent.mm.ui.chatting.component.zm" : "com.tencent.mm.ui.chatting.component.om");
         local = access.field(worker, "d");
         flags = access.field(worker, "o");
         requestedRoom = access.field(worker, "i");
         workerComposer = access.field(worker, "u");
         composerContext = access.field(composer, "d");
         var constructor = worker.getDeclaredConstructor(composer, boolean.class, String.class,
-                access.type("com.tencent.mm.storage.y3"), String.class, boolean.class, String.class,
+                access.type(modern ? "com.tencent.mm.storage.z3" : "com.tencent.mm.storage.y3"), String.class, boolean.class, String.class,
                 String.class, String.class, int.class, Map.class, String.class, String.class,
-                access.type("tn3.f4"), Context.class);
+                access.type(modern ? "gp3.f4" : "tn3.f4"), Context.class);
         constructor.setAccessible(true);
         Class<?> footer = access.type("com.tencent.mm.pluginsdk.ui.chat.ChatFooter");
-        footerQuote = access.field(footer, "L");
-        footerContext = access.field(footer, "e4");
-        footerTalker = access.method(access.type("com.tencent.mm.pluginsdk.ui.chat.n5"), "c");
-        Method quote = access.method(footer, "V0", String.class, Integer.class, access.type("java.util.HashMap"));
-        quoteMessage = access.field(access.type("com.tencent.mm.storage.ba"), "a");
+        footerQuote = access.field(footer, modern ? "N" : "L");
+        footerContext = access.field(footer, modern ? "A3" : "e4");
+        footerTalker = access.method(access.type(modern ? "com.tencent.mm.pluginsdk.ui.chat.f5" : "com.tencent.mm.pluginsdk.ui.chat.n5"), "c");
+        Method quote = access.method(footer, modern ? "Q0" : "V0", String.class, Integer.class, access.type("java.util.HashMap"));
+        quoteMessage = access.field(access.type(modern ? "com.tencent.mm.storage.ca" : "com.tencent.mm.storage.ba"), "a");
         setSource = access.method(api.messageType(), "r3", String.class);
         if (room.getType() != String.class || body.getType() != String.class || source.getType() != Map.class ||
                 local.getType() != boolean.class || flags.getType() != int.class || requestedRoom.getType() != String.class ||
                 workerComposer.getType() != composer || !Runnable.class.isAssignableFrom(worker) ||
-                !composerContext.getType().getName().equals("gk5.d") || quoteMessage.getType() != api.messageType() ||
+                !composerContext.getType().getName().equals(modern ? "wk5.d" : "gk5.d") || quoteMessage.getType() != api.messageType() ||
                 !View.class.isAssignableFrom(footerQuote.getType()) || footerContext.getType() != footerTalker.getDeclaringClass() ||
                 Modifier.isStatic(run.getModifiers()) || run.getReturnType() != void.class ||
                 Modifier.isStatic(quote.getModifiers()) || quote.getReturnType() != boolean.class ||
                 footerTalker.getReturnType() != String.class || setSource.getReturnType() != void.class)
             throw new NoSuchMethodException("Specified mention host descriptor");
-        Class<?> tag = access.type("com.tencent.mm.ui.chatting.viewitems.ps");
+        Class<?> tag = access.type(modern ? "com.tencent.mm.ui.chatting.viewitems.ws" : "com.tencent.mm.ui.chatting.viewitems.ps");
         Method message = access.method(tag, "c");
-        Class<?> menu = access.type("kj5.i4");
+        Class<?> menu = access.type(modern ? "ak5.h4" : "kj5.i4");
         Method add = access.method(menu, "add", int.class, int.class, int.class, CharSequence.class);
         Method create = access.method(access.type("com.tencent.mm.ui.chatting.viewitems.o0"), "a", menu,
                 View.class, ContextMenu.ContextMenuInfo.class);

@@ -7,16 +7,18 @@ import android.view.View
 import android.widget.ListView
 import com.nice.mm.core.host.HostReflection
 
-/** Exact 3180 rows/listeners. Never guesses adjacent rows or walks arbitrary page fields. */
+/** Exact rows/listeners for each build. Never guesses adjacent rows or walks arbitrary page fields. */
 internal class FavoriteMenuItemResolver(private val host: ForwardHost) {
-    private val item = host.targets.type("tc2.m3")
-    private val holder = host.targets.type("zd2.g")
+    private val modern = host.profile == com.nice.mm.core.host.HostProfile.V8080_3220
+    private val item = host.targets.type(if (modern) "be2.u3" else "tc2.m3")
+    private val holder = host.targets.type(if (modern) "hf2.h" else "zd2.g")
     private val held = holder.getField("a")
     private val id = item.getField("field_localId")
     private val type = item.getField("field_type")
     private val proto = item.getField("field_favProto")
-    private val adapterItem = host.targets.exact("Lcom/tencent/mm/plugin/fav/ui/adapter/c;->i(I)Ltc2/m3;")
-    private val topList = host.targets.exact("Lcom/tencent/mm/plugin/fav/ui/la;->J7()Landroid/widget/ListView;")
+    private val adapterItem = host.targets.exact("Lcom/tencent/mm/plugin/fav/ui/adapter/c;->i(I)L${if (modern) "be2/u3" else "tc2/m3"};")
+    private val topList = host.targets.exact(if (modern) "Lcom/tencent/mm/plugin/fav/ui/fb;->N7()Landroid/widget/ListView;"
+        else "Lcom/tencent/mm/plugin/fav/ui/la;->J7()Landroid/widget/ListView;")
     private fun valid(value: Any?): Any? = value?.takeIf {
         item.isInstance(it) && id.getLong(it) > 0 && type.getInt(it) > 0 && proto.get(it) != null
     }
@@ -28,12 +30,12 @@ internal class FavoriteMenuItemResolver(private val host: ForwardHost) {
     }
     fun menuItem(owner: Any?, view: View?): Any? {
         owner ?: return rowItem(view)
-        if (owner.javaClass.name == "de2.m") return valid(KavaReflector.readField(owner, "b"))
+        if (owner.javaClass.name == (if (modern) "lf2.m" else "de2.m")) return valid(KavaReflector.readField(owner, "b"))
         val (pageField, positionField, adapterField, listField, offset) = when (owner.javaClass.name) {
-            "com.tencent.mm.plugin.fav.ui.gc" -> arrayOf("c", "a", "W", "h", "0")
-            "com.tencent.mm.plugin.fav.ui.ea" -> arrayOf("a", "b", "n", "", "0")
-            "com.tencent.mm.plugin.fav.ui.v1" -> arrayOf("e", "d", "o", "p", "1")
-            "com.tencent.mm.plugin.fav.ui.w4" -> arrayOf("e", "d", "n", "q", "1")
+            (if (modern) "com.tencent.mm.plugin.fav.ui.cd" else "com.tencent.mm.plugin.fav.ui.gc") -> arrayOf("c", "a", if (modern) "Z" else "W", "h", "0")
+            (if (modern) "com.tencent.mm.plugin.fav.ui.ya" else "com.tencent.mm.plugin.fav.ui.ea") -> arrayOf("a", "b", "n", "", "0")
+            (if (modern) "com.tencent.mm.plugin.fav.ui.c2" else "com.tencent.mm.plugin.fav.ui.v1") -> arrayOf("e", "d", "o", "p", "1")
+            (if (modern) "com.tencent.mm.plugin.fav.ui.d5" else "com.tencent.mm.plugin.fav.ui.w4") -> arrayOf("e", "d", "n", "q", "1")
             else -> return rowItem(view)
         }
         val page = KavaReflector.readField(owner, pageField) ?: return null

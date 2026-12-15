@@ -85,6 +85,7 @@ final class SharedChatBindings {
         if (item8080 || full8080 || payload8080) {
             return feature.equals("message_details")
                     || feature.equals("message_text_color") && (full8080 || payload8080)
+                    || (feature.equals("swipe_quote") || feature.equals("mention_extension")) && full8080
                     || (feature.equals("message_bubble") || feature.equals("chat_time_style")
                             || feature.equals("anti_recall")) && item8080;
         }

@@ -130,7 +130,7 @@ public final class PlScriptCompatibility {
     private PlScriptCompatibility(PluginApi api, String name) {
         this.api = api;
         textSender = new PlScriptText(api.owner, api.data());
-        chatTarget = new PlChatTarget(api.owner.application.getClassLoader());
+        chatTarget = new PlChatTarget(api.owner.application.getClassLoader(), api.owner.feature.hostProfile());
         noticePrefix = "[" + name + "] ";
     }
 

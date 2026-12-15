@@ -199,7 +199,12 @@ internal data class ChatLivePhotoMethods(
 )
 
 internal class ChatLivePhotoLocator(private val host: ForwardHost) {
-    fun locate(context: FeatureContext, logger: (String, Throwable?) -> Unit): ChatLivePhotoMethods = ChatLivePhotoMethods(
+    fun locate(context: FeatureContext, logger: (String, Throwable?) -> Unit): ChatLivePhotoMethods =
+        if (host.profile == com.nice.mm.core.host.HostProfile.V8080_3220) ChatLivePhotoMethods(
+            host.targets.exact("Lg61/a1;->Hj()Lg61/k0;"),
+            host.targets.exact("Lg61/k0;->D3(Ljava/lang/String;J)Lg61/a0;"),
+            host.targets.exact("Ler5/y0;->a(Lcom/tencent/mm/storage/f9;Lg61/a0;)Lun3/k;"))
+        else ChatLivePhotoMethods(
         host.targets.exact("Ll51/b1;->ej()Ll51/l0;"),
         host.targets.exact("Ll51/l0;->x3(Ljava/lang/String;J)Ll51/b0;"),
         host.targets.exact("Lmq5/y0;->a(Lcom/tencent/mm/storage/e9;Ll51/b0;)Lhm3/k;"))

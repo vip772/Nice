@@ -126,9 +126,9 @@ public final class FriendDirectRuntimeChecks {
             Db.entered = null; Db.release = null; Db.avatarEntered = null; Db.avatarRelease = null; Db.friendTotal = 75; Db.unavailableCount = false; Db.nullPage = false; Db.avatarUrl = "";
             Db.calls.set(0); Db.friendQueries.set(0); Db.opens.set(0); Db.closes.set(0); Db.running.set(0); Db.peak.set(0); Db.trace.clear();
             HostCapabilities capabilities = (HostCapabilities) field(services, "capabilities");
-            capabilities.register(HostDomains.DIRECTORY, () -> new HostDirectory(getClass().getClassLoader()));
+            capabilities.register(HostDomains.DIRECTORY, () -> new HostDirectory(getClass().getClassLoader(), PROFILE));
             capabilities.register(HostDomains.DEX, () -> new DexLocator(
-                    new HostIdentity("com.tencent.mm", "com.tencent.mm", 3180, 1, getClass().getClassLoader(),
+                    new HostIdentity("com.tencent.mm", "com.tencent.mm", PROFILE.versionCode(), 1, getClass().getClassLoader(),
                             List.of(new HostIdentity.Source("friend-direct-fixture.dex", 1, 1))),
                     source -> new DexLocator.Backend() {
                         public List<String> methods(DexQuery query) { return List.of(switch (query.id()) {
@@ -147,7 +147,7 @@ public final class FriendDirectRuntimeChecks {
         }
         ResourceBudget budget(String name) throws Exception { return (ResourceBudget) field(services, name); }
         int resourceCount() throws Exception { return ((ResourceScope) field(field(contexts.get(ID), "session"), "resources")).size(); }
-        void apply() { registry.apply(values, 3180); }
+        void apply() { registry.apply(values, environment()); }
         void set(String id, boolean value) { values.put(definition(id).enabled().id(), value); apply(); }
         void enabled(String id) { check("ENABLED".equals(registry.states().get(id)), "Production owner enabled " + id + ": " + registry.states() + errors); }
         Object owner() throws Exception { return FloatingInstallerChecks.owner(contexts.get(ID), "FriendDirectRuntime"); }
@@ -278,9 +278,11 @@ public final class FriendDirectRuntimeChecks {
                             declared.taskSlots() == 1 && declared.cacheEntries() == 2 && declared.cacheBytes() == BYTES &&
                             declared.capabilityLeases() == 1 && declared.modifyingTargets() == 0,
                     "Reply lifetime declares five owned/general handles, seven scope resources and the original one worker/two-cache/one-directory limits");
-            check(session.budget("handles").used(ID) == 5 && session.budget("ownedHandles").used(ID) == 5 &&
-                            session.budget("capabilityLeases").used(ID) == 1 && session.resourceCount() == 6,
-                    "Actual idle installation owns directory/runtime/sender/video/main queue plus one two-entry cache");
+            // The 3220 task listener replaces the 3180 PaymentComponentQueue. Declared limits are unchanged.
+            int handles = PROFILE == HostProfile.V8080_3220 ? 4 : 5;
+            check(session.budget("handles").used(ID) == handles && session.budget("ownedHandles").used(ID) == handles &&
+                            session.budget("capabilityLeases").used(ID) == 1 && session.resourceCount() == handles + 1,
+                    "Exact idle owners plus one two-entry cache for " + PROFILE);
             session.set(STATS, true); Tree tree = showing(session);
             check(HOOKS.size() == 4 && hit(session) != null, "Friend adds no physical hook to statistics");
             TextView label = tree.label(); FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) hit(session).getLayoutParams();
@@ -290,8 +292,8 @@ public final class FriendDirectRuntimeChecks {
             try { session.budget("cacheBytes").reserve(ID, 1); throw new AssertionError("Overrun accepted"); } catch (RejectedExecutionException expected) { checks++; }
             try { session.budget("cacheEntries").reserve(ID, 1); throw new AssertionError("Entry overrun accepted"); } catch (RejectedExecutionException expected) { checks++; }
             Object owner = shownDialog(session, tree); ListView list = list(owner); BaseAdapter adapter = (BaseAdapter) list.getAdapter();
-            check(session.resourceCount() == 7 && session.budget("handles").used(ID) == 5 && session.budget("ownedHandles").used(ID) == 5,
-                    "First real worker creates only the seventh scope resource without another owned/general handle");
+            check(session.resourceCount() == handles + 2 && session.budget("handles").used(ID) == handles && session.budget("ownedHandles").used(ID) == handles,
+                    "First real worker creates exactly one scope resource without another owned/general handle");
             check(adapter.getCount() == 75 && adapter.getItem(0) instanceof FriendDirectQuery.Entry, "75 real production rows expose page-backed adapter");
             Dialog nativeDialog = (Dialog) field(owner, "dialog");
             check(nativeDialog.getWindow().getAttributes().gravity == Gravity.CENTER && nativeDialog.getWindow().getAttributes().windowAnimations == 0, "Nice window centered before show without host slide animation");
@@ -529,8 +531,14 @@ public final class FriendDirectRuntimeChecks {
         try (Session session = new Session()) {
             session.set(STATS, true); session.set(ID, true); Tree tree = showing(session);
             Object roster = shownDialog(session, tree); ListView rosterView = list(roster);
-            LinearLayout row = (LinearLayout) ((BaseAdapter) rosterView.getAdapter()).getView(0, null, rosterView);
-            mainThread(() -> ((TextView) row.getChildAt(2)).performClick());
+            // Hold the visible row's avatar on the single worker across the host-first return.
+            CountDownLatch readingAvatar = new CountDownLatch(1), finishAvatar = new CountDownLatch(1);
+            if (!queuedBeforeResume) { Db.avatarEntered = readingAvatar; Db.avatarRelease = finishAvatar; }
+            mainThread(() -> {
+                LinearLayout row = (LinearLayout) ((BaseAdapter) rosterView.getAdapter()).getView(0, null, rosterView);
+                ((TextView) row.getChildAt(2)).performClick();
+            });
+            if (!queuedBeforeResume) check(readingAvatar.await(5, TimeUnit.SECONDS), "Visible avatar holds the worker");
             Object reply = field(session.owner(), "reply"), ui = field(reply, "ui");
             check("friend000".equals(field(reply, "recipient")) && ((Dialog) field(ui, "dialog")).isShowing(),
                     "Reply operation fixes recipient from the current roster entry");
@@ -556,11 +564,19 @@ public final class FriendDirectRuntimeChecks {
             Handler.drain(); peers.preserved(0, 1);
             EditText editor = (EditText) field(ui, "editor"); TextView send = (TextView) field(ui, "sendButton");
             try {
-                boolean copiedStarted = entered.await(5, TimeUnit.SECONDS);
-                check(copiedStarted, "Selected descriptor reached actual production prepare copy; incoming=" + field(reply, "incoming") +
-                        ", pickerAway=" + field(reply, "pickerAway") + ", pickerReturning=" + field(reply, "pickerReturning") +
-                        ", pickerWaiting=" + field(reply, "pickerWaiting") + ", work=" + field(session.owner(), "work") +
-                        ", resumed=" + HostRecoverySignals.resumedActivity() + ", activity=" + tree.activity + ", errors=" + session.errors);
+                if (!queuedBeforeResume) {
+                    Object avatar = field(session.owner(), "work");
+                    check(field(avatar, "kind").toString().equals("AVATAR") && !((Boolean) field(avatar, "exited")) &&
+                                    field(reply, "incoming") != null && descriptorOpenedCount() == 0 &&
+                                    !editor.isEnabled() && !send.isEnabled(),
+                            "Selection waits behind the live avatar, without opening a descriptor or enabling Send");
+                    finishAvatar.countDown();
+                }
+                // Handler is a manual looper. Deliver the worker's exit event while waiting for the
+                // same five-second copy gate, without synthesizing a redraw or another resume.
+                await(null, () -> entered.getCount() == 0, "Selected descriptor reached actual production prepare copy");
+                check(descriptorOpenedCount() == 1 && Db.running.get() == 0,
+                        "Only the selected descriptor is open after avatar work exited");
                 check(!editor.isEnabled() && !send.isEnabled() && ((Dialog) field(ui, "dialog")).isShowing() &&
                                 field(reply, "incoming") == null && field(session.owner(), "work") != null &&
                                 field(field(session.owner(), "work"), "incoming") != null,
@@ -734,8 +750,8 @@ public final class FriendDirectRuntimeChecks {
     }
     private static Object albumOwner(List<Runnable> deferred, boolean[] accept) throws Exception {
         return worker(() -> Class.forName("com.nice.mm.runtime.host.frienddirect.FriendDirectNativeAlbum")
-                .getConstructor(ClassLoader.class, kotlin.jvm.functions.Function1.class)
-                .newInstance(FriendDirectRuntimeChecks.class.getClassLoader(),
+                .getConstructor(ClassLoader.class, com.nice.mm.core.host.HostProfile.class, kotlin.jvm.functions.Function1.class)
+                .newInstance(FriendDirectRuntimeChecks.class.getClassLoader(), PROFILE,
                         (kotlin.jvm.functions.Function1<Runnable, Boolean>) runnable -> { if (!accept[0]) return false; deferred.add(runnable); return true; }));
     }
     private static void albumOpen(Object album, Activity host, List<Object> selections, List<Boolean> failed) throws Exception {
@@ -1138,6 +1154,37 @@ public final class FriendDirectRuntimeChecks {
         }
         System.out.println("PASS production FriendDirectStore/shared member-avatar projection, missing URL and account retirement");
     }
+    private static final HostProfile PROFILE = HostProfile.valueOf(System.getProperty("nice.friend.profile", "V8078_3180"));
+    private static FeatureEnvironment environment() {
+        var published = com.nice.mm.runtime.host.versions.HostCapabilityManifest.environment(PROFILE);
+        if (!Boolean.getBoolean("nice.friend.candidate")) return published;
+        var caps = EnumSet.copyOf(published.capabilities());
+        caps.add(HostCapability.FRIEND_DIRECT);
+        return new FeatureEnvironment(PROFILE, caps);
+    }
+    private static void admission() throws Exception {
+        try (Session session = new Session()) {
+            session.values.put(definition(ID).enabled().id(), true);
+            for (var missing : List.of(HostCapability.FRIEND_DIRECT, HostCapability.DIRECTORY)) {
+                var caps = EnumSet.copyOf(environment().capabilities());
+                caps.remove(missing);
+                session.registry.apply(session.values, new FeatureEnvironment(PROFILE, caps));
+                check("UNSUPPORTED".equals(session.registry.states().get(ID)) && !session.contexts.containsKey(ID),
+                        "Reject without " + missing);
+                session.zero();
+            }
+            session.registry.apply(session.values, new FeatureEnvironment(HostProfile.UNKNOWN, environment().capabilities()));
+            check("UNSUPPORTED".equals(session.registry.states().get(ID)), "Reject unknown host");
+            session.zero();
+            session.apply(); session.enabled(ID);
+            var partial = EnumSet.copyOf(environment().capabilities());
+            partial.remove(HostCapability.DIRECTORY);
+            session.registry.apply(session.values, new FeatureEnvironment(PROFILE, partial));
+            Handler.drain();
+            check(!session.contexts.get(ID).isActive(), "Directory withdrawal retires the current generation");
+            session.apply(); session.settle(); session.enabled(ID);
+        }
+    }
     public static void main(String[] args) throws Exception {
         if (args.length > 0 && args[0].equals("avatars")) {
             memberAvatarLookup(); standaloneAndNavigation(); replyRowBindings(); independentOrders();
@@ -1151,7 +1198,7 @@ public final class FriendDirectRuntimeChecks {
         if (args.length > 0 && args[0].equals("multiwindow")) { multipleWindows(); return; }
         if (args.length > 0 && args[0].equals("avatar")) { cancelledAvatarRetry(); return; }
         if (args.length > 0 && args[0].equals("header")) { headerCoexistence(); return; }
-        standaloneAndNavigation(); replyRowBindings(); replyUi(); replyRuntime(); touchGate(); independentOrders(); lateAndAccount(); unavailableAndCleanupFailure(); pagingAndImages(); cancelledAvatarRetry(); multipleWindows(); headerCoexistence();
-        System.out.println("PASS friend-direct runtime: " + checks + " assertions; " + cycles + " actual coexistence cycles; Android/3180 doubles, not ART/R8/pixels/performance");
+        admission(); memberAvatarLookup(); standaloneAndNavigation(); replyRowBindings(); replyUi(); replyRuntime(); touchGate(); independentOrders(); lateAndAccount(); unavailableAndCleanupFailure(); pagingAndImages(); cancelledAvatarRetry(); multipleWindows(); headerCoexistence();
+        System.out.println("PASS friend-direct runtime: " + checks + " assertions; " + cycles + " actual coexistence cycles; Android/" + PROFILE + " doubles");
     }
 }

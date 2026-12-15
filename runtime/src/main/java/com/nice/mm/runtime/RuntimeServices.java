@@ -159,6 +159,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     private final SharedChatBindings groupTransactions;
     private final SharedChatBindings groupNoticeTargets;
     private final SharedChatBindings plusMenuTargets;
+    private final SharedChatBindings messageInserts;
     private final SharedChatBindings databaseQueries;
     private final SharedPaymentMessages paymentMessages;
     private final SharedChatBindings redPacketScenes;
@@ -203,6 +204,10 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
                         method.getName().equals("onItemClick") && PlusMenuRowStamp.stale(call)
                                 ? null : callback.invoke(call)),
                 handles, errors, SharedPlusMenuTargets::accepts, 2, SharedPlusMenuTargets::order);
+        messageInserts = new SharedChatBindings(
+                (method, callback) -> modifyExclusive(method, "message_insert_sharing", callback),
+                handles, errors, RuntimeServices::messageInsert, 1,
+                (method, owner) -> owner.equals("mention_extension") ? 0 : 1);
         groupNoticeTargets = new SharedChatBindings(
                 (method, callback) -> modifyExclusive(method, "group_notice_link_sharing", callback),
                 handles, errors, SharedGroupNoticeTargets::accepts, 1, SharedGroupNoticeTargets::order);
@@ -323,9 +328,26 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     public AutoCloseable observe(Executable method, String feature, Consumer<Executable> callback) throws Exception {
         return subscribeObservation(method, feature, call -> callback.accept(method), observations);
     }
+    // The stored-message observer must be inside the mention interceptor. Only native success
+    // reaches it, including when mention processing changes the arguments or skips insertion.
+    private static boolean messageInsert(Executable target, String owner) {
+        if (!(owner.equals("mention_extension") || owner.equals("script_plugins"))
+                || !(target instanceof java.lang.reflect.Method method) || method.getReturnType() != long.class
+                || java.lang.reflect.Modifier.isStatic(method.getModifiers())) return false;
+        String type = method.getDeclaringClass().getName();
+        Class<?>[] args = method.getParameterTypes();
+        return type.equals("com.tencent.mm.storage.f9") && method.getName().equals("Bb") && args.length == 2
+                && args[0].getName().equals("com.tencent.mm.storage.e9") && args[1] == boolean.class
+                || type.equals("com.tencent.mm.storage.g9") && method.getName().equals("a") && args.length == 3
+                && args[0].getName().equals("com.tencent.mm.storage.f9") && args[1] == boolean.class && args[2] == boolean.class;
+    }
     /** Only exact targets and owners admitted by reviewed dedicated adapters share a native hook. */
     public AutoCloseable modify(Executable method, String feature,
             com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {
+        if (messageInsert(method, feature)) {
+            if (!feature.equals("mention_extension")) throw new IllegalArgumentException("Stored message observation only");
+            return messageInserts.subscribe(method, feature, callback);
+        }
         if (SharedEventDispatch.acceptsModify(method, feature)) return eventDispatch.subscribe(method, feature, callback);
         if (SharedPlusMenuTargets.accepts(method, feature)) {
             if (com.nice.mm.core.feature.ScriptPluginSettings.ID.equals(feature))
@@ -367,6 +389,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
 
     @Override public AutoCloseable exclusiveModification(Executable method, String feature,
             com.nice.mm.core.feature.FeatureInterceptor callback) throws Exception {
+        if (messageInsert(method, feature)) throw new IllegalArgumentException("Managed insertion target");
         if (SharedPlusMenuTargets.accepts(method, feature)) {
             if (com.nice.mm.core.feature.ScriptPluginSettings.ID.equals(feature))
                 throw new IllegalArgumentException("PL plus-menu targets require the managed adapter");
@@ -500,7 +523,8 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
                 return () -> { handle.close(); quota.close(); };
             } catch (Exception | Error failure) { quota.close(); throw failure; }
         }
-        SharedChatBindings registry = SharedHomeBarTargets.accepts(method, feature) ? homeBarTargets
+        SharedChatBindings registry = feature.equals("script_plugins") && messageInsert(method, feature) ? messageInserts
+                : SharedHomeBarTargets.accepts(method, feature) ? homeBarTargets
                 : SharedFloatingTargets.accepts(method, feature) ? floatingTargets
                 : SharedEntryLifecycleTargets.acceptsAfter(method, feature) ? entryLifecycleTargets
                 : SharedEventDispatch.acceptsAfter(method, feature) ? eventDispatch

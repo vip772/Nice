@@ -40,7 +40,8 @@ public final class MenuGridSharingChecks {
             };
         }
         Object invoke(Method method, Object receiver, List<String> trace, Throwable failure) throws Throwable {
-            return invoke(method, receiver, trace, failure, new kj5.i4(), new android.view.View(), null);
+            Object menu = method.getParameterTypes()[0] == ak5.h4.class ? new ak5.h4() : new kj5.i4();
+            return invoke(method, receiver, trace, failure, menu, new android.view.View(), null);
         }
         Object invoke(Method method, Object receiver, List<String> trace, Throwable failure, Object... args) throws Throwable {
             FeatureInvocation call = new FeatureInvocation() {
@@ -100,8 +101,8 @@ public final class MenuGridSharingChecks {
     public static final class Other {
         public void a(kj5.i4 menu, android.view.View anchor, android.view.ContextMenu.ContextMenuInfo info) { }
     }
-    private static void coexistence(Method target) throws Throwable {
-        for (String other : MENU_OWNERS) for (boolean gridFirst : new boolean[]{false, true})
+    private static void coexistence(Method target, List<String> owners) throws Throwable {
+        for (String other : owners) for (boolean gridFirst : new boolean[]{false, true})
             for (boolean closeGridFirst : new boolean[]{false, true}) {
                 Native physical = new Native(); ResourceBudget budget = handles(2); List<Throwable> errors = new ArrayList<>();
                 SharedChatBindings manager = manager(physical, budget, errors);
@@ -216,7 +217,13 @@ public final class MenuGridSharingChecks {
         }
     }
     public static void main(String[] args) throws Throwable {
-        Method target = create(); contracts(target); coexistence(target); failuresAndCycles(target); allMenuOwners(target);
-        System.out.println("PASS message-menu-grid sharing: " + assertions + " assertions; seven create/six click owners, 80 combined cycles, both orders, admission and retry; consumer/native doubles");
+        Method target = create(); contracts(target); coexistence(target, MENU_OWNERS); failuresAndCycles(target); allMenuOwners(target);
+        Method modern = com.tencent.mm.ui.chatting.viewitems.o0.class.getDeclaredMethod("a", ak5.h4.class,
+                android.view.View.class, android.view.ContextMenu.ContextMenuInfo.class);
+        for (String owner : MENU_OWNERS) check(SharedForwardTargets.accepts(modern, owner),
+                "3220 accepts only reviewed creators: " + owner);
+        check(!SharedForwardTargets.accepts(modern, "unreviewed_feature"), "3220 unrelated owner refused");
+        coexistence(modern, MENU_OWNERS); failuresAndCycles(modern); allMenuOwners(modern);
+        System.out.println("PASS message-menu-grid sharing: " + assertions + " assertions; seven create/six click owners, 80 combined cycles per profile, both orders, admission and retry; consumer/native doubles");
     }
 }

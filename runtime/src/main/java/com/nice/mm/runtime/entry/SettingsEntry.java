@@ -37,13 +37,17 @@ public final class SettingsEntry implements AutoCloseable {
     private final com.nice.mm.runtime.host.HostTransferAccounts transferAccounts;
     private final com.nice.mm.runtime.host.HostGroupMembersPage customNotificationMembers;
     private final com.nice.mm.runtime.plugin.PluginManagement plugins;
-    private SettingsEntry(Application application, ClassLoader loader, HostProfile profile, boolean legacy,
+    private SettingsEntry(Application application, ClassLoader loader, FeatureEnvironment environment,
                           Consumer<Throwable> errors) {
         this.application = application;
-        this.profile = profile;
-        plugins = legacy ? new com.nice.mm.runtime.plugin.PluginManagement(application, errors) : null;
-        transferAccounts = legacy ? new com.nice.mm.runtime.host.HostTransferAccounts(application, loader) : null;
-        customNotificationMembers = legacy ? new com.nice.mm.runtime.host.HostGroupMembersPage(loader) : null;
+        this.profile = environment.profile();
+        plugins = environment.supports(HostCapability.SCRIPT_PLUGINS)
+                ? new com.nice.mm.runtime.plugin.PluginManagement(application, errors) : null;
+        transferAccounts = environment.supports(HostCapability.DIRECTORY) && environment.supports(HostCapability.PAYMENT_AUTO_TRANSFER)
+                ? new com.nice.mm.runtime.host.HostTransferAccounts(application, loader, profile) : null;
+        customNotificationMembers = environment.supports(HostCapability.DIRECTORY) && environment.supports(HostCapability.CUSTOM_NOTIFICATION)
+                && environment.supports(HostCapability.DEX)
+                ? new com.nice.mm.runtime.host.HostGroupMembersPage(loader, profile) : null;
     }
 
     /** Available to direct settings launches before the optional native item is installed. */
@@ -54,33 +58,41 @@ public final class SettingsEntry implements AutoCloseable {
         if (!environment.supports(HostCapability.SETTINGS_ENTRY))
             throw new UnsupportedOperationException("Settings entry unavailable");
         boolean directory = environment.supports(HostCapability.DIRECTORY);
-        boolean legacy = environment.profile() == HostProfile.V8078_3180
-                && environment.supports(HostCapability.LEGACY_CONTRACTS);
-        SettingsEntry owner = new SettingsEntry(application, loader, environment.profile(), legacy, errors);
+        SettingsEntry owner = new SettingsEntry(application, loader, environment, errors);
         if (!scope.own(owner)) throw new IllegalStateException("Entry owner rejected");
         var contacts = directory ? new com.nice.mm.runtime.host.HostContactPage(loader, owner.profile) : null;
         if (contacts != null && !scope.own(contacts)) throw new IllegalStateException("Directory transport rejected");
-        var pinnedGroups = legacy && directory ? new com.nice.mm.runtime.host.groupbar.GroupBarPicker(loader) : null;
+        var pinnedGroups = directory && environment.supports(HostCapability.PINNED_GROUPS)
+                ? new com.nice.mm.runtime.host.groupbar.GroupBarPicker(loader, owner.profile) : null;
         if (pinnedGroups != null && !scope.own(pinnedGroups)) throw new IllegalStateException("Pinned group picker transport rejected");
         owner.settingsTransport = new android.os.ResultReceiver(null) {
             @Override protected void onReceiveResult(int code, android.os.Bundle data) {
                 if (owner.closed) return;
                 // Root settings and refresh do not depend on any version-specific picker.
                 if (code == ContactDirectoryProtocol.REQUEST) {
-                    if (contacts == null || (!legacy && data != null && ContactDirectoryProtocol.NOTIFICATION_SCOPE
+                    if (contacts == null || (owner.customNotificationMembers == null && data != null && ContactDirectoryProtocol.NOTIFICATION_SCOPE
                             .equals(data.getString("scope", "")))) refuse(data);
                     else contacts.request(data);
                     return;
                 }
-                if (code >= 21 && code <= 24 && (!legacy || (!directory && code != 22))) {
-                    refuse(data);
+                if (code == 21) {
+                    if (owner.transferAccounts == null) refuse(data);
+                    else owner.transferAccounts.request(data);
                     return;
                 }
-                if (code == 23 && data != null) { pinnedGroups.request(data); return; }
-                if (code == 24 && data != null) { owner.customNotificationMembers.request(data); return; }
-                if (code == 21) { owner.transferAccounts.request(data); return; }
+                if (code == 23) {
+                    if (pinnedGroups == null || data == null) refuse(data);
+                    else pinnedGroups.request(data);
+                    return;
+                }
+                if (code == 24) {
+                    if (owner.customNotificationMembers == null || data == null) refuse(data);
+                    else owner.customNotificationMembers.request(data);
+                    return;
+                }
                 if (code == 22) {
-                    if (data != null && data.getInt("action") != com.nice.mm.runtime.plugin.PluginProtocol.DELETE) {
+                    if (owner.plugins == null || data == null) { refuse(data); return; }
+                    if (data.getInt("action") != com.nice.mm.runtime.plugin.PluginProtocol.DELETE) {
                         owner.plugins.request(data);
                         return;
                     }
@@ -89,8 +101,7 @@ public final class SettingsEntry implements AutoCloseable {
                             if(owner.closed)return;
                             if(result==0)owner.plugins.request(data);
                             else {
-                                android.os.ResultReceiver target=data==null?null:data.getParcelable("reply");
-                                if(target!=null)target.send(1,null);
+                                refuse(data);
                             }
                         }
                     });
@@ -310,11 +321,10 @@ public final class SettingsEntry implements AutoCloseable {
         closed = true;
         settingsTransport = null;
         if (active == this) active = null;
-        if (plugins == null) return;
-        try { plugins.close(); }
+        try { if (plugins != null) plugins.close(); }
         finally {
-            try { transferAccounts.close(); }
-            finally { customNotificationMembers.close(); }
+            try { if (transferAccounts != null) transferAccounts.close(); }
+            finally { if (customNotificationMembers != null) customNotificationMembers.close(); }
         }
     }
 }

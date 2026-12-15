@@ -4,11 +4,11 @@ import com.nice.mm.core.feature.GroupRealNameTailSettings as T
 import com.nice.mm.core.realtail.GroupRealNameTailScheduler
 import java.lang.reflect.Method
 
-/** Exact 3180 Pat helper and installed before-Hook checks; native/Android behavior remains a fixture boundary. */
+/** Exact Pat helper and installed before-Hook checks with synthetic host boundaries. */
 private class PatProbe(loader: ClassLoader) : AutoCloseable {
     private val type = Class.forName("com.nice.mm.runtime.host.realtail.GroupRealNameTailPat", true, loader)
-    private val instance = type.getDeclaredConstructor(ClassLoader::class.java).also { it.isAccessible = true }
-        .newInstance(loader)
+    private val instance = type.getDeclaredConstructor(ClassLoader::class.java, com.nice.mm.core.host.HostProfile::class.java)
+        .also { it.isAccessible = true }.newInstance(loader, RealTailInstallationHarness.PROFILE)
     private val senderMethod = type.getDeclaredMethod("sender", Any::class.java, java.lang.Long.TYPE).also {
         it.isAccessible = true
     }

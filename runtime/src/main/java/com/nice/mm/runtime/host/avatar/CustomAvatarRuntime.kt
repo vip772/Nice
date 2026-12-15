@@ -9,6 +9,7 @@ import android.os.Looper
 import android.widget.ImageView
 import com.nice.mm.core.feature.CustomFriendAvatarSettings as S
 import com.nice.mm.core.feature.FeatureContext
+import com.nice.mm.core.host.HostCapability
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.runtime.host.HostEnvironment
 import java.lang.ref.WeakReference
@@ -18,7 +19,7 @@ import java.util.Collections
 /** Source avatar triggers and selection logic; all retained work belongs to this generation. */
 internal class CustomAvatarRuntime private constructor(
     private val feature: FeatureContext,
-    private val application: Application,
+    private val menu: AvatarMenu?,
     private val resources: AvatarResources,
     private val images: AvatarImageOwner
 ) : DeferredCleanup {
@@ -38,15 +39,13 @@ internal class CustomAvatarRuntime private constructor(
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private var legacy: Method? = null
     private var restoring = false // Main-thread-only suppression for native weak-baseline reloads.
-    private var menu: AvatarMenu? = null
     private var notifications: AvatarNotifications? = null
     @Volatile private var closed = false
     @Volatile private var cleaned = false
     private fun active() = !closed && feature.isActive()
 
-    private fun start() {
+    private fun start(targets: AvatarTargets) {
         HostEnvironment.requireWorker()
-        val targets = AvatarTargets(feature, application.classLoader)
         val load = targets.legacy()
         legacy = load
         val constructor = targets.workerConstructor()
@@ -85,13 +84,18 @@ internal class CustomAvatarRuntime private constructor(
             result
         }
         if (modify != null) feature.modify(modify) { call ->
-            if (active()) safe {
-                val target = call.argument(0) as? Drawable
-                val id = call.argument(2) as? String
-                if (target != null) rebindDrawable(target, id,
+            val target = call.argument(0) as? Drawable
+            // The host validates the scope and username before committing the new binding.
+            // On failure neither the old nor the requested identity is safe to draw.
+            val result = try { call.proceed() } catch (failure: Throwable) {
+                if (target != null) drawables.remove(target)
+                throw failure
+            }
+            if (active() && target != null) safe {
+                rebindDrawable(target, call.argument(2) as? String,
                     { classifier.forObject(call.argument(1)) }, { avatarRadius(call.argument(3), call.argument(6)) })
             }
-            call.proceed()
+            result
         }
         feature.modify(draw) { call ->
             val target = call.receiver() as? Drawable
@@ -120,11 +124,9 @@ internal class CustomAvatarRuntime private constructor(
             result
         }
         if (feature.setting(S.NOTIFICATIONS)) {
-            notifications = AvatarNotifications(feature, application, entries, images).also { it.install(targets) }
+            notifications = AvatarNotifications(feature, entries, images).also { it.install(targets) }
         }
-        if (feature.setting(S.CONVERSATION_MENU)) {
-            menu = AvatarMenu(feature, application, resources).also { it.install(targets) }
-        }
+        menu?.install(targets)
     }
     private inline fun rebindDrawable(target: Drawable, id: String?, classify: () -> AvatarSurface, radius: () -> Float) {
         var next: Binding? = null
@@ -209,25 +211,30 @@ internal class CustomAvatarRuntime private constructor(
             }
             if (failure != null) throw requireNotNull(failure)
             classifier.clear()
-            menu = null; notifications = null
+            notifications = null
             cleaned = true
         }
     }
-    override fun cleanupComplete(): Boolean = cleaned && resources.cleanupComplete()
+    override fun cleanupComplete(): Boolean = cleaned && resources.cleanupComplete() && menu?.cleanupComplete() != false
     companion object {
         fun install(feature: FeatureContext, application: Application) {
             HostEnvironment.requireWorker()
+            val profile = feature.requireHostCapability(HostCapability.CUSTOM_FRIEND_AVATAR)
+            val targets = AvatarTargets(feature, application.classLoader, profile)
             val resources = AvatarResources(feature)
             feature.own(resources)
+            // Preserve the registry's account-not-ready state before image preparation or UI cleanup debt.
+            val menu = if (feature.setting(S.CONVERSATION_MENU))
+                AvatarMenu(feature, application, resources).also { it.prepare() } else null
             var current: WeakReference<CustomAvatarRuntime> = WeakReference(null)
             val images = AvatarImageOwner(feature, application) { current.get()?.refresh() }
             feature.own(images)
             feature.cache<String, AvatarImageOwner>(images).put("avatar-images", images, AvatarImageOwner.ENVELOPE_BYTES)
-            val runtime = CustomAvatarRuntime(feature, application, resources, images)
+            val runtime = CustomAvatarRuntime(feature, menu, resources, images)
             current = WeakReference(runtime)
             feature.own(runtime)
             feature.cache<String, CustomAvatarRuntime>(runtime).put("avatar-state", runtime, 8L * 1024 * 1024)
-            runtime.start()
+            runtime.start(targets)
         }
     }
 }

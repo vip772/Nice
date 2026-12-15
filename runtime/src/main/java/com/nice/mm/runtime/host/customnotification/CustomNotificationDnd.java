@@ -1,9 +1,7 @@
 package com.nice.mm.runtime.host.customnotification;
 
-import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.runtime.host.HostEnvironment;
 import java.nio.ByteBuffer;
-import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 
 /** Worker-only source DND semantics; unknown values remain unknown and never enable fallback. */
@@ -11,16 +9,16 @@ final class CustomNotificationDnd {
     private final CustomNotificationAccount account;
     private final Class<?> contract;
     private final Method service, store, lookup, muted;
-    CustomNotificationDnd(FeatureContext feature, CustomNotificationAccount account, ClassLoader loader) throws Exception {
+    CustomNotificationDnd(CustomNotificationAccount account, CustomNotificationTargets targets) throws Exception {
         this.account = account;
-        CustomNotificationTargets targets = new CustomNotificationTargets(feature, loader);
-        Class<?> type = targets.type("com.tencent.mm.storage.y3");
-        contract = targets.type("tn3.c4");
-        service = targets.exact("gp0.j1", "v", targets.type("lp0.a"), true, Class.class);
-        store = targets.exact("com.tencent.mm.plugin.messenger.foundation.h2", "cj",
-                targets.type("com.tencent.mm.storage.j4"), false);
-        lookup = targets.exact("com.tencent.mm.storage.j4", "n", type, false, String.class, boolean.class);
-        muted = targets.exact("b41.d2", "S", boolean.class, true, type);
+        boolean modern = targets.modern;
+        Class<?> type = targets.type(modern ? "com.tencent.mm.storage.z3" : "com.tencent.mm.storage.y3");
+        Class<?> contacts = targets.type(modern ? "com.tencent.mm.storage.k4" : "com.tencent.mm.storage.j4");
+        contract = targets.type(modern ? "gp3.c4" : "tn3.c4");
+        service = targets.exact(targets.kernel(), "v", targets.type(modern ? "eq0.a" : "lp0.a"), true, Class.class);
+        store = targets.exact("com.tencent.mm.plugin.messenger.foundation.h2", modern ? "Fj" : "cj", contacts, false);
+        lookup = targets.exact(contacts.getName(), "n", type, false, String.class, boolean.class);
+        muted = targets.exact(modern ? "w41.e2" : "b41.d2", "S", boolean.class, true, type);
     }
     Boolean read(String talker) throws Exception {
         HostEnvironment.requireWorker();
@@ -28,7 +26,7 @@ final class CustomNotificationDnd {
             return account.read("SELECT substr(lvbuff,1,262145) FROM rcontact WHERE username=? LIMIT 1", new String[]{talker}, row ->
                     row.moveToFirst() && !row.isNull(0) ? groupState(row.getBlob(0)) : null);
         }
-        // d2.s0's native lookup preserves OpenIM/profile semantics used inside d2.S.
+        // Preserve the native contact predicate, including its alternate profile semantics.
         account.verify();
         Object provider = com.nice.mm.core.host.HostReflection.invoke(service, null, contract);
         if (provider == null) return null;

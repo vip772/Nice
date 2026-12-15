@@ -15,13 +15,16 @@ import com.nice.mm.core.config.ConfigSchema;
 import com.nice.mm.core.feature.CustomFriendAvatarSettings;
 import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.feature.FeatureDefinitions;
+import com.nice.mm.core.feature.FeatureEnvironment;
 import com.nice.mm.core.feature.FeatureRegistry;
 import com.nice.mm.core.host.HostCapabilities;
+import com.nice.mm.core.host.HostProfile;
 import com.nice.mm.core.lifecycle.ResourceBudget;
 import com.nice.mm.core.lifecycle.TaskOwner;
 import com.nice.mm.runtime.features.avatar.CustomAvatarFeature;
 import com.nice.mm.runtime.host.HostDirectory;
 import com.nice.mm.runtime.host.HostDomains;
+import com.nice.mm.runtime.host.versions.HostCapabilityManifest;
 import com.nice.mm.runtime.host.avatar.AvatarImageOwner;
 import com.nice.mm.runtime.host.avatar.AvatarSurface;
 import com.nice.mm.runtime.host.avatar.AvatarSurfaceClassifier;
@@ -38,6 +41,10 @@ import java.util.concurrent.atomic.*;
 /** Real production installer, registry, budget and image ownership. Platform/native ABI are explicit doubles. */
 public final class CustomAvatarChecks {
     static final Application APP = new Application();
+    static final HostProfile PROFILE = HostProfile.valueOf(System.getProperty("nice.avatar.profile", "V8078_3180"));
+    static final boolean MODERN = PROFILE == HostProfile.V8080_3220;
+    static final FeatureEnvironment ENV = HostCapabilityManifest.environment(PROFILE);
+    static final Class<? extends Drawable> WORKER = MODERN ? at1.e.class : ds1.e.class;
     static final String ID = CustomFriendAvatarSettings.ID;
     static final String REFERENCE = "nice-media:" + "a".repeat(64) + ".png";
     static final Map<Executable, XposedInterface.Hooker> HOOKS = new ConcurrentHashMap<>();
@@ -76,9 +83,9 @@ public final class CustomAvatarChecks {
             });
     }
     static Method legacy() throws Exception { return com.tencent.mm.pluginsdk.ui.u.class.getMethod("b", ImageView.class, String.class, float.class, boolean.class); }
-    static Constructor<?> constructor() throws Exception { return ds1.e.class.getConstructor(com.tencent.mm.sdk.coroutines.LifecycleScope.class, String.class, float.class, boolean.class, String.class, int.class, kotlin.jvm.internal.i.class); }
-    static Method rebind() throws Exception { return ds1.e.class.getMethod("c", ds1.e.class, com.tencent.mm.sdk.coroutines.LifecycleScope.class, String.class, float.class, boolean.class, String.class, int.class, Object.class); }
-    static Method draw() throws Exception { return ds1.e.class.getMethod("draw", Canvas.class); }
+    static Constructor<? extends Drawable> constructor() throws Exception { return WORKER.getConstructor(com.tencent.mm.sdk.coroutines.LifecycleScope.class, String.class, float.class, boolean.class, String.class, int.class, MODERN ? kotlin.jvm.internal.j.class : kotlin.jvm.internal.i.class); }
+    static Method rebind() throws Exception { return WORKER.getMethod("c", WORKER, com.tencent.mm.sdk.coroutines.LifecycleScope.class, String.class, float.class, boolean.class, String.class, int.class, Object.class); }
+    static Method draw() throws Exception { return WORKER.getMethod("draw", Canvas.class); }
     interface Body { Object run(Object[] args) throws Throwable; }
     static Object invoke(Executable target, Object receiver, Object[] args, boolean main, int expectedCalls, Body body) throws Throwable {
         XposedInterface.Hooker hook = HOOKS.get(target);
@@ -131,7 +138,7 @@ public final class CustomAvatarChecks {
             });
         }
         void enable(boolean value) throws Exception { values.put(CustomFriendAvatarSettings.ENABLED.id(), value); flush(); }
-        void flush() throws Exception { for (int i=0;i<3;i++) { registry.apply(values,3180); settle(); } }
+        void flush() throws Exception { for (int i=0;i<3;i++) { registry.apply(values,ENV); settle(); } }
         void settle() throws Exception {
             for (int pass=0;pass<10;pass++) {
                 TaskOwner owner = feature == null ? null : (TaskOwner) field(feature, "tasks");
@@ -160,12 +167,13 @@ public final class CustomAvatarChecks {
             Canvas.entered=null;if(Canvas.release!=null)Canvas.release.countDown();Canvas.release=null;
             values.put(CustomFriendAvatarSettings.ENABLED.id(),false);flush();releaseFixtureAliases();flush();registry.close();Handler.drain();registry.close();services.close();
             check(HOOKS.isEmpty(),"no physical Hook residue");check(budget(services,"handles")==0,"no handle reservation residue");check(budget(services,"cacheBytes")==0,"deferred image/state charge released after modeled alias exit");check(Handler.pending()==0,"no UI callback residue");
+            check(budget(services,"capabilityLeases")==0 && budget(services,"ownedHandles")==0,"directory and all owned handles released");
         }
     }
     static ImageView image() { ImageView v=new ImageView(APP);v.nativeImage=new Drawable();v.setImageDrawable(v.nativeImage);return v; }
     static void bind(Run run,ImageView view,String id,float radius,Body body) throws Throwable { invoke(legacy(),null,new Object[]{view,id,radius,false},true,1,body); }
-    static ds1.e worker(Run run,String id,float radius,int mask,com.tencent.mm.sdk.coroutines.LifecycleScope scope) throws Throwable {
-        ds1.e target=new ds1.e(scope,id,radius,false,null,mask,null);
+    static Drawable worker(Run run,String id,float radius,int mask,com.tencent.mm.sdk.coroutines.LifecycleScope scope) throws Throwable {
+        Drawable target=constructor().newInstance(scope,id,radius,false,null,mask,null);
         invoke(constructor(),target,new Object[]{scope,id,radius,false,null,mask,null},true,1,a->null);return target;
     }
     static void basics() throws Throwable {
@@ -190,7 +198,13 @@ public final class CustomAvatarChecks {
         check(AvatarSurfaceKt.avatarRadius(.9f,0)==.5f,"radius upper bound");check(AvatarSurfaceKt.avatarRadius(-1f,0)==.1f,"nonpositive radius native fallback");check(AvatarSurfaceKt.avatarRadius(.4f,4)==.1f,"mask bit4 native default");
         AvatarSurfaceClassifier classifier=new AvatarSurfaceClassifier();check(classifier.forObject(new ChattingScope())==AvatarSurface.CHAT,"source chatting classification");check(classifier.forObject(new ContactProfileScope())==AvatarSurface.CONTACTS,"contact precedes profile as source");
         try(Run run=new Run()) {
-            run.enable(true);ds1.e d=worker(run,"friend",.4f,4,new ChattingScope());Canvas c=new Canvas();invoke(draw(),d,new Object[]{c},true,0,a->null);check(c.bitmapDraws==1,"worker mask default prewarmed output");
+            run.enable(true);Drawable d=worker(run,"friend",.4f,4,new ChattingScope());Canvas c=new Canvas();invoke(draw(),d,new Object[]{c},true,0,a->null);check(c.bitmapDraws==1,"worker mask default prewarmed output");
+            IllegalStateException failure = new IllegalStateException("host rebind");
+            try {
+                invoke(rebind(),null,new Object[]{d,new ChattingScope(),"room@chatroom",.1f,false,null,0,null},true,1,a->{throw failure;});
+                throw new AssertionError("worker failure swallowed");
+            } catch (IllegalStateException expected) {check(expected == failure, "worker exception identity");}
+            invoke(draw(),d,new Object[]{new Canvas()},true,1,a->null);
             invoke(rebind(),null,new Object[]{d,new ChattingScope(),"stranger",.2f,false,null,0,null},true,1,a->null);
             invoke(draw(),d,new Object[]{new Canvas()},true,1,a->null);
             invoke(rebind(),null,new Object[]{d,new ChattingScope(),"room@chatroom",.3f,false,null,0,null},true,1,a->null);
@@ -216,11 +230,12 @@ public final class CustomAvatarChecks {
     }
     static void failures() throws Throwable {
         for(int at=1;at<=12;at++)try(Run run=new Run()) {
-            attempts=0;failAt=at;run.values.put(CustomFriendAvatarSettings.ENABLED.id(),true);run.registry.apply(run.values,3180);run.settle();failAt=-1;check(!run.errors.isEmpty()&&HOOKS.isEmpty(),"every partial install position rolls back "+at);
+            attempts=0;failAt=at;run.values.put(CustomFriendAvatarSettings.ENABLED.id(),true);run.registry.apply(run.values,ENV);run.settle();failAt=-1;check(!run.errors.isEmpty()&&HOOKS.isEmpty(),"every partial install position rolls back "+at);
             run.enable(false);run.errors.clear();run.enable(true);run.healthy();
         }
         try(Run run=new Run()) {
             run.enable(true);ImageView v=image();bind(run,v,"friend",.1f,a->null);v.failRestore=true;run.enable(false);
+            check(!run.errors.isEmpty(),"failed restoration reported even after owner became inactive");
             check(budget(run.services,"cacheBytes")>=4L*1024*1024,"restore failure retains real state charge");v.failRestore=false;run.flush();check(v.getDrawable()==v.nativeImage,"explicit control retries restoration");
         }
         try(Run run=new Run()) {
@@ -234,7 +249,7 @@ public final class CustomAvatarChecks {
         AvatarWeakMap<Object,Object> bounded=new AvatarWeakMap<>(1024);List<Object> strong=new ArrayList<>();for(int i=0;i<1024;i++){Object key=new Object();strong.add(key);bounded.put(key,i);}try{bounded.put(new Object(),1);throw new AssertionError("1025th obligation accepted");}catch(RejectedExecutionException expected){}check(bounded.size()==1024,"state refusal never evicts live restoration obligations");
         System.out.println("PASS twelve real installation-failure rollbacks, failed view/native cleanup charge and retry, exact1024/1025 non-eviction state capacity");
     }
-    static void weightedRefusal() throws Exception {
+    static void weightedRefusal() throws Throwable {
         try(Run run=new Run()) {
             FeatureRegistry extra=new FeatureRegistry(run.schema,run.services,"com.tencent.mm",run.errors::add);
             extra.register(FeatureDefinitions.all().stream().filter(d->d.id().equals(ID)).findFirst().orElseThrow(),context->{
@@ -243,9 +258,25 @@ public final class CustomAvatarChecks {
                 CustomAvatarFeature.install(context,APP);
             });
             run.values.put(CustomFriendAvatarSettings.ENABLED.id(),true);int reads=android.content.ContentResolver.opens;
-            extra.apply(run.values,3180);Handler.drain();check(!run.errors.isEmpty(),"actual declared weighted capacity refuses image envelope");check(android.content.ContentResolver.opens==reads,"capacity rejection before decode");extra.close();Handler.drain();extra.close();check(HOOKS.isEmpty()&&budget(run.services,"cacheBytes")==0,"unaccepted resources returned on reservation refusal");
+            extra.apply(run.values,ENV);Handler.drain();check(!run.errors.isEmpty(),"actual declared weighted capacity refuses image envelope");check(android.content.ContentResolver.opens==reads,"capacity rejection before decode");extra.close();Handler.drain();extra.close();check(HOOKS.isEmpty()&&budget(run.services,"cacheBytes")==0,"unaccepted resources returned on reservation refusal");
         }
         System.out.println("PASS actual FeatureContext weighted admission refuses before I/O, leaves no accepted or unaccepted resource debt");
+        BitmapFactory.size=1024;
+        try (Run run=new Run()) {
+            run.values.put(CustomFriendAvatarSettings.DESKTOP_SHORTCUT.id(), false);
+            run.enable(true);run.healthy();
+            // 4 MiB source plus seven still-reachable 4 MiB variants exactly fill the live envelope.
+            List<Bitmap> published=new ArrayList<>();
+            for(int n=10;n<=16;n++) {
+                run.image().bitmap(REFERENCE,n/100f,0,0);run.settle();
+                published.add(Objects.requireNonNull(run.image().bitmap(REFERENCE,n/100f,0,0)));
+            }
+            ImageView view=image(); bind(run,view,"friend",.35f,a->null);run.settle();
+            check(view.getDrawable()==view.nativeImage && run.errors.size()==1 && run.errors.get(0) instanceof RejectedExecutionException,
+                "over-capacity bind falls back once without recursive UI refresh");
+            check(Handler.pending()==0 && published.stream().noneMatch(Bitmap::isRecycled),"no UI debt or live image eviction on refusal");
+        } finally { BitmapFactory.size=4; }
+        System.out.println("PASS custom 32MiB live capacity, published images preserved, no retry loop after refused bind");
     }
     static void cyclesAndObservers() throws Throwable {
         for(boolean observersFirst:new boolean[]{false,true})for(boolean avatarClosesFirst:new boolean[]{false,true})try(Run run=new Run()) {
@@ -278,8 +309,16 @@ public final class CustomAvatarChecks {
             IllegalStateException nativeFailure=new IllegalStateException("notify host failure identity");
             try{invoke(notify,manager,new Object[]{9,original},false,1,a->{throw nativeFailure;});throw new AssertionError("warm host notify exception swallowed");}catch(IllegalStateException actual){check(actual==nativeFailure,"warm native notify exception propagated unchanged");}
             check(original.largeIcon.getWidth()==2,"borrowed notification not mutated");
-            tm.a payload=new tm.a();payload.o="friend";
-            invoke(com.tencent.mm.booter.notification.e0.class.getMethod("b",tm.a.class),new com.tencent.mm.booter.notification.e0(),new Object[]{payload},false,1,a->original);
+            Object payload=MODERN ? new wm.a() : new tm.a();
+            Method builder=com.tencent.mm.booter.notification.e0.class.getMethod("b",payload.getClass());
+            check(SharedAvatarTargets.accepts(builder,ID) && !SharedAvatarTargets.accepts(builder,"round_avatar"),"exact avatar builder owner");
+            check(SharedAvatarTargets.accepts(builder,"custom_notification") && !SharedAvatarTargets.accepts(builder,"auto_cache"),"exact notification builder sharing, no unrelated owner");
+            Notification built = new Notification();
+            for(String who : new String[]{"friend", "stranger", null}) {
+                payload.getClass().getField("o").set(payload, who);
+                invoke(builder,new com.tencent.mm.booter.notification.e0(),new Object[]{payload},false,1,a->built);
+                invoke(notify,manager,new Object[]{9,built},false,1,a->{check((a[1]!=built)=="friend".equals(who),"builder-only notice identity and revocation");return null;});
+            }
             invoke(notify,new NotificationManager(),new Object[]{9,new Notification()},false,1,a->{check(((Notification)a[1]).largeIcon==null,"unmatched notice native passthrough");return null;});
             Method marker=item.getClass().getMethod("a",android.content.Context.class);
             for(String unknown:new String[]{"stranger",null}) {
@@ -291,7 +330,7 @@ public final class CustomAvatarChecks {
             Method tagged=NotificationManager.class.getMethod("notify",String.class,int.class,Notification.class);
             invoke(tagged,manager,new Object[]{"native-tag",9,original},false,1,a->{check(a[2]!=original&&"native-tag".equals(a[0]),"tagged notify replaces only cloned large icon");return null;});
             Intent intent=new Intent().putExtra(Intent.EXTRA_SHORTCUT_ICON,new Bitmap(48,48,0));
-            Method shortcut=su1.c.class.getMethod("f",android.content.Context.class,String.class,boolean.class,String.class);
+            Method shortcut=(MODERN ? xv1.c.class : su1.c.class).getMethod("f",android.content.Context.class,String.class,boolean.class,String.class);
             invoke(shortcut,null,new Object[]{APP,"friend",false,""},true,1,a->intent);check(((Bitmap)intent.getParcelableExtra(Intent.EXTRA_SHORTCUT_ICON)).getWidth()==48,"disabled shortcut mode native passthrough");
             Bitmap previous=(Bitmap)intent.getParcelableExtra(Intent.EXTRA_SHORTCUT_ICON);
             invoke(shortcut,null,new Object[]{APP,"friend",true,""},true,1,a->intent);
@@ -321,7 +360,7 @@ public final class CustomAvatarChecks {
             check(((Collection<?>)field(run.image(),"requests")).size()==128,"exact128 pending requests admitted");
             run.image().bitmap("nice-media:"+"c".repeat(64)+".png",.2f,0,0);
             check(((Collection<?>)field(run.image(),"requests")).size()==128,"129th pending request refused without evicting existing requests");
-            run.values.put(CustomFriendAvatarSettings.ENABLED.id(),false);run.registry.apply(run.values,3180);Handler.drain();
+            run.values.put(CustomFriendAvatarSettings.ENABLED.id(),false);run.registry.apply(run.values,ENV);Handler.drain();
             check(budget(run.services,"cacheBytes")>=44L*1024*1024,"in-flight canceled decoder retains real image charge");
             Canvas.release.countDown();awaitWorkerExit(run);Canvas.entered=null;Canvas.release=null;run.flush();
             check(((Collection<?>)field(run.image(),"requests")).isEmpty(),"close clears pending requests after actual worker exit");
@@ -344,7 +383,7 @@ public final class CustomAvatarChecks {
             check(nativePosts.equals(List.of(original,newer)),"same-ID native order remains synchronous");
             IllegalStateException coldFailure=new IllegalStateException("cold native failure identity");
             try{invoke(notify,manager,new Object[]{9,original},false,1,a->{throw coldFailure;});throw new AssertionError("cold host error swallowed");}catch(IllegalStateException actual){check(actual==coldFailure,"cold original exception propagated");}
-            run.values.put(CustomFriendAvatarSettings.ENABLED.id(),false);run.registry.apply(run.values,3180);Handler.drain();
+            run.values.put(CustomFriendAvatarSettings.ENABLED.id(),false);run.registry.apply(run.values,ENV);Handler.drain();
             check(NotificationManager.delivered.isEmpty(),"close never replays native notifications");
             Canvas.release.countDown();awaitWorkerExit(run);Canvas.entered=null;Canvas.release=null;run.flush();
             check(NotificationManager.delivered.isEmpty(),"late image completion cannot resurrect cancelled or replaced notifications");

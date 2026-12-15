@@ -11,10 +11,12 @@ import java.lang.reflect.Modifier;
 import java.util.WeakHashMap;
 import java.util.concurrent.RejectedExecutionException;
 
-/** Shared, main-thread ownership of the verified 3180 TaskBar duplicate title row. */
+/** Shared, main-thread ownership of the verified TaskBar duplicate title row. */
 public final class HomeScrollTitleSuppression {
     private static final int TITLE_ID = 0x7f0a1620;
     private static final int BOTTOM_HOST_ID = 0x7f0a047a;
+    private static final int TITLE_ID_8080 = 0x7f0a163a;
+    private static final int BOTTOM_HOST_ID_8080 = 0x7f0a046e;
     private static final int MAX_ROWS = 4;
     private static final int MAX_LEASES_PER_OWNER = 4;
     private static final WeakHashMap<View, Entry> ENTRIES = new WeakHashMap<>();
@@ -22,13 +24,20 @@ public final class HomeScrollTitleSuppression {
 
     public enum Owner { SIDE_PANEL, PINNED_GROUPS }
 
-    /** Exact field and layout contracts from WeChat 3180. Resolve metadata on the install worker. */
+    /** Resolve the selected build's exact field and layout contract on the install worker. */
     public static final class Contract {
         private final Class<?> taskBar;
         private final Field wrapper;
         private final Field title;
+        private final int titleId, bottomHostId;
 
         public Contract(ClassLoader loader) throws ReflectiveOperationException {
+            this(loader, false);
+        }
+
+        public Contract(ClassLoader loader, boolean modern) throws ReflectiveOperationException {
+            titleId = modern ? TITLE_ID_8080 : TITLE_ID;
+            bottomHostId = modern ? BOTTOM_HOST_ID_8080 : BOTTOM_HOST_ID;
             taskBar = Class.forName("com.tencent.mm.plugin.taskbar.ui.TaskBarContainer", false, loader);
             wrapper = exactField(taskBar, "o", View.class);
             title = exactField(taskBar, "p", View.class);
@@ -51,13 +60,17 @@ public final class HomeScrollTitleSuppression {
             if (!isTaskBar(view)) return null;
             View copy = (View) title.get(view);
             View outer = (View) wrapper.get(view);
-            if (!isTitle(copy) || outer == null || outer.getClass() != FrameLayout.class
+            if (!isTitle(copy, titleId) || outer == null || outer.getClass() != FrameLayout.class
                     || copy.getParent() != outer
                     || !(outer.getParent() instanceof FrameLayout bottomHost)
-                    || bottomHost.getId() != BOTTOM_HOST_ID
+                    || bottomHost.getId() != bottomHostId
                     || !(bottomHost.getParent() instanceof RelativeLayout layout)
                     || layout.getParent() != view) return null;
             return copy;
+        }
+
+        public Lease acquire(View row, Owner owner) {
+            return HomeScrollTitleSuppression.acquire(row, owner, titleId);
         }
 
         private static Field exactField(Class<?> owner, String name, Class<?> type)
@@ -80,14 +93,18 @@ public final class HomeScrollTitleSuppression {
 
     private HomeScrollTitleSuppression() { }
 
-    private static boolean isTitle(View row) {
-        return row != null && row.getClass() == RelativeLayout.class && row.getId() == TITLE_ID;
+    private static boolean isTitle(View row, int titleId) {
+        return row != null && row.getClass() == RelativeLayout.class && row.getId() == titleId;
     }
 
     /** Register before the first fallible write. The caller retains the lease until close succeeds. */
     public static Lease acquire(View row, Owner owner) {
+        return acquire(row, owner, TITLE_ID);
+    }
+
+    private static Lease acquire(View row, Owner owner, int titleId) {
         requireMain();
-        if (!isTitle(row) || owner == null)
+        if (!isTitle(row, titleId) || owner == null)
             throw new IllegalArgumentException("Unsupported home scroll title");
         if (LEASE_COUNTS[owner.ordinal()] >= MAX_LEASES_PER_OWNER)
             throw new RejectedExecutionException("Home scroll title owner capacity");
@@ -153,8 +170,10 @@ public final class HomeScrollTitleSuppression {
 
     /** Both reviewed feature wrappers use this same entry, so mapped GONE is never a new baseline. */
     public static Object intercept(FeatureInvocation call) throws Throwable {
-        if (Looper.myLooper() != Looper.getMainLooper() || !(call.receiver() instanceof View view)
-                || view.getId() != TITLE_ID) return call.proceed();
+        if (Looper.myLooper() != Looper.getMainLooper() || !(call.receiver() instanceof View view))
+            return call.proceed();
+        int id = view.getId();
+        if (id != TITLE_ID && id != TITLE_ID_8080) return call.proceed();
         Entry entry = ENTRIES.get(view);
         if (entry == null || entry.claims == 0 || entry.writingDepth != 0) return call.proceed();
         boolean outer = entry.nativeCallDepth++ == 0;

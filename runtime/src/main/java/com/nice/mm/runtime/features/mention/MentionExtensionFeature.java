@@ -3,6 +3,7 @@ package com.nice.mm.runtime.features.mention;
 import android.app.Application;
 import android.os.Looper;
 import com.nice.mm.core.feature.FeatureContext;
+import com.nice.mm.core.host.HostCapability;
 import com.nice.mm.core.host.HostReflection;
 import com.nice.mm.core.feature.FeatureInvocation;
 import com.nice.mm.core.feature.MentionExtensionSettings;
@@ -46,6 +47,10 @@ public final class MentionExtensionFeature {
                 ? new SpecifiedMentionRuntime(context, application, api, ui, reader, all ? command : null) : null;
     }
     public static void install(FeatureContext context, Application application) throws Exception {
+        context.requireHostCapability(HostCapability.MENTION_EXTENSION);
+        context.requireHostCapability(HostCapability.DEX);
+        context.requireHostCapability(HostCapability.DIRECTORY);
+        context.requireHostCapability(HostCapability.GAME_EMOJI_SEND);
         if (!context.setting(MentionExtensionSettings.ALL) && !context.setting(MentionExtensionSettings.HIDDEN) &&
                 !context.setting(MentionExtensionSettings.EMOJI) && !context.setting(MentionExtensionSettings.HIGHLIGHT) &&
                 !context.setting(MentionExtensionSettings.NOTICE) && !context.setting(MentionExtensionSettings.AVATAR)) return;
@@ -120,11 +125,11 @@ public final class MentionExtensionFeature {
         }
     }
     private void installHidden() throws Exception {
-        Method route = access.method(access.type("com.tencent.mm.pluginsdk.model.app.k0"), "U",
+        Method route = access.method(access.type("com.tencent.mm.pluginsdk.model.app.k0"), api.modern ? "W" : "U",
                 access.type("com.tencent.mm.pluginsdk.model.app.s0"));
         if (route.getReturnType() != boolean.class) throw new NoSuchMethodException("AppMsg route descriptor");
         context.modify(route, call -> replacement.get() != null ? false : call.proceed());
-        Method source = access.method(access.type("vu1.d1"), "a", api.messageType());
+        Method source = access.method(access.type(api.modern ? "aw1.d1" : "vu1.d1"), "a", api.messageType());
         if (source.getReturnType() != String.class) throw new NoSuchMethodException("MsgSource descriptor");
         context.modify(source, call -> {
             Object result = call.proceed();

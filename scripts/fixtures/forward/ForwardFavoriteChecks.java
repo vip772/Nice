@@ -44,7 +44,8 @@ public final class ForwardFavoriteChecks {
             Method create=type.getMethod(method,mode<3?kj5.i4.class:ContextMenu.class,View.class,ContextMenu.ContextMenuInfo.class);
             Object source=listener;
             onUi(()->dispatch(create,source,new Object[]{menu,row,null},args->{creates.incrementAndGet();return null;}));
-            check(creates.get()==1&&menu.size()==1,"Old/new/search/filter menu once");
+            s.healthy();
+            check(creates.get()==1&&menu.size()==1,"Old/new/search/filter menu once: "+type.getName());
             var map=(Map<?,?>)field(runtime,MessageForwardHooker.class,"favoriteBindingsByItem");var binding=map.get(menu.getItem(0));
             check((long)field(binding,binding.getClass(),"localId")==91,"Exact native row beats stale recycled tag, including headers");
             // No activity resumed callback is required: ownership is tied to the menu row's page.

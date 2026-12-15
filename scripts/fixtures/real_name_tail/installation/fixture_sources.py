@@ -1,8 +1,20 @@
-"""Only Android and exact 3180 native boundary declarations for installation checks."""
+"""Only Android and per-build native boundary declarations for installation checks."""
 from pathlib import Path
+import re
 
 
-def sources(root: Path):
+TYPES = dict(gp0='zp0', b41='w41', u1='v1', y1='z1', q8='r8', n7='o7', s8='t8',
+             m1='n1', r1='s1', e9='f9', gk5='wk5', q2='v2', qy3='rz3', y3='z3',
+             pc5='gd5', p35='e55', q16='q26', tn3='gp3', cc5='qd5', nv3='mw3', ov3='nw3', gj='Jj')
+TOKEN = re.compile(r'\b(' + '|'.join(TYPES) + r')\b')
+
+
+def modern_abi(text):
+    text = text.replace('gp0.j1.Storage', 'zp0.b0')
+    return TOKEN.sub(lambda match: TYPES[match[0]], text)
+
+
+def sources(root: Path, modern=False):
     result = {}
     def java(name, text):
         result[name] = text
@@ -58,6 +70,15 @@ public final class NativeData {
 }''')
     java('b41/u1.java', 'package b41;public final class u1 {public static String l(String member,String room){return "Native nickname";}}')
     java('b41/y1.java', 'package b41;public final class y1 {public static String u(){return com.nice.mm.runtime.NativeData.account;}}')
+    java('b41/s8.java', 'package b41;public interface s8 {void a(String member,String extra,int flags);}')
+    java('b41/n7.java', '''package b41;public final class n7 implements s8 {
+ public static final java.util.List<String> calls=new java.util.concurrent.CopyOnWriteArrayList<>();
+ public void a(String member,String extra,int flags){
+  if(android.os.Looper.myLooper()==android.os.Looper.getMainLooper() || !extra.isEmpty() || flags!=0)throw new AssertionError("Contact service arguments or thread");
+  calls.add(member);
+ }
+}''')
+    java('b41/q8.java', 'package b41;public final class q8 {public static s8 a(){return new n7();}}')
     java('com/tencent/mm/modelbase/m1.java', 'package com.tencent.mm.modelbase;public class m1 {}')
     java('com/tencent/mm/modelbase/r1.java', '''package com.tencent.mm.modelbase;public final class r1 {
  public static final java.util.List<m1> sent=new java.util.concurrent.CopyOnWriteArrayList<>(),cancelled=new java.util.concurrent.CopyOnWriteArrayList<>();public static volatile boolean failCancel;
@@ -142,4 +163,18 @@ class ContentValues
     for name in ('Build.kt','Movement.kt','Spans.kt','Text.kt'):
         result[name] = (row/name).read_text()
     result['Graphics.kt'] = (root/'scripts/fixtures/real_name_tail/Graphics.kt').read_text()
+    if modern:
+        del result['com/tencent/mm/ui/chatting/component/RoomVisibility.java']
+        java('ho/e.java', 'package ho;public interface e {}')
+        java('qk5/o.java', 'package qk5;public interface o extends ho.e {}')
+        result['com/tencent/mm/ui/chatting/component/q2.java'] = result['com/tencent/mm/ui/chatting/component/q2.java'].replace('implements RoomVisibility', 'implements qk5.o')
+        result['gk5/d.java'] = result['gk5/d.java'].replace('com.tencent.mm.ui.chatting.component.RoomVisibility.class', 'qk5.o.class').replace('com.tencent.mm.ui.chatting.component.RoomVisibility a(', 'ho.e a(')
+        result['gp0/j1.java'] = result['gp0/j1.java'].replace('public static final class Storage {public kh5.z f=new kh5.z();}', '').replace('Storage', 'b0')
+        java('zp0/b0.java', 'package zp0;public final class b0 {public gg5.k0 f=new ai5.b0();}')
+        java('gg5/k0.java', 'package gg5;public interface k0 {android.database.Cursor B(String sql,String[] args);}')
+        java('ai5/b0.java', result.pop('kh5/z.java').replace('package kh5;public final class z', 'package ai5;public final class b0 implements gg5.k0'))
+        result['b41/u1.java'] = result['b41/u1.java'].replace('String l(', 'String m(')
+        header = 'com/tencent/mm/plugin/profile/ui/NormalProfileHeaderPreference.java'
+        result[header] = result[header].replace('void B(', 'void x(')
+        return {modern_abi(name): modern_abi(text) for name,text in result.items()}
     return result

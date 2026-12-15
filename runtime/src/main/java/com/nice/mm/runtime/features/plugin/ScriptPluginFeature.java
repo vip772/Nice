@@ -8,15 +8,15 @@ import com.nice.mm.runtime.plugin.HostPluginRuntime;
 
 import java.util.Map;
 
-/** Fixed version-3180 message entry points only; no script chooses a native Hook target. */
+/** Only the reviewed message entry points for this build are used for event delivery. */
 public final class ScriptPluginFeature {
     private ScriptPluginFeature() {}
 
     public static void install(FeatureContext feature, Application application) throws Exception {
-        var profile = feature.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS);
-        HostPluginRuntime runtime = HostPluginRuntime.open(feature, application);
+        var profile = feature.requireHostCapability(com.nice.mm.core.host.HostCapability.SCRIPT_PLUGINS);
         PaymentMessagePayload payloads =
                 new PaymentMessagePayload(profile.versionCode(), application.getClassLoader());
+        HostPluginRuntime runtime = HostPluginRuntime.open(feature, application);
         for (var method : payloads.entryPoints())
             feature.modify(
                     method,

@@ -7,8 +7,10 @@ from pathlib import Path
 import subprocess,sys,tempfile
 from check_message_menu_grid import kotlin_environment
 from check_group_leave_sharing import FIXTURES as roster_fixtures
-if sys.argv[1:] not in ([], ['room-directory'], ['room-history']):
- raise SystemExit('Usage: check_plugin_services.py [room-directory|room-history]')
+profiles = ('profile-3180', 'profile-3220', 'profile-3220-candidate')
+if sys.argv[1:] not in ([], ['room-directory'], ['room-history']) and not (len(sys.argv)==2 and sys.argv[1] in profiles):
+ raise SystemExit('Usage: check_plugin_services.py [room-directory|room-history|profile-3180|profile-3220[-candidate]]')
+profile = sys.argv[1] if len(sys.argv)==2 and sys.argv[1] in profiles else None
 room_only = sys.argv[1:] == ['room-directory']
 root=Path(__file__).resolve().parents[1]
 names=['PluginProtocol','PluginScript','IsolatedPluginService','PluginBrokerService','HostPluginRuntime','PluginOwner','PluginApi','HostScript','PlDelayQueue','PlMessageEvent','PlStoredMessageEvent','PlStoredMessageTap','PlRoomHistory','PlRoomJoinNames','PlScriptCompatibility','PlClientVersion','PlChatTarget','PlScriptAudio','PlAacEncoder','PlPlusMenus','PlPlusIcon','PlFavoriteReader','PlFavoriteValues','PlScriptSettings','PlScriptHttp','PlScriptNotice','PlScriptText','PluginData','PluginFiles','PluginHttp','PluginUi','PluginCode','PluginMenus','PluginMessages','PluginManagement']
@@ -18,7 +20,8 @@ java.append(root/'runtime/src/main/java/com/nice/mm/runtime/PlusMenuRowStamp.jav
 # HostEnvironment is the explicit reviewed-profile fixture below; keep the real
 # HostLocators admission and HostDirectory reflection/database adapter under test.
 java.extend(root/'runtime/src/main/java/com/nice/mm/runtime/host'/f'{name}.java' for name in ['HostDirectory','RoomMemberNames','HostLocators','DexKitBackend','ColdStartDexIndex'])
-java.append(root/'runtime/src/main/java/com/nice/mm/runtime/host/versions/v8078/HostBuildEvidence.java')
+java.extend(root/'runtime/src/main/java/com/nice/mm/runtime/host/versions'/version/'HostBuildEvidence.java'
+            for version in ('v8078', 'v8080'))
 java.extend(root/'runtime/src/main/java/com/nice/mm/runtime/config'/f'{name}.java'
             for name in ('ContactDirectoryProtocol', 'EmojiChoiceProtocol'))
 java.extend(root/'runtime/src/main/java/com/nice/mm/runtime/platform'/f'{name}.java' for name in ['HostRecoverySignals','MessageStorage'])
@@ -52,10 +55,19 @@ with tempfile.TemporaryDirectory(prefix='nice-plugin-service-') as tmp:
    path.write_text(content, encoding='utf8')
    fixtures.append(path)
  cp = ':'.join([tmp,*deps])
+ if profile:
+  from plugin_profile_fixtures import prepare, verify
+  java.extend(model/'com/nice/mm/runtime'/name for name in (
+      'features/plugin/ScriptPluginFeature.java', 'plugin/PluginResumeEvents.java',
+      'host/payment/PaymentMessagePayload.java', 'host/versions/HostCapabilityManifest.java'))
+  fixtures,tests = prepare(root,Path(tmp),fixtures,tests,profile)
  subprocess.run(['javac','--release','17','-d',tmp,str(bean)],check=True)
  subprocess.run(['java','-Xmx320m','-cp',':'.join(map(str,compiler)), 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler',
                  '-jvm-target','17','-no-stdlib','-no-reflect','-classpath',cp,'-d',tmp,*map(str,values)],check=True,timeout=55)
  subprocess.run(['javac','--release','17','-cp',cp,'-d',tmp,*map(str,java),*map(str,fixtures),*map(str,tests)],check=True)
+ if profile:
+  verify(cp,Path(tmp),profile)
+  raise SystemExit(0)
  if room_only:
   for test, args in [('PluginCapabilitiesChecks', ['room-directory']), ('PlTextChecks', [])]:
    subprocess.run(['java','-Xmx128m','-cp',cp,f'com.nice.mm.runtime.plugin.{test}',*args],check=True,timeout=45)

@@ -135,7 +135,7 @@ public final class PluginCapabilitiesChecks {
         Field directory = PluginData.class.getDeclaredField("directory");
         directory.setAccessible(true);
         work(owner, () -> directory.set(data, new com.nice.mm.runtime.host.HostDirectory(
-                PluginCapabilitiesChecks.class.getClassLoader())));
+                PluginCapabilitiesChecks.class.getClassLoader(), owner.feature.hostProfile())));
         return data;
     }
 
@@ -274,10 +274,9 @@ public final class PluginCapabilitiesChecks {
                 try(var paths=Files.list(quota)){for(Path file:paths.toList())Files.delete(file);}Files.delete(quota);
             });
             PluginData data=new PluginData(owner);
-            Constructor<?> ctor=Class.forName("com.nice.mm.runtime.host.HostDirectory").getDeclaredConstructor(ClassLoader.class);ctor.setAccessible(true);
             Field directory=PluginData.class.getDeclaredField("directory");directory.setAccessible(true);
             work(owner,()->{
-                directory.set(data,ctor.newInstance(PluginCapabilitiesChecks.class.getClassLoader()));
+                directory.set(data,new com.nice.mm.runtime.host.HostDirectory(PluginCapabilitiesChecks.class.getClassLoader(),owner.feature.hostProfile()));
                 gp0.j1.Database db=gp0.j1.STORE.f;
                 check(data.account().equals("account"));check(data.query("SELECT id,body FROM message",new String[0],4).size()==1);
                 db.rows=List.<Object[]>of(new Object[]{1L,"x"},new Object[]{2L,"y"});int closed=db.closes;

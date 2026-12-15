@@ -4,13 +4,14 @@ import com.nice.mm.core.host.HostReflection;
 import java.lang.reflect.*;
 import java.nio.file.*;
 
-/** Worker-side 3180 send adapter. Uses no payment feature state, hooks, queues or deduplication. */
+/** Worker-side send adapter. Uses no payment feature state, hooks, queues or deduplication. */
 public final class PluginMessages {
     private final PluginOwner owner;
     private final PluginFiles files;
     private final PluginData data;
     PluginMessages(PluginOwner owner,PluginFiles files,PluginData data){this.owner=owner;this.files=files;this.data=data;}
     private Class<?> type(String name) throws ClassNotFoundException{return Class.forName(name,false,owner.application.getClassLoader());}
+    private boolean modern() { return owner.feature.hostProfile() == com.nice.mm.core.host.HostProfile.V8080_3220; }
     private void check(String talker) throws Exception {
         owner.requireWorker();data.account();
         if(talker==null || talker.isEmpty() || talker.length()>512)throw new IllegalArgumentException("Message recipient");
@@ -18,10 +19,12 @@ public final class PluginMessages {
     public boolean text(String talker,String text) throws Exception {
         check(talker);
         if(text==null || text.isEmpty() || text.length()>32768)throw new IllegalArgumentException("Message text capacity");
-        Class<?> requestType=type("com.tencent.mm.modelbase.m1"),queueType=type("com.tencent.mm.modelbase.r1"),message=type("v51.r0");
+        Class<?> requestType=type(modern() ? "com.tencent.mm.modelbase.n1" : "com.tencent.mm.modelbase.m1"),
+                queueType=type(modern() ? "com.tencent.mm.modelbase.s1" : "com.tencent.mm.modelbase.r1"),
+                message=type(modern() ? "q61.s0" : "v51.r0");
         Constructor<?> create=message.getDeclaredConstructor(String.class,String.class,int.class,int.class,long.class,String.class);create.setAccessible(true);
         if(!requestType.isAssignableFrom(message))throw new NoSuchMethodException("Message request signature");
-        Method queue=type("gp0.j1").getDeclaredMethod("e"),send=queueType.getDeclaredMethod("h",requestType,int.class);
+        Method queue=type(modern() ? "zp0.j1" : "gp0.j1").getDeclaredMethod("e"),send=queueType.getDeclaredMethod("h",requestType,int.class);
         if(!Modifier.isStatic(queue.getModifiers()) || queue.getReturnType()!=queueType || send.getReturnType()!=boolean.class || Modifier.isStatic(send.getModifiers()))throw new NoSuchMethodException("Message queue signature");
         Object request=create.newInstance(talker,text,1,0,0L,"");
         Object current=HostReflection.invoke(queue,null);owner.check();data.account();
@@ -30,9 +33,10 @@ public final class PluginMessages {
     }
     public boolean image(String talker,String relative) throws Exception {
         check(talker);Path file=file(relative,32*1024*1024);
-        Class<?> serviceType=type("rn3.a1");
-        Method service=type("ph5.n0").getDeclaredMethod("c",Class.class);
-        Method send=type("qs5.v5").getDeclaredMethod("ij",android.content.Context.class,String.class,String.class,int.class,String.class,String.class,type("b41.k7"));
+        Class<?> serviceType=type(modern() ? "ep3.c1" : "rn3.a1");
+        Method service=type(modern() ? "fi5.n0" : "ph5.n0").getDeclaredMethod("c",Class.class);
+        Method send=type(modern() ? "lt5.d5" : "qs5.v5").getDeclaredMethod(modern() ? "Mj" : "ij",
+                android.content.Context.class,String.class,String.class,int.class,String.class,String.class,type(modern() ? "w41.l7" : "b41.k7"));
         if(!Modifier.isStatic(service.getModifiers()) || Modifier.isStatic(send.getModifiers()) || send.getReturnType()!=void.class)throw new NoSuchMethodException("Image sender signature");
         Object current=HostReflection.invoke(service,null,serviceType);owner.check();data.account();
         if(!send.getDeclaringClass().isInstance(current))return false;
@@ -41,7 +45,7 @@ public final class PluginMessages {
     public boolean file(String talker,String relative) throws Exception {
         check(talker);Path source=file(relative,32*1024*1024);
         Class<?> logic=type("com.tencent.mm.pluginsdk.model.app.k0"),messageType=type("com.tencent.mm.opensdk.modelmsg.WXMediaMessage"),fileType=type("com.tencent.mm.opensdk.modelmsg.WXFileObject");
-        Method directory=logic.getDeclaredMethod("k"),allocate=logic.getDeclaredMethod("f",String.class,String.class,String.class),send=logic.getDeclaredMethod("D",messageType,String.class,String.class,String.class,int.class,String.class);
+        Method directory=logic.getDeclaredMethod("k"),allocate=logic.getDeclaredMethod("f",String.class,String.class,String.class),send=logic.getDeclaredMethod(modern() ? "F" : "D",messageType,String.class,String.class,String.class,int.class,String.class);
         if(!Modifier.isStatic(directory.getModifiers()) || directory.getReturnType()!=String.class || !Modifier.isStatic(allocate.getModifiers()) || allocate.getReturnType()!=String.class || !Modifier.isStatic(send.getModifiers()) || send.getReturnType()!=int.class)throw new NoSuchMethodException("File sender signature");
         String name=source.getFileName().toString(),ext=name.contains(".")?name.substring(name.lastIndexOf('.')+1):"";
         String dir=(String)HostReflection.invoke(directory,null);

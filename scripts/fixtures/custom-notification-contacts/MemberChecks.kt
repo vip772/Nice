@@ -28,8 +28,8 @@ private suspend fun closeAndConfirm(model: SettingsModel, session: NotificationM
     memberExpect(session.id !in sessions, "cancelled member session must release")
 }
 
-fun runMemberChecks() = runBlocking {
-    val host = com.nice.mm.runtime.host.HostGroupMembersPage(SettingsModel::class.java.classLoader)
+fun runMemberChecks(loader: ClassLoader, profile: com.nice.mm.core.host.HostProfile) = runBlocking {
+    val host = com.nice.mm.runtime.host.HostGroupMembersPage(loader, profile)
     val model = SettingsModel(host)
     val originalMembers = (0 until 300).joinToString(";") { "member%04d".format(it) } + ";"
     try {

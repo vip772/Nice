@@ -52,8 +52,6 @@ def modern(text):
 def driver(text,version):
     if version==8080:
         text=modern(text)
-        # Only the audited native menu creation peers have 8080 sharing permission.
-        text=text.replace('List.of("message_forward", "script_plugins", "conversation_analysis")','List.of("message_forward")')
     text=re.sub(r'\.apply\(([^,\n]+),\s*3180\)',r'.apply(\1, ChatRecordChecks.environment())',text)
     if 'public final class ChatRecordChecks' not in text:return text
     text=text.replace('registry.register(definition(id),','registry.register(pending(definition(id)),')
@@ -75,8 +73,9 @@ def driver(text,version):
     static void modernInputContract() throws Throwable {
         reset();
         Method menu=com.tencent.mm.ui.chatting.viewitems.o0.class.getDeclaredMethod("a",ak5.h4.class,View.class,android.view.ContextMenu.ContextMenuInfo.class);
-        for(String owner:List.of(EDIT,"message_forward"))check(SharedForwardTargets.accepts(menu,owner),"Reviewed 8080 menu owner admitted: "+owner);
-        for(String owner:List.of("script_plugins","conversation_analysis","mention_extension","voice_preview","message_menu_grid"))
+        for(String owner:List.of(EDIT,"message_forward","script_plugins","conversation_analysis","mention_extension","voice_preview","message_menu_grid"))
+            check(SharedForwardTargets.accepts(menu,owner),"Reviewed 8080 menu owner admitted: "+owner);
+        for(String owner:List.of("swipe_quote","multi_voice_forward","multi_voice_merge","anti_recall","unknown"))
             check(!SharedForwardTargets.accepts(menu,owner),"Unreviewed 8080 menu owner rejected: "+owner);
         try(Session s=new Session()) {
             s.values.put(InputHintSettings.STATISTICS.id(),false);

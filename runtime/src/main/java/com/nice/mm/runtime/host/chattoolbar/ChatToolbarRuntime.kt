@@ -35,6 +35,8 @@ import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.FeatureInvocation
 import com.nice.mm.core.feature.MonetPalette.Role
 import com.nice.mm.core.host.DexQuery
+import com.nice.mm.core.host.HostCapability
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.host.HostReflection
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.core.lifecycle.KeyedCallbacks
@@ -69,6 +71,13 @@ class ChatToolbarRuntime private constructor(
         val replies: List<String>,
         val encodedReplies: String,
     )
+    private val profile = feature.requireHostCapability(HostCapability.CHAT_TOOLBAR)
+    private val modern = when (profile) {
+        HostProfile.V8078_3180 -> false
+        HostProfile.V8080_3220 -> true
+        else -> error("Unsupported toolbar profile")
+    }
+    private val composerHostId = if (modern) 0x7f0a0f9b else 0x7f0a0f94 // t8 / bl8
     @Volatile private var options = readOptions { feature.setting(it) }
     @Volatile private var closed = false
     @Volatile private var cleaned = false
@@ -107,6 +116,7 @@ class ChatToolbarRuntime private constructor(
     @Volatile private var directory: HostDirectory? = null
     @Volatile private var initAppGridMethod: Method? = null
     private var measureConstructor: Constructor<*>? = null
+    private var measuringPanel: View? = null // Main only, during synchronous measure.
     private var dex: com.nice.mm.core.host.DexLocator? = null
     private var gridHookInstalled = false
 
@@ -116,6 +126,8 @@ class ChatToolbarRuntime private constructor(
 
     private fun start() {
         HostEnvironment.requireWorker()
+        feature.requireHostCapability(HostCapability.DEX)
+        feature.requireHostCapability(HostCapability.DIRECTORY)
         feature.cache<String, Any>(this).put("chat-toolbar-state", this, STATE_BYTES)
         val loader = application.classLoader
         footerType = Class.forName(CHAT_FOOTER_CLASS, false, loader)
@@ -128,8 +140,16 @@ class ChatToolbarRuntime private constructor(
         fragmentContent = nativeMethod(fragmentType, "getContentView", View::class.java)
         chatExtra = nativeMethod(fragmentType, "getStringExtra", String::class.java, String::class.java)
         launcherFragment = nativeMethod(launcherType, "getCurrentFragmet", Class.forName("com.tencent.mm.ui.MMFragment", false, loader))
-        activityFragment = nativeMethod(chattingActivityType, "o7", fragmentType)
-        textSender = PaymentTextSender(feature, feature.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS).versionCode(), loader)
+        activityFragment = nativeMethod(chattingActivityType, if (modern) "M7" else "o7", fragmentType)
+        fun signal(name: String) = nativeMethod(fragmentType, name, Void.TYPE).apply {
+            check(declaringClass == fragmentType)
+        }
+        val enter = signal(if (modern) "Z0" else "a1")
+        val resume = signal(if (modern) "K0" else "L0")
+        val exit = signal(if (modern) "b1" else "c1")
+        val attached = nativeMethod(footerType, "onAttachedToWindow", Void.TYPE)
+        check(attached.declaringClass == footerType && activityFragment.declaringClass == chattingActivityType)
+        textSender = PaymentTextSender(feature, profile.versionCode(), loader)
         for (parameters in listOf(
             arrayOf(Context::class.java, AttributeSet::class.java),
             arrayOf(Context::class.java, AttributeSet::class.java, Integer.TYPE),
@@ -145,17 +165,17 @@ class ChatToolbarRuntime private constructor(
             }
         }
         // Read-only native session signals do not retain the host receiver outside their callback.
-        feature.after(nativeMethod(fragmentType, "a1", Void.TYPE)) { onChatTransition() }
-        // 3180 a1 is onEnterBegin and can precede visible cached content. L0 is doResume.
-        feature.after(nativeMethod(fragmentType, "L0", Void.TYPE)) { call ->
+        feature.after(enter) { onChatTransition() }
+        // onEnterBegin can precede visible cached content. Only doResume adopts that content.
+        feature.after(resume) { call ->
             if (active() && onMain()) safely("enter") {
                 (HostReflection.invoke(fragmentContent, call.receiver()) as? View)?.let(::recoverFooters)
             }
         }
-        feature.after(nativeMethod(footerType, "onAttachedToWindow", Void.TYPE)) { call ->
+        feature.after(attached) { call ->
             if (active() && onMain()) (call.receiver() as? ViewGroup)?.let { safely("footer-attach") { attachFooter(it) } }
         }
-        feature.after(nativeMethod(fragmentType, "c1", Void.TYPE)) { onChatTransition() }
+        feature.after(exit) { onChatTransition() }
         if (options.enabled) installDexHooks()
         // Publish ownership before external registration, including register-then-throw failures.
         registered = true
@@ -211,17 +231,27 @@ class ChatToolbarRuntime private constructor(
         val init = locate("init_grid", listOf("MicroMsg.AppPanel", "initAppGrid()"), ::isInitAppGridMethod)
         val measure = locate("measure", listOf("MicroMsg.AppPanel",
             "onMeasure width: %d, heigth:%d, isMeasured:%b, gridWidth:%d, gridHeight:%d"), ::isPanelMeasureMethod)
-        val constructor = if (Modifier.isStatic(measure.modifiers) || measure.declaringClass.isAssignableFrom(appPanelType)) null
+        val constructor = if (modern) measure.declaringClass.getDeclaredConstructor(appPanelType)
+        else if (Modifier.isStatic(measure.modifiers) || measure.declaringClass.isAssignableFrom(appPanelType)) null
         else try { measure.declaringClass.getDeclaredConstructor(appPanelType) }
         catch (_: NoSuchMethodException) { measure.declaringClass.getDeclaredConstructor() }
         constructor?.isAccessible = true
         measureConstructor = constructor
         // Preparation happens before the one native call; snapshot only follows its successful return.
         feature.modify(init) { call ->
-            val panel = panelFromHook(call)
-            if (toolbarEnabled() && onMain() && panel != null) safely("measure") { preparePanelMeasure(panel, measure) }
+            if (!toolbarEnabled() || !onMain()) return@modify call.proceed()
+            val panel = panelFromHook(call) ?: return@modify call.proceed()
+            // On 3220 g.a writes the dimensions and calls r(panel) itself. Coalesce only
+            // that same-panel synchronous re-entry into the pending outer initialization.
+            if (modern && measuringPanel === panel) return@modify null
+            safely("measure") {
+                val previous = measuringPanel
+                measuringPanel = panel
+                try { preparePanelMeasure(panel, measure) }
+                finally { measuringPanel = previous }
+            }
             val result = call.proceed()
-            if (toolbarEnabled() && onMain() && panel != null) safely("snapshot") { scheduleSnapshot(panel) }
+            if (toolbarEnabled()) safely("snapshot") { scheduleSnapshot(panel) }
             result
         }
         initAppGridMethod = init
@@ -267,7 +297,8 @@ class ChatToolbarRuntime private constructor(
             addView(row, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT))
         }
         lateinit var binding: ToolbarBinding
-        val chip = ChatToolbarNewMessagePosition(footer, root, isActive = { active() && !binding.retiring }) { report("chip", it) }
+        val chip = ChatToolbarNewMessagePosition(footer, root, isActive = { active() && !binding.retiring },
+            modern = modern) { report("chip", it) }
         binding = ToolbarBinding(++nextIdentity, WeakReference(activity), WeakReference(footer), root, row, chip)
         binding.listener = object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(view: View) {
@@ -342,8 +373,9 @@ class ChatToolbarRuntime private constructor(
         val shell = footer.getChildAt(0) as? ViewGroup
         if (shell != null) for (index in 0 until shell.childCount) {
             val child = shell.getChildAt(index)
-            if (child is LinearLayout && child.id == COMPOSER_HOST_ID) return child
+            if (child is LinearLayout && child.id == composerHostId) return child
         }
+        if (modern) return null // Do not adopt a different strip during native reparenting.
         (childAtPath(footer, 0, 1) as? LinearLayout)?.let { return it }
         val scores = LinkedHashMap<LinearLayout, Int>()
         walk(footer, skip = { it.javaClass.name == APP_PANEL_CLASS }) { view ->
@@ -781,11 +813,13 @@ class ChatToolbarRuntime private constructor(
             HostReflection.invoke(method, receiver, metrics.widthPixels, height)
         }
     }
-    private fun isInitAppGridMethod(method: Method): Boolean = method.declaringClass.name == APP_PANEL_CLASS &&
+    private fun isInitAppGridMethod(method: Method): Boolean = method.declaringClass == appPanelType &&
         method.returnType == Void.TYPE && !Modifier.isAbstract(method.modifiers) &&
+        (!modern || method.name == "r" && Modifier.isStatic(method.modifiers)) &&
         if (Modifier.isStatic(method.modifiers)) method.parameterTypes.contentEquals(arrayOf(appPanelType)) else method.parameterCount == 0
-    private fun isPanelMeasureMethod(method: Method): Boolean = method.declaringClass.name.startsWith(CHAT_PACKAGE) &&
+    private fun isPanelMeasureMethod(method: Method): Boolean = method.declaringClass.name.startsWith("$CHAT_PACKAGE.") &&
         method.returnType == Void.TYPE && !Modifier.isAbstract(method.modifiers) &&
+        (!modern || method.declaringClass.name == "$CHAT_PACKAGE.g" && method.name == "a" && !Modifier.isStatic(method.modifiers)) &&
         if (Modifier.isStatic(method.modifiers)) method.parameterTypes.contentEquals(arrayOf(appPanelType, Integer.TYPE, Integer.TYPE))
         else method.parameterTypes.contentEquals(arrayOf(Integer.TYPE, Integer.TYPE))
     private fun panelFromHook(call: FeatureInvocation): View? {
@@ -1026,7 +1060,6 @@ class ChatToolbarRuntime private constructor(
     )
     companion object {
         const val TOOLBAR_TAG = "Nice:ChatToolbar"
-        private const val COMPOSER_HOST_ID = 0x7f0a0f94 // t8 / bl8
         const val MAX_BINDINGS = 32
         const val MAX_GRIDS = 32
         const val MAX_GRID_ITEMS = 256

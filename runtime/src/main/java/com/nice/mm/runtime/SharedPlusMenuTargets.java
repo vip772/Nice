@@ -18,11 +18,10 @@ final class SharedPlusMenuTargets {
         if (!(executable instanceof Method method) || Modifier.isStatic(method.getModifiers())
                 || Modifier.isAbstract(method.getModifiers())) return false;
         String declaring = method.getDeclaringClass().getName();
-        // The PL contributor is reviewed only for the 3180 hd/wg schema.
-        if (declaring.equals("com.tencent.mm.ui.tools.hd") || (quick && declaring.equals("com.tencent.mm.ui.tools.kd")))
+        if (declaring.equals("com.tencent.mm.ui.tools.hd") || declaring.equals("com.tencent.mm.ui.tools.kd"))
             return method.getName().equals("d") && method.getReturnType() == boolean.class
                     && Arrays.equals(method.getParameterTypes(), new Class<?>[]{int.class});
-        if (declaring.equals("com.tencent.mm.ui.wg") || (quick && declaring.equals("com.tencent.mm.ui.zg")))
+        if (declaring.equals("com.tencent.mm.ui.wg") || declaring.equals("com.tencent.mm.ui.zg"))
             return method.getName().equals("onItemClick") && method.getReturnType() == void.class
                     && Arrays.equals(Arrays.stream(method.getParameterTypes()).map(Class::getName).toArray(String[]::new),
                             new String[]{"android.widget.AdapterView", "android.view.View", "int", "long"});

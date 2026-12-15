@@ -16,6 +16,7 @@ public final class ChatBinding8080Checks {
         for(Method target:List.of(item,full,payload)) {
             for(String owner:List.of("message_details","message_text_color","message_bubble","chat_time_style","anti_recall","mention_extension","swipe_quote","group_member_history","script_plugins")) {
                 boolean expected=owner.equals("message_details")||owner.equals("message_text_color")&&!target.equals(item)
+                    ||List.of("swipe_quote","mention_extension").contains(owner)&&target.equals(full)
                     ||List.of("message_bubble","chat_time_style","anti_recall").contains(owner)&&target.equals(item);
                 check(SharedChatBindings.accepts(target,owner)==expected,"Exact owner qualification "+target+owner);
             }
@@ -35,7 +36,18 @@ public final class ChatBinding8080Checks {
                     check(nativeHooks.containsKey(target),"Independent survivor retains exact target");
                 }
                 check(nativeHooks.size()==3,"Three native targets at exact capacity");
-                for(String denied:List.of("mention_extension","swipe_quote","group_member_history","script_plugins")) {
+                var first=services.modify(full,detailsFirst?"swipe_quote":"mention_extension",FeatureInvocation::proceed);
+                var second=services.modify(full,detailsFirst?"mention_extension":"swipe_quote",FeatureInvocation::proceed);
+                check(nativeHooks.size()==3,"Full row swipe and mention share the existing physical target");
+                (detailsCloseFirst?first:second).close();
+                check(nativeHooks.containsKey(full),"Closing one modifier preserves other owners");
+                (detailsCloseFirst?second:first).close();
+                check(nativeHooks.containsKey(full),"Closing swipe and mention preserves other owners");
+                for(Method denied:List.of(item,payload)) {
+                    try{services.modify(denied,"mention_extension",FeatureInvocation::proceed);throw new AssertionError("Unreviewed mention target "+denied);}
+                    catch(RejectedExecutionException expected){}
+                }
+                for(String denied:List.of("group_member_history","script_plugins")) {
                     try{services.modify(full,denied,FeatureInvocation::proceed);throw new AssertionError("Unreviewed owner admitted "+denied);}
                     catch(RejectedExecutionException expected){}
                 }

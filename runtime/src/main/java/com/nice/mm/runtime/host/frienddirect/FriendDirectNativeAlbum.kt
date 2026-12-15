@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.os.Looper
 import android.webkit.MimeTypeMap
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.runtime.host.HostEnvironment
 import java.lang.ref.WeakReference
 import java.lang.reflect.InvocationHandler
@@ -21,6 +22,7 @@ import java.util.concurrent.atomic.AtomicLong
  */
 internal class FriendDirectNativeAlbum(
     loader: ClassLoader,
+    profile: HostProfile,
     private val deferMain: (Runnable) -> Boolean,
 ) : AutoCloseable {
     internal data class Selection(
@@ -44,7 +46,11 @@ internal class FriendDirectNativeAlbum(
     }
 
     private val mmFragmentActivity: Class<*> = Class.forName(MM_FRAGMENT_ACTIVITY, false, loader)
-    private val resultListener: Class<*> = Class.forName(MM_RESULT_LISTENER, false, loader)
+    private val resultListener: Class<*> = Class.forName(when (profile) {
+        HostProfile.V8078_3180 -> "com.tencent.mm.ui.yc"
+        HostProfile.V8080_3220 -> "com.tencent.mm.ui.cd"
+        else -> error("Unsupported album profile")
+    }, false, loader)
     private val register: Method = mmFragmentActivity.getMethod(REGISTER, resultListener)
     private val unregister: Method = mmFragmentActivity.getMethod(UNREGISTER, resultListener)
     private val mainLooper = Looper.getMainLooper()
@@ -55,6 +61,8 @@ internal class FriendDirectNativeAlbum(
     init {
         HostEnvironment.requireWorker()
         require(resultListener.isInterface) { "WeChat result callback is not an interface" }
+        check(resultListener.getMethod(RESULT_CALLBACK, Integer.TYPE, Integer.TYPE, Intent::class.java).returnType == Void.TYPE)
+        check(register.returnType == Void.TYPE && unregister.returnType == Void.TYPE)
     }
 
     /** Starts the native mixed-media gallery and returns exactly one selected local path. */
@@ -261,7 +269,6 @@ internal class FriendDirectNativeAlbum(
         const val HOST_PACKAGE = "com.tencent.mm"
         const val GALLERY_ENTRY = "com.tencent.mm.plugin.gallery.ui.GalleryEntryUI"
         const val MM_FRAGMENT_ACTIVITY = "com.tencent.mm.ui.MMFragmentActivity"
-        const val MM_RESULT_LISTENER = "com.tencent.mm.ui.yc"
         const val REGISTER = "registerMMOnFragmentActivityResult"
         const val UNREGISTER = "unregisterMMOnFragmentActivityResult"
         const val RESULT_CALLBACK = "mmOnActivityResult"

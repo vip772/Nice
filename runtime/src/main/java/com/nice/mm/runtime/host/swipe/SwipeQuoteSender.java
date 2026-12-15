@@ -12,7 +12,7 @@ final class SwipeQuoteSender {
     SwipeQuoteSender(SwipeHost host, HostDirectory directory) throws Exception {
         this.host = host;
         this.directory = directory;
-        sender = new PaymentXmlSender(host.getContext(), host.getContext().requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS).versionCode(), host.getLoader());
+        sender = new PaymentXmlSender(host.getContext(), host.getTargets().getProfile().versionCode(), host.getLoader());
     }
     boolean send(String talker, long id, String title) throws Exception {
         if (!host.sameAccount()) return false;

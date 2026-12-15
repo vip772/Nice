@@ -419,6 +419,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     private var backgroundHooksInstalled = false
     @Volatile private var configuredBackgroundSlots = emptySet<BackgroundBeautySettings.Slot>()
     private val nativeFieldCache = NativeFieldAccessors()
+    private var conversationBinding: java.lang.reflect.Method? = null
     private val homeLists = WeakHashMap<View, BackgroundBeautySettings.Slot>()
     private val configurationRefresh = Runnable { uiCallback { refreshAll() } }
     private val preferenceListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -1330,6 +1331,20 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     }
 
     private fun installWechatVerifiedPaths(): Boolean {
+        // Resolve the exact Recycler adapter on the configuration worker. The first list seen
+        // on main still controls subscription, but never performs a fresh class/method search.
+        if (context.contract.v8080) {
+            val loader = context.hostClassLoader()
+            val owner = Class.forName("ip5.o", false, loader)
+            val holder = Class.forName("qw5.s0", false, loader)
+            val item = Class.forName("qw5.c", false, loader)
+            conversationBinding = owner.getDeclaredMethod(
+                "h", holder, item, Integer.TYPE, Integer.TYPE, java.lang.Boolean.TYPE, List::class.java,
+            ).also {
+                check(it.returnType == Void.TYPE && !KavaReflector.isStatic(it) &&
+                    !java.lang.reflect.Modifier.isAbstract(it.modifiers))
+            }
+        }
         var installed = installHomepageDynamicLifecycle()
         val controllerClass =
             KavaReflector.loadClass(
@@ -2469,18 +2484,12 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
 
     private fun installRecyclerBinding(view: View) {
         installConversationEmptyFooterHooks(view)
-        if (context.contract.v8080 && hasClassName(view, "com.tencent.mm.ui.conversation.recycler.ConversationRecyclerView")) {
-            val loader = context.hostClassLoader()
-            val owner = Class.forName("ip5.o", false, loader)
-            val holder = Class.forName("qw5.s0", false, loader)
-            val item = Class.forName("qw5.c", false, loader)
-            val binding = owner.getDeclaredMethod("h", holder, item, Integer.TYPE, Integer.TYPE,
-                java.lang.Boolean.TYPE, java.util.List::class.java)
-            check(binding.returnType == Void.TYPE)
+        val binding = conversationBinding
+        if (binding != null && hasClassName(view, "com.tencent.mm.ui.conversation.recycler.ConversationRecyclerView")) {
             hookOnce("source-36", binding, after = { param ->
                 val boundHolder = param.args.firstOrNull() ?: return@hookOnce
                 val list = readNativeField(boundHolder, "m") as? View ?: return@hookOnce
-                if (!homeLists.containsKey(list)) return@hookOnce
+                if (homeLists[list] != BackgroundBeautySettings.Slot.WECHAT) return@hookOnce
                 val row = readNativeField(boundHolder, "itemView") as? View ?: return@hookOnce
                 dirtyBoundRows[row] = true
             })

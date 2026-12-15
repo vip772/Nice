@@ -25,10 +25,14 @@ final class CustomNotificationRules {
         officialRule = CustomNotificationSettings.parseDefaultRule(feature.setting(CustomNotificationSettings.DEFAULT_OFFICIAL), false, true);
     }
     Rule effective(String talker) {
-        if (talker == null || talker.isBlank() || talker.length() > 512 || CustomNotificationSettings.isSystemTalker(talker)) return null;
+        if (talker == null || talker.length() > 512 || talker.isBlank() || CustomNotificationSettings.isSystemTalker(talker)) return null;
         Rule rule = exact.get(talker);
         if (rule != null) return rule;
-        return CustomNotificationSettings.effectiveRule(java.util.List.of(), privateRule, groupRule, officialRule, talker);
+        // A padded host ID must not bypass a disabled exact rule through template normalization.
+        try {
+            Rule inherited = CustomNotificationSettings.effectiveRule(java.util.List.of(), privateRule, groupRule, officialRule, talker);
+            return inherited != null && talker.equals(inherited.talker()) ? inherited : null;
+        } catch (IllegalArgumentException invalidIdentity) { return null; }
     }
     static boolean muted(Rule rule) {
         if (!rule.muteEnable()) return false;

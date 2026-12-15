@@ -1,5 +1,6 @@
-"""Explicit notification/3180/Android ABI doubles; production installers, managers and owners stay real."""
+"""Explicit notification/Android ABI doubles; production installers, managers and owners stay real."""
 from pathlib import Path
+import re
 from avatar_runtime_fixtures import build as avatar_build
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -27,6 +28,54 @@ def build(base):
         out[p.relative_to(fixture_root).as_posix()] = p.read_text()
     return out
 
+
+def profile_sources(base, modern):
+    """Compile the same checks separately; only synthetic Java types vary between builds."""
+    sources = build(base)
+    root = ROOT / 'scripts/fixtures/custom-notification'
+    for name in ('NotificationJvmBridge', 'NotificationActionFixture', 'CustomNotificationActionChecks',
+                 'CustomNotificationNativeChecks', 'CustomNotificationChecks'):
+        sources[name + '.java'] = (root / (name + '.java')).read_text()
+    # The avatar-only payload has no detail fields; use the full notification payload.
+    sources.pop('wm/a.java')
+    if not modern:
+        return sources
+    # One pass: 3180 storage.f9 is a store, 3220 storage.f9 is a message.
+    names = {'im': 'lm', 'c8': 'd8', 'e9': 'f9', 'f9': 'g9', 'y3': 'z3', 'j4': 'k4', 'l4': 'm4',
+             'tm': 'wm', 'vm': 'ym', 'gp0': 'zp0', 'lp0': 'eq0', 'tn3': 'gp3', 'b41': 'w41',
+             'd2': 'e2', 'y1': 'z1', 'pc5': 'gd5', 'p35': 'e55', 'q16': 'q26', 'dx0': 'xx0',
+             'v51': 'q61', 'r0': 's0', 'm1': 'n1', 'r1': 's1'}
+    token = re.compile(r'\b(' + '|'.join(names) + r')\b')
+
+    def adapt(text):
+        return token.sub(lambda m: names[m[0]], text)
+
+    result = {}
+    for name, text in sources.items():
+        if name.startswith(('android/', 'io/github/', 'kotlin/')):
+            result[name] = text
+            continue
+        if name.endswith('/foundation/h2.java'):
+            text = text.replace(' lj(', ' Oj(').replace(' cj(', ' Fj(').replace(' ej(', ' Hj(')
+        elif name.endswith('/storage/f9.java'):
+            text = text.replace(' Za(', ' mb(').replace(' O3(', ' U3(').replace(' Ic(', ' Qd(')
+            text = text.replace('message){com.nice.mm.runtime.NotificationActionFixture.voiceSaved',
+                                'message){if(!message.o)throw new AssertionError("dirty content required");'
+                                'com.nice.mm.runtime.NotificationActionFixture.voiceSaved')
+        elif name == 'im/c8.java':
+            text = text.replace('class c8{', 'class c8{public boolean o;')
+        elif name.endswith('/storage/e9.java'):
+            text = text.replace('extends im.c8{}', 'extends im.c8{public void a1(String value){field_content=value;o=true;}}')
+        elif name.endswith('/model/app/k0.java'):
+            text = text.replace('Pair M(', 'Pair O(')
+        elif name.endswith('/ChattingUIFragment.java'):
+            text = text.replace('void a1()', 'void Z0()').replace('void c1()', 'void b1(){}public void c1()')
+        target = adapt(name)
+        assert target not in result, 'Duplicate synthetic class ' + target
+        result[target] = adapt(text)
+    return result
+
+
 PLATFORM = {
 'android/app/Activity.java': '''package android.app;public class Activity extends android.content.Context{public boolean finishing,destroyed;public android.content.Intent intent=new android.content.Intent();public boolean isFinishing(){return finishing;}public boolean isDestroyed(){return destroyed;}public android.content.Intent getIntent(){return intent;}}''',
 'com/tencent/mm/ui/chatting/ChattingUIFragment.java': '''package com.tencent.mm.ui.chatting;public class ChattingUIFragment{public String talker="friend";public String getStringExtra(String key){return talker;}public void a1(){}public void c1(){}}''',
@@ -41,6 +90,7 @@ PLATFORM = {
  public static void reset(){synchronized(queue){if(!queue.isEmpty())throw new AssertionError("reset cannot hide callback leak");}rejecting=false;}}
 ''',
 'android/os/BaseBundle.java': '''package android.os;public class BaseBundle{protected final java.util.Map<String,Object> values=new java.util.HashMap<>();
+ public void remove(String k){values.remove(k);}
  public Object get(String k){return values.get(k);}public boolean containsKey(String k){return values.containsKey(k);}public void clear(){values.clear();}public int size(){return values.size();}public boolean isEmpty(){return values.isEmpty();}public java.util.Set<String> keySet(){return values.keySet();}
  public void putString(String k,String v){values.put(k,v);}public String getString(String k){return (String)values.get(k);}public String getString(String k,String d){String v=getString(k);return v==null?d:v;}
  public void putInt(String k,int v){values.put(k,v);}public int getInt(String k){return getInt(k,0);}public int getInt(String k,int d){Object v=values.get(k);return v instanceof Number n?n.intValue():d;}
@@ -87,7 +137,8 @@ PLATFORM = {
  public void notify(int id,Notification n){com.nice.mm.runtime.NotificationJvmBridge.call(this,"notify",new Class[]{int.class,Notification.class},new Object[]{id,n},a->{commit(null,(Integer)a[0],(Notification)a[1]);return null;});}
  public void notify(String tag,int id,Notification n){com.nice.mm.runtime.NotificationJvmBridge.call(this,"notify",new Class[]{String.class,int.class,Notification.class},new Object[]{tag,id,n},a->{commit((String)a[0],(Integer)a[1],(Notification)a[2]);return null;});}
  private void commit(String tag,int id,Notification n){active.put(new Key(tag,id),n);delivered.add(n);if(duringNotify!=null)duringNotify.run();if(failNotify)throw new IllegalStateException("fixture committed notify failure");}
- public void cancel(String tag,int id){if(failCancel)throw new IllegalStateException("fixture cancel failure");active.remove(new Key(tag,id));}public void cancel(int id){cancel(null,id);}public boolean areNotificationsEnabled(){return true;}public android.service.notification.StatusBarNotification[] getActiveNotifications(){return active.entrySet().stream().map(e->new android.service.notification.StatusBarNotification(e.getKey().tag,e.getKey().id,e.getValue())).toArray(android.service.notification.StatusBarNotification[]::new);}
+ public volatile Runnable duringCancel;
+ public void cancel(String tag,int id){if(duringCancel!=null)duringCancel.run();if(failCancel)throw new IllegalStateException("fixture cancel failure");active.remove(new Key(tag,id));}public void cancel(int id){cancel(null,id);}public boolean areNotificationsEnabled(){return true;}public android.service.notification.StatusBarNotification[] getActiveNotifications(){return active.entrySet().stream().map(e->new android.service.notification.StatusBarNotification(e.getKey().tag,e.getKey().id,e.getValue())).toArray(android.service.notification.StatusBarNotification[]::new);}
  public void createNotificationChannel(NotificationChannel c){channels.putIfAbsent(c.getId(),c);}public java.util.List<NotificationChannel> getNotificationChannels(){return new java.util.ArrayList<>(channels.values());}public void deleteNotificationChannel(String s){channels.remove(s);}public void reset(){if(!active.isEmpty())throw new AssertionError("fixture cannot erase active notifications");delivered.clear();channels.clear();failNotify=failCancel=false;duringNotify=null;}}
 ''',
 'android/media/Ringtone.java': '''package android.media;public class Ringtone{public static int plays,stops;public static boolean failStop;public void setStreamType(int n){}public void play(){plays++;}public void stop(){if(failStop)throw new IllegalStateException("fixture stop refusal");stops++;}public boolean isPlaying(){return false;}}''',

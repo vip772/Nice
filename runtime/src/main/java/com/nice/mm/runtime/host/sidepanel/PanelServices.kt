@@ -9,6 +9,8 @@ import android.os.Handler
 import android.os.Looper
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.HomeSidePanelSettings as S
+import com.nice.mm.core.host.HostCapability
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.core.lifecycle.SharedTasks
 import com.nice.mm.runtime.config.ConfigStore
@@ -23,6 +25,11 @@ import java.util.concurrent.atomic.AtomicBoolean
 class PanelServices
 private constructor(internal val feature: FeatureContext, internal val application: Application) :
     DeferredCleanup {
+    internal val modern = when (feature.requireHostCapability(HostCapability.HOME_SIDE_PANEL)) {
+        HostProfile.V8078_3180 -> false
+        HostProfile.V8080_3220 -> true
+        else -> error("Unsupported side panel profile")
+    }
     internal val main = PanelHandler(feature)
     internal val worker = PanelExecutor(this)
     internal val preferences =
@@ -307,18 +314,20 @@ private constructor(internal val feature: FeatureContext, internal val applicati
             AutoCloseable { application.unregisterActivityLifecycleCallbacks(lifecycle) }
         }
         val dex = feature.capability(HostDomains.DEX).get()
+        val chat = "com.tencent.mm.ui.chatting.ChattingUIFragment"
         val enter =
             dex.locate(
                 com.nice.mm.core.host.DexQuery(
                     "side.chat.enter",
                     1,
                     listOf("onEnterBegin", "Chat_User"),
-                    "",
+                    chat,
                     "void",
                     emptyList(),
                     0,
                 ),
-                "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->a1()V",
+                if (modern) "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->Z0()V"
+                else "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->a1()V",
             )
         val exit =
             dex.locate(
@@ -331,9 +340,12 @@ private constructor(internal val feature: FeatureContext, internal val applicati
                     emptyList(),
                     0,
                 ),
-                "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->c1()V",
+                if (modern) "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->b1()V"
+                else "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->c1()V",
             )
+        check(enter != exit)
         for ((method, entered) in listOf(enter to true, exit to false)) {
+            check(!java.lang.reflect.Modifier.isStatic(method.modifiers))
             feature.after(method) {
                 if (isActive()) currentActivity()?.let { next.onChatChanged(it, entered) }
             }
@@ -414,6 +426,8 @@ private constructor(internal val feature: FeatureContext, internal val applicati
 
         @JvmStatic
         fun install(context: FeatureContext, application: Application) {
+            context.requireHostCapability(HostCapability.DIRECTORY)
+            context.requireHostCapability(HostCapability.DEX)
             check(active == null)
             val owner = PanelServices(context, application)
             context.own(owner)

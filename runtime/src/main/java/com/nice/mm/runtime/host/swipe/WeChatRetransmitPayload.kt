@@ -170,7 +170,7 @@ internal class WeChatRetransmitPayloadFactory(private val host: SwipeHost) {
     }
 
     private fun allowRawImageTokenFallback(): Boolean {
-        return true // Nice supports 8.0.78/3180; the source 8.0.49 exclusion does not apply.
+        return true // Neither reviewed host profile has the source 8.0.49 exclusion.
     }
     fun isRetransmittableAppMessage(message: WeChatMessage): Boolean {
         if (message.isApp() || message.isQuote()) return true

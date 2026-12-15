@@ -1,7 +1,7 @@
 """Compile current friend-direct/statistics production and exercise real owners on JVM.
 
 Requires a completed production Android/API102 SDK for unchanged dependencies.
-Android/3180 calls are explicit doubles. No Gradle/APK, device, or user data.
+Android and both host builds use explicit doubles. No Gradle/APK, device, or user data.
 """
 from pathlib import Path
 import argparse
@@ -15,6 +15,7 @@ from floating_install_fixtures import extend as floating
 from group_statistics_fixtures import extend as statistics
 from friend_direct_fixtures import extend as friends
 from check_friend_direct_native_emoji import extend as emoji_fixtures
+import friend_direct_8080_fixtures as newer
 
 ROOT = Path(__file__).resolve().parents[1]
 P = ROOT / 'runtime/src/main/java/com/nice/mm/runtime'
@@ -227,6 +228,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--sdk', type=Path, required=True)
     parser.add_argument('--work', type=Path)
+    parser.add_argument('--version', type=int, choices=(3180, 3220), default=3180)
+    parser.add_argument('--candidate', action='store_true', help='Add only FRIEND_DIRECT for an unpublished profile')
     parser.add_argument('--ui-only', action='store_true', help='Compile current roster/reply UI only; do not validate runtime integration')
     parser.add_argument('--avatar-only', action='store_true', help='Run current production member/avatar lifecycle checks, excluding media sending')
     args = parser.parse_args()
@@ -241,11 +244,14 @@ def main():
     exec(compile(ast.Module(prefix, type_ignores=[]), str(source), 'exec'), ns)
     fixtures = reply_ui_fixtures(friends(statistics(floating(ns['fixtures']))))
     fixtures = emoji_fixtures(reply_native_fixtures(fixtures))
+    if args.version == 3220:
+        fixtures = newer.platform(fixtures)
     assert not any(name.startswith('com/nice/') for name in fixtures), 'No Nice production substitutions'
     libs, deps = ns['libs'], ns['deps']
     java = list((ROOT / 'core/src/main/java').rglob('*.java'))
     java += [P / name for name in (
         'RuntimeServices.java', 'SharedChatBindings.java', 'SharedFloatingTargets.java', 'SharedEntryLifecycleTargets.java',
+        'host/versions/HostCapabilityManifest.java', 'host/payment/PaymentNetwork.java', 'host/payment/PaymentTextSender.java',
         'host/monet/MonetSurfaceHandoff.java', 'host/monet/MonetUiTheme.java', 'host/monet/MonetColorPolicy.java',
         'host/WindowStatusBarHandoff.java', 'host/WindowLayoutHandoff.java', 'host/HostDirectory.java', 'host/HostEnvironment.java',
         'host/groupstatistics/GroupStatisticsQuery.java', 'host/groupstatistics/GroupStatisticsStore.java',
@@ -261,7 +267,10 @@ def main():
     drivers = [ROOT / 'scripts/fixtures/floating/FloatingInstallerChecks.java',
                ROOT / 'scripts/fixtures/floating/FloatingNavigationOwner.java',
                ROOT / 'scripts/fixtures/friend-direct/FriendDirectRuntimeChecks.java']
+    if not args.ui_only:
+        drivers.append(ROOT / 'scripts/fixtures/friend-direct-native-emoji/FriendDirectNativeEmojiChecks.java')
     inputs = [*java, *kotlin, *drivers, Path(__file__), ROOT / 'scripts/friend_direct_fixtures.py',
+              Path(newer.__file__), newer.VIDEO,
               ROOT / 'scripts/group_statistics_fixtures.py', ROOT / 'scripts/floating_install_fixtures.py', source]
     if not args.ui_only:
         inputs += [ROOT / 'scripts/check_payment_video_runtime.py', ROOT / 'scripts/check_friend_direct_native_emoji.py',
@@ -280,7 +289,8 @@ def main():
         (work / 'inputs-before.json').write_text(json.dumps(before, indent=2) + '\n')
         result = {'returncode': None, 'sdk': str(args.sdk.resolve()), 'input_count': len(before), 'stages': {},
                   'production_substitutions': False, 'ui_only': args.ui_only, 'avatar_only': args.avatar_only, 'gradle': False, 'apk': False, 'device': False,
-                  'boundary': 'Current SDK-compiled Nice production; Android/3180 doubles; not ART/R8/pixels/real decode/performance'}
+                  'version': args.version, 'candidate': args.candidate,
+                  'boundary': 'Current SDK-compiled Nice production and Android/host doubles, no ART/R8 or device'}
 
         def execute(stage, command, timeout=300):
             log = work / (stage + '.log')
@@ -312,11 +322,22 @@ def main():
         runtime_cp = ':'.join(map(str, [platform, tests, overlay, args.sdk,
                                         Path(os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar')), *deps]))
         execute('compile-platform', ['javac', '--release', '17', '-cp', runtime_cp, '-d', str(platform), *map(str, paths)])
-        execute('compile-tests', ['javac', '--release', '17', '-cp', runtime_cp, '-d', str(tests), *map(str, drivers)])
-        execute('runtime', ['java', '-ea', '-Djava.awt.headless=true',
-                            '-Dnice.install.source=' + str(ROOT / 'scripts/check_custom_balance.py'),
-                            '-Dnice.install.files=' + str(work / 'files'), '-cp', runtime_cp,
-                            'com.nice.mm.runtime.FriendDirectRuntimeChecks', *(['ui'] if args.ui_only else ['avatars'] if args.avatar_only else [])])
+        paths = []
+        for driver in drivers:
+            target = tests / driver.name
+            text = driver.read_text()
+            target.write_text(newer.modern(driver.name, text)[1] if args.version == 3220 else text)
+            paths.append(target)
+        execute('compile-tests', ['javac', '--release', '17', '-cp', runtime_cp, '-d', str(tests), *map(str, paths)])
+        profile = 'V8080_3220' if args.version == 3220 else 'V8078_3180'
+        jvm = ['java', '-ea', '-Djava.awt.headless=true', '-Dnice.friend.profile=' + profile,
+               '-Dnice.friend.candidate=' + str(args.candidate).lower(),
+               '-Dnice.install.source=' + str(ROOT / 'scripts/check_custom_balance.py'),
+               '-Dnice.install.files=' + str(work / 'files'), '-cp', runtime_cp]
+        if not (args.ui_only or args.avatar_only):
+            execute('emoji', [*jvm, 'com.nice.mm.runtime.host.frienddirect.FriendDirectNativeEmojiChecks'])
+        execute('runtime', [*jvm, 'com.nice.mm.runtime.FriendDirectRuntimeChecks',
+                            *(['ui'] if args.ui_only else ['avatars'] if args.avatar_only else [])])
         after = hashes()
         result['changed_inputs'] = [name for name in before if before[name] != after[name]]
         result['returncode'] = 0 if before == after else 1

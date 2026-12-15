@@ -59,7 +59,8 @@ public final class MediaCombinationChecks {
         var expected=new HashMap<>(Map.ofEntries(
                 Map.entry("anti_recall",13),Map.entry("auto_redpacket",17),Map.entry("chat_message_binding",3),
                 Map.entry("custom_balance",11),Map.entry("database_transaction_sharing",5),Map.entry("database_write_sharing",5),
-                Map.entry("event_dispatch_sharing",1),Map.entry("game_emoji_send_sharing",1),Map.entry("mention_extension",12),
+                Map.entry("event_dispatch_sharing",1),Map.entry("game_emoji_send_sharing",1),Map.entry("mention_extension",11),
+                Map.entry("message_insert_sharing",1),
                 Map.entry("message_details",1),Map.entry("native_system_notice",2),Map.entry("payment_message_sharing",2),
                 Map.entry("red_packet_scene_sharing",1),Map.entry("view_group_touch_sharing",1)));
         if(media){expected.put("auto_original_image",2);expected.put("auto_merge",2);expected.put("auto_view_original",2);}

@@ -24,7 +24,7 @@ public final class PaymentVideoSender implements com.nice.mm.core.lifecycle.Defe
     private static final java.util.concurrent.atomic.AtomicLong IDS = new java.util.concurrent.atomic.AtomicLong();
     private final String cleanupId = "video:" + IDS.incrementAndGet();
     private final java.util.Set<Record> records = new java.util.HashSet<>();
-    private boolean closed, cleanupQueued;
+    private boolean closed, cleanupQueued, cleanupRequested;
     private int activeCalls, activeCallbacks;
     private com.nice.mm.core.lifecycle.TaskOwner cleanupOwner;
 
@@ -304,7 +304,8 @@ public final class PaymentVideoSender implements com.nice.mm.core.lifecycle.Defe
         java.util.List<Record> rejected = java.util.List.of();
         RuntimeException enqueueFailure = null;
         synchronized (this) {
-            if (cleanupQueued || records.stream().noneMatch(record -> !record.busy && (closed || record.failed))) return;
+            if (cleanupQueued) { cleanupRequested = true; return; }
+            if (records.stream().noneMatch(record -> !record.busy && (closed || record.failed))) return;
             cleanupQueued = true;
             try {
                 com.nice.mm.core.lifecycle.TaskOwner next = CLEANUP.open(cleanupId, 1, owner::reportCleanup);
@@ -312,6 +313,7 @@ public final class PaymentVideoSender implements com.nice.mm.core.lifecycle.Defe
                 next.submit(() -> {
                     java.util.List<Record> snapshot = new java.util.ArrayList<>();
                     synchronized (this) {
+                        cleanupRequested = false;
                         for (Record record : records) if (!record.busy && (closed || record.failed)) {
                             record.busy = true;
                             snapshot.add(record);
@@ -326,7 +328,10 @@ public final class PaymentVideoSender implements com.nice.mm.core.lifecycle.Defe
                     }
                 }, () -> {
                     next.close();
-                    synchronized (this) { cleanupQueued = false; }
+                    boolean requested;
+                    synchronized (this) { cleanupQueued = false; requested = cleanupRequested; }
+                    // A later main callback may have failed while the worker rolled back its snapshot.
+                    if (requested) scheduleCleanup();
                 });
             } catch (RuntimeException failure) {
                 cleanupQueued = false;

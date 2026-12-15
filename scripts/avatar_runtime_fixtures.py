@@ -1,4 +1,4 @@
-"""Explicit Android/widget/notification/3180 ABI doubles; production avatar and framework stay real."""
+"""Explicit Android/widget/notification and dual avatar ABI doubles; production installers stay real."""
 from pathlib import Path
 import ast
 from bubble_image_fixtures import SOURCES
@@ -106,12 +106,32 @@ def build(base):
     out['com/tencent/mm/booter/notification/e0.java']='''package com.tencent.mm.booter.notification;public class e0{public android.app.Notification b(tm.a p){return null;}}'''
     out['com/tencent/mm/ui/conversation/s3.java']='''package com.tencent.mm.ui.conversation;public class s3{public String g;public android.app.Activity f;public void onDismiss(){}public void onCreateContextMenu(android.view.ContextMenu m,android.view.View v,android.view.ContextMenu.ContextMenuInfo i){}}'''
     out['com/tencent/mm/ui/conversation/q3.java']='''package com.tencent.mm.ui.conversation;public class q3{public s3 d;public void onMMMenuItemSelected(android.view.MenuItem m,int index){}}'''
+    # Expose both shapes together. A wrong-profile lookup can succeed, but its hooks must not fire.
+    out['kotlin/jvm/internal/j.java']='package kotlin.jvm.internal;public final class j{}'
+    out['at1/e.java']=out['ds1/e.java'].replace('package ds1;', 'package at1;').replace('kotlin.jvm.internal.i ', 'kotlin.jvm.internal.j ')
+    out['xv1/c.java']=out['su1/c.java'].replace('package su1;', 'package xv1;')
+    out['wm/a.java']='package wm;public class a{public String o;}'
+    builder='com/tencent/mm/booter/notification/e0.java'
+    out[builder]=out[builder].replace('class e0{', 'class e0{public android.app.Notification b(wm.a p){return null;}')
+    conversation='com/tencent/mm/ui/conversation/'
+    out[conversation+'x3.java']=out[conversation+'s3.java'].replace('class s3', 'class x3')
+    out[conversation+'v3.java']=out[conversation+'q3.java'].replace('class q3', 'class v3').replace('s3 d;', 'x3 d;')
     out['com/nice/mm/runtime/host/HostDirectory.java']='''package com.nice.mm.runtime.host;public final class HostDirectory implements AutoCloseable{
       public static volatile java.util.List<String> rows=java.util.List.of("friend","room@chatroom");
       public static volatile boolean nullCursor;public static volatile int fullQueries,targetQueries,closedCursors;
       public static volatile java.util.concurrent.CountDownLatch queryEntered,queryRelease;
-      public static final class Db{public android.database.Cursor B(String sql,String[] args)throws Exception{if(android.os.Looper.myLooper()==android.os.Looper.getMainLooper())throw new AssertionError("menu query on UI");if(args.length==0)fullQueries++;else targetQueries++;java.util.concurrent.CountDownLatch e=queryEntered,r=queryRelease;if(e!=null){queryEntered=null;e.countDown();if(!r.await(10,java.util.concurrent.TimeUnit.SECONDS))throw new AssertionError("menu query fixture timeout");}if(nullCursor)return null;java.util.List<String> data=args.length==0?rows:rows.stream().filter(id->args[0].equals(id)).limit(1).toList();int[] position={-1};return (android.database.Cursor)java.lang.reflect.Proxy.newProxyInstance(getClass().getClassLoader(),new Class<?>[]{android.database.Cursor.class},(p,m,a)->switch(m.getName()){case "moveToNext"->++position[0]<data.size();case "moveToFirst"->{position[0]=0;yield !data.isEmpty();}case "getString"->data.get(position[0]);case "close"->{closedCursors++;yield null;}case "getCount"->data.size();default->throw new AssertionError(m);});}}
-      public final Db db=new Db();public Object databaseIdentity(){return db;}public String account(){return "fixture-account";}public Object writeDatabaseIdentity(){return db;}public void close(){}public String avatarUrl(String id){return "";}public String displayName(String id){return id;}}
+      private static void queryGate(){
+        var entered=queryEntered; var release=queryRelease;
+        if(entered==null)return;
+        queryEntered=null;entered.countDown();boolean interrupted=false;
+        try{while(true)try{
+          if(!release.await(10,java.util.concurrent.TimeUnit.SECONDS))throw new AssertionError("menu query fixture timeout");
+          return;
+        }catch(InterruptedException cancellation){interrupted=true;}}
+        finally{if(interrupted)Thread.currentThread().interrupt();}
+      }
+      public static final class Db{public android.database.Cursor B(String sql,String[] args)throws Exception{if(android.os.Looper.myLooper()==android.os.Looper.getMainLooper())throw new AssertionError("menu query on UI");if(args.length==0)fullQueries++;else targetQueries++;queryGate();if(nullCursor)return null;java.util.List<String> data=args.length==0?rows:rows.stream().filter(id->args[0].equals(id)).limit(1).toList();int[] position={-1};return (android.database.Cursor)java.lang.reflect.Proxy.newProxyInstance(getClass().getClassLoader(),new Class<?>[]{android.database.Cursor.class},(p,m,a)->switch(m.getName()){case "moveToNext"->++position[0]<data.size();case "moveToFirst"->{position[0]=0;yield !data.isEmpty();}case "getString"->data.get(position[0]);case "close"->{closedCursors++;yield null;}case "getCount"->data.size();default->throw new AssertionError(m);});}}
+      public static volatile Db db=new Db();public Object databaseIdentity(){if(db==null)throw new com.nice.mm.core.host.HostNotReadyException();return db;}public String account(){return "fixture-account";}public Object writeDatabaseIdentity(){return db;}public void close(){}public String avatarUrl(String id){return "";}public String displayName(String id){return id;}}
     '''
     # Preserve the SDK's BaseBundle ancestry rather than executing android.jar stubs.
     out['android/os/BaseBundle.java'] = '''package android.os;public class BaseBundle {

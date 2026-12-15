@@ -1,6 +1,6 @@
 package com.nice.mm.runtime.host.voice
 
-import android.content.ContentValues
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.host.HostReflection
 import com.nice.mm.core.feature.VoicePreviewSettings
 import com.nice.mm.runtime.config.VoicePlaybackInfo
@@ -12,29 +12,19 @@ import com.nice.mm.runtime.host.forward.WeChatMessageTypes
 import java.io.File
 
 /** Read-only voice branch of pl's SelectedMessageSnapshot; no forwarding/send dependencies. */
-internal class VoicePreviewSource(private val loader: ClassLoader) {
+internal class VoicePreviewSource(loader: ClassLoader, profile: HostProfile) {
     data class Source(val file: File, val duration: Int)
     data class Playback(val info: VoicePlaybackInfo, val file: File?, val status: String)
     private data class Message(val raw: String, val body: String, val room: String, val group: Boolean,
         val groupSender: String, val fileName: String)
-    private fun type(name: String) = Class.forName(name, false, loader)
-    private val native = type("com.tencent.mm.storage.e9")
-    private val service = HostReflection.findMethod(type("ph5.n0"), "c", Class::class.java)
-    private val contract = type("qv.h1")
-    private val resourceKey = type("ou5.x").getField("j").get(null)
-    private val path = HostReflection.findMethod(type("pv.p0"), "ej",
-        type("ou5.x"), String::class.java, Boolean::class.javaPrimitiveType!!)
-    private val messagePath = HostReflection.findMethod(type("wb0.b"), "Dj", native,
-        String::class.java, Boolean::class.javaPrimitiveType!!)
-    private val messagePathContract = type("rn3.u0")
-    private val query = HostReflection.findMethod(type("v61.d1"), "k", String::class.java)
-    private val values = HostReflection.findMethod(type("v61.c1"), "b")
+    private val media = VoiceMediaBindings(loader, profile)
+    val native = media.message
     private val id = HostReflection.findField(native, "field_msgId")
     private val kind = HostReflection.findField(native, "field_type")
     private val content = HostReflection.findField(native, "field_content")
     private val imagePath = HostReflection.findField(native, "field_imgPath")
     private val talker = HostReflection.findField(native, "field_talker")
-    private val durations by lazy { VoiceMessageDurationResolver(::storedDuration) }
+    private val durations by lazy { VoiceMessageDurationResolver(media::storedDuration) }
     fun messageId(message: Any) = (id.get(message) as? Number)?.toLong() ?: 0L
     fun voice(message: Any) = native.isInstance(message) &&
         WeChatMessageTypes.isVoice((kind.get(message) as? Number)?.toInt() ?: 0) && messageId(message) > 0
@@ -99,25 +89,12 @@ internal class VoicePreviewSource(private val loader: ClassLoader) {
 
     private fun locate(message: Any, fileName: String): File? {
         if (fileName.isBlank() || fileName.length > 4096) return null
-        val direct = runCatching {
-            val api = HostReflection.invoke(service, null, messagePathContract)
-            if (messagePath.declaringClass.isInstance(api))
-                HostReflection.invoke(messagePath, api, message, fileName, false) as? String else null
-        }.getOrNull().orEmpty()
-        val full = if (direct.length in 1..4096 && File(direct).isFile) direct else {
-            val api = HostReflection.invoke(service, null, contract) ?: return null
-            if (!path.declaringClass.isInstance(api)) return null
-            (HostReflection.invoke(path, api, resourceKey, fileName, false) as? String).orEmpty()
-        }
+        val direct = media.originalPath(message, fileName)
+        val full = if (direct.length in 1..4096 && File(direct).isFile) direct else media.fullPath(fileName, false)
         return full.takeIf { it.length in 1..4096 }?.let(::File)?.takeIf { it.isFile }
     }
     // Audio remains playable if only the optional voice-info database read fails.
-    private fun optionalDuration(name: String): Int = try { storedDuration(name) } catch (_: Exception) { 0 }
-    private fun storedDuration(name: String): Int {
-        val info = HostReflection.invoke(query, null, name) ?: return 0
-        val fields = HostReflection.invoke(values, info) as? ContentValues ?: return 0
-        return fields.getAsLong("VoiceLength")?.coerceIn(0L, Int.MAX_VALUE.toLong())?.toInt() ?: 0
-    }
+    private fun optionalDuration(name: String): Int = try { media.storedDuration(name) } catch (_: Exception) { 0 }
     fun resolveTag(tag: Any?): Any? {
         if (tag == null) return null
         if (native.isInstance(tag)) return tag.takeIf(::voice)

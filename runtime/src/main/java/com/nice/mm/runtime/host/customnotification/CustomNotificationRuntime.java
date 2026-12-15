@@ -80,24 +80,24 @@ public final class CustomNotificationRuntime implements DeferredCleanup {
     }
     public static void install(FeatureContext feature, Application application) throws Exception {
         HostEnvironment.requireWorker();
+        CustomNotificationTargets targets = new CustomNotificationTargets(feature, application.getClassLoader());
         CustomNotificationRuntime runtime = new CustomNotificationRuntime(feature, application);
         feature.own(runtime);
         // State/scratch and published bitmap debt use separate deferred-cleanup reservations.
         feature.<String, CustomNotificationRuntime>cache(runtime).put("notification-state", runtime,
                 com.nice.mm.core.feature.CustomNotificationSettings.STATE_BYTES);
-        runtime.initialize();
+        runtime.initialize(targets);
     }
-    private void initialize() throws Exception {
+    private void initialize(CustomNotificationTargets targets) throws Exception {
         rules = new CustomNotificationRules(feature);
-        account = new CustomNotificationAccount(feature, application.getClassLoader());
-        dnd = new CustomNotificationDnd(feature, account, application.getClassLoader());
+        account = new CustomNotificationAccount(feature, targets, this);
+        dnd = new CustomNotificationDnd(account, targets);
         main = new CustomNotificationMainQueue(feature);
         images = new CustomNotificationImages(feature, account);
         sounds = new CustomNotificationSounds(feature, application, main);
         delivery = new CustomNotificationDelivery(feature, application, account, main, sounds);
-        CustomNotificationTargets targets = new CustomNotificationTargets(feature, application.getClassLoader());
-        messages = new CustomNotificationMessageObserver(feature, application.getClassLoader(), message -> receive(message, true));
-        replies = new CustomNotificationReply(feature, application.getClassLoader(), account, messages);
+        messages = new CustomNotificationMessageObserver(feature, targets, this);
+        replies = new CustomNotificationReply(feature, targets, account, messages);
         new CustomNotificationNative(this, feature).install(targets, messages);
         installChat(targets);
         installReceiver();
@@ -106,15 +106,16 @@ public final class CustomNotificationRuntime implements DeferredCleanup {
     boolean active() { return installed && !closed && feature.isActive(); }
     Rule rule(String talker) {
         if (!active()) return null;
+        Rule rule = rules.effective(talker);
+        if (rule == null || !rule.enabled()) return null;
         if (!account.currentIdentity()) { verifySoon(); return null; }
-        return rules.effective(talker);
+        return rule;
     }
     private static Key key(CustomNotificationMessageObserver.Message message) {
         long identity = message.serverId() > 0 ? message.serverId() : message.localId();
         return identity > 0 ? new Key(message.talker(), identity, message.serverId() <= 0) : null;
     }
-    void observeNativeMessage(CustomNotificationMessageObserver.Message message) { receive(message, false); }
-    private void receive(CustomNotificationMessageObserver.Message message, boolean fallback) {
+    void receive(CustomNotificationMessageObserver.Message message, boolean fallback) {
         if (!active()) return;
         if (!account.currentIdentity()) { verifySoon(); return; }
         Key key = key(message);
@@ -213,11 +214,10 @@ public final class CustomNotificationRuntime implements DeferredCleanup {
     }
     /** Called synchronously by the outermost notify owner. Native invocation is never saved or replayed. */
     boolean takeNative(Notification notification) {
-        if (!active() || !account.currentIdentity()) { verifySoon(); return false; }
         Bundle extras = notification.extras;
         String talker = extras == null ? "" : extras.getString(CustomNotificationDelivery.TALKER, "");
-        Rule rule = rules.effective(talker);
-        if (rule == null || !rule.enabled()) return false;
+        Rule rule = rule(talker);
+        if (rule == null) return false;
         long server = extras.getLong(CustomNotificationNative.NATIVE_ID, 0L);
         long now = SystemClock.elapsedRealtime();
         synchronized (lock) {
@@ -232,7 +232,7 @@ public final class CustomNotificationRuntime implements DeferredCleanup {
         if (decision != null && (decision.nativeMentionFiltered() || Boolean.TRUE.equals(decision.dnd()))) return true;
         if (rule.group() && (rule.blockAtAll() || rule.blockAtMe()) && decision == null) return false;
         CustomNotificationDelivery.Payload payload;
-        try { payload = CustomNotificationNative.payload(notification); }
+        try { payload = CustomNotificationNative.payload(notification, rule.showDetail()); }
         catch (RuntimeException invalid) { feature.report(invalid); return false; }
         if (payload == null) return false;
         String text = rule.showDetail() ? CustomNotificationRules.first(payload.text(), "[收到一条新消息]") : "[收到一条新消息]";
@@ -394,20 +394,21 @@ public final class CustomNotificationRuntime implements DeferredCleanup {
     private void installChat(CustomNotificationTargets targets) throws Exception {
         Class<?> fragment = targets.type("com.tencent.mm.ui.chatting.ChattingUIFragment");
         Method extra = HostReflection.findMethod(fragment, "getStringExtra", String.class);
-        feature.after(targets.exact(fragment.getName(), "a1", void.class, false), call -> {
+        feature.after(targets.exact(fragment.getName(), targets.modern ? "Z0" : "a1", void.class, false), call -> {
+            chatOpen = false; chat = "";
             try {
                 String value = (String) HostReflection.invoke(extra, call.receiver(), "Chat_User");
-                if (value != null && value.length() <= 512) { chat = value; chatOpen = true; }
+                if (rule(value) != null) { chat = value; chatOpen = true; }
             } catch (Exception failure) { feature.report(failure); }
         });
-        feature.after(targets.exact(fragment.getName(), "c1", void.class, false), call -> { chatOpen = false; chat = ""; });
+        feature.after(targets.exact(fragment.getName(), targets.modern ? "b1" : "c1", void.class, false), call -> { chatOpen = false; chat = ""; });
         Application.ActivityLifecycleCallbacks lifecycle = new Application.ActivityLifecycleCallbacks() {
             public void onActivityResumed(Activity activity) {
                 if (!active()) return;
                 String directChat = null;
                 if (activity.getClass().getName().equals("com.tencent.mm.ui.chatting.ChattingUI")) {
                     String value = activity.getIntent().getStringExtra("Chat_User");
-                    directChat = value != null && value.length() <= 512 ? value : "";
+                    directChat = rule(value) != null ? value : "";
                 }
                 // Direct ChattingUI state belongs only to this resumed activity, not the fragment hooks.
                 resumed = new Foreground(new WeakReference<>(activity), directChat);

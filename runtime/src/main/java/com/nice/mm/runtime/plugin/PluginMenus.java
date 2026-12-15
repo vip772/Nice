@@ -11,7 +11,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/** Lazily installed 3180 menu adapter. Two shared platform targets, plugin-owned entries. */
+/** Lazily installed menu adapter. Two shared platform targets, plugin-owned entries. */
 public final class PluginMenus implements AutoCloseable {
     private final FeatureContext feature;
     private final ClassLoader loader;
@@ -50,7 +50,7 @@ public final class PluginMenus implements AutoCloseable {
         BshMethod callback = owner.capturePlDialog(consumer, t.mma.hooks.items.script.ScriptMessageBean.class);
         synchronized (this) {
             if (closed || owner.feature != feature) throw new IllegalStateException("Message menus closed");
-            if (pl == null) pl = new PlMessageMenus(this, loader);
+            if (pl == null) pl = new PlMessageMenus(this, loader, feature.hostProfile());
             pl.sweep();
             pl.requireSlot(owner);
         }
@@ -90,13 +90,14 @@ public final class PluginMenus implements AutoCloseable {
         }
     }
     private void install() throws Exception {
-        messageType=Class.forName("com.tencent.mm.storage.e9",false,loader);
+        boolean modern = feature.hostProfile() == com.nice.mm.core.host.HostProfile.V8080_3220;
+        messageType=Class.forName(modern ? "com.tencent.mm.storage.f9" : "com.tencent.mm.storage.e9",false,loader);
         talker=HostReflection.findField(messageType,"field_talker");content=HostReflection.findField(messageType,"field_content");id=HostReflection.findField(messageType,"field_msgId");
-        Class<?> menu=Class.forName("kj5.i4",false,loader);
+        Class<?> menu=Class.forName(modern ? "ak5.h4" : "kj5.i4",false,loader);
         Method create=Class.forName("com.tencent.mm.ui.chatting.viewitems.o0",false,loader).getDeclaredMethod("a",menu,View.class,ContextMenu.ContextMenuInfo.class);
         Method click=Class.forName("com.tencent.mm.ui.chatting.viewitems.r0",false,loader).getDeclaredMethod("onMMMenuItemSelected",MenuItem.class,int.class);
         if(create.getReturnType()!=void.class || click.getReturnType()!=void.class || Modifier.isStatic(create.getModifiers()) || Modifier.isStatic(click.getModifiers()) || !Menu.class.isAssignableFrom(menu))
-            throw new NoSuchMethodException("Message menu 3180 signature");
+            throw new NoSuchMethodException("Message menu signature");
         try {
             hooks.add(feature.exclusiveModification(create,call->{
                 Object result=call.proceed();

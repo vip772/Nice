@@ -47,8 +47,9 @@ public final class Directory8080Checks {
                     && directory.members("room@chatroom").get(299).equals("member0299"));
             check(directory.scriptUnreadCount(wrapper, "friend", () -> {}) == 3);
             check(directory.scriptUnreadCount(wrapper, null, () -> {}) == 3);
-            check(directory.analysisSummary("room@chatroom", 0, 3000, "alice").get("periodTotal").equals(2L));
-            check(directory.analysisMessages("room@chatroom", 0, 3000, 10).size() == 2);
+            check(directory.analysisSummary("room@chatroom", 0, 3000, "alice", "message").get("periodTotal").equals(2L));
+            check(directory.analysisMessages("room@chatroom", 0, 3000, 10, "message").size() == 2);
+            rejects(IllegalArgumentException.class, () -> directory.analysisRanking("room@chatroom", 0, 3000, "alice", "message\" --"));
             HostDirectory.ContactPage page = directory.contactsAfter("", true);
             int friend = page.ids().indexOf("friend");
             check(friend >= 0 && page.names().get(friend).equals("已备注"));

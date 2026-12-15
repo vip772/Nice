@@ -136,6 +136,64 @@ public final class ChatNameSharingChecks {
                 "same declaring class wrong binder overload refused");
     }
 
+    static void currentTitle() throws Throwable {
+        var owner = com.tencent.mm.ui.chatting.viewitems.b0.class;
+        var holder = com.tencent.mm.ui.chatting.viewitems.h0.class;
+        Method binder = owner.getDeclaredMethod("p", holder, wk5.d.class, com.tencent.mm.storage.f9.class, String.class);
+        Method mixed = owner.getDeclaredMethod("p", holder, wk5.d.class, com.tencent.mm.storage.e9.class, String.class);
+        var component = com.tencent.mm.ui.chatting.component.v2.class;
+        Method refresh = component.getDeclaredMethod("w0");
+        for (var id : List.of(MEMBER, WIDTH, TAIL, PROFILE)) {
+            check(!SharedChatNameBindings.accepts(mixed, id), "no cross-build nickname arguments");
+            check(!SharedChatNameBindings.accepts(component.getDeclaredMethod("w0", boolean.class), id),
+                    "no alternate refresh overload");
+            check(SharedChatNameBindings.accepts(binder, id) == Set.of(MEMBER, WIDTH, TAIL).contains(id),
+                    "3220 title, width and tail binder only");
+            check(SharedChatNameBindings.accepts(refresh, id) == Set.of(MEMBER, TAIL).contains(id),
+                    "3220 title and tail refresh only");
+        }
+        for (var order : List.of(List.of(MEMBER, WIDTH), List.of(WIDTH, MEMBER)))
+            for (var closed : order) for (int cycle = 0; cycle < 20; cycle++) {
+                var engine = new Engine();
+                var budget = new ResourceBudget(Map.of(MEMBER, 2L, WIDTH, 1L, TAIL, 1L));
+                var names = new SharedChatNameBindings(engine::install, budget, engine.errors::add);
+                var events = new ArrayList<String>();
+                var leases = new HashMap<String, AutoCloseable>();
+                for (var id : order) leases.put(id, names.subscribe(binder, id, record(id, events)));
+                var update = names.subscribe(refresh, MEMBER, record(MEMBER, events));
+                var physical = engine.hooks.get(binder);
+                rejected(() -> names.subscribe(chatTargets().get(1), TAIL, FeatureInvocation::proceed));
+                check(budget.used() == 3 && engine.hooks.size() == 2, "exact capacity; no third physical slot");
+                engine.invoke(binder, events, null);
+                check(events.equals(List.of(WIDTH + ":before", MEMBER + ":before", "host", MEMBER + ":after", WIDTH + ":after")),
+                        "width runs last in both orders");
+                leases.get(closed).close();
+                if (closed.equals(MEMBER)) update.close();
+                var survivor = closed.equals(WIDTH) ? MEMBER : WIDTH;
+                events.clear();
+                engine.invoke(binder, events, null);
+                check(events.equals(List.of(survivor + ":before", "host", survivor + ":after"))
+                        && physical == engine.hooks.get(binder) && budget.used(closed) == 0,
+                        "independent release preserves physical target");
+                if (survivor.equals(MEMBER)) {
+                    events.clear();
+                    engine.invoke(refresh, events, null);
+                    check(events.equals(List.of(MEMBER + ":before", "host", MEMBER + ":after")), "refresh survives width");
+                    update.close();
+                }
+                leases.get(survivor).close();
+                events.clear();
+                engine.invoke(physical, binder, events, null);
+                check(events.equals(List.of("host")) && engine.hooks.isEmpty() && budget.used() == 0 && engine.errors.isEmpty(),
+                        "retired binder inert and all handles released");
+            }
+        widthSharing(binder, refresh);
+        shared(binder, false);
+        shared(refresh, false);
+        failures(binder, false);
+        failures(refresh, false);
+    }
+
     static void shared(Executable target, boolean beforeTransfer) throws Throwable {
         String first = beforeTransfer ? PROFILE : MEMBER;
         String second = TAIL;
@@ -203,8 +261,7 @@ public final class ChatNameSharingChecks {
                 }
     }
 
-    static void widthSharing() throws Throwable {
-        Method binder = chatTargets().get(0);
+    static void widthSharing(Method binder, Method refresh) throws Throwable {
         List<String> expected = List.of(WIDTH + ":before", TAIL + ":before", MEMBER + ":before", "host",
                 MEMBER + ":after", TAIL + ":after", WIDTH + ":after");
         var orders = List.of(List.of(WIDTH, TAIL, MEMBER), List.of(WIDTH, MEMBER, TAIL),
@@ -214,7 +271,7 @@ public final class ChatNameSharingChecks {
             Engine engine = new Engine();
             ResourceBudget budget = new ResourceBudget(Map.of(WIDTH, 2L, TAIL, 2L, MEMBER, 2L));
             SharedChatNameBindings shared = new SharedChatNameBindings(engine::install, budget, engine.errors::add);
-            rejected(() -> shared.subscribe(chatTargets().get(1), WIDTH, FeatureInvocation::proceed));
+            rejected(() -> shared.subscribe(refresh, WIDTH, FeatureInvocation::proceed));
             check(engine.hooks.isEmpty() && budget.used() == 0, "Refused refresh does not allocate width state");
             List<String> events = new ArrayList<>();
             Map<String, AutoCloseable> leases = new HashMap<>();
@@ -331,10 +388,11 @@ public final class ChatNameSharingChecks {
 
     public static void main(String[] args) throws Throwable {
         contracts();
-        widthSharing();
+        currentTitle();
+        widthSharing(chatTargets().get(0), chatTargets().get(1));
         for (Method target : chatTargets()) { shared(target, false); failures(target, false); }
         shared(beforeTransfer(), true);
         failures(beforeTransfer(), true);
-        System.out.println("PASS exact chat-name b0.p/q2.w0 and beforetransfer i.H contracts, two-owner order/host-once, six three-owner binder enable orders and every independent close, width binder-only, install rollback, short-circuit, host/module exception isolation, failed-unhook retention/retry; checks=" + checks);
+        System.out.println("PASS exact chat-name b0.p and q2/v2.w0 on both builds, 3220 title/width (80 cycles), beforetransfer i.H contracts, two-owner order/host-once, six three-owner binder enable orders and every independent close, width binder-only, install rollback, short-circuit, host/module exception isolation, failed-unhook retention/retry; checks=" + checks);
     }
 }

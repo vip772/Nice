@@ -231,8 +231,9 @@ public final class HostRuntime implements AutoCloseable {
             com.nice.mm.runtime.host.conversationanalysis.ConversationAnalysisRuntimeConfig.configure(reply.getBundle("conversationAnalysis"));
             if (!services.hostCurrent()) retireSettingsEntry(); // Permanently invalidate this runtime's profile.
             var environment = services.hostEnvironment();
+            boolean monetSupported = environment.supports(com.nice.mm.core.host.HostCapability.MONET_COLORS);
             try {
-                if (environment.capabilities().contains(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS))
+                if (monetSupported)
                     com.nice.mm.runtime.host.monet.MonetUiTheme.configure(context, configuration);
                 else com.nice.mm.runtime.host.monet.MonetUiTheme.clear();
             } catch (RuntimeException failure) {
@@ -244,7 +245,7 @@ public final class HostRuntime implements AutoCloseable {
             features.apply(configuration, environment);
             com.nice.mm.runtime.host.menugrid.MessageMenuGridRuntime.configure(configuration);
             com.nice.mm.runtime.host.entryvisibility.EntryVisibilityRuntime.configure(configuration);
-            if (environment.capabilities().contains(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS))
+            if (monetSupported)
                 com.nice.mm.runtime.host.monet.MonetServices.configurePalette(context, configuration);
             com.nice.mm.runtime.host.homebar.HomeBarOwner.configure(configuration);
             com.nice.mm.runtime.host.chattime.ChatTimeStyleRuntime.configure(configuration);

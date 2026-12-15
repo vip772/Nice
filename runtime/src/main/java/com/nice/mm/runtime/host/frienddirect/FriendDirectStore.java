@@ -2,6 +2,8 @@ package com.nice.mm.runtime.host.frienddirect;
 
 import android.database.Cursor;
 import com.nice.mm.core.feature.FeatureContext;
+import com.nice.mm.core.host.HostCapability;
+import com.nice.mm.core.host.HostProfile;
 import com.nice.mm.core.host.HostNotReadyException;
 import com.nice.mm.core.host.HostReflection;
 import com.nice.mm.runtime.host.HostDirectory;
@@ -37,9 +39,12 @@ final class FriendDirectStore implements AutoCloseable {
     FriendDirectStore(FeatureContext feature, ClassLoader loader) throws Exception {
         HostEnvironment.requireWorker();
         this.feature = feature;
-        ready = exact(loader, "gp0.j1", "a", boolean.class);
-        self = exact(loader, "b41.y1", "u", String.class);
-        storage = HostReflection.findMethod(Class.forName("gp0.j1", false, loader), "x");
+        boolean modern = feature.requireHostCapability(HostCapability.FRIEND_DIRECT) == HostProfile.V8080_3220;
+        feature.requireHostCapability(HostCapability.DIRECTORY);
+        String kernel = modern ? "zp0.j1" : "gp0.j1";
+        ready = exact(loader, kernel, "a", boolean.class);
+        self = exact(loader, modern ? "w41.z1" : "b41.y1", "u", String.class);
+        storage = HostReflection.findMethod(Class.forName(kernel, false, loader), "x");
         if (!Modifier.isStatic(storage.getModifiers())) throw new NoSuchMethodException("Friend direct storage signature");
         storageDatabase = HostReflection.findField(storage.getReturnType(), "f");
         if (Modifier.isStatic(storageDatabase.getModifiers())) throw new NoSuchFieldException("Friend direct storage identity");
@@ -66,7 +71,7 @@ final class FriendDirectStore implements AutoCloseable {
         return result[0];
     }
 
-    /** Same verified constant-work 3180 getters as statistics; no SQL or reflection lookup on UI. */
+    /** Same constant-work getters as statistics. No SQL or reflection lookup on UI. */
     boolean currentIdentity() {
         if (closed || invalidated.get() || !feature.isActive()) return false;
         try {

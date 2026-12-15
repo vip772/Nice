@@ -11,12 +11,11 @@ final class CustomNotificationReply {
     private final CustomNotificationMessageObserver messages;
     private final PaymentTextSender text;
     private final PaymentXmlSender xml;
-    CustomNotificationReply(FeatureContext feature, ClassLoader loader, CustomNotificationAccount account,
+    CustomNotificationReply(FeatureContext feature, CustomNotificationTargets targets, CustomNotificationAccount account,
                             CustomNotificationMessageObserver messages) throws Exception {
         this.account = account; this.messages = messages;
-        var profile = feature.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS);
-        text = new PaymentTextSender(feature, profile.versionCode(), loader);
-        xml = new PaymentXmlSender(feature, profile.versionCode(), loader);
+        text = new PaymentTextSender(feature, targets.profile.versionCode(), targets.loader);
+        xml = new PaymentXmlSender(feature, targets.profile.versionCode(), targets.loader);
     }
     boolean send(CustomNotificationDelivery.Action action, String reply, java.util.function.BooleanSupplier current) throws Exception {
         account.verify();

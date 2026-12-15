@@ -4,6 +4,7 @@ import android.database.Cursor;
 import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.feature.FeatureInvocation;
 import com.nice.mm.core.feature.ScriptPluginSettings;
+import com.nice.mm.core.host.HostProfile;
 import com.nice.mm.core.host.HostReflection;
 import com.nice.mm.runtime.platform.MessageStorage;
 import java.lang.ref.WeakReference;
@@ -14,7 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicLong;
 
-/** 3180 successful message insertion observation. Never takes ownership of a native DB or message. */
+/** Successful message insertion observation. Never takes ownership of a native DB or message. */
 final class PlStoredMessageTap {
     private static final int ID_CHARS = 512, BODY_CHARS = 32768;
     private final Method insert, partition, query;
@@ -34,12 +35,15 @@ final class PlStoredMessageTap {
             feature.report(new IllegalStateException(message));
     }
 
-    PlStoredMessageTap(ClassLoader loader) throws Exception {
-        Class<?> store = Class.forName("com.tencent.mm.storage.f9", false, loader);
-        Class<?> message = Class.forName("com.tencent.mm.storage.e9", false, loader);
-        Class<?> db = Class.forName("qf5.k0", false, loader);
-        insert = exact(store, "Bb", long.class, message, boolean.class);
-        partition = exact(store, "Ya", String.class, long.class, String.class);
+    PlStoredMessageTap(ClassLoader loader, HostProfile profile) throws Exception {
+        boolean modern = profile == HostProfile.V8080_3220;
+        currentStorage = new MessageStorage(loader, profile);
+        Class<?> store = Class.forName(modern ? "com.tencent.mm.storage.g9" : "com.tencent.mm.storage.f9", false, loader);
+        Class<?> message = Class.forName(modern ? "com.tencent.mm.storage.f9" : "com.tencent.mm.storage.e9", false, loader);
+        Class<?> db = Class.forName(modern ? "gg5.k0" : "qf5.k0", false, loader);
+        insert = modern ? exact(store, "a", long.class, message, boolean.class, boolean.class)
+                : exact(store, "Bb", long.class, message, boolean.class);
+        partition = exact(store, modern ? "jb" : "Ya", String.class, long.class, String.class);
         query = exact(db, "B", Cursor.class, String.class, String[].class);
         wrapper = field(store, "r", db);
         id = field(message, "field_msgId", long.class);
@@ -51,7 +55,6 @@ final class PlStoredMessageTap {
         try { systemType = field(message, "field_type", int.class); }
         catch (NoSuchFieldException unavailable) { systemType = null; }
         type = systemType;
-        currentStorage = new MessageStorage(loader);
     }
 
     Method target() { return insert; }
@@ -75,7 +78,7 @@ final class PlStoredMessageTap {
     Stamp capture(FeatureInvocation call) throws IllegalAccessException { return capture(call, false, false); }
 
     Stamp capture(FeatureInvocation call, boolean readType, boolean onlyGroupSystem) throws IllegalAccessException {
-        if (!(call.result() instanceof Long row) || row <= 0 || call.argumentCount() != 2) return null;
+        if (!(call.result() instanceof Long row) || row <= 0 || call.argumentCount() != insert.getParameterCount()) return null;
         Object store = call.receiver(), message = call.argument(0);
         if (!insert.getDeclaringClass().isInstance(store) || !id.getDeclaringClass().isInstance(message)
                 || id.getLong(message) != row) return null;

@@ -33,6 +33,8 @@ def service_sdk():
         host / "HostDirectory.java", host / "HostEnvironment.java", host / "RoomMemberNames.java",
         host / "HostDomains.java", host / "homebar/HomeBarRenderResources.java",
         host / "payment/PaymentMessagePayload.java", host.parent / "config/ContactDirectoryProtocol.java",
+        host.parent / "config/EmojiChoiceProtocol.java", host / "versions/HostBuildProfiles.java",
+        *sorted((host / "versions").glob("v*/HostBuildEvidence.java")),
     ]
     kotlin = sorted((host / "realtail").glob("*.kt")) + [
         host / "chatname/ChatNameSurface.kt", host / "membertitle/MemberTitleContract.kt",
@@ -66,8 +68,12 @@ def main():
     modes.add_argument("--title-regression", action="store_true", help="Run the existing unchanged member-title row checks only")
     modes.add_argument("--service-sdk", action="store_true", help="Compile the actual service dependency slice with Android SDK/API102, without fixture substitutes")
     modes.add_argument("--installation", action="store_true", help="Run actual RuntimeFeatures/RuntimeServices installers with native/platform boundaries")
+    parser.add_argument("--modern", action="store_true", help="Use only the 3220 native installation fixture")
+    parser.add_argument("--candidate", action="store_true", help="Preflight only the unpublished 3220 tail capability")
     parser.add_argument("--compile-only", action="store_true", help="Compile the selected production/check sources without running them")
     args = parser.parse_args()
+    if (args.modern and not args.installation) or (args.candidate and not args.modern):
+        parser.error("--candidate requires --modern, and --modern requires --installation")
     if args.service_sdk:
         service_sdk()
         return
@@ -77,7 +83,7 @@ def main():
         spec = importlib.util.spec_from_file_location("real_tail_installation", path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        module.run(ROOT, LIBS, COMPILER_JARS, args.compile_only)
+        module.run(ROOT, LIBS, COMPILER_JARS, args.compile_only, args.modern, args.candidate)
         return
     surface = not (args.title_regression or args.tail_rows)
     title = not (args.surface or args.tail_rows)
@@ -99,7 +105,8 @@ def main():
         production.extend([host / "realtail/RealNameTailRows.kt", host / "realtail/RealNameTailSpan.kt"])
         fixtures.extend([tail_fixtures / "RealNameTailRowsChecks.kt", tail_fixtures / "RealNameTailSpanChecks.kt"])
         host_java.extend([host / "HostDirectory.java", host / "HostEnvironment.java", host / "RoomMemberNames.java",
-                          host.parent / "config/ContactDirectoryProtocol.java"])
+                          host.parent / "config/ContactDirectoryProtocol.java", host.parent / "config/EmojiChoiceProtocol.java",
+                          host / "versions/HostBuildProfiles.java", *sorted((host / "versions").glob("v*/HostBuildEvidence.java"))])
     if surface:
         fixtures.append(tail_fixtures / "ChatNameSurfaceChecks.kt")
     if title:

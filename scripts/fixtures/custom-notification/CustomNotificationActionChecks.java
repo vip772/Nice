@@ -282,7 +282,8 @@ public final class CustomNotificationActionChecks {
             run.rules(actionable("friend"));run.set(N,true);fallback(run,message("friend","old generation","",1,0));
             Notification first=current("friend");Intent intent=receipt(first,reply,reply?"in flight before close":null);BroadcastReceiver retired=receiver();
             block(reply?"text":"read");receive(retired,intent);awaitEntered();
-            run.values.put(N+".enabled",false);run.registry.apply(run.values,3180);
+            run.values.put(N+".enabled",false);run.registry.apply(run.values,ENV);
+            check(budget(run.services,"capabilityLeases")==1,"directory remains leased until the native action actually returns");
             int attempts=reply?textAttempts.size():readAttempts.size();receive(retired,intent);
             check((reply?textAttempts.size():readAttempts.size())==attempts,"retired receiver rejects a duplicate receipt while the old native call is still running");
             unblock();run.settle();await(()->active("friend").isEmpty(),"old generation closes its own notice after native call exits");
@@ -304,6 +305,43 @@ public final class CustomNotificationActionChecks {
             check(moduleCount()==posted&&!run.current.get(N).isActive()&&"FAILED".equals(run.registry.states().get(N)),"account-invalid in-flight completion retires its generation without publishing a new acknowledgement");
             await(()->!Context.receivers.contains(installed)&&NM.active.isEmpty(),"account invalidation releases the retired receiver and its owned notifications after managed cleanup exits");
         }
+    }
+
+    public static void cleanupHandoff()throws Throwable {
+        try(Run run=new Run()){
+            run.rules(actionable("friend"),actionable("other"));run.set(N,true);
+            fallback(run,message("friend","first","",1,0));fallback(run,message("other","second","",1,0));
+            var first=receipt(current("friend"),false,null);var second=receipt(current("other"),false,null);
+            block("cancel");NM.duringCancel=()->boundary("cancel");
+            try {
+                receive(run,first);awaitEntered();receive(run,second);
+                check(readMarked.equals(List.of("friend","other"))&&NM.active.size()==2,
+                        "second cancellation becomes ready after the first snapshot");
+            } finally {NM.duringCancel=null;unblock();}
+            await(()->NM.active.isEmpty(),"both cancellations finish without a third event");
+            run.healthy(N);
+        }
+        try(Run run=new Run()){
+            run.rules(actionable("friend"));run.set(N,true);
+            fallback(run,message("friend","cancel failure","",1,0));
+            var delivery=(com.nice.mm.core.lifecycle.DeferredCleanup)owned(run.current.get(N),
+                    Class.forName("com.nice.mm.runtime.host.customnotification.CustomNotificationDelivery"));
+            var attempts=new java.util.concurrent.atomic.AtomicInteger();
+            NM.failCancel=true;NM.duringCancel=attempts::incrementAndGet;
+            try {
+                receive(run,receipt(current("friend"),false,null));
+                await(()->!run.errors.isEmpty(),"failed cancellation reported");
+                await(()->{synchronized(delivery){try{return !((boolean)field(delivery,"cleanupQueued"));}
+                    catch(Exception failure){throw new AssertionError(failure);}}},"failed cancellation worker exits");
+                check(!delivery.cleanupComplete()&&attempts.get()==1&&NM.active.size()==1,
+                        "failed cancellation retains the notice without retrying on its own");
+                run.errors.clear();
+            } finally {NM.failCancel=false;NM.duringCancel=null;}
+            run.stopNotifications();
+            check(delivery.cleanupComplete()&&NM.active.isEmpty()&&budget(run.services,"cacheBytes")==0,
+                    "explicit close retries the retained cancellation and returns its charge");
+        }
+        System.out.println("PASS cancellation after cleanup snapshot, failed cancellation retention and explicit retry");
     }
 
     public static void publicationHandoff()throws Throwable {
@@ -374,7 +412,7 @@ public final class CustomNotificationActionChecks {
                 if(change.equals("token")){
                     publishDuringBlockedReply(message("friend","replacement while sender prepares","",1,0));replacement=current("friend");
                 }else if(change.equals("account"))b41.y1.account="other-account";
-                else {run.values.put(N+".enabled",false);run.registry.apply(run.values,3180);}
+                else {run.values.put(N+".enabled",false);run.registry.apply(run.values,ENV);}
             }finally{unblock();}
             run.settle();
             check(textAttempts.isEmpty()&&xmlAttempts.isEmpty(),"expired "+change+" cannot start native dispatch after "+stage);

@@ -20,7 +20,7 @@ import t.mma.hooks.api.model.WeChatQuoteMsg;
 import t.mma.hooks.items.script.ScriptMessageBean;
 import t.mma.hooks.items.script.ScriptQuoteMsgBean;
 
-/** Exact 3180 row identity on menu creation, and a detached stored value read on the plugin worker. */
+/** Exact row identity on menu creation, and a detached stored value read on the plugin worker. */
 final class PlMenuMessageReader {
     static final int MAX_ROW_BYTES = 128 * 1024;
     private static final int MAX_BODY_BYTES = 96 * 1024, MAX_SOURCE_BYTES = 32 * 1024, MAX_ID = 512;
@@ -49,23 +49,24 @@ final class PlMenuMessageReader {
     /** Never escapes the host adapter; does not keep native store or database strongly reachable. */
     record Session(WeakReference<Object> store, WeakReference<Object> db, String account) { }
 
-    PlMenuMessageReader(ClassLoader loader) throws Exception {
-        Class<?> holder = Class.forName("com.tencent.mm.ui.chatting.viewitems.ps", false, loader);
-        nativeMessage = Class.forName("com.tencent.mm.storage.e9", false, loader);
-        Class<?> storeType = Class.forName("com.tencent.mm.storage.f9", false, loader);
-        Class<?> databaseType = Class.forName("qf5.k0", false, loader);
+    PlMenuMessageReader(ClassLoader loader, com.nice.mm.core.host.HostProfile profile) throws Exception {
+        storage = new MessageStorage(loader, profile);
+        boolean modern = profile == com.nice.mm.core.host.HostProfile.V8080_3220;
+        Class<?> holder = Class.forName(modern ? "com.tencent.mm.ui.chatting.viewitems.ws" : "com.tencent.mm.ui.chatting.viewitems.ps", false, loader);
+        nativeMessage = Class.forName(modern ? "com.tencent.mm.storage.f9" : "com.tencent.mm.storage.e9", false, loader);
+        Class<?> storeType = Class.forName(modern ? "com.tencent.mm.storage.g9" : "com.tencent.mm.storage.f9", false, loader);
+        Class<?> databaseType = Class.forName(modern ? "gg5.k0" : "qf5.k0", false, loader);
         rowMessage = method(holder, "c", nativeMessage);
-        partition = method(storeType, "Ya", String.class, long.class, String.class);
-        talkerPartition = method(storeType, "Za", String.class, String.class);
+        partition = method(storeType, modern ? "jb" : "Ya", String.class, long.class, String.class);
+        talkerPartition = method(storeType, modern ? "mb" : "Za", String.class, String.class);
         query = method(databaseType, "B", Cursor.class, String.class, String[].class);
         localId = field(nativeMessage, "field_msgId", long.class);
         serverId = field(nativeMessage, "field_msgSvrId", long.class);
         created = field(nativeMessage, "field_createTime", long.class);
         talker = field(nativeMessage, "field_talker", String.class);
         database = field(storeType, "r", databaseType);
-        storage = new MessageStorage(loader);
-        Class<?> kernel = Class.forName("gp0.j1", false, loader);
-        Class<?> account = Class.forName("gp0.b0", false, loader);
+        Class<?> kernel = Class.forName(modern ? "zp0.j1" : "gp0.j1", false, loader);
+        Class<?> account = Class.forName(modern ? "zp0.b0" : "gp0.b0", false, loader);
         kernelSingleton = HostReflection.findField(kernel, "m");
         if (!Modifier.isStatic(kernelSingleton.getModifiers()) || kernelSingleton.getType() != kernel)
             throw new NoSuchFieldException("Message menu kernel epoch");
@@ -74,7 +75,7 @@ final class PlMenuMessageReader {
     }
 
     Stamp capture(View row) throws Exception {
-        // o0.a(...) itself casts View.getTag() to ps and takes ps.c(). No graph search or DB on main.
+        // Follow the same row tag and c() as o0.a(...). No graph search or DB on main.
         Object tag = row.getTag();
         if (!rowMessage.getDeclaringClass().isInstance(tag)) return null;
         Object message = HostReflection.invoke(rowMessage, tag);
@@ -85,7 +86,7 @@ final class PlMenuMessageReader {
                 ? new Stamp(id, serverId.getLong(message), time, thread) : null;
     }
 
-    // Exact field-only snapshot of 3180 j1.j().d.f. Never call account/DB initialization on UI.
+    // Field-only snapshot of j1.m.d.f. Never call account/DB initialization on UI.
     Epoch epoch() throws IllegalAccessException {
         Object account = currentAccountState();
         if (account == null) return null;

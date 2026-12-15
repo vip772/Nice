@@ -270,7 +270,7 @@ public final class HostPluginRuntime
         plStoredAttempted = true;
         try {
             if (plStoredBudget == null) plStoredBudget = feature.cache(this);
-            var next = new PlStoredMessageTap(application.getClassLoader());
+            var next = new PlStoredMessageTap(application.getClassLoader(), feature.hostProfile());
             plStoredLease = feature.successfulObservation(next.target(), call -> storedInsert(next, call));
             if (!closed) plStoredInserts = next;
         } catch (Exception | LinkageError unavailable) {

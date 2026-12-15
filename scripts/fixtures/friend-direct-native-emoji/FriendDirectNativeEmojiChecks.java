@@ -10,6 +10,8 @@ import androidx.fragment.app.FragmentActivity;
 import com.nice.mm.core.config.ConfigSchema;
 import com.nice.mm.core.feature.*;
 import com.nice.mm.core.host.HostCapabilities;
+import com.nice.mm.core.host.HostProfile;
+import com.nice.mm.runtime.host.versions.HostCapabilityManifest;
 import com.nice.mm.runtime.RuntimeServices;
 import com.nice.mm.runtime.host.HostDirectory;
 import com.nice.mm.runtime.host.HostDomains;
@@ -27,6 +29,14 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Runs the current Nice adapter/store/reflection and real feature lifetime; native/Android bodies are doubles. */
 public final class FriendDirectNativeEmojiChecks {
+    private static final HostProfile PROFILE = HostProfile.valueOf(System.getProperty("nice.friend.profile", "V8078_3180"));
+    private static FeatureEnvironment environment() {
+        var published = HostCapabilityManifest.environment(PROFILE);
+        if (!Boolean.getBoolean("nice.friend.candidate")) return published;
+        var caps = EnumSet.copyOf(published.capabilities());
+        caps.add(com.nice.mm.core.host.HostCapability.FRIEND_DIRECT);
+        return new FeatureEnvironment(PROFILE, caps);
+    }
     private static final String TARGET = "fixed-friend";
     private static final String MD5 = "0123456789abcdef0123456789abcdef";
     private static final String OTHER = "fedcba9876543210fedcba9876543210";
@@ -88,15 +98,15 @@ public final class FriendDirectNativeEmojiChecks {
                     });
             services = new RuntimeServices(api, errors::add);
             HostCapabilities capabilities = (HostCapabilities) field(services, "capabilities");
-            capabilities.register(HostDomains.DIRECTORY, () -> new HostDirectory(getClass().getClassLoader()));
+            capabilities.register(HostDomains.DIRECTORY, () -> new HostDirectory(getClass().getClassLoader(), PROFILE));
             registry = new FeatureRegistry(ConfigSchema.standard(), services, "com.tencent.mm", errors::add);
             FeatureDefinition definition = FeatureDefinitions.all().stream().filter(item -> item.id().equals("friend_direct")).findFirst().orElseThrow();
             registry.register(definition, feature -> context = feature);
             values.put(definition.enabled().id(), true);
-            registry.apply(values, 3180);
+            registry.apply(values, environment());
             check(context != null && context.isActive(), "Real feature generation active");
             store = new FriendDirectStore(context, getClass().getClassLoader());
-            adapter = new FriendDirectNativeEmoji(context, 3180L, getClass().getClassLoader(), store);
+            adapter = new FriendDirectNativeEmoji(context, context.hostProfile(), getClass().getClassLoader(), store);
         }
         void open(boolean dark) throws Exception {
             activity.getResources().getConfiguration().uiMode = dark ? 32 : 16;
@@ -195,7 +205,7 @@ public final class FriendDirectNativeEmojiChecks {
             var last = session.select(info());
             int activeEvents = session.sink.events();
             session.values.put("friend_direct.enabled", false);
-            session.registry.apply(session.values, 3180);
+            session.registry.apply(session.values, environment());
             check(!session.context.isActive(), "Real feature generation was disabled");
             mainThread(() -> {session.nativePanel.text.a("inactive");session.nativePanel.select(info());});
             check(session.sink.events() == activeEvents && !session.send(last), "Inactive feature rejects native callbacks and send");
@@ -326,6 +336,6 @@ public final class FriendDirectNativeEmojiChecks {
         checkpoints();
         uncertainAttempt();
         cleanupRetry();
-        System.out.println("PASS FriendDirectNativeEmojiChecks assertions=" + checks + " scenarios=" + scenarios + "; current Nice production, Android/3180/SQL doubles only");
+        System.out.println("PASS FriendDirectNativeEmojiChecks assertions=" + checks + " scenarios=" + scenarios + "; current Nice production, Android/" + PROFILE + "/SQL doubles only");
     }
 }

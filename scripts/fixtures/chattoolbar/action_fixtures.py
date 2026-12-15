@@ -1,4 +1,4 @@
-"""Android/3180 bodies for actual ChatToolbarRuntime owner regression.
+"""Android/3180/3220 bodies for actual ChatToolbarRuntime owner regression.
 
 The existing floating platform graph supplies shared Android declarations. No Nice
 owner, resource manager, hook adapter, chip helper or native action is substituted.
@@ -7,7 +7,7 @@ import ast
 from pathlib import Path
 
 
-def sources(root):
+def sources(root, modern=False):
     source = root / 'scripts/check_immersive_first_chat.py'
     nodes = []
     for node in ast.parse(source.read_text()).body:
@@ -24,6 +24,7 @@ def sources(root):
         at = current.rfind('}')
         result[name] = current[:at] + text + current[at:]
 
+    add('android/util/DisplayMetrics.java', 'public int heightPixels=1920;')
     add('android/view/View.java', '''
  public static final int OVER_SCROLL_NEVER=2;
  public void setOverScrollMode(int value){}
@@ -158,4 +159,48 @@ public class AppPanel extends android.widget.FrameLayout {
  public r0(String talker,String text,int type,int flags,Object users,String source){throw new AssertionError("No mentions in toolbar protocol regression");}
 }''',
     })
+    if modern:
+        ui = 'com/tencent/mm/ui/'
+        result[ui + 'FragmentActivitySupport.java'] = '''package com.tencent.mm.ui;
+public class FragmentActivitySupport {
+ public String talker="fixture-room@chatroom";public String getStringExtra(String key){return key.equals("Chat_User")?talker:null;}
+}'''
+        result[ui + 'MMFragment.java'] = '''package com.tencent.mm.ui;
+public class MMFragment extends FragmentActivitySupport {
+ public android.view.View root;public android.view.View getContentView(){return root;}
+}'''
+        result[ui + 'chatting/ChattingUIFragment.java'] = '''package com.tencent.mm.ui.chatting;
+public class ChattingUIFragment extends com.tencent.mm.ui.MMFragment {
+ public void Z0(){}public void b1(){}public void K0(){}
+}'''
+        key = ui + 'chatting/ChattingUI.java'
+        result[key] = result[key].replace('o7()', 'M7()')
+        chat = 'com/tencent/mm/pluginsdk/ui/chat/'
+        add(chat + 'AppPanel.java', '''
+ public Runnable onMeasured;
+ public static void r(AppPanel panel){panel.initCalls++;}
+''')
+        result[chat + 'g.java'] = '''package com.tencent.mm.pluginsdk.ui.chat;
+public class g {
+ private final AppPanel panel;
+ public g(AppPanel panel){this.panel=panel;}
+ public void a(int width,int height){
+  boolean changed=panel.measureCalls==0 || Math.abs(panel.lastHeight-height)>=10;
+  panel.onMeasure(width,height);
+  if(changed && panel.onMeasured!=null)panel.onMeasured.run();
+ }
+}'''
+        for old, new in [('com/tencent/mm/modelbase/m1.java', 'com/tencent/mm/modelbase/n1.java'),
+                         ('com/tencent/mm/modelbase/r1.java', 'com/tencent/mm/modelbase/s1.java'),
+                         ('v51/r0.java', 'q61/s0.java')]:
+            result[new] = (result.pop(old).replace('v51', 'q61').replace('r0', 's0')
+                           .replace('m1', 'n1').replace('r1', 's1'))
+        result['w41/v1.java'] = (result.pop('b41/u1.java').replace('b41', 'w41')
+                               .replace('u1', 'v1').replace('String l(', 'String m('))
+        kernel, database = result.pop('gp0/j1.java').split(' public static class Database {')
+        result['zp0/j1.java'] = (kernel.split(' public static class Store')[0].replace('gp0', 'zp0')
+                                  .replace('Store', 'b0').replace('modelbase.r1', 'modelbase.s1') + '}')
+        result['zp0/b0.java'] = 'package zp0;public class b0 {public volatile gg5.k0 f=new gg5.k0();}'
+        result['gg5/k0.java'] = ('package gg5;public class k0 {' + database.rstrip()[:-1]
+                                 .replace('-> account;', '-> zp0.j1.account;'))
     return result

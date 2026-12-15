@@ -1,6 +1,8 @@
 package com.nice.mm.runtime.host.home
 
 import com.nice.mm.core.feature.MonetPalette.Role
+import com.nice.mm.core.host.HostProfile
+import com.nice.mm.core.host.MethodDescriptor
 import com.nice.mm.runtime.host.monet.MonetUiTheme
 import android.app.Activity
 import android.content.SharedPreferences
@@ -45,11 +47,22 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
         }
     }
     private val updateRecent = Runnable { if (!destroyed && !prefs.getBoolean(HomeExtensionSettings.FAVORITES, false)) sessions.values.toList().forEach { it.invalidateContacts() } }
+    // MainUI's ListView branch invokes cp5.a1.X(ListView). The RecyclerView path has no
+    // ListView header or convertView to guard. Resolve the new binding once on the installer.
+    private val modernBinding = when (services.feature.hostProfile()) {
+        HostProfile.V8078_3180 -> null
+        HostProfile.V8080_3220 -> MethodDescriptor.resolve(
+            "Lcp5/a1;->getView(ILandroid/view/View;Landroid/view/ViewGroup;)Landroid/view/View;",
+            context.hostClassLoader(),
+        ).also { check(!java.lang.reflect.Modifier.isStatic(it.modifiers) && !java.lang.reflect.Modifier.isAbstract(it.modifiers)) }
+        else -> error("Unsupported homepage profile")
+    }
     fun install() {
         prefs.registerOnSharedPreferenceChangeListener(listener)
         val owner = Class.forName("com.tencent.mm.ui.conversation.ConversationListView", false, context.hostClassLoader())
-        // 3180 inherits setAdapter from ListView; retain its actual framework identity.
+        // Both builds inherit setAdapter from ListView; retain its framework identity.
         val adapter = ListView::class.java.getDeclaredMethod("setAdapter", ListAdapter::class.java)
+        check(owner.getMethod("setAdapter", ListAdapter::class.java) == adapter)
         val attached = owner.getDeclaredMethod("onAttachedToWindow")
         check(attached.returnType == Void.TYPE && !java.lang.reflect.Modifier.isStatic(attached.modifiers))
         for (method in listOf(adapter, attached)) services.feature.after(method) { call ->
@@ -137,20 +150,25 @@ internal class HomeExtensionRuntime(private val context: HomeServices) {
         val adapterClass = adapter.javaClass
         pruneAdapterObservers(list)
         if (adapterClass in adapterClasses && (adapter !is BaseAdapter || observedAdapters.any { it.adapter.get() === adapter })) return
-        val method = com.nice.mm.core.host.HostReflection.findMethod(adapterClass, "getView", Integer.TYPE, View::class.java, android.view.ViewGroup::class.java)
-        // 3180 MainUI creates jo5.y0 for its native ListView path.
-        val ownerName = method.declaringClass.name
-        check((ownerName == "jo5.y0" || ownerName.startsWith("com.tencent.mm.ui.conversation.")) &&
-            method.returnType == View::class.java && !java.lang.reflect.Modifier.isStatic(method.modifiers) &&
-            !java.lang.reflect.Modifier.isAbstract(method.modifiers)) { "Unsupported homepage adapter" }
-        if (method !in guardedAdapters) {
-        check(guardedAdapters.size < 2) { "Homepage adapter capacity" }
-        services.feature.modify(method) { call ->
-            val recycled = call.argument(1) as? View
-            if (recycled != null && HomeExtensionSurface.contains(recycled)) call.argument(1, null)
-            call.proceed()
+        val method = if (modernBinding != null) {
+            check(adapterClass == modernBinding.declaringClass) { "Unsupported homepage adapter" }
+            modernBinding
+        } else {
+            val binding = com.nice.mm.core.host.HostReflection.findMethod(adapterClass, "getView", Integer.TYPE, View::class.java, android.view.ViewGroup::class.java)
+            val ownerName = binding.declaringClass.name
+            check((ownerName == "jo5.y0" || ownerName.startsWith("com.tencent.mm.ui.conversation.")) &&
+                binding.returnType == View::class.java && !java.lang.reflect.Modifier.isStatic(binding.modifiers) &&
+                !java.lang.reflect.Modifier.isAbstract(binding.modifiers)) { "Unsupported homepage adapter" }
+            binding
         }
-        guardedAdapters += method
+        if (method !in guardedAdapters) {
+            check(guardedAdapters.size < 2) { "Homepage adapter capacity" }
+            services.feature.modify(method) { call ->
+                val recycled = call.argument(1) as? View
+                if (recycled != null && HomeExtensionSurface.contains(recycled)) call.argument(1, null)
+                call.proceed()
+            }
+            guardedAdapters += method
         }
         adapterClasses += adapterClass
         if (adapter is BaseAdapter && observedAdapters.none { it.adapter.get() === adapter }) {

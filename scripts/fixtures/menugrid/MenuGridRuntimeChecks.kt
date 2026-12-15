@@ -12,12 +12,20 @@ import android.widget.ScrollView
 import com.nice.mm.core.config.ConfigSchema
 import com.nice.mm.core.feature.*
 import com.nice.mm.core.feature.MessageMenuGridSettings as S
+import com.nice.mm.core.host.HostCapability
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.lifecycle.*
+import com.nice.mm.runtime.features.menugrid.MessageMenuGridFeature
+import com.nice.mm.runtime.host.versions.HostCapabilityManifest
 import java.lang.reflect.Executable
 import java.util.function.Consumer
 
 /** Actual runtime/targets/geometry and actual core lifecycle; Android/3180/native installation are doubles. */
 private var assertions = 0
+private val profile = HostProfile.V8078_3180
+private val environment = if (java.lang.Boolean.getBoolean("nice.grid.candidate")) {
+    FeatureEnvironment(profile, setOf(HostCapability.MESSAGE_MENU_GRID))
+} else HostCapabilityManifest.environment(profile)
 private fun verify(value: Boolean, label: String) { assertions++; if (!value) throw AssertionError(label) }
 private fun <T> mainThread(action: () -> T): T {
     Looper.setMain(true)
@@ -106,9 +114,12 @@ private class Harness {
         Looper.setMain(false)
         registry.register(definition) { context ->
             this.context = context; installations++
-            MessageMenuGridRuntime.install(context, application)
+            MessageMenuGridFeature.install(context, application)
         }
-        registry.apply(configuration, 3180L)
+        registry.apply(configuration, FeatureEnvironment(profile, emptySet()))
+        registry.apply(configuration, HostCapabilityManifest.environment(HostProfile.UNKNOWN))
+        verify(installations == 0 && resources.hooks.isEmpty(), "Missing capability and unknown profile never reach native menu")
+        registry.apply(configuration, environment)
         verify(registry.states()[S.ID] == "ENABLED", "Install actual runtime: ${resources.errors}")
         verify(resources.hooks.size == 4 && resources.handles.used() == 5L && resources.owned.used() == 1L,
             "Four real subscriptions plus one runtime handle; cache gate is only a session object")
@@ -299,7 +310,7 @@ private fun inFlightAndRestorationDebt() {
         "A second failed main-thread retry retains restoration debt")
     verify(debt.resources.errors.size == errorsBeforeRetry,
         "Repeated failed cleanup callback remains report-suppressed after close")
-    debt.registry.apply(debt.configuration, 3180L)
+    debt.registry.apply(debt.configuration, environment)
     verify(debt.installations == installs && debt.registry.states()[S.ID] == "FAILED", "A pending restoration cannot be bypassed by a new generation")
     // apply may have scheduled the same keyed retry; consume it after the native fault is removed.
     broken.views[0].failOnParams = null
@@ -339,7 +350,7 @@ private fun nextMenuConfigurationAndCycles() {
     val h = Harness(); val old = Menu(h, 18)
     mainThread { old.call { old.render(); old.assertGrid(5) } }
     h.configuration[S.COLUMNS.id()] = 8; h.configuration[S.MAX_ROWS.id()] = 5
-    h.registry.apply(h.configuration, 3180L); MessageMenuGridRuntime.configure(h.configuration)
+    h.registry.apply(h.configuration, environment); MessageMenuGridRuntime.configure(h.configuration)
     verify(h.installations == 1, "Options retain the actual runtime generation")
     val next = Menu(h, 18); next.anchor.window.set(0, 0, 240, 320)
     mainThread { next.call { next.render(); next.assertGrid(8) } }
@@ -352,6 +363,7 @@ private fun nextMenuConfigurationAndCycles() {
     }
 }
 fun main() {
+    println("Grid $profile: " + if (java.lang.Boolean.getBoolean("nice.grid.candidate")) "candidate" else "published manifest")
     successAndFailure(); inFlightAndRestorationDebt(); frameAndItemBounds(); nextMenuConfigurationAndCycles()
     println("PASS actual MessageMenuGridRuntime: $assertions assertions; four production interceptors, native-once/error, successful layout/click identity, false/exception rollback, partial failure, in-flight close, real restoration debt/retry, four-frame and 128-item boundaries, hot next-menu options and 20 generations; explicit Android/3180 doubles, no ART/pixel acceptance")
 }

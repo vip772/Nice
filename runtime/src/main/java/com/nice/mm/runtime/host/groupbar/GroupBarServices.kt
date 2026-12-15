@@ -8,6 +8,8 @@ import android.os.Handler
 import android.os.Looper
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.PinnedGroupSettings as S
+import com.nice.mm.core.host.HostCapability
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.runtime.config.ConfigStore
 import com.nice.mm.runtime.host.HostDomains
@@ -23,6 +25,11 @@ import java.util.concurrent.atomic.AtomicBoolean
 class GroupBarServices
 private constructor(internal val feature: FeatureContext, internal val application: Application) :
     DeferredCleanup {
+    internal val modern = when (feature.requireHostCapability(HostCapability.PINNED_GROUPS)) {
+        HostProfile.V8078_3180 -> false
+        HostProfile.V8080_3220 -> true
+        else -> error("Unsupported pinned group profile")
+    }
     private val closed = AtomicBoolean()
     private val cleaned = AtomicBoolean()
     internal val main = GroupBarHandler(feature)
@@ -192,9 +199,14 @@ private constructor(internal val feature: FeatureContext, internal val applicati
             synchronized(cleaned) {
                 if (!cleanupQueued) {
                     cleanupQueued = true
-                    CLEANUP.post {
+                    try {
+                        check(CLEANUP.post {
+                            cleanupQueued = false
+                            cleanOnMain()
+                        }) { "Pinned group cleanup queue refused" }
+                    } catch (failure: Throwable) {
                         cleanupQueued = false
-                        cleanOnMain()
+                        throw failure
                     }
                 }
             }
@@ -232,6 +244,7 @@ private constructor(internal val feature: FeatureContext, internal val applicati
         @JvmStatic
         fun install(feature: FeatureContext, application: Application) {
             HostEnvironment.requireWorker()
+            feature.requireHostCapability(HostCapability.DIRECTORY)
             check(active == null) { "Previous pinned group resources still owned" }
             val owner = GroupBarServices(feature, application)
             feature.own(owner)

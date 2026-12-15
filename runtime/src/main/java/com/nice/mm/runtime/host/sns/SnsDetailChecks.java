@@ -7,6 +7,7 @@ import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.feature.SnsWire;
 import com.nice.mm.core.host.HostReflection;
 import com.nice.mm.core.lifecycle.BudgetCache;
+import com.nice.mm.runtime.host.snsfake.LocalPostIds;
 import java.lang.reflect.*;
 import java.util.*;
 import java.util.function.IntPredicate;
@@ -108,7 +109,7 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
             Object nativeResult;
             try { nativeResult = call.proceed(); }
             finally { if (owned != null) finish(call.receiver(), owned); }
-            if (owned != null && context.isActive() && !closed && sameAccount()) {
+            if (owned != null && context.isActive() && !closed && sameAccount() && !local(owned.id())) {
                 if (status == 2) deleted.accept(owned.id());
                 else if (status == 1) unavailable.accept(owned.id());
                 else if (status == 3) visible.accept(owned.id());
@@ -157,7 +158,7 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
                 // Republish any configured hint already in storage before a detail request or its
                 // cooldown can leave the active Improve row stale. The worker only publishes when
                 // the reread body has the exact configured status prefix.
-                for (long id : recentViewedFirst()) if (id != 0 && !present.contains(id)) {
+                for (long id : recentViewedFirst()) if (id != 0 && !present.contains(id) && !local(id)) {
                     try { retained.accept(id); }
                     catch (RuntimeException failure) { context.report(failure); }
                     missing(id);
@@ -245,7 +246,7 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
                 // An UPDATE sent between T7's DB read and snapshot installation may have
                 // been discarded. Reread existing hints after the real reload; ordinary
                 // Update submissions never enter this path, so publication cannot loop.
-                for (long id : recentViewedFirst()) if (id != 0) retained.accept(id);
+                for (long id : recentViewedFirst()) if (id != 0 && !local(id)) retained.accept(id);
             } catch (Exception failure) { context.report(failure); }
         });
     }
@@ -261,8 +262,10 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
         }
     }
 
+    private boolean local(long id) { return LocalPostIds.contains(initialAccount, id); }
+
     private void viewed(long id) throws Exception {
-        if (id == 0) return;
+        if (id == 0 || local(id)) return;
         synchronized (waiting) {
             if (closed || !context.isActive() || viewed.get(id) != null) return;
             if (viewedOrder[viewedNext] != 0) viewed.remove(viewedOrder[viewedNext]);
@@ -285,7 +288,7 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
         return true;
     }
     public void missing(long id) {
-        if (id == 0 || !context.isActive()) return;
+        if (id == 0 || !context.isActive() || local(id)) return;
         synchronized (waiting) {
             if (closed || waiting.contains(id) || pending.values().stream().anyMatch(p -> p.id() == id)) return;
             Long at = recent.get(id);
@@ -321,6 +324,7 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
                     id = waiting.pollFirst();
                 }
                 if (id == null || !sameAccount()) return;
+                if (local(id)) continue; // Owner may have restored its IDs while this was queued.
                 Object scene = constructor.newInstance(id, false, false);
                 Runnable timeout = () -> timeout(scene);
                 Pending request = new Pending(id, timeout);
@@ -332,7 +336,7 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
                     finish(scene, request);
                     throw new IllegalStateException("SNS deadline refused");
                 }
-                if (!context.isActive() || closed || !sameAccount() ||
+                if (!context.isActive() || closed || !sameAccount() || local(id) ||
                         !Boolean.TRUE.equals(HostReflection.invoke(send, HostReflection.invoke(queue, null), scene, 0))) {
                     finish(scene, request);
                 }

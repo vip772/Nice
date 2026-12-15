@@ -10,11 +10,14 @@ import com.nice.mm.core.config.ConfigCodec;
 import com.nice.mm.core.config.ConfigSchema;
 import com.nice.mm.core.config.SettingKey;
 import com.nice.mm.core.feature.FeatureDefinitions;
+import com.nice.mm.core.feature.FeatureEnvironment;
 import com.nice.mm.core.feature.FeatureRegistry;
 import com.nice.mm.core.feature.FloatingHomeBarSettings;
 import com.nice.mm.core.host.DexLocator;
 import com.nice.mm.core.host.HostCapabilities;
+import com.nice.mm.core.host.HostCapability;
 import com.nice.mm.core.host.HostIdentity;
+import com.nice.mm.core.host.HostProfile;
 import com.nice.mm.core.lifecycle.ResourceBudget;
 import com.nice.mm.runtime.host.HostDomains;
 import com.nice.mm.runtime.host.HostEnvironment;
@@ -36,11 +39,14 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 
-/** Production owner lifecycle and fixed native pages against explicit 3180 and Android JVM bodies. */
+/** Production owner lifecycle and fixed native pages against explicit host and Android JVM bodies. */
 public final class HomeBarRuntimeChecks {
     private static final String OWNER = FloatingHomeBarSettings.ID;
+    private static final com.nice.mm.core.feature.FeatureEnvironment ENV = AppearanceEnvironment.selected(
+            HostCapability.HOME_BAR_RENDER, HostCapability.FOUR_PAGE_IMMERSIVE);
     private static final List<Integer> NATIVE_PAGES = List.of(0, 1, 2, 3);
     private static final Map<Executable, XposedInterface.Hooker> HOOKS = new HashMap<>();
     private record PagerCall(int page, boolean smooth) { }
@@ -217,7 +223,7 @@ public final class HomeBarRuntimeChecks {
             AtomicReference<Throwable> failure = new AtomicReference<>();
             Thread worker = new Thread(() -> {
                 try {
-                    registry.apply(configuration, 3180L);
+                    registry.apply(configuration, ENV);
                     com.nice.mm.runtime.host.homebar.HomeBarOwner.configure(configuration);
                 }
                 catch (Throwable problem) { failure.set(problem); }
@@ -229,11 +235,11 @@ public final class HomeBarRuntimeChecks {
 
         void disableOnMain() throws Throwable {
             configuration.put(FloatingHomeBarSettings.ENABLED.id(), false);
-            onMain(() -> registry.apply(configuration, 3180L));
+            onMain(() -> registry.apply(configuration, ENV));
         }
 
         void retryDisableOnMain() throws Throwable {
-            onMain(() -> registry.apply(configuration, 3180L));
+            onMain(() -> registry.apply(configuration, ENV));
         }
 
         @Override public void close() {
@@ -314,6 +320,29 @@ public final class HomeBarRuntimeChecks {
                         + ", lifecycle=" + fixture.application.lifecycleSnapshot()
                         + ", ownerDetails=" + ownerCleanupState());
         check(fixture.application.lifecycleSnapshot().isEmpty(), "Activity lifecycle callback unregistered");
+    }
+
+    private static void admissionAndRecovery() throws Throwable {
+        installDispatcher();
+        for (var environment : List.of(new FeatureEnvironment(HostProfile.UNKNOWN, ENV.capabilities()),
+                new FeatureEnvironment(ENV.profile(), Set.of(HostCapability.DEX)),
+                new FeatureEnvironment(ENV.profile(), Set.of(HostCapability.HOME_BAR_RENDER)))) {
+            try (var fixture = new Fixture()) {
+                fixture.configuration.put(FloatingHomeBarSettings.ENABLED.id(), true);
+                for (int attempt = 0; attempt < 2; attempt++) {
+                    onMain(() -> fixture.registry.apply(fixture.configuration, environment));
+                    Handler.drain();
+                    check("UNSUPPORTED".equals(fixture.registry.states().get(OWNER)), "Missing contract refused");
+                    assertZero(fixture);
+                    fixture.enableOnWorker();
+                    check(!HOOKS.isEmpty(), "Fresh worker installation after contract recovery");
+                }
+                fixture.disableOnMain();
+                assertZero(fixture);
+                check(fixture.errors.isEmpty(), "Contract-loss cleanup: " + fixture.errors);
+            }
+        }
+        System.out.println("PASS home bar: unknown, missing DEX/render, contract loss and same-setting recovery");
     }
 
     private static void customAppearanceToggle() throws Throwable {
@@ -832,7 +861,7 @@ public final class HomeBarRuntimeChecks {
                         String first = closeHomeFirst ? OWNER : immersive;
                         String last = closeHomeFirst ? immersive : OWNER;
                         fixture.configuration.put(closeHomeFirst ? homeKey : immersiveKey, false);
-                        onMain(() -> fixture.registry.apply(fixture.configuration, 3180L));
+                        onMain(() -> fixture.registry.apply(fixture.configuration, ENV));
                         check("DISABLED".equals(fixture.registry.states().get(first))
                                         && "ENABLED".equals(fixture.registry.states().get(last)),
                                 "Closing one actual owner preserves its peer: " + fixture.registry.states());
@@ -841,11 +870,11 @@ public final class HomeBarRuntimeChecks {
                             frost.failBeforeWrite = true;
                         });
                         fixture.configuration.put(closeHomeFirst ? immersiveKey : homeKey, false);
-                        onMain(() -> fixture.registry.apply(fixture.configuration, 3180L));
+                        onMain(() -> fixture.registry.apply(fixture.configuration, ENV));
                         check("FAILED".equals(fixture.registry.states().get(last))
                                         && used(fixture.services, "ownedHandles", last) > 0,
                                 "Failed final restoration retains the actual owner's cleanup debt and charge");
-                        onMain(() -> fixture.registry.apply(fixture.configuration, 3180L));
+                        onMain(() -> fixture.registry.apply(fixture.configuration, ENV));
                         check("DISABLED".equals(fixture.registry.states().get(last)), "Explicit retry completes final frost restoration");
                         onMain(() -> check(frost.rawEnabled() && frost.getFrostedEnabled() && frost.getBlurRadius() == 23,
                                 "Last owner restores the shared native request without reverting style"));
@@ -1507,13 +1536,19 @@ public final class HomeBarRuntimeChecks {
                 check(enabled.contains(com.nice.mm.core.feature.ChatToolbarSettings.ID)
                                 && enabled.contains(com.nice.mm.core.feature.QuickSettingsSettings.ID),
                         "Production base toolbar hooks and default-on shortcut remain in the registration trace");
-                registry.apply(config, 3180L);
-                check(events.equals(enabled), "Real registry apply honors first-visible installation order");
-                registry.apply(config, 3180L);
-                check(events.equals(enabled), "Unchanged settings never reinstall the prioritized feature");
+                List<String> admitted = enabled.stream().filter(id -> definitions.get(id).requirements().contracts()
+                        .stream().allMatch(r -> !r.required() || ENV.supports(r.capability()))).toList();
+                check(admitted.containsAll(selected) && admitted.contains(com.nice.mm.core.feature.QuickSettingsSettings.ID),
+                        "Prioritized display owners and shortcut must be admitted");
+                if (ENV.profile() == com.nice.mm.core.host.HostProfile.V8078_3180)
+                    check(admitted.equals(enabled), "The complete prior graph must stay eligible");
+                registry.apply(config, ENV);
+                check(events.equals(admitted), "Real registry apply honors first-visible installation order");
+                registry.apply(config, ENV);
+                check(events.equals(admitted), "Unchanged settings never reinstall the prioritized feature");
                 config.put(FloatingHomeBarSettings.ENABLED.id(), false);
-                registry.apply(config, 3180L);
-                check(events.equals(enabled), "Turning the bar off does not reinstall another feature");
+                registry.apply(config, ENV);
+                check(events.equals(admitted), "Turning the bar off does not reinstall another feature");
                 check(fixture.errors.isEmpty(), "Priority introduces no registration or capacity failure");
             }
         }
@@ -2192,6 +2227,7 @@ public final class HomeBarRuntimeChecks {
             }
             return;
         }
+        admissionAndRecovery();
         customAppearanceToggle();
         syntheticIconLoaderChecks();
         fullImmersiveInstallation();

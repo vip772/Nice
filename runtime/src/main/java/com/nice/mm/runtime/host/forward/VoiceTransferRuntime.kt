@@ -11,12 +11,14 @@ import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.FeatureInvocation
 import com.nice.mm.core.feature.MultiVoiceForwardSettings
 import com.nice.mm.core.feature.MultiVoiceMergeSettings
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.host.HostReflection
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.runtime.host.HostEnvironment
 import com.nice.mm.runtime.host.voice.VoiceAccount
 import com.nice.mm.runtime.host.voice.VoiceMainQueue
 import com.nice.mm.runtime.host.voice.VoicePreviewSource
+import com.nice.mm.runtime.host.voice.voiceProfile
 import java.lang.ref.WeakReference
 import java.lang.reflect.Method
 import java.util.concurrent.CountDownLatch
@@ -40,8 +42,9 @@ class VoiceTransferRuntime private constructor(
         var sources: List<VoicePreviewSource.Source> = emptyList()
     }
     private val loader = application.classLoader
-    private val source = VoicePreviewSource(loader)
-    private val account = VoiceAccount.capture(loader)
+    private val profile = voiceProfile(context)
+    private val account = VoiceAccount.capture(loader, profile)
+    private val source = VoicePreviewSource(loader, profile)
     private val main = VoiceMainQueue(context, ::active)
     private val ui = ForwardUi(context, application)
     private val files = VoiceTransferFiles(context, application) { operation?.let(::valid) == true }
@@ -82,12 +85,16 @@ class VoiceTransferRuntime private constructor(
         // Resolve sender metadata on the installation worker, not on the menu/click thread.
         current.voices
         contacts = ForwardContacts(current)
-        val clickType = current.targets.type("com.tencent.mm.ui.chatting.component.n5")
-        val parentType = current.targets.type("com.tencent.mm.ui.chatting.component.l5")
-        val createType = current.targets.type("com.tencent.mm.ui.chatting.component.m5")
-        val parent = HostReflection.findField(createType, "d").apply { check(type == parentType) }
-        val constructor = clickType.getDeclaredConstructor(parentType, List::class.java,
-            current.targets.type("ck5.j"), View::class.java)
+        val modern = profile == HostProfile.V8080_3220
+        val create = current.multi.menuCreateMethod(context, ::report)
+        val click = current.multi.menuClickMethod(context, ::report)
+        val exit = current.multi.multiSelectExitMethod(context, click, ::report)
+        val parentType = current.targets.type(if (modern) "com.tencent.mm.ui.chatting.component.t5"
+            else "com.tencent.mm.ui.chatting.component.l5")
+        val parent = HostReflection.findField(create.declaringClass, "d").apply { check(type == parentType) }
+        val constructor = click.declaringClass.getDeclaredConstructor(parentType, List::class.java,
+            current.targets.type(if (modern) "sk5.j" else "ck5.j"), View::class.java)
+        current.multiResolver // Resolve the selected list and exit owner before exposing the menu.
         context.modify(constructor) { call ->
             val result = call.proceed()
             if (active()) {
@@ -100,20 +107,17 @@ class VoiceTransferRuntime private constructor(
             }
             result
         }
-        val create = current.multi.menuCreateMethod(context, ::report)
-        val click = current.multi.menuClickMethod(context, ::report)
-        val exit = current.multi.multiSelectExitMethod(context, click, ::report)
         context.modify(create) { call ->
             val result = call.proceed()
             if (active() && selectedClick.get() != null && selectedParent.get() === parent.get(call.receiver()) &&
-                selectedCount >= if (mode == Mode.MERGE) 2 else 1) {
+                selectedCount >= (if (mode == Mode.MERGE) 2 else 1) && sameAccount()) {
                 (call.argument(0) as? Menu)?.let { menu -> addMenu(menu, menuId(), menuTitle()) }
             }
             result
         }
         context.modify(click) { call ->
             if (active() && (call.argument(0) as? MenuItem)?.itemId == menuId()) {
-                multiClick(call, exit, current)
+                if (selectedClick.get() === call.receiver()) multiClick(call, exit, current)
                 null
             } else call.proceed()
         }
@@ -333,9 +337,9 @@ class VoiceTransferRuntime private constructor(
             if (icon != 0) break
         }
         val native = if (icon != 0) menu.javaClass.methods.firstOrNull { method ->
-            method.name == "c" && method.parameterTypes.contentEquals(arrayOf(
+            method.name == "c" && method.returnType == MenuItem::class.java && method.parameterTypes.contentEquals(arrayOf(
                 Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, Int::class.javaPrimitiveType,
-                String::class.java, Int::class.javaPrimitiveType))
+                CharSequence::class.java, Int::class.javaPrimitiveType))
         } else null
         if (native != null) {
             HostReflection.invoke(native, menu, 0, id, 0, title, icon)

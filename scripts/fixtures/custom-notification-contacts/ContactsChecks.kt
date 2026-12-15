@@ -318,8 +318,20 @@ private fun timeoutAndLateIdentity(cacheRoot: File) {
     controller.close(); expect(worker.awaitTermination(10, TimeUnit.SECONDS), "timeout controller cleanup")
 }
 
-fun main() {
-    val host = HostContactPage(PaymentContact::class.java.classLoader, HostProfile.V8078_3180)
+fun main(args: Array<String>) {
+    val profile = HostProfile.valueOf(args.single())
+    val forbidden = when (profile) {
+        HostProfile.V8078_3180 -> setOf("zp0.j1", "w41.v1")
+        HostProfile.V8080_3220 -> setOf("gp0.j1", "b41.u1")
+        else -> error("Unknown test profile")
+    }
+    val loader = object : ClassLoader(PaymentContact::class.java.classLoader) {
+        override fun loadClass(name: String, resolve: Boolean): Class<*> {
+            if (name in forbidden) throw ClassNotFoundException(name)
+            return super.loadClass(name, resolve)
+        }
+    }
+    val host = HostContactPage(loader, profile)
     val root = kotlin.io.path.createTempDirectory("nice-notification-contacts-cache-").toFile()
     try {
         val contacts = controllerChecks(host, File(root, "controller"))
@@ -329,7 +341,8 @@ fun main() {
         timeoutAndLateIdentity(File(root, "timeout"))
         expect(gp0.j1.storage.f.opened.get() == gp0.j1.storage.f.closed.get(), "all real host SQL cursors closed")
         com.nice.mm.ui.runNotificationRuleChecks()
-        com.nice.mm.ui.runMemberChecks()
+        com.nice.mm.ui.runMemberChecks(loader, profile)
+        expect(gp0.j1.storage.f.opened.get() == gp0.j1.storage.f.closed.get(), "member page queries closed all cursors")
         println("contacts: $assertions assertions; actual SQLite host -> codec -> controller -> cache -> UI filter, corruption, failure retention and account / cancellation isolation passed")
     } finally {
         host.close()

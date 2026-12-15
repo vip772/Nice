@@ -2,6 +2,7 @@ package com.nice.mm.runtime.host.realtail
 
 import android.os.SystemClock
 import com.nice.mm.core.feature.FeatureContext
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.host.HostReflection
 import com.nice.mm.core.realtail.GroupRealNameTailRules
 import com.nice.mm.core.realtail.GroupRealNameTailScheduler
@@ -15,11 +16,12 @@ internal class GroupRealNameTailQuery(
     private val generation: () -> Long = { 0L },
 ) : AutoCloseable {
     private data class Request(val scene: Any, val at: Long, val generation: Long, val completion: GroupRealNameTailScheduler.Completion)
+    private val modern = feature.hostProfile() == HostProfile.V8080_3220
     private val type = Class.forName("com.tencent.mm.plugin.remittance.model.i", false, loader)
-    private val sceneType = Class.forName("com.tencent.mm.modelbase.m1", false, loader)
-    private val queueType = Class.forName("com.tencent.mm.modelbase.r1", false, loader)
+    private val sceneType = Class.forName(if (modern) "com.tencent.mm.modelbase.n1" else "com.tencent.mm.modelbase.m1", false, loader)
+    private val queueType = Class.forName(if (modern) "com.tencent.mm.modelbase.s1" else "com.tencent.mm.modelbase.r1", false, loader)
     private val constructor = type.getDeclaredConstructor(String::class.java, String::class.java).apply { isAccessible = true }
-    private val queue = Class.forName("gp0.j1", false, loader).getDeclaredMethod("e").apply { isAccessible = true }
+    private val queue = Class.forName(if (modern) "zp0.j1" else "gp0.j1", false, loader).getDeclaredMethod("e").apply { isAccessible = true }
     private val send = queueType.getDeclaredMethod("h", sceneType, Int::class.javaPrimitiveType).apply { isAccessible = true }
     private val cancel = queueType.getDeclaredMethod("d", sceneType).apply { isAccessible = true }
     private val response = HostReflection.findField(type, "r")

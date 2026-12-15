@@ -7,6 +7,9 @@ import android.widget.TextView
 import com.nice.mm.core.feature.GroupRealNameTailSettings as T
 import com.nice.mm.core.feature.MemberTitleSettings as M
 import com.nice.mm.core.feature.ProfileExtensionSettings as P
+import com.nice.mm.core.feature.FeatureEnvironment
+import com.nice.mm.core.host.HostCapability
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.lifecycle.SharedTasks
 import com.nice.mm.runtime.host.HostDirectory
 import com.nice.mm.runtime.host.HostDomains
@@ -51,7 +54,19 @@ internal fun smoke() {
  NativeData.reset()
  val application=Application()
  RealTailInstallationHarness(application).use { h ->
-  h.registerCapability(HostDomains.DIRECTORY) { HostDirectory(application.classLoader) }
+  h.registerCapability(HostDomains.DIRECTORY) { HostDirectory(application.classLoader,RealTailInstallationHarness.PROFILE) }
+  val host = RealTailInstallationHarness.HOST
+  for (missing in listOf(HostCapability.REAL_NAME_TAIL, HostCapability.DIRECTORY, HostCapability.DEX)) {
+   h.apply(mapOf(T.ENABLED.id() to true), FeatureEnvironment(host.profile(), host.capabilities() - missing))
+   settle(h)
+   expect(h.registry.featureStatuses().getValue(T.ID).missingRequired()==setOf(missing) && h.nativeApi.targets().isEmpty(),
+       "Tail refuses without $missing before opening resources")
+   h.assertRuntimeReleased(T.ID)
+  }
+  h.apply(mapOf(T.ENABLED.id() to true), FeatureEnvironment(HostProfile.UNKNOWN, emptySet()))
+  settle(h)
+  expect(h.registry.states()[T.ID]=="UNSUPPORTED" && h.nativeApi.targets().isEmpty(),"Unknown host stays isolated")
+  h.assertRuntimeReleased(T.ID)
   configured(h,mapOf(T.ENABLED.id() to true))
   expect(h.registry.states()[T.ID]=="ENABLED","Tail actual RuntimeFeatures installation: ${h.errors}")
   expect(h.nativeApi.targets().size==5,"Tail expected binder/refresh/AddMsg/beforetransfer/Pat physical Hooks: ${h.nativeApi.targets()}")
@@ -66,8 +81,10 @@ internal fun smoke() {
  println("PASS actual RuntimeFeatures + RuntimeServices group-tail installation smoke: $assertions assertions; explicit Android/native boundaries, no ART/pixel acceptance")
 }
 fun main() {
+ println("Tail ${RealTailInstallationHarness.PROFILE} candidate=${java.lang.Boolean.getBoolean("nice.realtail.candidate")}")
  chatNameRecyclingChecks()
  smoke()
+ profileSwitchChecks()
  patEventChecks()
   cachedMessageRefresh()
  profileTailMatrix()

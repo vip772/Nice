@@ -1,6 +1,7 @@
 """Pinned-group production compilation and API102/SQL/config checks. No Gradle, APK or device work."""
 from pathlib import Path
 import ast
+import json
 import os
 import subprocess
 import tempfile
@@ -19,13 +20,25 @@ java, kotlin, libs, deps = (namespace[key] for key in ('java', 'kotlin', 'libs',
 def run(work):
     sdk = work / 'sdk'
     sdk.mkdir(exist_ok=True)
-    cp = ':'.join(map(str, [sdk, *deps]))
+    sources, java_sources = kotlin, java
+    dependencies = deps
+    if retained := os.environ.get('NICE_PINNED_SDK'):
+        meta = json.loads((Path(retained) / 'validation.json').read_text())
+        if meta['result'] != 'PASS' or meta['changed_inputs']:
+            raise ValueError('Expected a successfully compiled SDK dependency snapshot')
+        dependencies = [meta['classes_dir'], *meta['dependencies']]
+        runtime = root / 'runtime/src/main/java/com/nice/mm/runtime'
+        java_sources = [*(root / 'core/src/main/java').rglob('*.java'), *runtime.glob('Shared*.java'),
+                        runtime / 'RuntimeServices.java', runtime / 'host/versions/HostCapabilityManifest.java',
+                        runtime / 'host/home/HomeScrollTitleSuppression.java', runtime / 'features/groupbar/PinnedGroupFeature.java']
+        sources = list((runtime / 'host/groupbar').glob('*.kt'))
+    cp = ':'.join(map(str, [sdk, *dependencies]))
     subprocess.run(['java', '-Xmx640m', '-cp', ':'.join(map(str, libs.glob('*.jar'))),
                     'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect',
                     '-jvm-target', '17', '-classpath', cp, '-d', str(sdk),
-                    *map(str, kotlin + java)], check=True)
-    subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(sdk), *map(str, java)], check=True)
-    print('PASS all production core/runtime/script SDK/API102 types; no production substitutions', flush=True)
+                    *map(str, sources + java_sources)], check=True)
+    subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(sdk), *map(str, java_sources)], check=True)
+    print('PASS', 'targeted pinned SDK/API102' if retained else 'all production core/runtime/script SDK/API102 types', flush=True)
     tests = work / 'runtime-tests'
     tests.mkdir(exist_ok=True)
     paths = [p for p in (root / 'runtime/src/test/java').rglob('*.java')
@@ -62,10 +75,15 @@ def run(work):
     for suite in ('PinnedGroupSharingChecks', 'PinnedGroupModelChecks', 'RuntimeHookChecks'):
         subprocess.run(['java', '-cp', runtime_cp, 'com.nice.mm.runtime.' + suite], check=True, timeout=120)
     print('PASS real runtime adapters/ownership and existing direct consumers; native/Android execution is a JVM double', flush=True)
+    for modern in (False, True):
+        run_installer(work, runtime_cp, modern)
+
+
+def run_installer(work, runtime_cp, modern):
     from pinned_group_install_fixtures import extend
-    install = work / 'install'
+    install = work / ('install-3220' if modern else 'install')
     declarations = []
-    for name, text in extend(root).items():
+    for name, text in extend(root, modern).items():
         path = install / 'fixtures' / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
@@ -73,7 +91,7 @@ def run(work):
     driver = root / 'scripts/fixtures/pinned/PinnedGroupInstallChecks.java'
     subprocess.run(['javac', '--release', '17', '-cp', runtime_cp, '-d', str(install),
                     *map(str, declarations), str(driver)], check=True)
-    subprocess.run(['java', '-cp', str(install) + ':' + runtime_cp,
+    subprocess.run(['java', '-Dnice.pinned.modern=' + str(modern).lower(), '-cp', str(install) + ':' + runtime_cp,
                     'com.nice.mm.runtime.PinnedGroupInstallChecks'], check=True, timeout=120)
 
 if os.environ.get('NICE_PINNED_WORK'):

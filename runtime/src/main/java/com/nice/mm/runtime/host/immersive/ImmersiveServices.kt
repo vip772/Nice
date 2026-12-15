@@ -205,6 +205,7 @@ private constructor(internal val feature: FeatureContext, internal val applicati
         @JvmStatic
         fun install(context: FeatureContext, application: Application) {
             context.requireHostCapability(com.nice.mm.core.host.HostCapability.FOUR_PAGE_IMMERSIVE)
+            context.requireHostCapability(com.nice.mm.core.host.HostCapability.DEX)
             check(active == null)
             val owner = ImmersiveServices(context, application)
             context.own(owner)

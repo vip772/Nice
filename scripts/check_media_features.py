@@ -71,11 +71,12 @@ def run(work):
                         '-cp', str(xml) + ':' + os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar') + ':' + cp,
                         suite], check=True, timeout=60)
 
-if os.environ.get('NICE_MEDIA_WORK'):
-    work = Path(os.environ['NICE_MEDIA_WORK'])
-    work.mkdir(parents=True, exist_ok=True)
-    run(work)
-else:
-    with tempfile.TemporaryDirectory(prefix='nice-media-features-') as temporary:
-        run(Path(temporary))
-print('PASS media production installers and JVM host/platform regression; device and performance acceptance pending')
+if __name__ == '__main__':
+    if os.environ.get('NICE_MEDIA_WORK'):
+        work = Path(os.environ['NICE_MEDIA_WORK'])
+        work.mkdir(parents=True, exist_ok=True)
+        run(work)
+    else:
+        with tempfile.TemporaryDirectory(prefix='nice-media-features-') as temporary:
+            run(Path(temporary))
+    print('PASS media production installers and JVM host/platform regression; device and performance acceptance pending')

@@ -7,13 +7,19 @@ import android.view.ViewGroup
 import android.widget.AbsListView
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.host.DexQuery
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.runtime.host.HostDomains
 import java.lang.reflect.Field
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 
-/** Resolve the reviewed 8.0.78/3180 contract once on the installation worker. */
+/** Resolve the exact native contract once per verified generation on the installation worker. */
 internal class HomeBarTargets(context: FeatureContext, private val loader: ClassLoader) {
+    private val modern = when (context.hostProfile()) {
+        HostProfile.V8078_3180 -> false
+        HostProfile.V8080_3220 -> true
+        else -> error("Unknown home bar host")
+    }
     private val dex = context.capability(HostDomains.DEX).get()
     private fun type(name: String): Class<*> = Class.forName(name, false, loader)
 
@@ -131,7 +137,7 @@ internal class HomeBarTargets(context: FeatureContext, private val loader: Class
         listOf("change tab to %d, cur tab %d, has init tab %B, tab cache size %d"),
     )
 
-    // These methods are the exact LauncherUIBottomTabView callbacks used by 3180.
+    // The same four setters still write the values read by the corresponding getters.
     val unread = method(bottomType, "k", Void.TYPE, Integer.TYPE)
     val finderUnread = method(bottomType, "j", Void.TYPE, Integer.TYPE)
     val finderDot = method(bottomType, "f", Void.TYPE, java.lang.Boolean.TYPE)
@@ -143,7 +149,7 @@ internal class HomeBarTargets(context: FeatureContext, private val loader: Class
 
     private val taskBarCloseController = type("com.tencent.mm.plugin.taskbar.ui.b0")
     val recentControllerContext = field(taskBarCloseController, "d", Context::class.java)
-    val recentOpenState = field(taskBarCloseController, "P", java.lang.Boolean.TYPE)
+    val recentOpenState = field(taskBarCloseController, if (modern) "R" else "P", java.lang.Boolean.TYPE)
     val recentChanged = method(taskBarCloseController, "m", Void.TYPE, java.lang.Boolean.TYPE,
         java.lang.Boolean.TYPE, Integer.TYPE, Integer.TYPE)
     val recentClose = method(taskBarCloseController, "n", Void.TYPE, java.lang.Boolean.TYPE)
@@ -172,7 +178,8 @@ internal class HomeBarTargets(context: FeatureContext, private val loader: Class
 
     private val recyclerType = type("androidx.recyclerview.widget.RecyclerView")
     val recyclerCurrentState = method(recyclerType, "getScrollState", Integer.TYPE)
-    private val recyclerScrollListener = type("po5.y")
+    // Listener constructed by ConversationRecyclerView itself, not another page's listener.
+    private val recyclerScrollListener = type(if (modern) "ip5.z" else "po5.y")
     val recyclerScroll = method(
         recyclerScrollListener,
         "onScrolled",

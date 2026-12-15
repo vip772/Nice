@@ -6,10 +6,12 @@ import android.content.ContextWrapper
 import android.os.Bundle
 import android.view.View
 import com.nice.mm.core.feature.FeatureContext
+import com.nice.mm.core.host.HostNotReadyException
 import com.nice.mm.core.host.HostReflection
 import com.nice.mm.runtime.host.HostDirectory
 import com.nice.mm.runtime.host.HostDomains
 import com.nice.mm.runtime.host.HostEnvironment
+import com.nice.mm.runtime.host.voice.VoiceAccount
 import com.nice.mm.runtime.platform.MessageStorage
 import java.lang.ref.WeakReference
 
@@ -19,13 +21,19 @@ internal class SwipeHost(val context: FeatureContext, val application: Applicati
     val targets = SwipeTargets(context, loader)
     private val directory: HostDirectory = context.capability(HostDomains.DIRECTORY).get()
     private val account = directory.account()
-    private val storage = MessageStorage(loader)
-    private val storedMessage = targets.method("com.tencent.mm.storage.f9", "O3",
-        targets.type("com.tencent.mm.storage.e9"), String::class.java, java.lang.Long.TYPE)
-    private val partition = targets.method("com.tencent.mm.storage.f9", "Za", String::class.java, String::class.java)
+    private val self = VoiceAccount.capture(loader, targets.profile)
+    init {
+        // Resolve readiness before SwipeFiles registers a listener with deferred teardown.
+        if (account != self.id) throw HostNotReadyException()
+    }
+    private val storage = MessageStorage(loader, targets.profile)
+    private val store = if (targets.modern) "com.tencent.mm.storage.g9" else "com.tencent.mm.storage.f9"
+    // O3 on 3220 accepts a sequence number. Only U3 uses msgSvrId.
+    private val storedMessage = targets.method(store, if (targets.modern) "U3" else "O3",
+        targets.message, String::class.java, java.lang.Long.TYPE)
+    private val partition = targets.method(store, if (targets.modern) "mb" else "Za", String::class.java, String::class.java)
     private val databaseQuery = HostReflection.findMethod(directory.databaseIdentity().javaClass, "B",
         String::class.java, Array<String>::class.java)
-    private val self = targets.type("b41.y1").getDeclaredMethod("u").apply { isAccessible = true }
     private var activityRef = WeakReference<Activity>(null)
     @Volatile private var talker = ""
     @Volatile private var closed = false
@@ -52,7 +60,6 @@ internal class SwipeHost(val context: FeatureContext, val application: Applicati
         }
     }
     init {
-        check(account.isNotBlank()) { "Swipe account unavailable" }
         context.listen {
             application.registerActivityLifecycleCallbacks(lifecycle)
             AutoCloseable { application.unregisterActivityLifecycleCallbacks(lifecycle) }
@@ -77,7 +84,7 @@ internal class SwipeHost(val context: FeatureContext, val application: Applicati
     }
     fun activity(): Activity? = activityRef.get()?.takeUnless { closed || it.isFinishing || it.isDestroyed }
     fun currentTalker(): String = if (closed || !context.isActive()) "" else talker
-    fun originalAccount(): Boolean = HostReflection.invoke(self, null) == account
+    fun originalAccount(): Boolean = self.isCurrent()
     fun sameAccount(): Boolean {
         if (closed || !context.isActive()) return false
         if (originalAccount()) return true
@@ -140,7 +147,6 @@ object SwipeQuoteInstaller {
     @JvmStatic
     fun install(context: FeatureContext, application: Application) {
         HostEnvironment.requireWorker()
-        context.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS)
         val host = SwipeHost(context, application)
         context.own(host)
         val runtime = SwipeQuoteRuntime(context, host, host.resources) { _, failure ->

@@ -55,7 +55,7 @@ class FriendDirectReplySender(
     }
 
     private val app = application.applicationContext ?: application
-    private val profile = feature.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS)
+    private val profile = feature.requireHostCapability(com.nice.mm.core.host.HostCapability.FRIEND_DIRECT)
     private val textSender = PaymentTextSender(feature, profile.versionCode(), loader)
     private val imageSender = PaymentImageSender(feature, app, profile.versionCode(), loader)
     private val videoSender = PaymentVideoSender(feature, app, profile.versionCode(), loader)

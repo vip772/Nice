@@ -101,7 +101,8 @@ public final class IndependentContractChecks {
         Method target=binder();
         check(SharedChatNameBindings.accepts(target,GroupNicknameWidthSettings.ID),"Exact width binder admitted");
         if(current) {
-            check(!SharedChatNameBindings.accepts(target,"member_title"),"Unmigrated title owner rejected");
+            check(SharedChatNameBindings.accepts(target,"member_title"),"Reviewed title binder only");
+            check(!SharedChatNameBindings.accepts(target,"profile_extension"),"Unrelated owner rejected");
             check(!SharedChatNameBindings.accepts(target,"real_name_tail"),"Unmigrated tail owner rejected");
         }
         try(var s=new Session()) {

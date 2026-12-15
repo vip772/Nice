@@ -3,6 +3,7 @@ package com.nice.mm.core.feature;
 import com.nice.mm.core.config.BackupPolicy;
 import com.nice.mm.core.config.ConfigSchema;
 import com.nice.mm.core.config.SettingKey;
+import com.nice.mm.core.host.HostCapability;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -226,7 +227,7 @@ public final class FeatureDefinitions {
             new FeatureBudget(8, 24, 8, 0, 2, 8, 4 * 1024 * 1024, 2, 4, 0)), new FeatureDefinition(FeatureCategory.ADVANCED,
             MentionExtensionSettings.ID, "艾特扩展", "黑科技 艾特全体 隐藏艾特 表情艾特 艾特高亮 艾特提醒 头像提醒 艾特文本 指定艾特 @我 @所有人",
             MentionExtensionSettings.ROUTE, MentionExtensionSettings.ENABLED, MentionExtensionSettings.ALL_SETTINGS,
-            Set.of("com.tencent.mm"), com.nice.mm.core.host.versions.HostVersions.LEGACY_VERSIONS, 40, new FeatureBudget(19, 36, 33, 8, 4, 64, 1024 * 1024, 4, 5, 2)), new FeatureDefinition(FeatureCategory.ADVANCED,
+            Set.of("com.tencent.mm"), com.nice.mm.core.host.versions.HostVersions.LEGACY_VERSIONS, 40, new FeatureBudget(18, 36, 33, 8, 4, 64, 1024 * 1024, 4, 5, 2)), new FeatureDefinition(FeatureCategory.ADVANCED,
             AntiRecallSettings.ID, "无视撤回", "黑科技 防撤回 撤回消息 保留消息 图片 视频 语音",
             AntiRecallSettings.ROUTE, AntiRecallSettings.ENABLED, AntiRecallSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), com.nice.mm.core.host.versions.HostVersions.LEGACY_VERSIONS, 32, new FeatureBudget(16, 32, 32, 8, 4, 64, 1024 * 1024, 4, 3, 2)), new FeatureDefinition(FeatureCategory.TRANSFER,
@@ -357,10 +358,26 @@ public final class FeatureDefinitions {
                     com.nice.mm.core.host.HostCapability.FAKE_SCAN_CAMERA);
             case "game_emoji_result" -> contract(id, com.nice.mm.core.host.HostCapability.DEX,
                     com.nice.mm.core.host.HostCapability.GAME_EMOJI_SEND);
-            case "mention_extension" -> legacy(id, com.nice.mm.core.host.HostCapability.GAME_EMOJI_SEND,
-                    com.nice.mm.core.host.HostCapability.DIRECTORY);
-            case "friend_direct", "custom_notification" -> legacy(id,
-                    com.nice.mm.core.host.HostCapability.DIRECTORY);
+            case "mention_extension" -> contract(id, HostCapability.DEX, HostCapability.DIRECTORY,
+                    HostCapability.GAME_EMOJI_SEND, HostCapability.MENTION_EXTENSION);
+            case "anti_recall" -> contract(id, HostCapability.ANTI_RECALL);
+            case "friend_direct" -> contract(id, HostCapability.DIRECTORY, HostCapability.FRIEND_DIRECT);
+            case "member_title" -> contract(id, HostCapability.DIRECTORY, HostCapability.MEMBER_TITLE);
+            case "real_name_tail" -> contract(id, HostCapability.DEX, HostCapability.DIRECTORY, HostCapability.REAL_NAME_TAIL);
+            case "conversation_analysis" -> contract(id, HostCapability.DIRECTORY, HostCapability.CONVERSATION_ANALYSIS);
+            case "message_forward" -> contract(id, HostCapability.DIRECTORY, HostCapability.MESSAGE_FORWARD);
+            case "swipe_quote" -> contract(id, HostCapability.DEX, HostCapability.DIRECTORY, HostCapability.SWIPE_QUOTE);
+            case "sns_fake_like" -> contract(id, HostCapability.DIRECTORY, HostCapability.SNS_FAKE_LIKE);
+            case "sns_fake_comment" -> contract(id, HostCapability.DIRECTORY, HostCapability.SNS_FAKE_COMMENT);
+            case "sns_fake_forward" -> contract(id, HostCapability.DIRECTORY, HostCapability.SNS_FAKE_FORWARD);
+            case "custom_notification" -> contract(id, HostCapability.DEX, HostCapability.DIRECTORY,
+                    HostCapability.CUSTOM_NOTIFICATION);
+            case "chat_toolbar" -> contract(id, HostCapability.DEX, HostCapability.DIRECTORY, HostCapability.CHAT_TOOLBAR);
+            case "pinned_groups" -> contract(id, HostCapability.DIRECTORY, HostCapability.PINNED_GROUPS);
+            case "voice_preview" -> contract(id, HostCapability.DIRECTORY, HostCapability.VOICE_PREVIEW);
+            case "voice_playback_takeover" -> contract(id, HostCapability.DIRECTORY, HostCapability.VOICE_PLAYBACK_TAKEOVER);
+            case "multi_voice_forward" -> contract(id, HostCapability.DIRECTORY, HostCapability.MULTI_VOICE_FORWARD);
+            case "multi_voice_merge" -> contract(id, HostCapability.DIRECTORY, HostCapability.MULTI_VOICE_MERGE);
             case "auto_cache" -> contract(id, com.nice.mm.core.host.HostCapability.DIRECTORY,
                     com.nice.mm.core.host.HostCapability.AUTO_CACHE);
             case "voice_to_text" -> contract(id, com.nice.mm.core.host.HostCapability.DIRECTORY,
@@ -375,9 +392,19 @@ public final class FeatureDefinitions {
                     com.nice.mm.core.host.HostCapability.QUICK_TERMINATE_MENU);
             case "quick_settings" -> contract(id, com.nice.mm.core.host.HostCapability.QUICK_TERMINATE_MENU,
                     com.nice.mm.core.host.HostCapability.SETTINGS_ENTRY);
-            case "four_page_immersive" -> legacy(id, com.nice.mm.core.host.HostCapability.FOUR_PAGE_IMMERSIVE);
-            case "auto_redpacket" -> legacy(id, com.nice.mm.core.host.HostCapability.PAYMENT_AUTO_REDPACKET);
-            case "auto_transfer" -> legacy(id, com.nice.mm.core.host.HostCapability.PAYMENT_AUTO_TRANSFER);
+            case "four_page_immersive" -> contract(id, HostCapability.DEX, HostCapability.FOUR_PAGE_IMMERSIVE);
+            case "floating_home_bar" -> contract(id, HostCapability.DEX, HostCapability.HOME_BAR_RENDER);
+            case "home_side_panel" -> contract(id, HostCapability.DEX, HostCapability.DIRECTORY, HostCapability.HOME_SIDE_PANEL);
+            case "home_extension" -> contract(id, HostCapability.DIRECTORY, HostCapability.HOME_EXTENSION);
+            case "round_avatar" -> contract(id, HostCapability.DEX, HostCapability.ROUND_AVATAR);
+            case "custom_friend_avatar" -> contract(id, HostCapability.DEX, HostCapability.DIRECTORY, HostCapability.CUSTOM_FRIEND_AVATAR);
+            case "half_screen_album" -> contract(id, HostCapability.HALF_SCREEN_ALBUM);
+            case "auto_merge" -> contract(id, HostCapability.AUTO_MERGE);
+            case "auto_view_original" -> contract(id, HostCapability.AUTO_VIEW_ORIGINAL);
+            case "message_menu_grid" -> contract(id, HostCapability.MESSAGE_MENU_GRID);
+            case "quick_read" -> contract(id, HostCapability.DIRECTORY, HostCapability.QUICK_READ);
+            case "auto_redpacket" -> contract(id, HostCapability.DIRECTORY, HostCapability.PAYMENT_AUTO_REDPACKET);
+            case "auto_transfer" -> contract(id, HostCapability.DIRECTORY, HostCapability.PAYMENT_AUTO_TRANSFER);
             case "remove_restrictions" -> contract(id,
                     com.nice.mm.core.host.HostCapability.REMOVE_RESTRICTIONS);
             case "group_nickname_width" -> contract(id,
@@ -418,49 +445,13 @@ public final class FeatureDefinitions {
                     com.nice.mm.core.host.HostCapability.INPUT_HINT);
             case "edit_message" -> contract(id, com.nice.mm.core.host.HostCapability.DIRECTORY,
                     com.nice.mm.core.host.HostCapability.EDIT_MESSAGE);
-            case "multi_voice_forward", "multi_voice_merge",
-                    "voice_preview", "voice_playback_takeover", "half_screen_album",
-                    "message_menu_grid",
-                     "round_avatar", "custom_friend_avatar",
-                     "floating_home_bar",
-                    "sns_fake_like", "sns_fake_comment", "sns_fake_forward", "pinned_groups",
-                    "home_side_panel", "home_extension",
-                    "chat_toolbar", "message_forward", "swipe_quote", "anti_recall",
-                     "quick_read",
-                     "member_title", "real_name_tail",
-                     "conversation_analysis", "script_plugins", "auto_merge",
-                    "auto_view_original" -> legacy(id);
+            case "script_plugins" -> contract(id, HostCapability.SCRIPT_PLUGINS);
             default -> throw new IllegalArgumentException("Missing feature capability declaration: " + id);
         };
     }
     private static FeatureRequirements contract(String id, com.nice.mm.core.host.HostCapability... capabilities) {
         return new FeatureRequirements(List.of(capabilities).stream().map(CapabilityRequirement::required).toList(),
                 "Verified host contract required for " + id);
-    }
-    private static FeatureRequirements legacy(String id, com.nice.mm.core.host.HostCapability... additional) {
-        var capabilities = new java.util.LinkedHashSet<com.nice.mm.core.host.HostCapability>();
-        capabilities.add(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS);
-        capabilities.addAll(List.of(additional));
-        // These are existing direct and wrapped lease consumers, including fallback/action paths.
-        // They remain required until a real missing-domain behavior is implemented and declared.
-        if (Set.of("game_emoji_result",
-                "mention_extension", "custom_notification", "profile_extension", "four_page_immersive",
-                "floating_chat_header", "floating_chat_footer", "floating_home_bar", "real_name_tail",
-                "swipe_quote", "home_side_panel", "chat_toolbar", "custom_balance", "custom_friend_avatar",
-                "round_avatar", "red_packet_details", "message_details", "message_bubble",
-                "message_text_color", "chat_time_style").contains(id))
-            capabilities.add(com.nice.mm.core.host.HostCapability.DEX);
-        if (Set.of("mention_extension", "floating_group_statistics", "friend_direct", "custom_notification",
-                "group_leave_monitor", "profile_extension", "auto_cache", "auto_redpacket", "auto_transfer",
-                "member_title", "pinned_groups", "real_name_tail", "swipe_quote", "home_side_panel",
-                "group_rename_monitor", "home_extension", "chat_toolbar", "custom_friend_avatar", "edit_message",
-                "conversation_analysis", "message_forward", "multi_voice_forward", "multi_voice_merge",
-                "voice_preview", "voice_playback_takeover", "sns_fake_like", "sns_fake_comment", "sns_fake_forward",
-                "input_hint", "quick_read").contains(id))
-            capabilities.add(com.nice.mm.core.host.HostCapability.DIRECTORY);
-        if ("floating_home_bar".equals(id)) capabilities.add(com.nice.mm.core.host.HostCapability.HOME_BAR_RENDER);
-        return new FeatureRequirements(capabilities.stream().map(CapabilityRequirement::required).toList(), "Legacy adapters retained for " + id
-                + "; signature migration pending; docs/HOST_ADAPTATION_INVENTORY.md");
     }
     static { new FeatureResourcePlan(ALL); }
     public static List<FeatureDefinition> all() { return ALL; }

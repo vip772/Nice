@@ -3,12 +3,13 @@ package com.nice.mm.runtime.host.realtail
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.host.DexLocator
 import com.nice.mm.core.host.DexQuery
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.host.HostReflection
 import com.nice.mm.runtime.host.HostEnvironment
 import java.lang.reflect.Modifier
 
 /**
- * Worker-only handoff to the verified 3180 GetContactService. Its native timer builds
+ * Worker-only handoff to the selected GetContactService. Its native timer builds
  * /cgi-bin/micromsg-bin/getcontact, type 182, and owns the request and contact update.
  * The caller owns missing-profile checks, cooldowns, account guards and refresh tasks.
  *
@@ -30,9 +31,11 @@ internal class GroupRealNameTailProfilePrefetcher(
 
     init {
         HostEnvironment.requireWorker()
-        serviceType = Class.forName("b41.s8", false, loader)
+        val modern = context.hostProfile() == HostProfile.V8080_3220
+        val implementation = if (modern) "w41.o7" else "b41.n7"
+        serviceType = Class.forName(if (modern) "w41.t8" else "b41.s8", false, loader)
         serviceGetter =
-            Class.forName("b41.q8", false, loader).getDeclaredMethod("a").apply {
+            Class.forName(if (modern) "w41.r8" else "b41.q8", false, loader).getDeclaredMethod("a").apply {
                 isAccessible = true
             }
         serviceAdd =
@@ -41,12 +44,12 @@ internal class GroupRealNameTailProfilePrefetcher(
                     "real_name_tail.contact_service",
                     1,
                     listOf("[addContact] has consume"),
-                    "b41.n7",
+                    implementation,
                     "void",
                     listOf("java.lang.String", "java.lang.String", "int"),
                     Modifier.PUBLIC,
                 ),
-                "Lb41/n7;->a(Ljava/lang/String;Ljava/lang/String;I)V",
+                "L${implementation.replace('.', '/')};->a(Ljava/lang/String;Ljava/lang/String;I)V",
             )
         contractAdd =
             serviceType.getDeclaredMethod(

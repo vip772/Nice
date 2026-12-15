@@ -13,10 +13,12 @@ import com.nice.mm.runtime.host.home.HomeScrollTitleSuppression
 import java.lang.reflect.Field
 import java.lang.ref.WeakReference
 import java.lang.reflect.Method
+import java.lang.reflect.Modifier
 import java.util.WeakHashMap
 
-/** Shared native MVVM data source for both 8.0.78 homepage list implementations. */
+/** Both native homepage list implementations use a profile-specific MVVM data source. */
 internal class GroupBarRuntime(private val context: GroupBarServices) {
+    private val modern = context.modern
     private val prefs = GroupBarStore.prefs(context.hostContext())
     private val main = context.main
     private val worker = context.worker
@@ -24,8 +26,14 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
     private val sessions = WeakHashMap<View, Session>()
     private lateinit var scrollTitleContract: HomeScrollTitleSuppression.Contract
     private lateinit var backdropContract: GroupBarBackdrop.Companion.Contract
-    private lateinit var listTaskBarField: Field
-    private lateinit var recyclerTaskBarField: Field
+    private class ListFields(
+        val taskBar: Field, val scroll: Field, val controller: Field, val open: Field,
+        val reset: Method?,
+    )
+    private lateinit var listFields: ListFields
+    private lateinit var recyclerFields: ListFields
+    private lateinit var controllerOffset: Field
+    private lateinit var getLauncher: Method
     private var homepageSourceTypes = emptyList<Class<*>>()
 
     private fun isHomepageSource(value: Any): Boolean = homepageSourceTypes.any {
@@ -119,56 +127,66 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
 
     fun install(): Boolean {
         try {
-            context.feature.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS)
             val loader = context.hostClassLoader()
             fun type(name: String) = Class.forName(name, false, loader)
+            fun field(owner: Class<*>, name: String, expected: Class<*>) =
+                owner.getDeclaredField(name).apply {
+                    check(type == expected && !Modifier.isStatic(modifiers))
+                    isAccessible = true
+                }
+            fun Method.instance(returns: Class<*>) = apply {
+                check(returnType == returns && !Modifier.isStatic(modifiers) && !Modifier.isAbstract(modifiers))
+                isAccessible = true
+            }
             val list = type("com.tencent.mm.ui.conversation.ConversationListView")
             val recycler = type("com.tencent.mm.ui.conversation.recycler.ConversationRecyclerView")
             val taskBar = type("com.tencent.mm.plugin.taskbar.ui.TaskBarContainer")
-            scrollTitleContract = HomeScrollTitleSuppression.Contract(loader)
-            backdropContract = GroupBarBackdrop.Companion.Contract(taskBar)
-            val drawColor = Class.forName("com.tencent.mm.plugin.taskbar.ui.TaskBarBottomView", false, loader)
-                .getDeclaredMethod("setDrawColor", Int::class.javaPrimitiveType)
-            hooks += context.hooks.hook(drawColor, object : GroupBarHook() {
+            val launcher = type("com.tencent.mm.ui.LauncherUI")
+            getLauncher = launcher.getDeclaredMethod("getInstance").apply {
+                check(Modifier.isStatic(modifiers) && returnType == launcher)
+                isAccessible = true
+            }
+            scrollTitleContract = HomeScrollTitleSuppression.Contract(loader, modern)
+            backdropContract = GroupBarBackdrop.Companion.Contract(taskBar, modern)
+            val controller = type("com.tencent.mm.plugin.taskbar.ui.r")
+            controllerOffset = field(type("com.tencent.mm.plugin.taskbar.ui.b0"), "n", Integer.TYPE)
+            check(controller.isAssignableFrom(controllerOffset.declaringClass))
+            listFields = ListFields(
+                scrollTitleContract.listTaskBarField(list, "i"), field(list, "s", Integer.TYPE),
+                field(list, "m", controller), field(list, "x", java.lang.Boolean.TYPE),
+                if (modern) type("cp5.a1").getDeclaredMethod("U2").instance(Void.TYPE) else null,
+            )
+            recyclerFields = ListFields(
+                scrollTitleContract.listTaskBarField(recycler, if (modern) "Z2" else "Y2"),
+                field(recycler, if (modern) "w2" else "v2", Integer.TYPE),
+                field(recycler, if (modern) "a3" else "Z2", controller),
+                field(recycler, if (modern) "e3" else "d3", java.lang.Boolean.TYPE),
+                if (modern) type("ip5.v").getDeclaredMethod("U2").instance(Void.TYPE) else null,
+            )
+            hooks += context.hooks.hook(backdropContract.drawColor, object : GroupBarHook() {
                 override fun beforeHookedMethod(param: GroupBarCall) {
                     GroupBarBackdrop.intercept(param)
                 }
             })
-            listTaskBarField = scrollTitleContract.listTaskBarField(list, "i")
-            recyclerTaskBarField = scrollTitleContract.listTaskBarField(recycler, "Y2")
-            val source = type("jo5.e")
-            val row = type("jo5.z")
-            val conversation =
-                GroupBarReflection.findFieldRecursive(row, "d")!!.apply { isAccessible = true }
-            val user =
-                GroupBarReflection.findFieldRecursive(
-                        type("com.tencent.mm.storage.k4"),
-                        "field_username",
-                    )!!
-                    .apply { isAccessible = true }
-            val unread =
-                GroupBarReflection.findFieldRecursive(
-                        type("com.tencent.mm.storage.k4"),
-                        "field_unReadCount",
-                    )!!
-                    .apply { isAccessible = true }
-            val parent =
-                GroupBarReflection.findFieldRecursive(
-                        type("com.tencent.mm.storage.k4"),
-                        "field_parentRef",
-                    )!!
-                    .apply { isAccessible = true }
-            val load = source.getDeclaredMethod("g", type("jo5.m0"))
-            val membership = source.getDeclaredMethod("l", row)
-            load.isAccessible = true
-            membership.isAccessible = true
-            check(
-                load.returnType.name == "jo5.n0" &&
-                    membership.returnType == Boolean::class.javaPrimitiveType
-            )
+            val source = type(if (modern) "cp5.e" else "jo5.e")
+            val row = type(if (modern) "cp5.a0" else "jo5.z")
+            val storage = type(if (modern) "com.tencent.mm.storage.l4" else "com.tencent.mm.storage.k4")
+            val conversation = field(row, "d", storage)
+            fun column(name: String, expected: Class<*>) =
+                requireNotNull(GroupBarReflection.findFieldRecursive(storage, name)).apply {
+                    check(type == expected && !Modifier.isStatic(modifiers))
+                    isAccessible = true
+                }
+            val user = column("field_username", String::class.java)
+            val unread = column("field_unReadCount", Integer.TYPE)
+            val parent = column("field_parentRef", String::class.java)
+            val load = source.getDeclaredMethod("g", type(if (modern) "cp5.n0" else "jo5.m0"))
+                .instance(type(if (modern) "cp5.o0" else "jo5.n0"))
+            val membership = source.getDeclaredMethod("l", row).instance(java.lang.Boolean.TYPE)
             // Type identity also covers sources created before installation; constructor
             // hooks provided no additional membership information in the original code.
-            homepageSourceTypes = listOf("jo5.y", "po5.l").map(::type)
+            homepageSourceTypes = (if (modern) listOf("cp5.z", "ip5.l") else listOf("jo5.y", "po5.l"))
+                .map(::type).onEach { check(source.isAssignableFrom(it)) }
             context.feature.modify(load) { call ->
                 val previous = queryScope.get()
                 if (
@@ -227,7 +245,8 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
                     ::conversationChanged,
                 )
             fun hookAttach(owner: Class<*>, name: String, vararg args: Class<*>) {
-                val method = GroupBarReflection.findMethodRecursive(owner, name, *args) ?: return
+                val method = requireNotNull(GroupBarReflection.findMethodRecursive(owner, name, *args))
+                    .instance(Void.TYPE)
                 hooks +=
                     context.hooks.hook(
                         method,
@@ -242,11 +261,13 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
                                         )
                                 )
                                     return
-                                if (pending.size < 2 && pending.add(view))
-                                    main.post {
+                                if (pending.size < 2 && pending.add(view)) {
+                                    val posted = main.post {
                                         pending.remove(view)
                                         if (!destroyed) attach(view)
                                     }
+                                    if (!posted) pending.remove(view)
+                                }
                             }
                         },
                     )
@@ -261,7 +282,7 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
                 after: (Session) -> Unit = {},
             ) {
                 val method =
-                    GroupBarReflection.findMethodRecursive(owner, name, *args)
+                    GroupBarReflection.findMethodRecursive(owner, name, *args)?.instance(Void.TYPE)
                         ?: error("Missing native list method: $name")
                 hooks +=
                     context.hooks.hook(
@@ -287,14 +308,10 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
                         },
                     )
             }
-            // C/y1 invokes TaskBarContainer.q before its own selection. Its animation
+            // Both offset updates resize the TaskBar before their own selection. Its animation
             // consumers must see the same reserved offset, not the temporary native base.
-            val taskBarResize =
-                GroupBarReflection.findMethodRecursive(
-                    taskBar,
-                    "q",
-                    Int::class.javaPrimitiveType!!,
-                ) ?: error("Missing TaskBarContainer.q")
+            val taskBarResize = taskBar.getDeclaredMethod(if (modern) "s" else "q", Integer.TYPE)
+                .instance(Void.TYPE)
             hooks +=
                 context.hooks.hook(
                     taskBarResize,
@@ -342,10 +359,12 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
                 Int::class.javaPrimitiveType!!,
                 before = { it.beforeNativeSelection() },
             )
-            nativeListHook(list, "o", after = { it.headerState(true) })
+            val open = if (modern) "m" else "o"
+            val close = if (modern) "p" else "q"
+            nativeListHook(list, open, after = { it.headerState(true) })
             nativeListHook(
                 list,
-                "q",
+                close,
                 Int::class.javaPrimitiveType!!,
                 Int::class.javaPrimitiveType!!,
                 after = { it.headerState(false) },
@@ -367,7 +386,7 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
             hookAttach(recycler, "onAttachedToWindow")
             nativeListHook(
                 recycler,
-                "y1",
+                if (modern) "x1" else "y1",
                 before = { it.beforeNativeOffset() },
                 after = { it.afterNativeOffset() },
             )
@@ -377,15 +396,16 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
                 Int::class.javaPrimitiveType!!,
                 before = { it.beforeNativeSelection() },
             )
-            nativeListHook(recycler, "o", after = { it.headerState(true) })
+            nativeListHook(recycler, open, after = { it.headerState(true) })
             nativeListHook(
                 recycler,
-                "q",
+                close,
                 Int::class.javaPrimitiveType!!,
                 Int::class.javaPrimitiveType!!,
                 after = { it.headerState(false) },
             )
-            nativeListHook(recycler, "u1", after = { it.syncHeaderVisibility() })
+            // resetActionBarView; the new u1() sets up the action bar instead.
+            nativeListHook(recycler, if (modern) "t1" else "u1", after = { it.syncHeaderVisibility() })
             for (owner in listOf(list, recycler)) {
                 val dispatch =
                     GroupBarReflection.findMethodRecursive(
@@ -430,7 +450,6 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
                         },
                     )
             }
-            val launcher = type("com.tencent.mm.ui.LauncherUI")
             GroupBarReflection.findMethodRecursive(launcher, "onResume")?.let { method ->
                 hooks +=
                     context.hooks.hook(
@@ -490,7 +509,7 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
                 }
             prefs.registerOnSharedPreferenceChangeListener(listener)
             installed = true
-            main.post {
+            check(main.post {
                 if (!destroyed) {
                     updateFilter()
                     if (enabled) {
@@ -501,7 +520,7 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
                     bootAttempts = 0
                     bootstrapHomepage.run()
                 }
-            }
+            }) { "Pinned group bootstrap refused" }
             return true
         } catch (error: Throwable) {
             invalidate()
@@ -525,12 +544,7 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
                             !it.isDestroyed &&
                             !it.isFinishing
                     }
-                        ?: runCatching {
-                            val launcher =
-                                context.hostClassLoader().loadClass("com.tencent.mm.ui.LauncherUI")
-                            launcher.getDeclaredMethod("getInstance").invoke(null) as? Activity
-                        }
-                            .getOrNull()
+                        ?: runCatching { getLauncher.invoke(null) as? Activity }.getOrNull()
                 watchHomepage(activity)
                 if (sessions.isEmpty() && ++bootAttempts < 40) main.postDelayed(this, 250)
             }
@@ -540,6 +554,7 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
         if (
             destroyed ||
                 activity == null ||
+                activity.application !== context.application ||
                 activity.isFinishing ||
                 activity.isDestroyed ||
                 activity.javaClass.name != "com.tencent.mm.ui.LauncherUI"
@@ -583,8 +598,11 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
                     GroupBarReflection.findMethodRecursive(view.javaClass, "getAdapter")
                         ?.invoke(view) ?: return
             while (adapter is HeaderViewListAdapter) adapter = adapter.wrappedAdapter ?: return
-            val reset = GroupBarReflection.findMethodRecursive(adapter.javaClass, "S2")
-            if (reset == null || reset.returnType != Void.TYPE) return
+            val reset = if (modern) {
+                val target = if (view is ListView) listFields.reset else recyclerFields.reset
+                target?.takeIf { it.declaringClass == adapter.javaClass }
+            } else GroupBarReflection.findMethodRecursive(adapter.javaClass, "S2")
+            if (reset == null || reset.returnType != Void.TYPE || Modifier.isStatic(reset.modifiers)) return
             reset.isAccessible = true
             if (!sessions.containsKey(view)) {
                 val root = view.rootView
@@ -655,20 +673,15 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
         private var nativeScrollOffset: Int? = null
         private var appliedScrollInset = 0
         private val isNativeList = view is ListView
-        private val scrollField =
-            GroupBarReflection.findFieldRecursive(view.javaClass, if (isNativeList) "s" else "v2")!!
-                .apply { isAccessible = true }
-        private val controllerField =
-            GroupBarReflection.findFieldRecursive(view.javaClass, if (isNativeList) "m" else "Z2")!!
-                .apply { isAccessible = true }
-        private val openField =
-            GroupBarReflection.findFieldRecursive(view.javaClass, if (isNativeList) "x" else "d3")!!
-                .apply { isAccessible = true }
+        private val fields = if (isNativeList) listFields else recyclerFields
+        private val scrollField = fields.scroll
+        private val controllerField = fields.controller
+        private val openField = fields.open
         private val reserveHeight = (44 * view.resources.displayMetrics.density + .5f).toInt()
         private var hasVisibleGroups = false
         private var scrollTitleLease: HomeScrollTitleSuppression.Lease? = null
         private var scrollTitleFailed = false
-        private val taskBarField = if (isNativeList) listTaskBarField else recyclerTaskBarField
+        private val taskBarField = fields.taskBar
         private var backdrop: GroupBarBackdrop? = null
         private var backdropAttempted = false
         private var nativeOffsetUpdating = false
@@ -901,8 +914,7 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
         private fun releaseBackdrop() {
             backdropAttempted = false
             val owner = backdrop ?: return
-            try { owner.close() }
-            catch (failure: Exception) { context.feature.report(failure) }
+            owner.close()
             backdrop = null
         }
 
@@ -924,7 +936,7 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
                     scrollTitleFailed = true
                     return
                 }
-                val lease = HomeScrollTitleSuppression.acquire(
+                val lease = scrollTitleContract.acquire(
                     row, HomeScrollTitleSuppression.Owner.PINNED_GROUPS,
                 )
                 scrollTitleLease = lease
@@ -1285,16 +1297,12 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
             if (current != base + reserve) scrollField.setInt(list, base + reserve)
             // C() copies s into TaskBarAnimController.n. Both consumers must agree.
             val controller = controllerField.get(list)
-            if (controller != null)
-                GroupBarReflection.findFieldRecursive(controller.javaClass, "n")?.apply {
-                    isAccessible = true
-                    setInt(controller, base + reserve)
-                }
+            if (controller != null) controllerOffset.setInt(controller, base + reserve)
             appliedScrollInset = reserve
         }
 
         fun beforeNativeOffset() {
-            // C/y1 first snapshots the PREVIOUS final offset, then overwrites s/v2
+            // C and y1/x1 first snapshot the PREVIOUS final offset, then overwrite it
             // with a fresh base. Retain that final value for its equality comparison.
             nativeOffsetUpdating = true
             offsetAppliedDuringUpdate = false
@@ -1304,14 +1312,7 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
             if (!nativeOffsetUpdating) return
             val list = viewRef.get() ?: return
             // This field holds the actual native TaskBar; ignore unrelated containers.
-            if (
-                GroupBarReflection.findFieldRecursive(
-                        list.javaClass,
-                        if (list is ListView) "i" else "Y2",
-                    )
-                    ?.apply { isAccessible = true }
-                    ?.get(list) === taskBar
-            ) {
+            if (taskBarField.get(list) === taskBar) {
                 beforeNativeSelection()
             }
         }

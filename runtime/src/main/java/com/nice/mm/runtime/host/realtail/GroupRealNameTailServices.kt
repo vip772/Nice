@@ -10,6 +10,8 @@ import android.os.SystemClock
 import android.widget.TextView
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.GroupRealNameTailSettings as S
+import com.nice.mm.core.host.HostCapability
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.host.HostReflection
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.core.realtail.GroupRealNameTailMessageSender
@@ -39,10 +41,13 @@ internal class GroupRealNameTailServices private constructor(
     private val store = GroupRealNameTailStore()
     private val rows = RealNameTailRows(feature)
     private val loader = application.classLoader
-    private val contract = MemberTitleContract(loader)
-    private val payload = PaymentMessagePayload(feature.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS).versionCode(), loader)
+    private val profile = feature.requireHostCapability(HostCapability.REAL_NAME_TAIL)
+    private val contract = MemberTitleContract(loader, profile)
+    private val payload = PaymentMessagePayload(profile.versionCode(), loader)
     private val storedType = Class.forName("com.tencent.mm.modelbase.q0", false, loader)
-    private val messageType = Class.forName("com.tencent.mm.storage.e9", false, loader)
+    private val messageType = Class.forName(
+        if (profile == HostProfile.V8080_3220) "com.tencent.mm.storage.f9" else "com.tencent.mm.storage.e9", false, loader,
+    )
     private val storedMessage = field(storedType, "a", messageType)
     private val talker = field(messageType, "field_talker", String::class.java)
     private val localId = field(messageType, "field_msgId", java.lang.Long.TYPE)
@@ -125,7 +130,7 @@ internal class GroupRealNameTailServices private constructor(
         if (visibleEnabled || messageEnabled) {
             query = GroupRealNameTailQuery(feature, loader, { active() && account.isNotBlank() }, accountEpoch::get)
         }
-        if (messageEnabled) pat = GroupRealNameTailPat(loader)
+        if (messageEnabled) pat = GroupRealNameTailPat(loader, profile)
         if (showProfile) {
             dexLease = feature.capability(HostDomains.DEX)
             val dex = (dexLease as com.nice.mm.core.host.CapabilityLease<com.nice.mm.core.host.DexLocator>).get()

@@ -13,7 +13,7 @@ from game_emoji_fixtures import extend as game
 from quick_terminate_fixtures import extend as terminate
 from home_extension_fixtures import extend as home
 
-def extend(root):
+def extend(root, modern=False):
     def prefix(name, stop):
         p = root / 'scripts' / name
         nodes = []
@@ -68,4 +68,36 @@ def extend(root):
         t = f[name]
         f[name] = t[:t.rfind('}')] + 'public android.database.Cursor rawQuery(String sql,String[] args){return null;}' + t[t.rfind('}'):]
     f['com/nice/mm/runtime/CustomBalanceRuntimeChecks.java'] = 'package com.nice.mm.runtime;public class CustomBalanceRuntimeChecks {public static Object dispatch(java.lang.reflect.Method m,Object owner,Object...args){throw new AssertionError("Unrelated wallet fixture must not execute");}}'
+    install_list_contracts(f, modern)
     return f
+
+
+def install_list_contracts(f, modern):
+    task = 'com/tencent/mm/plugin/taskbar/ui/'
+    conversation = 'com/tencent/mm/ui/conversation/'
+    f[task + 'r.java'] = 'package com.tencent.mm.plugin.taskbar.ui; public interface r {}'
+    f[task + 'b0.java'] = 'package com.tencent.mm.plugin.taskbar.ui; public class b0 implements r {public int n;}'
+    regular = conversation + 'ConversationListView.java'
+    recycler = conversation + 'recycler/ConversationRecyclerView.java'
+    f[regular] = f[regular].replace('ui.s i;', 'ui.s i; public int s; public boolean x; public com.tencent.mm.plugin.taskbar.ui.r m;')
+    fields = ('Z2', 'w2', 'e3', 'a3') if modern else ('Y2', 'v2', 'd3', 'Z2')
+    f[recycler] = f[recycler].replace('ui.s Y2;', 'ui.s %s; public int %s; public boolean %s; public com.tencent.mm.plugin.taskbar.ui.r %s;' % fields)
+    if not modern:
+        return
+    for key in (regular, recycler):
+        f[key] = f[key].replace('void o()', 'void m()').replace('void q(int a,int b)', 'void p(int a,int b)')
+    f[recycler] = f[recycler].replace('void y1()', 'void x1()').replace('void u1()', 'void t1()')
+    f[task + 'TaskBarContainer.java'] = (f[task + 'TaskBarContainer.java'].replace('void q(int', 'void s(int')
+                                         .replace('0x7f0a047a', '0x7f0a046e').replace('0x7f0a1620', '0x7f0a163a'))
+    f[task + 'TaskBarBottomView.java'] = f[task + 'TaskBarBottomView.java'].replace('0x7f0a0478', '0x7f0a046c')
+    f['cp5/a1.java'] = 'package cp5; public class a1 {public void U2(){}}'
+    f['ip5/v.java'] = 'package ip5; public class v {public void U2(){}}'
+    f['cp5/n0.java'] = 'package cp5; public class n0 {}'
+    f['cp5/o0.java'] = 'package cp5; public class o0 {}'
+    f['cp5/a0.java'] = 'package cp5; public class a0 {public com.tencent.mm.storage.l4 d;}'
+    f['cp5/e.java'] = 'package cp5; public class e {public o0 g(n0 value){return new o0();}public boolean l(a0 row){return true;}}'
+    f['cp5/z.java'] = 'package cp5; public class z extends e {}'
+    f['ip5/l.java'] = 'package ip5; public class l extends cp5.e {}'
+    f['com/tencent/mm/storage/l4.java'] = 'package com.tencent.mm.storage; public class l4 {public String field_username,field_parentRef;public int field_unReadCount;}'
+    for key in ('jo5/m0.java', 'jo5/n0.java', 'jo5/e.java', 'jo5/y.java', 'jo5/z.java', 'po5/l.java'):
+        del f[key]

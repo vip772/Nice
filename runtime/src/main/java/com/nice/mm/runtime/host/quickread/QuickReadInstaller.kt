@@ -5,6 +5,7 @@ import android.app.Application
 import android.os.Bundle
 import android.widget.Toast
 import com.nice.mm.core.feature.FeatureContext
+import com.nice.mm.core.host.HostCapability
 import com.nice.mm.core.host.HostNotReadyException
 import com.nice.mm.runtime.host.HostDomains
 import com.nice.mm.runtime.host.HostEnvironment
@@ -15,6 +16,8 @@ object QuickReadInstaller {
     @JvmStatic
     fun install(feature: FeatureContext, application: Application) {
         HostEnvironment.requireWorker()
+        feature.requireHostCapability(HostCapability.QUICK_READ)
+        feature.requireHostCapability(HostCapability.DIRECTORY)
         val directory = feature.capability(HostDomains.DIRECTORY).get()
         val operation = QuickReadOperation(feature, directory, application.classLoader)
         val running = AtomicBoolean()

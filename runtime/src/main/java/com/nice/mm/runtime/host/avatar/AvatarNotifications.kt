@@ -1,6 +1,5 @@
 package com.nice.mm.runtime.host.avatar
 
-import android.app.Application
 import android.app.Notification
 import android.app.NotificationManager
 import android.graphics.Bitmap
@@ -13,7 +12,6 @@ import java.lang.reflect.Modifier
 /** Avatar-only identity adaptation; native posting, ordering, cancellation and exceptions stay synchronous. */
 internal class AvatarNotifications(
     private val feature: FeatureContext,
-    private val application: Application,
     private val entries: Map<String, String>,
     private val images: AvatarImageOwner
 ) : AutoCloseable {
@@ -23,22 +21,20 @@ internal class AvatarNotifications(
     private val largeIcon = Notification::class.java.getDeclaredField("mLargeIcon").apply { isAccessible = true }
 
     fun install(targets: AvatarTargets) {
-        val loader = application.classLoader
-        val item = Class.forName("com.tencent.mm.booter.notification.NotificationItem", false, loader)
-        val talker = item.getDeclaredField("h").apply { check(type == String::class.java); isAccessible = true }
-        val notice = item.getDeclaredField("f").apply { check(type == Notification::class.java); isAccessible = true }
-        feature.modify(targets.notificationItem()) { call ->
+        val postItem = targets.notificationItem()
+        val item = postItem.declaringClass
+        val talker = item.getDeclaredField("h").apply { check(type == String::class.java && !Modifier.isStatic(modifiers)); isAccessible = true }
+        val notice = item.getDeclaredField("f").apply { check(type == Notification::class.java && !Modifier.isStatic(modifiers)); isAccessible = true }
+        val builder = targets.notificationBuilder()
+        val payloadTalker = builder.parameterTypes.single().getDeclaredField("o").apply {
+            check(type == String::class.java && !Modifier.isStatic(modifiers)); isAccessible = true
+        }
+        feature.modify(postItem) { call ->
             if (active()) runCatching {
                 mark(notice.get(call.receiver()) as? Notification, talker.get(call.receiver()) as? String)
             }.onFailure(feature::report)
             call.proceed()
         }
-        val payload = Class.forName("tm.a", false, loader)
-        val payloadTalker = payload.getDeclaredField("o").apply { check(type == String::class.java); isAccessible = true }
-        val builder = Class.forName("com.tencent.mm.booter.notification.e0", false, loader)
-            .getDeclaredMethod("b", payload).apply {
-                check(returnType == Notification::class.java && !Modifier.isStatic(modifiers)); isAccessible = true
-            }
         feature.modify(builder) { call ->
             val result = call.proceed()
             if (active()) runCatching {

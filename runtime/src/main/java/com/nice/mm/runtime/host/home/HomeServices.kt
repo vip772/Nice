@@ -10,6 +10,7 @@ import com.nice.mm.core.lifecycle.SharedTasks
 import com.nice.mm.core.lifecycle.BudgetCache
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.HomeExtensionSettings as S
+import com.nice.mm.core.host.HostCapability
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.runtime.config.ConfigStore
 import com.nice.mm.runtime.host.HostDomains
@@ -261,6 +262,8 @@ class HomeServices private constructor(internal val feature: FeatureContext, int
         internal val currentWork = ThreadLocal<HomeServices>()
         @JvmStatic fun install(context: FeatureContext, application: Application) {
             HostEnvironment.requireWorker()
+            context.requireHostCapability(HostCapability.HOME_EXTENSION)
+            context.requireHostCapability(HostCapability.DIRECTORY)
             check(active == null) { "Previous homepage resources still owned" }
             val services = HomeServices(context, application)
             context.own(services)

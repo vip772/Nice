@@ -1353,14 +1353,21 @@ public final class HostDirectory implements AutoCloseable {
             throw new IllegalArgumentException("Analysis group identity");
         return displayName(talker);
     }
+    /** The host selects one current partition per room. Only the identifier is interpolated. */
+    private static String analysisTable(String partition) {
+        if (partition == null || partition.length() > 128 || !partition.matches("[A-Za-z_][A-Za-z_0-9]*"))
+            throw new IllegalArgumentException("Invalid analysis partition");
+        return "\"" + partition + "\"";
+    }
     /** One bounded aggregate query for the report header. */
-    public java.util.Map<String, Object> analysisSummary(String talker, long start, long end, String self) throws Exception {
+    public java.util.Map<String, Object> analysisSummary(String talker, long start, long end, String self, String partition) throws Exception {
         validateAnalysisRequest(talker, start, end, self);
         HostEnvironment.requireWorker();
+        String table = analysisTable(partition);
         Object db = databaseIdentity();
         String sender = "CASE WHEN isSend=1 THEN ? WHEN instr(content, ':'||char(10))>0 THEN substr(content,1,instr(content,':'||char(10))-1) WHEN instr(content,':')>0 THEN substr(content,1,instr(content,':')-1) ELSE NULL END";
-        String sql = "SELECT (SELECT COUNT(*) FROM message WHERE talker=?) AS historyTotal,"
-                + "COUNT(*) AS periodTotal,COUNT(DISTINCT " + sender + ") AS speakers FROM message "
+        String sql = "SELECT (SELECT COUNT(*) FROM " + table + " WHERE talker=?) AS historyTotal,"
+                + "COUNT(*) AS periodTotal,COUNT(DISTINCT " + sender + ") AS speakers FROM " + table + " "
                 + "WHERE talker=? AND type NOT IN (10000) AND createTime>=? AND createTime<=?";
         try (Cursor cursor = (Cursor) HostReflection.invoke(query, db, sql,
                 new String[]{talker, self, talker, Long.toString(start), Long.toString(end)})) {
@@ -1374,14 +1381,15 @@ public final class HostDirectory implements AutoCloseable {
         }
     }
     /** Top 50 ranked message senders, with identities and counts only. */
-    public List<java.util.Map<String, Object>> analysisRanking(String talker, long start, long end, String self) throws Exception {
+    public List<java.util.Map<String, Object>> analysisRanking(String talker, long start, long end, String self, String partition) throws Exception {
         validateAnalysisRequest(talker, start, end, self);
         HostEnvironment.requireWorker();
+        String table = analysisTable(partition);
         Object db = databaseIdentity();
         String sender = "CASE WHEN isSend=1 THEN ? WHEN instr(content, ':'||char(10))>0 " +
                 "THEN substr(content,1,instr(content,':'||char(10))-1) " +
                 "WHEN instr(content,':')>0 THEN substr(content,1,instr(content,':')-1) ELSE NULL END";
-        String sql = "SELECT " + sender + " AS sender,COUNT(*) AS cnt FROM message " +
+        String sql = "SELECT " + sender + " AS sender,COUNT(*) AS cnt FROM " + table + " " +
                 "WHERE talker=? AND type NOT IN (10000) AND createTime>=? AND createTime<=? " +
                 "GROUP BY sender ORDER BY cnt DESC LIMIT 50";
         java.util.ArrayList<java.util.Map<String, Object>> rows = new java.util.ArrayList<>();
@@ -1399,12 +1407,13 @@ public final class HostDirectory implements AutoCloseable {
         return List.copyOf(rows);
     }
     /** Bounded rows for frequency/activity calculations; content never exceeds 4096 chars per row. */
-    public List<java.util.Map<String, Object>> analysisMessages(String talker, long start, long end, int limit) throws Exception {
+    public List<java.util.Map<String, Object>> analysisMessages(String talker, long start, long end, int limit, String partition) throws Exception {
         validateAnalysisRequest(talker, start, end, "");
         HostEnvironment.requireWorker();
         if (limit < 1 || limit > 1500) throw new IllegalArgumentException("Analysis row limit");
+        String table = analysisTable(partition);
         Object db = databaseIdentity();
-        String sql = "SELECT substr(content,1,4097) AS content,type,createTime,isSend FROM message " +
+        String sql = "SELECT substr(content,1,4097) AS content,type,createTime,isSend FROM " + table + " " +
                 "WHERE talker=? AND type=1 AND createTime>=? AND createTime<=? " +
                 "ORDER BY createTime DESC LIMIT " + limit;
         java.util.ArrayList<java.util.Map<String, Object>> rows = new java.util.ArrayList<>();

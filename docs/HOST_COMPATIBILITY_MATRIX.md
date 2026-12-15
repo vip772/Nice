@@ -1,10 +1,10 @@
 # 宿主档案与能力兼容矩阵
 
-**主进程准入：微信 8.0.78（3180）66/66，8.0.80（3220）32/66，未知档案 0/66。** 这里统计注册器允许尝试安装的功能 ID，不是已开启数、安装成功数或实机验收数。8.0.80 仍有 34 项被阻止；已有部分适配代码的项目也按实际门禁计数。
+**主进程准入为微信 8.0.78（3180）66/66，8.0.80（3220）66/66，未知档案 0/66。** 这里按注册器允许尝试安装的功能 ID 计数。实际开启、成功安装和实机验收分别统计。3220 从双入口阶段的 32 项，经首批 47 项增至 66 项。
 
 微信设置中的「Nice」是常规入口，不占功能 ID；首页「＋」菜单中的「Nice」是独立的 `quick_settings`，计入上述 66 项。两版都声明这两个入口所需的能力。入口可准入不代表每个设置页对应的业务都能运行。
 
-本表对应 `dev2` 的双入口阶段，基于 `7999b50e6d8112aaf9c7d1087f4a90d4562fd58e` 之后的工作树。第 1–4 节是当前状态，第 4.1 节为唯一逐 ID 表；第 5–6 节只保留历史证据。早期[源码盘点](HOST_ADAPTATION_INVENTORY.md)说明迁移起点，分阶段命令和验收范围见[阶段审查](evidence/wechat-8080-20261214/REVIEW.md)。
+本表对应 `dev2@b43f147b` 之后的工作树。第 1–4 节是当前状态，第 4.1 节为唯一逐 ID 表；第 5–6 节只保留历史证据。见[源码盘点](HOST_ADAPTATION_INVENTORY.md)、[双入口阶段](evidence/wechat-8080-20261214/REVIEW.md)和[本轮证据](evidence/wechat-8080-next/REVIEW.md)。
 
 ## 1. 状态和证据等级
 
@@ -18,7 +18,7 @@
 | D | 指定设备、版本、配置和场景的 ART、业务或显示交互验收 | 不覆盖其他配置、组合和长期性能 |
 | P | 同设备、宿主、刷新率、操作条件下至少 60 分钟的量化性能证据 | 不自动覆盖其他版本或设备 |
 
-第 2–4 节的结论以 **S** 为限。专项记录分别覆盖[聊天显示](evidence/wechat-8080-20261214/CHAT_DISPLAY.md)、[消息详情](evidence/wechat-8080-20261214/MESSAGE_DETAILS.md)、[输入与编辑](evidence/wechat-8080-20261214/CHAT_RECORDS.md)、[朋友圈防撤回](evidence/wechat-8080-20261214/SNS_RECALL.md)及[悬浮三项](evidence/wechat8080-independent/FLOATING.md)。这些回执只适用于各自的源码快照和场景，未在本次文档核对中重跑。临时注入能力、替换需求或合成宿主的专项不改变生产准入；旧版或旧轮次通过不转记为当前 A/D/P。
+第 2–4 节的结论以 **S** 为限。[本轮专项索引](evidence/wechat-8080-next/REVIEW.md)分列正式清单、候选试验、JVM 与编译结果。较早的[聊天显示](evidence/wechat-8080-20261214/CHAT_DISPLAY.md)、[消息详情](evidence/wechat-8080-20261214/MESSAGE_DETAILS.md)、[输入与编辑](evidence/wechat-8080-20261214/CHAT_RECORDS.md)、[朋友圈防撤回](evidence/wechat-8080-20261214/SNS_RECALL.md)及[悬浮三项](evidence/wechat8080-independent/FLOATING.md)只适用于各自的源码快照和场景。旧轮次通过不转记为当前 A/D/P。
 
 ## 2. 档案识别范围
 
@@ -26,8 +26,8 @@
 
 | 档案 | 具体构建条件 | 主进程能力数 | 主进程功能准入 / 阻止 |
 | --- | --- | ---: | ---: |
-| V8078_3180 | versionCode=3180；APK 280614450 B；ZIP 15937 项；17 个 DEX；选择器不另限 versionName | 41 | 66 / 0 |
-| V8080_3220 | versionCode=3220 且 versionName=8.0.80；APK 286320088 B；ZIP 15664 项；18 个 DEX | 34 | 32 / 34 |
+| V8078_3180 | versionCode=3180；APK 280614450 B；ZIP 15937 项；17 个 DEX；选择器不另限 versionName | 69 | 66 / 0 |
+| V8080_3220 | versionCode=3220 且 versionName=8.0.80；APK 286320088 B；ZIP 15664 项；18 个 DEX | 68 | 66 / 0 |
 | UNKNOWN | 未登记包或构建、清单不符、多 split、加载器来源未核实，或运行时身份失效 | 0 | 0 / 66 |
 
 ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`requireCurrent` 复验包、进程、版本、更新时间、文件路径/大小/mtime 及加载器与元素身份；缓存复用不重读 ZIP。同大小和 mtime 的原地替换、同一 DexFile 内重定义、任意补丁组合及真实 ART 隐藏接口行为不在此证明范围。`RuntimeServices.hostEnvironment()` 在身份缺失或失效时返回 UNKNOWN 环境。
@@ -40,12 +40,40 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 
 | 能力 | 8078 | 8080 | 消费者或用途 |
 | --- | --- | --- | --- |
-| LEGACY_CONTRACTS | 有 | 无 | 尚需旧版固定签名、资源或对象协议的 32 项；不是通用兼容开关 |
+| LEGACY_CONTRACTS | 有 | 无 | 仅保留在 3180，当前 66 项均未声明此依赖 |
 | DIRECTORY | 有 | 有 | `HostLocators.directory` → `HostDirectory`；31 项声明需要目录，限主进程 |
 | DEX | 有 | 有 | `DexLocator`、冷查询和备用定位；23 项声明需要，命中候选不等于业务适配 |
-| HOME_BAR_RENDER | 有 | 无 | `floating_home_bar` 的图形资源域 |
-| GAME_EMOJI_SEND | 有 | 有 | `game_emoji_result`、`mention_extension`；后者另需旧合同 |
+| HOME_BAR_RENDER | 有 | 有 | `floating_home_bar` 的图形资源域 |
+| GAME_EMOJI_SEND | 有 | 有 | `game_emoji_result`、`mention_extension`，后者另需艾特专用能力 |
 | AUTO_ORIGINAL_IMAGE | 有 | 有 | `auto_original_image`，不涵盖自动合并或查看原图 |
+| HALF_SCREEN_ALBUM | 有 | 有 | `half_screen_album` |
+| AUTO_MERGE | 有 | 有 | `auto_merge` |
+| AUTO_VIEW_ORIGINAL | 有 | 有 | `auto_view_original` |
+| ROUND_AVATAR | 有 | 有 | `round_avatar` |
+| CUSTOM_FRIEND_AVATAR | 有 | 有 | `custom_friend_avatar` |
+| HOME_EXTENSION | 有 | 有 | `home_extension` |
+| HOME_SIDE_PANEL | 有 | 有 | `home_side_panel` |
+| MESSAGE_MENU_GRID | 有 | 有 | `message_menu_grid` |
+| QUICK_READ | 有 | 有 | `quick_read`，不控制通知已读按钮 |
+| CUSTOM_NOTIFICATION | 有 | 有 | `custom_notification` 及设置请求 20 的通知范围和 24 |
+| PINNED_GROUPS | 有 | 有 | `pinned_groups` 及设置请求 23 |
+| CHAT_TOOLBAR | 有 | 有 | `chat_toolbar` |
+| FRIEND_DIRECT | 有 | 有 | `friend_direct`，独立于群统计 |
+| MEMBER_TITLE | 有 | 有 | `member_title`，独立于昵称宽度 |
+| REAL_NAME_TAIL | 有 | 有 | `real_name_tail`，与资料页扩展分别持有请求 |
+| CONVERSATION_ANALYSIS | 有 | 有 | `conversation_analysis` |
+| MESSAGE_FORWARD | 有 | 有 | `message_forward` 四个来源共用一个 ID |
+| SWIPE_QUOTE | 有 | 有 | `swipe_quote` |
+| MENTION_EXTENSION | 有 | 有 | `mention_extension` |
+| ANTI_RECALL | 有 | 有 | `anti_recall`，仅聊天消息 |
+| SCRIPT_PLUGINS | 有 | 有 | `script_plugins` 及设置请求 22 |
+| SNS_FAKE_LIKE | 有 | 有 | `sns_fake_like` |
+| SNS_FAKE_COMMENT | 有 | 有 | `sns_fake_comment` |
+| SNS_FAKE_FORWARD | 有 | 有 | `sns_fake_forward` |
+| VOICE_PREVIEW | 有 | 有 | `voice_preview` |
+| VOICE_PLAYBACK_TAKEOVER | 有 | 有 | `voice_playback_takeover` |
+| MULTI_VOICE_FORWARD | 有 | 有 | `multi_voice_forward` |
+| MULTI_VOICE_MERGE | 有 | 有 | `multi_voice_merge` |
 | FAKE_VOICE_DURATION | 有 | 有 | `fake_voice_duration` |
 | FAKE_SCAN_CAMERA | 有 | 有 | `fake_scan_camera` |
 | DISABLE_HOT_UPDATE | 有 | 有 | `disable_hot_update` |
@@ -68,7 +96,7 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 | DPI_ADJUST | 有 | 有 | `dpi_adjust` |
 | HOME_CAPSULE_LIST | 有 | 有 | `home_capsule_list` |
 | HOME_TEXT_COLOR | 有 | 有 | `home_text_color` |
-| FOUR_PAGE_IMMERSIVE | 有 | 无 | `four_page_immersive`，仍需旧合同 |
+| FOUR_PAGE_IMMERSIVE | 有 | 有 | `four_page_immersive` |
 | FLOATING_CHAT_HEADER | 有 | 有 | `floating_chat_header` |
 | FLOATING_CHAT_FOOTER | 有 | 有 | `floating_chat_footer` |
 | FLOATING_GROUP_STATISTICS | 有 | 有 | `floating_group_statistics`，不授予好友直达 |
@@ -77,10 +105,10 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 | MESSAGE_DETAILS | 有 | 有 | `message_details` |
 | INPUT_HINT | 有 | 有 | `input_hint` |
 | EDIT_MESSAGE | 有 | 有 | `edit_message` |
-| VOICE_TO_TEXT | 有 | 无 | `voice_to_text`；8080 有适配分支，未发布能力 |
-| PAYMENT_AUTO_REDPACKET | 有 | 无 | `auto_redpacket`，仍需旧合同 |
-| PAYMENT_AUTO_TRANSFER | 有 | 无 | `auto_transfer`，仍需旧合同 |
-| MONET_COLORS | 有 | 无 | `monet_color`；不由首页文字颜色或沉浸授权 |
+| VOICE_TO_TEXT | 有 | 有 | `voice_to_text` |
+| PAYMENT_AUTO_REDPACKET | 有 | 有 | `auto_redpacket` |
+| PAYMENT_AUTO_TRANSFER | 有 | 有 | `auto_transfer` 及设置请求 21 |
+| MONET_COLORS | 有 | 有 | `monet_color`；不由首页文字颜色或沉浸授权 |
 
 `HostCapability` 声明的是兼容条件，`HostCapabilities` / `CapabilityKey<T>` 管的是资源租约。清单发布不提前创建目录、DEX 或图形服务；`FeatureContext.requireHostCapability` 也不能代替按需租约、预算和释放。表中的需求次数按 ID 计，不代表实际持有量。
 
@@ -88,100 +116,101 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 
 - **微信设置 → Nice**：`HostRuntime.prepareSettingsEntry` 按 `SETTINGS_ENTRY` 准备会话，`installSettingsEntry` 再装原生条目。它由主进程独立管理，不是第 67 个 `FeatureDefinition`，不要求加号菜单、强停开关或预先取得 `DIRECTORY`。原生条目安装失败时回滚已取得的 Hook，保留已准备好的直接打开通道。
 - **首页「＋」 → Nice**：`quick_settings` 默认开启，显式关闭值保留。它同时要求 `QUICK_TERMINATE_MENU` 和 `SETTINGS_ENTRY`，由 `QuickSettingsFeature` 调用 `QuickTerminateMenu.installSettings`。只有设置会话就绪才添加该行，点击时调用 `SettingsEntry.openSettings()`；关闭只撤去自己的快捷项，不关闭常规入口。
-- `quick_terminate` 只要求菜单能力，默认关闭。`SharedPlusMenuTargets` 对 8078 保留强停、快捷设置、插件三个所有者；8080 仅放行前两者的受审菜单目标，插件仍被注册器拒绝。两项分别拥有自己的菜单行、配置和清理责任；普通菜单点击不应被接管。
+- `quick_terminate` 只要求菜单能力，默认关闭。`SharedPlusMenuTargets` 在双版按精确目标接纳强停、快捷设置和插件。三方分别持有菜单行、配置和清理责任，普通菜单点击直通。
 
-**8080 设置页的操作边界：** 根设置和刷新不要求旧合同。普通联系人目录由 `DIRECTORY` 单独控制，实际查询时才打开；通知专用扩展目录、转账账户、置顶分组选择、通知群成员和插件管理请求仍拒绝。`settingsResources` 的独立上限为 7 槽：两版各有会话所有者、普通联系人通道和 4 个原生 Hook，8078 另有分组选择通道。按当前清单正常装齐分别为 8078 的 7 槽、8080 的 6 槽，不计入 `quick_settings` 的业务预算。
+**设置请求与资源。** 根设置和刷新不要求旧合同。请求 20 的普通目录只需 `DIRECTORY`，21 另需 `PAYMENT_AUTO_TRANSFER`，23 另需 `PINNED_GROUPS`，20 的通知范围与 24 另需 `DEX + CUSTOM_NOTIFICATION`。22 独立要求 `SCRIPT_PLUGINS`。两版均按能力分派。会话所有者管理账户、成员和插件通道，普通目录和置顶分组各自占槽，另有四个原生 Hook。两版装齐均占 `settingsResources` 的 7/7，独立于 `quick_settings` 的业务预算。
 
 ### 3.2 共享目标不等于整项放行
 
-- **游戏与艾特**：8078 保留 `GameEmojiAdapter` 的公开实例方法 `com.tencent.mm.feature.emoji.b0.sj(String, EmojiInfo, storage.e9, MsgIdTalker, p95.d, int):void` 和游戏侧 12 个字段。8080 改用 `GameEmojiDispatch` 的路由前入口 `i82.h.Y(String, EmojiInfo, storage.f9, MsgIdTalker, ga5.d, int):boolean`，延迟选择后按原分支续接；不能只凭旧候选 `Vj` 授权。`SharedGameEmojiTargets` 只接受游戏和艾特两类所有者的精确目标；8080 艾特仍缺 `LEGACY_CONTRACTS`。
-- **聊天绑定**：8080 的行、完整和增量绑定已由聊天显示与详情路径使用。`RecallRendering` 有行显示适配，不等于聊天防撤回整项准入。群成员历史记录走独立资料/聊天观察，不因该功能获准而扩大共享聊天绑定的所有者范围。
-- **支付与沉浸**：`AutoRedPacketFeature`、`AutoTransferFeature` 和沉浸运行时检查的三项专用能力，已在 8078 清单及相应功能需求中列出，原 `LEGACY_CONTRACTS` 仍保留。8080 的部分网络、发送、资源或页面适配不等于这些功能的安装条件齐全。
+- **游戏与艾特**。8078 保留 `GameEmojiAdapter` 的 `com.tencent.mm.feature.emoji.b0.sj(String, EmojiInfo, storage.e9, MsgIdTalker, p95.d, int):void`。8080 使用路由前入口 `i82.h.Y(String, EmojiInfo, storage.f9, MsgIdTalker, ga5.d, int):boolean`，延迟选择后按返回结果续接。`SharedGameEmojiTargets` 只接受游戏和艾特两类所有者的精确目标。
+- **消息写入**。`message_insert_sharing` 在每个档案只占一个物理目标。艾特在外层修改，插件在原生调用成功后观察。短路或原生抛错均不通知插件。两者独立订阅并分别计费。
+- **聊天绑定**。详情可使用行、完整和增量绑定。聊天撤回、气泡与时间只共享行绑定。艾特、快捷引用复读只共享完整绑定。文字颜色使用完整和增量绑定。群成员历史记录走独立资料和聊天观察。
+- **支付与沉浸**：两版均按专用能力放行。两项支付的离线安装与视频清理回归不代表实际交易；沉浸的独立安装和共享回调不代表全部相邻功能或实机绘制通过。
 
 ## 4. 全部功能需求映射与门禁
 
 `FeatureDefinitions.all()` 将 `requirementsFor(id)` 绑定到每个定义；`RuntimeFeatures.register` 要求安装器键集合与定义完全一致，先注册 DPI 和首页悬浮底栏，再按其余定义顺序注册。下表按**定义顺序**排列。普通设置入口、旧备份键 `chat_voice_save.enabled` 和没有独立定义的子开关均不另计。
 
-生产路径为 `HostRuntime.refresh` → `FeatureRegistry.apply(config, environment)`。在主进程、已识别档案和已声明需求的前提下，**必需集合是该档案发布集合的子集**才记 `ALLOW`，否则 `BLOCK`。旧 `apply(config, long)` 仅用于历史夹具，不参与计算。`legacy(id, ...)` 除显式实参外还会补上 `LEGACY_CONTRACTS` 和按 ID 登记的 DEX、目录或底栏域，不能只读 switch 的实参。
+生产路径为 `HostRuntime.refresh` → `FeatureRegistry.apply(config, environment)`。在主进程、已识别档案和已声明需求的前提下，**必需集合是该档案发布集合的子集**才记 `ALLOW`，否则 `BLOCK`。旧 `apply(config, long)` 仅用于历史夹具，不参与计算。原来七项依赖旧合同的功能现各有专用能力，目录与 DEX 条件仍逐项保留。
 
 `ALLOW` 不等于 `ENABLED`：还要看 `requiresInstallation(config)`、身份是否仍有效、安装器实际解析、账号就绪、资源与清理结果。工具栏的基础安装、朋友圈本地记录恢复也不能简单按可见开关推算。当前 66 项均为 required；框架允许的 optional 缺失降级 `PARTIAL` 不用于把本表的 `BLOCK` 改成部分准入。状态由 `featureStatuses().runtimeState()` 区分，不删除被拒绝项的配置或备份。
 
 ### 4.1 双版本主进程 66 项逐 ID 准入、适配与缺口
 
-两版使用同一套需求，差异来自第 3 节清单。下表最后一列只解释 **8080**。`L` 指缺少 `LEGACY_CONTRACTS`；另有缺项的行一并写明。`BLOCK` 行提到的已有适配是保留的局部工作，不是可执行整项或已通过专项的声明。
+两版使用同一套需求，差异来自第 3 节清单。下表最后一列只解释 **8080** 的适配范围。设备上的实际表现仍待验收。
 
 | 功能 ID | 必需能力（两版相同） | 8078 | 8080 | 8080 适配范围或未完成原因 |
 | --- | --- | --- | --- | --- |
 | home_capsule_list | HOME_CAPSULE_LIST | ALLOW | ALLOW | 已区分会话列表绑定、行资源、分组数据源和置顶字段；回收与分组边缘待实机。 |
 | disable_hot_update | DEX, DISABLE_HOT_UPDATE | ALLOW | ALLOW | 独立适配响应消费、更新应用、手动应用和旧服务四条路径。 |
-| multi_voice_forward | DIRECTORY, LEGACY_CONTRACTS | ALLOW | BLOCK | L；已有多选定位工作，语音逐条转发的菜单、消息身份与发送回执仍需整链核验。 |
-| multi_voice_merge | DIRECTORY, LEGACY_CONTRACTS | ALLOW | BLOCK | L；多选入口不能代替语音合并、编解码、保存与失败清理合同。 |
-| voice_to_text | DIRECTORY, VOICE_TO_TEXT | ALLOW | BLOCK | 缺 VOICE_TO_TEXT；已有新版消息绑定、账号和原生转换分支，目录可用不等于转换功能已发布。 |
-| voice_preview | DIRECTORY, LEGACY_CONTRACTS | ALLOW | BLOCK | L；仍需核长按菜单、语音文件、播放器及转发操作的衔接。 |
-| voice_playback_takeover | DIRECTORY, LEGACY_CONTRACTS | ALLOW | BLOCK | L；轻点播放入口、原生播放状态与退出恢复仍需核验。 |
+| multi_voice_forward | DIRECTORY, MULTI_VOICE_FORWARD | ALLOW | ALLOW | 按当前多选列表和菜单对象核验全语音选择，显式确认后逐条处理。 |
+| multi_voice_merge | DIRECTORY, MULTI_VOICE_MERGE | ALLOW | ALLOW | 至少两条语音，保留选择顺序和独立保存、转发及关闭路径。 |
+| voice_to_text | DIRECTORY, VOICE_TO_TEXT | ALLOW | ALLOW | 按档案选择消息绑定和转换入口，校验名单、账号及行回收。 |
+| voice_preview | DIRECTORY, VOICE_PREVIEW | ALLOW | ALLOW | 长按按新版行标签取消息，校验账号、原文件与只读回退路径。 |
+| voice_playback_takeover | DIRECTORY, VOICE_PLAYBACK_TAKEOVER | ALLOW | ALLOW | 单独接入收发两类轻点入口，窗口未接管时保留原生行为。 |
 | fake_voice_duration | DEX, FAKE_VOICE_DURATION | ALLOW | ALLOW | 录音器独立锚点和时长 getter；不代表延长原生录音计时。 |
 | fake_scan_camera | DEX, FAKE_SCAN_CAMERA | ALLOW | ALLOW | 已改为新版 QBar 精确处理方法校验；真实来源与场景效果待实机。 |
 | dpi_adjust | DPI_ADJUST | ALLOW | ALLOW | 分档案选择密度、资源、小程序窗口、内核和图标目标；重启及子进程另验。 |
-| half_screen_album | LEGACY_CONTRACTS | ALLOW | BLOCK | L；半屏容器、选择器跳转和窗口恢复不能借用原图合同。 |
-| message_menu_grid | LEGACY_CONTRACTS | ALLOW | BLOCK | L；菜单创建共享不覆盖列行布局、滚动和复用恢复。 |
+| half_screen_album | HALF_SCREEN_ALBUM | ALLOW | ALLOW | 聊天选择器、回传登记与半屏高度分档案处理。 |
+| message_menu_grid | MESSAGE_MENU_GRID | ALLOW | ALLOW | 创建、布局与点击分档案解析，保留原菜单项身份。 |
 | me_entry_visibility | ENTRY_VISIBILITY | ALLOW | ALLOW | 按开关解析「我」、语音入口和电脑登录状态；新版区分输入区方法与图标。 |
-| custom_notification | DEX, DIRECTORY, LEGACY_CONTRACTS | ALLOW | BLOCK | L；目录已提供，消息观察和快捷回复仍有旧合同检查，通知与头像回退另需验证。 |
+| custom_notification | DEX, DIRECTORY, CUSTOM_NOTIFICATION | ALLOW | ALLOW | 新消息、免打扰、名单、原生通知与头像共享按档案接入，补齐并发取消。 |
 | input_hint | DIRECTORY, INPUT_HINT | ALLOW | ALLOW | 新版输入包装对象、提示恢复与发送统计；不依赖消息编辑开关。 |
 | edit_message | DIRECTORY, EDIT_MESSAGE | ALLOW | ALLOW | 新版菜单、分表、正文条件更新、完整行解码和通知；真实数据写入效果待验。 |
-| round_avatar | DEX, LEGACY_CONTRACTS | ALLOW | BLOCK | L；头像形状、通知回退目标与恢复责任仍需迁移。 |
-| custom_friend_avatar | DEX, DIRECTORY, LEGACY_CONTRACTS | ALLOW | BLOCK | L；头像和通知的共享目标、文件及图像恢复尚无整项合同。 |
+| round_avatar | DEX, ROUND_AVATAR | ALLOW | ALLOW | 按档案解析半径与重绑，独立恢复通知图标。 |
+| custom_friend_avatar | DEX, DIRECTORY, CUSTOM_FRIEND_AVATAR | ALLOW | ALLOW | 分离头像身份、菜单及通知回退，冷缓存保持原图。 |
 | message_bubble | DEX, MESSAGE_BUBBLE | ALLOW | ALLOW | 已接入新版聊天行绑定、消息模型、气泡资源及复用恢复。 |
 | home_text_color | HOME_TEXT_COLOR | ALLOW | ALLOW | 已区分会话绑定、列表项和页面工厂；首页各页文字及恢复待实机。 |
 | message_text_color | DEX, MESSAGE_TEXT_COLOR | ALLOW | ALLOW | 已接入完整和增量绑定、消息读取及微信独立深色状态。 |
-| floating_home_bar | DEX, HOME_BAR_RENDER, LEGACY_CONTRACTS | ALLOW | BLOCK | L，另缺 HOME_BAR_RENDER；导航、列表滚动、图形资源与恢复不能由聊天悬浮替代。 |
+| floating_home_bar | DEX, HOME_BAR_RENDER | ALLOW | ALLOW | 首页导航、列表滚动与窗口资源按档案处理。 |
 | chat_time_style | DEX, CHAT_TIME_STYLE | ALLOW | ALLOW | 新版行绑定、时间控件与消息时间字段；复用时恢复原样。 |
-| monet_color | MONET_COLORS | ALLOW | BLOCK | 缺 MONET_COLORS；主题和调色仍有旧合同分支，控件角色与跨窗口恢复需另验。 |
+| monet_color | MONET_COLORS | ALLOW | ALLOW | 按档案映射资源；冷配置和热更新使用同一独立能力。 |
 | floating_group_statistics | DIRECTORY, FLOATING_GROUP_STATISTICS | ALLOW | ALLOW | 已区分群统计查询、账号、存储和显示归属；不连带放行好友直达。 |
-| friend_direct | DIRECTORY, LEGACY_CONTRACTS | ALLOW | BLOCK | L；快捷回复发送仍检旧合同，成员、表情、相册回传及私聊导航需独立核验。 |
+| friend_direct | DIRECTORY, FRIEND_DIRECT | ALLOW | ALLOW | 按账号和数据库绑定成员与聊天窗口，表情、相册及私聊回传仍需手动确认。 |
 | floating_chat_header | DEX, FLOATING_CHAT_HEADER | ALLOW | ALLOW | 已按档案区分标题、公告、提示折叠和进入聊天的原生目标。 |
 | floating_chat_footer | DEX, FLOATING_CHAT_FOOTER | ALLOW | ALLOW | 已按档案区分面板切换、键盘滚动、拖动和背景恢复目标。 |
 | sns_anti_recall | SNS_ANTI_RECALL | ALLOW | ALLOW | 朋友圈动态与评论的回包、成功写入和列表刷新路径；真实服务器与显示待验。 |
 | sns_card | SNS_CARD | ALLOW | ALLOW | Improve 列表、条目、作者、位置和行绑定已分档案；连续卡片显示待验。 |
-| sns_fake_like | DIRECTORY, LEGACY_CONTRACTS | ALLOW | BLOCK | L；已有互动存储与账号适配，菜单、点赞记录和共享更新仍需整体验证。 |
-| sns_fake_comment | DIRECTORY, LEGACY_CONTRACTS | ALLOW | BLOCK | L；已有互动节点及存储分支，评论保护、菜单与清理未形成整项准入。 |
-| sns_fake_forward | DIRECTORY, LEGACY_CONTRACTS | ALLOW | BLOCK | L；已有本地动态查询、插入等分支，转发菜单、媒体与恢复仍需核验。 |
-| pinned_groups | DIRECTORY, LEGACY_CONTRACTS | ALLOW | BLOCK | L；横栏仍检查旧合同，列表筛选、触摸和数据库读写观察需联验。 |
-| home_side_panel | DEX, DIRECTORY, LEGACY_CONTRACTS | ALLOW | BLOCK | L；页面可见性、图形资源、目录发送与备用定位需联验。 |
-| four_page_immersive | DEX, FOUR_PAGE_IMMERSIVE, LEGACY_CONTRACTS | ALLOW | BLOCK | L，另缺 FOUR_PAGE_IMMERSIVE；已有页面、资源和聊天返场分支，整项背景与系统栏共存未放行。 |
-| home_extension | DIRECTORY, LEGACY_CONTRACTS | ALLOW | BLOCK | L；首页列表局部适配不覆盖扩展面板、快捷联系人和媒体资源。 |
+| sns_fake_like | DIRECTORY, SNS_FAKE_LIKE | ALLOW | ALLOW | 使用当前账号的本地互动记录，隔离共享读取和条件写入。 |
+| sns_fake_comment | DIRECTORY, SNS_FAKE_COMMENT | ALLOW | ALLOW | 按新版回复节点叠加评论，保留原生评论与点赞记录。 |
+| sns_fake_forward | DIRECTORY, SNS_FAKE_FORWARD | ALLOW | ALLOW | 区分列表本地行号和动态 ID，核验本地插入、删除和防撤回排除。 |
+| pinned_groups | DIRECTORY, PINNED_GROUPS | ALLOW | ALLOW | 分档案接入分组名单、会话筛选、触摸及数据库观察，冷启动未就绪时等待。 |
+| home_side_panel | DEX, DIRECTORY, HOME_SIDE_PANEL | ALLOW | ALLOW | 适配首页可见性、标题交接、侧屏快捷动作与恢复。 |
+| four_page_immersive | DEX, FOUR_PAGE_IMMERSIVE | ALLOW | ALLOW | 按档案处理四页、背景和系统栏；关联安装范围见本轮证据。 |
+| home_extension | DIRECTORY, HOME_EXTENSION | ALLOW | ALLOW | 只覆盖原生 ListView Header，不把 RecyclerView 算作等价入口。 |
 | quick_terminate | QUICK_TERMINATE_MENU | ALLOW | ALLOW | 加号菜单的独立强停行；不依赖设置入口或快捷设置开关。 |
 | quick_settings | QUICK_TERMINATE_MENU, SETTINGS_ENTRY | ALLOW | ALLOW | 加号菜单的独立 Nice 行与设置会话；默认开启，关闭不影响常规入口。 |
 | game_emoji_result | DEX, GAME_EMOJI_SEND | ALLOW | ALLOW | 改为路由前入口与延迟续接，已不再只依赖旧发送候选。 |
-| chat_toolbar | DEX, DIRECTORY, LEGACY_CONTRACTS | ALLOW | BLOCK | L；输入区共享不覆盖工具面板、点击和快捷回复，发送仍检查旧合同。 |
-| message_forward | DIRECTORY, LEGACY_CONTRACTS | ALLOW | BLOCK | L；已有单条、多选、朋友圈菜单及媒体定位分支，安装器与部分发送路径仍要求旧合同。 |
-| swipe_quote | DEX, DIRECTORY, LEGACY_CONTRACTS | ALLOW | BLOCK | L；聊天绑定的准入不覆盖手势、引用、复读和转发完成，宿主与发送路径仍检旧合同。 |
-| mention_extension | DEX, DIRECTORY, GAME_EMOJI_SEND, LEGACY_CONTRACTS | ALLOW | BLOCK | L；游戏发送边界已提供，艾特专用绑定、成员选择与提醒链仍需独立核验。 |
-| anti_recall | LEGACY_CONTRACTS | ALLOW | BLOCK | L；已有行显示适配，收包、自撤回、内容选择、记录和通知仍需整链验证。 |
-| auto_redpacket | DIRECTORY, LEGACY_CONTRACTS, PAYMENT_AUTO_REDPACKET | ALLOW | BLOCK | L，另缺 PAYMENT_AUTO_REDPACKET；共享消息、场景与回复的局部适配不授权自动红包安装器。 |
+| chat_toolbar | DEX, DIRECTORY, CHAT_TOOLBAR | ALLOW | ALLOW | 按新版聊天进退信号、输入区及面板重入接管，关闭可见工具后保留基础提示避让。 |
+| message_forward | DIRECTORY, MESSAGE_FORWARD | ALLOW | ALLOW | 聊天单条、多选、收藏、朋友圈四入口，按档案选择媒体、群发、编辑器及回执。 |
+| swipe_quote | DEX, DIRECTORY, SWIPE_QUOTE | ALLOW | ALLOW | 新版行绑定、引用和复读分开校验，切号或行复用时拒绝旧动作。 |
+| mention_extension | DEX, DIRECTORY, GAME_EMOJI_SEND, MENTION_EXTENSION | ALLOW | ALLOW | 区分指定成员、文本、引用与表情，写入和游戏表情分别受控共享。 |
+| anti_recall | ANTI_RECALL | ALLOW | ALLOW | 接收与本人撤回、分表、标记、提示及启动恢复独立接入。 |
+| auto_redpacket | DIRECTORY, PAYMENT_AUTO_REDPACKET | ALLOW | ALLOW | 双版离线安装、共享观察及回滚通过；非实际业务验收。 |
 | red_packet_details | DEX, RED_PACKET_DETAILS | ALLOW | ALLOW | 已区分详情请求目标、详情对象和界面资源；仅详情合同。 |
-| auto_transfer | DIRECTORY, LEGACY_CONTRACTS, PAYMENT_AUTO_TRANSFER | ALLOW | BLOCK | L，另缺 PAYMENT_AUTO_TRANSFER；收款接口、网络和回复的局部适配不能替代整项准入。 |
+| auto_transfer | DIRECTORY, PAYMENT_AUTO_TRANSFER | ALLOW | ALLOW | 双版离线安装与独立开关通过，设置账户选择器按档案创建。 |
 | custom_balance | CUSTOM_BALANCE, DEX | ALLOW | ALLOW | 已按新版钱包显示和数值控件选择目标；不代表任何真实资金变化。 |
-| quick_read | DIRECTORY, LEGACY_CONTRACTS | ALLOW | BLOCK | L；首页触摸、未读会话数据与已读操作需单独迁移。 |
+| quick_read | DIRECTORY, QUICK_READ | ALLOW | ALLOW | 首页拖动、会话、消息分表与语音标记按档案处理，失败恢复。 |
 | remove_restrictions | REMOVE_RESTRICTIONS | ALLOW | ALLOW | 输入、通话媒体与转发三组入口已按档案选择；各开关实际效果待验。 |
 | new_group_mute | NEW_GROUP_MUTE | ALLOW | ALLOW | 已区分入群、成员同步和原生静音路径；真实新旧群区分待验。 |
 | group_member_history | GROUP_MEMBER_HISTORY | ALLOW | ALLOW | 资料条目、聊天进入观察和历史记录导航已分档案。 |
-| member_title | DIRECTORY, LEGACY_CONTRACTS | ALLOW | BLOCK | L；昵称宽度适配不能替代头衔绑定、刷新和群数据观察。 |
+| member_title | DIRECTORY, MEMBER_TITLE | ALLOW | ALLOW | 新版昵称绑定和刷新、群角色及数据库观察，和昵称宽度、尾字分别恢复。 |
 | group_nickname_width | GROUP_NICKNAME_WIDTH | ALLOW | ALLOW | 新版群聊名称绑定和消息类型已分档案，控件宽度与恢复待验。 |
 | group_rename_monitor | DIRECTORY, GROUP_RENAME_MONITOR | ALLOW | ALLOW | 已区分改名通知、资料链接、账号与回复发送路径。 |
-| real_name_tail | DEX, DIRECTORY, LEGACY_CONTRACTS | ALLOW | BLOCK | L；名称与付款前查询共享不覆盖整项，消息载荷仍要求旧合同。 |
+| real_name_tail | DEX, DIRECTORY, REAL_NAME_TAIL | ALLOW | ALLOW | 消息、拍一拍、资料选项及昵称显示分档案处理，与资料页独立核对回包身份。 |
 | group_leave_monitor | DIRECTORY, GROUP_LEAVE_MONITOR | ALLOW | ALLOW | 已区分群成员变化、消息载荷、通知链接及回复路径。 |
-| conversation_analysis | DIRECTORY, LEGACY_CONTRACTS | ALLOW | BLOCK | L；聊天菜单、历史消息和分析结果发送仍需联验，图片发送检查旧合同。 |
-| script_plugins | LEGACY_CONTRACTS | ALLOW | BLOCK | L；插件安装器仍要求旧合同，新版加号菜单也不授予插件所有者资格。 |
+| conversation_analysis | DIRECTORY, CONVERSATION_ANALYSIS | ALLOW | ALLOW | 按新版菜单项和行对象识别群聊，读取会话分表并核对结果归属。 |
+| script_plugins | SCRIPT_PLUGINS | ALLOW | ALLOW | 管理、加号与消息菜单、已写入消息观察按档案选择，保留原权限与执行范围。 |
 | profile_extension | DEX, DIRECTORY, PROFILE_EXTENSION | ALLOW | ALLOW | 已区分资料头部、条目、入群时间及实名查询；账号与真实回包待验。 |
 | message_details | DEX, MESSAGE_DETAILS | ALLOW | ALLOW | 三条聊天绑定、专用卡片正文、转发记录类型和内容桥已适配。 |
 | auto_cache | AUTO_CACHE, DIRECTORY | ALLOW | ALLOW | 已区分新消息载荷、分表、图片/文件/视频下载和原生队列。 |
 | auto_original_image | AUTO_ORIGINAL_IMAGE | ALLOW | ALLOW | 仅覆盖聊天发送时的相册与图片预览原图选项，不覆盖另两个媒体功能。 |
-| auto_merge | LEGACY_CONTRACTS | ALLOW | BLOCK | L；相册入口可见不代表合并回调、异步完成和取消已适配。 |
-| auto_view_original | LEGACY_CONTRACTS | ALLOW | BLOCK | L；聊天查看原图的按钮与下载触发需独立定位，不能复用发送原图合同。 |
+| auto_merge | AUTO_MERGE | ALLOW | ALLOW | 相册与预览页分别核对选中项、异步代次与可合并条件。 |
+| auto_view_original | AUTO_VIEW_ORIGINAL | ALLOW | ALLOW | 识别当前图片或视频查看页，移除监听失败保留清理责任。 |
 
-**8080 的 34 个阻止项如何计算：** 28 项只缺 `LEGACY_CONTRACTS`；4 项在缺旧合同之外各缺一项专用能力（首页悬浮底栏、四页沉浸、自动红包、自动收款）；另 2 项不要求旧合同，但分别缺 `VOICE_TO_TEXT`、`MONET_COLORS`。按 ID 去重合计 28 + 4 + 2，不把多种缺失重复计数。目录、DEX 或菜单共享已适配都不能抵消其余必需条件。
+**本轮变化**包括对 12 项原有独立能力的逐项发布，以及对 7 项旧合同依赖的拆分。两版全部 66 行均满足声明的必需条件。撤销必要能力仍会拒绝相应功能，未知档案全部拒绝。
 
-**复核方法：** 在仓库根目录用 JDK 17 运行 `python3 -B scripts/check_host_admission.py --rows`。该[校验脚本](../scripts/check_host_admission.py)编译当前定义、中央清单、真实注册器及绑定表，使用应用与安装器替身，在三种档案下请求每个功能，逐行对比第 3 节发布清单、第 4.1 节必需能力集合及两版判定。`--rows` 同时打印分类、中文名称和 8080 缺失能力；顺序不同不算差异，重复、缺漏、状态不符会失败。本阶段核对 41 条能力、66 条定义与绑定均一致，不证明 66 个真实安装器同开。接续顺序和实机检查见[进度页](WECHAT_8080_PROGRESS.md)。
+**复核方法：** 在仓库根目录用 JDK 17 运行 `python3 -B scripts/check_host_admission.py --rows`。该[校验脚本](../scripts/check_host_admission.py)编译当前定义、中央清单、真实注册器及绑定表，使用应用与安装器替身，在三种档案下请求每个功能，逐行对比第 3 节发布清单、第 4.1 节必需能力集合及两版判定。`--rows` 同时打印分类、中文名称和 8080 缺失能力；顺序不同不算差异，重复、缺漏、状态不符会失败。此项核对不证明 66 个真实安装器同开。接续顺序和实机检查见[进度页](WECHAT_8080_PROGRESS.md)。
 
 ## 5. 历史验收与阶段回执（不作为当前准入）
 

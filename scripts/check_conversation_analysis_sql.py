@@ -21,7 +21,7 @@ else:
 def query(method, **bindings):
     body = source[source.index(' ' + method + '('):]
     declarations = re.findall(r'String (sender|sql) = (.*?);', body, re.S)
-    variables = dict(bindings)
+    variables = {'table': '"message"', **bindings}
     for name, expression in declarations:
         variables[name] = ''.join(json.loads(token) if token.startswith('"') else str(variables[token])
                                    for token in re.findall(r'"(?:[^"\\]|\\.)*"|\w+', expression))
@@ -62,6 +62,14 @@ with sqlite3.connect(':memory:') as db:
     sample = db.execute(query('analysisMessages', limit=2), (group, 100, 125)).fetchall()
     assert [row[0] for row in sample] == ['我方文本', 'alice:\n再聊'], sample
     assert db.execute(query('analysisGroups', maximum=200)).fetchall() == [(group, '群备注')]
+    if not options.production_revision:
+        db.executescript('''CREATE TABLE message_1 AS SELECT * FROM message WHERE 0;
+            INSERT INTO message_1 VALUES ('test@chatroom',1,110,0,'other:'||char(10)||'partition'),
+                ('different@chatroom',1,110,0,'x:'||char(10)||'foreign');''')
+        table = '"message_1"'
+        assert db.execute(query('analysisSummary', table=table), summary_args(100, 125)).fetchone() == (1, 1, 1)
+        assert db.execute(query('analysisRanking', table=table), ('self', group, 100, 125)).fetchall() == [('other', 1)]
+        assert db.execute(query('analysisMessages', table=table, limit=2), (group, 100, 125)).fetchall() == [('other:\npartition', 1, 110, 0)]
 
 with sqlite3.connect(':memory:') as db:
     db.executescript('''

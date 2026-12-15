@@ -12,7 +12,7 @@ fixtures = {
     'com/nice/mm/runtime/host/HostEnvironment.java': 'package com.nice.mm.runtime.host;public class HostEnvironment {public static void requireWorker(){}}',
     'com/nice/mm/runtime/host/payment/PaymentComponentQueue.java': 'package com.nice.mm.runtime.host.payment;public class PaymentComponentQueue {public static final java.util.List<Runnable> jobs=new java.util.concurrent.CopyOnWriteArrayList<>();public static volatile boolean reject;public PaymentComponentQueue(com.nice.mm.core.feature.FeatureContext c){}public boolean post(Runnable r){if(reject)return false;jobs.add(r);return true;}public void close(){jobs.clear();}public static void drain(){var copy=java.util.List.copyOf(jobs);jobs.clear();for(var r:copy)r.run();}}',
     's61/v2.java': 'package s61;public class v2 {public String a;private String q;public long n;public v2(String name,String talker,long id){a=name;q=talker;n=id;}public String i(){return q;}}',
-    's61/d3.java': 'package s61;public class d3 {public static final java.util.Map<String,v2> records=new java.util.concurrent.ConcurrentHashMap<>();public static volatile boolean fail;public static v2 h(String n){return records.get(n);}public static void e(String n){if(fail)throw new IllegalStateException("rollback");records.remove(n);}}',
+    's61/d3.java': 'package s61;public class d3 {public static final java.util.Map<String,v2> records=new java.util.concurrent.ConcurrentHashMap<>();public static volatile boolean fail;public static volatile Runnable onRemove;public static v2 h(String n){return records.get(n);}public static void e(String n){if(onRemove!=null)onRemove.run();if(fail)throw new IllegalStateException("rollback");records.remove(n);}}',
     'qs5/d2.java': 'package qs5;public class d2 {public final android.os.Handler t=new android.os.Handler();public android.content.Context b;public int d,e;public String f,g,h;public boolean j,l;public static int sequence,completed;public static volatile boolean fail,prepareFail,noRow,wrongRecipient,invalidId;public Object doInBackground(Object[] args){if(prepareFail)throw new IllegalStateException("prepare");return "video"+(++sequence);}public void onPostExecute(Object result){if(fail)throw new IllegalStateException("completion");completed++;if(!noRow)s61.d3.records.put((String)result,new s61.v2((String)result,wrongRecipient?"other":h,invalidId?0:sequence));}}',
     'VideoChecks.java': '''import com.nice.mm.core.feature.FeatureContext;import com.nice.mm.runtime.host.payment.*;import java.util.*;import java.util.concurrent.*;import java.util.concurrent.atomic.*;
 public class VideoChecks {
@@ -26,9 +26,21 @@ public class VideoChecks {
  static final class Call {final List<Boolean> callbacks=new CopyOnWriteArrayList<>();final AtomicReference<Boolean> result=new AtomicReference<>();final AtomicReference<Throwable> failure=new AtomicReference<>();Thread thread;}
  static Call begin(PaymentVideoSender s,java.io.File f,java.util.function.BooleanSupplier guard){Call c=new Call();c.thread=new Thread(()->{try{c.result.set(s.send("talker",f.getPath(),guard,c.callbacks::add));}catch(Throwable t){c.failure.set(t);}});c.thread.setDaemon(true);c.thread.start();return c;}
  static void join(Call c)throws Exception{c.thread.join(3000);check(!c.thread.isAlive());if(c.failure.get()!=null)throw new AssertionError(c.failure.get());}
- static void reset(){PaymentComponentQueue.jobs.clear();PaymentComponentQueue.reject=false;qs5.d2.sequence=0;qs5.d2.completed=0;qs5.d2.fail=false;qs5.d2.prepareFail=false;qs5.d2.noRow=false;qs5.d2.wrongRecipient=false;qs5.d2.invalidId=false;s61.d3.fail=false;s61.d3.records.clear();}
- public static void main(String[] args)throws Exception{
-  var file=input();try{
+  static void reset(){PaymentComponentQueue.jobs.clear();PaymentComponentQueue.reject=false;qs5.d2.sequence=0;qs5.d2.completed=0;qs5.d2.fail=false;qs5.d2.prepareFail=false;qs5.d2.noRow=false;qs5.d2.wrongRecipient=false;qs5.d2.invalidId=false;s61.d3.fail=false;s61.d3.onRemove=null;s61.d3.records.clear();}
+  static void pendingDuringRollback(java.io.File file)throws Exception{
+   reset();var owner=new FeatureContext();var sender=sender(owner);var live=new AtomicBoolean(true);
+   var first=begin(sender,file,live::get);waitQueued();var second=begin(sender,file,live::get);
+   waitFor(()->PaymentComponentQueue.jobs.size()==2);live.set(false);
+   var entered=new CountDownLatch(1);var leave=new CountDownLatch(1);
+   s61.d3.onRemove=()->{entered.countDown();try{check(leave.await(3,TimeUnit.SECONDS));}catch(InterruptedException e){throw new AssertionError(e);}};
+   PaymentComponentQueue.jobs.remove(0).run();check(entered.await(3,TimeUnit.SECONDS));
+   PaymentComponentQueue.jobs.remove(0).run();check(!sender.cleanupComplete()&&first.callbacks.isEmpty()&&second.callbacks.isEmpty());
+   leave.countDown();join(first);join(second);eq(first.callbacks,false);eq(second.callbacks,false);await(sender);
+   check(owner.errors.isEmpty()&&qs5.d2.completed==0);owner.close();
+  }
+  public static void main(String[] args)throws Exception{
+   var file=input();try{
+    pendingDuringRollback(file);
    // Legacy two-argument API remains asynchronous and queue-based.
    reset();var owner=new FeatureContext();var s=sender(owner);check(s.send("talker",file.getPath()));check(PaymentComponentQueue.jobs.size()==1);check(s61.d3.records.isEmpty());
    PaymentComponentQueue.drain();await(s);check(qs5.d2.completed==1);owner.close();
@@ -61,7 +73,7 @@ public class VideoChecks {
    reset();owner=new FeatureContext();s=sender(owner);qs5.d2.fail=true;call=begin(s,file,()->true);waitQueued();PaymentComponentQueue.drain();join(call);check(Boolean.TRUE.equals(call.result.get()));eq(call.callbacks,false);qs5.d2.fail=false;await(s);check(s61.d3.records.isEmpty());owner.close();
    // A failed pre-native rollback remains charged until close cleanup can retry.
    reset();owner=new FeatureContext();s=sender(owner);call=begin(s,file,()->true);waitQueued();s61.d3.fail=true;owner.close();join(call);check(Boolean.TRUE.equals(call.result.get()));eq(call.callbacks,false);check(!s.cleanupComplete());check(s61.d3.records.isEmpty());s61.d3.fail=false;s.close();await(s);check(s61.d3.records.isEmpty());eq(call.callbacks,false);
-   System.out.println("PASS: production video async legacy API, checked event wait and same-worker row verification, exactly-once callbacks, target/id failure, preflight collision, guard/close cancellation, preparation/queue/native failure, rollback debt/retry");
+    System.out.println("PASS: production video async legacy API, checked event wait and same-worker row verification, exactly-once callbacks, target/id failure, preflight collision, guard/close cancellation, preparation/queue/native failure, rollback debt/retry and concurrent rollback handoff");
   }finally{file.delete();}
  }
 }'''

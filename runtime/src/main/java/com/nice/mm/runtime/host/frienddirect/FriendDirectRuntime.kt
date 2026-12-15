@@ -112,8 +112,8 @@ internal class FriendDirectRuntime(
             it.put("ui", this, S.FRIEND_DIRECT_UI_BYTES)
         }
         sender = FriendDirectReplySender(feature, application, application.classLoader, store.account())
-        emoji = FriendDirectNativeEmoji(feature, 3180L, application.classLoader, store)
-        album = FriendDirectNativeAlbum(application.classLoader) { callback ->
+        emoji = FriendDirectNativeEmoji(feature, feature.hostProfile(), application.classLoader, store)
+        album = FriendDirectNativeAlbum(application.classLoader, feature.hostProfile()) { callback ->
             queue.post("album", 0) { safely { callback.run() } }
         }
         callbacks = true

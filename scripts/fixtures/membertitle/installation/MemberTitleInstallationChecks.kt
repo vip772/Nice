@@ -11,6 +11,7 @@ import android.view.View
 import android.widget.TextView
 import com.nice.mm.core.config.ConfigSchema
 import com.nice.mm.core.feature.FeatureDefinitions
+import com.nice.mm.core.feature.FeatureEnvironment
 import com.nice.mm.core.feature.FeatureInterceptor
 import com.nice.mm.core.feature.FeatureInvocation
 import com.nice.mm.core.feature.FeatureRegistry
@@ -18,11 +19,15 @@ import com.nice.mm.core.feature.FeatureResources
 import com.nice.mm.core.feature.MemberTitleSettings as Settings
 import com.nice.mm.core.host.CapabilityKey
 import com.nice.mm.core.host.CapabilityLease
+import com.nice.mm.core.host.HostCapability
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.lifecycle.BudgetCache
 import com.nice.mm.core.lifecycle.ResourceBudget
 import com.nice.mm.core.lifecycle.SharedTasks
 import com.nice.mm.core.lifecycle.TaskOwner
 import com.nice.mm.runtime.config.MemberTitleConfigProtocol
+import com.nice.mm.runtime.features.membertitle.MemberTitleFeature
+import com.nice.mm.runtime.host.versions.HostCapabilityManifest
 import com.nice.mm.runtime.host.Database
 import com.nice.mm.runtime.host.HostDirectory
 import com.nice.mm.runtime.host.HostDomains
@@ -47,14 +52,22 @@ private const val OWNER = "\u7fa4\u4e3b"
 private const val MEMBER = "\u7fa4\u5458"
 private const val ADMIN = "\u7ba1\u7406\u5458"
 private val definition = FeatureDefinitions.all().single { it.id() == Settings.ID }
+private val modern = java.lang.Boolean.getBoolean("nice.title.modern")
+private val candidate = java.lang.Boolean.getBoolean("nice.title.candidate")
+private val profile = if (modern) HostProfile.V8080_3220 else HostProfile.V8078_3180
+private val manifest = HostCapabilityManifest.environment(profile)
+private val environment = if (candidate) FeatureEnvironment(profile, manifest.capabilities() + HostCapability.MEMBER_TITLE) else manifest
 
 fun main() {
     check(Looper.myLooper() === Looper.getMainLooper())
+    check(!candidate || modern && !manifest.supports(HostCapability.MEMBER_TITLE))
+    check(!modern || !environment.supports(HostCapability.LEGACY_CONTRACTS))
+    Harness().use { it.admissionAndRollback() }
     Harness().use { it.lifecycleAndReuse() }
     Harness().use { it.prefetchedViewCompletes() }
     Harness().use { it.pendingAndInvalidation() }
     Harness().use { it.rollbackAndAccountSwitch() }
-    println("PASS production member-title installation: 11 targets, native once/exception, 20 reopens, role/visibility, work handoff, config save, rollback and account replacement")
+    println("PASS member-title $profile candidate=$candidate: 11 targets and failure points, missing contract, native once/exception, 20 reopens, role/visibility, work handoff, config save, rollback and account replacement")
 }
 
 private class Harness : AutoCloseable {
@@ -72,7 +85,7 @@ private class Harness : AutoCloseable {
     val configs = AtomicInteger()
 
     init {
-        registry.register(definition) { MemberTitleServices.install(it, app) }
+        registry.register(definition) { MemberTitleFeature.install(it, app) }
         app.contentResolver.callHandler = { method, extras ->
             HostEnvironment.requireWorker()
             check(method == MemberTitleConfigProtocol.METHOD)
@@ -82,9 +95,36 @@ private class Harness : AutoCloseable {
         }
     }
 
-    fun apply(enabled: Boolean, version: Long = 3180) {
+    fun apply(enabled: Boolean, env: FeatureEnvironment = environment) {
         values = values + (Settings.ENABLED.id() to enabled)
-        Looper.worker { registry.apply(values, version) }
+        Looper.worker { registry.apply(values, env) }
+    }
+
+    fun admissionAndRollback() {
+        for (capability in listOf(HostCapability.MEMBER_TITLE, HostCapability.DIRECTORY)) {
+            start()
+            val revoked = FeatureEnvironment(profile, environment.capabilities() - capability)
+            apply(true, revoked)
+            Handler.drain()
+            // The controller retains the generation until the queued UI cleanup has completed.
+            apply(true, revoked)
+            check(registry.states()[Settings.ID] == "UNSUPPORTED") { "${registry.featureStatuses()} / ${adapter.errors}" }
+            check(registry.featureStatuses().getValue(Settings.ID).missingRequired() == setOf(capability))
+            check(adapter.modifiers.isEmpty() && adapter.observers.isEmpty() && adapter.leases.get() == 0)
+            stop()
+        }
+        for (slot in 1..11) {
+            adapter.failAt = slot
+            apply(true)
+            check(registry.states()[Settings.ID] == "FAILED")
+            check(adapter.errors.last().message == "target $slot")
+            check(adapter.modifiers.isEmpty() && adapter.observers.isEmpty() && app.callbacks.isEmpty())
+            Handler.drain()
+            adapter.failAt = 0
+            stop()
+        }
+        start()
+        stop()
     }
 
     fun start() {
@@ -144,7 +184,7 @@ private class Harness : AutoCloseable {
     }
 
     fun lifecycleAndReuse() {
-        apply(true, 3170)
+        apply(true, HostCapabilityManifest.environment(HostProfile.UNKNOWN))
         check(registry.states()[Settings.ID] == "UNSUPPORTED" && adapter.modifiers.isEmpty())
         db.owners[ROOM_A] = ALICE
         val view = view()
@@ -271,11 +311,15 @@ private class Harness : AutoCloseable {
         adapter.directory.database = Database().apply { owners[ROOM_A] = BOB }
         nativeFlag(first, true)
         await { adapter.recoveries.get() == 1 }
+        await { adapter.task?.size() == 0 }
         Handler.drain()
         check(view.text.toString() == "Nick")
         start()
         bind(view)
-        settle { view.text.toString() == "$MEMBER Nick" }
+        settle()
+        check(view.text.toString() == "$MEMBER Nick") {
+            "account replacement rendering: ${view.text}, reads=${db.readRooms}, errors=${adapter.errors}, state=${registry.states()}"
+        }
         stop()
         check(adapter.errors.size == 1 && adapter.errors.single().message == "fixture registration failure")
     }
@@ -317,6 +361,10 @@ private class Adapter : FeatureResources {
     var installs = 0
         private set
     var refuseAfter = 0
+    var failAt = 0
+    private fun checkRegistration() {
+        if (failAt == modifiers.size + observers.size + 1) error("target $failAt")
+    }
     override fun requestReinstallation(feature: String) { recoveries.incrementAndGet() }
     override fun tasks(feature: String, failures: Consumer<Throwable>): TaskOwner =
         tasks.open(feature, definition.budget().taskSlots(), failures).also { task = it }
@@ -325,12 +373,14 @@ private class Adapter : FeatureResources {
     override fun own(feature: String, handle: AutoCloseable) = handle
     override fun observe(method: Executable, feature: String, callback: Consumer<Executable>): AutoCloseable = error("unreviewed observe")
     override fun modify(method: Executable, feature: String, callback: FeatureInterceptor): AutoCloseable {
+        checkRegistration()
         check(feature == Settings.ID && modifiers.size < definition.budget().modifyingTargets())
         check(modifiers.put(method, callback) == null)
         installs++
         return AutoCloseable { check(modifiers.remove(method) === callback) }
     }
     override fun after(method: Executable, feature: String, callback: Consumer<FeatureInvocation>): AutoCloseable {
+        checkRegistration()
         if (refuseAfter == observers.size + 1) error("fixture registration failure")
         check(feature == Settings.ID && observers.size < definition.budget().afterTargets())
         check(observers.put(method, callback) == null)

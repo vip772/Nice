@@ -101,7 +101,11 @@ public final class VoiceExtensionRuntimeChecks {
         System.out.println("PASS text real installer/scope/native arguments/row recycling/download-network gates/16-512 boundaries/20 generations");
     }
     static ForwardPickerChecks.Client preview(Session s, long id) throws Throwable {
-        var menu = new kj5.i4(new Activity()); var row = new View(new Activity()); row.setTag(message(id, "friend"));
+        return preview(s, id, new Activity());
+    }
+    static ForwardPickerChecks.Client preview(Session s, long id, Activity source) throws Throwable {
+        var menu = new kj5.i4(source); var row = new View(source);
+        row.setTag(new com.tencent.mm.ui.chatting.viewitems.ps(message(id, "friend")));
         onUi(() -> dispatch(CREATE, new com.tencent.mm.ui.chatting.viewitems.o0(), new Object[]{menu,row,null}, args -> null));
         var item = menu.d.stream().filter(i -> i.getItemId() == 0x4E435650).findFirst().orElseThrow();
         check(item.getTitle().equals("预览语音"), "Menu has no old project marker");
@@ -151,7 +155,16 @@ public final class VoiceExtensionRuntimeChecks {
     static void sharingAndRollback() throws Throwable {
         var owners = List.of("message_forward", "script_plugins", "conversation_analysis", "edit_message", "message_menu_grid", PREVIEW);
         for (Method target : List.of(CREATE, CLICK)) for (boolean reversed : new boolean[]{false,true}) {
-            var order = new ArrayList<>(owners); if (target == CLICK) order.remove("message_menu_grid");
+            var order = new ArrayList<>(owners);
+            if (SharedForwardTargets.accepts(target, "mention_extension")) order.add("mention_extension");
+            if (target == CLICK) order.remove("message_menu_grid");
+            if (target == CREATE && Boolean.getBoolean("nice.voice.modern")) {
+                check(target.getParameterTypes()[0].getSimpleName().equals("h4"), "3220 menu binding");
+                check(!SharedForwardTargets.accepts(target, "auto_transfer") &&
+                        !SharedForwardTargets.accepts(target, "multi_voice_merge"), "Unrelated owners cannot join the single-row menu");
+                for (String peer : List.of("script_plugins", "conversation_analysis"))
+                    if (!SharedForwardTargets.accepts(target, peer)) order.remove(peer);
+            }
             if (reversed) Collections.reverse(order);
             for (int cycle = 0; cycle < 20; cycle++) {
                 var errors = new ArrayList<Throwable>();
@@ -183,7 +196,7 @@ public final class VoiceExtensionRuntimeChecks {
                 s.errors.clear();
             } finally { failAt = -1; }
         }
-        System.out.println("PASS all six remaining direct menu consumers/both install-close orders/80 shared generations/native once and every installer failure point rolls back");
+        System.out.println("PASS profile-specific menu consumers/both install-close orders/80 shared generations/native once and every installer failure point rolls back");
     }
     static void admissionAndInFlight() throws Throwable {
         for (String id : List.of(TEXT, PREVIEW)) try (var s = new Session(false)) {
@@ -250,7 +263,8 @@ public final class VoiceExtensionRuntimeChecks {
                 check(wb0.b.entered.await(3, TimeUnit.SECONDS), "Old account preparation entered");
                 b41.y1.current = "account-b";
                 Handler.expire();
-                var menu = new kj5.i4(new Activity()); var row = new View(new Activity()); row.setTag(message(3002, "friend"));
+                var menu = new kj5.i4(new Activity()); var row = new View(new Activity());
+                row.setTag(new com.tencent.mm.ui.chatting.viewitems.ps(message(3002, "friend")));
                 onUi(() -> dispatch(CREATE, new com.tencent.mm.ui.chatting.viewitems.o0(), new Object[]{menu,row,null}, args -> null));
                 check(menu.findItem(0x4E435650) == null && chat.c.component.calls.isEmpty(), "Account change retires old menu and pending conversion");
                 check(s.registry.needsRecovery(), "Account invalidation requests recovery");

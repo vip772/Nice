@@ -16,6 +16,7 @@ import android.widget.FrameLayout
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.FeatureInvocation
 import com.nice.mm.core.feature.FloatingHomeBarSettings as S
+import com.nice.mm.core.host.HostCapability
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.runtime.host.HostDomains
 import com.nice.mm.runtime.host.HostEnvironment
@@ -749,6 +750,8 @@ class HomeBarOwner private constructor(
         @Volatile private var activeOwner: HomeBarOwner? = null
         @JvmStatic fun install(context: FeatureContext, application: Application) {
             HostEnvironment.requireWorker()
+            context.requireHostCapability(HostCapability.HOME_BAR_RENDER)
+            context.requireHostCapability(HostCapability.DEX)
             check(activeOwner == null) { "Previous home bar generation cleanup pending" }
             val owner = HomeBarOwner(context, application)
             context.own(owner)

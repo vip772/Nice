@@ -5,6 +5,7 @@ import android.os.Looper;
 import com.nice.mm.core.feature.AntiRecallPolicy;
 import com.nice.mm.core.feature.AntiRecallSettings;
 import com.nice.mm.core.feature.FeatureContext;
+import com.nice.mm.core.host.HostProfile;
 import com.nice.mm.core.lifecycle.BudgetCache;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
@@ -54,14 +55,18 @@ final class RecallNotices implements com.nice.mm.core.lifecycle.DeferredCleanup 
         timeFormat = context.setting(AntiRecallSettings.NOTICE_TIME_FORMAT);
         text = context.setting(AntiRecallSettings.NOTICE_TEXT);
         register();
-        Class<?> kernel = Class.forName("gp0.j1", false, loader);
+        boolean modern = context.hostProfile() == HostProfile.V8080_3220;
+        Class<?> kernel = Class.forName(modern ? "zp0.j1" : "gp0.j1", false, loader);
         coreStorage = method(kernel, "x");
         database = field(coreStorage.getReturnType(), "f");
         query = method(database.getType(), "B", String.class, String[].class);
-        messages = new com.nice.mm.runtime.platform.MessageStorage(loader);
-        Class<?> storage = Class.forName("com.tencent.mm.storage.f9", false, loader);
-        tableName = method(storage, "Za", String.class);
-        if (query.getReturnType() != Cursor.class) throw new NoSuchMethodException("Recall query descriptor");
+        messages = new com.nice.mm.runtime.platform.MessageStorage(loader, context.hostProfile());
+        Class<?> storage = Class.forName(modern ? "com.tencent.mm.storage.g9" : "com.tencent.mm.storage.f9", false, loader);
+        tableName = method(storage, modern ? "mb" : "Za", String.class);
+        if (query.getReturnType() != Cursor.class || tableName.getReturnType() != String.class
+                || modern && (!coreStorage.getReturnType().getName().equals("zp0.b0")
+                || !database.getType().getName().equals("gg5.k0")))
+            throw new NoSuchMethodException("Recall query descriptor");
         notices = showNotice ? new com.nice.mm.runtime.platform.LocalSystemMessages(context, loader) : null;
     }
 
@@ -72,8 +77,10 @@ final class RecallNotices implements com.nice.mm.core.lifecycle.DeferredCleanup 
         coreStorage = tableName = query = null; database = null; notices = null; messages = null;
     }
     private void register() throws Exception {
-        context.own(this);
+        // The scope closes in reverse order. Mark this owner closed before its cache
+        // checks cleanupComplete(), while an active drain still retains both charges.
         memory = context.cache(this);
+        context.own(this);
         // 20KiB pending + 64 * (128 + 2*256) completed identities + 4KiB shared/scratch = 64KiB.
         // Tuple keys avoid duplicate talker/canonical strings; only the bounded sender prefix is kept.
         // Weights are conservative admission bounds, not measured ART heap sizes.

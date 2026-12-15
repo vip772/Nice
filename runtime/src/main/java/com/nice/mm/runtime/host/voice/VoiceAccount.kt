@@ -11,7 +11,7 @@ internal class VoiceAccount private constructor(private val getter: Method, val 
     fun isCurrent() = read(getter) == id
 
     companion object {
-        fun capture(loader: ClassLoader, profile: HostProfile = HostProfile.V8078_3180): VoiceAccount {
+        fun capture(loader: ClassLoader, profile: HostProfile): VoiceAccount {
             val owner = when (profile) {
                 HostProfile.V8078_3180 -> "b41.y1"
                 HostProfile.V8080_3220 -> "w41.z1"

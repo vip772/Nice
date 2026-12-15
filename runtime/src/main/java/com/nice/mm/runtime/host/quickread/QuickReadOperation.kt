@@ -6,6 +6,7 @@ import android.content.Context
 import android.database.Cursor
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.host.HostNotReadyException
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.host.HostReflection
 import com.nice.mm.core.host.MethodDescriptor
 import com.nice.mm.runtime.host.HostDirectory
@@ -19,33 +20,63 @@ internal class QuickReadOperation(
     private val directory: HostDirectory,
     loader: ClassLoader,
 ) {
-    private val contract = Class.forName("tn3.c4", false, loader)
-    private val service = MethodDescriptor.resolve("Lgp0/j1;->v(Ljava/lang/Class;)Llp0/a;", loader)
+    private val profile = feature.hostProfile()
+    private val modern = when (profile) {
+        HostProfile.V8078_3180 -> false
+        HostProfile.V8080_3220 -> true
+        else -> error("Unsupported unread profile")
+    }
+    private val contract = Class.forName(if (modern) "gp3.c4" else "tn3.c4", false, loader)
+    private val service = MethodDescriptor.resolve(
+        if (modern) "Lzp0/j1;->v(Ljava/lang/Class;)Leq0/a;" else "Lgp0/j1;->v(Ljava/lang/Class;)Llp0/a;", loader)
     private val conversationStore =
         MethodDescriptor.resolve(
-            "Lcom/tencent/mm/plugin/messenger/foundation/h2;->ej()Lcom/tencent/mm/storage/l4;",
+            if (modern) "Lcom/tencent/mm/plugin/messenger/foundation/h2;->Hj()Lcom/tencent/mm/storage/m4;"
+            else "Lcom/tencent/mm/plugin/messenger/foundation/h2;->ej()Lcom/tencent/mm/storage/l4;",
             loader,
         )
     private val markRead =
-        MethodDescriptor.resolve("Lcom/tencent/mm/storage/l4;->b0(Ljava/lang/String;)Z", loader)
-    private val messages = MessageStorage(loader)
+        MethodDescriptor.resolve(if (modern) "Lcom/tencent/mm/storage/m4;->b0(Ljava/lang/String;)Z"
+            else "Lcom/tencent/mm/storage/l4;->b0(Ljava/lang/String;)Z", loader)
+    private val messages = MessageStorage(loader, profile)
     private val partition =
         MethodDescriptor.resolve(
-            "Lcom/tencent/mm/storage/f9;->Za(Ljava/lang/String;)Ljava/lang/String;",
+            if (modern) "Lcom/tencent/mm/storage/g9;->mb(Ljava/lang/String;)Ljava/lang/String;"
+            else "Lcom/tencent/mm/storage/f9;->Za(Ljava/lang/String;)Ljava/lang/String;",
             loader,
         )
     private val lookup =
         MethodDescriptor.resolve(
-            "Lcom/tencent/mm/storage/f9;->O3(Ljava/lang/String;J)Lcom/tencent/mm/storage/e9;",
+            if (modern) "Lcom/tencent/mm/storage/g9;->U3(Ljava/lang/String;J)Lcom/tencent/mm/storage/f9;"
+            else "Lcom/tencent/mm/storage/f9;->O3(Ljava/lang/String;J)Lcom/tencent/mm/storage/e9;",
             loader,
         )
     private val saveMessage =
         MethodDescriptor.resolve(
-            "Lcom/tencent/mm/storage/f9;->Ic(JLcom/tencent/mm/storage/e9;)I",
+            if (modern) "Lcom/tencent/mm/storage/g9;->Qd(JLcom/tencent/mm/storage/f9;)I"
+            else "Lcom/tencent/mm/storage/f9;->Ic(JLcom/tencent/mm/storage/e9;)I",
             loader,
         )
     private val messageId = HostReflection.findField(lookup.returnType, "field_msgId")
     private val messageContent = HostReflection.findField(lookup.returnType, "field_content")
+    // On 3220 convertTo() writes the voice marker only when the base content setter dirtied it.
+    private val setContent = if (modern) MethodDescriptor.resolve(
+        "Lcom/tencent/mm/storage/f9;->a1(Ljava/lang/String;)V", loader,
+    ) else null
+    private val contentDirty = if (modern) HostReflection.findField(messageContent.declaringClass, "o") else null
+
+    init {
+        check(java.lang.reflect.Modifier.isStatic(service.modifiers))
+        check(contract.isAssignableFrom(conversationStore.declaringClass))
+        for (method in listOf(conversationStore, markRead, partition, lookup, saveMessage)) {
+            check(!java.lang.reflect.Modifier.isStatic(method.modifiers))
+        }
+        check(messageId.type == java.lang.Long.TYPE && messageContent.type == String::class.java)
+        if (modern) {
+            check(!java.lang.reflect.Modifier.isStatic(setContent!!.modifiers))
+            check(contentDirty!!.type == java.lang.Boolean.TYPE && !java.lang.reflect.Modifier.isStatic(contentDirty.modifiers))
+        }
+    }
 
     private data class Target(
         val user: String,
@@ -338,16 +369,24 @@ internal class QuickReadOperation(
                     messageContent.get(message) != voice.original
             )
                 return false
+            val wasDirty = contentDirty?.getBoolean(message)
             requireCurrent()
-            messageContent.set(message, voice.played)
             var written = false
             try {
+                if (setContent != null) {
+                    HostReflection.invoke(setContent, message, voice.played)
+                    if (messageContent.get(message) != voice.played) return false
+                    requireCurrent()
+                } else messageContent.set(message, voice.played)
                 written =
                     (HostReflection.invoke(saveMessage, storage, voice.id, message) as Number)
                         .toInt() > 0
                 return written
             } finally {
-                if (!written) messageContent.set(message, voice.original)
+                if (!written) {
+                    messageContent.set(message, voice.original)
+                    if (wasDirty != null) contentDirty.setBoolean(message, wasDirty)
+                }
             }
         }
     }

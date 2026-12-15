@@ -5,6 +5,7 @@ import android.app.Application;
 import android.os.Looper;
 import android.view.View;
 import com.nice.mm.core.feature.FeatureContext;
+import com.nice.mm.core.host.HostCapability;
 import com.nice.mm.core.lifecycle.DeferredCleanup;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
@@ -59,16 +60,18 @@ public final class AutoViewOriginalRuntime implements DeferredCleanup {
         remove = viewPager.getMethod("removeOnPageChangeListener", listenerType);
         if (current.getReturnType() != int.class || add.getReturnType() != void.class || remove.getReturnType() != void.class)
             throw new NoSuchMethodException("Pager declaration");
+        // Both galleries use cnb/p1o for image/video; the compiled IDs differ across builds.
         actions = new int[]{application.getResources().getIdentifier("cnb", "id", "com.tencent.mm"),
                 application.getResources().getIdentifier("p1o", "id", "com.tencent.mm")};
         if (actions[0] == 0 || actions[1] == 0) throw new IllegalStateException("Original action resources absent");
         resources = new MediaPageResources(context);
-        context.<String, AutoViewOriginalRuntime>cache().put("original-page-state", this, 64 * 1024);
     }
     public static void install(FeatureContext context, Application application) throws Exception {
-        MediaBindings.requireHost(context);
+        MediaBindings.requireHost(context, HostCapability.AUTO_VIEW_ORIGINAL);
         AutoViewOriginalRuntime runtime = new AutoViewOriginalRuntime(context, application);
         context.own(runtime);
+        // A failed native listener removal still retains this generation and its page state.
+        context.<String, AutoViewOriginalRuntime>cache(runtime).put("original-page-state", runtime, 64 * 1024);
         Class<?> page = runtime.pager.getDeclaringClass();
         Method resume = MediaBindings.method(page, "onResume", void.class);
         Method destroy = MediaBindings.method(page, "onDestroy", void.class);
@@ -135,7 +138,8 @@ public final class AutoViewOriginalRuntime implements DeferredCleanup {
         if (!active() || state.detaching || state.page != page || activity == null || activity.isFinishing() || activity.isDestroyed() || state.handled(page)) return;
         try {
             Object nativePager = state.pager.get();
-            if (nativePager == null || !Integer.valueOf(page).equals(MediaBindings.invoke(current, nativePager))) return;
+            if (nativePager == null || pager.get(activity) != nativePager
+                    || !Integer.valueOf(page).equals(MediaBindings.invoke(current, nativePager))) return;
             for (int id : actions) {
                 View action = activity.findViewById(id);
                 if (action != null && action.isShown() && action.isEnabled() && action.hasOnClickListeners()

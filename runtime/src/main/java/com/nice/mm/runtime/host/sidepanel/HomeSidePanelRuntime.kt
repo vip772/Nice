@@ -21,6 +21,7 @@ import com.nice.mm.runtime.host.home.HomeScrollTitleSuppression
 import com.nice.mm.runtime.host.sidepanel.PanelLog as HLog
 import com.nice.mm.runtime.host.sidepanel.PanelReflection as KavaReflector
 import com.nice.mm.runtime.host.sidepanel.PanelServices as FeatureContext
+import java.lang.reflect.Modifier
 import java.util.Collections
 import java.util.WeakHashMap
 import java.util.concurrent.atomic.AtomicBoolean
@@ -40,6 +41,25 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
     private val sessions = Collections.synchronizedMap(WeakHashMap<Activity, Session>())
 
     private var scrollTitleContract: HomeScrollTitleSuppression.Contract? = null
+    private var tabFields: TabFields? = null
+
+    /** Resolve once, not on layout or pre-draw. Do not hold the Activity or a page instance. */
+    private class TabFields(launcher: Class<*>) {
+        private val home = launcher.getDeclaredField("i").apply { isAccessible = true }
+        private val tabs = home.type.getDeclaredField("t").apply { isAccessible = true }
+        private val page = tabs.type.getDeclaredField("e").apply { isAccessible = true }
+
+        init {
+            check(home.type.name == "com.tencent.mm.ui.HomeUI" &&
+                tabs.type.name == "com.tencent.mm.ui.MainTabUI" && page.type == Integer.TYPE)
+            check(listOf(home, tabs, page).none { Modifier.isStatic(it.modifiers) })
+        }
+
+        fun isHome(activity: Activity): Boolean {
+            val current = home.get(activity) ?: return false
+            return page.getInt(tabs.get(current) ?: return false) == 0
+        }
+    }
     private val prefs = context.preferences
     private val listener =
         android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -70,12 +90,15 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
         if (!isActive()) return
         effectPrefs.registerOnSharedPreferenceChangeListener(effectListener)
         prefs.registerOnSharedPreferenceChangeListener(listener)
-        val launcher =
-            KavaReflector.loadClass("com.tencent.mm.ui.LauncherUI", context.hostClassLoader())
-                ?: return
-        scrollTitleContract = runCatching {
-            HomeScrollTitleSuppression.Contract(context.hostClassLoader())
-        }.onFailure(context.feature::report).getOrNull()
+        val launcher = Class.forName("com.tencent.mm.ui.LauncherUI", false, context.hostClassLoader())
+        if (context.modern) {
+            tabFields = TabFields(launcher)
+            scrollTitleContract = HomeScrollTitleSuppression.Contract(context.hostClassLoader(), true)
+        } else {
+            scrollTitleContract = runCatching {
+                HomeScrollTitleSuppression.Contract(context.hostClassLoader())
+            }.onFailure(context.feature::report).getOrNull()
+        }
         context.feature.modify(
             View::class.java.getDeclaredMethod("setVisibility", Int::class.javaPrimitiveType!!)
         ) { call ->
@@ -108,7 +131,8 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
     private fun bootstrapHomepage(launcher: Class<*>) {
         // Both lifecycle trackers may be installed after the first resume/focus.
         // Resolve the verified native accessor once; never scan the view tree here.
-        val getInstance = KavaReflector.findMethod(launcher, "getInstance")
+        val getInstance = requireNotNull(KavaReflector.findMethod(launcher, "getInstance"))
+        check(Modifier.isStatic(getInstance.modifiers) && getInstance.returnType == launcher)
         val bootstrap =
             object : Runnable {
                 private var attempts = 0
@@ -141,6 +165,7 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
         action: (PanelActivityCall) -> Unit,
     ) {
         val method = requireNotNull(KavaReflector.findMethodRecursive(owner, name, *params))
+        check(method.returnType == Void.TYPE && !Modifier.isStatic(method.modifiers))
         context.feature.after(method) { call ->
             if (isActive() && Looper.myLooper() == Looper.getMainLooper())
                 action(
@@ -243,8 +268,7 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
     }
 
     private fun isLauncher(activity: Activity): Boolean =
-        activity.javaClass.name.endsWith(".LauncherUI") ||
-            activity.javaClass.name == "com.tencent.mm.ui.LauncherUI"
+        activity.application === context.application && activity.javaClass.name == "com.tencent.mm.ui.LauncherUI"
 
     private inner class Session(private val activity: Activity) {
         private val decor = activity.window.decorView as ViewGroup
@@ -368,7 +392,7 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
 
         private fun restoreTitles() {
             replacedTitles.entries.toList().forEach { (view, visibility) ->
-                view.visibility = visibility
+                if (view.visibility == View.INVISIBLE) view.visibility = visibility
             }
             replacedTitles.clear()
         }
@@ -437,7 +461,7 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
             val row = find(decor, 0) ?: return
             if (row !== current) {
                 restoreScrollTitle()
-                scrollTitleLease = HomeScrollTitleSuppression.acquire(
+                scrollTitleLease = contract.acquire(
                     row, HomeScrollTitleSuppression.Owner.SIDE_PANEL,
                 )
             }
@@ -786,9 +810,8 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
         }
 
         private fun findActionBarContent(root: ViewGroup): ViewGroup? {
-            val pkg = root.context.packageName
-            // 8078运行树确认hb为Toolbar内全宽自定义标题，gp为文字标题，coz为右侧按钮。
-            val customId = root.context.resources.getIdentifier("hb", "id", pkg)
+            // Both builds: Toolbar's custom title hb, nested gp title and right-side buttons coz.
+            val customId = hostResourceId("hb")
             if (customId != 0) {
                 val custom = root.findViewById<View>(customId)
                 if (
@@ -797,12 +820,12 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
                 )
                     return custom
             }
-            val id = root.context.resources.getIdentifier("ih", "id", pkg)
+            val id = hostResourceId("ih")
             if (id != 0)
                 root.findViewById<ViewGroup>(id)?.let {
                     return it
                 }
-            val toolbarId = root.context.resources.getIdentifier("ez", "id", pkg)
+            val toolbarId = hostResourceId("ez")
             if (toolbarId != 0)
                 root.findViewById<ViewGroup>(toolbarId)?.let { tb ->
                     for (i in 0 until tb.childCount) if (tb.getChildAt(i) is ViewGroup)
@@ -823,6 +846,7 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
         }
 
         private fun isWechatTab(): Boolean {
+            tabFields?.let { return it.isHome(activity) }
             val home = KavaReflector.readField(activity, "i") ?: return false
             val tabs = KavaReflector.readField(home, "t") ?: return false
             return (KavaReflector.readField(tabs, "e") as? Int) == 0

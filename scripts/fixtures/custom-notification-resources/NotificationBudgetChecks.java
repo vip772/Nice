@@ -45,9 +45,10 @@ public final class NotificationBudgetChecks {
         var prior=FeatureDefinitions.all().stream().filter(d->!d.id().equals(CustomNotificationSettings.ID)).toList();
         long before=new FeatureResourcePlan(prior).total(FeatureBudget::cacheBytes),after=plan.total(FeatureBudget::cacheBytes);
         check(after-before==budget.cacheBytes(),"new owner alone contributes declared cache increase");
-        check(FeatureResourcePlan.MAX_CACHE_BYTES==528*M+GroupMemberHistorySettings.STATE_BYTES
-            +FloatingGroupStatisticsSettings.FRIEND_DIRECT_STATE_BYTES+6*M+GroupRenameMonitorSettings.STATE_BYTES+GroupLeaveMonitorSettings.STATE_BYTES&&after<=FeatureResourcePlan.MAX_CACHE_BYTES,
-            "audited aggregate admission includes history, independent friend-direct and real-tail state");
+        check(budget.cacheBytes()==32*M && budget.cacheEntries()==65 && budget.capabilityLeases()==2,
+            "notification declares 16 MiB of state plus 64 bitmap slots, directory and DEX");
+        check(FeatureResourcePlan.MAX_CACHE_BYTES-after==32*K,
+            "the complete production catalog retains exactly 32 KiB of admission headroom");
         check(plan.modifyingPartitions().get("avatar_shape_sharing")==7
             && plan.modifyingPartitions().get("payment_message_sharing")==2
             && plan.modifyingPartitions().get("chat_name_sharing")==2

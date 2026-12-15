@@ -1,5 +1,6 @@
 package com.nice.mm.runtime.host.realtail
 
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.host.HostReflection
 import java.lang.reflect.Field
 import java.lang.reflect.Modifier
@@ -7,12 +8,13 @@ import java.security.MessageDigest
 import java.util.Base64
 import java.util.LinkedHashMap
 
-/** Exact 3180 Pat template boundary. Only scalar event identities survive the synchronous call. */
-internal class GroupRealNameTailPat(loader: ClassLoader) : AutoCloseable {
-    private val type = Class.forName("pc5.cc5", false, loader)
-    val entryPoint = Class.forName("nv3.r", false, loader)
-        .getDeclaredMethod("gj", type, String::class.java).also {
-            require(!Modifier.isStatic(it.modifiers) && it.returnType == Class.forName("ov3.p", false, loader))
+/** Exact Pat template boundary. Only scalar event identities survive the synchronous call. */
+internal class GroupRealNameTailPat(loader: ClassLoader, profile: HostProfile) : AutoCloseable {
+    private val modern = profile == HostProfile.V8080_3220
+    private val type = Class.forName(if (modern) "gd5.qd5" else "pc5.cc5", false, loader)
+    val entryPoint = Class.forName(if (modern) "mw3.r" else "nv3.r", false, loader)
+        .getDeclaredMethod(if (modern) "Jj" else "gj", type, String::class.java).also {
+            require(!Modifier.isStatic(it.modifiers) && it.returnType == Class.forName(if (modern) "nw3.p" else "ov3.p", false, loader))
             it.isAccessible = true
         }
     private val from = field("d", String::class.java)

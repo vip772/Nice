@@ -9,7 +9,12 @@ import com.nice.mm.core.host.HostProfile;
 import com.nice.mm.core.lifecycle.ResourceScope;
 import com.nice.mm.runtime.entry.SettingsEntry;
 import com.nice.mm.runtime.host.HostContactPage;
+import com.nice.mm.runtime.host.HostGroupMembersPage;
+import com.nice.mm.runtime.host.HostTransferAccounts;
+import com.nice.mm.runtime.host.groupbar.GroupBarPicker;
 import com.nice.mm.runtime.host.versions.HostCapabilityManifest;
+import com.nice.mm.runtime.plugin.PluginManagement;
+import com.nice.mm.runtime.plugin.PluginProtocol;
 import com.tencent.mm.plugin.setting.ui.setting_new.MainSettingsUI;
 import com.tencent.mm.plugin.setting.ui.setting_new.settings.SettingAdditionHeaderSearch;
 import com.tencent.mm.plugin.setting.ui.setting_new.settings.SettingGroupMain;
@@ -46,6 +51,12 @@ public final class SettingsEntryLateChecks {
     }
     private static void currentEntry(Application app, ClassLoader loader) throws Throwable {
         var full = HostCapabilityManifest.environment(HostProfile.V8080_3220);
+        int groups = full.supports(HostCapability.PINNED_GROUPS) ? 1 : 0;
+        int notifications = full.supports(HostCapability.CUSTOM_NOTIFICATION) ? 1 : 0;
+        int plugins = full.supports(HostCapability.SCRIPT_PLUGINS) ? 1 : 0;
+        check(full.supports(HostCapability.DEX) && full.supports(HostCapability.DIRECTORY)
+                && full.supports(HostCapability.PAYMENT_AUTO_TRANSFER) && !full.supports(HostCapability.LEGACY_CONTRACTS),
+                "modern picker prerequisites without blanket legacy");
         var errors = new ArrayList<Throwable>();
         var activity = new AppCompatActivity();
         var imports = MainSettingsUI.class.getDeclaredMethod("superImportUIComponents", HashSet.class);
@@ -56,7 +67,7 @@ public final class SettingsEntryLateChecks {
             var scope = new ResourceScope(7, errors::add, true);
             int[] reconnect = {0};
             var owner = SettingsEntry.prepare(app, loader, full, scope, errors::add, reply -> reconnect[0]++);
-            check(scope.size() == 2 && HostContactPage.lastProfile == HostProfile.V8080_3220, "only current transports");
+            check(scope.size() == 2 + groups && HostContactPage.lastProfile == HostProfile.V8080_3220, "only current transports");
             check(SettingsEntry.openSettings(), "direct launch before native registration");
             var transport = root(app.last);
             transport.send(0, null);
@@ -73,12 +84,20 @@ public final class SettingsEntryLateChecks {
                     refused[0]++;
                 }
             });
+            int accounts = HostTransferAccounts.requests;
+            int pinned = GroupBarPicker.requests, members = HostGroupMembersPage.requests;
+            int scripts = PluginManagement.requests;
             for (int code = 20; code <= 24; code++) transport.send(code, request);
-            check(refused[0] == 5 && HostContactPage.requests == count + 1, "legacy requests not dispatched");
+            check(refused[0] == 4 - groups - 2 * notifications - plugins && HostContactPage.requests == count + 1 + notifications,
+                    "only supported requests dispatched");
+            check(PluginManagement.requests == scripts + plugins, "independent plugin transport");
+            check(HostTransferAccounts.requests == accounts + 1 && HostTransferAccounts.lastProfile == full.profile(), "account picker profile");
+            check(GroupBarPicker.requests == pinned + groups && HostGroupMembersPage.requests == members + notifications,
+                    "notification and pinned groups use distinct transports");
             var api = new FakeApi();
             api.failUnhook = false;
             owner.installNativeItem(api, loader, scope, errors::add);
-            check(scope.size() == 6 && api.callbacks.size() == 4, "two transports and four native leases");
+            check(scope.size() == 6 + groups && api.callbacks.size() == 4, "transports and four native leases");
             var classes = new HashSet<Class<?>>();
             for (int n = 0; n < 2; n++) api.fire(imports, new MainSettingsUI(), new Object[]{classes}, () -> {
                 classes.add(SettingGroupMain.class); return null;
@@ -116,8 +135,73 @@ public final class SettingsEntryLateChecks {
             handler.invoke(item, click, new Object[]{activity, null, 0});
             check(activity.launches == before + 1 && reconnect[0] == 1 && modern(handler, item, "Q7") == null, "late callbacks inert");
             check(!SettingsEntry.openSettings() && scope.size() == 0 && api.callbacks.isEmpty(), "all resources released");
+            pickersReleased();
         }
         check(errors.isEmpty(), "no unexpected current-entry errors");
+    }
+    private static void pickersReleased() {
+        check(HostContactPage.active == 0 && HostGroupMembersPage.active == 0 && HostTransferAccounts.active == 0
+                && GroupBarPicker.active == 0 && PluginManagement.active == 0, "all settings pickers released");
+    }
+    private static void independentPickers(Application app, ClassLoader loader) {
+        for (var profile : java.util.List.of(HostProfile.V8078_3180, HostProfile.V8080_3220)) {
+            for (int mask = 0; mask < 128; mask++) {
+                var caps = java.util.EnumSet.of(HostCapability.SETTINGS_ENTRY);
+                if ((mask & 1) != 0) caps.add(HostCapability.DIRECTORY);
+                if ((mask & 2) != 0) caps.add(HostCapability.PAYMENT_AUTO_TRANSFER);
+                if ((mask & 4) != 0) caps.add(HostCapability.PINNED_GROUPS);
+                if ((mask & 8) != 0) caps.add(HostCapability.CUSTOM_NOTIFICATION);
+                if ((mask & 16) != 0) caps.add(HostCapability.DEX);
+                if ((mask & 32) != 0) caps.add(HostCapability.LEGACY_CONTRACTS);
+                if ((mask & 64) != 0) caps.add(HostCapability.SCRIPT_PLUGINS);
+                int directory = mask & 1, accounts = directory & (mask >> 1), pinned = directory & (mask >> 2);
+                int notifications = directory & (mask >> 3) & (mask >> 4);
+                int plugins = mask >> 6;
+                int before = HostTransferAccounts.requests, contacts = HostContactPage.requests;
+                int groups = GroupBarPicker.requests, members = HostGroupMembersPage.requests, scripts = PluginManagement.requests;
+                var request = new android.os.Bundle();
+                request.values.put("scope", "custom_notification");
+                int[] refusals = {0};
+                request.values.put("reply", new android.os.ResultReceiver(null) {
+                    @Override protected void onReceiveResult(int code, android.os.Bundle data) {
+                        check(code == 1 && data == null, "picker unavailable"); refusals[0]++;
+                    }
+                });
+                android.os.ResultReceiver transport;
+                var deletes = new ArrayList<android.os.ResultReceiver>();
+                try (var scope = new ResourceScope(1 + directory + pinned, failure -> {throw new AssertionError(failure);}, true)) {
+                    SettingsEntry.prepare(app, loader, new FeatureEnvironment(profile, caps), scope,
+                            failure -> {throw new AssertionError(failure);}, deletes::add);
+                    check(SettingsEntry.openSettings(), "picker-independent root");
+                    transport = root(app.last);
+                    check(scope.size() == 1 + directory + pinned && HostContactPage.active == directory
+                            && HostTransferAccounts.active == accounts && GroupBarPicker.active == pinned
+                            && HostGroupMembersPage.active == notifications && PluginManagement.active == plugins, "no unused picker");
+                    transport.send(20, new android.os.Bundle());
+                    for (int code = 20; code <= 24; code++) transport.send(code, request);
+                    check(HostContactPage.requests == contacts + directory + notifications
+                            && (directory == 0 || HostContactPage.lastProfile == profile), "ordinary directory independent of notifications");
+                    check(HostTransferAccounts.requests == before + accounts && (accounts == 0 || HostTransferAccounts.lastProfile == profile),
+                            "directory and transfer capability both required");
+                    check(GroupBarPicker.requests == groups + pinned && (pinned == 0 || GroupBarPicker.lastProfile == profile), "pinned capability");
+                    check(HostGroupMembersPage.requests == members + notifications && (notifications == 0 || HostGroupMembersPage.lastProfile == profile),
+                            "notification scope and member pages require both directory and dex");
+                    check(PluginManagement.requests == scripts + plugins && refusals[0] == 5 - accounts - pinned - 2 * notifications - plugins,
+                            "no legacy fallback across capabilities or builds");
+                    request.values.put("action", PluginProtocol.DELETE);
+                    transport.send(22, request);
+                    check(deletes.size() == plugins, "only supported plugin delete asks for reconnect");
+                }
+                int rejected = refusals[0];
+                for (int code = 20; code <= 24; code++) transport.send(code, request);
+                deletes.forEach(callback -> callback.send(0, null));
+                check(PluginManagement.requests == scripts + plugins && refusals[0] == rejected
+                        && HostTransferAccounts.requests == before + accounts && GroupBarPicker.requests == groups + pinned
+                        && HostContactPage.requests == contacts + directory + notifications
+                        && HostGroupMembersPage.requests == members + notifications, "all late picker requests isolated");
+                pickersReleased();
+            }
+        }
     }
     private static void refusalAndRollback(Application app, ClassLoader loader) throws Throwable {
         for (var profile : HostProfile.values()) {
@@ -135,7 +219,7 @@ public final class SettingsEntryLateChecks {
                 }
             }
             if (profile == HostProfile.UNKNOWN) continue;
-            int base = profile == HostProfile.V8078_3180 ? 3 : 2;
+            int base = full.supports(HostCapability.PINNED_GROUPS) ? 3 : 2;
             for (int fail = 0; fail <= 5; fail++) {
                 var scope = new ResourceScope(fail == 0 ? base + 3 : base + 4, errors::add, true);
                 var owner = SettingsEntry.prepare(app, loader, full, scope, errors::add, ignored -> {});
@@ -161,6 +245,7 @@ public final class SettingsEntryLateChecks {
                 api.failUnhook = false;
                 scope.close();
                 check(scope.size() == 0 && api.callbacks.isEmpty() && !SettingsEntry.isReady(), "rollback debt released on retirement");
+                pickersReleased();
             }
             var rootOnly = new FeatureEnvironment(profile, Set.of(HostCapability.SETTINGS_ENTRY));
             try (var scope = new ResourceScope(1, errors::add, true)) {
@@ -278,6 +363,7 @@ public final class SettingsEntryLateChecks {
         check(racedScope.size() == 0 && racedApi.callbacks.isEmpty(), "raced scope releases all owned resources");
         check(errors.size() == 4, "late callbacks introduced no new reported failure");
         currentEntry(app, loader);
+        independentPickers(app, loader);
         refusalAndRollback(app, loader);
         System.out.println("PASS " + assertions + " settings-entry checks: 8078/8080, placement and root launch, 20 reopen cycles, capability refusal, 4 installation failures per profile, capacity and rollback, failed unhook retry, concrete super, abstract neutral, constructor-close race; Android/dex/interception doubles");
     }

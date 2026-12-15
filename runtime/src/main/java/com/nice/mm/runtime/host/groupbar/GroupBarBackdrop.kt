@@ -40,13 +40,21 @@ internal class GroupBarBackdrop private constructor(
     override fun close() {
         checkMain()
         if (closed) return
-        closed = true
         if (visible) shared.visible--
         shared.leases--
-        val view = target.get() ?: return
+        val view = target.get()
+        val oldTheme = shared.theme
         if (shared.leases == 0) shared.theme = null
-        reconcile(view, shared)
-        if (shared.leases == 0)
+        try {
+            if (view != null) reconcile(view, shared)
+        } catch (failure: Throwable) {
+            if (visible) shared.visible++
+            shared.leases++
+            shared.theme = oldTheme
+            throw failure
+        }
+        closed = true
+        if (view != null && shared.leases == 0)
             synchronized(entries) { if (entries[view] === shared) entries.remove(view) }
     }
     private fun reconcile(view: View, state: State) {
@@ -54,12 +62,13 @@ internal class GroupBarBackdrop private constructor(
             val current = color.getInt(view)
             val original = if (state.applied == current) state.original ?: current else current
             val mapped = state.map(original)
+            if (mapped != current) {
+                state.internalWrite = true
+                try { drawColor.invoke(view, mapped) }
+                finally { state.internalWrite = false }
+            }
             state.original = if (mapped != original) original else null
             state.applied = if (mapped != original) mapped else null
-            if (mapped == current) return
-            state.internalWrite = true
-            try { drawColor.invoke(view, mapped) }
-            finally { state.internalWrite = false }
         } catch (failure: ReflectiveOperationException) {
             throw IllegalStateException("Update verified TaskBar background painter", failure)
         }
@@ -104,8 +113,9 @@ internal class GroupBarBackdrop private constructor(
             }
         }
 
-        /** Resolve the exact 3180 contract on the install worker and bind a list's actual taskbar. */
-        class Contract(taskBarClass: Class<*>) {
+        /** Resolve the selected build on the install worker and bind the list's actual taskbar. */
+        class Contract @JvmOverloads constructor(taskBarClass: Class<*>, modern: Boolean = false) {
+            private val bottomId = if (modern) 0x7f0a046c else 0x7f0a0478
             private val bottomClass = Class.forName(
                 "com.tencent.mm.plugin.taskbar.ui.TaskBarBottomView", false, taskBarClass.classLoader,
             )
@@ -114,7 +124,7 @@ internal class GroupBarBackdrop private constructor(
                     throw NoSuchFieldException("Unsupported TaskBar bottom layer")
                 isAccessible = true
             }
-            private val drawColor = bottomClass.getDeclaredMethod("setDrawColor", Int::class.javaPrimitiveType).apply {
+            val drawColor = bottomClass.getDeclaredMethod("setDrawColor", Int::class.javaPrimitiveType).apply {
                 if (returnType != Void.TYPE || Modifier.isStatic(modifiers))
                     throw NoSuchMethodException("Unsupported TaskBar draw color setter")
                 isAccessible = true
@@ -128,7 +138,7 @@ internal class GroupBarBackdrop private constructor(
             fun forTaskBar(taskBar: Any): GroupBarBackdrop? {
                 if (taskBar.javaClass != bottomField.declaringClass) return null
                 val bottom = bottomField.get(taskBar) as? View ?: return null
-                if (bottom.javaClass != bottomClass || bottom.id != 0x7f0a0478) return null
+                if (bottom.javaClass != bottomClass || bottom.id != bottomId) return null
                 return GroupBarBackdrop(bottom, color, drawColor)
             }
         }

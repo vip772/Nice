@@ -20,10 +20,8 @@ public final class PluginBoundaryChecks {
     private static void work(PluginOwner owner,PluginCapabilitiesChecks.Work work) throws Exception { PluginCapabilitiesChecks.work(owner,work); }
     private static PluginData data(PluginOwner owner) throws Exception {
         PluginData data=new PluginData(owner);
-        Constructor<?> ctor=Class.forName("com.nice.mm.runtime.host.HostDirectory").getDeclaredConstructor(ClassLoader.class);
-        ctor.setAccessible(true);
         Field field=PluginData.class.getDeclaredField("directory");field.setAccessible(true);
-        field.set(data,ctor.newInstance(PluginBoundaryChecks.class.getClassLoader()));return data;
+        field.set(data,new com.nice.mm.runtime.host.HostDirectory(PluginBoundaryChecks.class.getClassLoader(),owner.feature.hostProfile()));return data;
     }
     public static void main(String[] args) throws Throwable {
         Looper.getMainLooper();Path root=Files.createTempDirectory("nice-boundaries-");System.setProperty("nice.plugin.test.files",root.toString());

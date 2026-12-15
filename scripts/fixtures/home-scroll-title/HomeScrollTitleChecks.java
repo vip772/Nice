@@ -272,9 +272,50 @@ public final class HomeScrollTitleChecks {
         System.out.println("PASS exact list/recycler TaskBar ownership, layout rejection, wrapper transitions and fixed title isolation");
     }
 
+    private static void modernLayout() throws Exception {
+        ClassLoader loader = TaskBarContainer.class.getClassLoader();
+        var legacy = new HomeScrollTitleSuppression.Contract(loader);
+        var modern = new HomeScrollTitleSuppression.Contract(loader, true);
+        for (int cycle = 0; cycle < 20; cycle++) {
+            var bar = new TaskBarContainer();
+            var parent = new RelativeLayout();
+            parent.fixtureParent(bar);
+            var host = new FrameLayout();
+            host.fixtureParent(parent);
+            var wrapper = new FrameLayout();
+            wrapper.fixtureParent(host);
+            bar.o = wrapper;
+            var title = row(View.VISIBLE);
+            title.fixtureParent(wrapper);
+            bar.p = title;
+            host.setId(0x7f0a047a);
+            check(legacy.row(bar) == title && modern.row(bar) == null, "old layout only matches old contract");
+            title.setId(0x7f0a163a);
+            check(legacy.row(bar) == null && modern.row(bar) == null, "mixed layout is invalid");
+            host.setId(0x7f0a046e);
+            check(legacy.row(bar) == null && modern.row(bar) == title, "new layout only matches new contract");
+            try { HomeScrollTitleSuppression.acquire(title, Owner.PINNED_GROUPS); throw new AssertionError("legacy path accepted new row"); }
+            catch (IllegalArgumentException expected) { }
+            Lease lease = modern.acquire(title, Owner.SIDE_PANEL);
+            lease.ensure();
+            title.setVisibility(View.INVISIBLE);
+            check(title.getVisibility() == View.GONE && title.nativeCalls == 2, "modern checked row intercepted once");
+            var other = row(View.VISIBLE);
+            other.setId(title.getId());
+            other.setVisibility(View.INVISIBLE);
+            check(other.getVisibility() == View.INVISIBLE, "same ID unowned row passes through");
+            title.failBefore = 1;
+            expect(TitleHooks.BEFORE, lease::close);
+            lease.close();
+            check(title.getVisibility() == View.INVISIBLE, "modern close retries latest host request");
+            clean();
+        }
+        System.out.println("PASS 20 modern title cycles: mixed layout refusal, unowned rows, retry and last request restoration");
+    }
+
     public static void main(String[] args) throws Exception {
         android.os.Looper.getMainLooper();
-        ownership(); wrapperAndNestedCalls(); failures(); capacityAndIdle(); boundaries(); layoutContract(); clean();
+        ownership(); wrapperAndNestedCalls(); failures(); capacityAndIdle(); boundaries(); layoutContract(); modernLayout(); clean();
         System.out.println("PASS actual HomeScrollTitleSuppression helper; native interception, pixels and device performance remain unverified");
     }
 }

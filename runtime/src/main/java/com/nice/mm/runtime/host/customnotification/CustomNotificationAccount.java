@@ -21,22 +21,22 @@ final class CustomNotificationAccount {
     private final MessageStorage messages;
     private final Method partition, lookup;
     private volatile boolean invalidated;
-    CustomNotificationAccount(FeatureContext feature, ClassLoader loader) throws Exception {
+    CustomNotificationAccount(FeatureContext feature, CustomNotificationTargets targets, CustomNotificationRuntime owner) throws Exception {
         this.feature = feature;
-        CustomNotificationTargets targets = new CustomNotificationTargets(feature, loader);
-        ready = targets.exact("gp0.j1", "a", boolean.class, true);
+        ready = targets.exact(targets.kernel(), "a", boolean.class, true);
         if (!Boolean.TRUE.equals(HostReflection.invoke(ready, null))) throw new HostNotReadyException();
-        directory = feature.capability(HostDomains.DIRECTORY).get();
+        directory = feature.capability(HostDomains.DIRECTORY, owner).get();
         Object identity = directory.databaseIdentity();
         account = directory.account();
         if (account.isBlank()) throw new HostNotReadyException();
         database = new WeakReference<>(identity);
         query = HostReflection.findMethod(identity.getClass(), "B", String.class, String[].class);
-        self = targets.exact("b41.y1", "u", String.class, true);
-        messages = new MessageStorage(loader);
-        partition = targets.exact("com.tencent.mm.storage.f9", "Za", String.class, false, String.class);
-        lookup = targets.exact("com.tencent.mm.storage.f9", "O3", targets.type("com.tencent.mm.storage.e9"), false,
-                String.class, long.class);
+        self = targets.exact(targets.modern ? "w41.z1" : "b41.y1", "u", String.class, true);
+        messages = new MessageStorage(targets.loader, targets.profile);
+        String store = targets.modern ? "com.tencent.mm.storage.g9" : "com.tencent.mm.storage.f9";
+        partition = targets.exact(store, targets.modern ? "mb" : "Za", String.class, false, String.class);
+        // g9.O3 is getByMsgSeq, not the server-id lookup used for notification actions.
+        lookup = targets.exact(store, targets.modern ? "U3" : "O3", targets.message(), false, String.class, long.class);
         verify();
     }
     boolean currentIdentity() {
@@ -90,7 +90,7 @@ final class CustomNotificationAccount {
         }
         if (server <= 0) return null;
         Object nativeMessage = HostReflection.invoke(lookup, storage, chat, server);
-        CustomNotificationMessageObserver.Message result = observer.snapshot(nativeMessage);
+        CustomNotificationMessageObserver.Message result = observer.snapshot(nativeMessage, chat);
         verify();
         return result != null && result.talker().equals(chat) && result.serverId() == server
                 && (local <= 0 || result.localId() == local) ? result : null;

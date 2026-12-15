@@ -75,7 +75,7 @@ public class Application extends android.content.Context {
         'public void close()', 'public java.util.List<String> members(String talker){return java.util.List.of();}public void close()')
 
     # Existing meaningful native mutation fixtures are reused without their unrelated test driver.
-    files = ['gp0/RecallDatabase.java', 'tn3/c4.java',
+    files = ['gp0/RecallDatabase.java', 'lp0/a.java', 'tn3/c4.java',
              'com/tencent/mm/plugin/messenger/foundation/h2.java',
              'com/tencent/mm/storage/e9.java', 'com/tencent/mm/storage/f9.java',
              'com/tencent/mm/modelsimple/b1.java', 'b41/aa.java', 'b41/t.java',
@@ -92,7 +92,7 @@ public class Application extends android.content.Context {
  public static final Store store=new Store();
  public static final class Store {public final RecallDatabase f=new RecallDatabase();}
  public static Store x(){return store;}
- public static Object v(Class<?> key){return new com.tencent.mm.plugin.messenger.foundation.h2();}
+ public static lp0.a v(Class<?> key){return new com.tencent.mm.plugin.messenger.foundation.h2();}
  public static com.tencent.mm.modelbase.r1 e()''')
     result['com/tencent/mm/modelsimple/d1.java'] = '''package com.tencent.mm.modelsimple;public class d1 {
  public long e;public String f;

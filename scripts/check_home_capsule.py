@@ -124,8 +124,8 @@ if args.profile == '8080':
     driver = driver.replace('binding("com.tencent.mm.ui.conversation.o2")', 'binding("cp5.a1")')
     driver = driver.replace('two native bindings, 48 enable/disable cycles, 3888 binds', 'one native ListView binding, 24 enable/disable cycles, 1944 binds')
     driver = driver.replace('0x7f0a16a8', '0x7f0a16bf').replace('0x7f0a16a9', '0x7f0a16c0')
-    driver = driver.replace('registry.apply(values, 3180L)', 'registry.apply(values, new FeatureEnvironment(com.nice.mm.core.host.HostProfile.V8080_3220, Set.of(com.nice.mm.core.host.HostCapability.HOME_CAPSULE_LIST, com.nice.mm.core.host.HostCapability.HOME_TEXT_COLOR)))')
-    driver = driver.replace('            registry.register(definition, installer);', '            if (id.equals("home_text_color")) definition = definition.withRequirements(FeatureRequirements.required("Explicit shared subscription fixture", com.nice.mm.core.host.HostCapability.HOME_TEXT_COLOR));\n            registry.register(definition, installer);')
+    # Only the shared peer callbacks are synthetic; manifestAdmission tests the published list separately.
+    driver = driver.replace('registry.apply(values, 3180L)', 'registry.apply(values, sharedFixture())')
     extra = ROOT / 'scripts/fixtures/home_capsule/RecyclerChecks.java.inc'
     inputs.append(extra)
     driver = driver.replace('    public static void main(String[] args)', extra.read_text() + '\n    public static void main(String[] args)')

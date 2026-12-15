@@ -1,6 +1,5 @@
 package com.nice.mm.runtime;
 
-import android.app.Activity;
 import android.content.Context;
 import android.os.Handler;
 import android.view.View;
@@ -20,6 +19,7 @@ import static com.nice.mm.runtime.PaymentInstallationBudgetChecks.field;
 import static com.nice.mm.runtime.VoiceExtensionRuntimeChecks.*;
 import static com.nice.mm.runtime.VoicePlaybackChecks.*;
 import static com.nice.mm.runtime.VoiceTransferRuntimeChecks.settle;
+import static com.nice.mm.runtime.VoiceTransferRuntimeChecks.SOURCE;
 
 /** Actual player installation, Binder protocol, file/export lifecycle and native submission wiring. */
 public final class VoicePlaybackActionChecks {
@@ -30,9 +30,9 @@ public final class VoicePlaybackActionChecks {
     static ForwardPickerChecks.Client prepared(Session s, String owner, long id, Path file) throws Throwable {
         wb0.b.voicePath = file.toString();
         final ForwardPickerChecks.Client client;
-        if (owner.equals(PREVIEW)) client = preview(s, id);
+        if (owner.equals(PREVIEW)) client = preview(s, id, SOURCE);
         else {
-            var view = new View(new Activity()); view.setTag(new ps());
+            var view = new View(SOURCE); view.setTag(new ps());
             client = open(view, message(id, "friend"));
             client.action(ForwardPickerProtocol.VOICE_PREVIEW, 0);
         }
@@ -44,6 +44,29 @@ public final class VoicePlaybackActionChecks {
                 "Playback launch does not request the shared activity transition");
         check(client.voiceStates.stream().anyMatch(b -> b.getParcelable("audio") != null), "Player published read-only audio");
         return client;
+    }
+
+    // TaskOwner removes a task before the after-exit UI reply. Await the actual reply,
+    // including the failure case, instead of sampling empty queues between those steps.
+    static void save(Session s, ForwardPickerChecks.Client client) throws Exception {
+        int first = client.voiceStates.size();
+        client.action(SAVE, 0);
+        awaitVoice(s, client, first);
+        settle(s);
+    }
+    static void openPicker(Session s, ForwardPickerChecks.Client client) throws Exception {
+        int first = client.voiceStates.size();
+        client.action(FORWARD, 0);
+        long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(4);
+        while (client.revision == 0 && client.dismissed == 0 &&
+                client.voiceStates.stream().skip(first).noneMatch(b -> !b.getBoolean("busy"))) {
+            s.pump();
+            check(System.nanoTime() < end, "Missing picker reply " + s.errors);
+            Thread.sleep(1);
+        }
+        settle(s);
+        if (client.revision != 1) s.errors.forEach(Throwable::printStackTrace);
+        check(client.revision == 1 && client.replaced == 1, "Exactly one picker reply, " + s.errors);
     }
 
     static void actions(Path root, String owner) throws Throwable {
@@ -60,13 +83,13 @@ public final class VoicePlaybackActionChecks {
                     "Wrong revision and favorite send cannot execute player actions");
             var disk = (ResourceBudget) field(null, Class.forName("com.nice.mm.runtime.host.forward.VoiceTransferFiles"), "DISK");
             try (var held = disk.reserve(owner, 1)) {
-                client.action(SAVE, 0); settle(s);
+                save(s, client);
                 check(disk.used(owner) == 1 && !client.voiceStates.get(client.voiceStates.size()-1).getBoolean("busy") &&
                         client.voiceStates.get(client.voiceStates.size()-1).getString("savedVoicePath") == null,
                         "One-byte disk shortage returns a failure without borrowing another owner's reservation");
             }
             s.errors.clear();
-            client.action(SAVE, 0); settle(s);
+            save(s, client);
             var path = Path.of(client.voiceStates.get(client.voiceStates.size()-1).getString("savedVoicePath"));
             check(path.getFileName().toString().endsWith(".mp3") && path.getParent().endsWith("Nice/Voice") &&
                     Files.mismatch(input, path) == -1 && disk.used(owner) == 0,
@@ -85,7 +108,7 @@ public final class VoicePlaybackActionChecks {
             Files.delete(path);
             var silk = Files.write(root.resolve("actions-original.bin"), SILK);
             client = prepared(s, owner, 9201, silk);
-            client.action(SAVE, 0); settle(s);
+            save(s, client);
             var encoded = Path.of(client.voiceStates.get(client.voiceStates.size()-1).getString("savedVoicePath"));
             check(Files.readString(encoded).startsWith("ID3") && Arrays.equals(Files.readAllBytes(silk), SILK),
                     "SILK takes the codec boundary, never a mislabeled source copy");
@@ -93,7 +116,7 @@ public final class VoicePlaybackActionChecks {
             byte[] silk03 = SILK.clone(); silk03[0] = 3;
             var unusual = Files.write(root.resolve("actions-03-original.bin"), silk03);
             client = prepared(s, owner, 9205, unusual);
-            client.action(SAVE, 0); settle(s);
+            save(s, client);
             var exported03 = Path.of(client.voiceStates.get(client.voiceStates.size()-1).getString("savedVoicePath"));
             check(Files.readString(exported03).startsWith("ID3") && Arrays.equals(Files.readAllBytes(unusual), silk03) &&
                     disk.used(owner) == 0 &&
@@ -102,7 +125,7 @@ public final class VoicePlaybackActionChecks {
             Files.delete(exported03);
             var amr = Files.writeString(root.resolve("actions-amr.bin"), "#!AMR\nplatform voice fixture");
             client = prepared(s, owner, 9204, amr);
-            client.action(SAVE, 0); settle(s);
+            save(s, client);
             var normalized = Path.of(client.voiceStates.get(client.voiceStates.size()-1).getString("savedVoicePath"));
             check(Files.readString(normalized).startsWith("ID3") && disk.used(owner) == 0 &&
                     !Files.exists(s.app.getCacheDir().toPath().resolve("Nice_voice_tools").resolve(owner)),
@@ -110,11 +133,11 @@ public final class VoicePlaybackActionChecks {
             Files.delete(normalized);
             client = prepared(s, owner, 9201, silk);
             alias = Context.launched;
-            client.action(FORWARD, 0); settle(s); client.request(0);
+            openPicker(s, client); client.request(0);
             var picker = client.pages.get(client.pages.size()-1);
             check(client.revision == 1 && Context.launched == alias && picker.getString("title").equals("N转发") &&
                     picker.getStringArrayList("subtitles").equals(List.of("friend-b", "friend-a")),
-                    "Existing N-picker with recent contacts occupies the same window");
+                    "Existing N-picker with recent contacts occupies the same window, revision=" + client.revision + ", errors=" + s.errors);
             check(com.tencent.mm.modelbase.r1.sent.size() == before, "Opening N picker sends nothing");
             client.select(1, 0);
             check(com.tencent.mm.modelbase.r1.sent.size() == before, "Stale selection sends nothing");
@@ -124,7 +147,7 @@ public final class VoicePlaybackActionChecks {
                     Arrays.equals(Files.readAllBytes(root.resolve(v61.d1.lastName)), SILK),
                     "Only the confirmed recipient gets one native SILK message, not the MP3 export");
             // Cancel during the queued native constructor; the existing rollback adapter owns removal.
-            client = prepared(s, owner, 9202, silk); client.action(FORWARD, 0); settle(s); client.request(0);
+            client = prepared(s, owner, 9202, silk); openPicker(s, client); client.request(0);
             var active = client;
             int removed = v61.d1.removed;
             v61.o.created = () -> active.action(DISMISS, active.revision);
@@ -165,9 +188,10 @@ public final class VoicePlaybackActionChecks {
             var clip = Files.write(root.resolve("directory-action.silk"), SILK);
             for (int i = 0; i < 24; i++) {
                 var client = prepared(s, TAP, 9300 + i, clip);
-                client.action(FORWARD, 0); settle(s);
+                openPicker(s, client);
                 check(client.revision == 1 && charged(s, "capabilityLeases", TAP) == 0,
-                        "Each picker can acquire again without accumulating ownership slots");
+                        "Each picker can acquire again without accumulating ownership slots, round=" + i +
+                        ", revision=" + client.revision + ", leases=" + charged(s, "capabilityLeases", TAP));
                 client.action(DISMISS, 1);
             }
             var client = prepared(s, TAP, 9390, clip);
@@ -204,7 +228,7 @@ public final class VoicePlaybackActionChecks {
                     ", replacements=" + client.replaced + ", errors=" + s.errors);
             switchTo(s, TAP, true);
             var reopened = prepared(s, TAP, 9391, clip);
-            reopened.action(FORWARD, 0); settle(s);
+            openPicker(s, reopened);
             check(reopened.revision == 1 && retries.get() == 1, "A new generation can load and repeated actions do not signal refresh");
             s.values.put(TAP + ".enabled", false); s.apply();
             check(retries.get() == 1 && charged(s, "cacheBytes", TAP) > 0,

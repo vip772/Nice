@@ -7,6 +7,7 @@ import com.nice.mm.core.feature.MentionPolicy;
 import com.nice.mm.core.lifecycle.BudgetCache;
 import com.nice.mm.runtime.platform.FeatureUi;
 import com.nice.mm.runtime.host.gameemoji.GameEmojiReplay;
+import com.nice.mm.runtime.host.versions.v8080.GameEmojiDispatch;
 import java.lang.reflect.Method;
 import java.util.List;
 
@@ -23,6 +24,7 @@ final class EmojiMentions {
     private final java.util.ArrayList<java.lang.ref.WeakReference<Object>> requestKeys = new java.util.ArrayList<>();
     private final ThreadLocal<Send> scope = new ThreadLocal<>();
     private final Method sender;
+    private final GameEmojiDispatch dispatch;
     private final java.lang.reflect.Constructor<?> scene;
     private final Method serializer;
     EmojiMentions(FeatureContext context, HostReflection access, WeChatMentionApi api, FeatureUi ui) throws Exception {
@@ -34,10 +36,11 @@ final class EmojiMentions {
         requests = context.cache();
         context.own(() -> { synchronized (requestKeys) { requestKeys.clear(); } });
         Class<?> emoji = access.type("com.tencent.mm.storage.emotion.EmojiInfo");
-        sender = com.nice.mm.runtime.host.gameemoji.GameEmojiHost.sender(context, access);
-        scene = access.type("c72.y").getDeclaredConstructor(String.class, String.class, emoji, long.class, int.class, int.class);
+        dispatch = api.modern ? new GameEmojiDispatch(emoji.getClassLoader()) : null;
+        sender = dispatch == null ? com.nice.mm.runtime.host.gameemoji.GameEmojiHost.sender(context, access) : dispatch.sender();
+        scene = access.type(api.modern ? "j82.y" : "c72.y").getDeclaredConstructor(String.class, String.class, emoji, long.class, int.class, int.class);
         Method selected = null;
-        for (Method method : access.type("pc5.kk0").getDeclaredMethods()) {
+        for (Method method : access.type(api.modern ? "gd5.el0" : "pc5.kk0").getDeclaredMethods()) {
             Class<?>[] types = method.getParameterTypes();
             if (method.getName().equals("op") && method.getReturnType() == int.class && types.length == 2 &&
                     types[0] == int.class && types[1].isArray()) {
@@ -130,7 +133,8 @@ final class EmojiMentions {
                 if (!shown) ui.notice("未找到可用聊天窗口，表情未发送，请重试");
             });
             if (!accepted) return call.proceed();
-            return null;
+            // The 3220 caller continues on false. A deferred choice already owns this action.
+            return dispatch == null ? null : Boolean.TRUE;
         });
     }
     private void sendToMembers(Object receiver, Object[] args, String talker, WeChatMentionApi.EmojiRecipients roster,
@@ -155,7 +159,10 @@ final class EmojiMentions {
                         GameEmojiReplay.Token gameReplay) {
         if (!context.isActive()) return;
         scope.set(new Send(talker, users));
-        try { GameEmojiReplay.invoke(gameReplay, sender, receiver, args); }
+        try {
+            if (dispatch == null) GameEmojiReplay.invoke(gameReplay, sender, receiver, args);
+            else dispatch.replay(gameReplay, receiver, args);
+        }
         catch (Exception failure) { context.report(failure); ui.notice("表情发送失败，请重试"); }
         finally { scope.remove(); }
     }

@@ -4,30 +4,34 @@ import java.util.Arrays;
 /** Exact profile menu/retransmit contracts. Per-owner IDs/tokens are checked by each consumer. */
 final class SharedForwardTargets {
     static boolean accepts(Executable executable, String owner) {
+        boolean voiceMulti = owner.equals("multi_voice_forward") || owner.equals("multi_voice_merge");
         if (executable instanceof Constructor<?> constructor) {
-            return constructor.getDeclaringClass().getName().equals("com.tencent.mm.ui.chatting.component.n5")
-                    && (owner.equals("multi_voice_forward") || owner.equals("multi_voice_merge"))
-                    && Arrays.equals(Arrays.stream(constructor.getParameterTypes()).map(Class::getName).toArray(String[]::new),
+            if (!voiceMulti) return false;
+            String[] parameters = Arrays.stream(constructor.getParameterTypes()).map(Class::getName).toArray(String[]::new);
+            return switch (constructor.getDeclaringClass().getName()) {
+                case "com.tencent.mm.ui.chatting.component.n5" -> Arrays.equals(parameters,
                         new String[]{"com.tencent.mm.ui.chatting.component.l5", "java.util.List", "ck5.j", "android.view.View"});
+                case "com.tencent.mm.ui.chatting.component.v5" -> Arrays.equals(parameters,
+                        new String[]{"com.tencent.mm.ui.chatting.component.t5", "java.util.List", "sk5.j", "android.view.View"});
+                default -> false;
+            };
         }
         if (!(executable instanceof Method method) || Modifier.isStatic(method.getModifiers()) || method.getReturnType()!=void.class) return false;
         String type=method.getDeclaringClass().getName();
         String[] args=Arrays.stream(method.getParameterTypes()).map(Class::getName).toArray(String[]::new);
-        if (owner.equals("edit_message") && type.equals("com.tencent.mm.ui.chatting.viewitems.o0")
-                && method.getName().equals("a") && Arrays.equals(args, new String[]{
-                    "ak5.h4", "android.view.View", "android.view.ContextMenu$ContextMenuInfo"})) return true;
-        if (owner.equals("message_forward")) {
-            boolean single8080 = type.equals("com.tencent.mm.ui.chatting.viewitems.o0") && method.getName().equals("a")
-                    && Arrays.equals(args, new String[]{"ak5.h4", "android.view.View", "android.view.ContextMenu$ContextMenuInfo"});
+        boolean menuCreate = isMenuCreate(type, method.getName(), args);
+        // Both exact single-row declarations now share the same reviewed contributor set below.
+        if (voiceMulti || owner.equals("message_forward")) {
             boolean multiCreate8080 = type.equals("com.tencent.mm.ui.chatting.component.u5") && method.getName().equals("onCreateMMMenu")
                     && Arrays.equals(args, new String[]{"ak5.h4"});
             boolean multiClick8080 = type.equals("com.tencent.mm.ui.chatting.component.v5") && method.getName().equals("onMMMenuItemSelected")
                     && Arrays.equals(args, new String[]{"android.view.MenuItem", "int"});
-            if (single8080 || multiCreate8080 || multiClick8080) return true;
+            if (multiCreate8080 || multiClick8080) return true;
         }
-        boolean menuCreate = isMenuCreate(type, method.getName(), args);
         boolean menuClick = type.equals("com.tencent.mm.ui.chatting.viewitems.r0") && method.getName().equals("onMMMenuItemSelected") && Arrays.equals(args,new String[]{"android.view.MenuItem","int"});
-        boolean done=type.equals("com.tencent.mm.ui.transmit.MsgRetransmitUI") && method.getName().equals("i7") && Arrays.equals(args,new String[]{"java.lang.String"});
+        boolean done=type.equals("com.tencent.mm.ui.transmit.MsgRetransmitUI")
+                && (method.getName().equals("i7") || method.getName().equals("D7"))
+                && Arrays.equals(args,new String[]{"java.lang.String"});
         boolean snsCreate = type.equals("com.tencent.mm.plugin.sns.ui.listener.h1") && method.getName().equals("onCreateContextMenu")
                 && Arrays.equals(args, new String[]{"android.view.ContextMenu", "android.view.View", "android.view.ContextMenu$ContextMenuInfo"});
         boolean snsClick = java.util.Set.of("com.tencent.mm.plugin.sns.ui.listener.c", "gk4.c", "gk4.d", "gk4.n0",
@@ -37,7 +41,6 @@ final class SharedForwardTargets {
                 && Arrays.equals(args, new String[]{"kj5.i4"});
         boolean multiClick = type.equals("com.tencent.mm.ui.chatting.component.n5") && method.getName().equals("onMMMenuItemSelected")
                 && Arrays.equals(args, new String[]{"android.view.MenuItem", "int"});
-        boolean voiceMulti = owner.equals("multi_voice_forward") || owner.equals("multi_voice_merge");
         return (multiCreate || multiClick) && (voiceMulti || owner.equals("message_forward"))
             || (snsCreate || snsClick) && (owner.equals("message_forward") || com.nice.mm.core.feature.SnsFakeSettings.owns(owner))
             || (menuCreate || menuClick) && (owner.equals("message_forward") || owner.equals("script_plugins") || owner.equals("conversation_analysis") || owner.equals("edit_message") || owner.equals("voice_preview") || owner.equals("mention_extension"))
@@ -57,6 +60,7 @@ final class SharedForwardTargets {
 
     private static boolean isMenuCreate(String type, String name, String[] args) {
         return type.equals("com.tencent.mm.ui.chatting.viewitems.o0") && name.equals("a")
-                && Arrays.equals(args, new String[]{"kj5.i4", "android.view.View", "android.view.ContextMenu$ContextMenuInfo"});
+                && args.length == 3 && (args[0].equals("kj5.i4") || args[0].equals("ak5.h4"))
+                && args[1].equals("android.view.View") && args[2].equals("android.view.ContextMenu$ContextMenuInfo");
     }
 }

@@ -12,9 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 PREFIXES = ('core/src/main/java/', 'runtime/src/main/java/', 'script-engine/src/main/java/')
 SUITES = ('startup-fallback', 'native-dnd-keyword', 'filters-sound', 'three-installer-coexistence',
           'message-sharing', 'capacity-rollback', 'account-late', 'delivery-merge', 'action-security',
-          'reply-failure-late', 'filter-source-boundaries', 'publication-handoff',
+          'reply-failure-late', 'filter-source-boundaries', 'publication-handoff', 'cleanup-handoff',
           'preparation-lifecycle', 'acknowledgement-failures', 'native-cold-readiness', 'builder-fallback-contract',
-          'native-payload-selection')
+          'native-payload-selection', 'profile-rule-ownership')
 
 
 def hashes(paths, relative_to=None):

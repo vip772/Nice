@@ -85,7 +85,7 @@ internal class SwipeQuoteRuntime(
     @Synchronized
     fun install(): Boolean {
         if (resources.isClosed()) return true
-        // 3180 uses V1 and has no legacy info setter. Resolve that absence on the
+        // The reviewed V1 and I1 builds have no legacy info setter. Resolve that absence on the
         // installation worker instead of rediscovering it for every quoted message.
         findQuoteInfoMethods(host.targets.quoteMethod.declaringClass)
         val adapterOk = installAdapterBindHook()
@@ -153,14 +153,15 @@ internal class SwipeQuoteRuntime(
     private fun bindMessageRoot(receiver: Any?, boundHolder: Any?, boundPosition: Any?) {
         val holder = boundHolder ?: return
         val position = boundPosition as? Int ?: return
-        val root = findRootView(holder) ?: return
+        val chat = host.targets.chat
+        val root = (if (chat != null) chat.itemView.get(holder) as? View else findRootView(holder)) ?: return
         clearSwipeVisual(root)
         rootTargets.remove(root)
-        val item = adapterItem(receiver ?: return, position) ?: return
-        val msg = resolveNativeMessage(item) ?: run {
-            rootTargets.remove(root)
-            return
-        }
+        receiver ?: return
+        val msg = if (chat != null) {
+            // Only the audited wrapper can supply the row on 3220, never an adjacent record.
+            chat.message(KavaReflector.invoke(chat.adapterItem, receiver, position)) ?: return
+        } else resolveNativeMessage(adapterItem(receiver, position) ?: return) ?: return
         val msgId = messageId(msg)
         if (msgId <= 0L) {
             rootTargets.remove(root)
@@ -1054,7 +1055,6 @@ internal class SwipeQuoteRuntime(
     }
 
     private fun switchTextInputMode(footer: Any) {
-        KavaReflector.invokeMethod(footer, "U0", true)
         KavaReflector.invokeMethod(footer, "setToSendTextColor", true)
         val method = KavaReflector.findMethod(footer.javaClass, "setMode", Integer.TYPE)
             ?: KavaReflector.findMethod(footer.javaClass, "setMode", Int::class.java)
@@ -1065,9 +1065,9 @@ internal class SwipeQuoteRuntime(
 
     private fun findNativeQuoteInput(footer: Any): View? {
         KavaReflector.readField(footer, "m")?.let { holder ->
-            KavaReflector.invokeMethod(holder, "j")?.let { view ->
-                (view as? View)?.let { return it }
-            }
+            val accessor = if (host.targets.modern) "i" else "g"
+            (KavaReflector.invokeMethod(holder, accessor) as? View)?.let { return it }
+            if (!host.targets.modern) return KavaReflector.invokeMethod(holder, "j") as? View
         }
         return null
     }

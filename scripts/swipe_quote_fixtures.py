@@ -19,7 +19,9 @@ def extend(fixtures):
  public String getStringExtra''')
     result['com/tencent/mm/storage/e9.java'] = result['com/tencent/mm/storage/e9.java'].replace('public class e9 {', 'public class e9 {public String field_imgPath="";')
     result['com/tencent/mm/storage/f9.java'] = result['com/tencent/mm/storage/f9.java'].replace('public class f9 {',
-        'public class f9 {public e9 O3(String talker,long id){return null;}')
+        '''public class f9 {public static e9 byServerId;
+ public e9 O3(String talker,long id){if(byServerId!=null && (!talker.equals("room@chatroom") || id!=103))
+ throw new AssertionError("Expected server ID lookup in the source chat");return byServerId;}''')
     result['androidx/recyclerview/widget/RecyclerView.java'] = '''package androidx.recyclerview.widget;
  public class RecyclerView extends android.view.ViewGroup {public RecyclerView(android.content.Context c){super(c);}
  public boolean onInterceptTouchEvent(android.view.MotionEvent e){return false;}public boolean onTouchEvent(android.view.MotionEvent e){return false;}}'''
@@ -34,16 +36,22 @@ def extend(fixtures):
     result['com/tencent/mm/ui/transmit/MsgRetransmitUI.java'] = 'package com.tencent.mm.ui.transmit;public class MsgRetransmitUI extends android.app.Activity {public void i7(String value){}}'
     result['com/tencent/mm/ui/chatting/ChattingUIFragment.java'] = '''package com.tencent.mm.ui.chatting;
  public class ChattingUIFragment {public String talker="room@chatroom";public String getStringExtra(String key){return talker;}public void a1(){}public void c1(){}}'''
-    result['l51/l0.java'] = 'package l51;public class l0 {public String C2(com.tencent.mm.storage.e9 message){return "";}}'
+    result['l51/l0.java'] = '''package l51;public class l0 {public static String image="";
+ public String C2(com.tencent.mm.storage.e9 message){return message.field_msgId==91?image:"";}}'''
     result['l51/b1.java'] = 'package l51;public class b1 {public static l0 ej(){return new l0();}}'
     result['rn3/u0.java'] = 'package rn3;public interface u0 {}'
-    result['wb0/b.java'] = 'package wb0;public class b implements rn3.u0 {public static String voicePath="";public static boolean voicePathFails;public String Dj(com.tencent.mm.storage.e9 message,String name,boolean write){if(write)throw new AssertionError("Read only");if(voicePathFails)throw new IllegalStateException("Path fixture");return voicePath;}public String tj(String token,boolean original){return "";}}'
+    result['wb0/b.java'] = '''package wb0;public class b implements rn3.u0 {public static String voicePath="";public static boolean voicePathFails;public String Dj(com.tencent.mm.storage.e9 message,String name,boolean write){if(write)throw new AssertionError("Read only");if(voicePathFails)throw new IllegalStateException("Path fixture");return voicePath;}
+ public static String imagePath="";public String tj(String token,boolean original){return original && token.equals("test-image")?imagePath:"";}}'''
     result['ab5/q.java'] = 'package ab5;public interface q {}'
     result['qi0/d.java'] = 'package qi0;public class d implements ab5.q {public static String videoPath="";public String kj(String token){return videoPath;}}'
     # Preserve the payment/media fixture's real declared methods when sharing this graph.
     if 'com/tencent/mm/vfs/z6.java' not in result:
         result['com/tencent/mm/vfs/z6.java'] = '''package com.tencent.mm.vfs;public class z6 {
  public static java.io.InputStream E(String path){return null;}}'''
+    else:
+        # The picture token is a lookup key, not a readable virtual file.
+        result['com/tencent/mm/vfs/z6.java'] = result['com/tencent/mm/vfs/z6.java'].replace(
+            'InputStream E(String p){', 'InputStream E(String p){if("test-image".equals(p))return null;')
     result['v61/c1.java'] = 'package v61;public class c1 {public android.content.ContentValues b(){return new android.content.ContentValues();}}'
     result['android/content/pm/PackageInfo.java'] = result['android/content/pm/PackageInfo.java'].replace('public class PackageInfo {', 'public class PackageInfo {public String versionName="8.0.78";')
     result['android/view/MotionEvent.java'] = '''package android.view;public class MotionEvent {

@@ -15,8 +15,16 @@ public class h0 {}
 package com.tencent.mm.ui.chatting.viewitems;
 public class b0 {
     public void p(h0 holder, gk5.d chat, com.tencent.mm.storage.e9 message, String member) {}
+    public void p(h0 holder, wk5.d chat, com.tencent.mm.storage.f9 message, String member) {}
+    public void p(h0 holder, wk5.d chat, com.tencent.mm.storage.e9 message, String member) {}
     public void o(h0 holder, gk5.d chat, String member, com.tencent.mm.storage.e9 message) {}
 }
+""",
+    "wk5/d.java": "package wk5; public class d {}",
+    "com/tencent/mm/storage/f9.java": "package com.tencent.mm.storage; public class f9 {}",
+    "com/tencent/mm/ui/chatting/component/v2.java": """
+package com.tencent.mm.ui.chatting.component;
+public class v2 { public void w0() {} public void w0(boolean other) {} }
 """,
     "gk5/d.java": """
 package gk5;

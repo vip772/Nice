@@ -48,6 +48,7 @@ import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.feature.MonetPalette;
 import com.nice.mm.core.feature.MonetPalette.Role;
 import com.nice.mm.core.feature.MonetSettings;
+import com.nice.mm.core.host.HostCapability;
 import com.nice.mm.core.lifecycle.DeferredCleanup;
 import java.lang.ref.WeakReference;
 import java.lang.ref.ReferenceQueue;
@@ -87,23 +88,10 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private static final int BACKGROUND_BYTES = 1024;
     private static final int MAX_COLOR_STATES = 16;
     private static final int MAX_SELECTOR_STATES = 4;
-    private static final int CHAT_LAYOUT_ROOT_ID = 0x7f0a0f67;
-    private static final int STANDALONE_CHAT_CONTAINER_ID = 0x7f0a49c5;
+    private final MonetResources ids;
     private static final String STANDALONE_CHAT_ACTIVITY = "com.tencent.mm.ui.chatting.ChattingUI";
-    private static final int CHAT_TEXT_BUBBLE_ID = 0x7f0a0f77;
-    private static final int CHAT_BACKGROUND_ID = 0x7f0a0f66;
-    private static final int CHAT_FOOTER_BUTTON_ID = 0x7f0a7199;
-    private static final int CHAT_FOOTER_INPUT_ID = 0x7f0a1c39; // t8/d9e, ChatFooter.C(Context, boolean)
-    private static final int CHAT_APP_PANEL_ID = 0x7f0a0ef2; // t8/bhm, AppPanel
     private static final int TRACE_SURFACE_APP = 1, TRACE_SURFACE_EMOJI = 2, TRACE_SURFACE_WALLET = 3;
     private static final String CHAT_FOOTER_HOST = "com.tencent.mm.pluginsdk.ui.chat.ChatFooter";
-    private static final int CHAT_BACKGROUND_MASK_ID = 0x7f0a0867;
-    private static final int GALLERY_PRESENTATION_ID = 0x7f0a17af; // 3180 bk6/cn9, ImageGalleryUI
-    private static final int EDITOR_COLOR_ID = 0x7f0a0b2b; // 3180 dco pu9
-    private static final int EDITOR_COLOR_RING_ID = 0x7f0a0b2c; // 3180 dco pu_
-    private static final int ME_ROOT_ID = 0x7f0a5403;
-    private static final int ME_LIST_HOST_ID = 0x7f0a6c40;
-    private static final int ME_STORY_BACKDROP_ID = 0x7f0a55b9;
     private static final int MAX_CACHED_TYPES = 128;
     private static final String CHAT_RECYCLER = "com.tencent.mm.pluginsdk.ui.tools.ChattingRecyclerView";
     private static final String HOST_ME_ROOT = "com.tencent.mm.ui.ProfileDispatchTouchEventLayout";
@@ -452,6 +440,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private MonetServices(FeatureContext feature, Application application) throws Exception {
         this.feature = feature;
         this.application = application;
+        ids = new MonetResources(feature.requireHostCapability(HostCapability.MONET_COLORS));
         trace = MonetTrace.open(application);
         for (int i = 0; i < MAX_DEPTH; i++) {
             traversal[i] = new Node();
@@ -486,31 +475,33 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         neatWrapped = neatType.getMethod("getWrappedTextView");
         switchOff = field(switchType, "B"); switchOn = field(switchType, "C"); switchKnob = field(switchType, "D");
         tabSelectedPaint = field(tabIconType, "m"); tabUnselectedPaint = field(tabIconType, "n");
-        // Chat footer panel is a self-drawn Drawable (nt5.p4). Its opaque fills carry chat
-        // chrome; strokes and shadows stay untouched. Resolve exact 3180 fields or fail closed.
-        footerPanelType = Class.forName("nt5.p4", false, application.getClassLoader());
-        if (!Drawable.class.isAssignableFrom(footerPanelType)) throw new NoSuchFieldException("3180 footer panel drawable contract");
+        // ChatFooter.E: use only the selected generation's self-drawn fill, never stroke or shadow.
+        footerPanelType = Class.forName(ids.modern ? "iu5.z4" : "nt5.p4", false, application.getClassLoader());
+        if (!Drawable.class.isAssignableFrom(footerPanelType)) throw new NoSuchFieldException("Native footer panel drawable contract");
         footerPanelBoundsChanged = footerPanelType.getDeclaredMethod("onBoundsChange", Rect.class);
         footerPanelBoundsChanged.setAccessible(true);
         if (footerPanelBoundsChanged.getReturnType() != void.class)
-            throw new NoSuchMethodException("3180 footer panel bounds render contract");
+            throw new NoSuchMethodException("Native footer panel bounds render contract");
         footerPanelA = footerPanelType.getDeclaredField("a"); footerPanelB = footerPanelType.getDeclaredField("b");
-        footerPanelD = footerPanelType.getDeclaredField("d"); footerPanelE = footerPanelType.getDeclaredField("e");
-        footerPanelF = footerPanelType.getDeclaredField("f"); footerPanelO = footerPanelType.getDeclaredField("o");
-        footerPanelP = footerPanelType.getDeclaredField("p"); footerPanelQ = footerPanelType.getDeclaredField("q");
+        footerPanelD = footerPanelType.getDeclaredField(ids.modern ? "g" : "d");
+        footerPanelE = footerPanelType.getDeclaredField(ids.modern ? "h" : "e");
+        footerPanelF = footerPanelType.getDeclaredField(ids.modern ? "i" : "f");
+        footerPanelO = footerPanelType.getDeclaredField(ids.modern ? "j" : "o");
+        footerPanelP = footerPanelType.getDeclaredField(ids.modern ? "k" : "p");
+        footerPanelQ = footerPanelType.getDeclaredField(ids.modern ? "l" : "q");
         for (Field f : new Field[]{footerPanelA, footerPanelB, footerPanelD, footerPanelE, footerPanelF, footerPanelO, footerPanelP, footerPanelQ})
             f.setAccessible(true);
         if (footerPanelA.getType() != boolean.class || footerPanelB.getType() != boolean.class
                 || footerPanelD.getType() != int.class || footerPanelE.getType() != int.class
                 || footerPanelF.getType() != int.class || footerPanelO.getType() != int.class
                 || footerPanelP.getType() != int.class || footerPanelQ.getType() != int.class)
-            throw new NoSuchFieldException("3180 footer panel color field contract");
-        footerPanelPaint = footerPanelType.getDeclaredField("g"); footerPanelPaint.setAccessible(true);
-        footerInputType = Class.forName("e0.v1", false, application.getClassLoader());
+            throw new NoSuchFieldException("Native footer panel color field contract");
+        footerPanelPaint = footerPanelType.getDeclaredField(ids.modern ? "n" : "g"); footerPanelPaint.setAccessible(true);
+        footerInputType = Class.forName(ids.modern ? "iu5.x4" : "e0.v1", false, application.getClassLoader());
         footerInputPaint = footerInputType.getDeclaredField("c"); footerInputPaint.setAccessible(true);
         if (!Drawable.class.isAssignableFrom(footerInputType) || footerPanelPaint.getType() != Paint.class
                 || footerInputPaint.getType() != Paint.class)
-            throw new NoSuchFieldException("3180 footer fill paint contract");
+            throw new NoSuchFieldException("Native footer fill paint contract");
         chatFooterType = Class.forName(CHAT_FOOTER_HOST, false, application.getClassLoader());
         chatAppPanelType = Class.forName("com.tencent.mm.pluginsdk.ui.chat.AppPanel", false, application.getClassLoader());
         chatEmojiPanelType = Class.forName("com.tencent.mm.pluginsdk.ui.ChatFooterPanel", false, application.getClassLoader());
@@ -522,7 +513,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                 || emojiPanelVisibility.getReturnType() != void.class
                 || java.lang.reflect.Modifier.isStatic(appPanelVisibility.getModifiers())
                 || java.lang.reflect.Modifier.isStatic(emojiPanelVisibility.getModifiers()))
-            throw new NoSuchMethodException("3180 chat panel visibility contract");
+            throw new NoSuchMethodException("Native chat panel visibility contract");
         switchOffSetter = switchType.getDeclaredMethod("setOffColor", int.class);
         iconColorSetter = iconType.getMethod("setIconColor", int.class);
         iconColorGetter = iconType.getMethod("getIconColor");
@@ -533,14 +524,19 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                 || switchOff.getType() != int.class || switchOn.getType() != int.class || switchKnob.getType() != int.class
                 || neatTextColors.getType() != ColorStateList.class || tabSelectedPaint.getType() != Paint.class
                 || tabUnselectedPaint.getType() != Paint.class || iconColorGetter.getReturnType() != int.class)
-            throw new NoSuchFieldException("3180 native color field contract");
+            throw new NoSuchFieldException("Native color field contract");
         for (Method method : new Method[]{switchOffSetter, iconColorSetter, neatColorSetter, tabIconInit, neatRefresh})
             if (method.getReturnType() != void.class || java.lang.reflect.Modifier.isStatic(method.getModifiers()))
-                throw new NoSuchMethodException("3180 native color method contract");
-        Class<?> chat = Class.forName("com.tencent.mm.ui.chatting.component.v2", false, application.getClassLoader());
-        chatFallback = chat.getDeclaredMethod("A0", int.class);
-        Class<?> controller = Class.forName("com.tencent.mm.ui.ha", false, application.getClassLoader());
-        actionBarColor = controller.getMethod("p0", int.class);
+                throw new NoSuchMethodException("Native color method contract");
+        Class<?> chat = Class.forName(ids.modern ? "com.tencent.mm.ui.chatting.component.a3"
+                : "com.tencent.mm.ui.chatting.component.v2", false, application.getClassLoader());
+        chatFallback = chat.getDeclaredMethod(ids.modern ? "B0" : "A0", int.class);
+        Class<?> controller = Class.forName(ids.modern ? "com.tencent.mm.ui.la" : "com.tencent.mm.ui.ha",
+                false, application.getClassLoader());
+        actionBarColor = controller.getDeclaredMethod(ids.modern ? "o0" : "p0", int.class);
+        for (Method color : new Method[]{chatFallback, actionBarColor})
+            if (color.getReturnType() != void.class || java.lang.reflect.Modifier.isStatic(color.getModifiers()))
+                throw new NoSuchMethodException("Native background color method contract");
         actionBarContainer = Class.forName("androidx.appcompat.widget.ActionBarContainer", false, application.getClassLoader());
         chromeFields = new Field[]{field(actionBarContainer, "h"), field(actionBarContainer, "i"), field(actionBarContainer, "m")};
         chromeSetters = new Method[]{actionBarContainer.getMethod("setPrimaryBackground", Drawable.class),
@@ -548,18 +544,18 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                 actionBarContainer.getMethod("setSplitBackground", Drawable.class)};
         for (int i=0; i<chromeFields.length; i++)
             if (chromeFields[i].getType() != Drawable.class || chromeSetters[i].getReturnType() != void.class)
-                throw new NoSuchFieldException("3180 ActionBarContainer native drawable contract");
+                throw new NoSuchFieldException("Native ActionBarContainer native drawable contract");
         statusFrameType = Class.forName("com.tencent.mm.ui.statusbar.DrawStatusBarFrameLayout", false, application.getClassLoader());
         edgeStatusFrameType = Class.forName("com.tencent.mm.ui.widget.EdgeToEdgeWrapperLayout", false, application.getClassLoader());
         if (edgeStatusFrameType.getSuperclass() != statusFrameType)
-            throw new NoSuchFieldException("3180 edge status bar parent");
+            throw new NoSuchFieldException("Native edge status bar parent");
         navigationBackground = field(edgeStatusFrameType, "C");
         navigationColorWrite = edgeStatusFrameType.getDeclaredMethod("setNavigationBarBackgroundColor", int.class);
         if (navigationBackground.getType() != int.class
                 || java.lang.reflect.Modifier.isStatic(navigationBackground.getModifiers())
                 || navigationColorWrite.getReturnType() != void.class
                 || java.lang.reflect.Modifier.isStatic(navigationColorWrite.getModifiers()))
-            throw new NoSuchFieldException("3180 drawn navigation bar contract");
+            throw new NoSuchFieldException("Native drawn navigation bar contract");
         navigationBottom = field(edgeStatusFrameType, "y");
         navigationLeft = field(edgeStatusFrameType, "z");
         navigationRight = field(edgeStatusFrameType, "A");
@@ -569,12 +565,12 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         statusPaint = field(statusFrameType, "g");
         for (Field dimension : new Field[]{navigationBottom, navigationLeft, navigationRight, insetLeft, insetRight}) {
             if (dimension.getType() != int.class || java.lang.reflect.Modifier.isStatic(dimension.getModifiers()))
-                throw new NoSuchFieldException("3180 navigation geometry contract");
+                throw new NoSuchFieldException("Native navigation geometry contract");
         }
         if (!android.graphics.Paint.class.isAssignableFrom(statusPaint.getType())
                 || java.lang.reflect.Modifier.isStatic(statusPaint.getModifiers())
                 || java.lang.reflect.Modifier.isStatic(navigationInsets.getModifiers()))
-            throw new NoSuchFieldException("3180 navigation painter contract");
+            throw new NoSuchFieldException("Native navigation painter contract");
         statusBackground = field(statusFrameType, "i");
         statusForegroundMode = field(statusFrameType, "n");
         statusHeight = field(statusFrameType, "h");
@@ -584,7 +580,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                 || statusForegroundMode.getType() != boolean.class || statusHeight.getType() != int.class
                 || statusSupported.getType() != boolean.class || !java.lang.reflect.Modifier.isStatic(statusSupported.getModifiers())
                 || statusColorWrite.getReturnType() != void.class || java.lang.reflect.Modifier.isStatic(statusColorWrite.getModifiers()))
-            throw new NoSuchFieldException("3180 drawn status bar contract");
+            throw new NoSuchFieldException("Native drawn status bar contract");
         profileSvg = (accents || bubbles) && text ? resolveProfileSvg() : null;
         ninePatch = resolveNinePatchField();
         backgroundColors = new MonetBackgroundColors(feature::report);
@@ -871,8 +867,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             if (view.isAttachedToWindow()) refresh(view);
             return;
         }
-        if (!(view instanceof ImageView) || view.getId() != MonetChatSkins.PACKET_FRONT
-                || !packetLayer(view) || !MonetChatSkins.isArtworkResource(id)) return;
+        if (!(view instanceof ImageView) || view.getId() != ids.packetFront
+                || !packetLayer(view) || !MonetChatSkins.isArtworkResource(id, ids.modern)) return;
         // The platform has already resolved the resource; do not load or retain the artwork here.
         Drawable drawable = view.getBackground();
         if (drawable == null || drawable.getConstantState() == null) return;
@@ -886,7 +882,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private Templates loadTemplates(TemplateSource source) {
         return new Templates(loadTrustedBackgrounds(source), surfaces && text ? loadStoryPatches(source) : Map.of(),
                 surfaces && text ? loadMenuPatch(source) : null,
-                bubbles && text ? new MonetChatSkins(source.resources(), source.theme(), this::patchKey, backgroundColors::nativeColors) : null);
+                bubbles && text ? new MonetChatSkins(source.resources(), source.theme(), this::patchKey,
+                        backgroundColors::nativeColors, ids.modern) : null);
     }
     private static TemplateSource windowSource(Activity activity, View decor, TemplateSource app) {
         TemplateSource root = source(decor.getContext());
@@ -964,7 +961,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
 
     /** Preserve a known native fill's Footer route if its dirty root merges into a clipped ancestor. */
     private void markFooterSurfaceWrite(View view, Bars owner) {
-        if (!surfaces || !text || (view.getId() != CHAT_FOOTER_BUTTON_ID && view.getId() != CHAT_FOOTER_INPUT_ID)
+        if (!surfaces || !text || (view.getId() != ids.footerButton && view.getId() != ids.footerInput)
                 || !isChatFooterPanel(view, view.getBackground())) return;
         View footer = view;
         for (int depth = 0; footer != null && depth < MAX_DEPTH; depth++) {
@@ -1014,7 +1011,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             traceSurface("visibility_callback", TRACE_SURFACE_APP, footer, visibility, flags);
             if (!active() || writing != 0 || !onMain() || visibility != View.VISIBLE
                     || !footer.isAttachedToWindow() || !inChat(footer) || foreign(footer)) return;
-            View panel = footer.findViewById(CHAT_APP_PANEL_ID);
+            View panel = footer.findViewById(ids.appPanel);
             if (panel != null && chatAppPanelType.isInstance(panel) && panel.getVisibility() == View.VISIBLE) {
                 traceSurface("visible_accepted", TRACE_SURFACE_APP, panel, visibility, flags);
                 rememberPendingAppPanel(panel);
@@ -1038,7 +1035,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
 
     private void installBubbleResourceObservation() throws Exception {
         Class<?> body = Class.forName("com.tencent.mm.ui.widget.MMNeat7extView", false, application.getClassLoader());
-        if (!neatType.isAssignableFrom(body)) throw new NoSuchMethodException("3180 text bubble class contract");
+        if (!neatType.isAssignableFrom(body)) throw new NoSuchMethodException("Native text bubble class contract");
         feature.after(body.getDeclaredConstructor(Context.class, android.util.AttributeSet.class), call -> {
             if (!active() || !(call.receiver() instanceof View view) || !isTextBubble(view)
                     || !(call.argument(1) instanceof android.util.AttributeSet attributes)) return;
@@ -1048,36 +1045,34 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             Role role = bubbleResourceRole(id);
             if (role != null) rememberBubbleSource(view, view.getBackground(), role);
         });
-        Class<?> loader = Class.forName("kw5.g", false, application.getClassLoader());
+        Class<?> loader = Class.forName(ids.modern ? "fx5.g" : "kw5.g", false, application.getClassLoader());
         Method method = loader.getDeclaredMethod("r", Context.class, View.class, String.class, String.class, int.class);
         if (method.getReturnType() != Drawable.class || !java.lang.reflect.Modifier.isFinal(method.getModifiers())
                 || java.lang.reflect.Modifier.isStatic(method.getModifiers()))
-            throw new NoSuchMethodException("3180 X2C background loader contract");
+            throw new NoSuchMethodException("Native X2C background loader contract");
         feature.after(method, call -> {
             if (!active() || !(call.argument(1) instanceof View view) || !isTextBubble(view)
                     || !(call.result() instanceof Drawable drawable)) return;
             Role role;
-            if (Integer.valueOf(0x7f0804b5).equals(call.argument(4)) && "@drawable/chatfrom_bg".equals(call.argument(3)))
+            if (Integer.valueOf(ids.incoming).equals(call.argument(4)) && "@drawable/chatfrom_bg".equals(call.argument(3)))
                 role = Role.BUBBLE_INCOMING;
-            else if (Integer.valueOf(0x7f08053c).equals(call.argument(4)) && "@drawable/chatto_bg".equals(call.argument(3)))
+            else if (Integer.valueOf(ids.outgoing).equals(call.argument(4)) && "@drawable/chatto_bg".equals(call.argument(3)))
                 role = Role.BUBBLE_OUTGOING;
             else return;
             rememberBubbleSource(view, drawable, role);
         });
     }
-    private static boolean isTextBubble(View view) {
-        return view.getId() == CHAT_TEXT_BUBBLE_ID
+    private boolean isTextBubble(View view) {
+        return view.getId() == ids.textBubble
                 && view.getClass().getName().equals("com.tencent.mm.ui.widget.MMNeat7extView");
     }
     private static boolean bubbleRole(Role role) {
         return role == Role.BUBBLE_INCOMING || role == Role.BUBBLE_OUTGOING;
     }
-    private static Role bubbleResourceRole(int id) {
-        return switch (id) {
-            case 0x7f0804b5, 0x7f080460, 0x7f080461 -> Role.BUBBLE_INCOMING;
-            case 0x7f08053c, 0x7f080495, 0x7f080497 -> Role.BUBBLE_OUTGOING;
-            default -> null;
-        };
+    private Role bubbleResourceRole(int id) {
+        if (id == ids.incoming || id == ids.incomingLight || id == ids.incomingDark) return Role.BUBBLE_INCOMING;
+        if (id == ids.outgoing || id == ids.outgoingLight || id == ids.outgoingDark) return Role.BUBBLE_OUTGOING;
+        return null;
     }
     private Object bubblePatch(Drawable drawable) {
         if (drawable == null || backgroundColors.filter(drawable) != null) return null;
@@ -1206,15 +1201,15 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                 application.getClassLoader());
         walletKeyboardType = keyboardType;
         if (!View.class.isAssignableFrom(keyboardType))
-            throw new NoSuchMethodException("3180 WcPayKeyboard View contract");
+            throw new NoSuchMethodException("Native WcPayKeyboard View contract");
         Method visibility = View.class.getDeclaredMethod("setVisibility", int.class);
         if (visibility.getReturnType() != void.class || java.lang.reflect.Modifier.isStatic(visibility.getModifiers()))
             throw new NoSuchMethodException("AOSP View.setVisibility(I)V contract");
         feature.after(visibility, this::walletDescendantVisibilityChanged);
-        for (String name : new String[]{"u", "v"}) {
+        for (String name : ids.modern ? new String[]{"s", "t"} : new String[]{"u", "v"}) {
             Method show = keyboardType.getDeclaredMethod(name);
             if (show.getReturnType() != void.class || java.lang.reflect.Modifier.isStatic(show.getModifiers()))
-                throw new NoSuchMethodException("3180 WcPayKeyboard." + name + "()V contract");
+                throw new NoSuchMethodException("Native WcPayKeyboard." + name + "()V contract");
             feature.after(show, call -> {
                 if (!(call.receiver() instanceof View keyboard)) return;
                 int flags = trace == null ? 0 : (active() ? 1 : 0) | (onMain() ? 2 : 0) | (writing == 0 ? 4 : 0)
@@ -1224,12 +1219,11 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                 enqueueVisibleWallet(keyboard, keyboardType, "visible_accepted_" + name);
             });
         }
-        // u() may return after revealing the keyboard shell but before the animated content
-        // child is made visible. Observe the exact 3180 animation-start callbacks that perform
-        // that visibility change; this is an event boundary, not a delayed retry or frame poll.
-        installWalletAnimationStartObservation(keyboardType, "gy5.e", "onAnimationStart",
+        // The animated shell can return before its child is shown. In 8080 t() shows the
+        // child directly and cz5.d.onAnimationStart is empty with no keyboard reference.
+        installWalletAnimationStartObservation(keyboardType, ids.modern ? "cz5.e" : "gy5.e", "onAnimationStart",
                 android.animation.Animator.class, "d", "e");
-        installWalletAnimationStartObservation(keyboardType, "gy5.j", "onAnimationStart",
+        if (!ids.modern) installWalletAnimationStartObservation(keyboardType, "gy5.j", "onAnimationStart",
                 android.view.animation.Animation.class, null, "b");
     }
     private void installWalletAnimationStartObservation(Class<?> keyboardType, String listenerName, String methodName,
@@ -1237,11 +1231,11 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         Class<?> listenerType = Class.forName(listenerName, false, application.getClassLoader());
         Method started = listenerType.getDeclaredMethod(methodName, parameter);
         if (started.getReturnType() != void.class || java.lang.reflect.Modifier.isStatic(started.getModifiers()))
-            throw new NoSuchMethodException("3180 " + listenerName + "." + methodName + " contract");
+            throw new NoSuchMethodException("Native " + listenerName + "." + methodName + " contract");
         Field bridge = bridgeFieldName == null ? null : listenerType.getDeclaredField(bridgeFieldName);
         Class<?> ownerType = bridge == null ? listenerType : bridge.getType();
         Field keyboard = ownerType.getDeclaredField(keyboardFieldName);
-        if (keyboard.getType() != keyboardType) throw new NoSuchFieldException("3180 " + listenerName + " keyboard owner contract");
+        if (keyboard.getType() != keyboardType) throw new NoSuchFieldException("Native " + listenerName + " keyboard owner contract");
         if (bridge != null) bridge.setAccessible(true);
         keyboard.setAccessible(true);
         feature.after(started, call -> {
@@ -1316,7 +1310,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         for (var iterator = pendingAppPanelVisibility.iterator(); iterator.hasNext();) {
             View panel = iterator.next().get();
             if (panel == null || !panel.isAttachedToWindow() || !panel.isShown()
-                    || panel.getId() != CHAT_APP_PANEL_ID || !chatAppPanelType.isInstance(panel)
+                    || panel.getId() != ids.appPanel || !chatAppPanelType.isInstance(panel)
                     || !inChat(panel) || foreign(panel)) {
                 iterator.remove();
                 continue;
@@ -1713,15 +1707,15 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         if (layers.getNumberOfLayers() != 2 || layers.getDrawable(0) == null
                 || layers.getDrawable(0).getClass() != footerPanelType
                 || layers.getDrawable(1) == null
-                || !layers.getDrawable(1).getClass().getName().equals("nt5.j0")) return null;
+                || !layers.getDrawable(1).getClass().getName().equals(ids.modern ? "iu5.j0" : "nt5.j0")) return null;
         return layers.getDrawable(0);
     }
     private boolean isChatFooterPanel(View view, Drawable background) {
         if (view == null || background == null || view.getBackgroundTintList() != null
                 || MonetSurfaceHandoff.backgroundSuspended(view)) return false;
         Drawable panel = footerPanelDrawable(background);
-        if (panel == null || !(view instanceof android.widget.Button && view.getId() == CHAT_FOOTER_BUTTON_ID && panel.getClass() == footerPanelType
-                || view instanceof android.widget.LinearLayout && view.getId() == CHAT_FOOTER_INPUT_ID && panel.getClass() == footerInputType)) return false;
+        if (panel == null || !(view instanceof android.widget.Button && view.getId() == ids.footerButton && panel.getClass() == footerPanelType
+                || view instanceof android.widget.LinearLayout && view.getId() == ids.footerInput && panel.getClass() == footerInputType)) return false;
         try {
             Paint fill = (Paint) (panel.getClass() == footerPanelType ? footerPanelPaint : footerInputPaint).get(panel);
             if (fill == null || fill.getColorFilter() != null) return false;
@@ -1797,7 +1791,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                     d, e, f, o, p, nd, ne, nf, no, np, ownedMask, palette, true);
             drawable.invalidateSelf();
         } catch (ReflectiveOperationException | RuntimeException failure) {
-            throw new IllegalStateException("3180 footer panel color contract", failure);
+            throw new IllegalStateException("Native footer panel color contract", failure);
         }
     }
 
@@ -1840,7 +1834,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             try { fill.setColor(mapped); fill.setAlpha(alpha); panel.invalidateSelf(); }
             finally { writing--; }
         } catch (ReflectiveOperationException | RuntimeException failure) {
-            throw new IllegalStateException("3180 footer input color contract", failure);
+            throw new IllegalStateException("Native footer input color contract", failure);
         }
     }
 
@@ -1861,7 +1855,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             state.nativeColors.footerInput = null;
             releaseCharge(state, nativeState(state).charges.remove(NativeColor.FOOTER_PANEL));
         } catch (ReflectiveOperationException | RuntimeException failure) {
-            throw new IllegalStateException("3180 footer input restore contract", failure);
+            throw new IllegalStateException("Native footer input restore contract", failure);
         }
     }
 
@@ -1901,7 +1895,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                 if (restored) change = new FooterPanelChange(change.panel(), change.d(), change.e(), change.f(), change.o(), change.p(),
                         change.nd(), change.ne(), change.nf(), change.no(), change.np(), change.ownedMask(), change.palette(), false);
                 state.nativeColors.footerPanel = change;
-                throw new IllegalStateException("3180 footer panel restore contract", failure);
+                throw new IllegalStateException("Native footer panel restore contract", failure);
             }
         } else {
             state.nativeColors.footerPanel = null;
@@ -3069,9 +3063,9 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private boolean revealSurfaceRoot(View view) {
         if (!surfaces || !text || view == null || !view.isAttachedToWindow()) return false;
         // p6x/d9e can also be dirtied directly by a native background write after mounting.
-        boolean footerFill = (view.getId() == CHAT_FOOTER_BUTTON_ID || view.getId() == CHAT_FOOTER_INPUT_ID)
+        boolean footerFill = (view.getId() == ids.footerButton || view.getId() == ids.footerInput)
                 && isChatFooterPanel(view, view.getBackground());
-        return (view.getId() == CHAT_APP_PANEL_ID && chatAppPanelType.isInstance(view)
+        return (view.getId() == ids.appPanel && chatAppPanelType.isInstance(view)
                 || chatEmojiPanelType.isInstance(view) || view.getClass() == chatFooterType || footerFill) && inChat(view)
                 || walletKeyboardType != null && walletKeyboardType.isInstance(view);
     }
@@ -3307,7 +3301,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             if (tabIconType.isInstance(view)) bytes += missingNative(state, NativeColor.TAB_SELECTED) + missingNative(state, NativeColor.TAB_UNSELECTED);
             if (actionBarContainer.isInstance(view)) for (Field field : chromeFields)
                 if (state == null || state.nativeColors == null || !state.nativeColors.chromeCharges.containsKey(field)) bytes += BACKGROUND_BYTES;
-            if (view.getId() == CHAT_BACKGROUND_ID && (state == null || state.chatImageCharge == null)) bytes += BACKGROUND_BYTES;
+            if (view.getId() == ids.chatBackground && (state == null || state.chatImageCharge == null)) bytes += BACKGROUND_BYTES;
             if (surfaces && text && isChatFooterPanel(view, view.getBackground()))
                 bytes += missingNative(state, NativeColor.FOOTER_PANEL);
         }
@@ -3365,7 +3359,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         if (propertyAllowed(view, Property.BACKGROUND_TINT) && mayMap(view.getBackgroundTintList(), MonetColorPolicy.Use.BACKGROUND, palette)
                 || propertyAllowed(view, Property.FOREGROUND_TINT) && mayMap(view.getForegroundTintList(), MonetColorPolicy.Use.BACKGROUND, palette)) return true;
         if (view instanceof TextView label && !MonetUiTheme.isForegroundProtected(view) && (textCandidate(label.getTextColors(), palette)
-                || view.getId() == 0x7f0a6943 && profileAction(view) && linkCandidate(label.getTextColors(), palette)
+                || view.getId() == ids.actionLabel && profileAction(view) && linkCandidate(label.getTextColors(), palette)
                 || mayMap(label.getHintTextColors(), MonetColorPolicy.Use.HINT, palette)
                 || label.getMovementMethod() != null && linkCandidate(label.getLinkTextColors(), palette)
                 || mayMap(label.getCompoundDrawableTintList(), MonetColorPolicy.Use.ACCENT, palette))) return true;
@@ -3373,7 +3367,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         if (view instanceof ImageView image) {
             if (profileIconCandidate(image) || voiceCursorCandidate(image)) return true;
             if (propertyAllowed(view, Property.IMAGE) && mayMap(image.getImageTintList(), MonetColorPolicy.Use.ACCENT, palette)) return true;
-            if (surfaces && text && view.getId() == CHAT_BACKGROUND_ID
+            if (surfaces && text && view.getId() == ids.chatBackground
                     && !MonetSurfaceHandoff.imageSuspended(view) && image.getDrawable() instanceof ColorDrawable color
                     && mapNativeColor(color.getColor(), MonetColorPolicy.Use.BACKGROUND, palette) != color.getColor()) return true;
         }
@@ -3888,9 +3882,9 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     }
 
     /** 3180 bon/boo: both au5.s and ut5.g put jh0 menu labels directly in m8z. */
-    private static boolean editMenuLabel(View view) {
-        return view instanceof TextView && view.getId() == 0x7f0a48cc
-                && view.getParent() instanceof ViewGroup parent && parent.getId() == 0x7f0a5bec
+    private boolean editMenuLabel(View view) {
+        return view instanceof TextView && view.getId() == ids.menuLabel
+                && view.getParent() instanceof ViewGroup parent && parent.getId() == ids.menuList
                 && RECYCLER_VIEW_TYPES.get(parent.getClass());
     }
 
@@ -4063,9 +4057,9 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             } else if (role != null) {
                 if (copy instanceof GradientDrawable shape) shape.setColor(palette.color(role));
                 else MonetBackgroundColors.tint(copy, ColorStateList.valueOf(palette.color(role)));
-            } else if (surfaces && view.getId() == ME_STORY_BACKDROP_ID && original instanceof ColorDrawable gray
+            } else if (surfaces && view.getId() == ids.storyBackdrop && original instanceof ColorDrawable gray
                     && (gray.getColor() == 0xffededed || gray.getColor() == 0xff111111)
-                    && view.getParent() instanceof View root && root.getId() == ME_ROOT_ID
+                    && view.getParent() instanceof View root && root.getId() == ids.meRoot
                     && root.getClass().getName().equals(HOST_ME_ROOT)) {
                 ((ColorDrawable) copy).setColor(palette.color(Role.BACKGROUND));
             } else if (!recolorShape(copy, palette, 0)) return;
@@ -4089,7 +4083,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
 
     private Role mallHeaderRole(View view, Drawable drawable, MonetPalette palette) {
         // 3180 bw5/gyc: anm and the accessibility variant ann share this opaque brand fill.
-        if (!surfaces || !accents || view.getId() != 0x7f0a37a8
+        if (!surfaces || !accents || view.getId() != ids.mallBanner
                 || drawable.getClass() != GradientDrawable.class) return null;
         GradientDrawable shape = (GradientDrawable) drawable;
         ColorStateList fill = shape.getColor();
@@ -4138,20 +4132,20 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         MonetChatSkins skins = templates.skins();
         if (skins == null) return null;
         int id = view.getId();
-        boolean packet = id == MonetChatSkins.PACKET_BACK || id == MonetChatSkins.PACKET_FRONT;
-        if (!packet && !(view instanceof ViewGroup) && id != CHAT_TEXT_BUBBLE_ID) return null;
-        MonetChatSkins.Skin skin = id == MonetChatSkins.PACKET_FRONT && packetArtwork.containsKey(drawable)
+        boolean packet = id == ids.packetBack || id == ids.packetFront;
+        if (!packet && !(view instanceof ViewGroup) && id != ids.textBubble) return null;
+        MonetChatSkins.Skin skin = id == ids.packetFront && packetArtwork.containsKey(drawable)
                 ? MonetChatSkins.Skin.PACKET_ART : skins.match(drawable, cachedSkin);
         Templates appTemplates = applicationTemplates;
         if (skin == null && appTemplates != null && templates != appTemplates && appTemplates.skins() != null)
             skin = appTemplates.skins().match(drawable, cachedSkin);
         if (skin == null || !inChat(view)) return null;
         MonetChatSkins.Skin accepted = switch (skin) {
-            case PACKET_SHELL -> id == MonetChatSkins.PACKET_BACK && packetLayer(view) ? skin : null;
-            case PACKET_ART -> id == MonetChatSkins.PACKET_FRONT && packetLayer(view) ? skin : null;
-            case TRANSFER_ACTIVE, TRANSFER_DONE, TRANSFER_EXPIRED -> id == MonetChatSkins.CARD
-                    && ((view.findViewById(0x7f0a05e0) != null && view.findViewById(0x7f0a05e3) != null)
-                    || (view.findViewById(0x7f0a05be) != null && view.findViewById(0x7f0a05cb) != null)) ? skin : null;
+            case PACKET_SHELL -> id == ids.packetBack && packetLayer(view) ? skin : null;
+            case PACKET_ART -> id == ids.packetFront && packetLayer(view) ? skin : null;
+            case TRANSFER_ACTIVE, TRANSFER_DONE, TRANSFER_EXPIRED -> id == ids.card
+                    && ((view.findViewById(ids.transferTitle) != null && view.findViewById(ids.transferDetail) != null)
+                    || (view.findViewById(ids.packetTitle) != null && view.findViewById(ids.packetDetail) != null)) ? skin : null;
             default -> packet ? null : skin;
         };
         if (accepted != null && accepted != MonetChatSkins.Skin.PACKET_ART) {
@@ -4165,15 +4159,15 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         return accepted;
     }
 
-    private static boolean packetLayer(View view) {
+    private boolean packetLayer(View view) {
         return view instanceof ImageView && view.getParent() instanceof View parent
-                && parent.getId() == MonetChatSkins.PACKET;
+                && parent.getId() == ids.packet;
     }
 
     private MenuPatch loadMenuPatch(TemplateSource source) {
         // eu5.s0.p uses getDrawable(int) for cfs in its regular PopupWindow branch.
         Drawable drawable;
-        try { drawable = source.resources().getDrawable(0x7f0816c5, null); }
+        try { drawable = source.resources().getDrawable(ids.menuPatch, null); }
         catch (Resources.NotFoundException missing) { return null; }
         if (drawable.getClass() != NinePatchDrawable.class) return null;
         Drawable.ConstantState state = drawable.getConstantState();
@@ -4208,14 +4202,14 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
 
     private Map<Object, Integer> loadStoryPatches(TemplateSource source) {
         Map<Object, Integer> result = new IdentityHashMap<>();
-        for (int id : new int[]{0x7f08118c, 0x7f08118d}) {
+        for (int id : new int[]{ids.storyLight, ids.storyDark}) {
             Drawable patch;
             try { patch = source.resources().getDrawable(id, source.theme()); }
             catch (android.content.res.Resources.NotFoundException ignored) { continue; }
             if (patch.getClass() != NinePatchDrawable.class) continue;
             var state = patch.getConstantState();
             Object key = patchKey(state);
-            int top = id == 0x7f08118c ? 255 : 25;
+            int top = id == ids.storyLight ? 255 : 25;
             if (key != null) result.put(key, top);
             if (state != null) result.put(state, top);
         }
@@ -4255,23 +4249,23 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         IdentityHashMap<Object, Role> result = new IdentityHashMap<>();
         // The 3180 mh/o_ selectors each contain one of the verified bzp/bzu leaves. Preload both
         // the selectors and their direct IDs to cover the host's layout and programmatic writes.
-        registerPatch(result, source, 0x7f0804b5, Role.BUBBLE_INCOMING);
-        registerPatch(result, source, 0x7f08053c, Role.BUBBLE_OUTGOING);
-        registerPatch(result, source, 0x7f080460, Role.BUBBLE_INCOMING);
-        registerPatch(result, source, 0x7f080495, Role.BUBBLE_OUTGOING);
-        registerPatch(result, source, 0x7f080461, Role.BUBBLE_INCOMING);
-        registerPatch(result, source, 0x7f080497, Role.BUBBLE_OUTGOING);
-        registerPatch(result, source, 0x7f08118a, Role.BACKGROUND);
-        registerPatch(result, source, 0x7f08118b, Role.BACKGROUND);
-        registerPatch(result, source, 0x7f080f80, Role.SURFACE);
-        registerPatch(result, source, 0x7f080f81, Role.SURFACE);
+        registerPatch(result, source, ids.incoming, Role.BUBBLE_INCOMING);
+        registerPatch(result, source, ids.outgoing, Role.BUBBLE_OUTGOING);
+        registerPatch(result, source, ids.incomingLight, Role.BUBBLE_INCOMING);
+        registerPatch(result, source, ids.outgoingLight, Role.BUBBLE_OUTGOING);
+        registerPatch(result, source, ids.incomingDark, Role.BUBBLE_INCOMING);
+        registerPatch(result, source, ids.outgoingDark, Role.BUBBLE_OUTGOING);
+        registerPatch(result, source, ids.backgroundLight, Role.BACKGROUND);
+        registerPatch(result, source, ids.backgroundDark, Role.BACKGROUND);
+        registerPatch(result, source, ids.surfaceLight, Role.SURFACE);
+        registerPatch(result, source, ids.surfaceDark, Role.SURFACE);
         // The generated chat layouts also call Resources.getDrawable(id) without a theme.
         if (source.theme() != null) {
             TemplateSource unthemed = new TemplateSource(source.resources(), null);
-            registerPatch(result, unthemed, 0x7f0804b5, Role.BUBBLE_INCOMING);
-            registerPatch(result, unthemed, 0x7f08053c, Role.BUBBLE_OUTGOING);
-            registerPatch(result, unthemed, 0x7f080460, Role.BUBBLE_INCOMING);
-            registerPatch(result, unthemed, 0x7f080495, Role.BUBBLE_OUTGOING);
+            registerPatch(result, unthemed, ids.incoming, Role.BUBBLE_INCOMING);
+            registerPatch(result, unthemed, ids.outgoing, Role.BUBBLE_OUTGOING);
+            registerPatch(result, unthemed, ids.incomingLight, Role.BUBBLE_INCOMING);
+            registerPatch(result, unthemed, ids.outgoingLight, Role.BUBBLE_OUTGOING);
         }
         return java.util.Collections.unmodifiableMap(result);
     }
@@ -4328,12 +4322,12 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         return null;
     }
 
-    private static boolean profileAction(View view) {
+    private boolean profileAction(View view) {
         int id = view.getId();
-        if (id != 0x7f0a38f8 && id != 0x7f0a6943
+        if (id != ids.actionIcon && id != ids.actionLabel
                 || !(view.getParent() instanceof android.widget.LinearLayout content)
                 || !(content.getParent() instanceof android.widget.LinearLayout button)
-                || button.getId() != 0x7f0a15fa && button.getId() != 0x7f0a5ba2) return false;
+                || button.getId() != ids.profileButton && button.getId() != ids.profileAltButton) return false;
         View ancestor = button;
         for (int depth = 0; ancestor != null && depth < MAX_DEPTH; depth++) {
             if (isProfileList(ancestor)) return true;
@@ -4344,13 +4338,13 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
 
     private ProfileSvgAccess resolveProfileSvg() {
         try {
-            Class<?> type = Class.forName("th5.d", false, application.getClassLoader());
+            Class<?> type = Class.forName(ids.modern ? "ji5.d" : "th5.d", false, application.getClassLoader());
             Class<?> base = type.getSuperclass();
-            if (base == null || !base.getName().equals("th5.b") || !Drawable.class.isAssignableFrom(base))
-                throw new NoSuchFieldException("3180 profile SVG base");
+            if (base == null || !base.getName().equals(ids.modern ? "ji5.b" : "th5.b") || !Drawable.class.isAssignableFrom(base))
+                throw new NoSuchFieldException("Native profile SVG base");
             Field paint = field(base, "d");
             if (paint.getType() != Paint.class || java.lang.reflect.Modifier.isStatic(paint.getModifiers()))
-                throw new NoSuchFieldException("3180 profile SVG paint");
+                throw new NoSuchFieldException("Native profile SVG paint");
             return new ProfileSvgAccess(type, paint);
         } catch (ReflectiveOperationException | RuntimeException unavailable) {
             feature.report(unavailable);
@@ -4370,7 +4364,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     }
 
     private boolean profileIconCandidate(ImageView view) {
-        if (!accents || !text || view.getId() != 0x7f0a38f8
+        if (!accents || !text || view.getId() != ids.actionIcon
                 || MonetUiTheme.isForegroundProtected(view) || !profileAction(view)) return false;
         return profileFilterColor(profileFilter(view.getDrawable())) != 0;
     }
@@ -4387,14 +4381,14 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     }
 
     /** 3180 e10: k_b and k_g are siblings in k_l, below k_r / ka6. */
-    private static boolean voiceCursor(ImageView view) {
-        if (view.getId() != 0x7f0a4dd3 || view.getClass() != ImageView.class
-                || !(view.getParent() instanceof android.widget.RelativeLayout body) || body.getId() != 0x7f0a4ddb
-                || !(body.getParent() instanceof android.widget.RelativeLayout panel) || panel.getId() != 0x7f0a4de1
-                || !(panel.getParent() instanceof android.widget.FrameLayout root) || root.getId() != 0x7f0a4df2) return false;
+    private boolean voiceCursor(ImageView view) {
+        if (view.getId() != ids.cursor || view.getClass() != ImageView.class
+                || !(view.getParent() instanceof android.widget.RelativeLayout body) || body.getId() != ids.voiceBody
+                || !(body.getParent() instanceof android.widget.RelativeLayout panel) || panel.getId() != ids.voicePanel
+                || !(panel.getParent() instanceof android.widget.FrameLayout root) || root.getId() != ids.voiceRoot) return false;
         for (int i = 0; i < body.getChildCount(); i++) {
             View sibling = body.getChildAt(i);
-            if (sibling instanceof android.widget.RelativeLayout && sibling.getId() == 0x7f0a4dd7) return true;
+            if (sibling instanceof android.widget.RelativeLayout && sibling.getId() == ids.cursorSibling) return true;
         }
         return false;
     }
@@ -4469,38 +4463,38 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         state.profileIconCharge = null;
     }
 
-    private static boolean isStoryList(View view) {
+    private boolean isStoryList(View view) {
         return isMeList(view) || isProfileList(view);
     }
 
-    private static boolean isProfileList(View view) {
+    private boolean isProfileList(View view) {
         // ContactInfoUI can run through VAS. Identify its exact 3180 dpx hierarchy instead
         // of assuming that every View context unwraps to a ContactInfoUI Activity.
         return view.getId() == android.R.id.list
                 && view.getClass().getName().equals("com.tencent.mm.ui.widget.listview.PullDownListView")
                 && view.getParent() instanceof android.widget.RelativeLayout container
-                && container.getParent() instanceof android.widget.LinearLayout body && body.getId() == 0x7f0a49b3
-                && body.getParent() instanceof View root && root.getId() == 0x7f0a49b4
+                && container.getParent() instanceof android.widget.LinearLayout body && body.getId() == ids.profileBody
+                && body.getParent() instanceof View root && root.getId() == ids.profileRoot
                 && root.getClass().getName().equals(HOST_ME_ROOT);
     }
 
-    private static boolean isMeList(View view) {
+    private boolean isMeList(View view) {
         return view.getId() == android.R.id.list
                 && view.getClass().getName().equals("com.tencent.mm.ui.widget.listview.PullDownListView")
                 && view.getParent() instanceof View parent
                 && parent.getClass().getName().equals("com.tencent.mm.view.TouchableLayout")
-                && parent.getParent() instanceof View root && root.getId() == ME_ROOT_ID
+                && parent.getParent() instanceof View root && root.getId() == ids.meRoot
                 && root.getClass().getName().equals(HOST_ME_ROOT);
     }
 
-    private static boolean isMeListHost(View view) {
-        return view.getId() == ME_LIST_HOST_ID && view instanceof ViewGroup host && host.getChildCount() == 1
+    private boolean isMeListHost(View view) {
+        return view.getId() == ids.meList && view instanceof ViewGroup host && host.getChildCount() == 1
                 && isMeList(host.getChildAt(0));
     }
 
-    private static Role roundedTextBubbleRole(View view, Drawable drawable) {
+    private Role roundedTextBubbleRole(View view, Drawable drawable) {
         // The 3180 type-1 binders replace the layout selector with czs/d0a, a solid 4dp round.
-        if (drawable.getClass() != GradientDrawable.class || view.getId() != CHAT_TEXT_BUBBLE_ID
+        if (drawable.getClass() != GradientDrawable.class || view.getId() != ids.textBubble
                 || !view.getClass().getName().equals("com.tencent.mm.ui.widget.MMNeat7extView")) return null;
         GradientDrawable shape = (GradientDrawable) drawable;
         ColorStateList fill = shape.getColor();
@@ -4517,7 +4511,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
 
     private boolean chatPanelHost(View view) {
         for (int depth = 0; view != null && depth < MAX_DEPTH; depth++) {
-            if (view.getId() == CHAT_APP_PANEL_ID && chatAppPanelType.isInstance(view)
+            if (view.getId() == ids.appPanel && chatAppPanelType.isInstance(view)
                     || chatEmojiPanelType.isInstance(view)) return true;
             view = view.getParent() instanceof View parent ? parent : null;
         }
@@ -4527,7 +4521,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private boolean inChat(View view) {
         for (int depth=0; view!=null && depth<MAX_DEPTH; depth++) {
             String name = view.getClass().getName();
-            if (view.getId() == CHAT_LAYOUT_ROOT_ID || view.getId() == 0x7f0a0f73
+            if (view.getId() == ids.layoutRoot || view.getId() == ids.chatBody
                     || name.equals("com.tencent.mm.pluginsdk.ui.chat.ChattingUILayout")) return true;
             view = view.getParent() instanceof View parent ? parent : null;
         }
@@ -4634,8 +4628,8 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         traceView(MonetTrace.RESTORE, "after_release_background", view, state);
     }
 
-    private static boolean isChatCanvas(ImageView view) {
-        return view.getId() == CHAT_BACKGROUND_ID
+    private boolean isChatCanvas(ImageView view) {
+        return view.getId() == ids.chatBackground
                 && view.getClass().getName().equals("com.tencent.mm.ui.chatting.ChattingImageBGView");
     }
 
@@ -4957,7 +4951,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     }
 
     private MonetColorPolicy.Use use(View view, State state, Property property) {
-        if (property == Property.TEXT && view instanceof TextView && view.getId() == 0x7f0a6943 && profileAction(view))
+        if (property == Property.TEXT && view instanceof TextView && view.getId() == ids.actionLabel && profileAction(view))
             return MonetColorPolicy.Use.LINK;
         if (property == Property.LINK) return MonetColorPolicy.Use.LINK;
         if (property == Property.BACKGROUND_TINT || property == Property.FOREGROUND_TINT) return MonetColorPolicy.Use.BACKGROUND;
@@ -5053,14 +5047,14 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         // 3180 dco / n14.a,c: pu9 is the selected drawing color, pu_ its white ring.
         // They are image-editing content, not chrome. IDs work before Recycler attach
         // too: n14.c mutates the same GradientDrawable during native holder rebinds.
-        if ((view.getId() == EDITOR_COLOR_ID && view.getClass() == View.class)
-                || (view.getId() == EDITOR_COLOR_RING_ID && view.getClass() == android.widget.FrameLayout.class))
+        if ((view.getId() == ids.editorColor && view.getClass() == View.class)
+                || (view.getId() == ids.editorRing && view.getClass() == android.widget.FrameLayout.class))
             return true;
-        if (view.getId() == CHAT_BACKGROUND_MASK_ID && inChat(view)) return true;
+        if (view.getId() == ids.backgroundMask && inChat(view)) return true;
         // bk6 owns one media composition: black ght, dark masks and white cdk controls.
         // Its apparent "surfaces" are content backdrops, not independently themeable chrome.
         // Check the instance before the class cache: dialogs outside cn9 still follow Monet.
-        if (view.getId() == GALLERY_PRESENTATION_ID && view.getClass() == android.widget.RelativeLayout.class)
+        if (view.getId() == ids.gallery && view.getClass() == android.widget.RelativeLayout.class)
             return true;
         Class<?> type = view.getClass();
         Boolean cached = foreignTypes.get(type);
@@ -5281,14 +5275,14 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private void traceView(int stream, String event, View view, State previous) {
         if (trace == null || !onMain() || !trace.accepts(stream)) return;
         int id = view.getId();
-        if (id != CHAT_TEXT_BUBBLE_ID && id != CHAT_BACKGROUND_ID && id != CHAT_LAYOUT_ROOT_ID
-                && id != STANDALONE_CHAT_CONTAINER_ID && id != 0x7f0a0f73 && id != 0x7f0a49b3
-                && id != 0x7f0a49b4 && id != ME_ROOT_ID && id != ME_LIST_HOST_ID && id != ME_STORY_BACKDROP_ID
+        if (id != ids.textBubble && id != ids.chatBackground && id != ids.layoutRoot
+                && id != ids.standaloneChat && id != ids.chatBody && id != ids.profileBody
+                && id != ids.profileRoot && id != ids.meRoot && id != ids.meList && id != ids.storyBackdrop
                 && (id != android.R.id.list || !isStoryList(view)) && traceSurfaceKind(view) == 0) return;
         State state = previous != null ? previous : ownedState(view);
         Bars owner = state == null ? windowFor(view) : null;
         Activity activity = state != null ? state.activity.get() : owner == null ? null : owner.activity.get();
-        Drawable background = view instanceof ImageView image && id == CHAT_BACKGROUND_ID
+        Drawable background = view instanceof ImageView image && id == ids.chatBackground
                 ? image.getDrawable() : view.getBackground();
         boolean solid = background instanceof ColorDrawable || background instanceof GradientDrawable gradient && gradient.getColor() != null;
         int flags = (state != null ? 1 : 0) | (view.isAttachedToWindow() ? 2 : 0)

@@ -69,6 +69,35 @@ def main():
     cp = ':'.join(map(str, [a.sdk, android, stdlib]))
     execute([*compiler, '-Xfriend-paths=' + str(a.sdk), '-classpath', cp, '-d', sdk_output, *CHANGED], 'sdk-current')
 
+    source, java, owner, checks = behavior_sources(run)
+    old = source / 'old/PanelMarkRead.kt'
+    old.parent.mkdir()
+    original = subprocess.run(['git', 'show', a.old_ref + ':' + str(CHANGED[0].relative_to(ROOT))],
+                              cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    assert 'Native unread storage unavailable' in original and 'ArrayDeque' in original
+    old.write_text(original)
+    for label, target in [('current', CHANGED[0]), ('old-production', old)]:
+        output = run / label
+        output.mkdir()
+        behavior_cp = ':'.join(map(str, [output, a.sdk, stdlib]))
+        execute([*compiler, '-classpath', behavior_cp, '-d', output, target, owner, checks, *java], label + '-kotlin')
+        execute(['javac', '--release', '17', '-cp', behavior_cp, '-d', output, *java], label + '-java')
+        result = execute(['java', '-ea', '-cp', behavior_cp,
+                          'com.nice.mm.runtime.host.sidepanel.PanelMarkReadChecksKt'], label + '-behavior',
+                         'nonzero' if label == 'old-production' else 0)
+        if label == 'old-production':
+            assert 'IllegalStateException: Native unread storage unavailable' in result.stderr
+            assert 'PanelMarkRead.nativeStorage' in result.stderr
+        else:
+            print(result.stdout, end='')
+    result = {'status': 'PASS', 'sdkDriftRecompiled': drift, 'oldRef': a.old_ref,
+              'scope': 'Three current complete production Kotlin files compile against real SDK37 + unchanged SDK dependencies. Real PanelMarkRead, MessageStorage, HostReflection and MethodDescriptor execute against explicit Android/WeChat/owner/DB doubles. requestClearUnread and tryExecute are extracted real bodies; PageLauncher delegation is source-checked. No ART/R8/OS notification/real DB/device/long-term performance acceptance.',
+              'commands': receipts}
+    (run / 'result.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
+    print('PASS SDK37 targeted Kotlin+Java, old production fails in nativeStorage; result:', run / 'result.json')
+
+
+def behavior_sources(run):
     spec = importlib.util.spec_from_file_location('side_mark_fixtures', FIXTURE / 'fixtures.py')
     fixtures = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(fixtures)
@@ -95,31 +124,7 @@ def main():
     domains.write_text('package com.nice.mm.runtime.host;public class HostDomains {public static final Object DEX=new Object();}')
     java.append(domains)
     checks = FIXTURE / 'PanelMarkReadChecks.kt'
-    old = source / 'old/PanelMarkRead.kt'
-    old.parent.mkdir()
-    original = subprocess.run(['git', 'show', a.old_ref + ':' + str(CHANGED[0].relative_to(ROOT))],
-                              cwd=ROOT, capture_output=True, text=True, check=True).stdout
-    assert 'Native unread storage unavailable' in original and 'ArrayDeque' in original
-    old.write_text(original)
-    for label, target in [('current', CHANGED[0]), ('old-production', old)]:
-        output = run / label
-        output.mkdir()
-        behavior_cp = ':'.join(map(str, [output, a.sdk, stdlib]))
-        execute([*compiler, '-classpath', behavior_cp, '-d', output, target, owner, checks, *java], label + '-kotlin')
-        execute(['javac', '--release', '17', '-cp', behavior_cp, '-d', output, *java], label + '-java')
-        result = execute(['java', '-ea', '-cp', behavior_cp,
-                          'com.nice.mm.runtime.host.sidepanel.PanelMarkReadChecksKt'], label + '-behavior',
-                         'nonzero' if label == 'old-production' else 0)
-        if label == 'old-production':
-            assert 'IllegalStateException: Native unread storage unavailable' in result.stderr
-            assert 'PanelMarkRead.nativeStorage' in result.stderr
-        else:
-            print(result.stdout, end='')
-    result = {'status': 'PASS', 'sdkDriftRecompiled': drift, 'oldRef': a.old_ref,
-              'scope': 'Three current complete production Kotlin files compile against real SDK37 + unchanged SDK dependencies. Real PanelMarkRead, MessageStorage, HostReflection and MethodDescriptor execute against explicit Android/WeChat/owner/DB doubles. requestClearUnread and tryExecute are extracted real bodies; PageLauncher delegation is source-checked. No ART/R8/OS notification/real DB/device/long-term performance acceptance.',
-              'commands': receipts}
-    (run / 'result.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
-    print('PASS SDK37 targeted Kotlin+Java, old production fails in nativeStorage; result:', run / 'result.json')
+    return source, java, owner, checks
 
 
 if __name__ == '__main__':

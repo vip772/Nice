@@ -12,6 +12,18 @@ public final class HostCapabilityManifest {
     public static FeatureEnvironment environment(HostProfile profile) {
         Set<HostCapability> capabilities = switch (profile) {
             case V8078_3180 -> Set.of(HostCapability.LEGACY_CONTRACTS, HostCapability.DIRECTORY,
+                    HostCapability.HALF_SCREEN_ALBUM, HostCapability.AUTO_MERGE, HostCapability.AUTO_VIEW_ORIGINAL,
+                    HostCapability.ROUND_AVATAR, HostCapability.CUSTOM_FRIEND_AVATAR,
+                    HostCapability.HOME_EXTENSION, HostCapability.HOME_SIDE_PANEL,
+                    HostCapability.MESSAGE_MENU_GRID, HostCapability.QUICK_READ,
+                    HostCapability.CUSTOM_NOTIFICATION, HostCapability.PINNED_GROUPS, HostCapability.CHAT_TOOLBAR,
+                    HostCapability.FRIEND_DIRECT, HostCapability.MEMBER_TITLE,
+                    HostCapability.REAL_NAME_TAIL, HostCapability.CONVERSATION_ANALYSIS,
+                    HostCapability.MESSAGE_FORWARD, HostCapability.SWIPE_QUOTE,
+                    HostCapability.ANTI_RECALL, HostCapability.MENTION_EXTENSION, HostCapability.SCRIPT_PLUGINS,
+                    HostCapability.SNS_FAKE_LIKE, HostCapability.SNS_FAKE_COMMENT, HostCapability.SNS_FAKE_FORWARD,
+                    HostCapability.VOICE_PREVIEW, HostCapability.VOICE_PLAYBACK_TAKEOVER,
+                    HostCapability.MULTI_VOICE_FORWARD, HostCapability.MULTI_VOICE_MERGE,
                     HostCapability.DEX, HostCapability.HOME_BAR_RENDER, HostCapability.GAME_EMOJI_SEND,
                     HostCapability.AUTO_ORIGINAL_IMAGE, HostCapability.FAKE_VOICE_DURATION,
                     HostCapability.FAKE_SCAN_CAMERA, HostCapability.DISABLE_HOT_UPDATE,
@@ -47,7 +59,21 @@ public final class HostCapabilityManifest {
                     HostCapability.INPUT_HINT, HostCapability.EDIT_MESSAGE,
                     HostCapability.FLOATING_CHAT_HEADER, HostCapability.FLOATING_CHAT_FOOTER,
                     HostCapability.FLOATING_GROUP_STATISTICS, HostCapability.PROFILE_EXTENSION,
-                    HostCapability.AUTO_CACHE, HostCapability.SETTINGS_ENTRY);
+                    HostCapability.CHAT_TOOLBAR, HostCapability.CUSTOM_NOTIFICATION, HostCapability.PINNED_GROUPS,
+                    HostCapability.MEMBER_TITLE, HostCapability.REAL_NAME_TAIL,
+                    HostCapability.CONVERSATION_ANALYSIS, HostCapability.FRIEND_DIRECT,
+                    HostCapability.SWIPE_QUOTE, HostCapability.ANTI_RECALL, HostCapability.MENTION_EXTENSION,
+                    HostCapability.MESSAGE_FORWARD, HostCapability.SCRIPT_PLUGINS,
+                    HostCapability.SNS_FAKE_LIKE, HostCapability.SNS_FAKE_COMMENT, HostCapability.SNS_FAKE_FORWARD,
+                    HostCapability.VOICE_PREVIEW, HostCapability.VOICE_PLAYBACK_TAKEOVER,
+                    HostCapability.MULTI_VOICE_FORWARD, HostCapability.MULTI_VOICE_MERGE,
+                    HostCapability.MESSAGE_MENU_GRID, HostCapability.MONET_COLORS, HostCapability.QUICK_READ,
+                    HostCapability.ROUND_AVATAR, HostCapability.CUSTOM_FRIEND_AVATAR,
+                    HostCapability.HOME_BAR_RENDER, HostCapability.HOME_EXTENSION, HostCapability.HOME_SIDE_PANEL,
+                    HostCapability.FOUR_PAGE_IMMERSIVE,
+                    HostCapability.PAYMENT_AUTO_REDPACKET, HostCapability.PAYMENT_AUTO_TRANSFER,
+                    HostCapability.HALF_SCREEN_ALBUM, HostCapability.AUTO_MERGE, HostCapability.AUTO_VIEW_ORIGINAL,
+                    HostCapability.AUTO_CACHE, HostCapability.SETTINGS_ENTRY, HostCapability.VOICE_TO_TEXT);
             default -> Set.of();
         };
         return new FeatureEnvironment(profile, capabilities);

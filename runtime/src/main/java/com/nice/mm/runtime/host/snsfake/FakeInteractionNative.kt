@@ -14,9 +14,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * One generation's native access. Construct on the owner's worker; call read/apply/refresh there.
- * This class installs NO record-read hook. The reviewed shared modifier must proceed exactly once,
- * then invoke applyToRow (never from FeatureContext.after). Both interaction features must use one
- * combined entry/flags snapshot, not independently remove each other's nodes.
+ * The shared modifier proceeds once, then each owner merges its own record partition.
+ * During storage CAS both owners must see the same raw bytes.
  *
  * Budget: one owned close handle, optional three comment-guard modify handles, no tasks/cache/UI
  * references, at most three attrBuf CAS attempts per apply. Work scheduling and persistence are
@@ -50,7 +49,6 @@ internal class FakeInteractionNative(
     private val identity = WeakReference(invoke(storage, null) ?: throw HostNotReadyException())
     private val databaseIdentity = WeakReference(database.get(identity.get()) ?: throw HostNotReadyException())
     private val improve = SnsImproveUpdates(context, loader)
-    private val suppress = ThreadLocal<Boolean>()
     private val closed = AtomicBoolean()
     private val node = Class.forName(if (current) "gd5.mg6" else "pc5.uf6", false, loader)
     private val nodeBytes = exact(node, "toByteArray", ByteArray::class.java, false)
@@ -110,7 +108,7 @@ internal class FakeInteractionNative(
 
     /**
      * Only call after successful convertFrom inside the dedicated shared modify chain.
-     * Flags describe BOTH features. Returns true for a valid no-op; false for a stale generation.
+     * Flags select this record owner's contribution. Returns false for a stale generation.
      * Exceptions must be isolated by the adapter without swallowing the host's own exception.
      */
     fun applyToRow(
@@ -239,6 +237,9 @@ internal class FakeInteractionNative(
     }
 
     companion object {
+        // f2 reads re-enter both conversion subscribers. A per-owner flag lets the other
+        // subscriber alter the comparison bytes and makes a valid CAS fail on every retry.
+        private val suppress = ThreadLocal<Boolean>()
         private const val INFO = "com.tencent.mm.plugin.sns.storage.SnsInfo"
         private const val STORE = "com.tencent.mm.plugin.sns.storage.f2"
         const val MAX_CAS_ATTEMPTS = 3

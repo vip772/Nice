@@ -5,9 +5,13 @@ import android.os.ManualMainQueue;
 import com.nice.mm.core.config.ConfigSchema;
 import com.nice.mm.core.feature.FeatureDefinition;
 import com.nice.mm.core.feature.FeatureDefinitions;
+import com.nice.mm.core.feature.FeatureEnvironment;
 import com.nice.mm.core.feature.FeatureRegistry;
 import com.nice.mm.core.host.CapabilityKey;
 import com.nice.mm.core.host.HostCapabilities;
+import com.nice.mm.core.host.HostCapability;
+import com.nice.mm.core.host.HostProfile;
+import com.nice.mm.runtime.host.versions.HostCapabilityManifest;
 import com.nice.mm.core.lifecycle.ResourceBudget;
 import com.nice.mm.core.lifecycle.SharedTasks;
 import com.nice.mm.core.lifecycle.TaskOwner;
@@ -22,6 +26,19 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /** Real runtime/registry assembly. A scenario supplies actual production installers after they stabilize. */
 public final class RealTailInstallationHarness implements AutoCloseable {
+    public static final HostProfile PROFILE = Boolean.getBoolean("nice.realtail.modern")
+            ? HostProfile.V8080_3220 : HostProfile.V8078_3180;
+    public static final FeatureEnvironment HOST = reviewedProfile();
+    private static FeatureEnvironment reviewedProfile() {
+        var manifest = HostCapabilityManifest.environment(PROFILE);
+        if (PROFILE == HostProfile.V8080_3220 && manifest.supports(HostCapability.LEGACY_CONTRACTS))
+            throw new AssertionError("Legacy admission on 3220");
+        if (!Boolean.getBoolean("nice.realtail.candidate")) return manifest;
+        var capabilities = new java.util.HashSet<>(manifest.capabilities());
+        if (PROFILE != HostProfile.V8080_3220 || !capabilities.add(HostCapability.REAL_NAME_TAIL))
+            throw new AssertionError("Candidate requires an unpublished 3220 tail contract");
+        return new FeatureEnvironment(PROFILE, capabilities);
+    }
     public final Api102Driver nativeApi = new Api102Driver();
     public final List<Throwable> errors = new CopyOnWriteArrayList<>();
     public final AtomicInteger recoveryRequests = new AtomicInteger();
@@ -77,12 +94,12 @@ public final class RealTailInstallationHarness implements AutoCloseable {
             throws ReflectiveOperationException {
         ((HostCapabilities) field(services, RuntimeServices.class, "capabilities")).register(key, factory);
     }
-    public void apply(Map<String, ?> patch) throws Exception { apply(patch, 3180L); }
-    public void apply(Map<String, ?> patch, long version) throws Exception {
+    public void apply(Map<String, ?> patch) throws Exception { apply(patch, HOST); }
+    public void apply(Map<String, ?> patch, FeatureEnvironment environment) throws Exception {
         Map<String, Object> next = new LinkedHashMap<>(values);
         next.putAll(patch);
         values = schema.validate(next);
-        Looper.worker(() -> registry.apply(values, version));
+        Looper.worker(() -> registry.apply(values, environment));
     }
     public Map<String, Object> configuration() { return Map.copyOf(values); }
     public void closeRegistryOnce() throws Exception { Looper.worker(registry::close); }

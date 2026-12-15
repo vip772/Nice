@@ -15,6 +15,7 @@ import android.widget.ScrollView
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.FeatureInvocation
 import com.nice.mm.core.feature.MessageMenuGridSettings as S
+import com.nice.mm.core.host.HostCapability
 import com.nice.mm.core.lifecycle.BudgetCache
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.core.lifecycle.KeyedCallbacks
@@ -46,6 +47,8 @@ class MessageMenuGridRuntime private constructor(
         var undo: (() -> Unit)? = null
     }
 
+    private val rowIds = if (targets.modern) intArrayOf(0x7f0a4811, 0x7f0a4814, 0x7f0a4813)
+        else intArrayOf(0x7f0a48cf, 0x7f0a48d2, 0x7f0a48d1)
     private val frames = ThreadLocal<Frame>()
     private val ownedFrames = Collections.newSetFromMap(IdentityHashMap<Frame, Boolean>())
     private lateinit var reservations: BudgetCache<Frame, Frame>
@@ -93,7 +96,7 @@ class MessageMenuGridRuntime private constructor(
             if (frame != null) attempt {
                 val window = call.receiver() as PopupWindow
                 if (!frame.changed) window.contentView?.let { wrapped ->
-                    val row = wrapped.findViewById<View>(ROW_IDS[0])
+                    val row = wrapped.findViewById<View>(rowIds[0])
                     val menuRoot = (row?.parent as? View)?.parent as? View
                     if (menuRoot != null) reflow(frame, menuRoot)
                 }
@@ -191,7 +194,7 @@ class MessageMenuGridRuntime private constructor(
         if (items.isEmpty()) return
         val allViews = items.map { frame.views[it] ?: error("Native menu capture incomplete") }
         check(allViews.toSet().size == allViews.size) { "Duplicate native menu Views" }
-        val nativeRows = ROW_IDS.map { content.findViewById<View>(it) as? LinearLayout ?: error("Native menu row unavailable") }
+        val nativeRows = rowIds.map { content.findViewById<View>(it) as? LinearLayout ?: error("Native menu row unavailable") }
         val parent = nativeRows.first().parent as? LinearLayout ?: error("Unsupported native menu row parent")
         check(parent.orientation == LinearLayout.VERTICAL && nativeRows.all { it.parent === parent && it.orientation == LinearLayout.HORIZONTAL })
         val rows = nativeRows.sortedBy { parent.indexOfChild(it) }
@@ -434,14 +437,14 @@ class MessageMenuGridRuntime private constructor(
         private const val MAX_BINDINGS = 8
         private const val MAX_RESIZED_CHILDREN = MAX_MENU_ITEMS * 2
         private const val FRAME_BYTES = 64L * 1024
-        private val ROW_IDS = intArrayOf(0x7f0a48cf, 0x7f0a48d2, 0x7f0a48d1)
         private val CLEANUP_BUDGET = ResourceBudget(1, 1, 1)
         @Volatile private var active: MessageMenuGridRuntime? = null
 
         @JvmStatic fun install(context: FeatureContext, application: Application) {
             HostEnvironment.requireWorker()
             check(active == null) { "Previous menu grid resources still owned" }
-            val owner = MessageMenuGridRuntime(context, MessageMenuGridTargets(application.classLoader))
+            val profile = context.requireHostCapability(HostCapability.MESSAGE_MENU_GRID)
+            val owner = MessageMenuGridRuntime(context, MessageMenuGridTargets(application.classLoader, profile))
             owner.reservations = context.cache(owner)
             context.own(owner)
             active = owner

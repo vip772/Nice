@@ -24,6 +24,16 @@ internal class ForwardHost @JvmOverloads constructor(val context: FeatureContext
     private var pickerDirectory = borrowedDirectory
     internal val directory: HostDirectory get() = checkNotNull(ownedDirectory ?: pickerDirectory)
     private val account = directory.account()
+    private val serviceGetter by lazy {
+        targets.type(if (profile == com.nice.mm.core.host.HostProfile.V8080_3220) "fi5.n0" else "ph5.n0")
+            .getDeclaredMethod("c", Class::class.java).apply {
+                check(java.lang.reflect.Modifier.isStatic(modifiers)); isAccessible = true
+            }
+    }
+    fun service(contract: Class<*>): Any? {
+        HostEnvironment.requireWorker()
+        return HostReflection.invoke(serviceGetter, null, contract)
+    }
     private val storage by lazy { MessageStorage(loader, profile) }
     private val storedMessage by lazy { targets.method(
         if (profile == com.nice.mm.core.host.HostProfile.V8080_3220) "com.tencent.mm.storage.g9" else "com.tencent.mm.storage.f9",

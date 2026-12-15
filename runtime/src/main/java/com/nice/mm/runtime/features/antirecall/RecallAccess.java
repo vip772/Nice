@@ -2,7 +2,7 @@ package com.nice.mm.runtime.features.antirecall;
 import com.nice.mm.core.feature.FeatureContext;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-/** Installation-only schema resolution for the verified 3180 host. */
+/** Installation-only schema resolution for the admitted host. */
 final class RecallAccess {
     private RecallAccess() { }
     static Method method(Class<?> owner, String name, Class<?>... parameters) throws Exception {

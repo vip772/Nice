@@ -11,33 +11,34 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import com.nice.mm.core.feature.FeatureContext
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.host.HostReflection
 import java.lang.ref.WeakReference
 import java.lang.reflect.Modifier
-import java.util.Collections
-import java.util.WeakHashMap
 
 internal class ConversationAnalysisMenuRuntime(
     private val feature: FeatureContext,
     private val application: Application,
     private val host: AnalysisHostApi,
 ) : AutoCloseable {
-    private data class Binding(val talker: String, val activity: WeakReference<Activity>)
+    private data class Binding(val talker: String, val activity: WeakReference<Activity>, val item: WeakReference<MenuItem>)
 
     private val live = java.util.concurrent.atomic.AtomicBoolean(true)
-    private val byItem = Collections.synchronizedMap(WeakHashMap<MenuItem, Binding>())
+    @Volatile private var binding: Binding? = null
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     private val clickId = 0x4843414f
 
     fun install() {
         val loader = application.classLoader
+        val modern = feature.hostProfile() == HostProfile.V8080_3220
+        val tag = if (modern) ModernTag(loader) else null
         val createOwner = Class.forName("com.tencent.mm.ui.chatting.viewitems.o0", false, loader)
         val clickOwner = Class.forName("com.tencent.mm.ui.chatting.viewitems.r0", false, loader)
         val create =
             createOwner
                 .getDeclaredMethod(
                     "a",
-                    Class.forName("kj5.i4", false, loader),
+                    Class.forName(if (modern) "ak5.h4" else "kj5.i4", false, loader),
                     View::class.java,
                     ContextMenu.ContextMenuInfo::class.java,
                 )
@@ -54,37 +55,62 @@ internal class ConversationAnalysisMenuRuntime(
             create.returnType == Void.TYPE &&
                 click.returnType == Void.TYPE &&
                 !Modifier.isStatic(create.modifiers) &&
-                !Modifier.isStatic(click.modifiers)
+                !Modifier.isStatic(click.modifiers) &&
+                !Modifier.isAbstract(create.modifiers) && !Modifier.isAbstract(click.modifiers)
         )
         feature.modify(create) { call ->
             val result = call.proceed()
-            if (live.get() && feature.isActive && ConversationAnalysisRuntimeConfig.enabled())
-                addMenu(call.argument(0), call.argument(1) as? View)
+            if (live.get() && feature.isActive && ConversationAnalysisRuntimeConfig.enabled()) {
+                try { addMenu(call.argument(0), call.argument(1) as? View, tag) }
+                catch (failure: Exception) { feature.report(failure) }
+            }
             result
         }
         feature.modify(click) { call ->
             val item = call.argument(0) as? MenuItem
-            if (live.get() && feature.isActive && item?.itemId == clickId) {
-                clickItem(call.argument(0) as MenuItem)
+            val current = binding
+            if (live.get() && feature.isActive && item?.itemId == clickId && current != null && current.item.get() === item) {
+                clickItem(current)
                 null
             } else call.proceed()
         }
     }
 
-    private fun addMenu(menu: Any?, row: View?) {
-        clear()
-        if (menu == null || row == null || !feature.isActive) return
-        val native = resolveNative(row.tag) ?: return
-        val talker = readString(native, "getTalker", "field_talker", "talker")
-        if (!(talker.endsWith("@chatroom") || talker.endsWith("@im.chatroom"))) return
-        val activity = findActivity(row.context) ?: return
-        val group = groupId(menu)
-        val item = addMenuItem(menu, group) ?: return
-        byItem[item] = Binding(talker, WeakReference(activity))
+    /** 3220's owner reads ws.c() from the anchor. Never probe unrelated getters on the UI thread. */
+    private class ModernTag(loader: ClassLoader) {
+        private val wrapper = Class.forName("com.tencent.mm.ui.chatting.viewitems.ws", false, loader)
+        private val message = Class.forName("com.tencent.mm.storage.f9", false, loader)
+        private val getter = wrapper.getDeclaredMethod("c").apply {
+            check(returnType == message && !Modifier.isStatic(modifiers) && !Modifier.isAbstract(modifiers))
+            isAccessible = true
+        }
+        private val talker = HostReflection.findField(message, "field_talker").apply {
+            check(type == String::class.java && !Modifier.isStatic(modifiers))
+        }
+        fun room(value: Any?): String? {
+            if (!wrapper.isInstance(value)) return null
+            val row = HostReflection.invoke(getter, value) ?: return null
+            return talker.get(row) as? String
+        }
     }
 
-    private fun clickItem(item: MenuItem) {
-        val binding = byItem.remove(item) ?: return
+    private fun addMenu(menu: Any?, row: View?, tag: ModernTag?) {
+        val previous = binding?.item?.get()
+        clear()
+        if (menu !is Menu || row == null || !feature.isActive) return
+        val talker = if (tag != null) tag.room(row.tag) ?: return else {
+            val native = resolveNative(row.tag) ?: return
+            readString(native, "getTalker", "field_talker", "talker")
+        }
+        if (talker.length > 512 || !(talker.endsWith("@chatroom") || talker.endsWith("@im.chatroom"))) return
+        val activity = findActivity(row.context) ?: return
+        val existing = menu.findItem(clickId)
+        if (existing != null && existing !== previous) return
+        val item = existing ?: addMenuItem(menu, groupId(menu)) ?: return
+        binding = Binding(talker, WeakReference(activity), WeakReference(item))
+    }
+
+    private fun clickItem(binding: Binding) {
         clear()
         val activity =
             binding.activity.get()?.takeUnless { it.isFinishing || it.isDestroyed } ?: return
@@ -101,12 +127,8 @@ internal class ConversationAnalysisMenuRuntime(
         }
     }
 
-    private fun addMenuItem(menu: Any, group: Int): MenuItem? = runCatching {
-        val target = menu as? Menu ?: return@runCatching null
-        target.findItem(clickId)?.let {
-            return@runCatching it
-        }
-        target.add(group, clickId, 0, "群聊分析").also {
+    private fun addMenuItem(menu: Menu, group: Int): MenuItem? = runCatching {
+        menu.add(group, clickId, 0, "群聊分析").also {
             it.icon = AnalysisMenuDrawable(application.resources.displayMetrics.density)
         }
     }
@@ -201,7 +223,7 @@ internal class ConversationAnalysisMenuRuntime(
     }
 
     private fun clear() {
-        byItem.clear()
+        binding = null
     }
 
     override fun close() {

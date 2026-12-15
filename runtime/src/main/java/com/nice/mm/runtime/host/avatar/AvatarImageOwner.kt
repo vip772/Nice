@@ -97,10 +97,13 @@ internal class AvatarImageOwner(
                     requests.firstOrNull()?.also { requests.remove(it) }
                 } ?: break
                 try { load(key) }
-                catch (error: RejectedExecutionException) { reportOnce(error) }
+                // Do not invalidate the same visible views on a rejected load: their cache miss
+                // would immediately resubmit it even when the retained image budget is still full.
+                catch (error: RejectedExecutionException) { reportOnce(error); continue }
                 catch (error: Exception) {
                     synchronized(lock) { if (failed.size < MAX_PENDING) failed.add(key) }
                     reportOnce(error)
+                    continue
                 }
                 if (active()) changed()
             }

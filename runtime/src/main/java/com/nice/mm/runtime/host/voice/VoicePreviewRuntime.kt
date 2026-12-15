@@ -14,6 +14,7 @@ import android.widget.Toast
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.VoicePreviewSettings as S
 import com.nice.mm.core.feature.VoicePlaybackTakeoverSettings as T
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.host.HostReflection
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.runtime.config.ForwardPickerProtocol as P
@@ -62,8 +63,12 @@ class VoicePreviewRuntime private constructor(
         var task: Future<*>? = null
     }
     private val loader = application.classLoader
-    private val source = VoicePreviewSource(loader)
-    private val account = VoiceAccount.capture(loader)
+    private val profile = voiceProfile(feature)
+    private val modern = profile == HostProfile.V8080_3220
+    private val account = VoiceAccount.capture(loader, profile)
+    private val source = VoicePreviewSource(loader, profile)
+    private val tag = Class.forName(if (modern) "com.tencent.mm.ui.chatting.viewitems.ws"
+        else "com.tencent.mm.ui.chatting.viewitems.ps", false, loader)
     private val ui = ForwardUi(feature, application)
     private val main = VoiceMainQueue(feature, ::active, ::retryClosedPlayback)
     private val busy = AtomicBoolean()
@@ -110,15 +115,20 @@ class VoicePreviewRuntime private constructor(
             AutoCloseable { application.unregisterActivityLifecycleCallbacks(lifecycle) }
         }
         if (takeover) { installTap(); return }
+        val tagMessage = tag.getDeclaredMethod("c").apply {
+            check(returnType == source.native && !Modifier.isStatic(modifiers))
+            isAccessible = true
+        }
         val create = Class.forName("com.tencent.mm.ui.chatting.viewitems.o0", false, loader).getDeclaredMethod(
-            "a", Class.forName("kj5.i4", false, loader), View::class.java, ContextMenu.ContextMenuInfo::class.java)
+            "a", Class.forName(if (modern) "ak5.h4" else "kj5.i4", false, loader),
+            View::class.java, ContextMenu.ContextMenuInfo::class.java)
         val click = Class.forName("com.tencent.mm.ui.chatting.viewitems.r0", false, loader).getDeclaredMethod(
             "onMMMenuItemSelected", MenuItem::class.java, Int::class.javaPrimitiveType!!)
         check(listOf(create, click).all { it.returnType == Void.TYPE && !Modifier.isStatic(it.modifiers) })
         feature.modify(create) { call ->
             val result = call.proceed()
             if (active() && Looper.myLooper() == Looper.getMainLooper()) {
-                try { add(call.argument(0) as? Menu, call.argument(1) as? View) }
+                try { add(call.argument(0) as? Menu, call.argument(1) as? View, tagMessage) }
                 catch (error: Exception) { feature.report(error) }
             }
             result
@@ -137,12 +147,11 @@ class VoicePreviewRuntime private constructor(
         }
     }
     private fun installTap() {
-        val chat = Class.forName("gk5.d", false, loader)
-        val message = Class.forName("com.tencent.mm.storage.e9", false, loader)
-        val tag = Class.forName("com.tencent.mm.ui.chatting.viewitems.ps", false, loader)
-        val targets = listOf("bq", "iq").map { name ->
+        val chat = Class.forName(if (modern) "wk5.d" else "gk5.d", false, loader)
+        val owners = if (modern) listOf("gq", "nq") else listOf("bq", "iq")
+        val targets = owners.map { name ->
             Class.forName("com.tencent.mm.ui.chatting.viewitems.$name", false, loader)
-                .getDeclaredMethod("T", View::class.java, chat, message).also {
+                .getDeclaredMethod("T", View::class.java, chat, source.native).also {
                     check(it.returnType == Boolean::class.javaPrimitiveType && !Modifier.isStatic(it.modifiers))
                 }
         }
@@ -163,10 +172,15 @@ class VoicePreviewRuntime private constructor(
         }
     }
 
-    private fun add(menu: Menu?, row: View?) {
+    private fun add(menu: Menu?, row: View?, tagMessage: java.lang.reflect.Method) {
         binding = null; menuItem.clear()
         if (menu == null || row == null || menu.size() > 64 || !sameAccount()) return
-        val message = source.resolveTag(row.tag) ?: return
+        val value = row.tag ?: return
+        val message = when {
+            tag.isInstance(value) -> HostReflection.invoke(tagMessage, value)?.takeIf(source::voice)
+            !modern -> source.resolveTag(value) // Preserve older alternate row wrappers.
+            else -> null
+        } ?: return
         val activity = activity(row) ?: return
         val group = if (menu.size() > 0) menu.getItem(0).groupId else 0
         val item = menu.findItem(MENU_ID) ?: run {
@@ -179,9 +193,9 @@ class VoicePreviewRuntime private constructor(
                 if (icon != 0) break
             }
             val native = if (icon != 0) menu.javaClass.methods.firstOrNull { method ->
-                method.name == "c" && method.parameterTypes.contentEquals(arrayOf(
+                method.name == "c" && method.returnType == MenuItem::class.java && method.parameterTypes.contentEquals(arrayOf(
                     Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, Int::class.javaPrimitiveType,
-                    String::class.java, Int::class.javaPrimitiveType))
+                    CharSequence::class.java, Int::class.javaPrimitiveType))
             } else null
             if (native != null) {
                 HostReflection.invoke(native, menu, group, MENU_ID, 0, MENU_TITLE, icon)

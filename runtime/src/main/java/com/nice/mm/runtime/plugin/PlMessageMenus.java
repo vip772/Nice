@@ -32,10 +32,10 @@ final class PlMessageMenus {
     private volatile Frame frame;
     private long sequence, lastSequence, lastAt;
 
-    PlMessageMenus(PluginMenus parent, ClassLoader loader) throws Exception {
+    PlMessageMenus(PluginMenus parent, ClassLoader loader, com.nice.mm.core.host.HostProfile profile) throws Exception {
         this.parent = parent;
-        reader = new PlMenuMessageReader(loader);
-        Class<?> owner = Class.forName("kj5.i4", false, loader);
+        reader = new PlMenuMessageReader(loader, profile);
+        Class<?> owner = Class.forName(profile == com.nice.mm.core.host.HostProfile.V8080_3220 ? "ak5.h4" : "kj5.i4", false, loader);
         rows = HostReflection.findField(owner, "d");
         if (Modifier.isStatic(rows.getModifiers()) || rows.getType() != List.class)
             throw new NoSuchFieldException("Message menu row list");

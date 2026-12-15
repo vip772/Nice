@@ -165,7 +165,8 @@ public final class PlMenuMessageReaderChecks {
         Looper.getMainLooper();
         var db = new Db(); var store = new f9(db); store.partition = "message_1";
         gp0.j1.service = new com.tencent.mm.plugin.messenger.foundation.h2(store);
-        var adapter = new PlMenuMessageReader(PlMenuMessageReaderChecks.class.getClassLoader());
+        var adapter = new PlMenuMessageReader(PlMenuMessageReaderChecks.class.getClassLoader(),
+                com.nice.mm.core.host.HostProfile.V8078_3180);
         check(adapter.epoch() == null, "no initialized account on UI");
         gp0.j1.m = new gp0.j1(); gp0.j1.m.d = new gp0.b0(db);
         var epoch = adapter.epoch();

@@ -3,7 +3,7 @@
 core: real schema/codec/FeatureRegistry/ResourceScope and declaration budgets.
 geometry: compile the actual standalone Kotlin geometry, without Android doubles.
 sharing: real SharedForwardTargets/SharedChatBindings with explicit host/native doubles.
-runtime: actual targets and four interceptors with explicit Android/3180/native doubles.
+runtime: actual targets and four interceptors with Android and 3180/3220 doubles.
 static: routes, Nice components, API102 boundary and hot configuration wiring.
 The runtime fixture does not model Android drawing or real PopupWindow behavior;
 this entry point does not label JVM results as native device acceptance.
@@ -26,8 +26,12 @@ SHARING_DOUBLES = {
     'android/view/MenuItem.java': 'package android.view; public interface MenuItem {}',
     'android/view/ContextMenu.java': 'package android.view; public interface ContextMenu { interface ContextMenuInfo {} }',
     'kj5/i4.java': 'package kj5; public final class i4 {}',
+    'ak5/h4.java': 'package ak5; public final class h4 {}',
     'com/tencent/mm/ui/chatting/viewitems/o0.java': '''package com.tencent.mm.ui.chatting.viewitems;
-public class o0 { public void a(kj5.i4 menu, android.view.View anchor, android.view.ContextMenu.ContextMenuInfo info) {} }''',
+public class o0 {
+    public void a(kj5.i4 menu, android.view.View anchor, android.view.ContextMenu.ContextMenuInfo info) {}
+    public void a(ak5.h4 menu, android.view.View anchor, android.view.ContextMenu.ContextMenuInfo info) {}
+}''',
     'com/tencent/mm/ui/chatting/viewitems/r0.java': '''package com.tencent.mm.ui.chatting.viewitems;
 public class r0 { public void onMMMenuItemSelected(android.view.MenuItem item, int position) {} }''',
     'com/tencent/mm/ui/transmit/MsgRetransmitUI.java': '''package com.tencent.mm.ui.transmit;
@@ -62,6 +66,7 @@ def main():
     parser.add_argument('--work', type=Path, help='Keep compilation output in this directory')
     parser.add_argument('--report-dir', type=Path, help='Write actual commands, exit codes and output here')
     parser.add_argument('--kotlin-libs', type=Path, default=Path('/tmp/pl-kotlin-libs'))
+    parser.add_argument('--candidate', action='store_true', help='Test only the isolated menu capability before publishing')
     args = parser.parse_args()
     reports = []
     if args.report_dir:
@@ -85,6 +90,7 @@ def main():
             out = work / 'core'; out.mkdir(parents=True, exist_ok=True)
             sources = sorted(CORE.rglob('*.java')) + [
                 ROOT / 'core/src/test/java/com/nice/mm/core/MessageMenuGridSettingChecks.java',
+                ROOT / 'core/src/test/java/com/nice/mm/core/GroupRealNameTailSettingChecks.java',
                 ROOT / 'core/src/test/java/com/nice/mm/core/UiFoundationChecks.java']
             command(['javac', '--release', '17', '-Xlint:all', '-Werror', '-d', out, *sources], 'core-compile')
             command(['java', '-cp', out, 'com.nice.mm.core.MessageMenuGridSettingChecks'], 'core-behavior')
@@ -115,22 +121,44 @@ def main():
             command(['java', '-cp', out, 'com.nice.mm.runtime.MenuGridSharingChecks'], 'sharing-behavior')
         if 'runtime' in selected:
             from fixtures.menugrid.runtime_doubles import SOURCES as runtime_doubles
-            declarations = work / 'runtime-java'; declarations.mkdir(parents=True, exist_ok=True)
-            out = work / 'runtime-kotlin'; out.mkdir(parents=True, exist_ok=True)
-            sources = sorted(CORE.rglob('*.java'))
-            for name, text in runtime_doubles.items():
-                path = work / 'runtime-src' / name
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(text); sources.append(path)
-            command(['javac', '--release', '17', '-Xlint:all', '-Werror', '-d', declarations, *sources], 'runtime-declarations')
             jars, stdlib = kotlin_environment(args.kotlin_libs)
             production = sorted((RUNTIME / 'host/menugrid').glob('*.kt'))
-            command(['java', '-Xmx256m', '-cp', ':'.join(map(str, jars)),
-                     'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect', '-jvm-target', '17',
-                     '-classpath', ':'.join(map(str, [declarations, *stdlib])), '-d', out, *production,
-                     FIXTURES / 'MenuGridRuntimeChecks.kt'], 'runtime-compile')
-            command(['java', '-cp', ':'.join(map(str, [out, declarations, *stdlib])),
-                     'com.nice.mm.runtime.host.menugrid.MenuGridRuntimeChecksKt'], 'runtime-behavior')
+            production.append(RUNTIME / 'features/menugrid/MessageMenuGridFeature.kt')
+            for build in ('3180', '3220'):
+                # Isolated classpaths: an 8080 test cannot succeed by resolving the old class.
+                folder = work / build
+                declarations = folder / 'java'; declarations.mkdir(parents=True, exist_ok=True)
+                out = folder / 'kotlin'; out.mkdir(parents=True, exist_ok=True)
+                sources = sorted(CORE.rglob('*.java')) + [RUNTIME / 'host/versions/HostCapabilityManifest.java']
+                replacements = [('eu5.Binding', 'ak5.s4'), ('.t.bind(', '.t.a('),
+                                ('kj5', 'ak5'), ('i4', 'h4'), ('f5', 'e5'), ('eu5', 'zu5'),
+                                ('V8078_3180', 'V8080_3220'),
+                                ('0x7f0a48cf', '0x7f0a4811'), ('0x7f0a48d2', '0x7f0a4814'),
+                                ('0x7f0a48d1', '0x7f0a4813'), ('Android/3180', 'Android/3220')]
+                def adapt(text):
+                    if build == '3220':
+                        for old, new in replacements:
+                            text = text.replace(old, new)
+                    return text
+                for name, text in runtime_doubles.items():
+                    if build == '3220' and name == 'eu5/Binding.java':
+                        name = 'ak5/s4.java'
+                        text = 'package ak5; public interface s4 {void a(android.view.View v,int i,android.view.MenuItem m);}'
+                    if build == '3220' and name == 'eu5/s0.java':
+                        text = text.replace('public Binding t;', 'public ak5.s4 t;')
+                    path = folder / 'src' / adapt(name)
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(adapt(text)); sources.append(path)
+                driver = folder / 'MenuGridRuntimeChecks.kt'
+                driver.write_text(adapt((FIXTURES / driver.name).read_text()))
+                command(['javac', '--release', '17', '-Xlint:all', '-Werror', '-d', declarations, *sources], 'runtime-declarations-' + build)
+                command(['java', '-Xmx256m', '-cp', ':'.join(map(str, jars)),
+                         'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect', '-jvm-target', '17',
+                         '-classpath', ':'.join(map(str, [declarations, *stdlib])), '-d', out, *production,
+                         driver], 'runtime-compile-' + build)
+                command(['java', '-Dnice.grid.candidate=' + str(args.candidate and build == '3220').lower(),
+                         '-cp', ':'.join(map(str, [out, declarations, *stdlib])),
+                         'com.nice.mm.runtime.host.menugrid.MenuGridRuntimeChecksKt'], 'runtime-behavior-' + build)
         if 'static' in selected:
             static_checks()
             reports.append({'label': 'static', 'exit_code': 0, 'finished_at_utc': datetime.now(timezone.utc).isoformat(),
@@ -182,6 +210,7 @@ def static_checks():
     runtime = (RUNTIME / 'host/menugrid/MessageMenuGridRuntime.kt').read_text()
     assert 'context.modify' in runtime and 'context.own' in runtime, 'Native hooks and close owner must use FeatureContext'
     assert '0x7f0a48cf' in runtime and '0x7f0a48d2' in runtime and '0x7f0a48d1' in runtime, 'Retain the three source native row IDs'
+    assert all(row in runtime for row in ('0x7f0a4811', '0x7f0a4814', '0x7f0a4813')), 'Check the three 3220 native rows'
     print('PASS source routes, Nice components, hot configuration and managed hook boundaries', flush=True)
 
 

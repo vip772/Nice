@@ -23,6 +23,7 @@ cp = ':'.join([str(current), meta['classes_dir'], *meta['dependencies']])
 runtime = ROOT / 'runtime/src/main/java/com/nice/mm/runtime'
 java = list((ROOT / 'core/src/main/java').rglob('*.java'))
 java += list((runtime / 'features/sns').glob('*.java')) + list((runtime / 'host/sns').glob('*.java'))
+java.append(runtime / 'host/snsfake/LocalPostIds.java')
 java += [runtime / 'host/versions/HostCapabilityManifest.java', runtime / 'SharedSnsTargets.java', runtime / 'SharedChatBindings.java']
 subprocess.run(['javac','--release','17','-cp',cp,'-d',str(current),*map(str,java)],check=True)
 sys.path.insert(0, str(ROOT / 'scripts/fixtures/sns'))

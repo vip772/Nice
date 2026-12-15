@@ -13,6 +13,7 @@ import android.widget.TextView
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.FeatureInvocation
 import com.nice.mm.core.feature.MemberTitleSettings as S
+import com.nice.mm.core.host.HostCapability
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.core.lifecycle.KeyedCallbacks
 import com.nice.mm.core.lifecycle.ResourceBudget
@@ -37,7 +38,7 @@ class MemberTitleServices private constructor(
         override fun enqueue(callback: Runnable, delayMillis: Long) = handler.postDelayed(callback, delayMillis)
         override fun remove(callback: Runnable) = handler.removeCallbacks(callback)
     }, CALLBACK_BUDGET, S.ID, 8, ::isActive, feature::report)
-    private val contract = MemberTitleContract(application.classLoader)
+    private val contract = MemberTitleContract(application.classLoader, feature.hostProfile())
     private val directory = MemberTitleDirectory(feature.capability(HostDomains.DIRECTORY).get())
     private val cache = feature.cache<String, Any>()
     @Volatile private var settings = MemberTitleModel.read { key -> feature.setting(key) }
@@ -366,6 +367,8 @@ class MemberTitleServices private constructor(
         @Volatile private var active: MemberTitleServices? = null
         @JvmStatic fun install(feature: FeatureContext, application: Application) {
             HostEnvironment.requireWorker()
+            feature.requireHostCapability(HostCapability.MEMBER_TITLE)
+            feature.requireHostCapability(HostCapability.DIRECTORY)
             check(active == null) { "Previous member title resources still owned" }
             val owner = MemberTitleServices(feature, application)
             active = owner

@@ -4,13 +4,18 @@ import static com.nice.mm.runtime.CustomNotificationChecks.*;
 import static com.nice.mm.runtime.NotificationActionFixture.*;
 import static com.nice.mm.runtime.NotificationJvmBridge.*;
 import android.app.Application;
+import android.app.Notification;
 import android.app.NotificationManager;
 import com.nice.mm.core.feature.CustomNotificationSettings;
+import com.nice.mm.core.feature.FeatureEnvironment;
 import com.nice.mm.core.host.DexLocator;
 import com.nice.mm.core.host.HostCapabilities;
+import com.nice.mm.core.host.HostCapability;
 import com.nice.mm.core.host.HostIdentity;
+import com.nice.mm.core.host.HostProfile;
 import com.nice.mm.runtime.host.HostDirectory;
 import com.nice.mm.runtime.host.HostDomains;
+import com.nice.mm.runtime.host.versions.HostCapabilityManifest;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
@@ -94,9 +99,10 @@ public final class CustomNotificationNativeChecks {
             Thread nativeThread=new Thread(()->{try{postNative(message,message.field_msgSvrId,false);}catch(Throwable error){failure.set(error);}},"fixture-native-notify");
             block("dnd-query");nativeThread.start();
             try {
-                awaitEntered();run.values.put(N+".enabled",false);run.registry.apply(run.values,3180);
+                awaitEntered();run.values.put(N+".enabled",false);run.registry.apply(run.values,ENV);
                 check(budget(run.services,"cacheBytes")>=CustomNotificationSettings.STATE_BYTES,"a cold native lookup still holds its production state reservation after close begins");
-                run.values.put(N+".enabled",true);run.registry.apply(run.values,3180);
+                check(budget(run.services,"capabilityLeases")==1,"cold lookup retains its directory until actual exit");
+                run.values.put(N+".enabled",true);run.registry.apply(run.values,ENV);
                 check(run.current.get(N)==old,"a still-running native lookup cannot lose its state debt and admit a new generation early");
             } finally { unblock();nativeThread.join(5000); }
             check(!nativeThread.isAlive()&&failure.get()==null,"closed cold native lookup exits without replay or hidden failure");
@@ -134,9 +140,9 @@ public final class CustomNotificationNativeChecks {
     }
     static String payloadText(android.app.Notification notice)throws Throwable {
         Class<?> type=Class.forName("com.nice.mm.runtime.host.customnotification.CustomNotificationNative");
-        var extract=type.getDeclaredMethod("payload",android.app.Notification.class);extract.setAccessible(true);
+        var extract=type.getDeclaredMethod("payload",android.app.Notification.class,boolean.class);extract.setAccessible(true);
         Object payload;
-        try{payload=extract.invoke(null,notice);}catch(java.lang.reflect.InvocationTargetException failure){throw failure.getCause();}
+        try{payload=extract.invoke(null,notice,true);}catch(java.lang.reflect.InvocationTargetException failure){throw failure.getCause();}
         if(payload==null)return null;
         var text=payload.getClass().getDeclaredMethod("text");text.setAccessible(true);return(String)text.invoke(payload);
     }
@@ -160,10 +166,8 @@ public final class CustomNotificationNativeChecks {
             for(int i=0;i<20;i++){
                 var raw=message("friend","x".repeat(32769),"",1,i%2);
                 add(run,raw);run.advance(900);check(moduleCount()==0,"oversized/sent AddMsg never retained for fallback");
-                var notice=new android.app.Notification();notice.extras.putString("nice.custom_notification.talker","friend");
-                notice.extras.putLong("nice.custom_notification.native_id",raw.field_msgSvrId);
-                notice.extras.putString("nice.custom_notification.native_text","x".repeat(32769));
-                NM.notify(77,notice);run.settle();run.advance(900);
+                var notice=new android.app.Notification();buildNative(notice,"friend","x".repeat(32769),"safe summary");
+                postItem(notice,"friend",raw.field_msgSvrId,true,i%2==0);run.settle();run.advance(900);
                 check(android.app.NotificationManager.delivered.contains(notice)&&moduleCount()==0,"oversized native post passes through exactly once, without duplicate custom fallback");
             }
             run.healthy(N);
@@ -208,7 +212,83 @@ public final class CustomNotificationNativeChecks {
         check(payloadText(notice).equals("summary after blank last line")&&first.copies==0&&last.copies==1,"blank last nonempty line falls through to summary rather than resurrecting earlier history");
         System.out.println("PASS native payload selection: lazy source precedence, later toString zero, selected 32769 refusal before copying and last nonempty line semantics");
     }
+    public static void profileRuleOwnership()throws Throwable {
+        var published=HostCapabilityManifest.environment(PROFILE);
+        check(!MODERN || !published.supports(HostCapability.LEGACY_CONTRACTS),"no whole legacy grant on 3220");
+        check(published.supports(HostCapability.CUSTOM_NOTIFICATION)!=CANDIDATE,"candidate and published runs are distinct");
+        try(Run run=new Run()){
+            run.rules(draft("friend"));run.values.put(N+".enabled",true);
+            for(var missing:List.of(HostCapability.CUSTOM_NOTIFICATION,HostCapability.DIRECTORY,HostCapability.DEX)){
+                var caps=new java.util.HashSet<>(ENV.capabilities());caps.remove(missing);
+                run.registry.apply(run.values,new FeatureEnvironment(PROFILE,caps));
+                check("UNSUPPORTED".equals(run.registry.states().get(N))&&hooks.isEmpty()&&run.current.isEmpty()
+                    &&budget(run.services,"capabilityLeases")==0,"missing "+missing+" rejected before installer");
+            }
+            run.flush();run.healthy(N);
+            check(hooks.size()==12&&budget(run.services,"capabilityLeases")==1&&budget(run.services,"afterSubscriptions")==2,
+                    "five exclusive, five shared, two after; direct path takes directory only");
+            var delegate=com.tencent.mm.plugin.messenger.foundation.a2.class.getDeclaredMethod("c",pc5.k4.class,Object.class,int.class,pc5.p35.class,tn3.e5.class);
+            check(SharedPaymentMessages.accepts(addMsg(),N)&&!SharedPaymentMessages.accepts(delegate,N)&&!hooks.containsKey(delegate),"only successful b is eligible");
+            var old=run.current.get(N);
+            var unknown=HostCapabilityManifest.environment(HostProfile.UNKNOWN);
+            run.registry.apply(run.values,unknown);
+            check(hooks.isEmpty()&&!old.isActive(),"profile loss retires callbacks before deferred cleanup");
+            run.settle();run.registry.apply(run.values,unknown);
+            check(hooks.isEmpty()&&!old.isActive()&&"UNSUPPORTED".equals(run.registry.states().get(N)),"unknown host retires the generation");
+            run.flush();run.healthy(N);check(run.current.get(N)!=old,"fresh generation after profile restoration");
+            Object runtime=owned(run.current.get(N),Class.forName("com.nice.mm.runtime.host.customnotification.CustomNotificationRuntime"));
+            Object observer=field(runtime,"messages");var snapshot=observer.getClass().getDeclaredMethod("snapshot",Object.class);snapshot.setAccessible(true);
+            for(String chat:List.of("unmatched","room@chatroom","gh_unmatched","filehelper")){
+                var raw=message(chat,"not selected","",1,0);
+                check(snapshot.invoke(observer,raw)==null,"no out-of-scope message snapshot "+chat);
+                add(run,raw);var n=new Notification();buildNative(n,chat,"unselected","unselected");
+                check(n.extras.isEmpty(),"no out-of-scope builder metadata");
+                postItem(n,chat,raw.field_msgSvrId,false,true);run.advance(900);
+                check(NotificationManager.delivered.contains(n)&&n.extras.isEmpty()&&moduleCount()==0,"unselected native remains original");
+            }
+            check(dndQueries.isEmpty()&&lookups.isEmpty()&&android.os.Handler.pending()==0,"unselected paths start no preparation");
+            var reused=new Notification();reused.extras.putString("sentinel","original");
+            buildNative(reused,"friend","first","unused");buildNative(reused,"unmatched","second","unused");
+            check(reused.extras.size()==1,"builder reuse revokes preceding identity and detail");
+            buildNative(reused,"friend","first","unused");postItem(reused,"unmatched",34,true,true);
+            check(reused.extras.size()==1&&moduleCount()==0,"unmatched item revokes an earlier matched builder");
+            buildNative(reused,"friend","old configuration","unused");run.rules(draft("friend").with("showDetail",false));run.flush();run.healthy(N);
+            postItem(reused,"friend",35,true,true);run.settle();
+            check(reused.extras.size()==1&&moduleCount()==0,"prior generation cannot claim an item after reconfiguration");
+            var styled=new CountedText("must not be copied");reused.extras.putCharSequence(Notification.EXTRA_TEXT,styled);
+            buildNative(reused,"friend","private","summary");
+            check(!reused.extras.containsKey("nice.custom_notification.native_text")&&!reused.extras.containsKey("nice.custom_notification.native_summary"),"hidden builder skips detail");
+            postItem(reused,"friend",36,true,true);run.settle();
+            check(styled.copies==0&&reused.extras.size()==2&&moduleCount()==1&&"[收到一条新消息]".contentEquals(lastModule().extras.getCharSequence(Notification.EXTRA_TEXT)),"hidden tagged post never copies body or leaks metadata");
+            run.healthy(N);
+        }
+        templateOwnership();
+        System.out.println("PASS profile gates, lease count, explicit exclusions, all templates, hidden/reused native data and fragment entry/exit");
+    }
+    private static void templateOwnership()throws Throwable {
+        try(Run run=new Run()){
+            String defaults="{\"enabled\":true,\"sound\":false,\"ignoreWechatDnd\":true,\"quickReply\":true,\"markRead\":true}";
+            for(var key:List.of(CustomNotificationSettings.DEFAULT_PRIVATE,CustomNotificationSettings.DEFAULT_GROUP,CustomNotificationSettings.DEFAULT_OFFICIAL))run.values.put(key.id(),defaults);
+            run.rules(draft("disabled").with("enabled",false),draft("off@chatroom").with("enabled",false),draft("gh_off").with("enabled",false),draft("friend"));run.set(N,true);
+            for(String chat:List.of("disabled","off@chatroom","gh_off","\u00a0disabled ","filehelper")){
+                var raw=message(chat,"disabled","",1,0);fallback(run,raw);var notice=nativeNotice(run,raw,raw.field_msgSvrId);
+                check(moduleCount()==0&&NotificationManager.delivered.contains(notice)&&notice.extras.size()==1,"no enabled template fallback for "+chat);
+            }
+            for(String chat:List.of("private","group@chatroom","gh_test")){
+                fallback(run,message(chat,"normal","",1,0));var n=lastModule();
+                check(n.actions.length==2&&chat.equals(n.extras.getString(CustomNotificationActionChecks.TALKER)),"opted-in category binds actions to "+chat);
+            }
+            check(moduleCount()==3&&textAttempts.isEmpty()&&xmlAttempts.isEmpty()&&readAttempts.isEmpty(),"display alone initiates no action");
+            var activity=new android.app.Activity();var fragment=new com.tencent.mm.ui.chatting.ChattingUIFragment();
+            var enter=fragment.getClass().getDeclaredMethod(MODERN?"Z0":"a1");var exit=fragment.getClass().getDeclaredMethod(MODERN?"b1":"c1");
+            mainThread(a->{for(var listener:APP.lifecycles)listener.onActivityResumed(activity);return invoke(enter,fragment,new Object[0],v->null);});
+            fallback(run,message("friend","visible fragment","",1,0));check(moduleCount()==3,"entered fragment suppresses only its foreground chat");
+            mainThread(a->invoke(exit,fragment,new Object[0],v->null));fallback(run,message("friend","after exit","",1,0));
+            check(moduleCount()==4&&lastModule().actions.length==0,"correct exit method and exact button override");run.healthy(N);
+        }
+    }
     public static void builderContract()throws Throwable {
+        String builderType=builder().getParameterTypes()[0].getPackageName();
         ClassLoader normal=CustomNotificationNativeChecks.class.getClassLoader();
         ClassLoader missingFixed=new ClassLoader(normal){
             @Override protected Class<?> loadClass(String name,boolean resolve)throws ClassNotFoundException {
@@ -219,9 +299,9 @@ public final class CustomNotificationNativeChecks {
         Application alternate=new Application(){@Override public ClassLoader getClassLoader(){return missingFixed;}};
         AtomicInteger queries=new AtomicInteger();
         try(Run run=new Run(alternate)){
-            var identity=new HostIdentity("com.tencent.mm","com.tencent.mm",3180,1,normal,List.of(new HostIdentity.Source("fixture.dex",1,1)));
+            var identity=new HostIdentity("com.tencent.mm","com.tencent.mm",PROFILE.versionCode(),1,normal,List.of(new HostIdentity.Source("fixture.dex",1,1)));
             ((HostCapabilities)field(run.services,"capabilities")).register(HostDomains.DEX,()->new DexLocator(identity,source->new DexLocator.Backend(){
-                public List<String> methods(com.nice.mm.core.host.DexQuery query){queries.incrementAndGet();return List.of("Lcom/tencent/mm/booter/notification/e0;->renamed(Ltm/a;)Landroid/app/Notification;");}
+                public List<String> methods(com.nice.mm.core.host.DexQuery query){queries.incrementAndGet();return List.of("Lcom/tencent/mm/booter/notification/e0;->renamed(L"+builderType+"/a;)Landroid/app/Notification;");}
                 public void close(){}
             },()->{},4));
             run.rules(draft("friend"));run.values.put(N+".enabled",true);run.once();

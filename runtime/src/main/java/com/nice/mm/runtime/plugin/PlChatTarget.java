@@ -12,7 +12,9 @@ final class PlChatTarget {
     private static final String[] INTENT_KEYS = {"Chat_User", "Chat_UserName", "Contact_User", "Contact_Username"};
     private final Access access;
 
-    PlChatTarget(ClassLoader loader) { access = Access.locate(loader); }
+    PlChatTarget(ClassLoader loader, com.nice.mm.core.host.HostProfile profile) {
+        access = Access.locate(loader, profile == com.nice.mm.core.host.HostProfile.V8080_3220);
+    }
     boolean hasResumed() { return HostRecoverySignals.resumedActivity() != null; }
 
     String read() throws Exception {
@@ -39,8 +41,8 @@ final class PlChatTarget {
 
     private record Access(Class<?> launcher, Class<?> chatting, Class<?> fragment,
                           Method launcherFragment, Method activityFragment, Method chatExtra) {
-        static Access locate(ClassLoader loader) {
-            // Same 3180 signatures as the existing chat-toolbar locator, with no dependency on its owner.
+        static Access locate(ClassLoader loader, boolean modern) {
+            // Same signatures as the existing chat-toolbar locator, with no dependency on its owner.
             try {
                 Class<?> launcher = Class.forName("com.tencent.mm.ui.LauncherUI", false, loader);
                 Class<?> chatting = Class.forName("com.tencent.mm.ui.chatting.ChattingUI", false, loader);
@@ -48,7 +50,7 @@ final class PlChatTarget {
                 Class<?> mmFragment = Class.forName("com.tencent.mm.ui.MMFragment", false, loader);
                 return new Access(launcher, chatting, fragment,
                         exact(launcher, "getCurrentFragmet", mmFragment),
-                        exact(chatting, "o7", fragment),
+                        exact(chatting, modern ? "M7" : "o7", fragment),
                         exact(fragment, "getStringExtra", String.class, String.class));
             } catch (ReflectiveOperationException | LinkageError unavailable) {
                 return null; // Only the explicit Intent fallback is applicable without the verified fragment ABI.

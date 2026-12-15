@@ -78,23 +78,56 @@ public class RecallViewChecks {
  }
 }'''
 }
-# Exactly the fixed host descriptor list used by production, not runtime discovery.
-for name in re.findall(r'^        "([\w.$]+)"', content.read_text(), re.M):
-    package, cls = name.rsplit('.', 1)
-    override = 'public android.view.View getMainContainerView(){return b;}' if cls == 'ae' else ''
-    # DEX allows Java keywords as class names. Compile an equal-length alias, then rename its class descriptor.
-    source_cls = 'ix' if cls == 'if' else cls
-    fixtures[package.replace('.', '/')+'/'+source_cls+'.java'] = f'package {package}; public class {source_cls} extends com.tencent.mm.ui.chatting.viewitems.h0 {{public android.view.View b,c,q,e,f; {override}}}'
-with tempfile.TemporaryDirectory(prefix='nice-recall-views-') as directory:
-    work = Path(directory)
-    paths = []
-    for name, source in fixtures.items():
-        path = work / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(source)
-        paths.append(path)
-    output = work / 'classes'
-    subprocess.run(['javac', '--release', '17', '-d', str(output), str(content), str(badge), *map(str, paths)], check=True)
+def holders(modern):
+    text = content.read_text().split('String[] HOLDERS_3220 = {')[int(modern)]
+    if modern:
+        names = [ ('com.tencent.mm.ui.chatting.viewitems.' if prefix else '') + name
+                  for prefix, name in re.findall(r'(ROW \+ )?"([\w.$]+)"', text) ]
+    else:
+        names = re.findall(r'^        "([\w.$]+)"', text, re.M)
+    assert len(names) == len(set(names)) == 80
+    return names
+
+
+def view_sources(modern):
+    sources = fixtures.copy()
+    if modern:
+        test = 'com/nice/mm/runtime/features/antirecall/RecallViewChecks.java'
+        sources[test] = sources[test].replace('viewitems.ae()', 'viewitems.be()').replace(
+            'viewitems.bf()', 'viewitems.cf()').replace('viewitems.fl()', 'viewitems.hl()')
+    profile = 'V8080_3220' if modern else 'V8078_3180'
+    sources['com/nice/mm/core/host/HostProfile.java'] = 'package com.nice.mm.core.host; public enum HostProfile { V8078_3180, V8080_3220 }'
+    context = 'com/nice/mm/core/feature/FeatureContext.java'
+    sources[context] = sources[context].replace('public boolean active=true;',
+        'public com.nice.mm.core.host.HostProfile hostProfile(){return com.nice.mm.core.host.HostProfile.' + profile + ';} public boolean active=true;')
+    for name in holders(modern):
+        package, cls = name.rsplit('.', 1)
+        override = 'public android.view.View getMainContainerView(){return b;}' if cls == ('be' if modern else 'ae') else ''
+        # DEX allows Java keywords as class names. Compile an equal-length alias, then rename its class descriptor.
+        source_cls = 'ix' if cls == 'if' else cls
+        fields = 'b,c,q,f' if modern and cls == 'id' else 'b,c,q,e,f'
+        sources[package.replace('.', '/')+'/'+source_cls+'.java'] = f'package {package}; public class {source_cls} extends com.tencent.mm.ui.chatting.viewitems.h0 {{public android.view.View {fields}; {override}}}'
+    return sources
+
+
+def fix_alias(output):
     alias = output / 'com/tencent/mm/ui/chatting/viewitems/ix.class'
     alias.with_name('if.class').write_bytes(alias.read_bytes().replace(b'viewitems/ix', b'viewitems/if'))
-    subprocess.run(['java', '-cp', str(output), 'com.nice.mm.runtime.features.antirecall.RecallViewChecks'], check=True)
+
+
+if __name__ == '__main__':
+    for modern in (False, True):
+        with tempfile.TemporaryDirectory(prefix='nice-recall-views-') as directory:
+            print('Checking recall views', '3220' if modern else '3180', flush=True)
+            work = Path(directory)
+            paths = []
+            for name, source in view_sources(modern).items():
+                path = work / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(source)
+                paths.append(path)
+            output = work / 'classes'
+            subprocess.run(['javac', '--release', '17', '-d', str(output), str(content), str(badge), *map(str, paths)], check=True)
+            if not modern:
+                fix_alias(output)
+            subprocess.run(['java', '-cp', str(output), 'com.nice.mm.runtime.features.antirecall.RecallViewChecks'], check=True)

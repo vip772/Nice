@@ -6,6 +6,9 @@ import android.os.Handler;
 import com.nice.mm.core.config.*;
 import com.nice.mm.core.feature.*;
 import com.nice.mm.core.host.HostCapabilities;
+import com.nice.mm.core.host.HostCapability;
+import com.nice.mm.core.host.HostProfile;
+import com.nice.mm.runtime.host.versions.HostCapabilityManifest;
 import com.nice.mm.runtime.features.swipe.SwipeQuoteFeature;
 import com.nice.mm.runtime.features.message.MessageDetailsFeature;
 import com.nice.mm.runtime.features.mention.MentionExtensionFeature;
@@ -18,8 +21,20 @@ import java.util.concurrent.*;
 
 /** Real installers/registry/managers. Host execution, ART and Android geometry are test boundaries. */
 public final class SwipeQuoteChecks {
-    private static final Application APP = new Application();
+    private static final class ObservedApplication extends Application {
+        int registrations;
+        @Override public void registerActivityLifecycleCallbacks(ActivityLifecycleCallbacks callback) {
+            registrations++;
+            super.registerActivityLifecycleCallbacks(callback);
+        }
+    }
+    private static final ObservedApplication APP = new ObservedApplication();
     private static final String ID = SwipeQuoteSettings.ID;
+    private static final boolean MODERN = Boolean.getBoolean("nice.swipe.modern");
+    private static final HostProfile PROFILE = MODERN ? HostProfile.V8080_3220 : HostProfile.V8078_3180;
+    private static FeatureEnvironment environment() {
+        return HostCapabilityManifest.environment(PROFILE);
+    }
     private static void check(boolean value, String label) { if (!value) throw new AssertionError(label); }
     private static final class Session implements AutoCloseable {
         final List<Throwable> errors = new CopyOnWriteArrayList<>();
@@ -69,7 +84,10 @@ public final class SwipeQuoteChecks {
             }
         }
         void apply() throws Exception {
-            for (int pass=0;pass<3;pass++) { registry.apply(values,3180);await();Handler.drain();Thread.sleep(2); }
+            apply(environment());
+        }
+        void apply(FeatureEnvironment env) throws Exception {
+            for (int pass=0;pass<3;pass++) { registry.apply(values,env);await();Handler.drain();Thread.sleep(2); }
         }
         void healthy() {
             for(var error:errors)error.printStackTrace();
@@ -85,7 +103,7 @@ public final class SwipeQuoteChecks {
         }
     }
     private static void lifecycle() throws Exception {
-        for(String related:List.of("message_details","mention_extension","anti_recall"))
+        if (!MODERN) for(String related:List.of("message_details","mention_extension","anti_recall"))
             for(boolean first: new boolean[]{false,true}) for(boolean closeFirst:new boolean[]{false,true}) try(var s=new Session()) {
                 s.apply();s.healthy();check(nativeHooks.isEmpty(),"Default off");
                 s.set(first?ID:related,true);s.healthy();var old=new HashMap<>(nativeHooks);
@@ -98,28 +116,29 @@ public final class SwipeQuoteChecks {
             for(int cycle=0;cycle<20;cycle++){s.set(ID,true);s.healthy();check(nativeHooks.size()==8,"Eight selected swipe hook targets");s.set(ID,false);s.healthy();check(nativeHooks.isEmpty(),"No native residue");}
             s.values.put(SwipeQuoteSettings.QUOTE_ENABLED.id(),true);s.apply();s.healthy();check(nativeHooks.size()==7,"Quote-only skips completion hook");
             s.values.put(SwipeQuoteSettings.QUOTE_ENABLED.id(),false);s.values.put(SwipeQuoteSettings.REPEAT_ENABLED.id(),true);s.apply();s.healthy();check(nativeHooks.size()==8,"Repeat independent activation");
-            s.set("message_details",true);s.set("mention_extension",true);s.set("anti_recall",true);s.healthy();
+            if (!MODERN) {s.set("message_details",true);s.set("mention_extension",true);s.set("anti_recall",true);s.healthy();}
         }
-        System.out.println("PASS production swipe and message/mention/recall installers, both enable/close orders, 20 reopen cycles, two independent activation switches and full combined capacity");
+        if (!MODERN) System.out.println("PASS 3180 message/mention/recall installers, both enable/close orders and full combined capacity");
+        System.out.println("PASS production swipe, 20 reopen cycles and two independent activation switches");
     }
     private static void rollback() throws Exception {
         for(int position=1;position<=8;position++)try(var s=new Session()) {
             s.values.put(SwipeQuoteSettings.QUOTE_ENABLED.id(),true);s.values.put(SwipeQuoteSettings.REPEAT_ENABLED.id(),true);
             attempts=0;failAt=position;
-            try{s.registry.apply(s.values,3180);s.await();Handler.drain();}finally{failAt=-1;}
+            try{s.registry.apply(s.values,environment());s.await();Handler.drain();}finally{failAt=-1;}
             check(s.registry.states().get(ID).equals("FAILED"),"Selected install failure surfaced "+position);
             s.registry.close();Handler.drain();s.registry.close();check(nativeHooks.isEmpty(),"Failed install atomic rollback");
             s.errors.clear();s.apply();s.healthy();
         }
-        for(String related:List.of("message_details","mention_extension","anti_recall"))try(var s=new Session()) {
+        if (!MODERN) for(String related:List.of("message_details","mention_extension","anti_recall"))try(var s=new Session()) {
             s.set(related,true);s.healthy();var old=new HashMap<>(nativeHooks);
             failTarget=androidx.recyclerview.widget.RecyclerView.class.getMethod("onTouchEvent",android.view.MotionEvent.class);
             s.values.put(SwipeQuoteSettings.QUOTE_ENABLED.id(),true);
-            try{s.registry.apply(s.values,3180);s.await();Handler.drain();}finally{failTarget=null;}
+            try{s.registry.apply(s.values,environment());s.await();Handler.drain();}finally{failTarget=null;}
             check(s.registry.states().get(ID).equals("FAILED"),"Failure visible");check(nativeHooks.equals(old),"Related feature survives swipe rollback");
             s.errors.clear();s.apply();s.healthy();
         }
-        System.out.println("PASS all eight selected physical install failures, related-owner rollback and explicit recovery");
+        System.out.println("PASS all eight selected physical install failures, rollback and explicit recovery");
     }
     private interface Native {Object run() throws Throwable;}
     private static Object invoke(Method method,Object receiver,Object[] args,Native nativeBody) throws Throwable {
@@ -131,6 +150,88 @@ public final class SwipeQuoteChecks {
         });return hook.intercept(chain);
     }
     private static void mainThread(Native work){android.os.Looper.onMain(()->{try{work.run();}catch(Throwable error){throw new AssertionError(error);}});}
+    private static void contracts() throws Exception {
+        var env = environment();
+        check(!MODERN || !env.supports(HostCapability.LEGACY_CONTRACTS), "3220 cannot use a legacy contract");
+        try (var s = new Session()) {
+            s.apply();s.healthy();check(nativeHooks.isEmpty(), "Both directions default off");
+            int before = APP.registrations;
+            s.values.put(SwipeQuoteSettings.QUOTE_ENABLED.id(), true);
+            s.values.put(SwipeQuoteSettings.REPEAT_ENABLED.id(), true);
+            try {
+                b41.y1.current = "switching-account";
+                s.registry.apply(s.values, env);
+                check(APP.registrations == before && nativeHooks.isEmpty(), "A mismatched directory must wait before registering any listener");
+                check(s.registry.waitingForHost() && "WAITING".equals(s.registry.states().get(ID)) && s.errors.isEmpty(),
+                        "Mismatched directory waits for the active account without any cleanup debt");
+            } finally { b41.y1.current = "fixture-account"; }
+            s.apply();s.healthy();
+            check(nativeHooks.size()==8, "Account recovery installs both directions");
+            var initial = Map.copyOf(nativeHooks);
+            s.values.put(ConfigSchema.LOGGING_ENABLED.id(), true);s.apply();
+            check(initial.equals(nativeHooks), "Unrelated settings keep all swipe targets");
+            for (var cap : List.of(HostCapability.SWIPE_QUOTE, HostCapability.DEX, HostCapability.DIRECTORY)) {
+                var retained = EnumSet.copyOf(env.capabilities());retained.remove(cap);
+                s.apply(new FeatureEnvironment(PROFILE, retained));
+                check(s.registry.featureStatuses().get(ID).missingRequired().equals(Set.of(cap)), "Exact missing contract " + cap);
+                check(nativeHooks.isEmpty() && APP.callbacks() == 0, "Missing contract releases hooks and listeners");
+                for (String name : List.of("cacheBytes", "handles", "ownedHandles", "capabilityLeases")) {
+                    var budget = (com.nice.mm.core.lifecycle.ResourceBudget) field(s.services, RuntimeServices.class, name);
+                    check(budget.used(ID) == 0, "Unreleased swipe charge " + name);
+                }
+                s.apply();s.healthy();
+            }
+            s.apply(HostCapabilityManifest.environment(HostProfile.UNKNOWN));
+            check("UNSUPPORTED".equals(s.registry.states().get(ID)) && nativeHooks.isEmpty(), "Unknown profile rejected");
+            s.apply();s.healthy();
+        }
+        System.out.println("PASS " + PROFILE + " account wait before listeners, independent DEX, directory and swipe withdrawal, UNKNOWN rejection, recovery");
+    }
+    private static void sharing() throws Exception {
+        var done = com.tencent.mm.ui.transmit.MsgRetransmitUI.class.getMethod("i7", String.class);
+        var full = com.tencent.mm.ui.chatting.adapter.k.class.getMethod("E0", vv5.s0.class, int.class);
+        for (boolean swipeFirst : new boolean[]{false,true}) for (boolean closeSwipe : new boolean[]{false,true}) {
+            try (var s = new Session()) {
+                if (swipeFirst) s.set(ID,true);
+                int[] calls = {0,0};
+                var completion = s.services.modify(done,"message_forward", call -> {
+                    calls[0]++;
+                    return call.proceed();
+                });
+                var bind = s.services.modify(full,"message_details", FeatureInvocation::proceed);
+                var retained = Map.copyOf(nativeHooks);
+                if (!swipeFirst) s.set(ID,true);
+                s.healthy();
+                check(nativeHooks.size()==8 && nativeHooks.get(done)==retained.get(done) && nativeHooks.get(full)==retained.get(full),
+                    "Forward completion and full bind each retain one physical hook");
+                var page = new com.tencent.mm.ui.transmit.MsgRetransmitUI();
+                mainThread(() -> invoke(done,page,new Object[]{""},()->{ calls[1]++;return null; }));
+                check(calls[0]==1 && calls[1]==1 && !page.finished,"Ordinary completion reaches forward and host once");
+                var owned = new com.tencent.mm.ui.transmit.MsgRetransmitUI();
+                owned.setIntent(new android.content.Intent().putExtra("com.nice.mm.swipe_silent_repeat",true));
+                mainThread(() -> invoke(done,owned,new Object[]{""},()->{ calls[1]++;return null; }));
+                check(calls[0]==2 && calls[1]==1 && owned.finished,"Only the marked swipe completion is consumed");
+                if (closeSwipe) s.set(ID,false); else {completion.close();bind.close();}
+                check(nativeHooks.size()==(closeSwipe?2:8) && nativeHooks.get(done)==retained.get(done) && nativeHooks.get(full)==retained.get(full),
+                    "Closing one subscriber preserves physical targets");
+                mainThread(() -> invoke(done,page,new Object[]{""},()->{calls[1]++;return null;}));
+                check(calls[0]==(closeSwipe?3:2) && calls[1]==2,"Survivor still dispatches once");
+                if (!closeSwipe) s.set(ID,false); else {completion.close();bind.close();}
+                check(nativeHooks.isEmpty(),"Shared owners released");
+            }
+        }
+        try (var s = new Session();
+             var bind = s.services.modify(full,"message_details", FeatureInvocation::proceed);
+             var completion = s.services.modify(done,"message_forward", FeatureInvocation::proceed)) {
+            var retained = Map.copyOf(nativeHooks);
+            failTarget=androidx.recyclerview.widget.RecyclerView.class.getMethod("onTouchEvent",android.view.MotionEvent.class);
+            s.values.put(SwipeQuoteSettings.REPEAT_ENABLED.id(),true);
+            try{s.registry.apply(s.values,environment());s.await();Handler.drain();}finally{failTarget=null;}
+            check("FAILED".equals(s.registry.states().get(ID)) && retained.equals(nativeHooks),"Partial installation preserves both peers");
+            s.errors.clear();s.apply();s.healthy();
+        }
+        System.out.println("PASS " + PROFILE + " swipe installer with message and N-forward subscriptions, both enable/close orders, host once, rollback");
+    }
     public static final class QuoteMetadata {
         int reads;
         public long getMsgId() { reads++; return 91L; }
@@ -160,6 +261,13 @@ public final class SwipeQuoteChecks {
             received = message; quote = message.field_msgId;
         }
     }
+    public static final class InputFooter extends com.tencent.mm.pluginsdk.ui.chat.ChatFooter {
+        public final InputFooter m = this;
+        public final android.view.View editor;
+        InputFooter(android.content.Context context) { super(context); editor = new android.view.View(context); }
+        public android.view.View i() { return MODERN ? editor : null; }
+        public android.view.View g() { return MODERN ? null : editor; }
+    }
     private static void gestures() throws Exception {
         try(var s=new Session()) {
             s.captureRuntime=true;s.values.put(SwipeQuoteSettings.QUOTE_ENABLED.id(),true);s.apply();s.healthy();
@@ -171,7 +279,7 @@ public final class SwipeQuoteChecks {
             Method bind=adapter.getClass().getMethod("E0",vv5.s0.class,int.class);
             mainThread(()->invoke(bind,adapter,new Object[]{holder,0},()->null));
             var recycler=new com.tencent.mm.pluginsdk.ui.tools.ChattingRecyclerView(activity);recycler.addView(row);
-            var footer=new com.tencent.mm.pluginsdk.ui.chat.ChatFooter(activity);
+            var footer=new InputFooter(activity);
             Method attach=footer.getClass().getMethod("onAttachedToWindow");mainThread(()->invoke(attach,footer,new Object[0],()->null));
             Method intercept=recycler.getClass().getMethod("onInterceptTouchEvent",android.view.MotionEvent.class);
             Method touch=recycler.getClass().getMethod("onTouchEvent",android.view.MotionEvent.class);
@@ -182,8 +290,20 @@ public final class SwipeQuoteChecks {
             mainThread(()->{check((boolean)invoke(touch,recycler,new Object[]{move},()->false),"Duplicate entry preserves gesture");return null;});
             mainThread(()->invoke(intercept,recycler,new Object[]{up},()->false));
             mainThread(()->invoke(touch,recycler,new Object[]{up},()->false));check(footer.quote==91,"52dp left swipe invokes native quote");s.healthy();
-            check(message.metadata.reads == 0, "3180 V1 quote must not inspect unrelated message metadata for an absent legacy setter");
+            check(call(s.runtime,"findNativeQuoteInput",new Class<?>[]{Object.class},footer)==footer.editor,
+                    "Use the current native input accessor");
+            check(message.metadata.reads == 0, "Native quote must not inspect unrelated message metadata for an absent legacy setter");
             check(row.getTranslationX()==0&&row.getAlpha()==1,"Original 96ms reset endpoint");
+            if (MODERN) {
+                var targets = (Map<?,?>) field(s.runtime, s.runtime.getClass(), "rootTargets");
+                int reads = adapter.getItemCalls;
+                adapter.data.add(new QuoteWrapper());
+                mainThread(()->invoke(bind,adapter,new Object[]{holder,1},()->null));
+                check(!targets.containsKey(row) && adapter.getItemCalls == reads + 1,
+                        "Recycling into an unknown wrapper clears the previous row without reading its neighbor");
+                mainThread(()->invoke(bind,adapter,new Object[]{holder,0},()->null));
+                check(targets.containsKey(row), "A known row can be rebound after recycling");
+            }
             footer.quote=0;var verticalDown=new android.view.MotionEvent(0,4,200,10);var verticalMove=new android.view.MotionEvent(2,5,190,55);
             mainThread(()->invoke(intercept,recycler,new Object[]{verticalDown},()->false));
             mainThread(()->{check(!(boolean)invoke(intercept,recycler,new Object[]{verticalMove},()->false),"Vertical scrolling escapes");return null;});
@@ -295,6 +415,11 @@ public final class SwipeQuoteChecks {
             var original=new com.nice.mm.runtime.host.swipe.WeChatMessage(91,103,1,0,0,1700000000123L,"room@chatroom","wxid_a:\nhello <&>","","","",0,"","fixture-account");
             var xml=(String)xmlMethod.invoke(sender,"room@chatroom",original,"repeat <&>");
             check(xml.contains("<type>57</type>")&&xml.contains("<svrid>103</svrid>")&&xml.contains("repeat &lt;&amp;&gt;")&&xml.contains("<createtime>1700000000</createtime>"),"Source quote XML identity/time/escaping");
+            var talker = host.getClass().getMethod("currentTalker");
+            check(fragment.talker.equals(talker.invoke(host)), "Chat enter captures the current conversation");
+            Method exit = fragment.getClass().getMethod("c1");
+            mainThread(()->invoke(exit,fragment,new Object[0],()->null));
+            check("".equals(talker.invoke(host)), "Chat exit begin clears the previous conversation");
             var files=host.getClass().getMethod("getFiles").invoke(host);
             var temporary=call(files,"temporary",new Class<?>[]{String.class,long.class,String.class},"image",1024L,"");
             var file=(java.io.File)temporary.getClass().getMethod("getFile").invoke(temporary);java.nio.file.Files.writeString(file.toPath(),"media");temporary.getClass().getMethod("keep").invoke(temporary);
@@ -334,7 +459,6 @@ public final class SwipeQuoteChecks {
             build.setAccessible(true);
             var source = java.nio.file.Path.of(System.getProperty("nice.install.files"), "original-video.mp4");
             java.nio.file.Files.write(source, new byte[] {0, 0, 0, 24, 102, 116, 121, 112});
-            qi0.d.videoPath = source.toString();
             try {
                 for (int type : new int[] {43, 62}) {
                     String token = "video-record-" + type;
@@ -368,7 +492,7 @@ public final class SwipeQuoteChecks {
                 check(payload != null && payload.getRetrType() == 0 && payload.getFileName().equals(source.toString()), "Images still hand off a readable path");
                 check(java.nio.file.Files.isRegularFile(source), "Original media is never removed");
                 s.healthy();
-            } finally { qi0.d.videoPath = ""; java.nio.file.Files.deleteIfExists(source); }
+            } finally { java.nio.file.Files.deleteIfExists(source); }
         }
         System.out.println("PASS production image path and both complete video repeat record-token/Intent handoffs; native sender bodies remain fixtures");
     }
@@ -525,7 +649,28 @@ public final class SwipeQuoteChecks {
             try {
                 var value=(com.nice.mm.runtime.host.swipe.WeChatMessage)read.invoke(host,91L,"room@chatroom");check(value!=null&&value.msgId==91&&closed[0]&&value.getMsgSource().contains("<atuserlist>wxid_a</atuserlist>"),"Partition read and cursor ownership, source lvbuffer fallback without msgSource column");
                 row[6]="other";closed[0]=false;check(read.invoke(host,91L,"room@chatroom")==null&&closed[0],"Talker mismatch rejected and cursor closed");row[6]="room@chatroom";
-            } finally {kh5.z.reader=null;}
+                var nativeRow=new com.tencent.mm.storage.e9();nativeRow.field_talker="room@chatroom";nativeRow.field_msgId=91;
+                com.tencent.mm.storage.f9.byServerId=nativeRow;
+                var lookup=host.getClass().getMethod("nativeMessageById",long.class,String.class);
+                check(lookup.invoke(host,91L,"room@chatroom")==nativeRow,"Local partition row resolves via server ID, not sequence");
+                nativeRow.field_msgId=92;
+                check(lookup.invoke(host,91L,"room@chatroom")==null,"Mismatched native local ID rejected");
+                nativeRow.field_msgId=91;nativeRow.field_talker="wrong";
+                check(lookup.invoke(host,91L,"room@chatroom")==null,"Mismatched native chat rejected");
+                int count=com.tencent.mm.pluginsdk.model.app.k0.xmlSent;
+                check((boolean)host.getClass().getMethod("sendQuote",String.class,long.class,String.class)
+                        .invoke(host,"room@chatroom",91L,"fixture") && com.tencent.mm.pluginsdk.model.app.k0.xmlSent==count+1,
+                        "Confirmed quote reaches the profile-specific XML adapter once");
+                nativeRow.field_talker="room@chatroom";
+                var images=host.getClass().getMethod("getImages").invoke(host);
+                var image=java.nio.file.Path.of(System.getProperty("nice.install.files"),"swipe-test-image.bin");
+                java.nio.file.Files.writeString(image,"host bytes");
+                l51.l0.image=image.toString();wb0.b.imagePath=image.toString();
+                check(image.toString().equals(call(images,"resolveBestAvailablePath",new Class<?>[]{Object.class},nativeRow)),"Native picture path");
+                check(image.toString().equals(call(images,"resolvePathToken",new Class<?>[]{String.class},"test-image")),"Native picture token fallback");
+                check(java.nio.file.Files.readString(image).equals("host bytes"),"Source image intact");
+                java.nio.file.Files.delete(image);
+            } finally {kh5.z.reader=null;com.tencent.mm.storage.f9.byServerId=null;l51.l0.image="";wb0.b.imagePath="";}
             var files=host.getClass().getMethod("getFiles").invoke(host);
             var owner=files.getClass();var temp=owner.getDeclaredMethod("temporary",String.class,long.class,String.class);temp.setAccessible(true);
             var retained=new ArrayList<AutoCloseable>();
@@ -547,10 +692,10 @@ public final class SwipeQuoteChecks {
             var confirm=s.runtime.getClass().getDeclaredMethod("confirmSwipeRepeat",android.view.View.class,targetType);confirm.setAccessible(true);
             mainThread(()->confirm.invoke(s.runtime,view,ctor.newInstance("room@chatroom",91L,message)));var dialog=(android.app.AlertDialog)field(s.runtime,s.runtime.getClass(),"repeatConfirmation");
             view.failDetach=true;s.values.put(SwipeQuoteSettings.QUOTE_ENABLED.id(),false);s.values.put(SwipeQuoteSettings.REPEAT_ENABLED.id(),false);
-            s.registry.apply(s.values,3180);Handler.drain();check(s.registry.states().get(ID).equals("FAILED"),"Failed UI detach remains owned");view.failDetach=false;s.errors.clear();s.apply();s.healthy();
+            s.registry.apply(s.values,environment());Handler.drain();check(s.registry.states().get(ID).equals("FAILED"),"Failed UI detach remains owned");view.failDetach=false;s.errors.clear();s.apply();s.healthy();
             check(view.attaches.isEmpty()&&!dialog.isShowing(),"Explicit cleanup retry releases fingerprint row");
         }
-        System.out.println("PASS partition msgId/talker identity and cursor close, file-kind/global disk refusal, main-queue refusal and failed fingerprint detach cleanup retry");
+        System.out.println("PASS partition, server ID and talker identity, cursor close, XML and both picture paths, file-kind/global disk refusal, main-queue refusal and failed fingerprint detach cleanup retry");
     }
     private static void deferredResourceFailures() throws Exception {
         try(var s=new Session()) {
@@ -609,6 +754,6 @@ public final class SwipeQuoteChecks {
             switch (args[0]) { case "quote-latency" -> { gestures(); quoteCompatibility(); } case "video" -> mediaPayloads(); case "voice-path" -> voiceOriginalPath(); case "voice-looper" -> confirmationAndVoice(); default -> throw new AssertionError(args[0]); }
             return;
         }
-        lifecycle(); rollback(); gestures(); quoteCompatibility(); messagesAndFiles(); mediaPayloads(); confirmationAndVoice(); voiceOriginalPath(); voiceCancellation(); boundaries(); deferredResourceFailures();
+        contracts();sharing();lifecycle(); rollback(); gestures(); quoteCompatibility(); messagesAndFiles(); mediaPayloads(); confirmationAndVoice(); voiceOriginalPath(); voiceCancellation(); boundaries(); deferredResourceFailures();
     }
 }

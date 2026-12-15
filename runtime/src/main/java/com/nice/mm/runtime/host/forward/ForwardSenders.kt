@@ -1,6 +1,7 @@
 package com.nice.mm.runtime.host.forward
 
 import android.content.Context
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.host.HostReflection
 import com.nice.mm.runtime.host.HostEnvironment
 import com.nice.mm.runtime.host.payment.PaymentTextSender
@@ -26,7 +27,7 @@ internal class ForwardMessageSender(private val host: ForwardHost) {
 }
 
 internal class ForwardMedia(private val host: ForwardHost) {
-    private val files by lazy { PaymentFileSender(host.context, host.context.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS).versionCode(), host.loader) }
+    private val files by lazy { PaymentFileSender(host.context, host.profile.versionCode(), host.loader) }
     private val emoji by lazy { ForwardEmojis(host) }
     private val favorite by lazy { ForwardFavorites(host) }
     fun images() = host.images
@@ -41,25 +42,31 @@ internal class ForwardMedia(private val host: ForwardHost) {
 
 internal class ForwardFavorites(private val host: ForwardHost) {
     data class Item(val type: Int, val title: String)
-    private val service = host.targets.type("ph5.n0").getDeclaredMethod("c", Class::class.java).apply { isAccessible = true }
-    private val contract = host.targets.type("tc2.h6")
-    private val storage = host.targets.exact("Lcom/tencent/mm/plugin/fav/o;->sj()Ltc2/h5;")
-    // H is an abstract storage contract in 3180; invoke it on the concrete service receiver.
-    private val get = host.targets.type("tc2.h5").getDeclaredMethod("H", java.lang.Long.TYPE).apply {
-        check(returnType == host.targets.type("tc2.m3") && !java.lang.reflect.Modifier.isStatic(modifiers))
+    private val modern = host.profile == HostProfile.V8080_3220
+    private val contract = host.targets.type(if (modern) "be2.r6" else "tc2.h6")
+    private val storage = host.targets.exact(if (modern) "Lcom/tencent/mm/plugin/fav/n;->Vj()Lbe2/q5;"
+        else "Lcom/tencent/mm/plugin/fav/o;->sj()Ltc2/h5;")
+    private val item = host.targets.type(if (modern) "be2.u3" else "tc2.m3")
+    // The native store can declare an abstract lookup. Invoke it on the actual service's store.
+    private val get = storage.returnType.getDeclaredMethod(if (modern) "K" else "H", java.lang.Long.TYPE).apply {
+        check(returnType == item && !java.lang.reflect.Modifier.isStatic(modifiers))
         isAccessible = true
     }
-    private val send = host.targets.type("com.tencent.mm.plugin.fav.ui.x5").getDeclaredMethod("j", Context::class.java,
-        String::class.java, String::class.java, java.lang.Boolean.TYPE, host.targets.type("tc2.m3"), Runnable::class.java).apply { isAccessible = true }
-    private val filePath = host.targets.exact("Ltc2/s2;->y(Lpc5/rq0;)Ljava/lang/String;")
+    private val send = host.targets.type(if (modern) "com.tencent.mm.plugin.fav.ui.i6" else "com.tencent.mm.plugin.fav.ui.x5")
+        .getDeclaredMethod("j", Context::class.java, String::class.java, String::class.java, java.lang.Boolean.TYPE,
+            item, Runnable::class.java).apply {
+                check(returnType == Void.TYPE && java.lang.reflect.Modifier.isStatic(modifiers)); isAccessible = true
+            }
+    private val filePath = host.targets.exact(if (modern) "Lbe2/a3;->y(Lgd5/nr0;)Ljava/lang/String;"
+        else "Ltc2/s2;->y(Lpc5/rq0;)Ljava/lang/String;")
     private val exists = host.targets.exact("Lcom/tencent/mm/vfs/z6;->j(Ljava/lang/String;)Z")
-    private val download = host.targets.exact("Ltc2/s2;->F0(Ltc2/m3;Z)V")
-    private val duration = host.targets.type("pc5.rq0").getField("y")
+    private val download = host.targets.exact(if (modern) "Lbe2/a3;->F0(Lbe2/u3;Z)V" else "Ltc2/s2;->F0(Ltc2/m3;Z)V")
+    private val duration = filePath.parameterTypes.single().getField("y").apply { check(type == Integer.TYPE) }
     private val vfs = host.targets.type("com.tencent.mm.vfs.z6").getDeclaredMethod("E", String::class.java).apply { isAccessible = true }
     private fun native(id: Long): Any? {
         HostEnvironment.requireWorker()
         if (id <= 0 || !host.sameAccount()) return null
-        val current = HostReflection.invoke(service, null, contract) ?: return null
+        val current = host.service(contract) ?: return null
         val db = HostReflection.invoke(storage, current) ?: return null
         val value = HostReflection.invoke(get, db, id) ?: return null
         return value.takeIf { (KavaReflector.readField(it, "field_localId") as? Number)?.toLong() == id && host.sameAccount() }
@@ -118,11 +125,11 @@ internal class ForwardFavorites(private val host: ForwardHost) {
 }
 
 internal class ForwardEmojis(private val host: ForwardHost) {
-    private val sender = PaymentEmojiSender(host.context, host.context.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS).versionCode(), host.loader)
-    private val service = host.targets.type("ph5.n0").getDeclaredMethod("c", Class::class.java).apply { isAccessible = true }
+    private val modern = host.profile == HostProfile.V8080_3220
+    private val sender = PaymentEmojiSender(host.context, host.profile.versionCode(), host.loader)
     private val feature = host.targets.type("com.tencent.mm.feature.emoji.b0")
-    private val manager = feature.getDeclaredMethod("fj").apply { isAccessible = true }
-    private val lookup = host.targets.type("b72.h").getDeclaredMethod("N", String::class.java).apply { isAccessible = true }
+    private val manager = feature.getDeclaredMethod(if (modern) "Ij" else "fj").apply { isAccessible = true }
+    private val lookup = host.targets.type(if (modern) "i82.h" else "b72.h").getDeclaredMethod("N", String::class.java).apply { isAccessible = true }
     fun send(talker: String, source: String) = host.sameAccount() && sender.send(talker, source)
     fun prepareMassSendPayload(source: String): ForwardEmojiPayload? {
         HostEnvironment.requireWorker()
@@ -132,7 +139,7 @@ internal class ForwardEmojis(private val host: ForwardHost) {
             return null
         }
         if (!source.matches(MD5)) return null
-        val current = HostReflection.invoke(manager, HostReflection.invoke(service, null, feature)) ?: return null
+        val current = HostReflection.invoke(manager, host.service(feature) ?: return null) ?: return null
         val info = HostReflection.invoke(lookup, current, source) ?: return null
         val size = (KavaReflector.readField(info, "field_size") as? Number)?.toInt() ?: return null
         if (size !in 1..10 * 1024 * 1024) return null

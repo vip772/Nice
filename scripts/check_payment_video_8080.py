@@ -37,13 +37,13 @@ fixtures.update({
     'com/tencent/mm/plugin/msg/MsgIdTalker.java': 'package com.tencent.mm.plugin.msg;public class MsgIdTalker{public long d;private String talker;public MsgIdTalker(long id,String t){d=id;talker=t;}public String a(){return talker;}}',
     'com/tencent/mm/storage/f9.java': 'package com.tencent.mm.storage;public class f9{public String name;public f9(String n){name=n;}public String z0(){return name;}}',
     'yx0/k0.java': 'package yx0;public class k0{public static j0 A1=new j0();}',
-    'yx0/j0.java': 'package yx0;public class j0{public static final java.util.Map<Long,com.tencent.mm.storage.f9> rows=new java.util.concurrent.ConcurrentHashMap<>();public com.tencent.mm.storage.f9 k(String talker,long id){return rows.get(id);}}',
+    'yx0/j0.java': 'package yx0;public class j0{public static final java.util.Map<Long,com.tencent.mm.storage.f9> rows=new java.util.concurrent.ConcurrentHashMap<>();public static volatile Runnable onLookup;public com.tencent.mm.storage.f9 k(String talker,long id){if(onLookup!=null)onLookup.run();return rows.get(id);}}',
     'mj0/x0.java': 'package mj0;public class x0 implements hr3.f0{public final fj0.n3 params;public volatile boolean cancelled;public x0(fj0.n3 p){params=p;}public void A(){cancelled=true;}}',
     'fj0/e3.java': '''package fj0;public class e3 implements gj0.a2{public static final java.util.Set<gj0.i1> listeners=new java.util.concurrent.CopyOnWriteArraySet<>();
- public static boolean failAdd,failRemove;public hr3.f0 Oj(n3 p){return new mj0.x0(p);}public void Mj(gj0.i1 l){listeners.add(l);if(failAdd)throw new IllegalStateException("add");}
- public void Rj(gj0.i1 l){if(failRemove)throw new IllegalStateException("remove");listeners.remove(l);}public static void event(hr3.i0 e){for(var l:listeners)l.D6(e);}}''',
+ public static volatile boolean failAdd,failRemove;public static volatile Runnable onAdd,onRemove;public hr3.f0 Oj(n3 p){return new mj0.x0(p);}public void Mj(gj0.i1 l){listeners.add(l);if(onAdd!=null)onAdd.run();if(failAdd)throw new IllegalStateException("add");}
+ public void Rj(gj0.i1 l){if(onRemove!=null)onRemove.run();if(failRemove)throw new IllegalStateException("remove");if(!listeners.remove(l))throw new AssertionError("duplicate removal");}public static void event(hr3.i0 e){for(var l:listeners)l.D6(e);}}''',
     'hr3/b0.java': '''package hr3;public class b0{public static final b0 a=new b0();public static final java.util.List<mj0.x0> tasks=new java.util.concurrent.CopyOnWriteArrayList<>();
- public static boolean fail;public Object d(f0 task){tasks.add((mj0.x0)task);if(fail)throw new IllegalStateException("dispatch");return new Object();}}''',
+ public static boolean fail;public static volatile Runnable onDispatch;public Object d(f0 task){tasks.add((mj0.x0)task);if(onDispatch!=null)onDispatch.run();if(fail)throw new IllegalStateException("dispatch");return new Object();}}''',
     'Video8080Checks.java': '''import com.nice.mm.core.feature.FeatureContext;import com.nice.mm.runtime.host.payment.*;import java.util.*;import java.util.concurrent.*;import java.util.concurrent.atomic.*;
 public class Video8080Checks{static int assertions;static void check(boolean b){assertions++;if(!b)throw new AssertionError("check "+assertions+" "+Thread.currentThread().getStackTrace()[2]);}
  static void waitFor(java.util.function.BooleanSupplier b)throws Exception{long end=System.nanoTime()+3_000_000_000L;while(!b.getAsBoolean()&&System.nanoTime()<end)Thread.sleep(2);check(b.getAsBoolean());}
@@ -53,8 +53,85 @@ public class Video8080Checks{static int assertions;static void check(boolean b){
  static void join(Call c)throws Exception{c.thread.join(3000);check(!c.thread.isAlive());check(c.values.size()==1);}
  static mj0.x0 task()throws Exception{waitFor(()->!hr3.b0.tasks.isEmpty());return hr3.b0.tasks.get(hr3.b0.tasks.size()-1);}
  static void event(mj0.x0 t,hr3.k0 state,int code,long id,String target,boolean row){if(row)yx0.j0.rows.put(id,new com.tencent.mm.storage.f9(t.params.b.g));fj0.e3.event(new hr3.i0(state,t,code,new com.tencent.mm.plugin.msg.MsgIdTalker(id,target)));}
- static void reset(){hr3.b0.tasks.clear();hr3.b0.fail=false;fj0.e3.listeners.clear();fj0.e3.failAdd=false;fj0.e3.failRemove=false;yx0.j0.rows.clear();fi5.n0.receiver=new fj0.e3();fi5.n0.onService=null;zp0.j1.value=new zp0.f();}
+ static void reset(){hr3.b0.tasks.clear();hr3.b0.fail=false;hr3.b0.onDispatch=null;fj0.e3.listeners.clear();fj0.e3.failAdd=false;fj0.e3.failRemove=false;fj0.e3.onAdd=null;fj0.e3.onRemove=null;yx0.j0.rows.clear();yx0.j0.onLookup=null;fi5.n0.receiver=new fj0.e3();fi5.n0.onService=null;zp0.j1.value=new zp0.f();}
+ static Object field(Object target,String name)throws Exception{
+  var f=target.getClass().getDeclaredField(name);f.setAccessible(true);return f.get(target);
+ }
+ static long charged()throws Exception{
+  var f=PaymentVideoSender.class.getDeclaredField("BUDGET");f.setAccessible(true);
+  return ((com.nice.mm.core.lifecycle.ResourceBudget)f.get(null)).used();
+ }
+ static class Gate implements Runnable {
+  final CountDownLatch entered=new CountDownLatch(1),leave=new CountDownLatch(1);
+  public void run(){entered.countDown();try{if(!leave.await(3,TimeUnit.SECONDS))throw new AssertionError("gate timeout");}
+   catch(InterruptedException e){throw new AssertionError(e);}}
+  void await()throws Exception{check(entered.await(3,TimeUnit.SECONDS));}
+ }
+ static void verifiedAfterRemoval(java.io.File file)throws Exception{
+  reset();var owner=new FeatureContext();var sender=sender(owner);var lookup=new Gate();var remove=new Gate();
+  yx0.j0.onLookup=lookup;fj0.e3.onRemove=remove;
+  var call=start(sender,file,()->true);var first=task();event(first,hr3.k0.e,0,101,"talker",true);
+  lookup.await();remove.await();
+  var adapter=field(sender,"nativeVideo");var records=(Set<?>)field(adapter,"records");
+  // Pause TaskOwner's exit tail, but allow its work to release the record first.
+  synchronized(field(adapter,"cleanupOwner")){
+   remove.leave.countDown();waitFor(()->{synchronized(adapter){return records.isEmpty();}});
+   check(charged()==0&&fj0.e3.listeners.isEmpty()&&!sender.cleanupComplete());
+   lookup.leave.countDown();join(call);check(call.values.equals(List.of(true))&&call.failure.get()==null);
+   synchronized(adapter){if(!records.isEmpty())throw new AssertionError("send finally revived a released video record");}
+  }
+  waitFor(sender::cleanupComplete);check(owner.errors.isEmpty());owner.close();
+ }
+ static void pendingDuringRemoval(java.io.File file)throws Exception{
+  reset();var owner=new FeatureContext();var sender=sender(owner);var remove=new Gate();fj0.e3.onRemove=remove;
+  check(sender.send("talker",file.getPath()));var first=task();check(sender.send("talker",file.getPath()));var second=task();
+  event(first,hr3.k0.e,0,102,"talker",true);remove.await();
+  event(second,hr3.k0.n,1,0,"talker",false);check(charged()==2&&!sender.cleanupComplete());
+  remove.leave.countDown();waitFor(sender::cleanupComplete);
+  check(charged()==0&&fj0.e3.listeners.isEmpty()&&owner.errors.isEmpty());
+  check(!new java.io.File(first.params.b.b).exists()&&!new java.io.File(second.params.b.b).exists());owner.close();
+ }
+ static void closeDuringSetup(java.io.File file,boolean dispatch)throws Exception{
+  reset();var owner=new FeatureContext();var sender=sender(owner);var gate=new Gate();
+  if(dispatch)hr3.b0.onDispatch=gate;else fj0.e3.onAdd=gate;
+  var call=start(sender,file,()->true);gate.await();
+  if(dispatch)event(task(),hr3.k0.n,1,0,"talker",false);
+  owner.close();check(!sender.cleanupComplete()&&charged()==1&&fj0.e3.listeners.size()==1);
+  gate.leave.countDown();join(call);waitFor(sender::cleanupComplete);
+  check(Objects.equals(call.result.get(),dispatch)&&call.values.equals(List.of(false))&&call.failure.get()==null);
+  check(hr3.b0.tasks.size()==(dispatch?1:0)&&charged()==0&&fj0.e3.listeners.isEmpty()&&owner.errors.isEmpty());
+ }
+ static void closeDuringEvent(java.io.File file)throws Exception{
+  reset();var owner=new FeatureContext();var sender=sender(owner);var gate=new Gate();
+  var eventThread=new AtomicReference<Thread>();
+  var call=start(sender,file,()->{if(Thread.currentThread()==eventThread.get())gate.run();return true;});
+  var first=task();var callback=new Thread(()->event(first,hr3.k0.e,0,104,"talker",true));
+  eventThread.set(callback);callback.start();gate.await();owner.close();join(call);
+  // A second sender is a FIFO barrier on the same cleanup worker, not a timing guess.
+  var otherOwner=new FeatureContext();var other=sender(otherOwner);check(other.send("talker",file.getPath()));
+  event(task(),hr3.k0.n,1,0,"talker",false);waitFor(other::cleanupComplete);otherOwner.close();
+  try{
+   if(sender.cleanupComplete()||charged()!=1||!new java.io.File(first.params.b.b).isFile())
+    throw new AssertionError("closed while its terminal callback still held the record");
+  }finally{gate.leave.countDown();}
+  callback.join(3000);check(!callback.isAlive());waitFor(sender::cleanupComplete);
+  check(charged()==0&&fj0.e3.listeners.isEmpty()&&owner.errors.isEmpty()&&call.values.equals(List.of(false)));
+ }
+ static void capacity(java.io.File file)throws Exception{
+  reset();var owner=new FeatureContext();var sender=sender(owner);
+  for(int i=0;i<16;i++)check(sender.send("talker",file.getPath()));
+  owner.close();check(!sender.cleanupComplete()&&charged()==16);
+  var nextOwner=new FeatureContext();var next=sender(nextOwner);var call=start(next,file,()->true);join(call);
+  check(call.failure.get() instanceof RejectedExecutionException&&call.values.equals(List.of(false)));
+  check(charged()==16&&hr3.b0.tasks.size()==16&&fj0.e3.listeners.size()==16);
+  for(var old:hr3.b0.tasks){check(old.cancelled);event(old,hr3.k0.n,1,0,"talker",false);}
+  waitFor(sender::cleanupComplete);check(charged()==0&&owner.errors.isEmpty()&&fj0.e3.listeners.isEmpty());
+  check(next.send("talker",file.getPath()));event(task(),hr3.k0.e,0,103,"talker",true);waitFor(next::cleanupComplete);
+  check(nextOwner.errors.isEmpty()&&charged()==0);nextOwner.close();
+ }
  public static void main(String[] args)throws Exception{var file=java.io.File.createTempFile("video8080", ".mp4");java.nio.file.Files.write(file.toPath(),new byte[]{1});try{
+ verifiedAfterRemoval(file);pendingDuringRemoval(file);capacity(file);
+ closeDuringSetup(file,false);closeDuringSetup(file,true);closeDuringEvent(file);
  for(int cycle=0;cycle<20;cycle++){reset();var owner=new FeatureContext();var s=sender(owner);var c=start(s,file,()->true);var t=task();check(c.values.isEmpty());check(!s.cleanupComplete());
  check(t.params.a.equals("talker")&&t.params.b.a.equals(file.getAbsolutePath())&&t.params.b.d==1&&!t.params.b.c);check(new java.io.File(t.params.b.b).isFile());
  event(new mj0.x0(t.params),hr3.k0.e,0,70,"talker",true);check(c.values.isEmpty());event(t,hr3.k0.other,0,70,"talker",true);check(c.values.isEmpty());
@@ -66,9 +143,9 @@ public class Video8080Checks{static int assertions;static void check(boolean b){
  reset();owner=new FeatureContext();s=sender(owner);zp0.j1.value.h.e=null;c=start(s,file,()->true);join(c);check(Boolean.FALSE.equals(c.result.get())&&hr3.b0.tasks.isEmpty());owner.close();
   reset();owner=new FeatureContext();s=sender(owner);fj0.e3.failAdd=true;c=start(s,file,()->true);join(c);check(c.failure.get() instanceof IllegalStateException&&hr3.b0.tasks.isEmpty());waitFor(s::cleanupComplete);check(fj0.e3.listeners.isEmpty());owner.close();
   reset();owner=new FeatureContext();s=sender(owner);hr3.b0.fail=true;c=start(s,file,()->true);t=task();join(c);check(c.failure.get() instanceof IllegalStateException&&c.values.equals(List.of(false))&&t.cancelled);check(!s.cleanupComplete());event(t,hr3.k0.n,1,0,"talker",false);waitFor(s::cleanupComplete);owner.close();
- reset();owner=new FeatureContext();s=sender(owner);c=start(s,file,()->true);t=task();fj0.e3.failRemove=true;event(t,hr3.k0.e,0,74,"talker",true);join(c);waitFor(()->!fj0.e3.listeners.isEmpty());check(!s.cleanupComplete());fj0.e3.failRemove=false;s.close();waitFor(s::cleanupComplete);check(fj0.e3.listeners.isEmpty());
+ reset();owner=new FeatureContext();s=sender(owner);c=start(s,file,()->true);t=task();fj0.e3.failRemove=true;event(t,hr3.k0.e,0,74,"talker",true);join(c);var failed=owner;waitFor(()->!failed.errors.isEmpty());check(!s.cleanupComplete()&&charged()==1&&!fj0.e3.listeners.isEmpty()&&new java.io.File(t.params.b.b).isFile());fj0.e3.failRemove=false;s.close();waitFor(s::cleanupComplete);check(fj0.e3.listeners.isEmpty()&&charged()==0&&!new java.io.File(t.params.b.b).exists());
  reset();owner=new FeatureContext();s=sender(owner);check(s.send("talker",file.getPath()));t=task();check(!s.cleanupComplete());event(t,hr3.k0.e,0,75,"talker",true);waitFor(s::cleanupComplete);owner.close();
- System.out.println("PASS 3220 native video task: "+assertions+" assertions, 20 cycles, native args/defaults, task/recipient/id/filename identity, prepare vs queue, guard/close/late/cancel, registration failure and cleanup debt; explicit doubles");
+ System.out.println("PASS 3220 native video task: "+assertions+" assertions, 20 cycles, native args/defaults, task/recipient/id/filename identity, prepare vs queue, guard/close/late/cancel, registration failure, cleanup debt, exit handoff and 16/17 across generations; explicit doubles");
  }finally{file.delete();}}}
 ''',
 })

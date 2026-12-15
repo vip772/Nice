@@ -2,6 +2,7 @@
 from pathlib import Path
 import argparse
 import json
+import re
 import subprocess
 from check_immersive_desktop import platform_fixtures
 
@@ -10,6 +11,10 @@ p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--sdk', type=Path, required=True)
 p.add_argument('--work', type=Path, required=True)
 p.add_argument('--inventory-8080', type=Path, required=True)
+p.add_argument('--profiles', nargs='+', choices=('8078', '8080'), default=('8078', '8080'))
+p.add_argument('--candidate', action='store_true', help='8080: supply only the pending display contract')
+p.add_argument('--display-only-8080', action='store_true',
+               help='Separate 8080 display regression, not the six-owner swipe/mention/recall graph')
 a = p.parse_args()
 a.work.mkdir(parents=True, exist_ok=False)
 meta = json.loads((a.sdk/'validation.json').read_text())
@@ -23,31 +28,50 @@ def run(cmd):
 host = ROOT/'runtime/src/main/java/com/nice/mm/runtime'
 java = [*(ROOT/'core/src/main/java').rglob('*.java'), host/'RuntimeServices.java',
         *host.glob('Shared*.java'), host/'host/versions/HostCapabilityManifest.java',
+        host/'host/home/HomeScrollTitleSuppression.java', *host.glob('host/monet/*.java'),
+        *host.glob('features/home/*.java'), *host.glob('host/homecapsule/*.java'),
+        host/'features/homecapsule/HomeCapsuleFeature.java',
+        host/'platform/MessageStorage.java',
         host/'host/versions/v8080/GameEmojiDispatch.java', host/'host/chat/ChatBindingContract.java']
 run(['javac', '--release', '17', '-cp', cp, '-d', current, *java])
 run(['java', '-Xmx512m', '-cp', ':'.join(map(str, Path('/tmp/pl-kotlin-libs').glob('*.jar'))),
      'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect', '-jvm-target', '17',
      '-Xfriend-paths='+str(sdk), '-classpath', cp, '-d', current,
-     *(host/'host/immersive').glob('*.kt')])
+     *(host/'host/immersive').glob('*.kt'),
+     *(host/'host/home'/name for name in ('HomeServices.kt','HomeExtensionRuntime.kt','HomeContacts.kt')),
+     *(host/'host/sidepanel'/name for name in ('PanelServices.kt', 'HomeSidePanelRuntime.kt',
+                                               'HomeSidePanelPageLauncher.kt', 'PanelMarkRead.kt'))])
 fixtures = platform_fixtures()
 driver = ROOT/'scripts/fixtures/immersive'
-for profile in ('8078', '8080'):
+for profile in a.profiles:
+    jvm = ['java', '-ea', '-Djava.awt.headless=true', '-Dnice.install.source='+str(ROOT/'scripts/check_custom_balance.py'),
+           '-Dnice.profile='+('V8080_3220' if profile == '8080' else 'V8078_3180'),
+           '-Dnice.candidate='+str(a.candidate).lower()]
     work = a.work/profile
     platform, native, tests = (work/name for name in ('platform','native','tests'))
     tests.mkdir(parents=True)
     cpath = ':'.join(map(str, [platform, tests, native, current, sdk, *dependencies]))
     sources = dict(fixtures)
+    if profile == '8078':
+        # Exact return type for the original swipe/mention/recall installation graph.
+        sources['lp0/a.java'] = 'package lp0; public interface a {}'
+        sources['tn3/c4.java'] = 'package tn3; public interface c4 extends lp0.a {}'
+        sources['gp0/j1.java'] = sources['gp0/j1.java'].replace('static Object v(Class<?> key)',
+                                                                'static lp0.a v(Class<?> key)')
     for folder in ('balance','message','forward','gameemoji','terminate','home'):
         for f in (ROOT/'scripts/fixtures'/folder).glob('*.java'):
             if f.name not in ('SnsFakeSharedChecks.java','PlPlusMenuChecks.java','ChatBinding8080Checks.java'):
                 sources['checks/'+f.name] = f.read_text()
     for name in ('PaymentInstallationBudgetChecks.java','TransferInstallationBudgetChecks.java'):
         sources['checks/'+name] = (ROOT/'runtime/src/test/java/com/nice/mm/runtime'/name).read_text()
-    for name in ('ImmersiveDesktopChecks.java','ImmersiveInstallRegressionChecks.java',
+    for name in ('AppearanceEnvironment.java', 'ImmersiveDesktopChecks.java','ImmersiveInstallRegressionChecks.java',
                  'ImmersiveRuntimeRegressionChecks.java','ImmersiveWindowOwnershipChecks.java',
                  'ImmersiveBackgroundResumeChecks.java','ViewGroupTouchSharingChecks.java'):
         sources['checks/'+name] = (driver/name).read_text()
     if profile == '8080':
+        from immersive_8080_fixtures import add_display_host
+        add_display_host(sources)
+        sources['checks/ImmersiveDisplay8080Checks.java'] = (driver/'ImmersiveDisplay8080Checks.java').read_text()
         replacements = [('ui.v5','ui.t5'),('ui/v5','ui/t5'),
                         ('ui.uf','ui.wf'),('ui/uf','ui/wf'),
                         ('ui.gk','ui.ok'),('ui/gk','ui/ok'),
@@ -61,15 +85,16 @@ for profile in ('8078', '8080'):
                 if name=='com/tencent/mm/ui/'+new+'.java':
                     text=text.replace('class '+old+' ', 'class '+new+' ').replace(' '+old+'(', ' '+new+'(')
             if name=='cp5/a1.java':
-                text=text.replace('package jo5;', 'package cp5;').replace('class y0 ', 'class a1 ').replace(' y0(', ' a1(')
+                text=text.replace('package jo5;', 'package cp5;').replace('class y0 ', 'class a1 ').replace(' y0(', ' a1(').replace('void Y(', 'void X(')
+            if name.endswith('/HomeExtensionChecks.java'):
+                text=text.replace('adapter.Y(list)', 'adapter.X(list)')
             if name.endswith('component/a3.java'):
                 text=text.replace('class v2 ', 'class a3 ').replace(' v2(', ' a3(')
             if name.endswith('/ChattingUIFragment.java') or name.endswith('/SideOwnerChecks.java'):
                 text=text.replace('a1()', 'Z0()').replace('c1()', 'b1()')
             if name.endswith('/ImmersiveRuntimeRegressionChecks.java'):
                 text=text.replace('getMethod("a1")','getMethod("Z0")').replace('getMethod("c1")','getMethod("b1")')
-            if name.endswith('/b0.java') or name.endswith('/ImmersiveDesktopChecks.java'):
-                import re
+            if name.endswith('taskbar/ui/b0.java') or name.endswith('/ImmersiveDesktopChecks.java'):
                 for old,new in [('P','R'),('x0','G1'),('I','K'),('u','w'),('v','x'),('q','s')]:
                     text=re.sub(r'\b'+old+r'\b',new,text)
             if name.endswith('/t.java') and 'taskbar' in name:
@@ -78,15 +103,20 @@ for profile in ('8078', '8080'):
                 text=text.replace('public View a()', 'public View c()')
             updated[name]=text
         sources=updated
-    # Test-only admission, without publishing any runtime manifest capability.
+    # Include every apply (some drivers use s.values) and the exact environment of this host.
     for name,text in list(sources.items()):
-        if name.endswith('Checks.java'):
-            text=text.replace('registry.apply(values, 3180)', 'registry.apply(values, SideOwnerChecks.ENV)')
-            text=text.replace('registry.apply(session.values,3180)', 'registry.apply(session.values,SideOwnerChecks.ENV)')
-            text=text.replace('registry.apply(session.values, 3180)', 'registry.apply(session.values, SideOwnerChecks.ENV)')
+        if name.startswith('checks/Immersive') or name.endswith('/SideOwnerChecks.java'):
+            text = re.sub(r'(registry\.apply\((?:session\.|s\.)?values,\s*)3180\)', r'\1SideOwnerChecks.ENV)', text)
+            text = text.replace('FeatureContext.class.getDeclaredConstructors()[0]',
+                    'FeatureContext.class.getDeclaredConstructor(FeatureDefinition.class, Map.class, '
+                    'FeatureController.Session.class, FeatureResources.class, java.util.function.Consumer.class, FeatureEnvironment.class)')
+            text = text.replace('(java.util.function.Consumer<Throwable>) errors::add);',
+                                '(java.util.function.Consumer<Throwable>) errors::add, SideOwnerChecks.ENV);')
         if name.endswith('/SideOwnerChecks.java'):
             marker='public final class SideOwnerChecks {'
-            text=text.replace(marker,marker+'\n static final com.nice.mm.core.feature.FeatureEnvironment ENV = new com.nice.mm.core.feature.FeatureEnvironment(com.nice.mm.core.host.HostProfile.V'+profile+('_3220' if profile=='8080' else '_3180')+', java.util.Set.of(com.nice.mm.core.host.HostCapability.values()));')
+            text=text.replace(marker, marker+'\n static final com.nice.mm.core.feature.FeatureEnvironment ENV = '
+                              'AppearanceEnvironment.selected(com.nice.mm.core.host.HostCapability.FOUR_PAGE_IMMERSIVE);')
+            text=text.replace('3180,', 'ENV.profile().versionCode(),')
         sources[name]=text
     paths=[]
     for name,text in sources.items():
@@ -98,12 +128,18 @@ for profile in ('8078', '8080'):
     run(['javac','--release','17','-cp',cpath,'-d',platform,*paths])
     alias=platform/'com/tencent/mm/ui/chatting/viewitems/ix.class'
     alias.with_name('if.class').write_bytes(alias.read_bytes().replace(b'viewitems/ix',b'viewitems/if'))
-    run(['java','-ea','-Djava.awt.headless=true','-Dnice.install.source='+str(ROOT/'scripts/check_custom_balance.py'),
+    run([*jvm,
          '-Dnice.install.files='+str(work/'host-files'),'-cp',cpath,'com.nice.mm.runtime.ImmersiveDesktopChecks'])
     install_cp=':'.join(map(str,[native,platform,tests,current,sdk,*dependencies]))
-    run(['java','-ea','-Djava.awt.headless=true','-Dnice.install.source='+str(ROOT/'scripts/check_custom_balance.py'),
+    run([*jvm,
          '-Dnice.install.files='+str(work/'install-files'),'-cp',install_cp,'com.nice.mm.runtime.ImmersiveInstallRegressionChecks'])
-    for check in ('ImmersiveRuntimeRegressionChecks','ViewGroupTouchSharingChecks','ImmersiveBackgroundResumeChecks'):
-        run(['java','-ea','-Djava.awt.headless=true','-Dnice.install.source='+str(ROOT/'scripts/check_custom_balance.py'),
-             '-Dnice.install.files='+str(work/check),'-cp',cpath,'com.nice.mm.runtime.'+check])
+    checks = ['ViewGroupTouchSharingChecks']
+    if profile == '8080':
+        checks.append('ImmersiveDisplay8080Checks')
+    if profile == '8078' or not a.display_only_8080:
+        checks.extend(('ImmersiveRuntimeRegressionChecks','ImmersiveBackgroundResumeChecks'))
+    else:
+        print('8080 display-only: full swipe/mention/recall graph NOT RUN', flush=True)
+    for check in checks:
+        run([*jvm, '-Dnice.install.files='+str(work/check),'-cp',cpath,'com.nice.mm.runtime.'+check])
     print('PASS',profile,'desktop production renderer and cleanup on explicit JVM/native declaration boundaries',flush=True)

@@ -3,11 +3,9 @@ package com.nice.mm.runtime.host.customnotification;
 import android.os.SystemClock;
 import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.host.HostReflection;
-import com.nice.mm.runtime.host.payment.PaymentMessagePayload;
 import com.nice.mm.runtime.host.swipe.WeChatMessage;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.util.function.Consumer;
 
 /** Successful AddMsg result only: q0.a is copied synchronously; no host object escapes the hook. */
 final class CustomNotificationMessageObserver {
@@ -22,15 +20,18 @@ final class CustomNotificationMessageObserver {
         }
     }
     private final FeatureContext feature;
-    private final PaymentMessagePayload payloads;
+    private final CustomNotificationRuntime runtime;
     private final Class<?> resultClass, messageClass;
     private final Field stored, talker, content, localId, serverId, time, kind, sent;
     private final Field source;
-    CustomNotificationMessageObserver(FeatureContext feature, ClassLoader loader, Consumer<Message> consume) throws Exception {
-        this.feature = feature;
-        payloads = new PaymentMessagePayload(feature.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS).versionCode(), loader);
-        resultClass = Class.forName("com.tencent.mm.modelbase.q0", false, loader);
-        messageClass = Class.forName("com.tencent.mm.storage.e9", false, loader);
+    CustomNotificationMessageObserver(FeatureContext feature, CustomNotificationTargets targets, CustomNotificationRuntime runtime) throws Exception {
+        this.feature = feature; this.runtime = runtime;
+        resultClass = targets.type("com.tencent.mm.modelbase.q0");
+        messageClass = targets.message();
+        // The successful result is sufficient. Do not resolve the raw payload or subscribe to c.
+        Method entry = targets.exact("com.tencent.mm.plugin.messenger.foundation.a2", "b", resultClass, true,
+                targets.type("com.tencent.mm.modelbase.p0"), targets.type(targets.modern ? "gd5.e55" : "pc5.p35"),
+                targets.type(targets.modern ? "gp3.e5" : "tn3.e5"));
         stored = field(resultClass, "a", messageClass);
         talker = field(messageClass, "field_talker", String.class);
         content = field(messageClass, "field_content", String.class);
@@ -39,30 +40,33 @@ final class CustomNotificationMessageObserver {
         time = field(messageClass, "field_createTime", long.class);
         kind = field(messageClass, "field_type", int.class);
         sent = field(messageClass, "field_isSend", int.class);
-        source = field(messageClass, "G", String.class); // inherited im.c8.G, verified 3180 msgSource.
-        feature.modify(payloads.resultEntryPoint(), call -> {
+        source = field(messageClass, "G", String.class);
+        if (source.getDeclaringClass() != targets.type(targets.modern ? "lm.d8" : "im.c8"))
+            throw new NoSuchFieldException("Notification source owner");
+        feature.modify(entry, call -> {
             Object result = call.proceed();
             if (feature.isActive() && resultClass.isInstance(result)) {
                 try {
                     Message snapshot = snapshot(stored.get(result));
-                    if (snapshot != null) consume.accept(snapshot);
+                    if (snapshot != null) runtime.receive(snapshot, true);
                 } catch (Exception failure) { feature.report(failure); }
             }
             return result;
         });
     }
-    Message snapshot(Object message) throws Exception {
+    Message snapshot(Object message) throws Exception { return snapshot(message, null); }
+    Message snapshot(Object message, String expectedTalker) throws Exception {
         if (!feature.isActive() || !messageClass.isInstance(message)) return null;
+        String chat = (String) talker.get(message);
+        if (expectedTalker != null && !expectedTalker.equals(chat) || runtime.rule(chat) == null) return null;
         // Host messages (including large XML and our own sent messages) are not config
         // input. Refuse an oversized snapshot before retaining/parsing it; leave native
         // notification ownership intact rather than turning normal input into a lifecycle error.
         long id = localId.getLong(message), server = serverId.getLong(message);
         if (id < 0 || sent.getInt(message) != 0) return null;
-        String chat = (String) talker.get(message);
         String body = (String) content.get(message);
         String metadata = (String) source.get(message);
-        if (!fits(chat, 512) || !fits(body, 32768) || !fits(metadata, 32768)) return null;
-        if (chat == null || chat.isBlank() || body == null || body.isEmpty()) return null;
+        if (!fits(body, 32768) || !fits(metadata, 32768) || body == null || body.isEmpty()) return null;
         if (metadata == null) metadata = "";
         return new Message(chat, body, metadata, id, server, time.getLong(message), kind.getInt(message),
                 sent.getInt(message), SystemClock.elapsedRealtime());
@@ -73,9 +77,6 @@ final class CustomNotificationMessageObserver {
             throw new NoSuchFieldException("Notification field signature");
         field.setAccessible(true);
         return field;
-    }
-    static String text(Field field, Object owner, int maximum) throws IllegalAccessException {
-        return bounded((String) field.get(owner), maximum);
     }
     static boolean fits(String value, int maximum) { return value == null || value.length() <= maximum; }
     /** Display-only prefix. Never truncate message XML, source metadata or identity fields. */

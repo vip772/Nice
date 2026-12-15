@@ -21,7 +21,7 @@ internal fun scenario(name:String, action:(Application,RealTailInstallationHarne
  NativeData.reset();System.setProperty("nice.realtail.files","$filesRoot/${++fixtureSequence}-$name")
  val app=Application()
  RealTailInstallationHarness(app).use { h ->
-  h.registerCapability(HostDomains.DIRECTORY){HostDirectory(app.classLoader)}
+  h.registerCapability(HostDomains.DIRECTORY){HostDirectory(app.classLoader,RealTailInstallationHarness.PROFILE)}
   action(app,h)
  }
 }
@@ -163,10 +163,25 @@ internal fun profileTailMatrix() {
    val owner=h.ownedResource(T.ID,Class.forName("com.nice.mm.runtime.host.realtail.GroupRealNameTailServices"))
    val scheduler=RealTailInstallationHarness.field(owner,owner.javaClass,"scheduler") as com.nice.mm.core.realtail.GroupRealNameTailScheduler
    expect(scheduler.onMessage("room@chatroom","wxid_fixture_tail_independent"),"Tail scheduler accepts an independent member request")
-   val tailScene=nextScene(h,previous)
-   expect(tailScene.member=="wxid_fixture_tail_independent","Tail scene keeps its independent member identity")
-   respond(h,tailScene,"*西")
+    val tailScene=nextScene(h,previous)
+    expect(tailScene.member=="wxid_fixture_tail_independent","Tail scene keeps its independent member identity")
+    val concurrent = arrayOf("")
+    val sameMember = method.invoke(query,tailScene.member,"room@chatroom",{value:String->concurrent[0]=value}) as Boolean
+    val sibling = com.tencent.mm.modelbase.r1.sent.last() as com.tencent.mm.plugin.remittance.model.i
     val store=RealTailInstallationHarness.field(owner,owner.javaClass,"store") as com.nice.mm.core.realtail.GroupRealNameTailStore
+    expect(sameMember && sibling !== tailScene && sibling.member == tailScene.member,"Two owners retain distinct same-member scenes")
+    respond(h,com.tencent.mm.plugin.remittance.model.i(tailScene.member,tailScene.group),"*外")
+    expect(concurrent[0].isEmpty() && store.cachedTail(tailScene.member).isEmpty(),"An unrelated same-member scene satisfies neither owner")
+    if (tailFirst) {
+     respond(h,sibling,"*南")
+     expect(concurrent[0]=="*南" && store.cachedTail(tailScene.member).isEmpty(),"Profile scene cannot satisfy the tail request")
+    }
+    respond(h,tailScene,"*西")
+    if (!tailFirst) {
+     expect(concurrent[0].isEmpty(),"Tail scene cannot satisfy the profile request")
+     respond(h,sibling,"*南")
+    }
+    expect(concurrent[0]=="*南","Only the matching profile scene completed the profile request")
     val cached=store.cachedTail("wxid_fixture_tail_independent")
    expect(cached=="*西" && profileResult[0]=="*东","Shared Hook independently delivers tail response")
   }

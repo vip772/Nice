@@ -66,7 +66,9 @@ public class bq {public void n(h0 holder,gk5.d chat,am5.d message,String name){}
   if(interrupted)Thread.currentThread().interrupt();}''').replace(
         'if(write)throw new AssertionError("Read only");', 'block();if(write)throw new AssertionError("Read only");')
     fixtures.setdefault('com/tencent/mm/ui/chatting/viewitems/ps.java',
-        'package com.tencent.mm.ui.chatting.viewitems;public class ps {}')
+        '''package com.tencent.mm.ui.chatting.viewitems;public class ps {
+ public am5.d a;public ps(){}public ps(com.tencent.mm.storage.e9 message){a=new am5.d();a.d.b=message;}
+ public com.tencent.mm.storage.e9 c(){return a==null?null:a.d.b;}}''')
     key = 'com/tencent/mm/ui/chatting/viewitems/bq.java'
     fixtures[key] = fixtures[key].replace('public class bq {',
         'public class bq {public boolean T(android.view.View v,gk5.d c,com.tencent.mm.storage.e9 m){return true;}')

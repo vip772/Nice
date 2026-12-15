@@ -3,6 +3,7 @@ from pathlib import Path
 import argparse
 import importlib.util
 import io
+import re
 import subprocess
 import sys
 import tempfile
@@ -49,6 +50,8 @@ def production_root(output, revision):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--production-revision", help="compile actual production code from this Git commit")
+    parser.add_argument("--profile", choices=("8078", "8080"), default="8078")
+    parser.add_argument("--candidate", action="store_true", help="8080 only: isolated MONET_COLORS before publication")
     suites = parser.add_mutually_exclusive_group()
     suites.add_argument("--scene-boundary", choices=("all", "stale", "draw", "windows", "controls"), help="record JVM display-list inputs after native pre-draw/on-draw, not pixels")
     suites.add_argument("--module-theme", action="store_true", help="run module theme source and intent transport checks")
@@ -72,13 +75,12 @@ def main():
     suites.add_argument("--bubble-source", nargs="?", const="all", choices=("all", "xml", "transition", "bounds", "templates", "theme-key", "theme-publish"), help="verify device-evidenced XML background sources and cached patch reuse using JVM doubles")
     suites.add_argument("--editor-palette", action="store_true", help="verify 3180 native photo-editor swatches and surrounding theme isolation")
     options = parser.parse_args()
+    if options.candidate and options.profile != "8080":
+        parser.error("--candidate applies to the 8080 suite only")
     with tempfile.TemporaryDirectory(prefix="nice-monet-jvm-") as temporary:
         output = Path(temporary)
         generated = output / "stubs"
-        for name, source in platform.SOURCES.items():
-            path = generated / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(source, encoding="utf-8")
+        fixtures = dict(platform.SOURCES)
         production = production_root(output, options.production_revision)
         sources = sorted((production / CORE).rglob("*.java"))
         module_theme_source = production / PRODUCTION[1] / "MonetUiTheme.java"
@@ -86,13 +88,39 @@ def main():
         if options.module_theme and not module_theme:
             parser.error("selected revision has no module theme implementation")
         if options.module_theme:
-            sources += [module_theme_source, production / PRODUCTION[1] / "MonetColorPolicy.java",
-                        FIXTURE / "MonetUiThemeChecks.java"]
+            sources += [module_theme_source, production / PRODUCTION[1] / "MonetColorPolicy.java"]
+            checks = [FIXTURE / "MonetUiThemeChecks.java"]
         else:
             sources += sorted((production / PRODUCTION[1]).glob("*.java"))
             sources += [production / PRODUCTION[2]]
-            sources += sorted(path for path in FIXTURE.glob("*.java")
-                              if path.name != "MonetUiThemeChecks.java" or module_theme)
+            checks = sorted(path for path in FIXTURE.glob("*.java")
+                            if path.name != "MonetProfileChecks.java"
+                            and (path.name != "MonetUiThemeChecks.java" or module_theme))
+        published = not options.candidate and not options.production_revision
+        if published:
+            sources += [ROOT / RUNTIME / 'host/versions/HostCapabilityManifest.java']
+            if not options.module_theme:
+                sources += [FIXTURE / 'MonetProfileChecks.java']
+        if options.profile == "8080":
+            from monet_8080_fixtures import modern
+            fixtures.update({'checks/' + path.name: path.read_text() for path in checks})
+            fixtures = modern(fixtures, options.candidate)
+            if options.production_revision and not options.candidate:
+                parser.error("use --candidate for an archived revision without a published capability")
+            print("8080:", "isolated MONET_COLORS candidate" if options.candidate else "production manifest", flush=True)
+        elif published:
+            env = ('com.nice.mm.runtime.host.versions.HostCapabilityManifest.environment('
+                   'com.nice.mm.core.host.HostProfile.V8078_3180)')
+            for path in checks:
+                fixtures['checks/' + path.name] = re.sub(r'(registry\.apply\((?:c\.)?configuration,\s*)3180\)',
+                                                          r'\1' + env + ')', path.read_text())
+            print('8078: production manifest', flush=True)
+        else:
+            sources += checks
+        for name, source in fixtures.items():
+            path = generated / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(source, encoding="utf-8")
         sources += sorted(generated.rglob("*.java"))
         sources += [ROOT / "core/src/test/java/com/nice/mm/core/MonetSettingChecks.java"]
         arguments = output / "javac.args"
@@ -159,6 +187,9 @@ def main():
             arguments = [] if options.stability == "all" else [options.stability]
             return subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetStabilityChecks", *arguments]).returncode
         window_args = ["--window-only"] if options.window_only else []
+        if published and not options.window_only:
+            subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetProfileChecks",
+                                   "V8080_3220" if options.profile == "8080" else "V8078_3180"], check=True)
         result = subprocess.run(java + ["com.nice.mm.runtime.host.monet.MonetRuntimeChecks", *window_args])
         if result.returncode:
             return result.returncode

@@ -132,14 +132,16 @@ public final class QuickTerminate8080Checks {
             check(s.registry.states().values().stream().allMatch("UNSUPPORTED"::equals), "unknown profile fails closed");
             s.released();
             for (Method target : List.of(SHOW, CLICK)) {
-                try {
-                    s.services.plPlusMenuModification(target, ScriptPluginSettings.ID, FeatureInvocation::proceed);
-                    throw new AssertionError("8080 PL menu lane admitted");
-                } catch (IllegalArgumentException expected) { s.released(); }
+                var lease = s.services.plPlusMenuModification(target, ScriptPluginSettings.ID, FeatureInvocation::proceed);
+                check(DensityHooks.hooks.keySet().equals(Set.of(target)), "Only exact managed PL target installed");
+                lease.close(); s.released();
             }
-            s.apply(HOST);
+            var noPlugins = new HashSet<>(HOST.capabilities());
+            noPlugins.remove(HostCapability.SCRIPT_PLUGINS);
+            s.apply(new FeatureEnvironment(HOST.profile(), noPlugins));
             check(s.registry.states().get(ScriptPluginSettings.ID).equals("UNSUPPORTED")
                     && s.registry.states().get(SETTINGS).equals("ENABLED"), "settings does not admit PL");
+            s.values.put(ScriptPluginSettings.ENABLED.id(), false);
             s.active(true, true);
             int installed = DensityHooks.install;
             var menu = new zg(original());
@@ -148,7 +150,12 @@ public final class QuickTerminate8080Checks {
                 try {
                     s.services.modify(target, ScriptPluginSettings.ID, FeatureInvocation::proceed);
                     throw new AssertionError("8080 unrestricted modification shared a managed hook");
-                } catch (RejectedExecutionException expected) { s.active(true, true); }
+                } catch (IllegalArgumentException wrongLane) {
+                    check(!target.equals(RENDER), "Only managed show and click have a dedicated lane");
+                } catch (RejectedExecutionException conflict) {
+                    check(target.equals(RENDER), "Only render conflicts with a successful observation");
+                }
+                s.active(true, true);
             }
             var missingEntry = new HashSet<>(HOST.capabilities());
             missingEntry.remove(HostCapability.SETTINGS_ENTRY);
@@ -187,8 +194,9 @@ public final class QuickTerminate8080Checks {
             check(SharedPlusMenuTargets.accepts(target, ID), "quick_terminate admitted for exact 8080 modification");
             check(SharedPlusMenuTargets.accepts(target, SETTINGS) && SharedPlusMenuTargets.order(target, ID)
                     < SharedPlusMenuTargets.order(target, SETTINGS), "terminate outside settings for either install order");
-            check(!SharedPlusMenuTargets.accepts(target, ScriptPluginSettings.ID)
-                    && !SharedPlusMenuTargets.accepts(target, "unreviewed"), "other owners rejected for 8080 target");
+            check(SharedPlusMenuTargets.accepts(target, ScriptPluginSettings.ID)
+                    && SharedPlusMenuTargets.order(target, SETTINGS) < SharedPlusMenuTargets.order(target, ScriptPluginSettings.ID)
+                    && !SharedPlusMenuTargets.accepts(target, "unreviewed"), "managed PL order and unrelated rejection");
         }
         for (Method target : List.of(RENDER, com.tencent.mm.ui.tools.kd.class.getDeclaredMethod("d", String.class),
                 zg.class.getDeclaredMethod("onItemClick", View.class))) {

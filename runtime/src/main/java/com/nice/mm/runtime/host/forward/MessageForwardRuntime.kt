@@ -82,6 +82,8 @@ internal class MessageForwardHooker(
             }
         }
         if (context.setting(S.FAVORITE_ENABLED)) {
+            // Resolve both adapter methods on the installation worker before the first UI callback.
+            host.favoriteResolver
             host.favoriteMenus.menuCreateMethods().also { check(it.isNotEmpty()) }.forEach { method ->
                 context.modify(method) { call -> val result=call.proceed(); if (!closed) addFavoriteForwardMenu(call); result }
             }

@@ -6,23 +6,29 @@ import android.widget.TextView;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import com.nice.mm.core.feature.FeatureContext;
+import com.nice.mm.core.host.HostProfile;
 import java.util.ArrayList;
 import java.util.Locale;
-/** PL semantic content selection; metadata resolved at installation for host 3180. */
+/** Resolve the admitted host's concrete row schemas once, off the scrolling path. */
 final class RecallContent implements AutoCloseable {
     private record Schema(Field click, Field card, Field[] content) { }
-    private final Class<?>[] types = new Class<?>[HOLDERS.length];
-    private final Schema[] schemas = new Schema[HOLDERS.length];
+    private final Class<?>[] types;
+    private final Schema[] schemas;
     private final Method main;
     private final Rect bounds = new Rect();
     RecallContent(FeatureContext context, ClassLoader loader) throws Exception {
+        boolean modern = context.hostProfile() == HostProfile.V8080_3220;
+        String[] names = modern ? HOLDERS_3220 : HOLDERS;
+        types = new Class<?>[names.length];
+        schemas = new Schema[names.length];
         Class<?> base = Class.forName("com.tencent.mm.ui.chatting.viewitems.h0", false, loader);
         main = RecallAccess.method(base, "getMainContainerView");
         Field click = RecallAccess.field(base, "clickArea");
         int index = 0;
         long bytes = 4096;
-        for (String name : HOLDERS) {
+        for (String name : names) {
             Class<?> type = Class.forName(name, false, loader);
+            if (!base.isAssignableFrom(type)) throw new ClassCastException(name);
             ArrayList<Field> fields = new ArrayList<>();
             for (Class<?> current = type; current != null && base.isAssignableFrom(current); current = current.getSuperclass()) {
                 for (Field f : current.getDeclaredFields()) {
@@ -30,7 +36,15 @@ final class RecallContent implements AutoCloseable {
                     f.setAccessible(true); fields.add(f);
                 }
             }
-            String cardName = switch (name) {
+            String cardName = modern ? switch (name) {
+                case "com.tencent.mm.ui.chatting.viewitems.hs", "ao5.w9" -> "b";
+                case "com.tencent.mm.ui.chatting.viewitems.c4" -> "clickArea";
+                case "com.tencent.mm.ui.chatting.viewitems.cf" -> "c";
+                case "com.tencent.mm.ui.chatting.viewitems.x1" -> "q";
+                case "com.tencent.mm.ui.chatting.viewitems.jd" -> "e";
+                case "com.tencent.mm.ui.chatting.viewitems.lb" -> "f";
+                default -> null;
+            } : switch (name) {
                 case "com.tencent.mm.ui.chatting.viewitems.cs", "kn5.d9" -> "b";
                 case "com.tencent.mm.ui.chatting.viewitems.b4" -> "clickArea";
                 case "com.tencent.mm.ui.chatting.viewitems.bf" -> "c";
@@ -177,5 +191,23 @@ final class RecallContent implements AutoCloseable {
         "com.tencent.mm.ui.chatting.viewitems.nl",
         "kn5.p9",
         "com.tencent.mm.ui.chatting.viewitems.yl"
+    };
+    // The 80 concrete h0 declarations are version-specific. In particular, 3220 id is not 3180 id.
+    private static final String ROW = "com.tencent.mm.ui.chatting.viewitems.";
+    private static final String[] HOLDERS_3220 = {
+            "ao5.a5", "ao5.d3", "ao5.d7", "ao5.i4", "ao5.ia", "ao5.j1", "ao5.n7", "ao5.w9", "ao5.zb",
+            ROW + "au", ROW + "b5", ROW + "be", ROW + "bu", ROW + "c6", ROW + "ca", ROW + "cf",
+            ROW + "cu", ROW + "dg", ROW + "dn", ROW + "ds", ROW + "eb", ROW + "g3", ROW + "hb",
+            ROW + "hl", ROW + "hn", ROW + "hs", ROW + "i6", ROW + "id", ROW + "ih", ROW + "jd",
+            ROW + "jf", ROW + "k9", ROW + "lb", ROW + "n7", ROW + "o4", ROW + "o5", ROW + "p9",
+            ROW + "pd", ROW + "pl", ROW + "pn", ROW + "r5", ROW + "rq", ROW + "rr", ROW + "t6",
+            ROW + "tn", ROW + "v9", ROW + "vr", ROW + "wa", ROW + "x1", ROW + "x4", ROW + "x5",
+            ROW + "xd", ROW + "xm", ROW + "yc", ROW + "yf", ROW + "yo", ROW + "c4", ROW + "k5",
+            ROW + "ChattingItemAppMsgFinderOrder$AppMsgFinderOrderHolder",
+            ROW + "a8", ROW + "se", ROW + "tm", ROW + "vm",
+            ROW + "ChattingItemAppMsgFinderProduct$AppMsgFinderProductHolder",
+            ROW + "ChatingItemAppMsgFinderLiveFeed$AppMsgFinderLiveFeedHolder",
+            ROW + "a9", ROW + "b7", ROW + "e9", ROW + "f8", ROW + "fm", ROW + "h7", ROW + "i9",
+            ROW + "j8", ROW + "n8", ROW + "q7", ROW + "x6", ROW + "y7", ROW + "lf", ROW + "p6", ROW + "am"
     };
 }

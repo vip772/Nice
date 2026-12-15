@@ -5,6 +5,8 @@ import android.app.Application
 import android.os.Bundle
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.SnsFakeSettings as S
+import com.nice.mm.core.host.HostCapability
+import com.nice.mm.core.host.HostNotReadyException
 import com.nice.mm.runtime.host.HostEnvironment
 import com.nice.mm.runtime.host.forward.ForwardContact
 import com.nice.mm.runtime.host.forward.ForwardContacts
@@ -15,17 +17,25 @@ import com.nice.mm.runtime.host.snsfake.*
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
-import java.util.concurrent.atomic.AtomicBoolean
 
 /** Three independent settings share the reviewed SNS menu and interaction target adapters. */
 object SnsFakeFeature {
     @JvmStatic fun install(context: FeatureContext, application: Application) {
         HostEnvironment.requireWorker()
+        context.requireHostCapability(when (context.id()) {
+            S.LIKE_ID -> HostCapability.SNS_FAKE_LIKE
+            S.COMMENT_ID -> HostCapability.SNS_FAKE_COMMENT
+            S.FORWARD_ID -> HostCapability.SNS_FAKE_FORWARD
+            else -> error("Unknown SNS owner")
+        })
+        context.requireHostCapability(HostCapability.DIRECTORY)
         val host = ForwardHost(context, application, initializeDisk = false)
         context.own(host)
+        context.own(host.ui)
         val resolver = SnsForwardContentResolver(host) { _, error -> if (error != null) context.report(error) }
         context.own(resolver)
         val account = host.directory.account()
+        if (!host.sameAccount()) throw HostNotReadyException()
         val store = FakeRecordStore(context, application, account) { host.sameAccount() }
         val interactionNative: FakeInteractionNative?
         var forwardNative: FakeForwardNative? = null
@@ -39,8 +49,12 @@ object SnsFakeFeature {
                 context.modify(method) { call ->
                     val result = call.proceed()
                     val row = call.receiver()
-                    val entry = decodeEntry(store.post(native.rowId(row)?.toULongOrNull()?.toLong() ?: 0L) ?: JSONObject())
-                    if (context.isActive && row != null) native.applyToRow(row, entry, entry, likes, comments)
+                    val id = native.rowId(row)?.toULongOrNull()?.toLong() ?: return@modify result
+                    val saved = store.post(id) ?: return@modify result
+                    if (context.isActive && host.sameAccount()) {
+                        val entry = decodeEntry(saved)
+                        native.applyToRow(row, entry, entry, likes, comments)
+                    }
                     result
                 }
             }
@@ -48,14 +62,14 @@ object SnsFakeFeature {
                 val result = call.proceed()
                 val id = native.improveRowId(call.receiver())
                 val saved = store.post(id)
-                if (id != 0L && saved != null && result is ByteArray)
+                if (id != 0L && saved != null && result is ByteArray && host.sameAccount())
                     native.mergeDisplay(result, decodeEntry(saved), likes, comments)
                 else result
             }
             context.after(native.storedMethod) { call ->
                 val id = (call.argument(0) as? Number)?.toLong() ?: return@after
                 if (call.result() == true && context.isActive && store.post(id) != null) context.submit {
-                    val entry = decodeEntry(store.post(id) ?: JSONObject())
+                    val entry = decodeEntry(store.post(id) ?: return@submit)
                     runCatching { native.apply(id, entry, entry, likes, comments) }
                         .onFailure { if (context.isActive) context.report(it) }
                 }
@@ -102,7 +116,8 @@ object SnsFakeFeature {
                 { if (host.sameAccount()) account else "" }, { store.forwardIds() }, { id -> store.register(id) },
                 { id -> store.unregister(id) })
             forwardNative = forward
-            context.own(forward)
+            // FakeForwardNative owns itself. The ID lease also covers menu-off restoration.
+            context.own(LocalPostIds.register(account, store::forwardIds))
             forward.installProtections()
             if (store.token != 0) context.submit {
                 val ids = store.forwardIds().toList()
@@ -120,7 +135,7 @@ object SnsFakeFeature {
             context.modify(method) { call ->
                 val row = call.argument(0)
                 val id = native.rowId(row)?.toULongOrNull()?.toLong() ?: 0L
-                val entry = decodeEntry(store.post(id) ?: JSONObject())
+                val entry = decodeEntry(store.post(id) ?: return@modify call.proceed())
                 val reply = call.argument(3)
                 if (native.shouldBlockReply(row, reply, entry)) null else call.proceed()
             }

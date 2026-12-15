@@ -34,6 +34,8 @@ public final class ForwardChecks {
         final Map<String,Object> values=new HashMap<>(schema.defaults());
         final FeatureRegistry registry=new FeatureRegistry(schema,services,"com.tencent.mm",errors::add);
         FeatureContext context; ForwardHost host;
+        // Stand in for Android's ownership of a resumed Activity while the picker is open.
+        Activity resumed;
         Session(boolean full) throws Exception {
             Files.createDirectories(Path.of(System.getProperty("nice.install.files")));
             var caps=(HostCapabilities)field(services,RuntimeServices.class,"capabilities");
@@ -162,7 +164,7 @@ public final class ForwardChecks {
         }finally{com.tencent.mm.modelbase.r1.entered=null;com.tencent.mm.modelbase.r1.release=null;com.tencent.mm.modelbase.r1.throwAfterAccept=false;}
         System.out.println("PASS production custom/selected text to friend+group, paced steps, pre-start/running cancel, rejected admission, native completion/late duplicate and no second dispatch on ambiguous failure");
     }
-    static Object invoke(Method target,Object receiver,Object[] args) throws Throwable {
+    static Object invoke(Executable target,Object receiver,Object[] args) throws Throwable {
         var hook=nativeHooks.get(target);check(hook!=null,"Installed target "+target);int[] calls={0};
         var chain=(io.github.libxposed.api.XposedInterface.Chain)Proxy.newProxyInstance(ForwardChecks.class.getClassLoader(),new Class<?>[]{io.github.libxposed.api.XposedInterface.Chain.class},(self,m,a)->switch(m.getName()){
             case "getThisObject"->receiver;case "getArgs"->Arrays.asList(args);case "proceed","proceedWith"->{check(++calls[0]==1,"Host at most once");yield null;}default->throw new AssertionError(m);});
@@ -217,6 +219,7 @@ public final class ForwardChecks {
     }
     private static ForwardPickerChecks.Client openMulti(Session s, List<com.tencent.mm.storage.e9> selected) throws Throwable {
         var page=new Activity();page.setIntent(new Intent().putExtra("Chat_User","friend"));
+        s.resumed=page;
         var m5=new com.tencent.mm.ui.chatting.component.m5();
         var menu=new kj5.i4(page);
         onUi(()->{
@@ -501,7 +504,10 @@ public final class ForwardChecks {
                 }
                 check(((v51.r0)sent.get(8)).text.equals(plain)&&((v51.r0)sent.get(9)).text.equals("after failure"),
                     "Typed text stays text; missing storage row is never sent from a captured copy and later messages continue");
-                client.request(0);var result=client.pages.get(client.pages.size()-1).getString("summary");
+                int pages=client.pages.size();client.request(0);
+                check(client.pages.size()==pages+1&&"N转发结果".equals(client.pages.get(pages).getString("title")),
+                    "Active source receives a fresh results page");
+                var result=client.pages.get(pages).getString("summary");
                 check(result.contains("已完成 13/14 条")&&result.contains("原消息 7 条，记录 6 条")&&result.contains("第 13 条"),"Separate result counts and storage failure: "+result);
                 check(com.tencent.mm.storage.e9.mainSnapshotReads.get()==0,"Source queries remain worker-only");s.healthy();
                 if(vfs){

@@ -4,13 +4,19 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.widget.PopupWindow
+import com.nice.mm.core.host.HostProfile
 import java.lang.reflect.Field
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 
-/** The source's verified 8.0.78/3180 declarations, resolved once on Nice's control worker. */
-internal class MessageMenuGridTargets(loader: ClassLoader) {
-    private val owner = Class.forName("eu5.s0", false, loader)
+/** Resolve one exact menu family on the control worker; no cross-profile fallback. */
+internal class MessageMenuGridTargets(loader: ClassLoader, profile: HostProfile) {
+    val modern = when (profile) {
+        HostProfile.V8078_3180 -> false
+        HostProfile.V8080_3220 -> true
+        else -> error("Unsupported native menu profile")
+    }
+    private val owner = Class.forName(if (modern) "zu5.s0" else "eu5.s0", false, loader)
     val binding: Field = field("t")
     val model: Field = field("x")
     val popup: Field = field("m")
@@ -31,14 +37,16 @@ internal class MessageMenuGridTargets(loader: ClassLoader) {
             it.returnType == Void.TYPE && !Modifier.isStatic(it.modifiers) &&
                 it.parameterTypes.contentEquals(arrayOf(View::class.java, Integer.TYPE, MenuItem::class.java))
         }.apply { isAccessible = true }
-        // f5 wraps the concrete native content before delegating to PopupWindow.
+        // The native popup wraps the content before delegating to PopupWindow.
         setContent = instance(popup.type, "setContentView", Void.TYPE, View::class.java)
-        check(setContent.declaringClass.name == "kj5.f5")
+        check(setContent.declaringClass.name == if (modern) "ak5.e5" else "kj5.f5")
         show = instance(owner, "p", java.lang.Boolean.TYPE, Integer.TYPE, Integer.TYPE)
         showAt = instance(PopupWindow::class.java, "showAtLocation", Void.TYPE,
             View::class.java, Integer.TYPE, Integer.TYPE, Integer.TYPE)
         val menuOwner = Class.forName("com.tencent.mm.ui.chatting.viewitems.o0", false, loader)
-        val menuType = Class.forName("kj5.i4", false, loader)
+        val menuType = Class.forName(if (modern) "ak5.h4" else "kj5.i4", false, loader)
+        check(model.type == menuType)
+        if (modern) check(binding.type.name == "ak5.s4" && bind.name == "a")
         create = instance(menuOwner, "a", Void.TYPE, menuType, View::class.java,
             android.view.ContextMenu.ContextMenuInfo::class.java)
     }

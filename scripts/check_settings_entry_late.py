@@ -11,7 +11,7 @@ FIXTURES = {
     'android/os/Binder.java': 'package android.os; public class Binder implements IBinder {}',
     'android/os/Bundle.java': '''package android.os; public class Bundle {
         public final java.util.Map<String,Object> values=new java.util.HashMap<>();
-        public void putBinder(String key,IBinder value){values.put(key,value);} public int getInt(String key){return 0;}
+        public void putBinder(String key,IBinder value){values.put(key,value);} public int getInt(String key){return (int)values.getOrDefault(key,0);}
         public String getString(String key,String fallback){return (String)values.getOrDefault(key,fallback);}
         @SuppressWarnings("unchecked") public <T> T getParcelable(String key){return (T)values.get(key);} }''',
     'android/os/ResultReceiver.java': '''package android.os; public class ResultReceiver {
@@ -36,8 +36,10 @@ FIXTURES = {
         public class AppCompatActivity extends android.content.Context {}''',
     'com/nice/mm/runtime/plugin/PluginManagement.java': '''package com.nice.mm.runtime.plugin;
         public class PluginManagement implements AutoCloseable {
-        public PluginManagement(android.app.Application app,java.util.function.Consumer<Throwable> errors){}
-        public void request(android.os.Bundle data){} public void close(){} }''',
+        public static int requests,active; private boolean closed;
+        public PluginManagement(android.app.Application app,java.util.function.Consumer<Throwable> errors){active++;}
+        public void request(android.os.Bundle data){if(closed)throw new AssertionError();requests++;}
+        public void close(){if(!closed){closed=true;active--;}} }''',
     'com/nice/mm/runtime/plugin/PluginProtocol.java': '''package com.nice.mm.runtime.plugin;
         public class PluginProtocol { public static final int DELETE=9; }''',
     'com/nice/mm/runtime/config/ReceiverTransport.java': '''package com.nice.mm.runtime.config;
@@ -158,20 +160,30 @@ FIXTURES = {
             } catch(RuntimeException|Error failure){throw failure;}catch(Throwable failure){throw new AssertionError(failure);}
         } }''',
 }
-for name in ('HostTransferAccounts', 'HostGroupMembersPage'):
-    constructor = 'android.app.Application app,ClassLoader loader' if name == 'HostTransferAccounts' else 'ClassLoader loader'
-    FIXTURES[f'com/nice/mm/runtime/host/{name}.java'] = f'''package com.nice.mm.runtime.host;
-        public class {name} implements AutoCloseable {{ public {name}({constructor}){{}}
-        public void request(android.os.Bundle data){{}} public void close(){{}} }}'''
-FIXTURES['com/nice/mm/runtime/host/HostContactPage.java'] = '''package com.nice.mm.runtime.host;
+FIXTURES['com/nice/mm/runtime/host/HostTransferAccounts.java'] = '''package com.nice.mm.runtime.host;
     import com.nice.mm.core.host.HostProfile;
-    public class HostContactPage implements AutoCloseable {
-        public static HostProfile lastProfile; public static int requests;
-        public HostContactPage(ClassLoader loader,HostProfile profile){lastProfile=profile;}
-        public void request(android.os.Bundle data){requests++;} public void close(){} }'''
-FIXTURES['com/nice/mm/runtime/host/groupbar/GroupBarPicker.java'] = '''package com.nice.mm.runtime.host.groupbar;
-    public class GroupBarPicker implements AutoCloseable { public GroupBarPicker(ClassLoader loader){}
-    public void request(android.os.Bundle data){} public void close(){} }'''
+    public class HostTransferAccounts implements AutoCloseable {
+        public static int requests, active;
+        public static HostProfile lastProfile;
+        private final HostProfile profile;
+        private boolean closed;
+        public HostTransferAccounts(android.app.Application app, ClassLoader loader, HostProfile profile) {
+            this.profile = profile; active++;
+        }
+        public void request(android.os.Bundle data){if(closed)throw new AssertionError();lastProfile=profile;requests++;}
+        public void close(){if(!closed){closed=true;active--;}}
+    }'''
+for picker in ('HostGroupMembersPage', 'HostContactPage', 'groupbar.GroupBarPicker'):
+    pkg, _, name = ('com.nice.mm.runtime.host.' + picker).rpartition('.')
+    FIXTURES[pkg.replace('.', '/') + '/' + name + '.java'] = f'''package {pkg};
+        import com.nice.mm.core.host.HostProfile;
+        public class {name} implements AutoCloseable {{
+            public static HostProfile lastProfile; public static int requests,active;
+            private boolean closed;
+            public {name}(ClassLoader loader,HostProfile profile){{lastProfile=profile;active++;}}
+            public void request(android.os.Bundle data){{if(closed)throw new AssertionError();requests++;}}
+            public void close(){{if(!closed){{closed=true;active--;}}}}
+        }}'''
 
 
 def run():

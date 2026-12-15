@@ -10,11 +10,13 @@ import android.view.MenuItem
 import com.nice.mm.core.feature.CustomFriendAvatarSettings as S
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.host.HostReflection
+import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.runtime.entry.SettingsEntry
 import com.nice.mm.runtime.host.HostDirectory
 import com.nice.mm.runtime.host.HostDomains
 import com.nice.mm.runtime.host.HostEnvironment
 import java.lang.ref.WeakReference
+import java.lang.reflect.Modifier
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** Same source friend/group predicate. Worker snapshot lets the first menu populate synchronously. */
@@ -22,11 +24,12 @@ internal class AvatarMenu(
     private val feature: FeatureContext,
     private val application: Application,
     private val resources: AvatarResources
-) : AutoCloseable {
+) : DeferredCleanup {
     @Volatile private var closed = false
     private data class Snapshot(val ids: Set<String>, val complete: Boolean, val checkedTarget: String? = null)
     @Volatile private var snapshot = Snapshot(emptySet(), false)
     private val refreshing = AtomicBoolean()
+    @Volatile private var reading = false
     private data class Binding(val id: String, val activity: WeakReference<Activity>)
     private val byItem = AvatarWeakMap<MenuItem, Binding>(4)
     private var currentMenu = WeakReference<ContextMenu>(null)
@@ -35,18 +38,24 @@ internal class AvatarMenu(
     private var account: WeakReference<Any>? = null
     private var query: java.lang.reflect.Method? = null
 
-    fun install(targets: AvatarTargets) {
+    fun prepare() {
         HostEnvironment.requireWorker()
-        directory = feature.capability(HostDomains.DIRECTORY).get()
+        directory = feature.capability(HostDomains.DIRECTORY, this).get()
         val db = requireNotNull(directory).databaseIdentity()
         account = WeakReference(db)
-        query = HostReflection.findMethod(db.javaClass, "B", String::class.java, Array<String>::class.java)
+        query = HostReflection.findMethod(db.javaClass, "B", String::class.java, Array<String>::class.java).apply {
+            check(returnType == Cursor::class.java && !Modifier.isStatic(modifiers))
+        }
+    }
+    fun install(targets: AvatarTargets) {
+        HostEnvironment.requireWorker()
         // Contact availability is a menu concern, not a prerequisite for avatar rendering.
         reloadSafely(null)
-        val owner = Class.forName("com.tencent.mm.ui.conversation.s3", false, application.classLoader)
-        val idField = owner.getDeclaredField("g").apply { check(type == String::class.java); isAccessible = true }
-        val activityField = owner.getDeclaredField("f").apply { check(type == Activity::class.java); isAccessible = true }
-        feature.modify(targets.menuCreate()) { call ->
+        val create = targets.menuCreate()
+        val owner = create.declaringClass
+        val idField = owner.getDeclaredField("g").apply { check(type == String::class.java && !Modifier.isStatic(modifiers)); isAccessible = true }
+        val activityField = owner.getDeclaredField("f").apply { check(type == Activity::class.java && !Modifier.isStatic(modifiers)); isAccessible = true }
+        feature.modify(create) { call ->
             val result = call.proceed()
             if (active()) runCatching {
                 val menu = call.argument(0) as? ContextMenu
@@ -70,7 +79,10 @@ internal class AvatarMenu(
                 null
             } else call.proceed()
         }
-        val dismiss = owner.getDeclaredMethod("onDismiss").apply { check(returnType == Void.TYPE); isAccessible = true }
+        val dismiss = owner.getDeclaredMethod("onDismiss").apply {
+            check(returnType == Void.TYPE && !Modifier.isStatic(modifiers) && !Modifier.isAbstract(modifiers))
+            isAccessible = true
+        }
         feature.after(dismiss) {
             // Selection may follow native dismissal. Keep only the bounded weak click binding.
             currentMenu.clear()
@@ -107,10 +119,14 @@ internal class AvatarMenu(
         val target = currentTarget?.id // Copy only the identity into the worker, never host UI objects.
         try {
             feature.submit {
+                // Cancellation before entry needs no lease debt. A reader that actually entered
+                // keeps its lease through cursor close, even if the worker ignores interruption.
+                reading = true
                 try { if (active()) reloadSafely(target) }
                 finally {
+                    reading = false
                     refreshing.set(false)
-                    updateMenu() // A menu opened during this query may need its own bounded lookup.
+                    if (active()) updateMenu() // A new target may need its own bounded lookup.
                 }
             }
         } catch (error: Exception) { refreshing.set(false); feature.report(error) }
@@ -168,10 +184,8 @@ internal class AvatarMenu(
         publish(Snapshot(next, complete, target))
     }
     private fun publish(next: Snapshot) {
-        if (active() && snapshot != next) {
-            snapshot = next
-            updateMenu()
-        }
+        // Initial preparation has no attached menu. Refresh publishes once, in its finally.
+        if (active()) snapshot = next
     }
     private fun updateMenu() {
         // Reuse one coalesced main-thread slot; a changed target is queried at most once per refresh.
@@ -219,6 +233,7 @@ internal class AvatarMenu(
         synchronized(byItem) { byItem.clear() }
         snapshot = Snapshot(emptySet(), false); directory = null; account?.clear(); query = null
     }
+    override fun cleanupComplete(): Boolean = !reading
     private class MenuContactsUnavailable : IllegalStateException()
     companion object {
         private const val ITEM_ID = 0x7A1001

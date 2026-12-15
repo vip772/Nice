@@ -3,6 +3,7 @@ package com.nice.mm.runtime.host.groupbar
 import android.database.Cursor
 import android.os.Bundle
 import android.os.ResultReceiver
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.host.HostReflection
 import com.nice.mm.core.lifecycle.SharedTasks
 import com.nice.mm.runtime.host.HostDirectory
@@ -13,7 +14,13 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Read-only settings candidate owner; independent from the feature's enabled state and other
  * pickers.
  */
-class GroupBarPicker(private val loader: ClassLoader) : AutoCloseable {
+class GroupBarPicker(private val loader: ClassLoader, private val profile: HostProfile) : AutoCloseable {
+    constructor(loader: ClassLoader) : this(loader, HostProfile.V8078_3180)
+
+    init {
+        require(profile == HostProfile.V8078_3180 || profile == HostProfile.V8080_3220)
+    }
+
     private val tasks = SharedTasks(1, 1, 1)
     private val worker = tasks.open("settings.pinned_groups", 2) {}
     private val closed = AtomicBoolean()
@@ -52,7 +59,7 @@ class GroupBarPicker(private val loader: ClassLoader) : AutoCloseable {
             worker.submit {
                 try {
                     if (closed.get() || activeSession.get() != session) return@submit
-                    val host = directory ?: HostDirectory(loader).also { directory = it }
+                    val host = directory ?: HostDirectory(loader, profile).also { directory = it }
                     val account = host.account()
                     val db = host.databaseIdentity()
                     check(account.isNotBlank())

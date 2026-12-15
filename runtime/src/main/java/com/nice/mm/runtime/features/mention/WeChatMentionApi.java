@@ -10,8 +10,9 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.List;
 
-/** Only the verified 8.0.78 descriptors are accepted. Database access is worker-only. */
+/** Exact per-build storage and application message descriptors. Database access is worker-only. */
 final class WeChatMentionApi implements MentionNotices.Gateway {
+    final boolean modern;
     private final HostReflection access;
     private final com.nice.mm.core.host.CapabilityLease<com.nice.mm.runtime.host.HostDirectory> directory;
     private final FeatureContext context;
@@ -31,32 +32,42 @@ final class WeChatMentionApi implements MentionNotices.Gateway {
     private volatile String self = "";
     WeChatMentionApi(FeatureContext context, HostReflection access) throws Exception {
         this.context = context;
+        modern = switch (context.hostProfile()) {
+            case V8078_3180 -> false;
+            case V8080_3220 -> true;
+            default -> throw new UnsupportedOperationException("Unsupported mention profile");
+        };
         directory = context.capability(com.nice.mm.runtime.host.HostDomains.DIRECTORY);
         rooms = context.cache();
         this.access = access;
-        Class<?> kernel = access.type("gp0.j1");
+        Class<?> kernel = access.type(modern ? "zp0.j1" : "gp0.j1");
         coreStorage = access.method(kernel, "x");
         database = access.field(coreStorage.getReturnType(), "f");
         query = access.method(database.getType(), "B", String.class, String[].class);
         if (query.getReturnType() != Cursor.class) throw new NoSuchMethodException("Query descriptor");
-        messages = new com.nice.mm.runtime.platform.MessageStorage(kernel.getClassLoader());
-        message = access.type("com.tencent.mm.storage.e9");
-        insert = access.method(access.type("com.tencent.mm.storage.f9"), "Bb", message, boolean.class);
-        tableName = access.method(access.type("com.tencent.mm.storage.f9"), "Za", String.class);
+        messages = new com.nice.mm.runtime.platform.MessageStorage(kernel.getClassLoader(), context.hostProfile());
+        message = access.type(modern ? "com.tencent.mm.storage.f9" : "com.tencent.mm.storage.e9");
+        Class<?> store = access.type(modern ? "com.tencent.mm.storage.g9" : "com.tencent.mm.storage.f9");
+        insert = modern ? access.method(store, "a", message, boolean.class, boolean.class)
+                : access.method(store, "Bb", message, boolean.class);
+        tableName = access.method(store, modern ? "mb" : "Za", String.class);
+        if (insert.getReturnType() != long.class || Modifier.isStatic(insert.getModifiers()) ||
+                tableName.getReturnType() != String.class || Modifier.isStatic(tableName.getModifiers()))
+            throw new NoSuchMethodException("Mention storage descriptor");
         com.nice.mm.runtime.platform.LocalSystemMessages prepared = null;
         if (context.setting(com.nice.mm.core.feature.MentionExtensionSettings.NOTICE)) {
             try { prepared = new com.nice.mm.runtime.platform.LocalSystemMessages(context, message.getClassLoader()); }
             catch (Exception failure) { context.report(failure); }
         }
         notices = prepared;
-        Class<?> appMessage = access.type("dx0.r");
+        Class<?> appMessage = access.type(modern ? "xx0.r" : "dx0.r");
         parse = access.method(appMessage, "v", String.class);
         Class<?> msgIdentity = access.type("com.tencent.mm.plugin.msg.MsgIdTalker");
         identity = msgIdentity.getConstructor(long.class, String.class);
-        send = access.method(access.type("com.tencent.mm.pluginsdk.model.app.k0"), "M", appMessage,
+        send = access.method(access.type("com.tencent.mm.pluginsdk.model.app.k0"), modern ? "O" : "M", appMessage,
                 String.class, String.class, String.class, String.class, byte[].class,
                 String.class, String.class, String.class, msgIdentity, boolean.class, String.class, String.class);
-        if (insert.getReturnType() != long.class || send.getReturnType() != Pair.class ||
+        if (parse.getReturnType() != appMessage || !Modifier.isStatic(parse.getModifiers()) || send.getReturnType() != Pair.class ||
                 !Modifier.isStatic(send.getModifiers())) throw new NoSuchMethodException("Send descriptor");
     }
     Method insertion() { return insert; }

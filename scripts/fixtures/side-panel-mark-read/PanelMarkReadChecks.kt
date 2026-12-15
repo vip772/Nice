@@ -15,6 +15,67 @@ private fun rejected(owner: PanelServices, action: () -> Unit) {
     verify(owner.application.notifications.cancellations == cancels, "failure cancelled notifications")
     verify(android.widget.Toast.shown.size == notices, "failure reported success")
 }
+
+private fun modernChecks() {
+    val owner = PanelServices()
+    owner.feature.profile = com.nice.mm.core.host.HostProfile.V8080_3220
+    val service = h2()
+    zp0.j1.current = service
+    val native = service.modernMessages
+    val message = native.message
+    val db = owner.directory.db
+    val mark = PanelMarkRead(owner)
+    val legacyCalls = gp0.j1.keys.size
+    db.conversations += row(voice = true)
+    db.voices += mapOf("msgId" to "7", "msgSvrId" to "17", "content" to "sender:5:0")
+    for (dirty in listOf(false, true)) {
+        for (failure in listOf("none", "return", "throw", "setter")) {
+            message.o = dirty
+            native.written = null
+            native.success = failure != "return"
+            native.fail = failure == "throw"
+            message.failSetter = failure == "setter"
+            db.writes.clear()
+            val setters = message.setterCalls
+            mark.clear()
+            verify(message.setterCalls == setters + 1, "8080 original content setter required once")
+            verify(message.field_content == "sender:5:0" && message.o == dirty, "restore content and dirty flag after $failure")
+            if (failure == "none") {
+                verify(native.written == "sender:5:1" && db.writes.none { it.table == "message" }, "dirty content serialized without fallback")
+            } else {
+                verify(db.writes.single { it.table == "message" }.args.contentEquals(arrayOf("7", "sender:5:0")), "CAS fallback after $failure")
+            }
+            verify(android.widget.Toast.shown.last() == "已清空未读", "side shortcut keeps original prompt")
+        }
+    }
+    message.failSetter = false
+    val calls = native.writes
+    message.field_msgId = 8L
+    mark.clear()
+    verify(native.writes == calls && message.field_content == "sender:5:0", "mismatched native message untouched")
+    verify(zp0.j1.calls > 0 && gp0.j1.keys.size == legacyCalls && service.conversations.calls.isEmpty(), "8080 never invokes old service")
+    service.modernConversations.success = false
+    rejected(owner) { mark.clear() }
+    service.modernConversations.success = true
+    db.conversations.clear()
+    val cancels = owner.application.notifications.cancellations
+    mark.clear()
+    verify(android.widget.Toast.shown.last() == "没有未读会话" && owner.application.notifications.cancellations == cancels + 1,
+        "empty list preserves side notification and prompt semantics")
+    repeat(4096) { db.conversations += row() }
+    val before = service.modernConversations.calls.size
+    mark.clear()
+    verify(service.modernConversations.calls.size == before + 1, "exact capacity accepted, duplicate identities coalesced")
+    db.conversations += row()
+    rejected(owner) { mark.clear() }
+    verify(service.modernConversations.calls.size == before + 1, "over-capacity never applies a prefix")
+    db.conversations.clear(); db.conversations += row()
+    db.afterRead = Runnable { owner.directory.db = FixtureDb() }
+    rejected(owner) { mark.clear() }
+    verify(owner.directory.db.writes.isEmpty() && db.opens == db.closes, "changed account rejected before any write, cursors closed")
+    println("PASS 8080 exact registered service, dirty setter/serialization and success/failure restoration, CAS, notification semantics, account change, 4096+1")
+}
+
 fun main(args: Array<String>) {
     val owner = PanelServices()
     val first = h2()
@@ -74,6 +135,7 @@ fun main(args: Array<String>) {
     owner.active = false
     rejected(owner) { mark.clear() }
     println("PASS actual PanelMarkRead: off-graph registered service, exact key, native once, receiver refresh, missing/failing service no success, alert bits, native/fallback voice CAS, cursors and closed owner")
+    modernChecks()
 
     val gate = PanelServices()
     var calls = 0

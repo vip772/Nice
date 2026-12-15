@@ -12,7 +12,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.*;
 
-/** 3180 worker read from the active account's favorite store; never owns a host DB or exposes native items. */
+/** Worker read from the active account's favorite store. Never owns a host DB or exposes native items. */
 final class PlFavoriteReader {
     private static final int RAW_ROW_BYTES = 128 * 1024, RAW_BATCH_BYTES = 512 * 1024;
     private static final int TAG_IDS = 4096, TAG_BATCH = 500, TAG_NAME_BYTES = 2048;
@@ -32,30 +32,31 @@ final class PlFavoriteReader {
     private final Constructor<?> rowType;
     private WeakReference<Object> identity;
 
-    PlFavoriteReader(ClassLoader loader) throws Exception {
+    PlFavoriteReader(ClassLoader loader, com.nice.mm.core.host.HostProfile profile) throws Exception {
         this.loader = loader;
-        serviceApi = type("tc2.h6");
-        serviceClass = type("com.tencent.mm.plugin.fav.o");
-        service = method(type("ph5.n0"), "c", type("ph5.m"), true, Class.class);
-        storage = method(serviceClass, "sj", type("tc2.h5"), false);
-        accountStorage = method(type("gp0.j1"), "x", type("gp0.b0"), true);
+        boolean modern = profile == com.nice.mm.core.host.HostProfile.V8080_3220;
+        serviceApi = type(modern ? "be2.r6" : "tc2.h6");
+        serviceClass = type(modern ? "com.tencent.mm.plugin.fav.n" : "com.tencent.mm.plugin.fav.o");
+        service = method(type(modern ? "fi5.n0" : "ph5.n0"), "c", type(modern ? "fi5.m" : "ph5.m"), true, Class.class);
+        storage = method(serviceClass, modern ? "Vj" : "sj", type(modern ? "be2.q5" : "tc2.h5"), false);
+        accountStorage = method(type(modern ? "zp0.j1" : "gp0.j1"), "x", type(modern ? "zp0.b0" : "gp0.b0"), true);
         accountPath = method(accountStorage.getReturnType(), "h", String.class, false);
-        Class<?> core = type("com.tencent.wcdb.core.Database"), wrapper = type("qf5.k0");
-        coreStorage = type("ed2.f"); oldStorage = type("gd2.d");
+        Class<?> core = type("com.tencent.wcdb.core.Database"), wrapper = type(modern ? "gg5.k0" : "qf5.k0");
+        coreStorage = type(modern ? "me2.f" : "ed2.f"); oldStorage = type(modern ? "oe2.d" : "gd2.d");
         coreDatabase = field(coreStorage, "d", core, false);
         oldDatabase = field(oldStorage, "d", wrapper, false);
-        Class<?> dbProvider = type("hd2.e");
+        Class<?> dbProvider = type(modern ? "pe2.e" : "hd2.e");
         provider = field(dbProvider, "a", dbProvider, true);
         providerCore = method(dbProvider, "b", core, false);
         providerOld = method(dbProvider, "a", wrapper, false);
         corePath = method(core, "getPath", String.class, false);
         oldPath = method(wrapper, "getPath", String.class, false);
-        coreRead = method(type("ny5.a"), "g", Cursor.class, true, core, String.class, Object[].class, CancellationSignal.class);
+        coreRead = method(type(modern ? "jz5.a" : "ny5.a"), "g", Cursor.class, true, core, String.class, Object[].class, CancellationSignal.class);
         oldRead = method(wrapper, "f", Cursor.class, false, String.class, String[].class, int.class);
-        migrationApi = type("tc2.x5"); migrationClass = type("ee2.n1");
+        migrationApi = type(modern ? "be2.h6" : "tc2.x5"); migrationClass = type(modern ? "mf2.o1" : "ee2.n1");
         migrationEnabled = field(migrationClass, "o", boolean.class, false);
-        rowType = type("tc2.m3").getDeclaredConstructor();
-        convertRow = method(type("im.o3"), "convertFrom", void.class, false, Cursor.class);
+        rowType = type(modern ? "be2.u3" : "tc2.m3").getDeclaredConstructor();
+        convertRow = method(type(modern ? "lm.o3" : "im.o3"), "convertFrom", void.class, false, Cursor.class);
     }
 
     @FunctionalInterface interface AccountCheck { void verify() throws Exception; }

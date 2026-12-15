@@ -11,12 +11,15 @@ import android.os.SystemClock;
 import com.nice.mm.core.config.ConfigSchema;
 import com.nice.mm.core.feature.*;
 import com.nice.mm.core.host.HostCapabilities;
+import com.nice.mm.core.host.HostCapability;
+import com.nice.mm.core.host.HostProfile;
 import com.nice.mm.core.lifecycle.TaskOwner;
 import com.nice.mm.runtime.features.avatar.CustomAvatarFeature;
 import com.nice.mm.runtime.features.customnotification.CustomNotificationFeature;
 import com.nice.mm.runtime.features.roundavatar.RoundAvatarFeature;
 import com.nice.mm.runtime.host.HostDirectory;
 import com.nice.mm.runtime.host.HostDomains;
+import com.nice.mm.runtime.host.versions.HostCapabilityManifest;
 import java.lang.ref.Reference;
 import java.lang.reflect.*;
 import java.util.*;
@@ -25,6 +28,12 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /** Real three installers, registry, resource partitions and shared managers. OS/ART and host ABI are explicit doubles. */
 public final class CustomNotificationChecks {
+    static final HostProfile PROFILE=HostProfile.valueOf(System.getProperty("nice.profile","V8078_3180"));
+    static final boolean MODERN=PROFILE==HostProfile.V8080_3220;
+    static final boolean CANDIDATE=MODERN&&Boolean.getBoolean("nice.candidate");
+    static final FeatureEnvironment ENV=CANDIDATE?new FeatureEnvironment(PROFILE, Set.of(HostCapability.DEX,
+        HostCapability.DIRECTORY,HostCapability.CUSTOM_NOTIFICATION,HostCapability.ROUND_AVATAR,
+        HostCapability.CUSTOM_FRIEND_AVATAR)):HostCapabilityManifest.environment(PROFILE);
     static final String N = CustomNotificationSettings.ID, A = CustomFriendAvatarSettings.ID, R = RoundAvatarSettings.ID;
     static final String REFERENCE = "nice-media:" + "a".repeat(64) + ".png";
     static final Application APP = new Application();
@@ -71,7 +80,15 @@ public final class CustomNotificationChecks {
         }
         void rules(RuleDraft... drafts){values.put(CustomNotificationSettings.RULES.id(),"["+String.join(",",Arrays.stream(drafts).map(RuleDraft::json).toList())+"]");}
         void set(String id,boolean on) throws Exception {values.put(id+".enabled",on);flush();}
-        void once() throws Exception {registry.apply(values,3180);settle();}
+        void stopNotifications() throws Exception {
+            var delivery=(com.nice.mm.core.lifecycle.DeferredCleanup)owned(current.get(N),
+                    Class.forName("com.nice.mm.runtime.host.customnotification.CustomNotificationDelivery"));
+            set(N,false);
+            CustomNotificationActionChecks.await(delivery::cleanupComplete,"notification cleanup worker actually exited");
+            flush();
+            check("DISABLED".equals(registry.states().get(N)),"last notification generation fully released");
+        }
+        void once() throws Exception {registry.apply(values,ENV);settle();}
         void flush() throws Exception {for(int i=0;i<3;i++)once();}
         void settle() throws Exception {
             long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(8);
@@ -127,6 +144,7 @@ public final class CustomNotificationChecks {
             check(APP.lifecycles.isEmpty(),"all registered lifecycle callbacks released");check(Handler.pending()==0,"no pending main callback residue");
             check(NM.active.equals(unrelated),"feature close cancels only its own notices and preserves every unrelated native notice");for(var key:unrelated.keySet())NM.cancel(key.tag(),key.id());
             check(budget(services,"handles")==0,"no handle charge leak");check(budget(services,"cacheBytes")==0,"no retained state/image charge after modeled alias exit");
+            check(budget(services,"capabilityLeases")==0,"no directory or DEX lease after exit");
         }
     }
     static void add(Run run,com.tencent.mm.storage.e9 m) throws Throwable {
@@ -139,11 +157,17 @@ public final class CustomNotificationChecks {
     }
     static Notification postNative(com.tencent.mm.storage.e9 m,long identity,boolean onMain) throws Throwable {
         Notification n=new Notification();n.when=m.field_createTime;n.largeIcon=new Bitmap(20,20,0);n.extras.putString("sentinel","unchanged");
-        var p=new tm.a();p.o=m.field_talker;p.f="native detail";p.g="native summary";
+        buildNative(n,m.field_talker,"native detail","native summary");
+        postItem(n,m.field_talker,identity,onMain,false);return n;
+    }
+    static void buildNative(Notification n,String chat,String detail,String summary) throws Throwable {
+        var p=new tm.a();p.o=chat;p.f=detail;p.g=summary;
         invoke(builder(),new com.tencent.mm.booter.notification.e0(),new Object[]{p},args->n);
-        var marker=new com.tencent.mm.booter.notification.NotificationItem();marker.h=m.field_talker;marker.f=n;marker.i=identity;marker.m=1;
-        Body post=args->{invoke(item(),marker,new Object[]{APP},a->{NM.notify(77,n);return null;});return null;};
-        if(onMain)mainThread(post);else post.run(new Object[0]);return n;
+    }
+    static void postItem(Notification n,String chat,long identity,boolean onMain,boolean tagged) throws Throwable {
+        var marker=new com.tencent.mm.booter.notification.NotificationItem();marker.h=chat;marker.f=n;marker.i=identity;marker.m=1;
+        Body post=args->{invoke(item(),marker,new Object[]{APP},a->{if(tagged)NM.notify("original",77,n);else NM.notify(77,n);return null;});return null;};
+        if(onMain)mainThread(post);else post.run(new Object[0]);
     }
     static long moduleCount(){return NotificationManager.delivered.stream().filter(n->n.extras.getBoolean("nice.custom_notification",false)).count();}
     static Notification lastModule(){return NotificationManager.delivered.stream().filter(n->n.extras.getBoolean("nice.custom_notification",false)).reduce((a,b)->b).orElseThrow();}
@@ -277,19 +301,19 @@ public final class CustomNotificationChecks {
                 List<AutoCloseable> peers=new ArrayList<>();AtomicInteger seen=new AtomicInteger();
                 try {
                     if(notificationFirst)run.set(N,true);
-                    for(String peer:List.of("auto_redpacket","auto_transfer","script_plugins","auto_cache"))
+                    for(String peer:List.of("auto_redpacket","auto_transfer","script_plugins","auto_cache","real_name_tail","group_leave_monitor"))
                         peers.add(run.services.modify(addMsg(),peer,call->{seen.incrementAndGet();return call.proceed();}));
                     if(!notificationFirst)run.set(N,true);run.healthy(N);
                     var m=message("friend","shared incoming","",1,0);int start=nativeCalls.get();add(run,m);
-                    check(nativeCalls.get()==start+1&&seen.get()==4,"actual shared AddMsg native executes once and all four existing consumers see the call");
+                    check(nativeCalls.get()==start+1&&seen.get()==6,"actual shared AddMsg native executes once and all six existing consumers see the call");
                     run.advance(900);check(moduleCount()==cycle+1,"notification real observer remains functional with every direct message consumer");
-                    if(notificationClosesFirst){run.set(N,false);check(hooks.containsKey(addMsg()),"peer message subscriptions survive notification close");for(var peer:peers)peer.close();peers.clear();}
-                    else{for(var peer:peers)peer.close();peers.clear();check(hooks.containsKey(addMsg()),"notification AddMsg survives all message peers close");run.set(N,false);}
+                    if(notificationClosesFirst){run.stopNotifications();check(hooks.containsKey(addMsg()),"peer message subscriptions survive notification close");for(var peer:peers)peer.close();peers.clear();}
+                    else{for(var peer:peers)peer.close();peers.clear();check(hooks.containsKey(addMsg()),"notification AddMsg survives all message peers close");run.stopNotifications();}
                     check(hooks.isEmpty(),"all shared message subscriptions release one physical target each cycle");
                 }finally{for(var peer:peers)peer.close();}
             }
         }
-        System.out.println("PASS actual SharedPaymentMessages with all four direct consumer IDs, both enable/close orders and80 real notification enable/disable cycles; native once and independent close");
+        System.out.println("PASS actual SharedPaymentMessages with six peer callback IDs, both enable/close orders and 80 real notification enable/disable cycles; native once and independent close");
     }
     static void failuresAndCapacity() throws Throwable {
         int count;
@@ -334,6 +358,7 @@ public final class CustomNotificationChecks {
     }
     interface Suite {void run() throws Throwable;}
     public static void main(String[] arguments) throws Throwable {
+        System.out.println("RUN custom_notification "+PROFILE+(CANDIDATE?" candidate only":" production manifest"));
         List<String> failures=new ArrayList<>();
         var suites=new LinkedHashMap<String,Suite>();suites.put("startup-fallback",CustomNotificationChecks::startupAndFallback);suites.put("native-dnd-keyword",CustomNotificationChecks::nativePriorityAndDnd);suites.put("filters-sound",CustomNotificationChecks::sourceFiltersAndSound);suites.put("three-installer-coexistence",CustomNotificationChecks::coexist);suites.put("message-sharing",CustomNotificationChecks::messageSharing);suites.put("capacity-rollback",CustomNotificationChecks::failuresAndCapacity);suites.put("account-late",CustomNotificationChecks::accountAndLate);
         suites.put("delivery-merge",CustomNotificationActionChecks::deliveryMerge);
@@ -341,11 +366,13 @@ public final class CustomNotificationChecks {
         suites.put("reply-failure-late",CustomNotificationActionChecks::replyFailureAndLate);
         suites.put("filter-source-boundaries",CustomNotificationActionChecks::filterSourceBoundaries);
         suites.put("publication-handoff",CustomNotificationActionChecks::publicationHandoff);
+        suites.put("cleanup-handoff",CustomNotificationActionChecks::cleanupHandoff);
         suites.put("preparation-lifecycle",CustomNotificationActionChecks::preparationLifecycle);
         suites.put("acknowledgement-failures",CustomNotificationActionChecks::acknowledgementFailures);
         suites.put("native-cold-readiness",CustomNotificationNativeChecks::coldReadiness);
         suites.put("builder-fallback-contract",CustomNotificationNativeChecks::builderContract);
         suites.put("native-payload-selection",CustomNotificationNativeChecks::payloadSelection);
+        suites.put("profile-rule-ownership",CustomNotificationNativeChecks::profileRuleOwnership);
         for(var suite:suites.entrySet())if(arguments.length==0||Arrays.asList(arguments).contains(suite.getKey()))try{suite.getValue().run();}catch(Throwable failure){failures.add(suite.getKey()+": "+failure);System.err.println("FAIL "+suite.getKey());failure.printStackTrace();}
         if(!failures.isEmpty())throw new AssertionError("Notification verification failures retained: "+failures);
         System.out.println("PASS real notification behavioral/coexistence suites; assertions="+assertions+"; no ART/OS notification/real avatar pixels/ringtone/long-term performance claim");

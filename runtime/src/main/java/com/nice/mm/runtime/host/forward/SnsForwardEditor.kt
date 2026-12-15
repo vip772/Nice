@@ -26,8 +26,9 @@ internal class SnsForwardEditor(
 ) : DeferredCleanup {
     private val context = host.context
     private val handler = Handler(Looper.getMainLooper())
-    private val reset = host.targets.exact("Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI;->F7(Landroid/os/Bundle;)V")
-    private val navigation = host.targets.exact("Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI;->L7()V")
+    private val modern = host.profile == com.nice.mm.core.host.HostProfile.V8080_3220
+    private val reset = host.targets.exact("Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI;->${if (modern) "e8" else "F7"}(Landroid/os/Bundle;)V")
+    private val navigation = host.targets.exact("Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI;->${if (modern) "k8" else "L7"}()V")
     private val commit = host.targets.exact("Lcom/tencent/mm/plugin/sns/ui/SnsUploadUI\$10;->onMenuItemClick(Landroid/view/MenuItem;)Z")
     private val commitPage = commit.declaringClass.getDeclaredField("e").apply {
         check(type.name == PAGE); isAccessible = true

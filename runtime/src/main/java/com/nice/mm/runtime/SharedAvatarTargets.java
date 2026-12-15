@@ -4,7 +4,7 @@ import com.nice.mm.core.lifecycle.ResourceBudget;
 import java.lang.reflect.*;
 import java.util.Arrays;
 import java.util.function.Consumer;
-/** Only seven verified 3180 avatar/notification contracts share; business state stays per owner. */
+/** Seven contracts per host. The avatar installers select one ABI before subscribing. */
 final class SharedAvatarTargets {
     private final SharedChatBindings shared;
     SharedAvatarTargets(SharedChatBindings.Installer installer, ResourceBudget handles, Consumer<Throwable> errors) {
@@ -23,22 +23,25 @@ final class SharedAvatarTargets {
                         && Arrays.equals(args, new String[]{"android.content.Context"});
             if ((notification || customAvatar) && type.equals("com.tencent.mm.booter.notification.e0"))
                 return method.getName().equals("b") && method.getReturnType().getName().equals("android.app.Notification")
-                        && Arrays.equals(args, new String[]{"tm.a"});
+                        && (Arrays.equals(args, new String[]{"tm.a"})
+                        || Arrays.equals(args, new String[]{"wm.a"}));
             if (type.equals("android.app.NotificationManager")) return method.getReturnType() == void.class
                     && method.getName().equals("notify") && (Arrays.equals(args, new String[]{"int", "android.app.Notification"})
                     || Arrays.equals(args, new String[]{"java.lang.String", "int", "android.app.Notification"}));
         }
         if (notification) return false;
-        if (target instanceof Constructor<?>) return type.equals("ds1.e") && Arrays.equals(args,
+        boolean worker = type.equals("ds1.e") || type.equals("at1.e");
+        if (target instanceof Constructor<?>) return worker && Arrays.equals(args,
                 new String[]{"com.tencent.mm.sdk.coroutines.LifecycleScope", "java.lang.String", "float", "boolean",
-                        "java.lang.String", "int", "kotlin.jvm.internal.i"});
+                        "java.lang.String", "int", type.equals("at1.e") ? "kotlin.jvm.internal.j" : "kotlin.jvm.internal.i"});
         if (!(target instanceof Method method) || method.getReturnType() != void.class
                 || !Modifier.isStatic(method.getModifiers())) return false;
         return type.equals("com.tencent.mm.pluginsdk.ui.u") && method.getName().equals("b") && Arrays.equals(args,
                 new String[]{"android.widget.ImageView", "java.lang.String", "float", "boolean"})
-                || type.equals("ds1.e") && method.getName().equals("c") && Arrays.equals(args,
-                new String[]{"ds1.e", "com.tencent.mm.sdk.coroutines.LifecycleScope", "java.lang.String", "float",
-                        "boolean", "java.lang.String", "int", "java.lang.Object"});
+                || worker && method.getName().equals("c") && Arrays.equals(args,
+                new String[]{type, "com.tencent.mm.sdk.coroutines.LifecycleScope", "java.lang.String", "float",
+                        "boolean", "java.lang.String", "int", "java.lang.Object"})
+                && target.getParameterTypes()[0] == target.getDeclaringClass();
     }
     private static int order(Executable target, String owner) {
         // Notify: notification ownership, custom replacement, then final shape. A consumed native

@@ -4,13 +4,17 @@ import android.app.Application;
 import com.nice.mm.core.feature.AntiRecallPolicy;
 import com.nice.mm.core.feature.AntiRecallSettings;
 import com.nice.mm.core.feature.FeatureContext;
+import com.nice.mm.core.host.HostCapability;
+import com.nice.mm.core.host.HostProfile;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 
 /** Blocks the verified incoming revoke entry before native mutation or media cleanup. */
 public final class AntiRecallFeature {
     private AntiRecallFeature() { }
 
     public static void install(FeatureContext context, Application application) throws Exception {
+        context.requireHostCapability(HostCapability.ANTI_RECALL);
         com.nice.mm.runtime.platform.RecallRecords records = null;
         RecallRendering rendering = null;
         if (context.setting(AntiRecallSettings.NOTICE_MARKER)) {
@@ -21,15 +25,18 @@ public final class AntiRecallFeature {
     }
 
     public static void install(FeatureContext context, ClassLoader loader) throws Exception {
+        context.requireHostCapability(HostCapability.ANTI_RECALL);
         install(context, loader, null, null);
     }
     private static void install(FeatureContext context, ClassLoader loader,
                                 com.nice.mm.runtime.platform.RecallRecords records, RecallRendering rendering) throws Exception {
         Class<?> payload = Class.forName("com.tencent.mm.modelbase.p0", false, loader);
-        Class<?> consumer = Class.forName("b41.t", false, loader);
+        boolean modern = context.hostProfile() == HostProfile.V8080_3220;
+        Class<?> consumer = Class.forName(modern ? "w41.u" : "b41.t", false, loader);
         Method revoke = consumer.getDeclaredMethod("c", String.class, long.class, payload,
                 String.class, String.class, String.class);
-        if (revoke.getReturnType() != void.class) throw new NoSuchMethodException("Revoke descriptor");
+        if (revoke.getReturnType() != void.class || Modifier.isStatic(revoke.getModifiers())
+                || Modifier.isAbstract(revoke.getModifiers())) throw new NoSuchMethodException("Revoke descriptor");
         revoke.setAccessible(true);
         RecallNotices prepared = null;
         if (context.setting(AntiRecallSettings.NOTICE) || records != null) {

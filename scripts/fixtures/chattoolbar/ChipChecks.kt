@@ -6,7 +6,11 @@ fun main(){
  val root=ChattingUILayout();val content=ChattingContent().apply{id=1;height=900;width=1000};val footer=ViewGroup().apply{top=700;height=500;width=1000};val toolbar=View().apply{top=700;width=900;height=55};val chip=View().apply{id=2;left=700;top=765;height=40;width=180}
  val input=View().apply{id=4;top=755;height=60;width=900};val history=View().apply{id=3;left=700;top=780;height=40;width=180;isShown=false}
  root.add(content);root.add(footer);footer.add(input);footer.add(toolbar);content.add(chip);content.add(history)
- var errors=0;val owner=ChatToolbarNewMessagePosition(footer,toolbar){errors++}
+ // The owning installer, not the coordinator, supplies the profile/active predicate.
+ var errors=0;val owner=ChatToolbarNewMessagePosition(footer,toolbar,isActive={
+  val host=footer.context.packageManager.info
+  host.versionName=="8.0.78" && host.longVersionCode==3180L
+ }){errors++}
  owner.attach();owner.attach();check(footer.viewTreeObserver.listeners.size==1)
  fun frame()=footer.viewTreeObserver.frame()
  frame();check(chip.top+chip.translationY+chip.height==692f) // entirely BELOW toolbar, not overlapping
@@ -42,6 +46,17 @@ fun main(){
  root.children.remove(fake);root.add(content)
  footer.context.packageManager.info.versionName="8.0.77";owner.attach();check(footer.viewTreeObserver.listeners.isEmpty())
  footer.context.packageManager.info.versionName="8.0.78";footer.context.packageManager.info.longVersionCode=3181;owner.attach();check(footer.viewTreeObserver.listeners.isEmpty())
+
+ val modern=ChatToolbarNewMessagePosition(footer,toolbar,modern=true){errors++}
+ modern.attach();check(footer.viewTreeObserver.listeners.isEmpty()) // ssr alone must not arm 3220
+ input.id=5;toolbar.isShown=false;input.top=640
+ repeat(20){
+  modern.attach();check(footer.viewTreeObserver.listeners.size==1)
+  frame();check(history.top+history.translationY+history.height==624f)
+  modern.close();check(history.translationY==0f && footer.viewTreeObserver.listeners.isEmpty())
+ }
+ check(errors==0)
+ println("PASS 20 modern sup input-row attach/restore cycles, old row refused")
 
  check((chip.layoutParams as FrameLayout.LayoutParams).bottomMargin==24)
  observerRemovalRetries()

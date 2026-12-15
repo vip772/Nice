@@ -6,7 +6,9 @@ import android.os.*;
 import androidx.fragment.app.Fragment;
 import com.nice.mm.core.config.*;
 import com.nice.mm.core.feature.*;
+import com.nice.mm.core.host.HostProfile;
 import com.nice.mm.runtime.features.media.*;
+import com.nice.mm.runtime.host.versions.HostCapabilityManifest;
 import com.tencent.mm.ui.chatting.*;
 import com.tencent.mm.ui.chatting.component.hm;
 import com.tencent.mm.ui.halfscreen.MMHalfScreenDialogFragment;
@@ -18,6 +20,7 @@ import static com.nice.mm.runtime.MediaFeatureChecks.check;
 
 /** Real registry/API102 dispatcher/installers. Android and WeChat method bodies are boundaries. */
 public final class HalfScreenAlbumChecks {
+    static final FeatureEnvironment HOST = HostCapabilityManifest.environment(HostProfile.V8078_3180);
     private static final String ID = HalfScreenAlbumSettings.ID, MARK = "com.nice.mm.half_screen_album";
     private static final String SHELL = "com.tencent.mm.ui.halfscreen.HalfScreenTransparentActivity";
     private static final Method ENTRY, SELECT, LAUNCH, RESULT, HEIGHT, SPARE;
@@ -56,7 +59,7 @@ public final class HalfScreenAlbumChecks {
             });
         });
     }
-    private static final class Session implements AutoCloseable {
+    static final class Session implements AutoCloseable {
         final List<Throwable> errors = new ArrayList<>();
         final RuntimeServices services = new RuntimeServices(apiWithDetachFailure(), errors::add);
         final Map<String, Object> values = new HashMap<>(ConfigSchema.standard().defaults());
@@ -64,23 +67,25 @@ public final class HalfScreenAlbumChecks {
         final Map<String, FeatureContext> contexts = new HashMap<>();
         Session() {
             hm.fail = false; hm.duringRegister = null; hm.sessions.clear();
-            for (var d : FeatureDefinitions.all()) if (Set.of(ID, "auto_original_image", "auto_merge").contains(d.id())) registry.register(d, c -> {
+            for (var d : FeatureDefinitions.all()) if (Set.of(ID, "auto_original_image", "auto_merge", "auto_view_original").contains(d.id())) registry.register(d, c -> {
                 contexts.put(d.id(), c);
                 switch (d.id()) {
                     case "half_screen_album" -> HalfScreenAlbumFeature.install(c, new Application());
                     case "auto_original_image" -> AutoOriginalImageFeature.install(c, new Application());
                     case "auto_merge" -> AutoMergeFeature.install(c, new Application());
+                    case "auto_view_original" -> AutoViewOriginalFeature.install(c, new Application());
                     default -> throw new AssertionError();
                 }
             });
         }
-        void apply() { registry.apply(values, 3180); }
+        void apply() { registry.apply(values, HOST); }
         void set(String id, boolean enabled) { values.put(id + ".enabled", enabled); apply(); }
         void healthy() { check(errors.isEmpty(), "No unexpected errors " + errors + registry.states()); }
         public void close() throws Exception {
             failAt = -1; failDetach = null; rp5.e.fail = false; rp5.e.duringPack = null;
             hm.fail = false; hm.duringRegister = null; hm.sessions.clear();
-            registry.close(); registry.close(); services.close(); released(services);
+            registry.close(); Handler.drain(); registry.close(); services.close(); released(services);
+            check(Handler.pending() == 0 && budget(services, RuntimeServices.class, "cacheBytes") == 0, "No page or callback residue");
             check(nativeHooks.isEmpty(), "No residue");
         }
     }

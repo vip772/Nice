@@ -29,6 +29,7 @@ public class ImmersiveNativeFixtures implements Opcodes {
           "D",
           "k",
           "t",
+          "z",
           "v",
           "onConfigurationChanged",
           "f",

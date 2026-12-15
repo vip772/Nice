@@ -59,7 +59,8 @@ def run(work, sdk_override=None):
         'PaymentInstallationBudgetChecks.java', 'TransferInstallationBudgetChecks.java'))
     paths.extend(root / 'scripts/fixtures/balance' / name for name in (
         'CustomBalanceRuntimeChecks.java', 'ModificationBudgetChecks.java', 'BalanceCoexistenceChecks.java'))
-    paths.extend((root / 'scripts/fixtures/message').glob('*.java'))
+    paths.extend(path for path in (root / 'scripts/fixtures/message').glob('*.java')
+                 if path.name != 'ChatBinding8080Checks.java')
     paths.extend((root / 'scripts/fixtures/forward').glob('*.java'))
     paths.extend((root / 'scripts/fixtures/forward/im').glob('*.java'))
     subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(work), *map(str, paths)], check=True)

@@ -1,7 +1,7 @@
-"""Independent notification directory regression; no Gradle, APK, phone or shared fixtures.
+"""Independent notification directory regression; no Gradle, APK or phone.
 
-Runs production HostDirectory SQL in local SQLite through an explicit 3180-shaped JVM
-host double, then real host pages, ResultReceiver codec, controller and disk cache.
+Runs production HostDirectory SQL in local SQLite through 3180/3220-shaped JVM
+host doubles, then real host pages, ResultReceiver codec, controller and disk cache.
 The member pager helpers are extracted unchanged from the Compose source; Compose
 layout/wiring is guarded statically, never represented as a rendered-device test.
 """
@@ -17,6 +17,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / 'scripts/fixtures/custom-notification-contacts'
+MODERN = ROOT / 'scripts/fixtures/directory8080'
 LIBS = Path('/tmp/pl-kotlin-libs')
 
 ANDROID_DOUBLES = {
@@ -196,6 +197,8 @@ def main():
         'app/src/main/java/com/nice/mm/SettingsModel.kt',
         'app/src/test/java/com/nice/mm/contacts/ContactDirectoryChecks.kt')]
     tracked += list((ROOT / 'core/src/main/java').rglob('*.java'))
+    modern_types = [MODERN / 'gg5/k0.java', MODERN / 'zp0/b0.java']
+    tracked += modern_types
     tracked += [Path(__file__).resolve(), *[path for path in FIXTURES.rglob('*') if path.is_file()]]
     before = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in tracked}
     member_helpers, guards = ui_guards()
@@ -213,7 +216,7 @@ def main():
             (kotlin_sources if path.suffix == '.kt' else java_sources).append(path)
         java_sources += list((ROOT / 'core/src/main/java').rglob('*.java'))
         # Select the SQLite-backed host explicitly; the historical root j1.java is an unused row-only double.
-        java_sources += [FIXTURES / 'gp0/j1.java']
+        java_sources += [FIXTURES / 'gp0/j1.java', FIXTURES / 'zp0/j1.java', FIXTURES / 'w41/v1.java', *modern_types]
         java_sources += [ROOT / ('runtime/src/main/java/com/nice/mm/runtime/' + path) for path in (
             'config/ContactDirectoryProtocol.java', 'config/EmojiChoiceProtocol.java', 'config/CustomNotificationGroupMembersProtocol.java',
             'host/HostDirectory.java', 'host/HostContactPage.java', 'host/HostGroupMembersPage.java', 'host/RoomMemberNames.java')]
@@ -247,14 +250,17 @@ import kotlinx.coroutines.*
         subprocess.run(['java', '-Xmx512m', '-cp', ':'.join(map(str, compiler_jars)),
                         'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect', '-jvm-target', '17',
                         '-classpath', compile_classpath, '-d', tmp, *map(str, kotlin_sources)], check=True)
-        completed = subprocess.run(['java', '-Xmx256m', f'-Dcontacts.query={FIXTURES / "query.py"}',
-                                    f'-Dcontacts.database={database}', '-cp', compile_classpath,
-                                    'com.nice.mm.contacts.ContactsChecksKt'], text=True, capture_output=True, timeout=120)
-        print(completed.stdout, end='')
-        if completed.stderr:
-            print(completed.stderr, end='')
-        completed.check_returncode()
-        results['jvm_stdout'] = completed.stdout.splitlines()
+        for profile, key in [('V8078_3180', 'jvm_stdout'), ('V8080_3220', 'jvm_stdout_8080')]:
+            current = temp / (profile + '.sqlite')
+            create_database(current)
+            completed = subprocess.run(['java', '-Xmx256m', f'-Dcontacts.query={FIXTURES / "query.py"}',
+                                        f'-Dcontacts.database={current}', '-cp', compile_classpath,
+                                        'com.nice.mm.contacts.ContactsChecksKt', profile], text=True, capture_output=True, timeout=120)
+            print(profile, completed.stdout, end='', flush=True)
+            if completed.stderr:
+                print(completed.stderr, end='', flush=True)
+            completed.check_returncode()
+            results[key] = completed.stdout.splitlines()
         payment = subprocess.run(['java', '-Xmx256m', '-cp', compile_classpath,
                                   'com.nice.mm.contacts.ContactDirectoryChecksKt'],
                                  text=True, capture_output=True, timeout=30)
@@ -266,7 +272,7 @@ import kotlinx.coroutines.*
     after = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in tracked}
     assert before == after, 'production inputs changed during this regression'
     results.update(exit_code=0, duration_seconds=round(time.monotonic() - started, 3), input_sha256=after,
-                   boundaries=['Android Binder/Bundle/ResultReceiver doubles', '3180-shaped reflection host double',
+                   boundaries=['Android Binder/Bundle/ResultReceiver doubles', '3180/3220-shaped reflection host doubles',
                                'local SQLite synthetic contacts only', 'Compose source guards and unchanged extracted pager helpers',
                                'no ART/R8, rendered pixels, real accounts or long-term performance'])
     print(json.dumps(results, ensure_ascii=False, indent=2))

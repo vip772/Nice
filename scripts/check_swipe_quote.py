@@ -152,10 +152,11 @@ def run(work):
         }, indent=2) + '\n')
 
 
-if os.environ.get('NICE_SWIPE_WORK'):
-    work = Path(os.environ['NICE_SWIPE_WORK'])
-    run(work)
-else:
-    with tempfile.TemporaryDirectory(prefix='nice-swipe-quote-') as temporary:
-        run(Path(temporary))
-print('PASS production swipe and shared owners; explicit JVM host/platform boundaries; no device/performance acceptance')
+if __name__ == '__main__':
+    if os.environ.get('NICE_SWIPE_WORK'):
+        work = Path(os.environ['NICE_SWIPE_WORK'])
+        run(work)
+    else:
+        with tempfile.TemporaryDirectory(prefix='nice-swipe-quote-') as temporary:
+            run(Path(temporary))
+    print('PASS production swipe and shared owners; explicit JVM host/platform boundaries; no device/performance acceptance')
