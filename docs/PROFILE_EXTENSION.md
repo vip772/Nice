@@ -1,6 +1,6 @@
 # 资料页扩展
 
-Nice 1.0.42（51）在「功能区 → 黑科技 → 资料页扩展」接入 pl/dev 的资料页显示。参考仓库为 `vip772/pl` 的 `678d1bf887926c077eceacdd17f0989f3bd402dc`，参考仓库只读；业务安装器为 `ProfileExtensionFeature`，独立功能 ID 为 `profile_extension`。目前支持微信 8.0.78（3180）的 `com.tencent.mm` 主进程，使用实际 Application/Tinker ClassLoader 和原生 libxposed API102。
+Nice 1.0.42（51）在「功能区 → 黑科技 → 资料页扩展」接入 pl/dev 的资料页显示。参考仓库为 `vip772/pl` 的 `678d1bf887926c077eceacdd17f0989f3bd402dc`，参考仓库只读；业务安装器为 `ProfileExtensionFeature`，独立功能 ID 为 `profile_extension`。目前支持微信 8.0.78（3180）和 8.0.80（3220）的 `com.tencent.mm` 主进程，使用实际 Application/Tinker ClassLoader 和原生 libxposed API102。用户名 getter 按宿主档案分别解析 3180 `b1():String` 与 3220 继承的 `a1():String`。
 
 ## 页面与默认行为
 
@@ -35,7 +35,7 @@ Nice 自有文件存储替代 pl 的 Hchat SharedPreferences，以满足项目�
 
 关闭先使旧代失效，取消排队任务与主线程回调，移除自有资料行和群条目，清空内存缓存，取消自有网络请求并卸载 Hook／释放租约。卸载、取消或主线程清理失败时保留所有权并在后续控制事件重试，旧资源未清完不安装新代；运行任务真实退出之前继续计工作载荷额度。磁盘历史观察数据保留供重开使用，不由关闭开关删除。
 
-资源预算、完整目标与首次兼容证据见[原审查记录](evidence/profile-extension/REVIEW.md)；1.0.42修复依据见[修复审查](evidence/profile-extension/repair/REVIEW.md)，本轮三组命令和返回码见[checks.json](evidence/profile-extension/repair/checks.json)。本地 SDK/API102/Compose 与 JVM 回归不代表 Android/R8 或真实微信验收，不能据此承诺零掉帧或内存收益。
+资源预算、完整目标与首次兼容证据见[原审查记录](evidence/profile-extension/REVIEW.md)；1.0.42修复依据见[修复审查](evidence/profile-extension/repair/REVIEW.md)，8.0.80头部 getter 故障与修复见[本轮审查](evidence/profile-extension/8080-getter-repair/REVIEW.md)，本地检查回执见[历史检查记录](evidence/profile-extension/repair/checks.json)。本地 SDK/API102/Compose 与 JVM 回归不代表 Android/R8 或真实微信验收，不能据此承诺零掉帧或内存收益。
 
 ## 集中实机验收
 

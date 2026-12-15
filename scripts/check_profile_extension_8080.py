@@ -70,6 +70,17 @@ for modern in (False, True):
                 text = text.replace(old, new)
             converted[name] = text
         fixtures = converted
+        # The 3220 APK declares the bound z3 -> contact.s -> lm.f2 chain;
+        # only lm.f2.a1() returns field_username. Do not carry the 3180 y3.b1()
+        # fixture through the package rename, or the wrong production lookup passes.
+        fixtures['lm/f2.java'] = '''package lm;
+        public class f2 {private final String field_username;
+        public f2(String value){field_username=value;}
+        public String a1(){return field_username;}}'''
+        fixtures['com/tencent/mm/contact/s.java'] = '''package com.tencent.mm.contact;
+        public class s extends lm.f2 {public s(String value){super(value);}}'''
+        fixtures['com/tencent/mm/storage/z3.java'] = '''package com.tencent.mm.storage;
+        public class z3 extends com.tencent.mm.contact.s {public z3(String value){super(value);}}'''
         for old, new in mapping.items():
             test = test.replace(old, new)
         header = 'com/tencent/mm/plugin/profile/ui/NormalProfileHeaderPreference.java'
@@ -93,7 +104,7 @@ for modern in (False, True):
         public class h2 implements gp3.c4 {public com.tencent.mm.storage.g9 Oj(){return new com.tencent.mm.storage.g9();}}'''
         fixtures['com/tencent/mm/storage/g9.java'] = '''package com.tencent.mm.storage;public class g9 {
         public String mb(String talker){return "message";}}'''
-        fixtures['zp0/j1.java'] = fixtures['zp0/j1.java'].replace('public static Object v(Class<?> key)', 'public static eq0.a v(Class<?> key)')
+        fixtures['zp0/j1.java'] = fixtures['zp0/j1.java'].replace('public static lp0.a v(Class<?> key)', 'public static eq0.a v(Class<?> key)')
     fixtures['com/nice/mm/runtime/ProfileExtensionChecks.java'] = test
     if manifest and not modern:
         fixtures['com/nice/mm/runtime/ProfileExtensionChecks.java'] = test.replace(', 3180)', ', com.nice.mm.runtime.host.versions.HostCapabilityManifest.environment(com.nice.mm.core.host.HostProfile.V8078_3180))')

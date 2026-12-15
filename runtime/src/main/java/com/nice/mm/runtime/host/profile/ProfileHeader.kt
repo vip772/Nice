@@ -37,7 +37,7 @@ internal class ProfileHeader(
         private val holderType = loader.loadClass(if (modern) "rz3.ab" else "qy3.ab")
         private val contact = HostReflection.findField(headerType, "K")
         private val group = HostReflection.findField(headerType, "M")
-        private val username = HostReflection.findMethod(contact.type, "b1")
+        private val username = HostReflection.findMethod(contact.type, if (modern) "a1" else "b1")
         private val owner = HostReflection.findField(holderType, "J")
         private val root = HostReflection.findField(holderType, "G")
         private val touch = HostReflection.findField(holderType, "I")
