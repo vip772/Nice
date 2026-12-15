@@ -2,6 +2,7 @@ package com.nice.mm.contacts
 
 import android.os.Bundle
 import android.os.ResultReceiver
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.runtime.config.ContactDirectoryProtocol as P
 import com.nice.mm.runtime.host.HostContactPage
 import java.io.DataOutputStream
@@ -318,7 +319,7 @@ private fun timeoutAndLateIdentity(cacheRoot: File) {
 }
 
 fun main() {
-    val host = HostContactPage(PaymentContact::class.java.classLoader)
+    val host = HostContactPage(PaymentContact::class.java.classLoader, HostProfile.V8078_3180)
     val root = kotlin.io.path.createTempDirectory("nice-notification-contacts-cache-").toFile()
     try {
         val contacts = controllerChecks(host, File(root, "controller"))

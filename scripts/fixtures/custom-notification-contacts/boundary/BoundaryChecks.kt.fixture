@@ -3,6 +3,7 @@ package com.nice.mm.contacts
 import android.os.Bundle
 import android.os.ResultReceiver
 import android.os.SystemClock
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.runtime.config.ContactDirectoryProtocol as Limits
 import com.nice.mm.runtime.config.CustomNotificationGroupMembersProtocol as MemberProtocol
 import com.nice.mm.core.feature.CustomNotificationSettings as S
@@ -81,7 +82,9 @@ private fun protocolAndDecode() {
     check(Limits.searchAliases("a".repeat(255) + "😀").single().length == 255)
     for (invalid in listOf("a\u0000b", "\uD800", "\uDC00")) {
         check(!Limits.validSearchAlias(invalid))
-        check(runCatching { Limits.searchAliases(invalid) }.isFailure)
+        // Optional native aliases are filtered before encoding. Invalid wire data is still rejected below.
+        check(Limits.searchAliases(invalid).isEmpty())
+        check(Limits.searchAliases("first", invalid, "last") == listOf("first", "last"))
     }
     check(runCatching { Limits.searchAliases("a", "b", "c", "d") }.isFailure)
     val valid = decode(response())
@@ -117,6 +120,7 @@ private fun protocolAndDecode() {
         putStringArrayList("avatars", ArrayList(ids.map { "a".repeat(4096) }))
         putStringArrayList(Limits.SEARCH_ALIASES, ArrayList(ids.flatMap { listOf("a", "b", "c") }))
         putStringArrayList(Limits.OFFICIALS, ArrayList(ids.map { "0" }))
+        putStringArrayList(Limits.LABEL_COUNTS, ArrayList(ids.map { "0" }))
     }
     check(decode(overflow).code == Limits.FAILED && decode(null).code == Limits.FAILED)
     check(decode(response(false), false).contacts.single().searchAliases.isEmpty())
@@ -126,13 +130,13 @@ private fun protocolAndDecode() {
     }, false).contacts.single().let { it.searchAliases.isEmpty() && !it.official })
     check(decode(response(), false).code == Limits.FAILED)
     check(decode(null, code = Limits.ACCOUNT_CHANGED).code == Limits.ACCOUNT_CHANGED)
-    println("INPUT decode: 17 malformed-v2 mutations + byte overflow/null/cross-version; official+three-slot padding; raw-ID/label unchanged")
+    println("INPUT decode: ${malformed.size} malformed-v${Limits.NOTIFICATION_VERSION} mutations + byte overflow/null/cross-version; optional alias filtering; official+three-slot padding; raw-ID/label unchanged")
 }
 
 private suspend fun hostContacts() {
     repeat(20) { round ->
         val db = database()
-        val host = HostContactPage(loader)
+        val host = HostContactPage(loader, HostProfile.V8078_3180)
         try {
             for (notification in listOf(false, true)) {
                 var requests = 0
@@ -177,13 +181,13 @@ private suspend fun hostContacts() {
     for (databaseChange in listOf(false, true)) {
         val db = database()
         db.switchContactAccount = !databaseChange; db.switchContactDatabase = databaseChange
-        HostContactPage(loader).use { host ->
+        HostContactPage(loader, HostProfile.V8078_3180).use { host ->
             check(await<DirectoryPage> { client(host).page("alice", "", it) }.code == Limits.ACCOUNT_CHANGED)
         }
     }
     val db = database()
     db.gateKind = "contacts"; db.entered = CountDownLatch(1); db.release = CountDownLatch(1)
-    val host = HostContactPage(loader)
+    val host = HostContactPage(loader, HostProfile.V8078_3180)
     val late = CompletableFuture<DirectoryPage>()
     try {
         client(host).page("alice", "") { late.complete(it) }

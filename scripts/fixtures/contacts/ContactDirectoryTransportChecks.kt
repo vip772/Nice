@@ -2,12 +2,15 @@ package com.nice.mm.contacts
 
 import android.os.Bundle
 import android.os.ResultReceiver
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.runtime.config.ContactDirectoryProtocol as Limits
 import com.nice.mm.runtime.host.HostContactPage
 import gp0.j1
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+
+private val loader = ContactDirectoryTransportChecks::class.java.classLoader
 
 private fun <T> await(start: ((T) -> Unit) -> Unit): T {
     val result = CompletableFuture<T>()
@@ -32,7 +35,7 @@ private fun request(reply: ResultReceiver, version: Int = Limits.VERSION, identi
 private fun checkPaging() {
     val db = j1.DB()
     j1.storage.f = db
-    val host = HostContactPage(ContactDirectoryTransportChecks::class.java.classLoader)
+    val host = HostContactPage(loader, HostProfile.V8078_3180)
     try {
         val client = transport(host)
         check(await<DirectoryIdentity>(client::identity) == DirectoryIdentity(Limits.OK, "alice"))
@@ -77,13 +80,34 @@ private fun checkPaging() {
     println("PASS transport: production UI codec + host page/directory, immediate reentrant next-page handoff, 300 rows/3 pages, byte/name budgets, empty/error distinction, account mismatch, null cursor, cursor closure")
 }
 
+private fun check8080Directory() {
+    // Both reflection shapes are visible. A missing 8080 storage must not fall back to 8078.
+    val legacy = j1.DB()
+    j1.storage.f = legacy
+    zp0.j1.storage = null
+    val wrapper = ai5.b0()
+    val db = wrapper.delegate.apply { account = "modern"; count = 1 }
+    HostContactPage(loader, HostProfile.V8080_3220).use { host ->
+        val client = transport(host)
+        check(await<DirectoryIdentity>(client::identity).code == Limits.FAILED)
+        zp0.j1.storage = zp0.b0().apply { f = wrapper }
+        check(await<DirectoryIdentity>(client::identity) == DirectoryIdentity(Limits.OK, "modern"))
+        val page = await<DirectoryPage> { client.page("modern", "", it) }
+        check(page.code == Limits.OK && page.account == "modern" && !page.more && page.next == "id00000")
+        check(page.contacts.single() == PaymentContact("id00000", "好友0", "https://example.invalid/0"))
+        check(db.queries == 1 && db.opened == db.closed && legacy.opened == 0)
+    }
+    zp0.j1.storage = null
+    println("PASS 8080 settings directory: unavailable storage fails without 8078 fallback; identity and ordinary page use 8080 only")
+}
+
 private fun checkRacesAndCapacity() {
     for (databaseChange in listOf(false, true)) {
         val db = j1.DB()
         j1.storage.f = db
         db.switchDuringPage = !databaseChange
         db.switchDatabaseDuringPage = databaseChange
-        val host = HostContactPage(ContactDirectoryTransportChecks::class.java.classLoader)
+        val host = HostContactPage(loader, HostProfile.V8078_3180)
         try {
             check(await<DirectoryPage> { transport(host).page("alice", "", it) }.code == Limits.ACCOUNT_CHANGED)
             check(db.opened == db.closed)
@@ -93,7 +117,7 @@ private fun checkRacesAndCapacity() {
     j1.storage.f = db
     db.entered = CountDownLatch(1)
     db.release = CountDownLatch(1)
-    val host = HostContactPage(ContactDirectoryTransportChecks::class.java.classLoader)
+    val host = HostContactPage(loader, HostProfile.V8078_3180)
     val client = transport(host)
     val first = CompletableFuture<DirectoryPage>()
     val queued = CompletableFuture<DirectoryPage>()
@@ -107,7 +131,7 @@ private fun checkRacesAndCapacity() {
         check(queued.get(5, TimeUnit.SECONDS).code == Limits.OK)
         check(db.opened == db.closed)
     } finally { db.release.countDown(); host.close() }
-    val malformed = HostContactPage(ContactDirectoryTransportChecks::class.java.classLoader)
+    val malformed = HostContactPage(loader, HostProfile.V8078_3180)
     try {
         val code = await<Int> { callback ->
             malformed.request(request(object : ResultReceiver(null) {
@@ -147,6 +171,7 @@ private object ContactDirectoryTransportChecks
 
 fun main() {
     checkPaging()
+    check8080Directory()
     checkRacesAndCapacity()
     checkDecode()
     println("JVM local Android receiver/database doubles; real Binder, Parcel serialization, host schema and device latency remain separate acceptance boundaries")

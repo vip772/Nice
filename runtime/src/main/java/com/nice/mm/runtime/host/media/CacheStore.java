@@ -32,15 +32,20 @@ final class CacheStore {
         Object database = directory.databaseIdentity();
         identity = new WeakReference<>(database);
         query = exact(database.getClass(), "B", Cursor.class, false, String.class, String[].class);
-        serviceKey = Class.forName("tn3.c4", false, loader);
+        boolean modern = switch (context.hostProfile()) {
+            case V8078_3180 -> false;
+            case V8080_3220 -> true;
+            default -> throw new UnsupportedOperationException("Cache profile unsupported");
+        };
+        serviceKey = Class.forName(modern ? "gp3.c4" : "tn3.c4", false, loader);
         Class<?> provider = Class.forName("com.tencent.mm.plugin.messenger.foundation.h2", false, loader);
-        Class<?> store = Class.forName("com.tencent.mm.storage.f9", false, loader);
-        Class<?> stored = Class.forName("com.tencent.mm.storage.e9", false, loader);
-        // f9.Za(String) resolves the native message table for a conversation.
-        service = exact(Class.forName("gp0.j1", false, loader), "v", Class.forName("lp0.a", false, loader), true, Class.class);
-        storage = exact(provider, "lj", store, false);
-        message = exact(store, "O3", stored, false, String.class, long.class);
-        table = exact(store, "Za", String.class, false, String.class);
+        Class<?> store = Class.forName(modern ? "com.tencent.mm.storage.g9" : "com.tencent.mm.storage.f9", false, loader);
+        Class<?> stored = Class.forName(modern ? "com.tencent.mm.storage.f9" : "com.tencent.mm.storage.e9", false, loader);
+        service = exact(Class.forName(modern ? "zp0.j1" : "gp0.j1", false, loader), "v", Class.forName(modern ? "eq0.a" : "lp0.a", false, loader), true, Class.class);
+        storage = exact(provider, modern ? "Oj" : "lj", store, false);
+        // 3220 O3 looks up msgSeq; U3 is the exact msgSvrId lookup.
+        message = exact(store, modern ? "U3" : "O3", stored, false, String.class, long.class);
+        table = exact(store, modern ? "mb" : "Za", String.class, false, String.class);
         resultType = Class.forName("com.tencent.mm.modelbase.q0", false, loader);
         storedResult = field(resultType, "a", stored);
         localId = field(stored, "field_msgId", long.class);

@@ -7,7 +7,7 @@ import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Identity of a rendered 3180 plus-menu row, not a script callback or a view owner. */
+/** Identity of a rendered 3180 or 3220 plus-menu row, not a script callback or a view owner. */
 public final class PlusMenuRowStamp {
     private static final int TAG = 0x7e0f4731;
     private final WeakReference<Object> helper, row;
@@ -22,8 +22,9 @@ public final class PlusMenuRowStamp {
     }
 
     public static void bind(View view, Object helper, Object row, Field positions, AtomicBoolean registered) {
+        // The actual owner may run after an observer that recorded only the row identity.
         if (view.getTag(TAG) instanceof PlusMenuRowStamp stamp && stamp.helper.get() == helper
-                && stamp.row.get() == row) return;
+                && stamp.row.get() == row && (registered == null || stamp.registered != null)) return;
         view.setTag(TAG, new PlusMenuRowStamp(helper, row, positions, registered));
     }
 

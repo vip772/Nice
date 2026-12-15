@@ -21,11 +21,12 @@ with tempfile.TemporaryDirectory(prefix='nice-scenes-') as tmp:
   p.write_text('package com.tencent.mm.plugin.luckymoney.model; public class '+name+' { public '+name+'('+parameters+'){throw new AssertionError("must not construct");} public void onGYNetEnd(int a,String b,org.json.JSONObject c){} }');sources.append(p)
  check=path/'SceneChecks.java';check.write_text('''import com.nice.mm.runtime.host.payment.PaymentSceneTypes;
 public class SceneChecks {public static void main(String[] args)throws Exception {
-var types=new PaymentSceneTypes(3180,SceneChecks.class.getClassLoader());
-if(types.receive().constructor().getParameterCount()!=7 || types.unionReceive().constructor().getParameterCount()!=6 || types.open().constructor().getParameterCount()!=10 || types.unionOpen().constructor().getParameterCount()!=10)throw new AssertionError();
+for(int version:new int[]{3180,3220}){var types=new PaymentSceneTypes(version,SceneChecks.class.getClassLoader());
+if(types.receive().constructor().getParameterCount()!=7 || types.unionReceive().constructor().getParameterCount()!=6 || types.open().constructor().getParameterCount()!=10 || types.unionOpen().constructor().getParameterCount()!=10)throw new AssertionError();}
 try{new PaymentSceneTypes(3179,SceneChecks.class.getClassLoader());throw new AssertionError();}catch(IllegalArgumentException expected){}
 System.out.println("PASS: scene metadata resolution and version rejection; signature-only doubles, no host invocation");}}''');sources.append(check)
  sources.append(root/'runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentSceneTypes.java')
+ sources.append(root/'core/src/main/java/com/nice/mm/core/host/versions/HostVersions.java')
  subprocess.run(['javac','--release','17','-d',tmp,*map(str,sources)],check=True)
  subprocess.run(['java','-cp',tmp,'SceneChecks'],check=True)
 print('PASS: all four active scene signatures match stored installed-APK DEX metadata, with no wish class double; APK SHA256 '+evidence['apk_sha256'])

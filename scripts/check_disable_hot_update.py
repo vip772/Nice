@@ -29,7 +29,9 @@ with tempfile.TemporaryDirectory(prefix='nice-hot-update-') as tmp:
     sources += [runtime / 'platform/HostRecoverySignals.java', runtime / 'config/ConfigConnectionReceiver.java']
     sources += list((runtime / 'host/dpi').glob('*.java')) + list((runtime / 'features/dpi').glob('*.java'))
     sources += list((runtime / 'features/hotupdate').glob('*.java'))
+    sources += list((runtime / 'host/hotupdate').glob('*.java'))
     sources += [ROOT / 'scripts/fixtures/dpi/DensityHooks.java', *list((ROOT / 'scripts/fixtures/hotupdate').glob('*.java'))]
     cp = ':'.join(map(str, [output, classes, *dependencies]))
     subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', tmp, *map(str, sources + doubles)], check=True)
     subprocess.run(['java', '-cp', cp, 'com.nice.mm.runtime.HotUpdateRuntimeChecks'], check=True, timeout=90)
+    subprocess.run(['java', '-cp', cp, 'com.nice.mm.runtime.HotUpdate8080Checks'], check=True, timeout=90)

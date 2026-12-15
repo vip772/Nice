@@ -47,14 +47,14 @@ public final class GameEmojiFeature implements AutoCloseable {
             boolean inactive;
             synchronized (this) {
                 inactive = closed || !context.isActive();
-                if (!inactive && pending != null) return null;
+                if (!inactive && pending != null) return host.deferredResult();
             }
             if (inactive || !ui.available()) return call.proceed();
             Pending created = null;
             synchronized (this) {
                 if (!closed && context.isActive()) {
                     // The original suppresses parallel game sends while one choice is outstanding.
-                    if (pending != null) return null;
+                    if (pending != null) return host.deferredResult();
                     Object[] args = new Object[call.argumentCount()];
                     for (int i = 0; i < args.length; i++) args[i] = call.argument(i);
                     created = new Pending(call.receiver(), args, type);
@@ -65,7 +65,7 @@ public final class GameEmojiFeature implements AutoCloseable {
             Pending request = created;
             if (!ui.show(type, value -> replay(request, value), () -> cancel(request), () -> replay(request, 0)))
                 replay(request, 0);
-            return null;
+            return host.deferredResult();
         }
         if (context.setting(GameEmojiSettings.FIXED_RESULT)) {
             try {
@@ -88,7 +88,7 @@ public final class GameEmojiFeature implements AutoCloseable {
         if (args == null || !context.isActive()) return;
         try {
             if (value != 0) host.apply(args[1], request.type, value);
-            if (context.isActive()) GameEmojiReplay.invoke(GameEmojiReplay.selected(args[1]), host.sender(), receiver, args);
+            if (context.isActive()) host.replay(GameEmojiReplay.selected(args[1]), receiver, args);
         } catch (Exception failure) { context.report(failure); }
     }
 

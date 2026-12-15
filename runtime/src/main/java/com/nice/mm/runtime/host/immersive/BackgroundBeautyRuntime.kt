@@ -363,8 +363,8 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         fun liveValues(): List<V> = values.values.mapNotNull { it.get() }
     }
 
-    private class HostState(val activity: Activity) {
-        val inputUnderlay = ChatInputMessageUnderlay()
+    private class HostState(val activity: Activity, contract: ImmersiveContract) {
+        val inputUnderlay = ChatInputMessageUnderlay(contract::resource)
         val surfaces = IdentityHashMap<View, SurfaceSnapshot>()
         val nativeImages = IdentityHashMap<ImageView, NativeImageSnapshot>()
         val loadedBitmaps =
@@ -735,7 +735,13 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         val homeClass =
             KavaReflector.loadClass("com.tencent.mm.ui.HomeUI", context.hostClassLoader())
         KavaReflector.declaredMethods(homeClass)
-            .filter { it.name in setOf("q", "w") && it.returnType == Void.TYPE }
+            .filter {
+                it.returnType == Void.TYPE &&
+                    (it.name == context.contract.homeColor &&
+                        it.parameterTypes.contentEquals(arrayOf(Integer.TYPE)) ||
+                     it.name == context.contract.homeTitle &&
+                        it.parameterTypes.contentEquals(arrayOf(java.lang.Boolean.TYPE)))
+            }
             .forEach { method ->
                 installed =
                     hookOnce(
@@ -849,18 +855,18 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
 
     /** 8.0.78 F0 posts v5: account status -> V1 -> preference visibility + notify. */
     private fun installDiscoverStatusBeforeDraw(): Boolean {
-        context.feature.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS)
+        context.feature.requireHostCapability(com.nice.mm.core.host.HostCapability.FOUR_PAGE_IMMERSIVE)
         val loader = context.hostClassLoader()
-        val taskClass = KavaReflector.loadClass("com.tencent.mm.ui.v5", loader) ?: return false
+        val taskClass = KavaReflector.loadClass("com.tencent.mm.ui.${context.contract.discoverTask}", loader) ?: return false
         if (!Runnable::class.java.isAssignableFrom(taskClass)) return false
         val ownerField =
             KavaReflector.declaredFields(taskClass).singleOrNull {
                 it.name == "d" && it.type.name == DISCOVER_FRAGMENT
             } ?: return false
         val scheduler =
-            KavaReflector.loadClass("com.tencent.mm.sdk.platformtools.x3", loader) ?: return false
+            KavaReflector.loadClass("com.tencent.mm.sdk.platformtools.${context.contract.scheduler}", loader) ?: return false
         val enqueue =
-            KavaReflector.findMethodRecursive(scheduler, "h", Runnable::class.java)?.takeIf {
+            KavaReflector.findMethodRecursive(scheduler, context.contract.enqueue, Runnable::class.java)?.takeIf {
                 java.lang.reflect.Modifier.isStatic(it.modifiers) && it.returnType == Void.TYPE
             } ?: return false
         return hookOnce(
@@ -884,7 +890,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     private fun installFragmentHooks(): Boolean {
         var installed = installDiscoverStatusBeforeDraw()
         KavaReflector.loadClass(ME_FRAGMENT, context.hostClassLoader())?.let { clazz ->
-            findWechatVerifiedMethod(clazz, "C0", Bundle::class.java)?.let { method ->
+            findWechatVerifiedMethod(clazz, context.contract.meCreate, Bundle::class.java)?.let { method ->
                 installed =
                     hookOnce(
                         "source-10",
@@ -920,7 +926,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         // 8.0.78 MainUI.B0 creates/recolors controller.g's og9 status mask.
         // It is a sibling of the fragment content, so preparePage cannot discover it.
         KavaReflector.loadClass(MAIN_FRAGMENT, context.hostClassLoader())?.let { clazz ->
-            findWechatVerifiedMethod(clazz, "B0")?.let { method ->
+            findWechatVerifiedMethod(clazz, context.contract.mainResume)?.let { method ->
                 installed =
                     hookOnce(
                         "source-11",
@@ -1109,7 +1115,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             .getOrDefault(true)
     }
     private fun invalidateWechatDesktop(owner: Any?) {
-        listOf("u", "v", "q").forEach { field ->
+        context.contract.desktopInvalidate.forEach { field ->
             (readNativeField(owner, field) as? View)?.invalidate()
         }
         val container = readNativeField(owner, "g") as? View
@@ -1150,7 +1156,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                         val scrollHost =
                             readNativeField(controller, "f") ?: return@firstOrNull false
                         val list =
-                            KavaReflector.findMethodRecursive(scrollHost.javaClass, "a")?.let {
+                            KavaReflector.findMethodRecursive(scrollHost.javaClass, context.contract.desktopList)?.let {
                                 runCatching { it.invoke(scrollHost) as? View }.getOrNull()
                             }
                         container.isAttachedToWindow && list?.parent === current
@@ -1178,7 +1184,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         )
             return
         val state = states[activity] ?: return
-        listOf("U1", "T1").forEach { field ->
+        context.contract.desktopChrome.forEach { field ->
             (readNativeField(owner, field) as? View)
                 ?.takeIf { findActivity(it) === activity }
                 ?.let { setTransparentSurface(state, it, BackgroundBeautySettings.Slot.WECHAT) }
@@ -1200,7 +1206,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     }
 
     private fun protectWechatGl(owner: Any?) {
-        val dynamic = readNativeField(owner, "q") as? ViewGroup ?: return
+        val dynamic = readNativeField(owner, context.contract.desktopDynamic) as? ViewGroup ?: return
         val activity = findActivity(dynamic) ?: return
         val protected = wechatHomepageBackdropEnabled(activity)
         for (index in 0 until dynamic.childCount) {
@@ -1336,7 +1342,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                 it.returnType == Boolean::class.javaPrimitiveType
             }
         wechatDesktopStateFields =
-            listOf("P", "x0", "I", "g").mapNotNull { name ->
+            context.contract.desktopFields.mapNotNull { name ->
                 KavaReflector.findDeclaredField(controllerClass, name)?.takeIf {
                     if (name == "g") View::class.java.isAssignableFrom(it.type)
                     else it.type == Boolean::class.javaPrimitiveType
@@ -1584,7 +1590,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         }
         val chatTabClass =
             KavaReflector.loadClass("com.tencent.mm.ui.NewChattingTabUI", context.hostClassLoader())
-        listOf("u" to emptyArray<Class<*>>(), "s" to arrayOf(Int::class.javaPrimitiveType!!))
+        listOf(context.contract.chatReturn to emptyArray<Class<*>>(), context.contract.chatVisibility to arrayOf(Int::class.javaPrimitiveType!!))
             .forEach { (name, types) ->
                 val method = findWechatVerifiedMethod(chatTabClass, name, *types)
                 if (method != null) {
@@ -1598,7 +1604,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                                     readNativeField(owner, "a") as? Activity ?: return@hookOnce
                                 val chatting =
                                     readNativeField(owner, "c") as? View ?: return@hookOnce
-                                if (name == "s" && param.args.firstOrNull() != View.VISIBLE)
+                                if (name == context.contract.chatVisibility && param.args.firstOrNull() != View.VISIBLE)
                                     return@hookOnce
                                 if (chatting.visibility == View.GONE) {
                                     activity.window.decorView.postOnAnimation {
@@ -1614,7 +1620,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                     installed = hooked || installed
                 }
             }
-        val endClass = KavaReflector.loadClass("com.tencent.mm.ui.uf", context.hostClassLoader())
+        val endClass = KavaReflector.loadClass("com.tencent.mm.ui.${context.contract.popEndClass}", context.hostClassLoader())
         findWechatVerifiedMethod(
                 endClass,
                 "onAnimationEnd",
@@ -1626,7 +1632,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                         "source-23",
                         method,
                         after = { param ->
-                            val chatUi = readNativeField(param.thisObject, "d")
+                            val chatUi = readNativeField(param.thisObject, context.contract.popEndOwner)
                             val chatView = readNativeField(chatUi, "c") as? View ?: return@hookOnce
                             if (chatView.visibility != View.GONE) return@hookOnce
                             val activity = findActivity(chatView) ?: return@hookOnce
@@ -2463,6 +2469,22 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
 
     private fun installRecyclerBinding(view: View) {
         installConversationEmptyFooterHooks(view)
+        if (context.contract.v8080 && hasClassName(view, "com.tencent.mm.ui.conversation.recycler.ConversationRecyclerView")) {
+            val loader = context.hostClassLoader()
+            val owner = Class.forName("ip5.o", false, loader)
+            val holder = Class.forName("qw5.s0", false, loader)
+            val item = Class.forName("qw5.c", false, loader)
+            val binding = owner.getDeclaredMethod("h", holder, item, Integer.TYPE, Integer.TYPE,
+                java.lang.Boolean.TYPE, java.util.List::class.java)
+            check(binding.returnType == Void.TYPE)
+            hookOnce("source-36", binding, after = { param ->
+                val boundHolder = param.args.firstOrNull() ?: return@hookOnce
+                val list = readNativeField(boundHolder, "m") as? View ?: return@hookOnce
+                if (!homeLists.containsKey(list)) return@hookOnce
+                val row = readNativeField(boundHolder, "itemView") as? View ?: return@hookOnce
+                dirtyBoundRows[row] = true
+            })
+        }
         KavaReflector.findMethodRecursive(
                 view.javaClass,
                 "dispatchTouchEvent",
@@ -3170,7 +3192,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     private fun ensureState(activity: Activity): HostState =
         synchronized(states) {
             states[activity]
-                ?: HostState(activity).also {
+                ?: HostState(activity, context.contract).also {
                     // The page owns its state. The runtime only keeps weak indices.
                     activity.window.decorView.setTag(0x7e0f4e31, it)
                     states[activity] = it
@@ -3387,7 +3409,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     }
 
     private fun isWechatDark(view: View): Boolean {
-        val clazz = KavaReflector.loadClass("com.tencent.mm.ui.gk", context.hostClassLoader())
+        val clazz = KavaReflector.loadClass("com.tencent.mm.ui.${context.contract.darkModeClass}", context.hostClassLoader())
         val method = KavaReflector.findMethodRecursive(clazz, "D")
         return (method?.let { KavaReflector.invoke(it, null) } as? Boolean)
             ?: ((view.resources.configuration.uiMode and
@@ -3947,7 +3969,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     // The control worker validates the build before installation; render callbacks only read
     // the generation's immutable capability snapshot and never touch package/DEX metadata.
     private fun hasChatChromeContract(): Boolean =
-        context.feature.supports(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS)
+        context.feature.supports(com.nice.mm.core.host.HostCapability.FOUR_PAGE_IMMERSIVE)
 
     private fun applyChatChromeRoot(state: HostState, root: View) {
         val layout =
@@ -4244,7 +4266,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         return when (slot) {
             BackgroundBeautySettings.Slot.WECHAT ->
                 hasClassName(view, "com.tencent.mm.ui.conversation.ConversationListView") ||
-                    hasClassName(view, "com.tencent.mm.ui.conversation.ConversationRecyclerView")
+                    hasClassName(view, if (context.contract.v8080) "com.tencent.mm.ui.conversation.recycler.ConversationRecyclerView" else "com.tencent.mm.ui.conversation.ConversationRecyclerView")
             BackgroundBeautySettings.Slot.CONTACTS ->
                 hasClassName(view, "com.tencent.mm.view.recyclerview.WxRecyclerView")
             BackgroundBeautySettings.Slot.DISCOVER,
@@ -5055,7 +5077,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     private fun resourceId(name: String): Int =
         resourceIds.getOrPut(name) {
             val host = context.hostContext()
-            host.resources.getIdentifier(name, "id", host.packageName)
+            host.resources.getIdentifier(context.contract.resource(name), "id", host.packageName)
         }
 
     private fun cloneDrawable(drawable: Drawable?, context: Context): Drawable? {

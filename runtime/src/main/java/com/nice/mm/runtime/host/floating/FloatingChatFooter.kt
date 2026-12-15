@@ -384,9 +384,9 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         state.panel = WeakReference(unique(footer) { targets.panel.isInstance(it) })
         // The fill belongs to bl8 in both modes; the below-panel outline still belongs to Footer.
         state.input = WeakReference(unique(footer) {
-            it.id == INPUT_CONTAINER_ID && it is LinearLayout
+            it.id == targets.contract.inputContainer && it is LinearLayout
         })
-        val editor = state.input.get()?.findViewById<View>(EDITOR_FILL_ID) as? LinearLayout
+        val editor = state.input.get()?.findViewById<View>(targets.contract.editorFill) as? LinearLayout
         val previousEditor = state.editor.get()
         if (editor !== previousEditor) {
             previousEditor?.let(mutations::release)
@@ -1102,8 +1102,6 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         const val PANEL_NONE = 0
         const val PANEL_SMILEY = 2
         const val PANEL_APP = 3
-        const val INPUT_CONTAINER_ID = 0x7f0a0f94 // t8 / bl8
-        const val EDITOR_FILL_ID = 0x7f0a1c39 // t8 / d9e, ChatFooter.C's N
         const val CARD_INPUT = 0
         const val CARD_APP = 1
         const val CARD_EMOJI = 2
@@ -1126,15 +1124,8 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
     }
 
     private class FooterTargets(context: FeatureContext, private val loader: ClassLoader) {
-        private val verifiedFastPaths = mapOf(
-            "refresh" to "Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->C1(I)V",
-            "switch" to "Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->s2(IZI)V",
-            "config" to "Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->Q(IZI)V",
-            "keyboard" to "Lcom/tencent/mm/pluginsdk/ui/chat/ChatFooter;->n2()V",
-            "scroll" to "Lcom/tencent/mm/pluginsdk/ui/chat/ChattingScrollLayout;->b(IZII)V",
-            "fullscreen" to "Lcom/tencent/mm/pluginsdk/ui/chat/b9;->v()V",
-            "drag" to "Llv5/f0;->b(III)V",
-        )
+        val contract = FloatingHostContract.forProfile(context.hostProfile())
+        private val verifiedFastPaths = contract.footerFastPaths
         private val dex: DexLocator = context.capability(HostDomains.DEX).get()
         fun type(name: String): Class<*> = Class.forName(name, false, loader)
         val footer = type(FOOTER)

@@ -12,7 +12,7 @@ import java.util.Objects;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Consumer;
 
-/** Reviewed AddMsg chain: two exact 3180 targets; independent payment, script and media observers. */
+/** Reviewed AddMsg chain: two exact targets per profile; independent payment, script and media observers. */
 final class SharedPaymentMessages {
     @FunctionalInterface
     interface Installer {
@@ -59,10 +59,12 @@ final class SharedPaymentMessages {
         String[] parameters = Arrays.stream(target.getParameterTypes()).map(Class::getName).toArray(String[]::new);
         return (target.getName().equals("b") && java.lang.reflect.Modifier.isStatic(target.getModifiers())
                 && target.getReturnType().getName().equals("com.tencent.mm.modelbase.q0")
-                && Arrays.equals(parameters, new String[]{"com.tencent.mm.modelbase.p0", "pc5.p35", "tn3.e5"}))
+                && (Arrays.equals(parameters, new String[]{"com.tencent.mm.modelbase.p0", "pc5.p35", "tn3.e5"})
+                    || Arrays.equals(parameters, new String[]{"com.tencent.mm.modelbase.p0", "gd5.e55", "gp3.e5"})))
             || (target.getName().equals("c") && !java.lang.reflect.Modifier.isStatic(target.getModifiers())
                 && target.getReturnType() == void.class
-                && Arrays.equals(parameters, new String[]{"pc5.k4", "java.lang.Object", "int", "pc5.p35", "tn3.e5"}));
+                && (Arrays.equals(parameters, new String[]{"pc5.k4", "java.lang.Object", "int", "pc5.p35", "tn3.e5"})
+                    || Arrays.equals(parameters, new String[]{"gd5.k4", "java.lang.Object", "int", "gd5.e55", "gp3.e5"})));
     }
 
     AutoCloseable subscribe(Executable method, String feature, FeatureInterceptor action) throws Exception {

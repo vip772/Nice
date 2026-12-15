@@ -5,7 +5,7 @@ import com.nice.mm.core.host.MethodDescriptor
 import com.nice.mm.runtime.host.HostEnvironment
 import java.lang.reflect.Method
 
-/** 3180-only exact declarations; no independent DEX bridge or cache lifetime. */
+/** Profile-selected exact declarations; no independent DEX bridge or cache lifetime. */
 internal class ForwardTargets(@Suppress("UNUSED_PARAMETER") context: com.nice.mm.core.feature.FeatureContext,
     private val loader: ClassLoader) {
     fun type(name: String): Class<*> = Class.forName(name, false, loader)

@@ -5,6 +5,8 @@ import android.app.Application;
 import android.content.ContentResolver;
 import android.os.Handler;
 import android.os.Looper;
+import com.nice.mm.core.feature.QuickSettingsSettings;
+import com.nice.mm.core.host.HostProfile;
 import java.util.List;
 import static com.nice.mm.runtime.DatabaseStartupChecks.check;
 
@@ -49,6 +51,7 @@ public final class ConfigurationStartupChecks {
             closed = true;
             DatabaseStartupChecks.close(runtime);
             check(app.listener == null && resolver.observer == null, "close unregisters runtime signals");
+            check(app.reconnect == null, "close retires the settings bridge");
         }
     }
 
@@ -180,14 +183,46 @@ public final class ConfigurationStartupChecks {
         }
     }
 
+    private static void settingsRecovery8080(int uid, boolean shortcut) throws Exception {
+        try (var c = new Case(uid)) {
+            c.app.profile = HostProfile.V8080_3220;
+            c.resolver.configuration = DatabaseStartupChecks.config(false, false);
+            if (!shortcut) c.resolver.configuration.put(QuickSettingsSettings.ENABLED.id(), false);
+            c.resolver.granted = true;
+            c.resolver.configFail = true;
+            c.start();
+            check(c.app.reconnect != null && c.app.settingsInstalls == 1, "cold provider leaves one native entry");
+            check(RuntimeFeatures.attempts(QuickSettingsSettings.ID) == 0, "no shortcut before the snapshot");
+            c.resolver.configFail = false;
+            var result = new java.util.concurrent.atomic.AtomicInteger(-1);
+            Looper.onMain(() -> c.app.reconnect.accept(new android.os.ResultReceiver(null) {
+                @Override protected void onReceiveResult(int code, android.os.Bundle data) { result.set(code); }
+            }));
+            c.flush();
+            var report = DatabaseStartupChecks.status(c.app);
+            check(result.get() == 0 && c.app.settingsInstalls == 1 && Handler.pending() == 0,
+                    "native reconnect loads configuration once without reinstalling the entry");
+            check((shortcut ? "ENABLED" : "DISABLED").equals(report.getString("feature.quick_settings"))
+                    && RuntimeFeatures.successes(QuickSettingsSettings.ID) == (shortcut ? 1 : 0), "saved shortcut independent of root");
+            check("UNSUPPORTED".equals(report.getString("feature.chat_toolbar")) && "部分功能未适配".equals(report.getString("state")),
+                    "legacy-only base request stays unsupported alongside a working settings bridge");
+            int snapshots = c.resolver.snapshots;
+            c.resume(); c.tick(100_000);
+            check(c.resolver.snapshots == snapshots && c.app.settingsInstalls == 1, "no idle reload or duplicate entry");
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         int rounds = Integer.parseInt(args[0]);
         for (int round = 0; round < rounds; round++) {
             int uid = round % 2 == 0 ? 10123 : 9910123;
             coldProvider(uid);
             transientGrant(uid);
+            settingsRecovery8080(uid, true);
+            settingsRecovery8080(uid, false);
         }
         System.out.println("PASS " + (rounds * 2) + " cold provider/grant rounds across distinct profile fixtures without a settings callback");
+        System.out.println("PASS " + (rounds * 2) + " 8080 cold settings reconnects with shortcut default-on and explicitly disabled");
         lateReplyAndClose(); hardDenialStops(); existingGrantFastPath(); permissionCheckFailure(); orderedCompletion();
         independentDependencyWindow();
         System.out.println("PASS bounded cold configuration recovery, one-shot grant/late disposal, ordered fallback and independent database wait window");

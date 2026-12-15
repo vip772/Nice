@@ -12,9 +12,12 @@ import android.view.ViewGroup
 import android.widget.TextView
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.FeatureInvocation
+import com.nice.mm.core.host.HostCapability
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.feature.MessageBubbleSettings as S
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.runtime.host.HostEnvironment
+import com.nice.mm.runtime.host.chat.ChatBindingContract
 import com.nice.mm.runtime.host.message.KavaReflector
 import com.nice.mm.runtime.host.message.MessageTargets
 import com.nice.mm.runtime.host.message.MessageConcurrentMap
@@ -41,6 +44,8 @@ internal class MessageBubbleRuntime private constructor(
     @Volatile private var closed = false
     @Volatile private var cleaned = false
     private fun active() = !closed && context.isActive()
+    private val bindingContract = if (context.hostProfile() == HostProfile.V8080_3220)
+        ChatBindingContract(application.classLoader) else null
     private val states = BubbleWeakMap<View, OriginalState>(512)
     private val rows = BubbleWeakMap<View, List<WeakReference<View>>>(256)
     private val rootHolders = BubbleWeakMap<View, WeakReference<Any>>(256)
@@ -551,6 +556,7 @@ internal class MessageBubbleRuntime private constructor(
     }
     private fun resolveNativeMessageFromArgs(args: Array<Any?>?): Any? {
         args ?: return null
+        bindingContract?.let { return it.message(args.getOrNull(1)) }
         for (index in 1 until args.size) {
             resolveNativeMessage(args[index])?.let { return it }
         }
@@ -640,6 +646,7 @@ internal class MessageBubbleRuntime private constructor(
         }
     }
     private fun findRootView(holder: Any): View? {
+        bindingContract?.let { return if (it.itemView.declaringClass.isInstance(holder)) it.itemView.get(holder) as? View else null }
         return KavaReflector.readField(findRootField(holder.javaClass), holder) as? View
     }
     private fun findRootField(clazz: Class<*>): Field? {
@@ -842,6 +849,7 @@ internal class MessageBubbleRuntime private constructor(
     companion object {
         @JvmStatic fun install(context: FeatureContext, application: Application) {
             HostEnvironment.requireWorker()
+            context.requireHostCapability(HostCapability.MESSAGE_BUBBLE)
             val images = BubbleImageOwner.open(context, application)
             val resources = BubbleResources(context)
             context.own(resources)

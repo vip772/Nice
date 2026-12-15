@@ -6,6 +6,7 @@ import android.os.Looper
 import android.widget.TextView
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.GroupNicknameWidthSettings as S
+import com.nice.mm.core.host.HostCapability
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.runtime.host.HostEnvironment
 import java.util.WeakHashMap
@@ -42,7 +43,7 @@ internal class GroupNicknameWidthRuntime private constructor(
 
     private fun start(application: Application) {
         HostEnvironment.requireWorker()
-        val resolved = GroupNicknameWidthContract(application.classLoader)
+        val resolved = GroupNicknameWidthContract(application.classLoader, feature.hostProfile())
         feature.modify(resolved.binder) { call ->
             val result = call.proceed()
             if (active() && Looper.myLooper() == Looper.getMainLooper()) {
@@ -185,6 +186,7 @@ internal class GroupNicknameWidthRuntime private constructor(
         @JvmStatic
         fun install(feature: FeatureContext, application: Application) {
             HostEnvironment.requireWorker()
+            feature.requireHostCapability(HostCapability.GROUP_NICKNAME_WIDTH)
             check(activeOwner == null) { "Previous group nickname width cleanup remains owned" }
             val owner = GroupNicknameWidthRuntime(feature)
             activeOwner = owner

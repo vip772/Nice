@@ -2,6 +2,7 @@ package com.nice.mm.runtime.host.media;
 
 import android.content.ContentValues;
 import com.nice.mm.core.host.HostReflection;
+import com.nice.mm.core.host.HostProfile;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -9,7 +10,7 @@ import java.lang.reflect.Proxy;
 import java.io.StringReader;
 import org.xmlpull.v1.XmlPullParser;
 
-/** Exact 3180 native downloads; does not download bytes or keep host scenes/records itself. */
+/** Exact profile-bound native downloads; no host scenes or records are retained here. */
 final class NativeMediaCache {
     private final CacheStore store;
     private final Constructor<?> image, file;
@@ -18,23 +19,31 @@ final class NativeMediaCache {
     private final Object callback;
 
     NativeMediaCache(CacheStore store, ClassLoader loader) throws Exception {
+        this(store, loader, HostProfile.V8078_3180);
+    }
+    NativeMediaCache(CacheStore store, ClassLoader loader, HostProfile profile) throws Exception {
         this.store = store;
+        boolean modern = switch (profile) {
+            case V8078_3180 -> false;
+            case V8080_3220 -> true;
+            default -> throw new UnsupportedOperationException("Native cache profile unsupported");
+        };
         Class<?> callbackType = Class.forName("com.tencent.mm.modelbase.v0", false, loader);
         if (!callbackType.isInterface()) throw new NoSuchMethodException("Cache callback type");
-        image = Class.forName("l51.t0", false, loader).getDeclaredConstructor(long.class, long.class, String.class, int.class, callbackType, int.class);
-        file = Class.forName("k04.l0", false, loader).getDeclaredConstructor(long.class, String.class, String.class, callbackType);
+        image = Class.forName(modern ? "g61.s0" : "l51.t0", false, loader).getDeclaredConstructor(long.class, long.class, String.class, int.class, callbackType, int.class);
+        file = Class.forName(modern ? "l14.l0" : "k04.l0", false, loader).getDeclaredConstructor(long.class, String.class, String.class, callbackType);
         image.setAccessible(true); file.setAccessible(true);
-        Class<?> request = Class.forName("com.tencent.mm.modelbase.m1", false, loader);
+        Class<?> request = Class.forName(modern ? "com.tencent.mm.modelbase.n1" : "com.tencent.mm.modelbase.m1", false, loader);
         if (!request.isAssignableFrom(image.getDeclaringClass()) || !request.isAssignableFrom(file.getDeclaringClass()))
             throw new NoSuchMethodException("Cache scene inheritance");
-        init = CacheStore.exact(Class.forName("com.tencent.mm.pluginsdk.model.app.k0", false, loader), "s", String.class, true, long.class, String.class, String.class, String.class);
+        init = CacheStore.exact(Class.forName("com.tencent.mm.pluginsdk.model.app.k0", false, loader), modern ? "u" : "s", String.class, true, long.class, String.class, String.class, String.class);
         length = CacheStore.exact(Class.forName("com.tencent.mm.vfs.z6", false, loader), "l", long.class, true, String.class);
-        Class<?> logic = Class.forName("s61.d3", false, loader), info = Class.forName("s61.v2", false, loader);
+        Class<?> logic = Class.forName(modern ? "n71.b2" : "s61.d3", false, loader), info = Class.forName(modern ? "n71.u1" : "s61.v2", false, loader);
         videoInfo = CacheStore.exact(logic, "h", info, true, String.class);
         videoValues = CacheStore.exact(info, "b", ContentValues.class, false);
-        downloadVideo = CacheStore.exact(logic, "K", int.class, true, String.class);
-        Class<?> queueType = Class.forName("com.tencent.mm.modelbase.r1", false, loader);
-        queue = CacheStore.exact(Class.forName("gp0.j1", false, loader), "e", queueType, true);
+        downloadVideo = CacheStore.exact(logic, modern ? "F" : "K", int.class, true, String.class);
+        Class<?> queueType = Class.forName(modern ? "com.tencent.mm.modelbase.s1" : "com.tencent.mm.modelbase.r1", false, loader);
+        queue = CacheStore.exact(Class.forName(modern ? "zp0.j1" : "gp0.j1", false, loader), "e", queueType, true);
         send = CacheStore.exact(queueType, "h", boolean.class, false, request, int.class);
         Class<?> record = Class.forName("com.tencent.mm.pluginsdk.model.app.d", false, loader);
         attachment = CacheStore.field(file.getDeclaringClass(), "g", record);

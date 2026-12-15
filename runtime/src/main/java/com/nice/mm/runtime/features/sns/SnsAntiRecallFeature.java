@@ -20,6 +20,7 @@ public final class SnsAntiRecallFeature {
     private static final String[] BACKENDS = {"com.tencent.wcdb.database.SQLiteDatabase",
             "com.tencent.wcdb.compat.SQLiteDatabase", "android.database.sqlite.SQLiteDatabase"};
     private final FeatureContext context;
+    private final boolean current;
     private final boolean moments, comments;
     private final String momentMark, commentMark;
     private final SnsSnapshotCodec codec;
@@ -40,6 +41,11 @@ public final class SnsAntiRecallFeature {
 
     private SnsAntiRecallFeature(FeatureContext context, ClassLoader loader) throws Exception {
         this.context = context;
+        current = switch (context.hostProfile()) {
+            case V8078_3180 -> false;
+            case V8080_3220 -> true;
+            default -> throw new UnsupportedOperationException("SNS recall profile unsupported");
+        };
         moments = context.setting(SnsAntiRecallSettings.ENABLED);
         comments = context.setting(SnsAntiRecallSettings.COMMENT_ENABLED);
         momentMark = SnsAntiRecallSettings.normalizeMarkText(context.setting(SnsAntiRecallSettings.CUSTOM_MARK_ENABLED)
@@ -57,6 +63,7 @@ public final class SnsAntiRecallFeature {
         install(context, application.getClassLoader());
     }
     public static void install(FeatureContext context, ClassLoader loader) throws Exception {
+        context.requireHostCapability(com.nice.mm.core.host.HostCapability.SNS_ANTI_RECALL);
         SnsAntiRecallFeature feature = new SnsAntiRecallFeature(context, loader);
         if (!feature.moments) {
             feature.start(loader);
@@ -64,10 +71,10 @@ public final class SnsAntiRecallFeature {
         }
         // p4.Jj and account-dependent adapters throw b41.c before native account initialization.
         // Waiting must reach the registry so its bounded startup retries can install the full chain.
-        Method ready = HostReflection.findMethod(Class.forName("gp0.j1", false, loader), "a");
+        Method ready = HostReflection.findMethod(Class.forName(feature.current ? "zp0.j1" : "gp0.j1", false, loader), "a");
         if (ready.getReturnType() != boolean.class || !Modifier.isStatic(ready.getModifiers()))
             throw new NoSuchMethodException("SNS account readiness");
-        Class<?> notReady = Class.forName("b41.c", false, loader);
+        Class<?> notReady = Class.forName(feature.current ? "w41.c" : "b41.c", false, loader);
         if (!RuntimeException.class.isAssignableFrom(notReady))
             throw new NoSuchMethodException("SNS account-not-ready contract");
         try {
@@ -117,7 +124,7 @@ public final class SnsAntiRecallFeature {
             installDatabase(loader, posts);
             if (context.setting(SnsAntiRecallSettings.FORCE_LEGACY_PROFILE)) {
                 // Both anchors and this exact descriptor verified in the official 3180 DEX.
-                Method legacy = exact(Class.forName("hi4.b", false, loader), "c", boolean.class);
+                Method legacy = exact(Class.forName(current ? "aj4.b" : "hi4.b", false, loader), "c", boolean.class);
                 context.modify(legacy, call -> false);
             }
         }
@@ -129,13 +136,13 @@ public final class SnsAntiRecallFeature {
     private SnsDeletedPosts installPostSignal(ClassLoader loader) throws Exception {
         SnsDeletedPosts posts = new SnsDeletedPosts(context, loader, momentMark);
         installRefreshChecks(loader, posts);
-        Class<?> action = Class.forName("pc5.af6", false, loader);
-        Class<?> bundle = Class.forName("pc5.bf6", false, loader);
+        Class<?> action = Class.forName(current ? "gd5.sf6" : "pc5.af6", false, loader);
+        Class<?> bundle = Class.forName(current ? "gd5.tf6" : "pc5.bf6", false, loader);
         Field current = typedField(bundle, "f", action);
         Field actionType = typedField(action, "h", int.class);
         Method incoming = exact(Class.forName("com.tencent.mm.plugin.sns.model.f3", false, loader), "R", boolean.class,
                 bundle, action, long.class, long.class, String.class,
-                Class.forName("com.tencent.mm.sdk.platformtools.q3", false, loader));
+                Class.forName(this.current ? "com.tencent.mm.sdk.platformtools.n3" : "com.tencent.mm.sdk.platformtools.q3", false, loader));
         Field delayed = HostReflection.findField(Class.forName(
                 "com.tencent.mm.plugin.sns.ui.improve.component.data.ImproveDataUIC", false, loader), "u");
         if (delayed.getType() != java.util.ArrayList.class || !Modifier.isStatic(delayed.getModifiers()))
@@ -187,7 +194,7 @@ public final class SnsAntiRecallFeature {
         // The verified native write boundary includes conversion, p2 persistence and bookkeeping.
         // Observe its real success result rather than treating removeSourceFlag as a completed write.
         Method persist = exact(Class.forName("com.tencent.mm.plugin.sns.storage.f2", false, loader),
-                "Y4", boolean.class, long.class, info);
+                current ? "A5" : "Y4", boolean.class, long.class, info);
         context.modify(persist, call -> {
             Object row = call.argument(1);
             long id = ((Number) call.argument(0)).longValue();
@@ -235,13 +242,13 @@ public final class SnsAntiRecallFeature {
     }
 
     private void installCommentSignals(ClassLoader loader) throws Exception {
-        Class<?> action = Class.forName("pc5.af6", false, loader);
-        Class<?> bundle = Class.forName("pc5.bf6", false, loader);
+        Class<?> action = Class.forName(current ? "gd5.sf6" : "pc5.af6", false, loader);
+        Class<?> bundle = Class.forName(current ? "gd5.tf6" : "pc5.bf6", false, loader);
         Field current = typedField(bundle, "f", action);
         Field actionType = typedField(action, "h", int.class), commentId = typedField(action, "p", int.class);
         Class<?> sync = Class.forName("com.tencent.mm.plugin.sns.model.f3", false, loader);
         Method incoming = exact(sync, "L", boolean.class, bundle, action, long.class, long.class,
-                String.class, Class.forName("com.tencent.mm.sdk.platformtools.q3", false, loader));
+                String.class, Class.forName(this.current ? "com.tencent.mm.sdk.platformtools.n3" : "com.tencent.mm.sdk.platformtools.q3", false, loader));
         context.modify(incoming, call -> {
             Object value = call.argument(0) == null ? null : current.get(call.argument(0));
             long id = ((Number) call.argument(2)).longValue();
@@ -250,7 +257,7 @@ public final class SnsAntiRecallFeature {
             return inDeletion(new SnsSnapshotCodec.Deletion(id, comment), call);
         });
         Class<?> scene = Class.forName("com.tencent.mm.plugin.sns.model.r2", false, loader);
-        Class<?> node = Class.forName("pc5.uf6", false, loader);
+        Class<?> node = Class.forName(this.current ? "gd5.mg6" : "pc5.uf6", false, loader);
         Field operation = typedField(scene, "f", int.class), post = typedField(scene, "g", long.class);
         Field target = typedField(scene, "i", node), targetId = typedField(node, "m", int.class);
         Method response = exact(scene, "onGYNetEnd", void.class, int.class, int.class, int.class,

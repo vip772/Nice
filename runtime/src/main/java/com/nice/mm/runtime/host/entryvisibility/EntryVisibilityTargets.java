@@ -6,13 +6,14 @@ import android.os.Bundle;
 import android.util.AttributeSet;
 import android.view.View;
 import com.nice.mm.core.host.HostReflection;
+import com.nice.mm.core.host.HostProfile;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.Map;
 import java.util.Set;
 
-/** Exact 8.0.78 declarations from the source port; resolved once on the installer worker. */
+/** Exact per-build declarations, resolved once on the installer worker. */
 final class EntryVisibilityTargets {
     static final String ME = "com.tencent.mm.ui.MoreTabUI";
     static final String FOOTER = "com.tencent.mm.pluginsdk.ui.chat.ChatFooter";
@@ -22,12 +23,18 @@ final class EntryVisibilityTargets {
     volatile Voice voice;
     volatile Computer computer;
     private final ClassLoader loader;
+    private final boolean v8080;
 
-    EntryVisibilityTargets(ClassLoader loader) { this.loader = loader; }
+    EntryVisibilityTargets(ClassLoader loader, HostProfile profile) {
+        if (profile != HostProfile.V8078_3180 && profile != HostProfile.V8080_3220)
+            throw new IllegalStateException("Hidden entries host profile unavailable");
+        this.loader = loader;
+        v8080 = profile == HostProfile.V8080_3220;
+    }
     void resolve(boolean meEnabled, boolean voiceEnabled, boolean computerEnabled) throws Exception {
         if (meEnabled && me == null) me = new Me(loader);
-        if (voiceEnabled && voice == null) voice = new Voice(loader);
-        if (computerEnabled && computer == null) computer = new Computer(loader);
+        if (voiceEnabled && voice == null) voice = new Voice(loader, v8080);
+        if (computerEnabled && computer == null) computer = new Computer(loader, v8080);
     }
 
     static final class Me {
@@ -60,14 +67,17 @@ final class EntryVisibilityTargets {
     static final class Voice {
         final Class<?> footer, speech;
         final Method initialize, attached, status, window;
-        Voice(ClassLoader loader) throws Exception {
+        final int rightVoiceId;
+        Voice(ClassLoader loader, boolean v8080) throws Exception {
             footer = type(loader, FOOTER);
             speech = type(loader, SPEECH);
             require(View.class.isAssignableFrom(footer) && View.class.isAssignableFrom(speech));
-            initialize = method(footer, "Z0", void.class, Context.class, AttributeSet.class);
+            initialize = method(footer, v8080 ? "U0" : "Z0", void.class, Context.class, AttributeSet.class);
             attached = method(footer, "onAttachedToWindow", void.class);
-            status = method(speech, "c", void.class, int.class);
+            status = v8080 ? method(speech, "c", void.class, int.class, int.class)
+                    : method(speech, "c", void.class, int.class);
             window = method(speech, "onWindowVisibilityChanged", void.class, int.class);
+            rightVoiceId = v8080 ? 0x7f0a6372 : RIGHT_VOICE_ID;
         }
     }
 
@@ -76,7 +86,8 @@ final class EntryVisibilityTargets {
         final Method refresh, visibility, resume, rebuild;
         final Field icon, helper;
         final Field[] rows;
-        Computer(ClassLoader loader) throws Exception {
+        final int normalIcon, lockedIcon;
+        Computer(ClassLoader loader, boolean v8080) throws Exception {
             banner = type(loader, "com.tencent.mm.ui.conversation.banner.l0");
             refresh = method(banner, "i", boolean.class);
             visibility = method(banner, "k", void.class, int.class);
@@ -84,9 +95,14 @@ final class EntryVisibilityTargets {
             rows = new Field[] {viewField(banner, "n"), viewField(banner, "f"), viewField(banner, "h")};
             main = type(loader, "com.tencent.mm.ui.conversation.MainUI");
             resume = method(main, "onResume", void.class);
-            helper = HostReflection.findField(main, "x");
+            helper = HostReflection.findField(main, v8080 ? "w" : "x");
             require(!Modifier.isStatic(helper.getModifiers()));
             rebuild = method(helper.getType(), "h", void.class);
+            normalIcon = v8080 ? 0x7f110295 : 0x7f11028b;
+            lockedIcon = v8080 ? 0x7f110293 : 0x7f110289;
+        }
+        boolean computerIcon(Object tag) {
+            return Integer.valueOf(normalIcon).equals(tag) || Integer.valueOf(lockedIcon).equals(tag);
         }
     }
 
@@ -106,8 +122,5 @@ final class EntryVisibilityTargets {
     }
     private static void require(boolean condition) {
         if (!condition) throw new IllegalStateException("Hidden entries native declaration mismatch");
-    }
-    static boolean computerIcon(Object tag) {
-        return Integer.valueOf(0x7f11028b).equals(tag) || Integer.valueOf(0x7f110289).equals(tag);
     }
 }

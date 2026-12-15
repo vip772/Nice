@@ -17,6 +17,7 @@ import android.widget.ImageView;
 import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.feature.QuickTerminateSettings;
 import com.nice.mm.core.feature.QuickSettingsSettings;
+import com.nice.mm.core.host.HostCapability;
 import com.nice.mm.runtime.entry.SettingsEntry;
 import com.nice.mm.runtime.PlusMenuRowStamp;
 import com.nice.mm.core.lifecycle.DeferredCleanup;
@@ -32,7 +33,7 @@ import java.util.Map;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Exact 3180 adapter for the independent termination and settings actions. Only owned rows may change. */
+/** Reviewed plus-menu adapter for independent actions. Only owned rows may change. */
 public final class QuickTerminateMenu implements DeferredCleanup {
     private enum Action {
         TERMINATE(-0x4e494345, QuickTerminateSettings.TITLE, android.R.drawable.ic_lock_power_off),
@@ -44,8 +45,8 @@ public final class QuickTerminateMenu implements DeferredCleanup {
     }
     private static final int MAX_MENUS = 4;
     private static final int MAX_ITEMS = 32;
-    // Exact icon ID in the verified 3180 rg.getView layout; no row traversal or view retention.
-    private static final int ICON_VIEW_ID = 0x7f0a38f8;
+    // Exact icon ID in each verified native plus-menu row layout.
+    private final int iconViewId;
     private static final ColorStateList WHITE_ICON = ColorStateList.valueOf(Color.WHITE);
     // One queued or running main-thread detach across generations; no worker or polling.
     private static final ResourceBudget CLEANUP = new ResourceBudget(Map.of(
@@ -58,8 +59,9 @@ public final class QuickTerminateMenu implements DeferredCleanup {
     private final Method dismiss;
     private final KeyedCallbacks cleanup;
     private final AtomicBoolean reported = new AtomicBoolean();
+    private final AtomicBoolean ready = new AtomicBoolean();
     private final ArrayList<Menu> menus = new ArrayList<>(MAX_MENUS);
-    private volatile boolean ready, closed, detached;
+    private volatile boolean detached;
 
     private static final class Menu {
         final WeakReference<Object> helper;
@@ -73,11 +75,18 @@ public final class QuickTerminateMenu implements DeferredCleanup {
     private QuickTerminateMenu(FeatureContext context, ClassLoader loader, Action action) throws Exception {
         this.context = context;
         this.action = action;
-        helperType = Class.forName("com.tencent.mm.ui.wg", false, loader);
-        Class<?> base = Class.forName("com.tencent.mm.ui.tools.hd", false, loader);
-        Class<?> item = Class.forName("com.tencent.mm.ui.ug", false, loader);
-        wrapperType = Class.forName("com.tencent.mm.ui.tg", false, loader);
-        Class<?> adapterType = Class.forName("com.tencent.mm.ui.rg", false, loader);
+        if (action == Action.SETTINGS) context.requireHostCapability(HostCapability.SETTINGS_ENTRY);
+        boolean current = switch (context.requireHostCapability(HostCapability.QUICK_TERMINATE_MENU)) {
+            case V8078_3180 -> false;
+            case V8080_3220 -> true;
+            default -> throw new UnsupportedOperationException("Plus-menu adapter unavailable");
+        };
+        helperType = Class.forName(current ? "com.tencent.mm.ui.zg" : "com.tencent.mm.ui.wg", false, loader);
+        Class<?> base = Class.forName(current ? "com.tencent.mm.ui.tools.kd" : "com.tencent.mm.ui.tools.hd", false, loader);
+        Class<?> item = Class.forName(current ? "com.tencent.mm.ui.xg" : "com.tencent.mm.ui.ug", false, loader);
+        wrapperType = Class.forName(current ? "com.tencent.mm.ui.wg" : "com.tencent.mm.ui.tg", false, loader);
+        Class<?> adapterType = Class.forName(current ? "com.tencent.mm.ui.ug" : "com.tencent.mm.ui.rg", false, loader);
+        iconViewId = current ? 0x7f0a3896 : 0x7f0a38f8;
         if (helperType.getSuperclass() != base || !BaseAdapter.class.isAssignableFrom(adapterType))
             throw new NoSuchMethodException("Unsupported plus-menu hierarchy");
         items = field(helperType, "s", SparseArray.class);
@@ -122,8 +131,10 @@ public final class QuickTerminateMenu implements DeferredCleanup {
         context.modify(click, call -> {
             boolean owned = false;
             if (menu.activeOnMain()) {
-                try { owned = menu.isOwned(call.receiver(), (Integer) call.argument(2)); }
-                catch (Exception failure) { menu.report(failure); }
+                try {
+                    Object helper = call.receiver();
+                    owned = menu.ownedRow(helper, menu.items(helper), (Integer) call.argument(2)) != null;
+                } catch (Exception failure) { menu.report(failure); }
             }
             if (!owned) return call.proceed();
             // The row belongs to this generation. Never dispatch its private ID into host actions.
@@ -146,16 +157,23 @@ public final class QuickTerminateMenu implements DeferredCleanup {
                 Object helper = menu.adapterHelper.get(call.receiver());
                 if (helper != null && menu.adapter.get(helper) == call.receiver()) {
                     int position = (Integer) call.argument(0);
-                    PlusMenuRowStamp.refresh(row, helper, menu.items(helper), position, menu.items);
-                    if (menu.isOwned(helper, position)) menu.tintIcon(row);
+                    SparseArray<Object> rows = menu.items(helper);
+                    Object owned = menu.ownedRow(helper, rows, position);
+                    if (owned == null) {
+                        PlusMenuRowStamp.refresh(row, helper, rows, position, menu.items);
+                    } else {
+                        // A retired view must not select a sibling moved into its position on detach.
+                        PlusMenuRowStamp.bind(row, helper, owned, menu.items, menu.ready);
+                        menu.tintIcon(row);
+                    }
                 }
             } catch (Exception failure) { menu.report(failure); }
         });
-        menu.ready = context.isActive();
+        menu.ready.set(context.isActive());
     }
 
     private void tintIcon(View row) {
-        if (!(row.findViewById(ICON_VIEW_ID) instanceof ImageView icon)) return;
+        if (!(row.findViewById(iconViewId) instanceof ImageView icon)) return;
         Drawable drawable = action == Action.SETTINGS
                 ? new CircledNDrawable(icon.getResources().getDisplayMetrics().density) : icon.getDrawable();
         if (drawable == null) return;
@@ -181,7 +199,7 @@ public final class QuickTerminateMenu implements DeferredCleanup {
         value.setAccessible(true); return value;
     }
     private boolean activeOnMain() {
-        return ready && !closed && context.isActive() && Looper.myLooper() == Looper.getMainLooper();
+        return ready.get() && context.isActive() && Looper.myLooper() == Looper.getMainLooper();
     }
     private void report(Exception failure) { if (reported.compareAndSet(false, true)) context.report(failure); }
 
@@ -231,14 +249,12 @@ public final class QuickTerminateMenu implements DeferredCleanup {
         for (int index = 0; index < count; index++) if (items.valueAt(index) == row) return true;
         return false;
     }
-    private boolean isOwned(Object helper, int position) throws Exception {
-        if (position < 0 || position >= MAX_ITEMS) return false;
-        SparseArray<Object> current = items(helper);
-        if (current == null) return false;
+    private Object ownedRow(Object helper, SparseArray<Object> current, int position) throws Exception {
+        if (current == null || position < 0 || position >= MAX_ITEMS) return null;
         Object row = current.get(position);
         for (Menu menu : menus) if (menu.helper.get() == helper && menu.row == row)
-            return wrapperType.isInstance(row) && itemId.getInt(wrappedItem.get(row)) == action.id;
-        return false;
+            return wrapperType.isInstance(row) && itemId.getInt(wrappedItem.get(row)) == action.id ? row : null;
+        return null;
     }
 
     private void removeRow(Menu menu) throws Exception {
@@ -280,7 +296,7 @@ public final class QuickTerminateMenu implements DeferredCleanup {
         detached = complete;
     }
     @Override public void close() {
-        closed = true;
+        ready.set(false);
         if (detached || cleanup.outstandingCount() != 0) return;
         if (Looper.myLooper() == Looper.getMainLooper()) detach();
         else if (!cleanup.post("plus-menu-detach", 0, this::detach))

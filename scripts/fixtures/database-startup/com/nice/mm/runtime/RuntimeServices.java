@@ -4,6 +4,7 @@ import com.nice.mm.core.feature.*;
 import com.nice.mm.core.host.*;
 import com.nice.mm.core.lifecycle.*;
 import com.nice.mm.runtime.host.HostDirectory;
+import com.nice.mm.runtime.host.versions.HostCapabilityManifest;
 import java.lang.reflect.Executable;
 import java.util.function.Consumer;
 
@@ -30,7 +31,11 @@ public final class RuntimeServices implements FeatureResources, AutoCloseable {
             if (blockDirtyCleanup) throw new IllegalStateException("cleanup fixture");
         }
     }
-    public void initializeHost(android.app.Application application) {}
+    private HostProfile profile = HostProfile.UNKNOWN;
+    public void initializeHost(android.app.Application application) { profile = application.profile; }
+    public FeatureEnvironment hostEnvironment() { return HostCapabilityManifest.environment(profile); }
+    public boolean hostCurrent() { return profile.recognized(); }
+    public long hostVersion() { return profile.versionCode(); }
     public void setRecovery(Runnable action) { recovery = action; }
     public void requestReinstallation(String feature) { recovery.run(); }
     public <T extends AutoCloseable> CapabilityLease<T> capability(CapabilityKey<T> key, String feature) throws Exception {

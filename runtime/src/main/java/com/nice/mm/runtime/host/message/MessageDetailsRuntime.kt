@@ -31,6 +31,8 @@ import java.util.Collections
 import java.util.IdentityHashMap
 
 import com.nice.mm.core.feature.FeatureContext
+import com.nice.mm.core.host.HostProfile
+import com.nice.mm.runtime.host.chat.ChatBindingContract
 import android.app.Application
 import com.nice.mm.core.feature.MessageDetailsSettings as HchatExtraSettings
 
@@ -43,6 +45,8 @@ internal class MessageDetailsRuntime(
 ) : com.nice.mm.core.lifecycle.DeferredCleanup {
     private val prefs = MessageConfiguration(context)
     private val targets = MessageTargets(context, application.classLoader)
+    private val bindingContract = if (context.hostProfile() == HostProfile.V8080_3220)
+        ChatBindingContract(application.classLoader) else null
     private val ui = MessageContentBridge(context, application, resources)
     @Volatile private var destroyed = false
     private fun active() = !destroyed && context.isActive()
@@ -450,7 +454,7 @@ internal class MessageDetailsRuntime(
             preferredLabel = reusable, nativeMessage = nativeMessage)
         val cardMessage = !isCenteredNotice(details.type) &&
             !isKnownNonCardHolder(viewTag) &&
-            (MessageDetailsCardHierarchy.templateHolderClass(viewTag.javaClass) != null ||
+            (templateHolderClass(viewTag) != null ||
                 isCardMessage(
                     details.type,
                     MessageTypeLabels.subtype(details.type, details.content, details.body)
@@ -567,7 +571,7 @@ internal class MessageDetailsRuntime(
         val cardMessage = !centeredNotice &&
             !isKnownNonCardHolder(holder) &&
             (isCardMessage(details.type, appSubtype) ||
-                MessageDetailsCardHierarchy.templateHolderClass(holder.javaClass) != null)
+                templateHolderClass(holder) != null)
         val bottomAnchor = if (avatarAnchor == null) {
             if (cardMessage) {
                 // The native time/header and card may share one outer branch. Anchor below
@@ -1542,6 +1546,7 @@ internal class MessageDetailsRuntime(
     }
 
     private fun findRootView(holder: Any): View? {
+        bindingContract?.let { return if (it.itemView.declaringClass.isInstance(holder)) it.itemView.get(holder) as? View else null }
         return KavaReflector.readField(findRootField(holder.javaClass), holder) as? View
     }
 
@@ -1705,6 +1710,10 @@ internal class MessageDetailsRuntime(
 
     private fun adapterItem(adapter: Any, position: Int): Any? {
         if (position < 0) return null
+        bindingContract?.let {
+            return runCatching { it.adapterItem.invoke(adapter, position) }
+                .onFailure(context::report).getOrNull()
+        }
         for (method in adapterItemMethods(adapter.javaClass)) {
             KavaReflector.invoke(method, adapter, position)?.let { return it }
         }
@@ -1776,6 +1785,7 @@ internal class MessageDetailsRuntime(
 
     private fun resolveNativeMessage(source: Any?): Any? {
         if (source == null) return null
+        bindingContract?.let { return it.message(source) }
         if (isLikelyNativeMessage(source) && messageId(source) > 0L) return source
         return resolveNativeMessage(
             source,
@@ -2076,7 +2086,10 @@ internal class MessageDetailsRuntime(
         else -> false
     }
     private fun isKnownNonCardHolder(holder: Any): Boolean =
-        holder.javaClass.name == "kn5.c3"
+        holder.javaClass.name == if (bindingContract != null) "ao5.d3" else "kn5.c3"
+
+    private fun templateHolderClass(holder: Any): Class<*>? =
+        MessageDetailsCardHierarchy.templateHolderClass(holder.javaClass, bindingContract != null)
 
     private fun isCardMessage(type: Int, appSubtype: Int?): Boolean {
         return MessageDetailsCardHierarchy.isCardMessage(type, appSubtype)
@@ -2151,7 +2164,7 @@ internal class MessageDetailsRuntime(
     }
 
     private fun holderCardContainer(holder: Any, row: ViewGroup): View? {
-        MessageDetailsCardHierarchy.templateHolderClass(holder.javaClass)?.let { declaringClass ->
+        templateHolderClass(holder)?.let { declaringClass ->
             val field = declaredFields(declaringClass).firstOrNull {
                 it.name == "b" && LinearLayout::class.java.isAssignableFrom(it.type)
             } ?: return null
@@ -2159,7 +2172,12 @@ internal class MessageDetailsRuntime(
             return content.takeIf { isViewWithinRoot(it, row) }
         }
         val holderName = holder.javaClass.name
-        val knownField = when (holderName) {
+        val knownField = if (bindingContract != null) when (holderName) {
+            "com.tencent.mm.ui.chatting.viewitems.c4" -> "clickArea"
+            "com.tencent.mm.ui.chatting.viewitems.cf" -> "c"
+            "com.tencent.mm.ui.chatting.viewitems.x1" -> "q"
+            else -> null
+        } else when (holderName) {
             // 8.0.78 b4.a assigns clickArea to bkg, the red-packet card FrameLayout.
             // 8.0.78 ChattingItemDyeingTemplate uses cs.b (bkn), the complete
             // vertical template body. Its header/avatar is not the message bottom.
@@ -2175,7 +2193,8 @@ internal class MessageDetailsRuntime(
                 ?: return null
             return content.takeIf { isViewWithinRoot(it, row) }
         }
-        if (holderName == "com.tencent.mm.ui.chatting.viewitems.id") {
+        if (holderName == if (bindingContract != null) "com.tencent.mm.ui.chatting.viewitems.jd"
+            else "com.tencent.mm.ui.chatting.viewitems.id") {
             // id.e is the inner gbh footer in vf/x0. The caller promotes this
             // inner view to the message-row direct content branch before insertion,
             // so details are appended after the complete header-plus-card body.
@@ -2185,7 +2204,11 @@ internal class MessageDetailsRuntime(
                 ?: return null
             return innerCard.takeIf { isViewWithinRoot(it, row) }
         }
-        val fieldName = when {
+        val fieldName = if (bindingContract != null) when (holderName) {
+            "ao5.w9" -> "b"
+            "com.tencent.mm.ui.chatting.viewitems.lb" -> "f"
+            else -> return null
+        } else when {
             holderName == "kn5.d9" -> "b"
             holderName == "com.tencent.mm.ui.chatting.viewitems.kb" -> "f"
             else -> return null
@@ -2210,7 +2233,7 @@ internal class MessageDetailsRuntime(
         // 8.0.78 runtime diagnostic: kn5.z4.b is the complete 917x531 record card.
         // Resolve the declaring class explicitly so a subclass cannot shadow its field.
         val declaringClass = generateSequence(holder.javaClass) { it.superclass }
-            .firstOrNull { it.name == "kn5.z4" }
+            .firstOrNull { it.name == if (bindingContract != null) "ao5.a5" else "kn5.z4" }
         if (declaringClass != null) {
             val field = declaredFields(declaringClass).firstOrNull {
                 it.name == "b" && View::class.java.isAssignableFrom(it.type)
@@ -2226,7 +2249,7 @@ internal class MessageDetailsRuntime(
     private fun finderFeedBottomAnchor(root: View, holder: Any): BottomDetailsAnchor? {
         // 8.0.78 r7/t7 bind p7.r to id/bkg. Both directions need a card-width
         // column: receive's native column also contains the wider nickname header.
-        if (holder.javaClass.name != "com.tencent.mm.ui.chatting.viewitems.p7") return null
+        if (!isFinderFeedHolder(holder)) return null
         val card = messageContentFields(holder).firstOrNull { it.name == "r" }
             ?.let { KavaReflector.readField(it, holder) as? View } ?: return null
         if (card.visibility != View.VISIBLE || !isViewWithinRoot(card, root) ||
@@ -2235,7 +2258,7 @@ internal class MessageDetailsRuntime(
         return BottomDetailsAnchor(column, card, card)
     }
     private fun cardBottomAnchor(root: View, holder: Any, type: Int, appSubtype: Int?): BottomDetailsAnchor? {
-        if (holder.javaClass.name == "com.tencent.mm.ui.chatting.viewitems.p7") {
+        if (isFinderFeedHolder(holder)) {
             return finderFeedBottomAnchor(root, holder)
         }
         val row = root as? ViewGroup ?: return null
@@ -2265,8 +2288,13 @@ internal class MessageDetailsRuntime(
         val holderBranch = holderDirectBranch
             ?.takeUnless { it.tag == TAG_MESSAGE_DETAILS_VIEW }
             ?.takeIf { isMeasuredCardBranch(it, row) }
-        val knownCardHolder = MessageDetailsCardHierarchy.templateHolderClass(holder.javaClass) != null ||
-            when (holder.javaClass.name) {
+        val knownCardHolder = templateHolderClass(holder) != null ||
+            if (bindingContract != null) when (holder.javaClass.name) {
+                "ao5.w9", "com.tencent.mm.ui.chatting.viewitems.lb",
+                "com.tencent.mm.ui.chatting.viewitems.jd", "com.tencent.mm.ui.chatting.viewitems.cf",
+                "com.tencent.mm.ui.chatting.viewitems.x1", "com.tencent.mm.ui.chatting.viewitems.c4" -> true
+                else -> false
+            } else when (holder.javaClass.name) {
             "kn5.d9", "com.tencent.mm.ui.chatting.viewitems.kb",
             "com.tencent.mm.ui.chatting.viewitems.id",
             "com.tencent.mm.ui.chatting.viewitems.bf",
@@ -2292,6 +2320,10 @@ internal class MessageDetailsRuntime(
         }
         return branch?.let { BottomDetailsAnchor(row, it, it) }
     }
+
+    private fun isFinderFeedHolder(holder: Any): Boolean =
+        holder.javaClass.name == if (bindingContract != null) "com.tencent.mm.ui.chatting.viewitems.q7"
+            else "com.tencent.mm.ui.chatting.viewitems.p7"
     private fun isMeasuredCardBranch(view: View, row: ViewGroup): Boolean {
         if (view.parent !== row || view.visibility != View.VISIBLE || row.width <= 0) return false
         val width = view.width.takeIf { it > 0 } ?: view.measuredWidth

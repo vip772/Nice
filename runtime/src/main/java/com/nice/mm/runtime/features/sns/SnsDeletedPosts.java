@@ -26,16 +26,21 @@ final class SnsDeletedPosts implements AutoCloseable {
     private boolean submitted, closed;
     SnsDeletedPosts(FeatureContext context, ClassLoader loader, String mark) throws Exception {
         this.context = context; this.mark = mark;
+        boolean current = switch (context.hostProfile()) {
+            case V8078_3180 -> false;
+            case V8080_3220 -> true;
+            default -> throw new UnsupportedOperationException("SNS storage profile unsupported");
+        };
         Class<?> info = Class.forName("com.tencent.mm.plugin.sns.storage.SnsInfo", false, loader);
         Class<?> store = Class.forName("com.tencent.mm.plugin.sns.storage.f2", false, loader);
-        storage = HostReflection.findMethod(Class.forName("com.tencent.mm.plugin.sns.model.p4", false, loader), "Jj");
+        storage = HostReflection.findMethod(Class.forName("com.tencent.mm.plugin.sns.model.p4", false, loader), current ? "mk" : "Jj");
         if (storage.getReturnType() != store || !java.lang.reflect.Modifier.isStatic(storage.getModifiers()))
             throw new NoSuchMethodException("SNS storage getter");
-        get = HostReflection.findMethod(store, "L1", long.class);
+        get = HostReflection.findMethod(store, current ? "V1" : "L1", long.class);
         database = HostReflection.findField(store, "d");
-        if (!database.getType().getName().equals("com.tencent.mm.plugin.sns.storage.p2"))
+        if (!database.getType().getName().equals(current ? "com.tencent.mm.plugin.sns.storage.r2" : "com.tencent.mm.plugin.sns.storage.p2"))
             throw new NoSuchFieldException("SNS database wrapper");
-        update = HostReflection.findMethod(database.getType(), "q", String.class, android.content.ContentValues.class,
+        update = HostReflection.findMethod(database.getType(), current ? "p" : "q", String.class, android.content.ContentValues.class,
                 String.class, String[].class);
         notifyChanged = HostReflection.findMethod(store, "doNotify");
         Class<?> timeline = Class.forName("com.tencent.mm.protocal.protobuf.TimeLineObject", false, loader);
@@ -47,9 +52,9 @@ final class SnsDeletedPosts implements AutoCloseable {
         content = HostReflection.findField(info, "field_content");
         kind = HostReflection.findField(info, "field_type");
         improveUpdates = new com.nice.mm.runtime.host.sns.SnsImproveUpdates(context, loader);
-        Object current = HostReflection.invoke(storage, null);
-        if (current == null) throw new HostNotReadyException();
-        identity = new WeakReference<>(current);
+        Object instance = HostReflection.invoke(storage, null);
+        if (instance == null) throw new HostNotReadyException();
+        identity = new WeakReference<>(instance);
         context.own(this);
     }
     void retained(long id) { enqueue(id, 3); }

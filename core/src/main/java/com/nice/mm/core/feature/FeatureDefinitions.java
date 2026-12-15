@@ -349,30 +349,93 @@ public final class FeatureDefinitions {
     /** Explicit exhaustive admission table, not a fallback that silently accepts new features. */
     private static FeatureRequirements requirementsFor(String id) {
         return switch (id) {
-            case "disable_hot_update", "fake_voice_duration", "fake_scan_camera" -> legacy(id,
-                    com.nice.mm.core.host.HostCapability.DEX);
-            case "game_emoji_result" -> legacy(id, com.nice.mm.core.host.HostCapability.GAME_EMOJI_SEND);
+            case "disable_hot_update" -> contract(id, com.nice.mm.core.host.HostCapability.DEX,
+                    com.nice.mm.core.host.HostCapability.DISABLE_HOT_UPDATE);
+            case "fake_voice_duration" -> contract(id, com.nice.mm.core.host.HostCapability.DEX,
+                    com.nice.mm.core.host.HostCapability.FAKE_VOICE_DURATION);
+            case "fake_scan_camera" -> contract(id, com.nice.mm.core.host.HostCapability.DEX,
+                    com.nice.mm.core.host.HostCapability.FAKE_SCAN_CAMERA);
+            case "game_emoji_result" -> contract(id, com.nice.mm.core.host.HostCapability.DEX,
+                    com.nice.mm.core.host.HostCapability.GAME_EMOJI_SEND);
             case "mention_extension" -> legacy(id, com.nice.mm.core.host.HostCapability.GAME_EMOJI_SEND,
                     com.nice.mm.core.host.HostCapability.DIRECTORY);
-            case "floating_group_statistics", "friend_direct", "custom_notification",
-                    "group_leave_monitor", "profile_extension", "auto_cache" -> legacy(id,
+            case "friend_direct", "custom_notification" -> legacy(id,
                     com.nice.mm.core.host.HostCapability.DIRECTORY);
-            case "home_capsule_list", "multi_voice_forward", "multi_voice_merge", "voice_to_text",
-                    "voice_preview", "voice_playback_takeover", "dpi_adjust", "half_screen_album",
-                    "message_menu_grid", "me_entry_visibility", "input_hint", "edit_message",
-                    "round_avatar", "custom_friend_avatar", "message_bubble", "home_text_color",
-                    "message_text_color", "floating_home_bar", "chat_time_style", "monet_color",
-                    "floating_chat_header", "floating_chat_footer", "sns_anti_recall", "sns_card",
+            case "auto_cache" -> contract(id, com.nice.mm.core.host.HostCapability.DIRECTORY,
+                    com.nice.mm.core.host.HostCapability.AUTO_CACHE);
+            case "voice_to_text" -> contract(id, com.nice.mm.core.host.HostCapability.DIRECTORY,
+                    com.nice.mm.core.host.HostCapability.VOICE_TO_TEXT);
+            case "monet_color" -> contract(id, com.nice.mm.core.host.HostCapability.MONET_COLORS);
+            case "profile_extension" -> contract(id, com.nice.mm.core.host.HostCapability.DEX,
+                    com.nice.mm.core.host.HostCapability.DIRECTORY,
+                    com.nice.mm.core.host.HostCapability.PROFILE_EXTENSION);
+            case "auto_original_image" -> contract(id,
+                    com.nice.mm.core.host.HostCapability.AUTO_ORIGINAL_IMAGE);
+            case "quick_terminate" -> contract(id,
+                    com.nice.mm.core.host.HostCapability.QUICK_TERMINATE_MENU);
+            case "quick_settings" -> contract(id, com.nice.mm.core.host.HostCapability.QUICK_TERMINATE_MENU,
+                    com.nice.mm.core.host.HostCapability.SETTINGS_ENTRY);
+            case "four_page_immersive" -> legacy(id, com.nice.mm.core.host.HostCapability.FOUR_PAGE_IMMERSIVE);
+            case "auto_redpacket" -> legacy(id, com.nice.mm.core.host.HostCapability.PAYMENT_AUTO_REDPACKET);
+            case "auto_transfer" -> legacy(id, com.nice.mm.core.host.HostCapability.PAYMENT_AUTO_TRANSFER);
+            case "remove_restrictions" -> contract(id,
+                    com.nice.mm.core.host.HostCapability.REMOVE_RESTRICTIONS);
+            case "group_nickname_width" -> contract(id,
+                    com.nice.mm.core.host.HostCapability.GROUP_NICKNAME_WIDTH);
+            case "sns_card" -> contract(id, com.nice.mm.core.host.HostCapability.SNS_CARD);
+            case "sns_anti_recall" -> contract(id, com.nice.mm.core.host.HostCapability.SNS_ANTI_RECALL);
+            case "me_entry_visibility" -> contract(id,
+                    com.nice.mm.core.host.HostCapability.ENTRY_VISIBILITY);
+            case "group_member_history" -> contract(id,
+                    com.nice.mm.core.host.HostCapability.GROUP_MEMBER_HISTORY);
+            case "group_leave_monitor" -> contract(id, com.nice.mm.core.host.HostCapability.DIRECTORY,
+                    com.nice.mm.core.host.HostCapability.GROUP_LEAVE_MONITOR);
+            case "group_rename_monitor" -> contract(id, com.nice.mm.core.host.HostCapability.DIRECTORY,
+                    com.nice.mm.core.host.HostCapability.GROUP_RENAME_MONITOR);
+            case "dpi_adjust" -> contract(id, com.nice.mm.core.host.HostCapability.DPI_ADJUST);
+            case "home_capsule_list" -> contract(id, com.nice.mm.core.host.HostCapability.HOME_CAPSULE_LIST);
+            case "home_text_color" -> contract(id, com.nice.mm.core.host.HostCapability.HOME_TEXT_COLOR);
+            case "chat_time_style" -> contract(id, com.nice.mm.core.host.HostCapability.DEX,
+                    com.nice.mm.core.host.HostCapability.CHAT_TIME_STYLE);
+            case "message_bubble" -> contract(id, com.nice.mm.core.host.HostCapability.DEX,
+                    com.nice.mm.core.host.HostCapability.MESSAGE_BUBBLE);
+            case "message_text_color" -> contract(id, com.nice.mm.core.host.HostCapability.DEX,
+                    com.nice.mm.core.host.HostCapability.MESSAGE_TEXT_COLOR);
+            case "custom_balance" -> contract(id, com.nice.mm.core.host.HostCapability.DEX,
+                    com.nice.mm.core.host.HostCapability.CUSTOM_BALANCE);
+            case "red_packet_details" -> contract(id, com.nice.mm.core.host.HostCapability.DEX,
+                    com.nice.mm.core.host.HostCapability.RED_PACKET_DETAILS);
+            case "message_details" -> contract(id, com.nice.mm.core.host.HostCapability.DEX,
+                    com.nice.mm.core.host.HostCapability.MESSAGE_DETAILS);
+            case "new_group_mute" -> contract(id, com.nice.mm.core.host.HostCapability.NEW_GROUP_MUTE);
+            case "floating_chat_header" -> contract(id, com.nice.mm.core.host.HostCapability.DEX,
+                    com.nice.mm.core.host.HostCapability.FLOATING_CHAT_HEADER);
+            case "floating_chat_footer" -> contract(id, com.nice.mm.core.host.HostCapability.DEX,
+                    com.nice.mm.core.host.HostCapability.FLOATING_CHAT_FOOTER);
+            case "floating_group_statistics" -> contract(id, com.nice.mm.core.host.HostCapability.DIRECTORY,
+                    com.nice.mm.core.host.HostCapability.FLOATING_GROUP_STATISTICS);
+            case "input_hint" -> contract(id, com.nice.mm.core.host.HostCapability.DIRECTORY,
+                    com.nice.mm.core.host.HostCapability.INPUT_HINT);
+            case "edit_message" -> contract(id, com.nice.mm.core.host.HostCapability.DIRECTORY,
+                    com.nice.mm.core.host.HostCapability.EDIT_MESSAGE);
+            case "multi_voice_forward", "multi_voice_merge",
+                    "voice_preview", "voice_playback_takeover", "half_screen_album",
+                    "message_menu_grid",
+                     "round_avatar", "custom_friend_avatar",
+                     "floating_home_bar",
                     "sns_fake_like", "sns_fake_comment", "sns_fake_forward", "pinned_groups",
-                    "home_side_panel", "four_page_immersive", "home_extension", "quick_terminate",
-                    "quick_settings", "chat_toolbar", "message_forward", "swipe_quote", "anti_recall",
-                    "auto_redpacket", "red_packet_details", "auto_transfer", "custom_balance",
-                    "quick_read", "remove_restrictions", "new_group_mute", "group_member_history",
-                    "member_title", "group_nickname_width", "group_rename_monitor", "real_name_tail",
-                    "conversation_analysis", "script_plugins", "message_details", "auto_original_image",
-                    "auto_merge", "auto_view_original" -> legacy(id);
+                    "home_side_panel", "home_extension",
+                    "chat_toolbar", "message_forward", "swipe_quote", "anti_recall",
+                     "quick_read",
+                     "member_title", "real_name_tail",
+                     "conversation_analysis", "script_plugins", "auto_merge",
+                    "auto_view_original" -> legacy(id);
             default -> throw new IllegalArgumentException("Missing feature capability declaration: " + id);
         };
+    }
+    private static FeatureRequirements contract(String id, com.nice.mm.core.host.HostCapability... capabilities) {
+        return new FeatureRequirements(List.of(capabilities).stream().map(CapabilityRequirement::required).toList(),
+                "Verified host contract required for " + id);
     }
     private static FeatureRequirements legacy(String id, com.nice.mm.core.host.HostCapability... additional) {
         var capabilities = new java.util.LinkedHashSet<com.nice.mm.core.host.HostCapability>();
@@ -380,7 +443,7 @@ public final class FeatureDefinitions {
         capabilities.addAll(List.of(additional));
         // These are existing direct and wrapped lease consumers, including fallback/action paths.
         // They remain required until a real missing-domain behavior is implemented and declared.
-        if (Set.of("disable_hot_update", "fake_voice_duration", "fake_scan_camera", "game_emoji_result",
+        if (Set.of("game_emoji_result",
                 "mention_extension", "custom_notification", "profile_extension", "four_page_immersive",
                 "floating_chat_header", "floating_chat_footer", "floating_home_bar", "real_name_tail",
                 "swipe_quote", "home_side_panel", "chat_toolbar", "custom_balance", "custom_friend_avatar",
@@ -396,8 +459,7 @@ public final class FeatureDefinitions {
                 "input_hint", "quick_read").contains(id))
             capabilities.add(com.nice.mm.core.host.HostCapability.DIRECTORY);
         if ("floating_home_bar".equals(id)) capabilities.add(com.nice.mm.core.host.HostCapability.HOME_BAR_RENDER);
-        var contracts = capabilities.stream().map(CapabilityRequirement::required).toList();
-        return new FeatureRequirements(contracts, "Legacy adapters retained for " + id
+        return new FeatureRequirements(capabilities.stream().map(CapabilityRequirement::required).toList(), "Legacy adapters retained for " + id
                 + "; signature migration pending; docs/HOST_ADAPTATION_INVENTORY.md");
     }
     static { new FeatureResourcePlan(ALL); }

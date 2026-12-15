@@ -52,11 +52,12 @@ public final class EntryVisibilityRuntime implements DeferredCleanup {
     private EntryVisibilityRuntime(FeatureContext feature, Application application) {
         this.feature = feature;
         this.application = application;
-        targets = new EntryVisibilityTargets(application.getClassLoader());
+        targets = new EntryVisibilityTargets(application.getClassLoader(), feature.hostProfile());
         selection = new Selection(Set.of(), false, false);
         refresh = feature.guard(this::refreshOnMain);
     }
     public static void install(FeatureContext feature, Application application) throws Exception {
+        feature.requireHostCapability(com.nice.mm.core.host.HostCapability.ENTRY_VISIBILITY);
         requireWorker();
         if (active != null) throw new IllegalStateException("Previous hidden entries generation still owned");
         EntryVisibilityRuntime runtime = new EntryVisibilityRuntime(feature, application);
@@ -182,10 +183,10 @@ public final class EntryVisibilityRuntime implements DeferredCleanup {
     private View rightVoice(Object owner) {
         if (!(owner instanceof View view)) return null;
         if (view.getClass().getName().equals(EntryVisibilityTargets.FOOTER)) {
-            View found = view.findViewById(EntryVisibilityTargets.RIGHT_VOICE_ID);
+            View found = view.findViewById(targets.voice.rightVoiceId);
             return found != null && found.getClass().getName().equals(EntryVisibilityTargets.SPEECH) ? found : null;
         }
-        if (!view.getClass().getName().equals(EntryVisibilityTargets.SPEECH) || view.getId() != EntryVisibilityTargets.RIGHT_VOICE_ID) return null;
+        if (!view.getClass().getName().equals(EntryVisibilityTargets.SPEECH) || view.getId() != targets.voice.rightVoiceId) return null;
         for (android.view.ViewParent parent = view.getParent(); parent instanceof View ancestor; parent = ancestor.getParent())
             if (ancestor.getClass().getName().equals(EntryVisibilityTargets.FOOTER)) return view;
         return null;
@@ -201,7 +202,7 @@ public final class EntryVisibilityRuntime implements DeferredCleanup {
     private boolean applyComputer(Object owner) throws Exception {
         if (!targets.computer.banner.isInstance(owner)) return false;
         View icon = (View) targets.computer.icon.get(owner);
-        if (!EntryVisibilityTargets.computerIcon(icon == null ? null : icon.getTag())) { restoreComputer(owner); return false; }
+        if (!targets.computer.computerIcon(icon == null ? null : icon.getTag())) { restoreComputer(owner); return false; }
         if (!remember(computerOwners, owner)) return false;
         for (java.lang.reflect.Field field : targets.computer.rows) {
             View view = (View) field.get(owner);

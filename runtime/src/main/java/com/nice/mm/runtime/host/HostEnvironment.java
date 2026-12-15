@@ -5,7 +5,7 @@ import android.os.Build;
 import com.nice.mm.core.host.HostBuildInfo;
 import com.nice.mm.core.host.HostIdentity;
 import com.nice.mm.core.host.HostProfile;
-import com.nice.mm.runtime.host.versions.v8078.HostBuildEvidence;
+import com.nice.mm.runtime.host.versions.HostBuildProfiles;
 import java.io.File;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
@@ -36,7 +36,7 @@ public final class HostEnvironment {
         var build = new HostBuildInfo(snapshot.packageName(), snapshot.version(), snapshot.versionName(),
                 snapshot.update(), inventory, snapshot.verified());
         var identity = new HostIdentity(build, snapshot.process(), snapshot.loader(), snapshot.elements(),
-                HostBuildEvidence.select(build));
+                HostBuildProfiles.select(build));
         if (!matches(snapshot(app), identity)) throw new IllegalStateException("Host changed during capture");
         synchronized (HostEnvironment.class) { recent = new WeakReference<>(identity); }
         return identity;

@@ -62,6 +62,11 @@ public final class GameEmojiAdapter {
         // The fallback has always allowed an equally shaped candidate; do not widen shared ownership to it.
         if (sender == null || Modifier.isStatic(sender.getModifiers()) || !MethodDescriptor.matches(sender, QUERY))
             throw new NoSuchMethodException("Game emoji sender contract");
+        return forSender(sender);
+    }
+
+    /** The reviewed dispatch adapter supplies its exact sender; emoji field semantics are shared. */
+    public static GameEmojiAdapter forSender(Method sender) throws Exception {
         Field[] fields = new Field[NAMES.length];
         for (int i = 0; i < fields.length; i++) {
             fields[i] = HostReflection.findField(sender.getParameterTypes()[1], NAMES[i]);

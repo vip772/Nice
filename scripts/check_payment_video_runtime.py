@@ -76,6 +76,8 @@ with tempfile.TemporaryDirectory(prefix='nice-video-check-') as temporary:
         sources.append(path)
     sources += list((root / 'core/src/main/java/com/nice/mm/core/lifecycle').glob('*.java'))
     sources += [root / 'core/src/main/java/com/nice/mm/core/host/HostReflection.java',
+                root / 'core/src/main/java/com/nice/mm/core/host/versions/HostVersions.java',
+                root / 'runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentVideo8080.java',
                 root / 'runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentVideoSender.java']
     subprocess.run(['javac', '--release', '17', '-d', temporary, *map(str, sources)], check=True)
     subprocess.run(['java', '-cp', temporary, 'VideoChecks'], check=True)

@@ -9,6 +9,7 @@ import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.FeatureInvocation
 import com.nice.mm.core.feature.VoiceToTextSettings as S
 import com.nice.mm.core.host.HostReflection
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import java.lang.ref.WeakReference
 import java.lang.reflect.Modifier
@@ -21,28 +22,36 @@ class VoiceToTextRuntime private constructor(
     private val feature: FeatureContext,
     private val application: Application,
 ) : DeferredCleanup {
-    private class Bridge(private val loader: ClassLoader) {
+    private class Bridge(private val loader: ClassLoader, profile: HostProfile) {
+        private val modern = when (profile) {
+            HostProfile.V8078_3180 -> false
+            HostProfile.V8080_3220 -> true
+            else -> error("Unsupported voice conversion profile")
+        }
         private fun type(name: String) = Class.forName(name, false, loader)
         private fun method(owner: String, name: String, vararg args: Class<*>) =
             HostReflection.findMethod(type(owner), name, *args)
-        val native = type("com.tencent.mm.storage.e9")
+        val native = type(if (modern) "com.tencent.mm.storage.f9" else "com.tencent.mm.storage.e9")
         val holder = type("com.tencent.mm.ui.chatting.viewitems.h0")
-        val chat = type("gk5.d")
-        val wrapper = type("am5.d")
-        val binding = method("com.tencent.mm.ui.chatting.viewitems.bq", "n", holder, chat, wrapper, String::class.java)
+        val chat = type(if (modern) "wk5.d" else "gk5.d")
+        val wrapper = type(if (modern) "qm5.d" else "am5.d")
+        val binding = method(if (modern) "com.tencent.mm.ui.chatting.viewitems.gq" else "com.tencent.mm.ui.chatting.viewitems.bq",
+            "n", holder, chat, wrapper, String::class.java)
         val wrapperData = HostReflection.findField(wrapper, "d")
-        val wrappedMessage = HostReflection.findField(type("hn5.a"), "b")
+        val wrappedMessage = HostReflection.findField(type(if (modern) "xn5.a" else "hn5.a"), "b")
         val root = HostReflection.findField(holder, "convertView")
-        val msgId = method("im.c8", "getMsgId")
-        val send = method("im.c8", "z0")
-        val converted = method("com.tencent.mm.storage.e9", "Z1")
-        val downloaded = method("com.tencent.mm.ui.chatting.viewitems.nq", "o", native)
+        val msgId = method(if (modern) "lm.d8" else "im.c8", "getMsgId")
+        val send = method(if (modern) "lm.d8" else "im.c8", if (modern) "A0" else "z0")
+        val converted = HostReflection.findMethod(native, if (modern) "a2" else "Z1")
+        val downloaded = method(if (modern) "com.tencent.mm.ui.chatting.viewitems.sq" else "com.tencent.mm.ui.chatting.viewitems.nq",
+            if (modern) "p" else "o", native)
         val talker = HostReflection.findField(native, "field_talker")
         val manager = HostReflection.findField(chat, "c")
         val getComponent = method("com.tencent.mm.ui.chatting.manager.c", "a", Class::class.java)
-        val api = type("ak5.l2")
-        val queued = method("com.tencent.mm.ui.chatting.component.vo", "y0", Long::class.javaPrimitiveType!!)
-        val convert = method("com.tencent.mm.ui.chatting.component.vo", "b", native,
+        val api = type(if (modern) "qk5.n2" else "ak5.l2")
+        private val component = type(if (modern) "com.tencent.mm.ui.chatting.component.gp" else "com.tencent.mm.ui.chatting.component.vo")
+        val queued = HostReflection.findMethod(component, "y0", Long::class.javaPrimitiveType!!)
+        val convert = HostReflection.findMethod(component, if (modern) "w0" else "b", native,
             Boolean::class.javaPrimitiveType!!, Int::class.javaPrimitiveType!!,
             Int::class.javaPrimitiveType!!, Int::class.javaPrimitiveType!!)
         init {
@@ -51,11 +60,19 @@ class VoiceToTextRuntime private constructor(
             check(converted.returnType == Boolean::class.javaPrimitiveType && queued.returnType == Boolean::class.javaPrimitiveType)
             check(Modifier.isStatic(downloaded.modifiers) && downloaded.returnType == Boolean::class.javaPrimitiveType)
             check(convert.returnType == Void.TYPE && !Modifier.isStatic(convert.modifiers))
+            if (modern) {
+                check(wrapperData.type == type("xn5.a") && wrappedMessage.type == native)
+                check(root.type == View::class.java && manager.type == getComponent.declaringClass)
+                check(getComponent.returnType == type("ho.e") && api.isAssignableFrom(component))
+                for (field in listOf(wrapperData, wrappedMessage, root, talker, manager)) check(!Modifier.isStatic(field.modifiers))
+                for (target in listOf(msgId, send, converted, queued, getComponent)) check(!Modifier.isStatic(target.modifiers))
+                check(talker.type == String::class.java)
+            }
         }
     }
     private data class Candidate(val root: WeakReference<View>, val chat: Any, val message: Any, val id: Long)
-    private val bridge = Bridge(application.classLoader)
-    private val account = VoiceAccount.capture(application.classLoader)
+    private val bridge = Bridge(application.classLoader, feature.hostProfile())
+    private val account = VoiceAccount.capture(application.classLoader, feature.hostProfile())
     private val chats = feature.setting(S.CHATS).split('|').filter(String::isNotEmpty).toHashSet()
     private val gate = VoiceToTextGate()
     private val queue = ArrayDeque<Candidate>()

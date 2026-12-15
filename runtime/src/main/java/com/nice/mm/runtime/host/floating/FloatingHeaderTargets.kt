@@ -15,6 +15,7 @@ import java.lang.reflect.ParameterizedType
 
 /** Resolved once by the feature installation worker; UI callbacks only use these handles. */
 internal class FloatingHeaderTargets(context: FeatureContext, private val loader: ClassLoader) {
+    val contract = FloatingHostContract.forProfile(context.hostProfile())
     private fun type(name: String): Class<*> = Class.forName(name, false, loader)
     private fun inherited(owner: Class<*>, name: String, vararg parameters: Class<*>): Method {
         var current: Class<*>? = owner
@@ -75,7 +76,7 @@ internal class FloatingHeaderTargets(context: FeatureContext, private val loader
     // int method on a class retaining its ChatTipsBarGroup, exactly the source adapter contract.
     val tipsAdapterCount: Method = dex.locate(DexQuery("floating_header.tips_count", 1, emptyList(), "", "int",
         emptyList(), 0, emptyList(), emptyList(), listOf(tipsGroupClass.name), -1, -1),
-        "Lcom/tencent/mm/ui/tipsbar/n;->F()I").apply {
+        contract.tipsCount).apply {
         check(!isSynthetic && !Modifier.isStatic(modifiers))
         isAccessible = true
     }

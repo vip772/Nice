@@ -7,6 +7,7 @@ import argparse, ast, subprocess, tempfile
 root = Path(__file__).resolve().parents[1]
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('--kotlin-libs', type=Path, required=True)
+p.add_argument('--version', type=int, choices=(3180,3220), default=3180)
 a = p.parse_args()
 network = ast.parse((root/'scripts/check_payment_network_runtime.py').read_text())
 fixtures = next(ast.literal_eval(n.value) for n in network.body if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'fixtures' for t in n.targets))
@@ -87,11 +88,15 @@ public class SilentChecks {
 with tempfile.TemporaryDirectory(prefix='nice-silent-') as tmp:
     out=Path(tmp); sources=[]
     for name,text in fixtures.items():
+        if a.version == 3220:
+            for old,new in [('3180','3220'),('modelbase/m1','modelbase/n1'),('modelbase/r1','modelbase/s1'),('modelbase.m1','modelbase.n1'),('modelbase.r1','modelbase.s1'),('class m1','class n1'),('class r1','class s1'),('new m1','new n1'),('new r1','new s1'),('h(m1 ','h(n1 '),('List<m1>','List<n1>'),('gp0','zp0'),('v51','q61'),('r0','s0')]:
+                name=name.replace(old,new);text=text.replace(old,new)
         f=out/name;f.parent.mkdir(parents=True,exist_ok=True);f.write_text(text);sources.append(f)
     check=sources.pop(sources.index(out/'SilentChecks.java'))
     production=['core/src/main/java/com/nice/mm/core/feature/FeatureInvocation.java','core/src/main/java/com/nice/mm/core/feature/PaymentRequestInfo.java','core/src/main/java/com/nice/mm/core/lifecycle/BoundedStateMap.java','core/src/main/java/com/nice/mm/core/lifecycle/StateCapacity.java','core/src/main/java/com/nice/mm/core/host/HostReflection.java']
     adapters=root/'runtime/src/main/java/com/nice/mm/runtime/host/payment'
     sources += [root/s for s in production]
+    sources += [root/'core/src/main/java/com/nice/mm/core/host/versions/HostVersions.java']
     sources += [adapters/s for s in ['PaymentSceneTypes.java','PaymentNetwork.java','PaymentReflection.java','RedPacketReflector.java','RedPacketParser.java']]
     subprocess.run(['javac','--release','17','-d',tmp,*map(str,sources)],check=True)
     rule=out/'RedPacketEffectiveRule.kt';rule.write_text('package com.nice.mm.runtime.features.redpacket.core\nclass RedPacketEffectiveRule(val enabled: Boolean = true, val grabMode: Int = 1) { fun retainedBytes(): Long = 512L }')

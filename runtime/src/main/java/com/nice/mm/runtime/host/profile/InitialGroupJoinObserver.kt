@@ -21,7 +21,8 @@ internal class InitialGroupJoinObserver(private val resources: ProfileResources)
         if (open || loader == null) return
         try {
             captures = context.cache()
-            val type = loader.loadClass("qn.o")
+            context.requireHostCapability(com.nice.mm.core.host.HostCapability.PROFILE_EXTENSION)
+            val type = loader.loadClass(if (context.hostProfile() == com.nice.mm.core.host.HostProfile.V8080_3220) "tn.p" else "qn.o")
             val dispatch =
                 ProfileReflection.findDeclaredMethod(
                         type,
@@ -157,7 +158,7 @@ internal class InitialGroupJoinObserver(private val resources: ProfileResources)
 
     private fun text(loader: ClassLoader, value: Any): String {
         val method =
-            ProfileReflection.findCompatibleMethod(loader.loadClass("x91.j1"), "g", value)
+            ProfileReflection.findCompatibleMethod(loader.loadClass(if (context.hostProfile() == com.nice.mm.core.host.HostProfile.V8080_3220) "sa1.j1" else "x91.j1"), "g", value)
                 ?: error("Missing native string decoder")
         return ProfileReflection.invokeOrThrow(method, null, value) as? String ?: ""
     }

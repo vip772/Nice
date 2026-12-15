@@ -20,6 +20,7 @@ import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.FeatureInvocation
 import com.nice.mm.core.feature.HomeTextColorSettings as S
 import com.nice.mm.core.lifecycle.DeferredCleanup
+import com.nice.mm.core.host.HostCapability
 import com.nice.mm.runtime.host.HostEnvironment
 import com.nice.mm.runtime.host.message.KavaReflector
 import com.nice.mm.runtime.host.message.MessageConcurrentMap
@@ -93,7 +94,7 @@ class HomeTextColorRuntime private constructor(
     private var catchUpPending = true
     private var replayAdapters: List<Pair<Class<*>, RowKind>> = emptyList()
     private fun start() {
-        val targets = HomeTextColorTargets(application.classLoader)
+        val targets = HomeTextColorTargets(application.classLoader, context.hostProfile())
         replayAdapters = listOf(targets.conversation.declaringClass to RowKind.CONVERSATION,
             targets.contacts.declaringClass to RowKind.CONTACTS, targets.preference.declaringClass to RowKind.PREFERENCE)
         adapter(targets.conversation, RowKind.CONVERSATION)
@@ -1042,6 +1043,7 @@ class HomeTextColorRuntime private constructor(
     companion object {
         @JvmStatic fun install(context: FeatureContext, application: Application) {
             HostEnvironment.requireWorker()
+            context.requireHostCapability(HostCapability.HOME_TEXT_COLOR)
             val resources = HomeTextColorResources(context)
             context.own(resources)
             val owner = HomeTextColorRuntime(context, application, resources)

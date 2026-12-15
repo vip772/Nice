@@ -30,15 +30,6 @@ APP = "app/src/main/java/com/nice/mm/contacts/"
 PROTOCOL = "runtime/src/main/java/com/nice/mm/runtime/config/"
 
 STUBS = {
-    "android/database/Cursor.java": """package android.database;
-public interface Cursor extends AutoCloseable {
- boolean moveToFirst(); boolean moveToNext(); boolean isNull(int index);
- String getString(int index); byte[] getBlob(int index); void close();
- default int getColumnIndexOrThrow(String name) { throw new UnsupportedOperationException(name); }
- default int getInt(int index) { return Integer.parseInt(getString(index)); }
- default long getLong(int index) { return Long.parseLong(getString(index)); }
-}
-""",
     "android/os/Bundle.java": """package android.os;
 /** Explicit in-memory Bundle double: no Parcel/Binder serialization is claimed. */
 public class Bundle {
@@ -239,7 +230,7 @@ def main() -> int:
         # Only the logged command line is removed; baseline source itself remains unchanged.
         baseline = baseline.split("\n", 1)[1]
         production = sorted((ROOT / "core/src/main/java").rglob("*.java"))
-        production += [ROOT / PROTOCOL / name for name in ("ContactDirectoryProtocol.java", "CustomNotificationGroupMembersProtocol.java")]
+        production += [ROOT / PROTOCOL / name for name in ("ContactDirectoryProtocol.java", "EmojiChoiceProtocol.java", "CustomNotificationGroupMembersProtocol.java")]
         production += [ROOT / HOST / name for name in ("HostDirectory.java", "HostContactPage.java", "HostGroupMembersPage.java", "RoomMemberNames.java")]
         production += [ROOT / APP / name for name in ("PaymentContact.kt", "ContactSnapshotStore.kt", "ContactDirectory.kt", "ReceiverContactDirectoryTransport.kt")]
         inspect = [ROOT / "app/src/main/java/com/nice/mm/ui/CustomNotificationPage.kt", ROOT / "app/src/main/java/com/nice/mm/SettingsModel.kt"]
@@ -269,7 +260,9 @@ def main() -> int:
         extracted = structural_checks(copied[inspect[0]].read_text(), copied[inspect[1]].read_text(), work)
         old = literal_fixtures(copied[ROOT / "scripts/check_contact_transport.py"])
         # Reuse only these explicitly identified pure data doubles, never the old test runner.
-        reused = {name: old[name] for name in ("android/os/ResultReceiver.java", "com/nice/mm/runtime/config/ReceiverTransport.java", "com/nice/mm/runtime/host/HostEnvironment.java")}
+        reused = {name: old[name] for name in ("android/database/Cursor.java", "android/database/SQLException.java",
+                                              "android/os/ResultReceiver.java", "com/nice/mm/runtime/config/ReceiverTransport.java",
+                                              "com/nice/mm/runtime/host/HostEnvironment.java")}
         generated = work / "generated"
         java = []
         for name, text in {**reused, **STUBS, "gp0/j1.java": copied[FIXTURE / "HostDb.java.fixture"].read_text()}.items():

@@ -7,8 +7,10 @@ import java.lang.reflect.Modifier
 
 /** Source insertSystemMessage uses WeChat's own clock, so no override/stamp Hook is needed. */
 internal class GroupRenameNotices(private val feature: FeatureContext, loader: ClassLoader) {
-    private val owner = Class.forName("xw3.l", false, loader)
-    private val provider = Class.forName("xw3.n", false, loader)
+    private val modern = feature.requireHostCapability(com.nice.mm.core.host.HostCapability.GROUP_RENAME_MONITOR) ==
+        com.nice.mm.core.host.HostProfile.V8080_3220
+    private val owner = Class.forName(if (modern) "zx3.l" else "xw3.l", false, loader)
+    private val provider = Class.forName(if (modern) "zx3.n" else "xw3.n", false, loader)
     private val instance = provider.getDeclaredField("e")
     private val get = provider.getDeclaredMethod("get")
     private val insert = owner.getDeclaredMethod("a", String::class.java, String::class.java, String::class.java)

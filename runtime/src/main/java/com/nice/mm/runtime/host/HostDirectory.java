@@ -4,28 +4,59 @@ import com.nice.mm.runtime.config.ContactDirectoryProtocol;
 import com.nice.mm.runtime.config.EmojiChoiceProtocol;
 import com.nice.mm.core.host.HostReflection;
 import com.nice.mm.core.host.HostNotReadyException;
+import com.nice.mm.core.host.HostProfile;
 import com.nice.mm.core.realtail.GroupRealNameTailContactProfile;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Arrays;
-/** Verified 3180 read-only account/contact/group adapter. No retained database or account data. */
+/** Profile-bound account/contact/group queries. No retained database or account data. */
 public final class HostDirectory implements AutoCloseable {
+    private final HostProfile profile;
     private final Method storage;
     private final Field database;
     private final Method query;
     private final Method memberName;
     private volatile boolean closed;
     public HostDirectory(ClassLoader loader) throws Exception {
+        this(loader, HostProfile.V8078_3180);
+    }
+    public HostDirectory(ClassLoader loader, HostProfile profile) throws Exception {
         HostEnvironment.requireWorker();
-        Class<?> kernel = Class.forName("gp0.j1", false, loader);
-        memberName = HostReflection.findMethod(Class.forName("b41.u1", false, loader), "l", String.class, String.class);
+        this.profile = profile;
+        String kernelName;
+        String memberOwner;
+        String memberMethod;
+        switch (profile) {
+            case V8078_3180 -> {
+                kernelName = "gp0.j1";
+                memberOwner = "b41.u1";
+                memberMethod = "l";
+            }
+            case V8080_3220 -> {
+                // Reviewed core-storage getter/field and member-first room-name lookup.
+                // Both table schemas and roomdata's member(1)/id(1)/name(2) layout are retained.
+                kernelName = "zp0.j1";
+                memberOwner = "w41.v1";
+                memberMethod = "m";
+            }
+            default -> throw new UnsupportedOperationException("Directory profile unsupported");
+        }
+        Class<?> kernel = Class.forName(kernelName, false, loader);
+        memberName = HostReflection.findMethod(Class.forName(memberOwner, false, loader), memberMethod, String.class, String.class);
         if (memberName.getReturnType() != String.class || !java.lang.reflect.Modifier.isStatic(memberName.getModifiers()))
             throw new NoSuchMethodException("Directory member name signature");
         storage = HostReflection.findMethod(kernel, "x");
         database = HostReflection.findField(storage.getReturnType(), "f");
         query = HostReflection.findMethod(database.getType(), "B", String.class, String[].class);
         if (query.getReturnType() != Cursor.class) throw new NoSuchMethodException("Directory query signature");
+        if (profile == HostProfile.V8080_3220
+                && (!java.lang.reflect.Modifier.isStatic(storage.getModifiers())
+                || !storage.getReturnType().getName().equals("zp0.b0")
+                || !database.getType().getName().equals("gg5.k0")
+                || java.lang.reflect.Modifier.isStatic(database.getModifiers())
+                || java.lang.reflect.Modifier.isStatic(query.getModifiers())))
+            throw new NoSuchMethodException("Directory 8080 storage signature");
     }
     private String scalar(String sql, String argument, int maxChars) throws Exception {
         HostEnvironment.requireWorker();
@@ -52,16 +83,17 @@ public final class HostDirectory implements AutoCloseable {
         if (wrapper == null) throw new HostNotReadyException();
         return wrapper;
     }
-    /** Verified 3180 wrapper ownership, never invoked by a high-frequency hook. */
+    /** Profile-specific wrapper ownership, never invoked by a high-frequency hook. */
     public Object writeDatabaseIdentity() throws Exception {
         Object wrapper = databaseIdentity();
         String name = wrapper.getClass().getName();
-        if (name.equals("kh5.z") || name.equals("b83.l")) {
+        boolean modern = profile == HostProfile.V8080_3220;
+        if (modern ? name.equals("ai5.b0") : name.equals("kh5.z") || name.equals("b83.l")) {
             Object writable = HostReflection.findField(wrapper.getClass(), "a").get(wrapper);
             if (writable == null) throw new HostNotReadyException();
             return writable;
         }
-        if (name.equals("kh5.b0")) {
+        if (modern ? name.equals("ai5.d0") : name.equals("kh5.b0")) {
             Object holder = HostReflection.findField(wrapper.getClass(), "b").get(wrapper);
             if (holder == null) throw new HostNotReadyException();
             Object primary = HostReflection.findField(holder.getClass(), "a").get(holder);

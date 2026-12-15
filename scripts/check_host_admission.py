@@ -1,0 +1,135 @@
+"""Check the compatibility matrix against the published manifests and production registry.
+
+JDK 17 only. The binding table is real; the application and business installers are
+the same no-op doubles used by check_feature_bindings. No host or device is invoked.
+"""
+import argparse
+from collections import Counter
+from pathlib import Path
+import subprocess
+import tempfile
+
+from check_feature_bindings import CORE, ROOT, RUNTIME_FEATURES, write_stubs
+
+
+DRIVER = '''package com.nice.mm.runtime;
+
+import com.nice.mm.core.config.ConfigSchema;
+import com.nice.mm.core.feature.*;
+import com.nice.mm.core.host.*;
+import com.nice.mm.core.lifecycle.*;
+import com.nice.mm.runtime.host.versions.HostCapabilityManifest;
+import java.lang.reflect.Executable;
+import java.util.*;
+import java.util.function.Consumer;
+
+public final class HostAdmissionChecks implements FeatureResources {
+    public TaskOwner tasks(String id, Consumer<Throwable> errors) { throw new AssertionError(); }
+    public <K,V> BudgetCache<K,V> cache(String id) { throw new AssertionError(); }
+    public AutoCloseable own(String id, AutoCloseable handle) { throw new AssertionError(); }
+    public AutoCloseable observe(Executable target, String id, Consumer<Executable> observer) { throw new AssertionError(); }
+
+    public static void main(String[] args) {
+        var schema = ConfigSchema.standard();
+        var requested = new HashMap<String,Object>(schema.defaults());
+        for (var d : FeatureDefinitions.all()) requested.put(d.enabled().id(), true);
+        for (var profile : HostProfile.values()) {
+            var env = HostCapabilityManifest.environment(profile);
+            for (var cap : HostCapability.values())
+                System.out.println("C|" + profile + "|" + cap + "|" + (env.supports(cap) ? "有" : "无"));
+            try (var registry = new FeatureRegistry(schema, new HostAdmissionChecks(), "com.tencent.mm",
+                    failure -> { throw new AssertionError(failure); })) {
+                RuntimeFeatures.register(registry, new android.app.Application());
+                int before = StubCalls.count(), allowed = 0;
+                registry.apply(requested, env);
+                var statuses = registry.featureStatuses();
+                if (statuses.size() != FeatureDefinitions.all().size()) throw new AssertionError("binding count");
+                for (var d : FeatureDefinitions.all()) {
+                    var status = statuses.get(d.id());
+                    var required = new TreeSet<String>();
+                    var missing = new TreeSet<String>();
+                    for (var r : d.requirements().contracts()) {
+                        if (!r.required()) throw new AssertionError("Document optional behavior: " + d.id());
+                        required.add(r.capability().name());
+                    }
+                    for (var cap : status.missingRequired()) missing.add(cap.name());
+                    boolean admitted = status.availability() == FeatureStatus.Availability.AVAILABLE;
+                    if (!status.installationRequested() || !(admitted ? "ENABLED" : "UNSUPPORTED").equals(status.runtimeState()))
+                        throw new AssertionError(profile + " " + d.id() + " " + status);
+                    if (admitted) allowed++;
+                    System.out.println("F|" + profile + "|" + d.id() + "|" + String.join(", ", required)
+                            + "|" + (admitted ? "ALLOW" : "BLOCK") + "|" + String.join(", ", missing)
+                            + "|" + d.category() + "|" + d.title());
+                }
+                if (StubCalls.count() - before != allowed) throw new AssertionError("unexpected installer calls");
+            }
+        }
+    }
+}
+'''
+
+
+def declarations():
+    runtime = ROOT / RUNTIME_FEATURES
+    with tempfile.TemporaryDirectory(prefix='nice-admission-') as temporary:
+        out = Path(temporary)
+        driver = out / 'HostAdmissionChecks.java'
+        driver.write_text(DRIVER)
+        sources = [*CORE.rglob('*.java'), runtime, runtime.parent / 'host/versions/HostCapabilityManifest.java',
+                   driver, *write_stubs(out, runtime.read_text())]
+        subprocess.run(['javac', '--release', '17', '-encoding', 'UTF-8', '-d', out, *sources], check=True)
+        return subprocess.check_output(['java', '-cp', out, 'com.nice.mm.runtime.HostAdmissionChecks'],
+                                       text=True, encoding='utf-8').splitlines()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--rows', action='store_true', help='also print the current feature rows and 8080 gaps')
+    args = parser.parse_args()
+    profiles = ('V8078_3180', 'V8080_3220', 'UNKNOWN')
+    features = {p: {} for p in profiles}
+    caps = {p: {} for p in profiles}
+    for line in declarations():
+        kind, profile, key, *values = line.split('|')
+        table = (caps if kind == 'C' else features)[profile]
+        if key in table:
+            raise ValueError(f'duplicate production entry: {profile} {key}')
+        table[key] = values
+    expected = {}
+    for key in caps[profiles[0]]:
+        expected[key] = [caps[p][key][0] for p in profiles[:2]]
+    for key in features[profiles[0]]:
+        old, new = (features[p][key] for p in profiles[:2])
+        expected[key] = [new[0], old[1], new[1]]
+        if args.rows:
+            print(' | '.join([key, *expected[key], new[3], new[4], new[2] or '-']))
+    for profile in profiles:
+        counts = Counter(v[1] for v in features[profile].values())
+        published = sum(v == ['有'] for v in caps[profile].values())
+        print(f'{profile}: {published} capabilities; {counts["ALLOW"]} ALLOW / {counts["BLOCK"]} BLOCK')
+        if profile == 'UNKNOWN' and (published or counts['ALLOW']):
+            raise ValueError('UNKNOWN must not admit features or publish capabilities')
+    doc = (ROOT / 'docs/HOST_COMPATIBILITY_MATRIX.md').read_text()
+    actual = {}
+    for start, end, width in [('## 3. ', '### 3.1 ', 4), ('### 4.1 ', '## 5. ', 5)]:
+        section = doc.split(start, 1)[1].split(end, 1)[0]
+        rows = [line for line in section.splitlines() if line.startswith('|')]
+        for row in rows[2:]:
+            cells = [s.strip() for s in row.strip('|').split('|')]
+            key = cells[0]
+            if len(cells) != width or key in actual or not cells[-1]:
+                raise ValueError(f'malformed or duplicate matrix row: {row}')
+            if width == 5:
+                # Requirements form a set; sorting a list still exposes duplicate entries.
+                cells[1] = ', '.join(sorted(cap.strip() for cap in cells[1].split(',')))
+            actual[key] = cells[1:-1]
+    differences = [f'{key}: expected {expected.get(key)}, documented {actual.get(key)}'
+                   for key in sorted(expected.keys() | actual.keys()) if expected.get(key) != actual.get(key)]
+    if differences:
+        raise SystemExit('\n'.join(differences))
+    print(f'PASS: {len(features[profiles[0]])} definitions and bindings, required sets and capability matrix; '
+          'installer doubles only, not device acceptance')
+
+
+if __name__ == '__main__':
+    main()

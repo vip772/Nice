@@ -14,8 +14,9 @@ internal class ProfileRealNameQuery(
     private data class Request(val at: Long, val callback: (String) -> Unit)
 
     private val pending = WeakHashMap<Any, Request>()
+    private val modern = context.hostProfile() == com.nice.mm.core.host.HostProfile.V8080_3220
     private val type =
-        runCatching {
+        if (modern) Class.forName("com.tencent.mm.plugin.remittance.model.i", false, loader) else runCatching {
                 targets
                     .locate(
                         DexQuery(
@@ -32,7 +33,7 @@ internal class ProfileRealNameQuery(
             }
             .getOrElse { Class.forName("com.tencent.mm.plugin.remittance.model.i", false, loader) }
     private val account =
-        loader.loadClass("b41.y1").getDeclaredMethod("u").apply { isAccessible = true }
+        loader.loadClass(if (modern) "w41.z1" else "b41.y1").getDeclaredMethod("u").apply { isAccessible = true }
     private val initialAccount = ProfileReflection.invokeOrThrow(account, null) as? String ?: ""
 
     private fun sameAccount(): Boolean {
@@ -50,10 +51,10 @@ internal class ProfileRealNameQuery(
         type.getDeclaredConstructor(String::class.java, String::class.java).apply {
             isAccessible = true
         }
-    private val queueType = Class.forName("com.tencent.mm.modelbase.r1", false, loader)
-    private val sceneType = Class.forName("com.tencent.mm.modelbase.m1", false, loader)
+    private val queueType = Class.forName(if (modern) "com.tencent.mm.modelbase.s1" else "com.tencent.mm.modelbase.r1", false, loader)
+    private val sceneType = Class.forName(if (modern) "com.tencent.mm.modelbase.n1" else "com.tencent.mm.modelbase.m1", false, loader)
     private val queue =
-        Class.forName("gp0.j1", false, loader).getDeclaredMethod("e").apply { isAccessible = true }
+        Class.forName(if (modern) "zp0.j1" else "gp0.j1", false, loader).getDeclaredMethod("e").apply { isAccessible = true }
     private val send =
         queueType.getDeclaredMethod("h", sceneType, Int::class.javaPrimitiveType).apply {
             isAccessible = true

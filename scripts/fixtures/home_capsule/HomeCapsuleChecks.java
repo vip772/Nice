@@ -43,8 +43,11 @@ public final class HomeCapsuleChecks {
         final FeatureRegistry registry = new FeatureRegistry(schema, services, "com.tencent.mm", errors::add);
         final Map<String, Object> values = new HashMap<>(schema.defaults());
         final HostRecoverySignals recovery;
+        final boolean realDefinition;
         FeatureContext context;
-        Run() {
+        Run() { this(false); }
+        Run(boolean realDefinition) {
+            this.realDefinition = realDefinition;
             activity.application = app;
             ((ViewGroup) activity.getWindow().getDecorView()).addView(list);
             recovery = HostRecoverySignals.open(app, () -> false, () -> { });
@@ -52,7 +55,9 @@ public final class HomeCapsuleChecks {
             register(ID, feature -> { context = feature; HomeCapsuleFeature.install(feature, app); });
         }
         void register(String id, FeatureRegistry.Installer installer) {
-            registry.register(FeatureDefinitions.all().stream().filter(d -> d.id().equals(id)).findFirst().orElseThrow(), installer);
+            var definition = FeatureDefinitions.all().stream().filter(d -> d.id().equals(id)).findFirst().orElseThrow();
+            if (id.equals(ID) && !realDefinition) definition = definition.withRequirements(FeatureRequirements.required("Explicit capsule fixture", com.nice.mm.core.host.HostCapability.HOME_CAPSULE_LIST));
+            registry.register(definition, installer);
         }
         void apply(boolean enabled) { values.put(HomeCapsuleSettings.ENABLED.id(), enabled); flush(); }
         void flush() { for (int i = 0; i < 3; i++) { registry.apply(values, 3180L); Handler.drain(); } }
@@ -549,8 +554,30 @@ public final class HomeCapsuleChecks {
         }
         System.out.println("PASS card actual groups, header offsets, transient snapshot, unsupported adapter isolation and unchanged capsule/glass");
     }
+    private static void manifestAdmission() throws Throwable {
+        var profile = com.nice.mm.core.host.HostProfile.V8078_3180;
+        try (Run run = new Run(true)) {
+            run.values.put(HomeCapsuleSettings.ENABLED.id(), true);
+            run.registry.apply(run.values, com.nice.mm.runtime.host.versions.HostCapabilityManifest.environment(profile)); Handler.drain();
+            run.healthy();
+            View row = run.row(); run.bind("jo5.y0", row);
+            check(row.getTag(TAG) != null, "Real definition and manifest execute capsule business");
+            run.registry.close(); Handler.drain();
+            check(row.getTag(TAG) == null && row.layouts.isEmpty(), "Manifest business releases native row state");
+        }
+        for (FeatureEnvironment denied : List.of(new FeatureEnvironment(profile, Set.of()),
+                new FeatureEnvironment(com.nice.mm.core.host.HostProfile.UNKNOWN,
+                        Set.of(com.nice.mm.core.host.HostCapability.HOME_CAPSULE_LIST)))) try (Run run = new Run(true)) {
+            int before = nativeHooks.size();
+            run.values.put(HomeCapsuleSettings.ENABLED.id(), true);
+            run.registry.apply(run.values, denied); Handler.drain();
+            check(nativeHooks.size() == before && run.context == null, "Missing capability and UNKNOWN refuse before installer or hooks");
+            check(budget(run.services, RuntimeServices.class, "cacheBytes") == 0, "Denied capsule acquires zero state reservation");
+        }
+        System.out.println("PASS real definition/manifest business, missing-capability and UNKNOWN zero-install admission");
+    }
     public static void main(String[] args) throws Throwable {
-        transparentComposition(); repeatAndRestore(); exactScopeAndForeignWrites(); replayAndFailure(); capacity(); listCapacityAndScope(); shadowAndGlass(); sharing(); cardGroups(); continuousCardEdges();
+        manifestAdmission(); transparentComposition(); repeatAndRestore(); exactScopeAndForeignWrites(); replayAndFailure(); capacity(); listCapacityAndScope(); shadowAndGlass(); sharing(); cardGroups(); continuousCardEdges();
         System.out.println("PASS homepage capsule " + assertions + " assertions; ART/pixels/long-term performance unverified");
     }
 }

@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.os.Looper
 import com.nice.mm.core.feature.FeatureContext
+import com.nice.mm.core.host.HostProfile
 import android.app.Application
 import android.view.Gravity
 import android.view.View
@@ -174,7 +175,8 @@ internal class ForwardedRecordTypeLabels(
         val bind = adapter.getDeclaredMethod("getView", Integer.TYPE, View::class.java, ViewGroup::class.java)
         check(validBind(bind))
         val detail = Class.forName("com.tencent.mm.plugin.record.ui.RecordMsgDetailUI", false, loader)
-        val field = Class.forName("pc5.rq0", false, loader).getDeclaredField("I").apply { isAccessible = true }
+        val data = if (context.hostProfile() == HostProfile.V8080_3220) "gd5.nr0" else "pc5.rq0"
+        val field = Class.forName(data, false, loader).getDeclaredField("I").apply { isAccessible = true }
         check(field.type == Integer.TYPE)
         return Targets(bind, detail, field)
     }

@@ -6,6 +6,7 @@ import com.nice.mm.core.lifecycle.ResourceBudget;
 import com.nice.mm.runtime.features.scan.FakeScanCameraFeature;
 import com.nice.mm.runtime.features.gameemoji.GameEmojiFeature;
 import com.nice.mm.runtime.host.HostDomains;
+import com.nice.mm.runtime.host.versions.HostCapabilityManifest;
 import fixture.DensityHooks;
 import java.lang.reflect.*;
 import java.util.*;
@@ -17,6 +18,7 @@ public final class FakeScanCameraRuntimeChecks {
     private static Method named(Class<?> owner, String name) { return Arrays.stream(owner.getDeclaredMethods()).filter(m -> m.getName().equals(name)).findFirst().orElseThrow(); }
     private static final Method ACTUAL = named(v74.v.class, "g");
     private static final Method LEGACY = named(fixture.ScanHosts.class, "legacy");
+    private static final Method CURRENT = named(r84.v.class, "g");
     private static final Method GAME = named(com.tencent.mm.feature.emoji.b0.class, "sj");
     private static String descriptor(Method m) {
         return m.getDeclaringClass().descriptorString() + "->" + m.getName() + "("
@@ -35,15 +37,16 @@ public final class FakeScanCameraRuntimeChecks {
     private static final class Env implements AutoCloseable {
         final List<Throwable> errors = new ArrayList<>();
         final RuntimeServices services; final FeatureRegistry registry; final List<String> found;
-        int opened, closed, scans;
-        Env(List<String> found, FeatureBudget budget) throws Exception {
+        int opened, closed, scans, scanInstalls;
+        Env(List<String> found, FeatureBudget budget) throws Exception { this(found, budget, false); }
+        Env(List<String> found, FeatureBudget budget, boolean current) throws Exception {
             this.found = found; var source = definition(FakeScanCameraSettings.ID);
-            var scan = new FeatureDefinition(source.category(),source.id(),source.title(),source.keywords(),source.route(),source.enabled(),
-                    source.settings(),source.processes(),source.versions(),source.resourceLimit(),budget);
+            var scan = source.budget().equals(budget) ? source : new FeatureDefinition(source.category(),source.id(),source.title(),source.keywords(),source.route(),source.enabled(),
+                    source.settings(),source.processes(),source.versions(),source.resourceLimit(),budget).withRequirements(source.requirements());
             services = new RuntimeServices(DensityHooks.api(), errors::add, List.of(scan, definition(GameEmojiSettings.ID)));
             Field field = RuntimeServices.class.getDeclaredField("capabilities"); field.setAccessible(true);
             var capabilities = (HostCapabilities) field.get(services);
-            var identity = new HostIdentity("com.tencent.mm", "com.tencent.mm", 3180, 1, getClass().getClassLoader(),
+            var identity = new HostIdentity("com.tencent.mm", "com.tencent.mm", current ? 3220 : 3180, 1, getClass().getClassLoader(),
                     List.of(new HostIdentity.Source("fixture.apk",1,1)));
             capabilities.register(HostDomains.DEX, () -> { opened++; return new DexLocator(identity, path -> new DexLocator.Backend() {
                 public List<String> methods(DexQuery q) {
@@ -55,7 +58,7 @@ public final class FakeScanCameraRuntimeChecks {
                 public void close() { closed++; }
             }, () -> { }, 128); });
             registry = new FeatureRegistry(ConfigSchema.standard(), services, "com.tencent.mm", errors::add);
-            registry.register(scan, FakeScanCameraFeature::install);
+            registry.register(scan, context -> { scanInstalls++; FakeScanCameraFeature.install(context); });
             // Force the existing game's real DEX fallback; locator uses the unmodified fixture loader.
             var app = new android.app.Application() { @Override public ClassLoader getClassLoader() {
                 return new ClassLoader(super.getClassLoader()) {
@@ -156,8 +159,73 @@ public final class FakeScanCameraRuntimeChecks {
             }
         }
     }
+    private static void profileAdmission() throws Throwable {
+        var v8080 = new FeatureEnvironment(HostProfile.V8080_3220, Set.of(HostCapability.DEX));
+        var v8078 = HostCapabilityManifest.environment(HostProfile.V8078_3180);
+        check(v8080.profile() == HostProfile.V8080_3220 && v8080.supports(HostCapability.DEX)
+                && !v8080.supports(HostCapability.FAKE_SCAN_CAMERA), "Missing-contract environment does not grant scan");
+        try (Env env = new Env(2)) {
+            env.registry.apply(values(true, false), v8080);
+            var status = env.registry.featureStatuses().get(FakeScanCameraSettings.ID);
+            check(status.availability() == FeatureStatus.Availability.UNSUPPORTED
+                    && status.missingRequired().equals(Set.of(HostCapability.FAKE_SCAN_CAMERA)), "8080 scan refusal identifies only its missing contract");
+            check(env.scanInstalls == 0 && env.opened == 0 && env.scans == 0 && env.closed == 0
+                    && DensityHooks.hooks.isEmpty(), "8080 scan refusal happens before installer, DEX lease and native hooks");
+            for (String budget : List.of("handles", "ownedHandles", "capabilityLeases", "cacheBytes"))
+                check(env.used(budget) == 0, "Unsupported 8080 scan has no charge: " + budget);
+            check(env.errors.isEmpty() && !env.registry.needsRecovery(), "Unsupported scan is admission, not an install failure");
+
+            env.registry.apply(values(true, false), v8078);
+            check(env.enabled() && env.scanInstalls == 1 && DensityHooks.hooks.size() == 2, "Production 3180 manifest still admits both legacy scan signatures");
+            behavior(ACTUAL, 1, 34, true); behavior(LEGACY, 4, 37, true);
+            var late = DensityHooks.hooks.get(ACTUAL);
+            env.registry.apply(values(true, false), v8080);
+            check(!env.enabled() && DensityHooks.hooks.isEmpty() && env.scanInstalls == 1
+                    && env.used("handles") == 0 && env.used("capabilityLeases") == 0, "Profile change removes legacy hooks without installing an 8080 scan adapter");
+            Object[] arguments = new Object[16]; arguments[3] = 1; arguments[4] = 34;
+            DensityHooks.invoke(late, ACTUAL, null, arguments, actual -> {
+                check(actual[3].equals(1) && actual[4].equals(34), "Legacy callback cannot mutate after 8080 refusal"); return null;
+            });
+            int scans = env.scans;
+            env.registry.apply(values(true, false), v8080);
+            check(env.scanInstalls == 1 && env.scans == scans, "Repeated unsupported profile does not retry discovery");
+            env.registry.apply(values(true, false), v8078);
+            check(env.enabled() && env.scanInstalls == 2, "Restoring production 3180 profile opens a fresh scan generation");
+            behavior(ACTUAL, 4, 37, true);
+            env.registry.apply(values(false, false), v8078);
+            check(env.errors.isEmpty() && env.scans == env.closed && env.used("handles") == 0, "Profile transitions keep scan cleanup and DEX ownership balanced");
+        }
+        System.out.println("PASS missing FAKE_SCAN_CAMERA: unsupported before installer/DEX/hooks; 3180 restore, profile-change cleanup and late-callback isolation");
+    }
+    private static void currentContract() throws Throwable {
+        var environment = HostCapabilityManifest.environment(HostProfile.V8080_3220);
+        check(environment.supports(HostCapability.FAKE_SCAN_CAMERA), "Production 8080 scan capability published");
+        check(!environment.supports(HostCapability.LEGACY_CONTRACTS), "Current scan needs no legacy admission");
+        var found = List.of(descriptor(ACTUAL), descriptor(LEGACY), descriptor(named(r84.v.class,"wrong")), descriptor(CURRENT));
+        try (Env env = new Env(found, definition(FakeScanCameraSettings.ID).budget(), true)) {
+            for (int cycle=0; cycle<20; cycle++) {
+                env.registry.apply(values(true,false), environment);
+                check(env.enabled() && DensityHooks.hooks.size()==1 && DensityHooks.hooks.containsKey(CURRENT), "8080 installs only exact reviewed handler");
+                behavior(CURRENT,1,34,true); behavior(CURRENT,4,37,true);
+                for (Object[] pair : new Object[][]{{0,4},{1,37},{4,34},{3,42},{null,34},{1,null}})
+                    behavior(CURRENT,pair[0],pair[1],false);
+                var late = DensityHooks.hooks.get(CURRENT);
+                env.registry.apply(values(false,false),environment);
+                Object[] args = new Object[16];args[3]=4;args[4]=37;
+                DensityHooks.invoke(late,CURRENT,null,args,a->{check(a[3].equals(4)&&a[4].equals(37),"8080 late callback isolated");return null;});
+                check(env.used("handles")==0 && env.used("capabilityLeases")==0,"8080 disable balances hook and DEX lease");
+            }
+            check(env.errors.isEmpty() && env.scans==env.closed,"8080 discovery and close balanced");
+        }
+        for (var rejected : List.of(List.of(descriptor(ACTUAL)), List.of(descriptor(named(r84.v.class,"wrong"))))) {
+            try (Env env = new Env(rejected, definition(FakeScanCameraSettings.ID).budget(), true)) {
+                env.registry.apply(values(true,false), environment);
+                check(!env.enabled() && DensityHooks.hooks.isEmpty() && env.used("capabilityLeases")==0,"8080 rejects old and same-shape wrong method without retained lease");
+            }
+        }
+    }
     public static void main(String[] args) throws Throwable {
-        business();boundaryAndFailures();coexistence();
+        profileAdmission();business();boundaryAndFailures();coexistence();currentContract();
         System.out.println("PASS scan production rules/real 3180 and 15-argument contracts/filtering/Number handling/once-only and exception propagation; "
                 +"16 target boundary/16 install failures/four capacity refusals/cleanup debt/late callbacks/80 coexistence cycles; assertions="+assertions);
     }

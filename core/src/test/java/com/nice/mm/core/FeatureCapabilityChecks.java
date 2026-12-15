@@ -128,8 +128,18 @@ public final class FeatureCapabilityChecks {
         check(FeatureDefinitions.all().size() == 66, "current inventory count");
         for (var feature : FeatureDefinitions.all()) {
             check(feature.requirements().declared(), "explicit requirement: " + feature.id());
-            check(feature.requirements().contracts().stream().anyMatch(requirement -> requirement.required()
-                    && requirement.capability() == HostCapability.LEGACY_CONTRACTS), "legacy migration remains visible");
+            boolean migrated = Set.of("home_capsule_list", "disable_hot_update", "fake_voice_duration",
+                    "fake_scan_camera", "dpi_adjust", "me_entry_visibility", "input_hint", "edit_message",
+                    "message_bubble", "home_text_color", "message_text_color", "chat_time_style",
+                    "floating_group_statistics", "floating_chat_header", "floating_chat_footer",
+                    "sns_anti_recall", "sns_card", "quick_terminate", "quick_settings", "game_emoji_result",
+                    "red_packet_details", "custom_balance", "remove_restrictions", "new_group_mute",
+                    "group_member_history", "group_nickname_width", "group_rename_monitor",
+                    "group_leave_monitor", "profile_extension", "message_details", "auto_cache",
+                    "auto_original_image", "monet_color", "voice_to_text").contains(feature.id());
+            boolean requiresLegacy = feature.requirements().contracts().stream().anyMatch(requirement -> requirement.required()
+                    && requirement.capability() == HostCapability.LEGACY_CONTRACTS);
+            check(requiresLegacy != migrated, "reviewed adapter boundary: " + feature.id());
         }
         for (String id : List.of("game_emoji_result", "mention_extension")) {
             var feature = FeatureDefinitions.all().stream().filter(candidate -> candidate.id().equals(id)).findFirst().orElseThrow();
@@ -138,6 +148,20 @@ public final class FeatureCapabilityChecks {
         }
         var homebar = FeatureDefinitions.all().stream().filter(candidate -> candidate.id().equals("floating_home_bar")).findFirst().orElseThrow();
         check(homebar.requirements().contracts().stream().anyMatch(requirement -> requirement.capability() == HostCapability.HOME_BAR_RENDER), "render service traced");
+        for (var entry : Map.of(
+                "auto_original_image", Set.of(HostCapability.AUTO_ORIGINAL_IMAGE),
+                "fake_voice_duration", Set.of(HostCapability.DEX, HostCapability.FAKE_VOICE_DURATION),
+                "fake_scan_camera", Set.of(HostCapability.DEX, HostCapability.FAKE_SCAN_CAMERA),
+                "disable_hot_update", Set.of(HostCapability.DEX, HostCapability.DISABLE_HOT_UPDATE),
+                "quick_terminate", Set.of(HostCapability.QUICK_TERMINATE_MENU),
+                "quick_settings", Set.of(HostCapability.QUICK_TERMINATE_MENU, HostCapability.SETTINGS_ENTRY),
+                "auto_cache", Set.of(HostCapability.DIRECTORY, HostCapability.AUTO_CACHE),
+                "voice_to_text", Set.of(HostCapability.DIRECTORY, HostCapability.VOICE_TO_TEXT)).entrySet()) {
+            var feature = FeatureDefinitions.all().stream().filter(candidate -> candidate.id().equals(entry.getKey())).findFirst().orElseThrow();
+            check(feature.requirements().contracts().stream().filter(CapabilityRequirement::required)
+                    .map(CapabilityRequirement::capability).collect(java.util.stream.Collectors.toSet()).equals(entry.getValue()),
+                    "precise migrated capability set: " + entry.getKey());
+        }
     }
     private static void productionAdmissionMatrix() {
         var definitions = FeatureDefinitions.all();
@@ -145,12 +169,30 @@ public final class FeatureCapabilityChecks {
         var config = new HashMap<String, Object>(schema.defaults());
         definitions.forEach(feature -> config.put(feature.enabled().id(), true));
         var installs = new HashMap<String, Integer>();
-        var all = env(HostCapability.values());
+        var all = new FeatureEnvironment(HostProfile.V8078_3180, Set.of(HostCapability.values()));
         try (var services = new FeatureContextChecks.Services();
              var registry = new FeatureRegistry(schema, services, "com.tencent.mm", failure -> { })) {
             definitions.forEach(feature -> registry.register(feature, context -> installs.merge(context.id(), 1, Integer::sum)));
             registry.apply(config, all);
             check(installs.size() == 66, "all known-contract declarations admitted");
+            var v8080 = new FeatureEnvironment(HostProfile.V8080_3220, Set.of(HostCapability.DEX,
+                    HostCapability.AUTO_ORIGINAL_IMAGE, HostCapability.FAKE_VOICE_DURATION,
+                    HostCapability.DISABLE_HOT_UPDATE,
+                    HostCapability.QUICK_TERMINATE_MENU));
+            registry.apply(config, v8080);
+            var admittedOn8080 = Set.of("auto_original_image", "fake_voice_duration",
+                    "disable_hot_update", "quick_terminate");
+            for (var feature : definitions) {
+                boolean supported = admittedOn8080.contains(feature.id());
+                check(registry.states().get(feature.id()).equals(supported ? "ENABLED" : "UNSUPPORTED"),
+                        "synthetic 8.0.80 capability subset admits only its declared consumers: " + feature.id());
+                check(installs.get(feature.id()) == 1 + (supported ? 1 : 0),
+                        "8.0.80 transitions only reviewed consumers: " + feature.id());
+            }
+            registry.apply(config, all);
+            for (var feature : definitions)
+                check(installs.get(feature.id()) == 1 + (admittedOn8080.contains(feature.id()) ? 2 : 1),
+                        "legacy profile restoration remains isolated: " + feature.id());
             for (HostCapability missing : HostCapability.values()) {
                 var remaining = EnumSet.allOf(HostCapability.class); remaining.remove(missing);
                 var before = Map.copyOf(installs);
@@ -158,8 +200,11 @@ public final class FeatureCapabilityChecks {
                 for (var feature : definitions) {
                     boolean depends = feature.requirements().contracts().stream().anyMatch(requirement ->
                             requirement.required() && requirement.capability() == missing);
+                    var status = registry.featureStatuses().get(feature.id());
                     check(registry.states().get(feature.id()).equals(depends ? "UNSUPPORTED" : "ENABLED"),
                             missing + " only blocks its declared consumers: " + feature.id());
+                    if (depends) check(status.missingRequired().equals(Set.of(missing)),
+                            "required capability is reported exactly: " + missing + " / " + feature.id());
                     check(installs.get(feature.id()).equals(before.get(feature.id())), "removal never reopens healthy peers");
                 }
                 registry.apply(config, all);

@@ -1,32 +1,36 @@
 package com.nice.mm.runtime;
 
+import com.nice.mm.core.feature.QuickSettingsSettings;
+import com.nice.mm.core.feature.QuickTerminateSettings;
 import com.nice.mm.core.feature.ScriptPluginSettings;
 import java.lang.reflect.Executable;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
 
-/** Only reviewed 3180 plus-menu contributors share these two physical targets. */
+/** Only reviewed plus-menu contributors and exact host target generations may share these hooks. */
 final class SharedPlusMenuTargets {
     private SharedPlusMenuTargets() { }
 
     static boolean accepts(Executable executable, String owner) {
-        if (!owner.equals("quick_terminate") && !owner.equals("quick_settings")
-                && !ScriptPluginSettings.ID.equals(owner)) return false;
+        boolean quick = QuickTerminateSettings.ID.equals(owner) || QuickSettingsSettings.ID.equals(owner);
+        if (!quick && !ScriptPluginSettings.ID.equals(owner)) return false;
         if (!(executable instanceof Method method) || Modifier.isStatic(method.getModifiers())
                 || Modifier.isAbstract(method.getModifiers())) return false;
         String declaring = method.getDeclaringClass().getName();
-        if (declaring.equals("com.tencent.mm.ui.tools.hd") && method.getName().equals("d"))
-            return method.getReturnType() == boolean.class
+        // The PL contributor is reviewed only for the 3180 hd/wg schema.
+        if (declaring.equals("com.tencent.mm.ui.tools.hd") || (quick && declaring.equals("com.tencent.mm.ui.tools.kd")))
+            return method.getName().equals("d") && method.getReturnType() == boolean.class
                     && Arrays.equals(method.getParameterTypes(), new Class<?>[]{int.class});
-        return declaring.equals("com.tencent.mm.ui.wg") && method.getName().equals("onItemClick")
-                && method.getReturnType() == void.class
-                && Arrays.equals(Arrays.stream(method.getParameterTypes()).map(Class::getName).toArray(String[]::new),
-                        new String[]{"android.widget.AdapterView", "android.view.View", "int", "long"});
+        if (declaring.equals("com.tencent.mm.ui.wg") || (quick && declaring.equals("com.tencent.mm.ui.zg")))
+            return method.getName().equals("onItemClick") && method.getReturnType() == void.class
+                    && Arrays.equals(Arrays.stream(method.getParameterTypes()).map(Class::getName).toArray(String[]::new),
+                            new String[]{"android.widget.AdapterView", "android.view.View", "int", "long"});
+        return false;
     }
 
     static int order(Executable target, String owner) {
         if (!accepts(target, owner)) throw new IllegalArgumentException("Unsupported plus-menu owner");
-        return owner.equals("quick_terminate") ? 0 : owner.equals("quick_settings") ? 1 : 2;
+        return QuickTerminateSettings.ID.equals(owner) ? 0 : QuickSettingsSettings.ID.equals(owner) ? 1 : 2;
     }
 }

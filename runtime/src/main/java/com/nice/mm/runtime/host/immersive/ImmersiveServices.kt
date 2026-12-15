@@ -27,6 +27,7 @@ private constructor(internal val feature: FeatureContext, internal val applicati
     internal val worker = ImmersiveExecutor(this)
     internal val main = Handler(Looper.getMainLooper())
     internal val hooks = ImmersiveHooks(feature)
+    internal val contract = ImmersiveContract(feature.hostProfile())
     internal val bitmaps: com.nice.mm.core.lifecycle.BudgetCache<String, Bitmap> = feature.cache()
     private val dex = feature.capability(HostDomains.DEX).get()
     @Volatile internal var chatBackgroundMethod: java.lang.reflect.Method? = null
@@ -105,7 +106,7 @@ private constructor(internal val feature: FeatureContext, internal val applicati
                     emptyList(),
                     0,
                 ),
-                "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->a1()V",
+                "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->${contract.enter}()V",
             )
         val exit =
             dex.locate(
@@ -118,7 +119,7 @@ private constructor(internal val feature: FeatureContext, internal val applicati
                     emptyList(),
                     0,
                 ),
-                "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->c1()V",
+                "Lcom/tencent/mm/ui/chatting/ChattingUIFragment;->${contract.exit}()V",
             )
         feature.after(enter) { next.onChatPageChanged(true) }
         feature.after(exit) { next.onChatPageChanged(false) }
@@ -130,12 +131,12 @@ private constructor(internal val feature: FeatureContext, internal val applicati
                     "immersive.chat.background",
                     1,
                     listOf("MicroMsg.ChattingUI.ChattingBackgroundComponent", "initBackground:"),
-                    "com.tencent.mm.ui.chatting.component.v2",
+                    "com.tencent.mm.ui.chatting.component.${contract.backgroundComponent}",
                     "void",
                     emptyList(),
                     0,
                 ),
-                "Lcom/tencent/mm/ui/chatting/component/v2;->y0()V",
+                "Lcom/tencent/mm/ui/chatting/component/${contract.backgroundComponent};->y0()V",
             )
         next.install()
         // The feature may be enabled while LauncherUI is already resumed.
@@ -203,6 +204,7 @@ private constructor(internal val feature: FeatureContext, internal val applicati
 
         @JvmStatic
         fun install(context: FeatureContext, application: Application) {
+            context.requireHostCapability(com.nice.mm.core.host.HostCapability.FOUR_PAGE_IMMERSIVE)
             check(active == null)
             val owner = ImmersiveServices(context, application)
             context.own(owner)

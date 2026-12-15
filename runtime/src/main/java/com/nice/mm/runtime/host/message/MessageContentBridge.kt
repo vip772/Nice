@@ -24,11 +24,16 @@ internal class MessageContentBridge(
     private val resources: MessageResources,
 ) : AutoCloseable {
     private val hostSession = Binder()
-    private val profile = context.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS)
+    private val profile = context.hostProfile().also { require(it.recognized()) }
     private val textSender = PaymentTextSender(context, profile.versionCode(), application.classLoader)
     private val xmlSender = PaymentXmlSender(context, profile.versionCode(), application.classLoader)
-    private val selfMethod = Class.forName("b41.y1", false, application.classLoader)
-        .getDeclaredMethod("u").apply { isAccessible = true }
+    private val selfMethod = Class.forName(
+        if (profile == com.nice.mm.core.host.HostProfile.V8080_3220) "w41.z1" else "b41.y1",
+        false, application.classLoader,
+    ).getDeclaredMethod("u").apply {
+        require(java.lang.reflect.Modifier.isStatic(modifiers) && returnType == String::class.java)
+        isAccessible = true
+    }
     private val account = (HostReflection.invoke(selfMethod, null) as? String).orEmpty()
     private var dismiss: ResultReceiver? = null
     @Volatile private var token: Any? = null

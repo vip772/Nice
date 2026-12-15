@@ -5,6 +5,7 @@ import android.database.Cursor
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.host.HostNotReadyException
 import com.nice.mm.core.host.HostReflection
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.host.MethodDescriptor
 import com.nice.mm.runtime.host.HostDomains
 import com.nice.mm.runtime.host.HostEnvironment
@@ -17,8 +18,13 @@ internal class ChatRecordStore(private val feature: FeatureContext, loader: Clas
     val account: String = directory.account().also { if (it.isBlank()) throw HostNotReadyException() }
     private val database = directory.databaseIdentity()
     private val query = HostReflection.findMethod(database.javaClass, "B", String::class.java, Array<String>::class.java)
-    private val messages = MessageStorage(loader)
-    private val partition = MethodDescriptor.resolve("Lcom/tencent/mm/storage/f9;->Za(Ljava/lang/String;)Ljava/lang/String;", loader)
+    val profile: HostProfile = feature.hostProfile()
+    private val messages = MessageStorage(loader, profile)
+    private val partition = MethodDescriptor.resolve(when (profile) {
+        HostProfile.V8078_3180 -> "Lcom/tencent/mm/storage/f9;->Za(Ljava/lang/String;)Ljava/lang/String;"
+        HostProfile.V8080_3220 -> "Lcom/tencent/mm/storage/g9;->mb(Ljava/lang/String;)Ljava/lang/String;"
+        else -> throw UnsupportedOperationException("Chat record storage profile unsupported")
+    }, loader)
     private val writer by lazy { directory.writeDatabaseIdentity().also { requireCurrent() } }
     private var tableSnapshot: List<String>? = null
 

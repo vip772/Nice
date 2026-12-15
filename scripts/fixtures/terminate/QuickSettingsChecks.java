@@ -6,10 +6,13 @@ import android.os.Process;
 import android.util.SparseArray;
 import com.nice.mm.core.config.ConfigSchema;
 import com.nice.mm.core.feature.*;
+import com.nice.mm.core.host.HostCapability;
+import com.nice.mm.core.host.HostProfile;
 import com.nice.mm.runtime.entry.SettingsEntry;
 import com.nice.mm.runtime.features.terminate.QuickSettingsFeature;
 import com.nice.mm.runtime.features.terminate.QuickTerminateFeature;
 import com.nice.mm.runtime.host.terminate.CircledNDrawable;
+import com.nice.mm.runtime.host.versions.HostCapabilityManifest;
 import com.tencent.mm.ui.*;
 import java.util.*;
 import static com.nice.mm.runtime.PaymentInstallationBudgetChecks.*;
@@ -18,6 +21,7 @@ import static com.nice.mm.runtime.QuickTerminateChecks.*;
 
 /** Real managers/installers; Android, SettingsEntry launch and native interception are explicit doubles. */
 public final class QuickSettingsChecks {
+    static final FeatureEnvironment HOST = HostCapabilityManifest.environment(HostProfile.V8078_3180);
     static final class Session implements AutoCloseable {
         final Application app = new Application();
         final List<Throwable> errors = new ArrayList<>();
@@ -36,7 +40,7 @@ public final class QuickSettingsChecks {
             Process.kills = 0;
             Process.failing = true;
         }
-        void apply() { for (int i = 0; i < 3; i++) { registry.apply(values, 3180); Handler.drain(); } }
+        void apply() { for (int i = 0; i < 3; i++) { registry.apply(values, HOST); Handler.drain(); } }
         void enabled(String id, boolean enabled) { values.put(id + ".enabled", enabled); apply(); }
         @Override public void close() throws Exception {
             registry.close(); Handler.drain(); registry.close(); services.close(); released(services);
@@ -55,6 +59,14 @@ public final class QuickSettingsChecks {
     }
     static void behavior() throws Exception {
         try (var s = new Session()) {
+            for (var missing : List.of(HostCapability.QUICK_TERMINATE_MENU, HostCapability.SETTINGS_ENTRY)) {
+                var capabilities = new HashSet<>(HOST.capabilities());
+                capabilities.remove(missing);
+                s.registry.apply(s.values, new FeatureEnvironment(HOST.profile(), capabilities));
+                var status = s.registry.featureStatuses().get(QuickSettingsSettings.ID);
+                check(status.missingRequired().equals(Set.of(missing)) && status.runtimeState().equals("UNSUPPORTED")
+                        && nativeHooks.isEmpty(), "3180 shortcut requires both menu and settings contracts");
+            }
             s.apply(); check(nativeHooks.size() == 3 && s.errors.isEmpty(), "Default-on shortcut installs alone");
             check(budget(s.services, RuntimeServices.class, "handles") == 7, "Four feature and three shared physical handles");
             var source = original(); var menu = new wg(source); show(menu); expect(menu, false, true);
@@ -101,22 +113,61 @@ public final class QuickSettingsChecks {
                     var n = icon(render(menu.r,position(menu,"Nice"),null));
                     var p = icon(render(menu.r,position(menu,"一键强停"),null));
                     check(n.getDrawable() instanceof CircledNDrawable && !(p.getDrawable() instanceof CircledNDrawable), "Icon isolation after reviewed array copying");
+                    int opens = SettingsEntry.opens, kills = Process.kills;
                     click(menu,position(menu,"Nice"));
-                    int kills=Process.kills; click(menu,position(menu,"一键强停"));
-                    check(Process.kills == kills+1 && menu.clicks == 0 && SettingsEntry.opens == round+1, "Both private actions handled once");
+                    click(menu,position(menu,"一键强停"));
+                    check(Process.kills == kills+1 && menu.clicks == 0 && SettingsEntry.opens == opens+1, "Both private actions handled once");
                     // Simulated kill denial is deliberate; clear its single reported error before next generation.
+                    check(s.errors.size() == 1 && s.errors.get(0) instanceof SecurityException, "Only simulated kill failure");
                     s.errors.clear();
                     String closing = terminateClosesFirst ? QuickTerminateSettings.ID : QuickSettingsSettings.ID;
                     String remaining = terminateClosesFirst ? QuickSettingsSettings.ID : QuickTerminateSettings.ID;
                     s.enabled(closing,false); expect(menu,!terminateClosesFirst,terminateClosesFirst);
-                    check(nativeHooks.size()==3, "Other owner retains hooks and menu entry");
+                    check(nativeHooks.size()==3 && budget(s.services,RuntimeServices.class,"handles")==7,
+                            "Other owner retains only its own subscriptions and the three physical hooks");
                     show(menu); expect(menu,!terminateClosesFirst,terminateClosesFirst);
+                    var survivor = render(menu.r, 2, null);
+                    check(menu.s.get(2) == (terminateClosesFirst ? nice : power)
+                            && (icon(survivor).getDrawable() instanceof CircledNDrawable) == terminateClosesFirst,
+                            "Remaining row keeps identity and correct icon");
+                    onMain(CLICK, menu, null, survivor, 2, 0L);
+                    check(menu.clicks == 0 && menu.dismisses == 3
+                            && SettingsEntry.opens == opens + (terminateClosesFirst ? 2 : 1)
+                            && Process.kills == kills + (terminateClosesFirst ? 1 : 2), "Remaining action still works alone");
                     s.enabled(remaining,false); expect(menu,false,false);
                     check(nativeHooks.isEmpty() && s.errors.isEmpty(), "Both closes release all subscriptions/targets");
                 }
             }
         }
         System.out.println("PASS 80 two-owner enable/close cycles, both orders, copied arrays, no duplicates, independent icons/clicks/cleanup and exact 11-handle peak");
+    }
+    static void retiredView() throws Exception {
+        for (boolean settingsFirst : new boolean[]{false, true}) try (var s = new Session()) {
+            String first = settingsFirst ? QuickSettingsSettings.ID : QuickTerminateSettings.ID;
+            String second = settingsFirst ? QuickTerminateSettings.ID : QuickSettingsSettings.ID;
+            s.values.put(QuickSettingsSettings.ENABLED.id(), false);
+            s.enabled(first, true);
+            var menu = new wg(original());
+            show(menu);
+            int old = position(menu, settingsFirst ? "Nice" : "一键强停");
+            var view = render(menu.r, old, null);
+            s.enabled(second, true);
+            show(menu);
+            s.values.put(first + ".enabled", false);
+            s.registry.apply(s.values, HOST);
+            check(Handler.pending() == 1 && menu.s.size() == 4, "Retiring row waits for main cleanup");
+            onMain(CLICK, menu, null, view, old, 0L);
+            check(Process.kills == 0 && SettingsEntry.opens == 0 && menu.clicks == 0, "No retired click during cleanup");
+            Handler.drain(); s.apply();
+            check(position(menu, settingsFirst ? "一键强停" : "Nice") == old, "Surviving row occupies retired position");
+            onMain(CLICK, menu, null, view, old, 0L);
+            check(Process.kills == 0 && SettingsEntry.opens == 0 && menu.clicks == 0,
+                    "Retired view cannot trigger the surviving action");
+            onMain(CLICK, menu, null, render(menu.r, old, view), old, 0L);
+            check(Process.kills == (settingsFirst ? 1 : 0) && SettingsEntry.opens == (settingsFirst ? 0 : 1)
+                    && menu.clicks == 0, "Freshly rendered survivor can still be selected");
+        }
+        System.out.println("PASS 3180 Quick-only stale views blocked before/after compaction, both surviving actions clickable");
     }
     static void failures() throws Exception {
         for (var target : List.of(SHOW,CLICK,RENDER)) try (var s=new Session()) {
@@ -161,7 +212,7 @@ public final class QuickSettingsChecks {
             var existing = new HashMap<>(nativeHooks);
             prior.values.put(QuickSettingsSettings.ENABLED.id(), true);
             prior.values.put(QuickTerminateSettings.ENABLED.id(), true);
-            registry.apply(prior.values,3180);
+            registry.apply(prior.values,HOST);
             ForwardCombinationChecks.retain(existing);
             if (shortcutFirst) { prior.old(true); prior.forward(true); }
             var menu = new wg(original()); show(menu); expect(menu,true,true);
@@ -169,11 +220,11 @@ public final class QuickSettingsChecks {
             int opens = SettingsEntry.opens; click(menu,position(menu,"Nice"));
             check(SettingsEntry.opens==opens+1, "Settings action while older graph enabled");
             prior.values.put(QuickTerminateSettings.ENABLED.id(),false);
-            registry.apply(prior.values,3180); Handler.drain(); registry.apply(prior.values,3180);
+            registry.apply(prior.values,HOST); Handler.drain(); registry.apply(prior.values,HOST);
             expect(menu,false,true);
             check(prior.errors.isEmpty(), "Closing termination preserves settings and prior features");
             prior.values.put(QuickSettingsSettings.ENABLED.id(),false);
-            registry.apply(prior.values,3180); Handler.drain(); registry.apply(prior.values,3180);
+            registry.apply(prior.values,HOST); Handler.drain(); registry.apply(prior.values,HOST);
             expect(menu,false,false);
             prior.forward(false); prior.old(false); registry.close(); Handler.drain(); registry.close();
             check(nativeHooks.isEmpty(), "Related graph closes without retained native targets");
@@ -190,5 +241,5 @@ public final class QuickSettingsChecks {
         icon.setAlpha(100);icon.setColorFilter(new android.graphics.ColorFilter());
         System.out.println("PASS production vector path/circle, density/aspect ratio, empty bounds and balanced canvas save/restore; pixels await device");
     }
-    public static void main(String[] args) throws Exception { behavior();coexistence();failures();relatedGraph();vector(); }
+    public static void main(String[] args) throws Exception { behavior();coexistence();retiredView();failures();relatedGraph();vector(); }
 }

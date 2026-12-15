@@ -1,4 +1,4 @@
-"""3180 exact declarations with explicit JVM Android/menu/process bodies; never kills a device."""
+"""3180 and 3220 declarations with explicit JVM Android/menu/process bodies; never kills a device."""
 
 def extend(fixtures):
     result = dict(fixtures)
@@ -137,4 +137,43 @@ public class BitmapFactory {
     key = 'android/content/pm/PackageManager.java'
     result[key] = result[key].rstrip().removesuffix('}') + (
         ' public PackageInfo getPackageArchiveInfo(String name,int flags){return new PackageInfo();}}')
+    return result
+
+
+def version8080(fixtures):
+    """Separate class generation: 8080 reuses wg/ug names for different schema roles."""
+    result = dict(fixtures)
+    for name in ('com/tencent/mm/ui/ug.java', 'com/tencent/mm/ui/tg.java', 'com/tencent/mm/ui/rg.java',
+                 'com/tencent/mm/ui/wg.java', 'com/tencent/mm/ui/tools/hd.java'):
+        result.pop(name, None)
+    result['com/tencent/mm/ui/xg.java'] = '''package com.tencent.mm.ui;
+public class xg {public final String a,e;public final int b,c,d;
+ public xg(int id,String title,String unused,int icon,int color){a=title;e="";b=icon;c=id;d=color;}}'''
+    result['com/tencent/mm/ui/wg.java'] = '''package com.tencent.mm.ui;
+public class wg {public boolean a;public final xg b;public wg(xg item){b=item;}}'''
+    result['com/tencent/mm/ui/tools/kd.java'] = '''package com.tencent.mm.ui.tools;
+public class kd {public int shows,dismisses;public boolean failShow,failDismiss;
+ public boolean d(int offset){shows++;if(failShow)throw new IllegalStateException("8080 show fixture");return true;}
+ public boolean d(String wrong){return true;}
+ public void a(){dismisses++;if(failDismiss)throw new IllegalStateException("8080 dismiss fixture");}}'''
+    result['com/tencent/mm/ui/zg.java'] = '''package com.tencent.mm.ui;
+public class zg extends com.tencent.mm.ui.tools.kd {
+ public android.util.SparseArray<wg> s;public ug r=new ug(this);public int clicks,lastId;
+ public zg(android.util.SparseArray<wg> items){s=items;}
+ public void onItemClick(android.widget.AdapterView<?> parent,android.view.View view,int position,long id){clicks++;lastId=s.get(position).b.c;}
+ public void onItemClick(android.view.View wrong){} }'''
+    result['com/tencent/mm/ui/ug.java'] = '''package com.tencent.mm.ui;
+public class ug extends android.widget.BaseAdapter {
+ public final zg d;public int renders;public boolean failRender,omitIcon,reuseView;
+ public ug(zg helper){d=helper;}
+ public android.view.View getView(int position,android.view.View previous,android.view.ViewGroup parent){
+   renders++;if(failRender)throw new IllegalStateException("8080 render fixture");
+   var context=new android.content.Context();
+   // Optional stress path: reuse the row container, replace child views, retain keyed tags.
+   var row=reuseView && previous instanceof android.widget.FrameLayout old ? old : new android.widget.FrameLayout(context);
+   if(row == previous)row.removeAllViews();
+  var label=new android.widget.TextView(context);label.setId(0x7f0a6ab5);label.setText(d.s.get(position).b.a);row.addView(label);
+  if(!omitIcon){var icon=new android.widget.ImageView(context);icon.setId(0x7f0a3896);icon.setImageResource(d.s.get(position).b.b);row.addView(icon);}
+  return row;
+ } }'''
     return result

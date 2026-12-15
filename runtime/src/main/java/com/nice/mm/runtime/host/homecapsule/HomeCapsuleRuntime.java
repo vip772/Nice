@@ -29,7 +29,6 @@ import com.nice.mm.runtime.platform.FeatureUi;
 import com.nice.mm.runtime.platform.HostRecoverySignals;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Method;
-import java.lang.reflect.Modifier;
 import java.util.Iterator;
 import java.util.WeakHashMap;
 import java.util.concurrent.RejectedExecutionException;
@@ -46,8 +45,6 @@ public final class HomeCapsuleRuntime implements DeferredCleanup, java.util.func
     private static final int LIST_TAG = 0x7e0f4e64;
     private static final String LIST = "com.tencent.mm.ui.conversation.ConversationListView";
     private static final String LAUNCHER = "com.tencent.mm.ui.LauncherUI";
-    private static final int ROW = 0x7f0a16a8; // cj0: a2v/a2w
-    private static final int FOLDER_ROW = 0x7f0a16a9; // cj1: e4u
     private static final ResourceBudget UPDATE_BUDGET = new ResourceBudget(1, 1, 1);
     private static final ResourceBudget CLEANUP_BUDGET = new ResourceBudget(1, 1, 1);
 
@@ -57,11 +54,12 @@ public final class HomeCapsuleRuntime implements DeferredCleanup, java.util.func
     private final boolean glass;
     private final boolean card;
     private HomeConversationGroups groups;
+    private HomeCapsuleBindings bindings;
     private final Handler main = new Handler(Looper.getMainLooper());
     // A Drawable's callback may reach ViewOverlay -> View. Do not retain RowState in
     // weak-map values: each row owns its state via ROW_TAG; indexes contain scalars.
     private final WeakHashMap<View, Boolean> rows = new WeakHashMap<>();
-    private final WeakHashMap<ListView, Boolean> lists = new WeakHashMap<>();
+    private final WeakHashMap<ViewGroup, Boolean> lists = new WeakHashMap<>();
     // Overlay callbacks can reach a list/Activity. Only weak scalar indexes may outlive rows.
     // Count orphan overlays too: row GC alone must not return their capacity.
     private final WeakHashMap<Shadow, Boolean> shadows = new WeakHashMap<>();
@@ -97,6 +95,7 @@ public final class HomeCapsuleRuntime implements DeferredCleanup, java.util.func
     }
 
     public static void install(FeatureContext context, Application application) throws Exception {
+        context.requireHostCapability(com.nice.mm.core.host.HostCapability.HOME_CAPSULE_LIST);
         HomeCapsuleRuntime owner = new HomeCapsuleRuntime(context, application);
         context.own(owner);
         BudgetCache<String, Boolean> reservation = context.cache(owner);
@@ -108,13 +107,9 @@ public final class HomeCapsuleRuntime implements DeferredCleanup, java.util.func
     private boolean active() { return !stopped && context.isActive(); }
 
     private void start() throws Exception {
-        if (card) groups = new HomeConversationGroups(application.getClassLoader());
-        for (String name : new String[]{"jo5.y0", "com.tencent.mm.ui.conversation.o2"}) {
-            Method method = Class.forName(name, false, application.getClassLoader()).getDeclaredMethod(
-                    "getView", int.class, View.class, ViewGroup.class);
-            if (method.getReturnType() != View.class || Modifier.isStatic(method.getModifiers())
-                    || Modifier.isAbstract(method.getModifiers()))
-                throw new IllegalStateException("Unsupported homepage capsule binding");
+        bindings = new HomeCapsuleBindings(application.getClassLoader(), context.hostProfile());
+        if (card) groups = new HomeConversationGroups(application.getClassLoader(), context.hostProfile());
+        for (Method method : bindings.listBindings) {
             context.modify(method, call -> {
                 Object result = call.proceed(); // native receiver, arguments, result and exceptions unchanged
                 if (active() && Looper.myLooper() == Looper.getMainLooper()
@@ -129,6 +124,22 @@ public final class HomeCapsuleRuntime implements DeferredCleanup, java.util.func
                 return result;
             });
         }
+        if (bindings.recyclerBinding != null) context.modify(bindings.recyclerBinding, call -> {
+            Object result = call.proceed();
+            if (active() && Looper.myLooper() == Looper.getMainLooper()) {
+                try {
+                    Object holder = call.argument(0);
+                    View row = bindings.row(holder);
+                    ViewGroup list = bindings.list(holder);
+                    Object adapter = bindings.adapter(holder);
+                    if (row != null && bindings.recycler(list) && bindings.supportsAdapter(adapter)
+                            && (!card || groups.supports(adapter)) && trackList(list))
+                        decorate(row, list, adapter, ((Number) call.argument(2)).intValue());
+                } catch (ReflectiveOperationException failure) { fail(failure); }
+                catch (RuntimeException failure) { fail(failure); }
+            }
+            return result;
+        });
         FeatureUi.observeResumes(context, call -> {
             if (call.receiver() instanceof Activity activity && LAUNCHER.equals(activity.getClass().getName()))
                 scheduleReplay();
@@ -156,6 +167,10 @@ public final class HomeCapsuleRuntime implements DeferredCleanup, java.util.func
 
     private void visit(View view, int[] remaining, int depth) {
         if (!active() || depth > 32 || --remaining[0] < 0) return;
+        if (bindings.recycler(view)) {
+            decorateVisible((ViewGroup) view);
+            return;
+        }
         if (view instanceof ListView list) {
             if (LIST.equals(list.getClass().getName())) decorateVisible(list);
             return; // Never scan message, contact or list-item subtrees.
@@ -165,7 +180,7 @@ public final class HomeCapsuleRuntime implements DeferredCleanup, java.util.func
                 visit(group.getChildAt(i), remaining, depth + 1);
     }
 
-    private boolean trackList(ListView list) {
+    private boolean trackList(ViewGroup list) {
         if (lists.containsKey(list)) return true;
         Context host = list.getContext();
         for (int depth = 0; depth < 8 && host instanceof ContextWrapper wrapper
@@ -175,9 +190,9 @@ public final class HomeCapsuleRuntime implements DeferredCleanup, java.util.func
             host = next;
         }
         if (!(host instanceof Activity) || !LAUNCHER.equals(host.getClass().getName())) return false;
-        Iterator<ListView> iterator = lists.keySet().iterator();
+        Iterator<ViewGroup> iterator = lists.keySet().iterator();
         while (iterator.hasNext()) {
-            ListView old = iterator.next();
+            ViewGroup old = iterator.next();
             if (!old.isAttachedToWindow()) {
                 releaseList(old);
                 iterator.remove();
@@ -192,7 +207,27 @@ public final class HomeCapsuleRuntime implements DeferredCleanup, java.util.func
         return true;
     }
 
-    private void decorateVisible(ListView list) {
+    private void decorateVisible(ViewGroup container) {
+        if (bindings.recycler(container)) {
+            if (container.getChildCount() > HomeCapsuleSettings.MAX_ROWS)
+                throw new RejectedExecutionException("Homepage capsule visible row capacity");
+            try {
+                Object adapter = bindings.adapter(container);
+                if (!bindings.supportsAdapter(adapter) || card && !groups.supports(adapter)) {
+                    if (lists.containsKey(container)) for (int i = 0; active() && i < container.getChildCount(); i++) releaseRow(container.getChildAt(i));
+                    return;
+                }
+                if (!trackList(container)) return;
+                for (int i = 0; active() && i < container.getChildCount(); i++) {
+                    View row = container.getChildAt(i);
+                    int position = bindings.position(container, row);
+                    if (position < 0) releaseRow(row);
+                    else decorate(row, container, adapter, position);
+                }
+            } catch (ReflectiveOperationException failure) { throw new IllegalStateException("Homepage recycler replay", failure); }
+            return;
+        }
+        ListView list = (ListView) container;
         if (list.getChildCount() > HomeCapsuleSettings.MAX_ROWS)
             throw new RejectedExecutionException("Homepage capsule visible row capacity");
         ListAdapter adapter = null;
@@ -218,9 +253,9 @@ public final class HomeCapsuleRuntime implements DeferredCleanup, java.util.func
             decorate(list.getChildAt(i), list, adapter, offset + i);
     }
 
-    private void decorate(View row, ListView list, Object adapter, int position) {
+    private void decorate(View row, ViewGroup list, Object adapter, int position) {
         if (!active()) return;
-        if (row.getId() != ROW && row.getId() != FOLDER_ROW) {
+        if (row.getId() != bindings.rowId && row.getId() != bindings.folderRowId) {
             releaseRow(row);
             return;
         }
@@ -260,7 +295,7 @@ public final class HomeCapsuleRuntime implements DeferredCleanup, java.util.func
         }
     }
 
-    private void releaseList(ListView list) {
+    private void releaseList(ViewGroup list) {
         if (list.getTag(LIST_TAG) instanceof ListState state && state.owner.get() == this) {
             list.removeOnAttachStateChangeListener(state);
             list.setTag(LIST_TAG, null);
@@ -277,7 +312,7 @@ public final class HomeCapsuleRuntime implements DeferredCleanup, java.util.func
                 rowIterator.remove();
             } catch (RuntimeException error) { if (failure == null) failure = error; else failure.addSuppressed(error); }
         }
-        Iterator<ListView> listIterator = lists.keySet().iterator();
+        Iterator<ViewGroup> listIterator = lists.keySet().iterator();
         while (listIterator.hasNext()) {
             try { releaseList(listIterator.next()); listIterator.remove(); }
             catch (RuntimeException error) { if (failure == null) failure = error; else failure.addSuppressed(error); }
@@ -309,7 +344,7 @@ public final class HomeCapsuleRuntime implements DeferredCleanup, java.util.func
         @Override public void onViewAttachedToWindow(View view) {
             HomeCapsuleRuntime runtime = owner.get();
             if (runtime != null && runtime.active()) {
-                try { runtime.decorateVisible((ListView) view); }
+                try { runtime.decorateVisible((ViewGroup) view); }
                 catch (RuntimeException failure) { runtime.fail(failure); }
             }
         }
@@ -335,12 +370,12 @@ public final class HomeCapsuleRuntime implements DeferredCleanup, java.util.func
             shadow = owner.shadow > 0 ? new Shadow(this.owner, row, owner.shadow) : null;
         }
 
-        void install(View row, ListView list, int edges) {
+        void install(View row, ViewGroup list, int edges) {
             row.addOnLayoutChangeListener(this);
             row.getOverlay().add(border);
             apply(row, list, edges);
         }
-        void apply(View row, ListView list, int edges) {
+        void apply(View row, ViewGroup list, int edges) {
             HomeCapsuleRuntime runtime = owner.get();
             if (runtime == null || !runtime.active()) return;
             float nextDensity = row.getResources().getDisplayMetrics().density;

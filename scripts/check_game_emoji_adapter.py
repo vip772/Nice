@@ -40,6 +40,7 @@ def run():
         sources = list((ROOT / 'core/src/main/java').rglob('*.java'))
         sources.extend(ROOT / 'runtime/src/main/java/com/nice/mm/runtime' / name for name in (
             'SharedGameEmojiTargets.java', 'host/gameemoji/GameEmojiHost.java',
+            'host/gameemoji/GameEmojiReplay.java', 'host/versions/v8080/GameEmojiDispatch.java',
             'host/versions/v8078/GameEmojiAdapter.java'))
         for name, text in FIXTURES.items():
             path = work / name

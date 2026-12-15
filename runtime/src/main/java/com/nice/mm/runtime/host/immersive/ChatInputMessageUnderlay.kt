@@ -11,7 +11,7 @@ import java.util.WeakHashMap
  * 8.0.78 ss.xml/t8.xml: preserve native footer and overlap the visible ssr input row, excluding the
  * app panel.
  */
-internal class ChatInputMessageUnderlay {
+internal class ChatInputMessageUnderlay(private val resourceName: (String) -> String = { it }) {
     private class State(
         val content: View,
         val list: ViewGroup,
@@ -129,7 +129,8 @@ internal class ChatInputMessageUnderlay {
 
     private fun resolveTargets(scroll: ViewGroup): Targets? {
         fun named(name: String): View? {
-            val id = scroll.resources.getIdentifier(name, "id", scroll.context.packageName)
+            val nativeName = resourceName(name)
+            val id = scroll.resources.getIdentifier(nativeName, "id", scroll.context.packageName)
             return if (id == 0) null else scroll.findViewById<View>(id)
         }
         val content = named("bki") ?: return null

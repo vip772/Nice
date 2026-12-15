@@ -27,24 +27,26 @@ public final class PaymentFavoriteSender implements com.nice.mm.core.lifecycle.D
     private final PaymentVoiceSender voices;
     public PaymentFavoriteSender(FeatureContext owner, Context context, long version, ClassLoader loader, PaymentDirectory accountDirectory) throws Exception {
         HostEnvironment.requireWorker();
-        com.nice.mm.core.host.versions.HostVersions.requireLegacyVersion(version);
+        boolean current = com.nice.mm.core.host.versions.HostVersions.uses8080Adapter(version);
         this.owner = owner;
         this.accountDirectory = java.util.Objects.requireNonNull(accountDirectory);
         Context app = context.getApplicationContext(); application = app == null ? context : app;
-        serviceType = Class.forName("tc2.h6", false, loader);
-        service = Class.forName("ph5.n0", false, loader).getDeclaredMethod("c", Class.class);
-        storage = Class.forName("com.tencent.mm.plugin.fav.o", false, loader).getDeclaredMethod("sj");
-        get = Class.forName("tc2.h5", false, loader).getDeclaredMethod("H", long.class);
-        Class<?> item = Class.forName("tc2.m3", false, loader);
+        serviceType = Class.forName(current ? "be2.r6" : "tc2.h6", false, loader);
+        service = Class.forName(current ? "fi5.n0" : "ph5.n0", false, loader).getDeclaredMethod("c", Class.class);
+        storage = Class.forName(current ? "com.tencent.mm.plugin.fav.n" : "com.tencent.mm.plugin.fav.o", false, loader)
+                .getDeclaredMethod(current ? "Vj" : "sj");
+        get = Class.forName(current ? "be2.q5" : "tc2.h5", false, loader).getDeclaredMethod(current ? "K" : "H", long.class);
+        Class<?> item = Class.forName(current ? "be2.u3" : "tc2.m3", false, loader);
         localId = item.getField("field_localId");
         type = item.getField("field_type");
         xml = item.getField("field_xml");
         files = new PaymentFileSender(owner, version, loader);
         proto = item.getField("field_favProto");
-        data = Class.forName("pc5.mr0", false, loader).getField("f");
-        voicePath = Class.forName("tc2.s2", false, loader).getDeclaredMethod("y", Class.forName("pc5.rq0", false, loader));
+        data = Class.forName(current ? "gd5.is0" : "pc5.mr0", false, loader).getField("f");
+        voicePath = Class.forName(current ? "be2.a3" : "tc2.s2", false, loader)
+                .getDeclaredMethod("y", Class.forName(current ? "gd5.nr0" : "pc5.rq0", false, loader));
         voicePath.setAccessible(true);
-        download = Class.forName("tc2.s2", false, loader).getDeclaredMethod("F0", item, boolean.class);
+        download = Class.forName(current ? "be2.a3" : "tc2.s2", false, loader).getDeclaredMethod("F0", item, boolean.class);
         download.setAccessible(true);
         Class<?> vfs = Class.forName("com.tencent.mm.vfs.z6", false, loader);
         vfsRead = vfs.getDeclaredMethod("E", String.class);
@@ -55,7 +57,7 @@ public final class PaymentFavoriteSender implements com.nice.mm.core.lifecycle.D
         main = new PaymentComponentQueue(owner);
         owner.own(this);
         voices = new PaymentVoiceSender(owner, context, version, loader);
-        send = Class.forName("com.tencent.mm.plugin.fav.ui.x5", false, loader).getDeclaredMethod("j",
+        send = Class.forName(current ? "com.tencent.mm.plugin.fav.ui.i6" : "com.tencent.mm.plugin.fav.ui.x5", false, loader).getDeclaredMethod("j",
                 Context.class, String.class, String.class, boolean.class, item, Runnable.class);
         if (!Modifier.isStatic(service.getModifiers()) || !Modifier.isStatic(send.getModifiers())
                 || send.getReturnType() != void.class || get.getReturnType() != item || localId.getType() != long.class)

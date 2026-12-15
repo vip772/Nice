@@ -7,6 +7,8 @@ import com.nice.mm.runtime.platform.FeatureUi;
 import com.nice.mm.runtime.platform.RecallBadge;
 import com.nice.mm.runtime.platform.RecallRecords;
 import java.lang.reflect.Field;
+import com.nice.mm.core.host.HostProfile;
+import com.nice.mm.runtime.host.chat.ChatBindingContract;
 import static com.nice.mm.runtime.features.antirecall.RecallAccess.*;
 /** Observe completed concrete item binds; no database work, dispatch or view-tree scan while scrolling. */
 final class RecallRendering {
@@ -19,17 +21,19 @@ final class RecallRendering {
         badges = new RecallBadge(context, ui, records);
         ClassLoader loader = application.getClassLoader();
         Class<?> holder = Class.forName("com.tencent.mm.ui.chatting.viewitems.h0", false, loader);
-        Class<?> message = Class.forName("com.tencent.mm.storage.e9", false, loader);
+        boolean modern = context.hostProfile() == HostProfile.V8080_3220;
+        ChatBindingContract contract = modern ? new ChatBindingContract(loader) : null;
+        Class<?> message = modern ? contract.message : Class.forName("com.tencent.mm.storage.e9", false, loader);
         RecallContent content = new RecallContent(context, loader);
         selector = content::select;
-        Class<?> recyclerHolder = Class.forName("vv5.s0", false, loader);
-        Field itemView = field(recyclerHolder, "itemView");
-        Field model = field(Class.forName("am5.d", false, loader), "d");
-        Field wrappedMessage = field(Class.forName("hn5.a", false, loader), "b");
+        Class<?> recyclerHolder = modern ? contract.item.getParameterTypes()[0] : Class.forName("vv5.s0", false, loader);
+        Field itemView = modern ? contract.itemView : field(recyclerHolder, "itemView");
+        Field model = modern ? contract.model : field(Class.forName("am5.d", false, loader), "d");
+        Field wrappedMessage = modern ? contract.wrappedMessage : field(Class.forName("hn5.a", false, loader), "b");
         Field id = field(message, "field_msgId"), server = field(message, "field_msgSvrId");
         Field talker = field(message, "field_talker"), direction = field(message, "field_isSend"), type = field(message, "field_type");
         // Concrete item exit shared by full and payload binds; no adapter indexing.
-        context.after(method(Class.forName("xl5.g", false, loader), "h", recyclerHolder,
+        context.after(modern ? contract.item : method(Class.forName("xl5.g", false, loader), "h", recyclerHolder,
                 Class.forName("vv5.c", false, loader), int.class, int.class, boolean.class, java.util.List.class), call -> {
             try {
                 Object value = call.argument(1);

@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import com.nice.mm.core.feature.FeatureContext
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.feature.RedPacketDetailsSettings as S
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import java.lang.ref.WeakReference
@@ -37,12 +38,14 @@ class RedPacketDetailsRuntime private constructor(private val context: FeatureCo
         if (finish) queue.cleanup(::cleanOnMain)
     }
     private fun start(loader: ClassLoader) {
-        metadata.warm(loader)
+        val current = context.hostProfile() == HostProfile.V8080_3220
+        metadata.warm(loader, current)
         val targets = RedPacketDetailsTargets(context, loader)
+        val reviewed = if (current) targets.reviewed8080() else null
         // Optional source paths remain independent; actual installation/admission errors must roll back.
-        val formatter = optionalTarget { targets.formatter() }
-        val binder = optionalTarget { targets.binder() }
-        val scenes = listOfNotNull(optionalTarget { targets.scene(true) }, optionalTarget { targets.scene(false) }).distinct()
+        val formatter = reviewed?.get(0) ?: optionalTarget { targets.formatter() }
+        val binder = reviewed?.get(1) ?: optionalTarget { targets.binder() }
+        val scenes = reviewed?.drop(2) ?: listOfNotNull(optionalTarget { targets.scene(true) }, optionalTarget { targets.scene(false) }).distinct()
         check(formatter != null || binder != null || scenes.isNotEmpty()) { "Red packet details targets unavailable" }
         formatter?.let { method ->
             context.modify(method) { call ->
@@ -199,7 +202,9 @@ class RedPacketDetailsRuntime private constructor(private val context: FeatureCo
         private const val MAX_ROWS = 128
         private const val MAX_NATIVE_TEXT = 1024
         @JvmStatic fun install(context: FeatureContext, application: Application, loader: ClassLoader) {
-            val id = application.resources.getIdentifier("j6q", "id", application.packageName)
+            // Exact 3220 t3.h writes o5.f(j5.g * 1000) to this native time view.
+            val id = if (context.hostProfile() == HostProfile.V8080_3220) 0x7f0a45ee
+                else application.resources.getIdentifier("j6q", "id", application.packageName)
             val owner = RedPacketDetailsRuntime(context, id)
             context.own(owner)
             context.cache<String, Any>(owner).put("red-packet-details-state", owner, S.STATE_BYTES)

@@ -4,41 +4,46 @@ import android.app.Activity
 import android.content.Intent
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.RemoveRestrictionsSettings
+import com.nice.mm.core.host.HostCapability
 import com.nice.mm.core.host.HostReflection
 import com.nice.mm.core.host.MethodDescriptor
 import com.nice.mm.runtime.host.HostEnvironment
+import com.nice.mm.runtime.host.restrictions.RemoveRestrictionsContract
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 
-/** The three pl paths use the verified declarations for WeChat 8.0.78 (3180). */
+/** Independent typing, media-occupancy and forwarding contracts for reviewed host builds. */
 object RemoveRestrictionsFeature {
     @JvmStatic
     fun install(feature: FeatureContext, loader: ClassLoader) {
         HostEnvironment.requireWorker()
+        feature.requireHostCapability(HostCapability.REMOVE_RESTRICTIONS)
+        val contract = RemoveRestrictionsContract.forProfile(feature.hostProfile())
         val active = { feature.isActive }
         if (feature.setting(RemoveRestrictionsSettings.TYPING)) {
-            val send = target(loader, "Lcom/tencent/mm/ui/chatting/component/cn;->u0(I)V")
+            val send = target(loader, contract.typing)
             feature.modify(send) { if (active()) null else it.proceed() }
         }
         if (feature.setting(RemoveRestrictionsSettings.CALL_MEDIA))
-            CallMedia(feature, loader, active).install()
+            CallMedia(feature, loader, contract, active).install()
         if (feature.setting(RemoveRestrictionsSettings.FORWARD))
-            installForward(feature, loader, active)
+            installForward(feature, loader, contract, active)
     }
 
     private fun installForward(
         feature: FeatureContext,
         loader: ClassLoader,
+        contract: RemoveRestrictionsContract,
         active: () -> Boolean,
     ) {
-        val limit = target(loader, "Lcom/tencent/mm/ui/transmit/SelectConversationUI;->s8(Z)Z")
+        val limit = target(loader, contract.forwardLimit)
         val contactPage =
             target(
                 loader,
                 "Lcom/tencent/mm/ui/mvvm/MvvmContactListUI;->onCreate(Landroid/os/Bundle;)V",
             )
-        val configuration = target(loader, "Lsr5/d5;->F7()Lof5/a;")
-        val componentIntent = target(loader, "Lao5/o;->getIntent()Landroid/content/Intent;")
+        val configuration = target(loader, contract.forwardConfiguration)
+        val componentIntent = target(loader, contract.componentIntent)
         feature.modify(limit) { if (active()) false else it.proceed() }
         feature.modify(contactPage) { call ->
             if (active()) (call.receiver() as? Activity)?.intent?.let(::rewriteForwardLimit)
@@ -69,6 +74,7 @@ object RemoveRestrictionsFeature {
 private class CallMedia(
     private val feature: FeatureContext,
     loader: ClassLoader,
+    contract: RemoveRestrictionsContract,
     private val active: () -> Boolean,
 ) {
     private val occupied =
@@ -83,11 +89,11 @@ private class CallMedia(
                 "w(Landroid/content/Context;Landroid/content/DialogInterface\$OnClickListener;)Z",
                 "H()Z",
             )
-            .map { target(loader, "Lpq/b;->$it", static = true) }
+            .map { target(loader, "L${contract.occupancyOwner};->$it", static = true) }
     private val guard =
         target(
             loader,
-            "Lcom/tencent/mm/ui/chatting/viewitems/nq;->g(Lgk5/d;Lcom/tencent/mm/storage/e9;Lcom/tencent/mm/plugin/msgquote/model/MsgQuoteItem;)Z",
+            contract.quoteGuard,
             static = true,
         )
     private val dispatch =
@@ -98,7 +104,9 @@ private class CallMedia(
             .apply { check(returnType == Boolean::class.javaPrimitiveType) }
     private val event =
         Class.forName("com.tencent.mm.autogen.events.VoipCheckIsDeviceUsingEvent", false, loader)
-    private val result = HostReflection.findField(event, "g").apply { check(type.name == "fm.g10") }
+    private val result = HostReflection.findField(event, "g").apply {
+        check(type.name == contract.eventResult && !Modifier.isStatic(modifiers))
+    }
     private val flags =
         listOf("a", "b", "c").map { name ->
             HostReflection.findField(result.type, name).apply {

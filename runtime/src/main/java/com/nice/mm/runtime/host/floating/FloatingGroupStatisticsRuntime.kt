@@ -367,7 +367,8 @@ internal class FloatingGroupStatisticsRuntime(
 }
 
 /** Resolve every reflective handle, resource ID and native icon on the installation worker. */
-internal class GroupStatisticsTargets(private val application: Application) {
+internal class GroupStatisticsTargets(private val application: Application, profile: com.nice.mm.core.host.HostProfile) {
+    private val contract = FloatingHostContract.forProfile(profile)
     private val loader = application.classLoader
     private fun type(name: String) = Class.forName(name, false, loader)
     private fun method(owner: Class<*>, name: String, result: Class<*>, vararg args: Class<*>): Method =
@@ -378,7 +379,7 @@ internal class GroupStatisticsTargets(private val application: Application) {
     val footer = type("com.tencent.mm.pluginsdk.ui.chat.ChatFooter")
     val recycler = type("androidx.recyclerview.widget.RecyclerView")
     private val fragment = type("com.tencent.mm.ui.chatting.ChattingUIFragment")
-    val enter = method(fragment, "a1", Void.TYPE)
+    val enter = method(fragment, contract.fragmentEnter, Void.TYPE)
     val exit = method(fragment, "c1", Void.TYPE)
     val extra = method(fragment, "getStringExtra", String::class.java, String::class.java)
     val layout = method(chattingLayout, "onLayout", Void.TYPE, Boolean::class.javaPrimitiveType!!,
@@ -389,7 +390,7 @@ internal class GroupStatisticsTargets(private val application: Application) {
     // Complete 3180 APK declarations: Launcher returns the base MMFragment; ChattingUI returns the chat fragment.
     private val launcherFragment = method(type("com.tencent.mm.ui.LauncherUI"), "getCurrentFragmet",
         type("com.tencent.mm.ui.MMFragment"))
-    private val activityFragment = method(type("com.tencent.mm.ui.chatting.ChattingUI"), "o7", fragment)
+    private val activityFragment = method(type("com.tencent.mm.ui.chatting.ChattingUI"), contract.activityFragment, fragment)
     fun currentFragment(activity: Activity): Any? {
         val getter = when {
             launcherFragment.declaringClass.isInstance(activity) -> launcherFragment
@@ -405,7 +406,7 @@ internal class GroupStatisticsTargets(private val application: Application) {
     val contentId = id("bki")
     val footerId = id("k52")
     private fun icon(name: String): Drawable.ConstantState? = try {
-        val owner = type("ke5.a")
+        val owner = type(contract.iconOwner)
         val load = HostReflection.findMethod(owner, "i", Context::class.java, Integer.TYPE)
         check(Modifier.isStatic(load.modifiers) && Drawable::class.java.isAssignableFrom(load.returnType))
         val raw = application.resources.getIdentifier(name, "raw", "com.tencent.mm")
@@ -418,7 +419,8 @@ internal class GroupStatisticsTargets(private val application: Application) {
 object FloatingGroupStatisticsInstaller {
     @JvmStatic fun install(feature: FeatureContext, application: Application) {
         HostEnvironment.requireWorker()
-        val targets = GroupStatisticsTargets(application)
+        feature.requireHostCapability(com.nice.mm.core.host.HostCapability.FLOATING_GROUP_STATISTICS)
+        val targets = GroupStatisticsTargets(application, feature.hostProfile())
         val store = GroupStatisticsStore(feature, application.classLoader)
         val owner = FloatingGroupStatisticsRuntime(feature, application, targets, store)
         feature.own(owner)

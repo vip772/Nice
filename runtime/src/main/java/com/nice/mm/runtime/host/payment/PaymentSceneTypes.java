@@ -4,7 +4,7 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import org.json.JSONObject;
 
-/** Reviewed 8.0.78/3180 scene signatures from installed DEX and decoded smali.
+/** Reviewed 8.0.78/3180 and 8.0.80/3220 scene signatures from supplied DEX and decoded smali.
  * Metadata only: no global host references, Hook, constructor execution or DEX scan.
  */
 public final class PaymentSceneTypes {
@@ -14,7 +14,7 @@ public final class PaymentSceneTypes {
     private final Scene open;
     private final Scene unionOpen;
     public PaymentSceneTypes(long version, ClassLoader loader) throws ReflectiveOperationException {
-        com.nice.mm.core.host.versions.HostVersions.requireLegacyVersion(version);
+        com.nice.mm.core.host.versions.HostVersions.uses8080Adapter(version); // Same signatures on both builds.
         receive = resolve(loader, "n6", int.class, int.class, String.class, String.class, int.class, String.class, String.class);
         unionReceive = resolve(loader, "o6", int.class, int.class, String.class, String.class, int.class, String.class);
         open = resolve(loader, "h6", int.class, int.class, String.class, String.class, String.class, String.class, String.class, String.class, String.class, String.class);

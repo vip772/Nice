@@ -22,18 +22,19 @@ public final class PaymentEmojiSender {
             "field_state","field_groupId","field_name","field_content","field_reserved4","field_temp"};
     public PaymentEmojiSender(FeatureContext owner, long version, ClassLoader loader) throws Exception {
         HostEnvironment.requireWorker();
-        com.nice.mm.core.host.versions.HostVersions.requireLegacyVersion(version);
+        boolean current = com.nice.mm.core.host.versions.HostVersions.uses8080Adapter(version);
         this.owner = owner;
         feature = Class.forName("com.tencent.mm.feature.emoji.b0", false, loader);
         Class<?> info = Class.forName("com.tencent.mm.storage.emotion.EmojiInfo", false, loader);
-        Class<?> mgr = Class.forName("b72.h", false, loader);
-        service = Class.forName("ph5.n0", false, loader).getDeclaredMethod("c", Class.class);
-        manager = feature.getDeclaredMethod("fj"); lookup = mgr.getDeclaredMethod("N", String.class);
-        base = mgr.getDeclaredMethod("v");
+        Class<?> mgr = Class.forName(current ? "i82.h" : "b72.h", false, loader);
+        service = Class.forName(current ? "fi5.n0" : "ph5.n0", false, loader).getDeclaredMethod("c", Class.class);
+        manager = feature.getDeclaredMethod(current ? "Ij" : "fj"); lookup = mgr.getDeclaredMethod("N", String.class);
+        base = mgr.getDeclaredMethod(current ? "w" : "v");
         path = Class.forName("com.tencent.mm.plugin.emoji.model.EmojiLogic", false, loader)
                 .getDeclaredMethod("p", String.class, String.class, String.class);
-        send = mgr.getDeclaredMethod("Y", String.class, info, Class.forName("com.tencent.mm.storage.e9", false, loader),
-                Class.forName("p95.d", false, loader), int.class);
+        send = mgr.getDeclaredMethod(current ? "Z" : "Y", String.class, info,
+                Class.forName(current ? "com.tencent.mm.storage.f9" : "com.tencent.mm.storage.e9", false, loader),
+                Class.forName(current ? "ga5.d" : "p95.d", false, loader), int.class);
         transientInfo = info.getDeclaredConstructor(String.class);
         fields = new Field[NAMES.length];
         for (int i = 0; i < fields.length; i++) fields[i] = info.getField(NAMES[i]);
@@ -41,13 +42,17 @@ public final class PaymentEmojiSender {
         transientInfo.setAccessible(true);
     }
     public boolean send(String talker, String content) throws Exception {
+        return send(talker, content, () -> true);
+    }
+    public boolean send(String talker, String content, java.util.function.BooleanSupplier currentOperation) throws Exception {
         HostEnvironment.requireWorker();
-        if (!owner.isActive()) return false;
+        if (currentOperation == null) throw new IllegalArgumentException("Payment emoji operation guard");
+        if (!owner.isActive() || !currentOperation.getAsBoolean()) return false;
         if (talker == null || talker.isEmpty() || talker.length() > 512 || content == null || content.length() > 4096) return false;
         Object featureObject = HostReflection.invoke(service, null, feature);
-        if (featureObject == null || !owner.isActive()) return false;
+        if (featureObject == null || !owner.isActive() || !currentOperation.getAsBoolean()) return false;
         Object current = HostReflection.invoke(manager, featureObject);
-        if (current == null || !owner.isActive()) return false;
+        if (current == null || !owner.isActive() || !currentOperation.getAsBoolean()) return false;
         File file = new File(content);
         String md5 = content.trim().toLowerCase(java.util.Locale.ROOT);
         Object info;
@@ -63,7 +68,7 @@ public final class PaymentEmojiSender {
                 digest.update(header, 0, count);
                 byte[] buffer = new byte[8192];
                 while ((count = input.read(buffer)) != -1) {
-                    if (!owner.isActive()) return false;
+                    if (!owner.isActive() || !currentOperation.getAsBoolean()) return false;
                     digest.update(buffer, 0, count);
                 }
             }
@@ -93,7 +98,7 @@ public final class PaymentEmojiSender {
             if (!md5.matches("[a-f0-9]{32}")) return false;
             info = HostReflection.invoke(lookup, current, md5);
         }
-        if (info == null || !owner.isActive()) return false;
+        if (info == null || !owner.isActive() || !currentOperation.getAsBoolean()) return false;
         HostReflection.invoke(send, current, talker, info, null, null, 0);
         handedOff = true;
         return true;

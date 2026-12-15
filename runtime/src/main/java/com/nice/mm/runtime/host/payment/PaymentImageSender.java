@@ -17,15 +17,15 @@ public final class PaymentImageSender {
     private final Method service, send;
     public PaymentImageSender(FeatureContext owner, Context context, long version, ClassLoader loader) throws Exception {
         HostEnvironment.requireWorker();
-        com.nice.mm.core.host.versions.HostVersions.requireLegacyVersion(version);
+        boolean current = com.nice.mm.core.host.versions.HostVersions.uses8080Adapter(version);
         this.owner = owner;
         Context app = context.getApplicationContext();
         application = app == null ? context : app;
-        serviceType = Class.forName("rn3.a1", false, loader);
-        service = Class.forName("ph5.n0", false, loader).getDeclaredMethod("c", Class.class);
-        send = Class.forName("qs5.v5", false, loader).getDeclaredMethod("ij", Context.class,
+        serviceType = Class.forName(current ? "ep3.c1" : "rn3.a1", false, loader);
+        service = Class.forName(current ? "fi5.n0" : "ph5.n0", false, loader).getDeclaredMethod("c", Class.class);
+        send = Class.forName(current ? "lt5.d5" : "qs5.v5", false, loader).getDeclaredMethod(current ? "Mj" : "ij", Context.class,
                 String.class, String.class, int.class, String.class, String.class,
-                Class.forName("b41.k7", false, loader));
+                Class.forName(current ? "w41.l7" : "b41.k7", false, loader));
         if (!Modifier.isStatic(service.getModifiers()) || Modifier.isStatic(send.getModifiers())
                 || send.getReturnType() != void.class) throw new NoSuchMethodException("Payment image signature");
         service.setAccessible(true); send.setAccessible(true);

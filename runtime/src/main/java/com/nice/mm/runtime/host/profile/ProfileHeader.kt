@@ -33,8 +33,8 @@ internal class ProfileHeader(
     private class Row(val owner: Any, val text: String, val color: String?)
 
     /** Host fields are resolved once per installation on the control worker. */
-    private class NativeBinding(loader: ClassLoader, headerType: Class<*>) {
-        private val holderType = loader.loadClass("qy3.ab")
+    private class NativeBinding(loader: ClassLoader, headerType: Class<*>, modern: Boolean) {
+        private val holderType = loader.loadClass(if (modern) "rz3.ab" else "qy3.ab")
         private val contact = HostReflection.findField(headerType, "K")
         private val group = HostReflection.findField(headerType, "M")
         private val username = HostReflection.findMethod(contact.type, "b1")
@@ -94,13 +94,14 @@ internal class ProfileHeader(
     @Volatile private var currentMemberId: String? = null
 
     fun install(loader: ClassLoader) {
+        val modern = context.hostProfile() == com.nice.mm.core.host.HostProfile.V8080_3220
         val type =
             loader.loadClass("com.tencent.mm.plugin.profile.ui.NormalProfileHeaderPreference")
         val method =
-            ProfileReflection.findDeclaredMethod(type, "B", View::class.java)?.takeIf {
+            ProfileReflection.findDeclaredMethod(type, if (modern) "x" else "B", View::class.java)?.takeIf {
                 it.returnType == Void.TYPE
             }
-                ?: targets.locate(
+                ?: if (modern) error("Profile header signature unavailable") else targets.locate(
                     DexQuery(
                         "profile_extension.header",
                         1,
@@ -111,7 +112,7 @@ internal class ProfileHeader(
                         0,
                     )
                 )
-        native = NativeBinding(loader, type)
+        native = NativeBinding(loader, type, modern)
         context.modify(method) { call ->
             val result = call.proceed()
             runCatching {

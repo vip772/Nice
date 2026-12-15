@@ -38,6 +38,7 @@ internal class ProfileIdRows(
     private val ROOM_INFO_ID = "RoomInfo_Id"
     private val CHATROOM_PREF_KEY = "nice_profile_id"
     private val CHATROOM_BIND_RETRY_LIMIT = 8
+    private val modern = context.hostProfile() == com.nice.mm.core.host.HostProfile.V8080_3220
     private val CHATROOM_ANCHOR_PREF_KEYS =
         arrayOf("expand_room_member", "see_room_member", "room_name")
 
@@ -173,7 +174,7 @@ internal class ProfileIdRows(
 
     private fun setPreferenceKey(preference: Any, key: String) {
         val method =
-            ProfileReflection.findMethod(preference.javaClass, "J", String::class.java)
+            ProfileReflection.findMethod(preference.javaClass, if (modern) "H" else "J", String::class.java)
                 ?: error("Profile preference key signature unavailable")
         ProfileReflection.invokeOrThrow(method, preference, key)
     }
@@ -181,10 +182,10 @@ internal class ProfileIdRows(
     private fun bindPreference(preference: Any, profileId: String) {
         // Verified 3180 Preference: J sets key, S title, P summary. No mutation-based probing.
         val title =
-            ProfileReflection.findMethod(preference.javaClass, "S", CharSequence::class.java)
+            ProfileReflection.findMethod(preference.javaClass, if (modern) "R" else "S", CharSequence::class.java)
                 ?: error("Profile preference title signature unavailable")
         val summary =
-            ProfileReflection.findMethod(preference.javaClass, "P", CharSequence::class.java)
+            ProfileReflection.findMethod(preference.javaClass, if (modern) "N" else "P", CharSequence::class.java)
                 ?: error("Profile preference summary signature unavailable")
         ProfileReflection.invokeOrThrow(title, preference, "$LABEL：$profileId")
         ProfileReflection.invokeOrThrow(summary, preference, "")

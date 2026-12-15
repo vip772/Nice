@@ -63,10 +63,18 @@ System.out.println("PASS: real PaymentNetwork account queue replacement, native 
 '''}
 # HostReflection's metadata cache is not exercised here; only its production invoke is.
 fixtures['com/nice/mm/core/feature/FeatureContext.java']=fixtures['com/nice/mm/core/feature/FeatureContext.java'].replace('public boolean active=true;', 'public <K,V> com.nice.mm.core.lifecycle.BudgetCache<K,V> cache(){return new com.nice.mm.core.lifecycle.BudgetCache<>();} public boolean active=true;')
-with tempfile.TemporaryDirectory(prefix='nice-payment-network-') as tmp:
- path=Path(tmp);sources=[]
- for name,text in fixtures.items():
-  p=path/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text);sources.append(p)
- sources.extend(root/name for name in ('runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentNetwork.java','runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentTextSender.java','core/src/main/java/com/nice/mm/core/host/HostReflection.java','core/src/main/java/com/nice/mm/core/host/versions/HostVersions.java'))
- subprocess.run(['javac','--release','17','-Xlint:all','-Werror','-d',tmp,*map(str,sources)],check=True)
- subprocess.run(['java','-cp',tmp,'NetworkChecks'],check=True)
+for version in (3180, 3220):
+ with tempfile.TemporaryDirectory(prefix='nice-payment-network-') as tmp:
+  path=Path(tmp);sources=[]
+  for name,text in fixtures.items():
+   if version == 3220:
+    for old,new in [('3180','3220'),('modelbase/m1','modelbase/n1'),('modelbase/r1','modelbase/s1'),
+                    ('modelbase.m1','modelbase.n1'),('modelbase.r1','modelbase.s1'),
+                    ('class m1','class n1'),('class r1','class s1'),('new m1','new n1'),('new r1','new s1'),
+                    ('h(m1 ','h(n1 '),('gp0','zp0'),('v51','q61'),('r0','s0')]:
+     name=name.replace(old,new);text=text.replace(old,new)
+   p=path/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text);sources.append(p)
+  sources.extend(root/name for name in ('runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentNetwork.java','runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentTextSender.java','core/src/main/java/com/nice/mm/core/host/HostReflection.java','core/src/main/java/com/nice/mm/core/host/versions/HostVersions.java'))
+  subprocess.run(['javac','--release','17','-Xlint:all','-Werror','-d',tmp,*map(str,sources)],check=True)
+  subprocess.run(['java','-cp',tmp,'NetworkChecks'],check=True)
+  print('PASS native network/text version',version,flush=True)

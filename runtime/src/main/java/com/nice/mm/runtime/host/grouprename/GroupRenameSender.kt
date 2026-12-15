@@ -17,13 +17,15 @@ internal class GroupRenameSender(
     private val current: () -> Boolean,
     private val mentionName: (String, String) -> String,
 ) : AutoCloseable {
-    private val text = PaymentTextSender(feature, feature.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS).versionCode(), loader)
+    private val profile = feature.requireHostCapability(com.nice.mm.core.host.HostCapability.GROUP_RENAME_MONITOR)
+    private val text = PaymentTextSender(feature, profile.versionCode(), loader)
     private val messageType = Class.forName("com.tencent.mm.opensdk.modelmsg.WXMediaMessage", false, loader)
     private val webType = Class.forName("com.tencent.mm.opensdk.modelmsg.WXWebpageObject", false, loader)
     private val messageConstructor = messageType.getDeclaredConstructor()
     private val webConstructor = webType.getDeclaredConstructor()
     private val send = Class.forName("com.tencent.mm.pluginsdk.model.app.k0", false, loader).getDeclaredMethod(
-        "D", messageType, String::class.java, String::class.java, String::class.java, Integer.TYPE, String::class.java,
+        if (profile == com.nice.mm.core.host.HostProfile.V8080_3220) "F" else "D",
+        messageType, String::class.java, String::class.java, String::class.java, Integer.TYPE, String::class.java,
     ).also { check(Modifier.isStatic(it.modifiers) && it.returnType == Integer.TYPE); it.isAccessible = true }
     private val mediaObject = messageType.getField("mediaObject")
     private val titleField = messageType.getField("title")

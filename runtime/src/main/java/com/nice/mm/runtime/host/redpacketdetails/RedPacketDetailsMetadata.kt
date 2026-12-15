@@ -42,8 +42,8 @@ internal class RedPacketDetailsMetadata {
             methodCount += retainedMethods
         }
     }
-    fun warm(loader: ClassLoader) {
-        for (name in listOf("vv5.s0", "com.tencent.mm.plugin.luckymoney.ui.p3", "com.tencent.mm.plugin.luckymoney.model.j5")) {
+    fun warm(loader: ClassLoader, current: Boolean = false) {
+        for (name in listOf(if (current) "qw5.s0" else "vv5.s0", "com.tencent.mm.plugin.luckymoney.ui.p3", "com.tencent.mm.plugin.luckymoney.model.j5")) {
             try { entry(Class.forName(name, false, loader)) } catch (_: ClassNotFoundException) { /* DEX fallback may use another declaration. */ }
         }
     }

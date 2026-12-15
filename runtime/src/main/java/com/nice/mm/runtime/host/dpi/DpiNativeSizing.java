@@ -8,7 +8,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 
-/** 3180 SVG keeps first-density Pictures independently of Resources configuration changes. */
+/** Both verified builds retain first-density SVG Pictures across Resources configuration changes. */
 final class DpiNativeSizing {
     final Method dimension;
     final Method drawable;
@@ -17,13 +17,13 @@ final class DpiNativeSizing {
     private final Field legacyFactor;
     private final Field modernFactor;
 
-    DpiNativeSizing(ClassLoader loader) throws ReflectiveOperationException {
-        dimension = exact(Class.forName("ke5.a", false, loader), "f", int.class,
+    DpiNativeSizing(ClassLoader loader, DpiContract contract) throws ReflectiveOperationException {
+        dimension = exact(Class.forName(contract.dimension(), false, loader), "f", int.class,
                 android.content.Context.class, int.class);
-        Class<?> svg = Class.forName("th5.a", false, loader);
+        Class<?> svg = Class.forName(contract.svg(), false, loader);
         drawable = exact(svg, "e", Drawable.class, Resources.class, int.class, float.class);
         modernUnits = exact(svg, "f", boolean.class, Resources.class, int.class);
-        nativeRenderer = exact(Class.forName("uh5.b", false, loader), "b", boolean.class);
+        nativeRenderer = exact(Class.forName(contract.svgRenderer(), false, loader), "b", boolean.class);
         legacyFactor = factor(svg, "g");
         modernFactor = factor(svg, "h");
     }

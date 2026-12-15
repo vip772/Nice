@@ -43,6 +43,7 @@ public final class Handler {
 'android/app/Activity.java':'package android.app;public class Activity {}',
 'android/app/Application.java':'''package android.app;
 public class Application extends android.content.Context {
+ public com.nice.mm.core.host.HostProfile profile=com.nice.mm.core.host.HostProfile.V8078_3180;
  public interface ActivityLifecycleCallbacks {
   void onActivityCreated(Activity a,android.os.Bundle b);void onActivityStarted(Activity a);void onActivityResumed(Activity a);void onActivityPaused(Activity a);void onActivityStopped(Activity a);void onActivitySaveInstanceState(Activity a,android.os.Bundle b);void onActivityDestroyed(Activity a);
  }
@@ -126,10 +127,17 @@ public class Context {
  }
 }''',
 'android/content/BroadcastReceiver.java': 'package android.content;public abstract class BroadcastReceiver {public int result=1;public abstract void onReceive(Context context,Intent intent);public int getResultCode(){return result;}public void setResultCode(int code){result=code;}public boolean isOrderedBroadcast(){return true;}}',
-'com/nice/mm/runtime/entry/SettingsEntry.java': '''package com.nice.mm.runtime.entry;public class SettingsEntry {
- public static SettingsEntry prepare(android.app.Application app,ClassLoader loader,com.nice.mm.core.lifecycle.ResourceScope resources,java.util.function.Consumer<Throwable> errors,java.util.function.Consumer<android.os.ResultReceiver> ready){app.reconnect=ready;return new SettingsEntry(app);}
+'com/nice/mm/runtime/entry/SettingsEntry.java': '''package com.nice.mm.runtime.entry;public class SettingsEntry implements AutoCloseable {
+ public static SettingsEntry prepare(android.app.Application app,ClassLoader loader,com.nice.mm.core.feature.FeatureEnvironment environment,
+        com.nice.mm.core.lifecycle.ResourceScope resources,java.util.function.Consumer<Throwable> errors,java.util.function.Consumer<android.os.ResultReceiver> ready){
+  if(app.profile!=environment.profile()||!environment.supports(com.nice.mm.core.host.HostCapability.SETTINGS_ENTRY))throw new AssertionError("entry profile");
+  var owner=new SettingsEntry(app);
+  if(app.reconnect!=null||!resources.own(owner))throw new AssertionError("entry ownership");
+  app.reconnect=ready;return owner;
+ }
  private final android.app.Application app;private SettingsEntry(android.app.Application app){this.app=app;}
  public void installNativeItem(io.github.libxposed.api.XposedInterface api,ClassLoader loader,com.nice.mm.core.lifecycle.ResourceScope resources,java.util.function.Consumer<Throwable> errors){app.settingsInstalls++;}
+ public void close(){app.reconnect=null;}
 }''',
 'android/content/ContentResolver.java':'''package android.content;
 public final class ContentResolver {

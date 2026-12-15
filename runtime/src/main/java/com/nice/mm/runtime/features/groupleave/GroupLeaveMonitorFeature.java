@@ -16,7 +16,7 @@ public final class GroupLeaveMonitorFeature {
                 || feature.setting(GroupLeaveMonitorSettings.INVITE_DETAIL_ENABLE)
                 || feature.setting(GroupLeaveMonitorSettings.REPLY_ENABLE);
         if (!active) throw new IllegalStateException("Group leave monitor has no enabled behavior");
-        feature.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS);
+        feature.requireHostCapability(com.nice.mm.core.host.HostCapability.GROUP_LEAVE_MONITOR);
         new GroupLeaveMonitorRuntime(feature, application);
     }
 }

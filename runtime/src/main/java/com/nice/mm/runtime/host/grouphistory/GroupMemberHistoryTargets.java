@@ -3,12 +3,13 @@ package com.nice.mm.runtime.host.grouphistory;
 import android.app.Activity;
 import android.content.Context;
 import com.nice.mm.core.host.HostReflection;
+import com.nice.mm.core.host.HostProfile;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 
-/** Verified 3180 declarations, resolved once on the control worker, not by mutating probes. */
+/** Exact 3180/3220 declarations resolved once on the control worker. */
 final class GroupMemberHistoryTargets {
     static final String PROFILE = "com.tencent.mm.plugin.profile.ui.ContactInfoUI";
     static final String HISTORY = "com.tencent.mm.chatroom.ui.SelectedMemberChattingRecordUI";
@@ -19,6 +20,14 @@ final class GroupMemberHistoryTargets {
     final Field key, title;
 
     GroupMemberHistoryTargets(ClassLoader loader) throws Exception {
+        this(loader, HostProfile.V8078_3180);
+    }
+    GroupMemberHistoryTargets(ClassLoader loader, HostProfile hostProfile) throws Exception {
+        boolean modern = switch (hostProfile) {
+            case V8078_3180 -> false;
+            case V8080_3220 -> true;
+            default -> throw new IllegalArgumentException("Unsupported group history profile");
+        };
         profile = Class.forName(PROFILE, false, loader);
         history = Class.forName(HISTORY, false, loader);
         if (!Activity.class.isAssignableFrom(profile) || !Activity.class.isAssignableFrom(history))
@@ -27,7 +36,7 @@ final class GroupMemberHistoryTargets {
         screenType = Class.forName("com.tencent.mm.ui.base.preference.g0", false, loader);
         Class<?> contract = Class.forName("com.tencent.mm.ui.base.preference.q", false, loader);
         Class<?> chat = Class.forName("com.tencent.mm.ui.chatting.ChattingUIFragment", false, loader);
-        chatEnter = method(chat, "a1", void.class);
+        chatEnter = method(chat, modern ? "Z0" : "a1", void.class);
         chatExit = method(chat, "c1", void.class);
         chatExtra = method(chat, "getStringExtra", String.class, String.class);
         initialize = method(profile, "initView", void.class);
@@ -39,9 +48,9 @@ final class GroupMemberHistoryTargets {
         count = method(screenType, "getCount", int.class);
         item = method(screenType, "getItem", Object.class, int.class);
         notifyChanged = method(screenType, "notifyDataSetChanged", void.class);
-        setKey = method(preference, "J", void.class, String.class);
-        setTitle = method(preference, "S", void.class, CharSequence.class);
-        setSummary = method(preference, "P", void.class, CharSequence.class);
+        setKey = method(preference, modern ? "H" : "J", void.class, String.class);
+        setTitle = method(preference, modern ? "R" : "S", void.class, CharSequence.class);
+        setSummary = method(preference, modern ? "N" : "P", void.class, CharSequence.class);
         create = preference.getDeclaredConstructor(Context.class);
         create.setAccessible(true);
         key = HostReflection.findField(preference, "q");

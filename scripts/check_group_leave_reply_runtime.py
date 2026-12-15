@@ -191,6 +191,7 @@ sources = [
     'core/src/main/java/com/nice/mm/core/realtail/GroupRealNameTailRules.java',
     'core/src/main/java/com/nice/mm/core/realtail/GroupRealNameTailStore.java',
     'core/src/main/java/com/nice/mm/core/host/HostReflection.java',
+    'core/src/main/java/com/nice/mm/core/host/versions/HostVersions.java',
     'runtime/src/main/java/com/nice/mm/runtime/host/groupleave/GroupLeaveReplyRuntime.java',
     'runtime/src/main/java/com/nice/mm/runtime/host/groupleave/GroupLeaveReplyCardSender.java',
     'runtime/src/main/java/com/nice/mm/runtime/host/groupleave/GroupLeaveNoticeText.java',

@@ -48,6 +48,7 @@ def main():
     platform.update(literal_fixtures(fixture_root / 'platform.py'))
     extra = ['runtime/src/main/java/com/nice/mm/runtime/HostRuntime.java',
              'runtime/src/main/java/com/nice/mm/runtime/platform/HostRecoverySignals.java',
+             'runtime/src/main/java/com/nice/mm/runtime/host/versions/HostCapabilityManifest.java',
              'runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java',
              'runtime/src/main/java/com/nice/mm/runtime/host/RoomMemberNames.java',
              'runtime/src/main/java/com/nice/mm/runtime/config/ContactDirectoryProtocol.java',

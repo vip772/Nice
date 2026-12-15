@@ -6,6 +6,7 @@ import android.util.DisplayMetrics;
 import com.nice.mm.core.feature.DpiSettings;
 import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.feature.FeatureInvocation;
+import com.nice.mm.core.host.HostCapability;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -21,15 +22,17 @@ public final class DpiRuntime {
     private ClassLoader xwebLoader;
     private DpiRuntime(FeatureContext context) { this.context = context; dpi = context.setting(DpiSettings.DPI); }
     public static void install(FeatureContext context, Application application) throws Exception {
+        context.requireHostCapability(HostCapability.DPI_ADJUST);
+        DpiContract contract = DpiContract.forProfile(context.hostProfile());
         DpiRuntime runtime = new DpiRuntime(context);
         ClassLoader loader = application.getClassLoader();
-        DpiNativeSizing sizing = new DpiNativeSizing(loader);
+        DpiNativeSizing sizing = new DpiNativeSizing(loader, contract);
         // Resolve every required target before installing. A missing/changed signature fails closed.
-        Class<?> density = Class.forName("le5.f", false, loader);
+        Class<?> density = Class.forName(contract.density(), false, loader);
         List<Method> resourceGetters = new ArrayList<>();
-        for (Class<?> type : List.of(Resources.class, Class.forName("le5.j", false, loader),
+        for (Class<?> type : List.of(Resources.class, Class.forName(contract.resources(), false, loader),
                 Class.forName("com.tencent.mm.plugin.appbrand.widget.a", false, loader),
-                Class.forName("com.tencent.mm.plugin.appbrand.ui.w9", false, loader))) {
+                Class.forName(contract.appbrandResources(), false, loader))) {
             for (String name : List.of("getDisplayMetrics", "getConfiguration")) {
                 Method method = type.getMethod(name);
                 if (method.getReturnType() != (name.equals("getDisplayMetrics") ? DisplayMetrics.class : Configuration.class)
@@ -44,9 +47,9 @@ public final class DpiRuntime {
         Class<?> impl = Class.forName("android.content.res.ResourcesImpl");
         Method update = exact(impl, "updateConfiguration", void.class, false, Configuration.class,
                 DisplayMetrics.class, Class.forName("android.content.res.CompatibilityInfo"));
-        Method capsule = exact(Class.forName("xc1.f", false, loader), "a", DisplayMetrics.class, false,
+        Method capsule = exact(Class.forName(contract.capsule(), false, loader), "a", DisplayMetrics.class, false,
                 DisplayMetrics.class, Configuration.class);
-        Method appbrandUpdate = exact(Class.forName("com.tencent.mm.plugin.appbrand.ui.w9", false, loader),
+        Method appbrandUpdate = exact(Class.forName(contract.appbrandResources(), false, loader),
                 "c", void.class, false, Configuration.class, DisplayMetrics.class, boolean.class);
         Method resourcesUpdate = exact(Resources.class, "updateConfiguration", void.class, false,
                 Configuration.class, DisplayMetrics.class);
@@ -54,20 +57,20 @@ public final class DpiRuntime {
         // returned UI copies; the device metrics used by WeChat's restart check stay untouched.
         Method appbrandWindow = exact(Class.forName(
                 "com.tencent.mm.plugin.appbrand.platform.window.activity.r0", false, loader),
-                "D", DisplayMetrics.class, true, android.app.Activity.class, boolean.class);
+                contract.windowMetrics(), DisplayMetrics.class, true, android.app.Activity.class, boolean.class);
         Method appbrandHalfScreen = exact(Class.forName(
                 "com.tencent.mm.plugin.appbrand.widget.halfscreen.f", false, loader),
                 "getVDisplayMetrics", DisplayMetrics.class, false);
-        // The alternate window manager seeds its own metrics from Display, not r0.D().
-        Class<?> alternateWindow = Class.forName("af.g", false, loader);
+        // The alternate window manager seeds its own metrics directly from Display.
+        Class<?> alternateWindow = Class.forName(contract.alternateWindow(), false, loader);
         Method alternateMetrics = exact(alternateWindow, "getDisplayMetrics", DisplayMetrics.class, false);
         Method alternateViewport = exact(alternateWindow, "getVDisplayMetrics", DisplayMetrics.class, false, boolean.class);
         // Pinus uses a separate runtime ClassLoader. Observe its exact acquisition boundary,
         // before callers can initialize the renderer; never hook global ClassLoader/Display.
-        Class<?> pinus = Class.forName("n76.l", false, loader);
+        Class<?> pinus = Class.forName(contract.pinus(), false, loader);
         Method coreLoader = exact(pinus, "b", ClassLoader.class, false);
         Field currentLoader = pinus.getDeclaredField("c");
-        Field channel = Class.forName("n76.k", false, loader).getDeclaredField("a");
+        Field channel = Class.forName(contract.channel(), false, loader).getDeclaredField("a");
         if (currentLoader.getType() != ClassLoader.class || Modifier.isStatic(currentLoader.getModifiers())
                 || channel.getType() != pinus || !Modifier.isStatic(channel.getModifiers()))
             throw new NoSuchFieldException("XWeb loader contract changed");
@@ -93,7 +96,7 @@ public final class DpiRuntime {
         context.modify(resourcesUpdate, runtime::update);
         // Display metrics are the device baseline used by WeChat's density-change restart check.
         // Never replace getMetrics/getRealMetrics, nor the general original-density getter.
-        // Only w9.c consumes d() as its private UI cache seed, so adapt that copy in its scope.
+        // Only the AppBrand resources c() consumes d() as its private UI cache seed.
         context.modify(original, call -> {
             Object result = call.proceed();
             if (runtime.live() && Boolean.TRUE.equals(runtime.appbrandUpdating.get())
@@ -103,7 +106,7 @@ public final class DpiRuntime {
         context.modify(appbrandUpdate, runtime::appbrandUpdate);
         context.modify(sizing.dimension, call -> {
             if (!runtime.live() || !(call.argument(0) instanceof android.content.Context source)) return call.proceed();
-            // ke5.a.f caches pixel values without a density key. Read the actual current resource
+            // The native dimension getter caches pixels without a density key. Read the current resource
             // instead of reusing or rewriting another density's native cache entry.
             Resources resources = source.getResources();
             resources.getConfiguration();

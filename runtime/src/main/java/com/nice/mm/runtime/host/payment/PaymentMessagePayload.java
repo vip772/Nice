@@ -1,7 +1,7 @@
 package com.nice.mm.runtime.host.payment;
 import com.nice.mm.runtime.host.HostEnvironment;
 import java.lang.reflect.Field;
-/** Reviewed 3180 metadata. No receiver retention or member lookup in message callbacks. */
+/** Reviewed per-build AddMsg metadata. No retained receiver or callback member lookup. */
 public final class PaymentMessagePayload {
     private final Class<?> payloadType;
     private final Class<?> wrapperType;
@@ -15,20 +15,20 @@ public final class PaymentMessagePayload {
     private final java.util.List<java.lang.reflect.Method> entryPoints;
     public PaymentMessagePayload(long version, ClassLoader loader) throws Exception {
         HostEnvironment.requireWorker();
-        com.nice.mm.core.host.versions.HostVersions.requireLegacyVersion(version);
-        payloadType = Class.forName("pc5.k4", false, loader);
+        boolean current = com.nice.mm.core.host.versions.HostVersions.uses8080Adapter(version);
+        payloadType = Class.forName(current ? "gd5.k4" : "pc5.k4", false, loader);
         wrapperType = Class.forName("com.tencent.mm.modelbase.p0", false, loader);
-        stringType = Class.forName("pc5.q16", false, loader);
+        stringType = Class.forName(current ? "gd5.q26" : "pc5.q16", false, loader);
         wrapped = field(wrapperType, "a", payloadType);
         from = field(payloadType, "e", stringType);
         to = field(payloadType, "f", stringType);
         content = field(payloadType, "h", stringType);
         value = field(stringType, "d", String.class);
-        // 3180 AddMsg compares k4.o seconds * 1000 with stored getCreateTime(); k4.m is image status.
+        // Both AddMsg builds compare k4.o seconds * 1000 to getCreateTime(); m is image status.
         createTime = field(payloadType, "o", int.class);
         Class<?> owner = Class.forName("com.tencent.mm.plugin.messenger.foundation.a2", false, loader);
-        Class<?> sync = Class.forName("pc5.p35", false, loader);
-        Class<?> callback = Class.forName("tn3.e5", false, loader);
+        Class<?> sync = Class.forName(current ? "gd5.e55" : "pc5.p35", false, loader);
+        Class<?> callback = Class.forName(current ? "gp3.e5" : "tn3.e5", false, loader);
         java.lang.reflect.Method wrappedEntry = owner.getDeclaredMethod("b", wrapperType, sync, callback);
         java.lang.reflect.Method directEntry = owner.getDeclaredMethod("c", payloadType, Object.class, int.class, sync, callback);
         if (!java.lang.reflect.Modifier.isStatic(wrappedEntry.getModifiers()) ||

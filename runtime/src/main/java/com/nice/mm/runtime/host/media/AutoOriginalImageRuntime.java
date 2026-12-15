@@ -9,7 +9,7 @@ import java.lang.reflect.Method;
 public final class AutoOriginalImageRuntime {
     private AutoOriginalImageRuntime() { }
     public static void install(FeatureContext context, Application application) throws Exception {
-        MediaBindings.requireHost(context);
+        MediaBindings.requireHost(context, com.nice.mm.core.host.HostCapability.AUTO_ORIGINAL_IMAGE);
         ClassLoader loader = application.getClassLoader();
         Method album = MediaBindings.method(MediaBindings.type(loader,
                 "com.tencent.mm.plugin.gallery.ui.AlbumPreviewUI"), "onCreate", void.class, Bundle.class);

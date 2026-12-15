@@ -15,20 +15,20 @@ import java.util.concurrent.atomic.AtomicInteger;
 @SuppressWarnings("try")
 public final class ColdStartDexIndexChecks {
     private static final String MAIN = "com.tencent.mm";
-    private static final String FEATURES = "com.nice.mm.runtime.features.";
     private static final List<String> DELEGATE = List.of("fallback");
     private static void check(boolean value, String message) {
         if (!value) throw new AssertionError(message);
     }
-    private static DexQuery query(String feature, String name) throws Exception {
-        var field = Class.forName(FEATURES + feature).getDeclaredField(name);
+    private static DexQuery query(String type, String name) throws Exception {
+        var field = Class.forName("com.nice.mm.runtime.host." + type).getDeclaredField(name);
         field.setAccessible(true);
         return (DexQuery)field.get(null);
     }
     private static HostIdentity.Source source(Path path) throws IOException {
         return new HostIdentity.Source(path.toString(), Files.size(path), Files.getLastModifiedTime(path).toMillis());
     }
-    private static HostIdentity identity(HostIdentity.Source source, long version, String process) throws IOException {
+    private static HostIdentity identity(HostIdentity.Source source, long version, String versionName,
+                                         String process) throws IOException {
         var entries = new java.util.ArrayList<com.nice.mm.core.host.HostBuildInfo.DexEntry>();
         int count;
         try (var zip = new java.util.zip.ZipFile(source.path())) {
@@ -40,31 +40,43 @@ public final class ColdStartDexIndexChecks {
                 entries.add(new com.nice.mm.core.host.HostBuildInfo.DexEntry(name, entry.getSize(), entry.getCrc()));
             }
         }
-        var build = new com.nice.mm.core.host.HostBuildInfo(MAIN, version, "8.0.78", 1,
+        var build = new com.nice.mm.core.host.HostBuildInfo(MAIN, version, versionName, 1,
                 List.of(new com.nice.mm.core.host.HostBuildInfo.SourceInventory(source, entries, count)), true);
         ClassLoader loader = ColdStartDexIndexChecks.class.getClassLoader();
         return new HostIdentity(build, process, loader, List.of(new HostIdentity.LoaderSource(loader, new Object(), source)),
-                com.nice.mm.runtime.host.versions.v8078.HostBuildEvidence.select(build));
+                com.nice.mm.runtime.host.versions.HostBuildProfiles.select(build));
     }
     private static List<String> read(DexLocator.Factory factory, HostIdentity.Source source, DexQuery query) throws Exception {
         try (var backend = factory.open(source)) { return backend.methods(query); }
     }
 
-    public static void main(String[] args) throws Exception {
-        var base = source(Path.of(args[0]));
-        var replica = source(Path.of(args[1]));
-        var different = source(Path.of(args[2]));
-        var consumer = query("hotupdate.DisableHotUpdateFeature", "CONSUMER");
-        var upgrade = query("hotupdate.DisableHotUpdateFeature", "UPGRADE");
-        var manual = query("hotupdate.DisableHotUpdateFeature", "MANUAL");
-        var voice = query("voice.FakeVoiceDurationFeature", "QUERY");
-        var scan = query("scan.FakeScanCameraFeature", "QUERY");
-        Map<DexQuery, List<String>> expected = Map.of(
-                consumer, List.of("Lge3/p;->c(Lcom/tencent/mm/plugin/hp/util/TinkerSyncResponse;)V"),
-                upgrade, List.of(),
-                manual, List.of("Lov4/x;->a(Ljava/lang/String;Lcom/tencent/mm/plugin/hp/util/TinkerSyncResponse;)V"),
-                voice, List.of("Lyl/x0;->stop()Z"),
-                scan, List.of("Lv74/v;->g(Landroid/app/Activity;Ljava/lang/String;IIILjava/lang/String;IILf74/d;Lcom/tencent/mm/plugin/scanner/view/s;Landroid/os/Bundle;ZIZLcom/tencent/qbar/ScanIdentifyReportInfo;Lpc5/kc0;)V"));
+    private static Map<DexQuery, List<String>> expected(boolean current) throws Exception {
+        var consumer = query("hotupdate.DisableHotUpdateAdapter", "CONSUMER");
+        var upgrade = query("hotupdate.DisableHotUpdateAdapter", current ? "UPGRADE_8080" : "UPGRADE_8078");
+        var manual = query("hotupdate.DisableHotUpdateAdapter", "MANUAL");
+        var voice = query("voice.FakeVoiceDurationAdapter", "QUERY");
+        var scan = query("scan.FakeScanCameraAdapter", "QUERY");
+        return Map.of(
+                consumer, List.of(current ? "Lxf3/p;->c(Lcom/tencent/mm/plugin/hp/util/TinkerSyncResponse;)V"
+                        : "Lge3/p;->c(Lcom/tencent/mm/plugin/hp/util/TinkerSyncResponse;)V"),
+                upgrade, current ? List.of("Lxf3/d0;->f(Ljava/io/File;)V") : List.of(),
+                manual, List.of(current ? "Lhw4/x;->a(Ljava/lang/String;Lcom/tencent/mm/plugin/hp/util/TinkerSyncResponse;)V"
+                        : "Lov4/x;->a(Ljava/lang/String;Lcom/tencent/mm/plugin/hp/util/TinkerSyncResponse;)V"),
+                voice, List.of(current ? "Lbm/y0;->stop()Z" : "Lyl/x0;->stop()Z"),
+                scan, List.of(current
+                        ? "Lr84/v;->g(Landroid/app/Activity;Ljava/lang/String;IIILjava/lang/String;IILb84/d;Lcom/tencent/mm/plugin/scanner/view/s;Landroid/os/Bundle;ZIZLcom/tencent/qbar/ScanIdentifyReportInfo;Lgd5/tc0;)V"
+                        : "Lv74/v;->g(Landroid/app/Activity;Ljava/lang/String;IIILjava/lang/String;IILf74/d;Lcom/tencent/mm/plugin/scanner/view/s;Landroid/os/Bundle;ZIZLcom/tencent/qbar/ScanIdentifyReportInfo;Lpc5/kc0;)V"));
+    }
+
+    private static void runVersion(Path apkPath, Path replicaPath, Path differentPath,
+                                   long version, String versionName) throws Exception {
+        var base = source(apkPath); var replica = source(replicaPath); var different = source(differentPath);
+        boolean current = version == 3220;
+        Map<DexQuery, List<String>> expected = expected(current);
+        var consumer = query("hotupdate.DisableHotUpdateAdapter", "CONSUMER");
+        var voice = expected.keySet().stream().filter(query -> query.id().equals("fake_voice_duration.recorder")).findFirst().orElseThrow();
+        var upgrade = expected.keySet().stream().filter(query -> query.id().startsWith("disable_hot_update.upgrade")).findFirst().orElseThrow();
+        var scan = query("scan.FakeScanCameraAdapter", "QUERY");
         AtomicInteger opens = new AtomicInteger(), closes = new AtomicInteger();
         DexQuery failure = DexQuery.exactMethods("cold_index.failure", 1, List.of("error"), "void");
         DexLocator.Factory scanner = ignored -> {
@@ -80,15 +92,15 @@ public final class ColdStartDexIndexChecks {
         for (var q : expected.keySet()) check(read(scanner, base, q).equals(expected.get(q)), "baseline parity");
         check(opens.get() == 5 && closes.get() == 5, "five baseline scan scopes");
         opens.set(0); closes.set(0);
-        var fast = ColdStartDexIndex.select(identity(base, 3180, MAIN), scanner);
+        var fast = ColdStartDexIndex.select(identity(base, version, versionName, MAIN), scanner);
         check(fast != scanner, "actual APK must enter candidate selection");
         for (int i = 0; i < 20; i++)
             for (var q : expected.keySet()) check(read(fast, base, q).equals(expected.get(q)), "complete real candidate set " + q.id());
         check(opens.get() == 0 && closes.get() == 0, "known cold and warm queries never open native scanners");
         // Reuse the production locator to ensure these are candidates, not a bypass of its ClassLoader checks.
-        try (var locator = new DexLocator(identity(base, 3180, MAIN), fast, () -> {}, 16)) {
-            check(locator.locateAll(voice).get(0).getDeclaringClass().getName().equals("yl.x0"), "candidate resolved normally");
-            check(locator.findAll(upgrade).isEmpty(), "verified absent optional query");
+        try (var locator = new DexLocator(identity(base, version, versionName, MAIN), fast, () -> {}, 16)) {
+            check(locator.locateAll(voice).get(0).getDeclaringClass().getName().equals(current ? "bm.y0" : "yl.x0"), "candidate resolved normally");
+            check(locator.findAll(upgrade).isEmpty() == !current, "version-specific upgrade candidate presence");
             check(locator.findAll(consumer).isEmpty(), "missing class in the current loader is not exposed as a target");
         }
         check(opens.get() == 0, "normal candidate validation cannot allocate a scanner for a known APK");
@@ -99,19 +111,27 @@ public final class ColdStartDexIndexChecks {
         try { read(fast, base, failure); throw new AssertionError("scanner failure swallowed"); }
         catch (IOException e) { check("baseline scan error".equals(e.getMessage()), "unchanged error"); }
         check(opens.get() == 3 && closes.get() == 3, "all fallback backends released once");
-        check(ColdStartDexIndex.select(identity(base, 3179, MAIN), scanner) == scanner, "unsupported version");
-        check(ColdStartDexIndex.select(identity(base, 3180, MAIN + ":push"), scanner) == scanner, "child process unchanged");
-        var split = new HostIdentity(MAIN, MAIN, 3180, 1, ColdStartDexIndexChecks.class.getClassLoader(), List.of(base, replica));
+        var otherUpgrade = query("hotupdate.DisableHotUpdateAdapter", current ? "UPGRADE_8078" : "UPGRADE_8080");
+        check(read(fast, base, otherUpgrade).equals(DELEGATE), "other generation upgrade query is never fast-pathed");
+        check(opens.get() == 4 && closes.get() == 4, "other generation delegates once");
+        check(ColdStartDexIndex.select(identity(base, version - 1, versionName, MAIN), scanner) == scanner, "unsupported version");
+        check(ColdStartDexIndex.select(identity(base, version, versionName, MAIN + ":push"), scanner) == scanner, "child process unchanged");
+        var split = new HostIdentity(MAIN, MAIN, version, 1, ColdStartDexIndexChecks.class.getClassLoader(), List.of(base, replica));
         check(ColdStartDexIndex.select(split, scanner) == scanner, "split hosts unchanged");
-        var bad = ColdStartDexIndex.select(identity(different, 3180, MAIN), scanner);
+        var bad = ColdStartDexIndex.select(identity(different, version, versionName, MAIN), scanner);
         check(bad == scanner, "unrecognised DEX inventory is not a recognized profile");
         check(read(bad, different, voice).equals(expected.get(voice)), "unrecognised DEX inventory returns scanner result");
-        check(opens.get() == 4 && closes.get() == 4, "one CRC mismatch must invoke real fallback scope");
-        var stale = ColdStartDexIndex.select(identity(replica, 3180, MAIN), scanner);
-        check(read(stale, replica, voice).equals(expected.get(voice)) && opens.get() == 4, "identical central directory reaches fast path");
+        check(opens.get() == 5 && closes.get() == 5, "one CRC mismatch must invoke real fallback scope");
+        var stale = ColdStartDexIndex.select(identity(replica, version, versionName, MAIN), scanner);
+        check(read(stale, replica, voice).equals(expected.get(voice)) && opens.get() == 5, "identical central directory reaches fast path");
         Files.setLastModifiedTime(Path.of(replica.path()), FileTime.fromMillis(replica.modified() + 5000));
         check(read(stale, replica, scan).equals(expected.get(scan)), "replaced source delegates");
-        check(opens.get() == 5 && closes.get() == 5, "an already-verified file still checks source identity");
-        System.out.println("PASS: 5 cold queries, 5→0 scanner opens on the verified APK; real query identities, optional miss, loader checks and fallback cleanup");
+        check(opens.get() == 6 && closes.get() == 6, "an already-verified file still checks source identity");
+        System.out.println("PASS " + versionName + ": five exact cold queries, isolated candidates, optional presence, loader checks and fallback cleanup");
+    }
+
+    public static void main(String[] args) throws Exception {
+        runVersion(Path.of(args[0]), Path.of(args[1]), Path.of(args[2]), 3180, "8.0.78");
+        if (args.length > 3) runVersion(Path.of(args[3]), Path.of(args[4]), Path.of(args[5]), 3220, "8.0.80");
     }
 }

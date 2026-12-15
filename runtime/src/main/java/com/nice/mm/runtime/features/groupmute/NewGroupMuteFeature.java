@@ -11,7 +11,7 @@ public final class NewGroupMuteFeature {
 
     public static void install(FeatureContext context, Application application) throws Exception {
         HostEnvironment.requireWorker();
-        context.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS);
+        context.requireHostCapability(com.nice.mm.core.host.HostCapability.NEW_GROUP_MUTE);
         NewGroupMuteRuntime.install(context, application.getClassLoader());
     }
 }

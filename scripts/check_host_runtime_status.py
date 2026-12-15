@@ -99,7 +99,8 @@ public final class ContentResolver {
  'com/nice/mm/runtime/config/ReceiverTransport.java': 'package com.nice.mm.runtime.config;public class ReceiverTransport {public static android.os.ResultReceiver remote(android.os.ResultReceiver receiver){return receiver;}}',
  'com/nice/mm/runtime/entry/SettingsEntry.java': '''package com.nice.mm.runtime.entry;public class SettingsEntry {
  public static int prepared,installed,closed;
- public static SettingsEntry prepare(android.app.Application app,ClassLoader loader,com.nice.mm.core.lifecycle.ResourceScope resources,java.util.function.Consumer<Throwable> errors,java.util.function.Consumer<android.os.ResultReceiver> ready){prepared++;return new SettingsEntry();}
+ public static com.nice.mm.core.feature.FeatureEnvironment supplied;
+ public static SettingsEntry prepare(android.app.Application app,ClassLoader loader,com.nice.mm.core.feature.FeatureEnvironment environment,com.nice.mm.core.lifecycle.ResourceScope resources,java.util.function.Consumer<Throwable> errors,java.util.function.Consumer<android.os.ResultReceiver> ready){supplied=environment;prepared++;return new SettingsEntry();}
  public void installNativeItem(io.github.libxposed.api.XposedInterface api,ClassLoader loader,com.nice.mm.core.lifecycle.ResourceScope resources,java.util.function.Consumer<Throwable> errors){installed++;}
  public void close(){closed++;}
 }''',
@@ -141,6 +142,8 @@ public class RuntimeFeatures {
 }''',
  'com/nice/mm/runtime/HostStatusChecks.java': '''package com.nice.mm.runtime;
 import android.os.Bundle;import com.nice.mm.core.config.*;import com.nice.mm.core.feature.*;
+import com.nice.mm.core.host.HostCapability;import com.nice.mm.core.host.HostProfile;
+import com.nice.mm.runtime.host.versions.HostCapabilityManifest;import com.nice.mm.runtime.entry.SettingsEntry;
 import com.nice.mm.runtime.config.RuntimeDiagnostics;import com.nice.mm.runtime.platform.HostRecoverySignals;
 import java.lang.reflect.*;import java.util.*;import java.util.concurrent.*;
 public class HostStatusChecks {
@@ -205,6 +208,42 @@ public class HostStatusChecks {
   check(((com.nice.mm.core.lifecycle.ResourceScope)field(runtime,"settingsResources")).isClosed());
   runtime.close();check(((com.nice.mm.core.lifecycle.ControlScheduler)field(runtime,"control")).awaitTermination(4,TimeUnit.SECONDS));
   RuntimeServices.current=true;RuntimeServices.environment=RuntimeServices.knownEnvironment();RuntimeFeatures.optionalFixture=false;
+ }
+ static void checkSettingsEntry()throws Exception {
+  for(var profile:HostProfile.values()) {
+   var published=HostCapabilityManifest.environment(profile);
+   for(var removed:List.of(HostCapability.DIRECTORY,HostCapability.SETTINGS_ENTRY,HostCapability.QUICK_TERMINATE_MENU)) {
+    var caps=new HashSet<>(published.capabilities());caps.remove(removed);
+    if(profile==HostProfile.UNKNOWN)caps.addAll(Set.of(HostCapability.values()));
+    RuntimeServices.environment=new FeatureEnvironment(profile,caps);
+    var resolver=new android.content.ContentResolver();var app=new android.app.Application();app.resolver=resolver;
+    var config=new HashMap<String,Object>(ConfigSchema.standard().defaults());
+    check(Boolean.TRUE.equals(config.put(QuickSettingsSettings.ENABLED.id(),false)));
+    resolver.configuration=config;
+    int prepared=SettingsEntry.prepared,installed=SettingsEntry.installed;
+    var runtime=new HostRuntime(app,new io.github.libxposed.api.XposedInterface());
+    try {
+     runtime.start();flush(runtime);flush(runtime);flush(runtime);
+     boolean root=profile.recognized() && removed!=HostCapability.SETTINGS_ENTRY;
+     check(SettingsEntry.prepared==prepared+(root?1:0)&&SettingsEntry.installed==installed+(root?1:0));
+     if(root)check(SettingsEntry.supplied.equals(RuntimeServices.environment));
+     var registry=(FeatureRegistry)field(runtime,"features");
+     for(int cycle=0;cycle<20;cycle++) {
+      boolean on=(cycle%2)==0;config.put(QuickSettingsSettings.ENABLED.id(),on);refresh(runtime);
+      var status=registry.featureStatuses().get(QuickSettingsSettings.ID);
+      check(status.installationRequested()==on);
+      boolean supported=root&&removed!=HostCapability.QUICK_TERMINATE_MENU;
+      check((status.availability()==FeatureStatus.Availability.AVAILABLE)==supported);
+      check((on&&supported)=="ENABLED".equals(status.runtimeState()));
+     }
+     check(SettingsEntry.prepared==prepared+(root?1:0)&&SettingsEntry.installed==installed+(root?1:0));
+    } finally {
+     runtime.close();check(((com.nice.mm.core.lifecycle.ControlScheduler)field(runtime,"control")).awaitTermination(4,TimeUnit.SECONDS));
+    }
+   }
+  }
+  RuntimeServices.environment=RuntimeServices.knownEnvironment();
+  System.out.println("PASS HostRuntime main settings independent of shortcut and directory; 8078/8080/unknown, missing capabilities, 20 refresh toggles each; entry/installer doubles");
  }
  public static void main(String[] args)throws Exception {
   android.content.Context.directory=new java.io.File(args[0]);
@@ -317,6 +356,7 @@ public class HostStatusChecks {
   check(HostRecoverySignals.needed.getAsBoolean());r2.reportFail=false;refresh(runtime2);check(!HostRecoverySignals.needed.getAsBoolean());
   runtime2.close();check(((com.nice.mm.core.lifecycle.ControlScheduler)field(runtime2,"control")).awaitTermination(4,TimeUnit.SECONDS));
   capabilityStatusChecks(config);
+  checkSettingsEntry();
   System.out.println("PASS production HostRuntime + real control/registry + RuntimeDiagnostics: UNKNOWN build, required capability isolation/recovery, optional PARTIAL (custom fixture), invalidated identity, install_failed truth, startup failure, event recovery, delayed error after recovery, unchanged-state suppression, config loss/reconnect, reset isolation, close, report failure/retry, persisted current error, out-of-order/session rejection; explicit platform/API/services/installers doubles, not device acceptance");
  }
 }'''
@@ -325,6 +365,7 @@ with tempfile.TemporaryDirectory(prefix='nice-host-status-') as temporary:
     work = Path(temporary)
     sources = list((root / 'core/src/main/java').rglob('*.java'))
     sources += [root / 'runtime/src/main/java/com/nice/mm/runtime/HostRuntime.java',
+                root / 'runtime/src/main/java/com/nice/mm/runtime/host/versions/HostCapabilityManifest.java',
                 root / 'runtime/src/main/java/com/nice/mm/runtime/config/RuntimeDiagnostics.java']
     for name, text in fixtures.items():
         path = work / name

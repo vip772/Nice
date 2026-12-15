@@ -13,6 +13,7 @@ import android.view.ViewTreeObserver;
 import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.feature.MonetPalette;
 import com.nice.mm.core.feature.SnsCardSettings;
+import com.nice.mm.core.host.HostCapability;
 import com.nice.mm.core.lifecycle.BudgetCache;
 import com.nice.mm.core.lifecycle.DeferredCleanup;
 import com.nice.mm.core.lifecycle.KeyedCallbacks;
@@ -49,7 +50,7 @@ public final class SnsCardRuntime implements DeferredCleanup, BooleanSupplier {
 
     private SnsCardRuntime(FeatureContext context, Application application) throws Exception {
         this.context = context;
-        source = new SnsCardSource(application.getClassLoader());
+        source = new SnsCardSource(application.getClassLoader(), context.hostProfile());
         KeyedCallbacks.Dispatcher dispatcher = new KeyedCallbacks.Dispatcher() {
             @Override public boolean enqueue(Runnable work, long delay) { return main.postDelayed(work, delay); }
             @Override public void remove(Runnable work) { main.removeCallbacks(work); }
@@ -67,6 +68,7 @@ public final class SnsCardRuntime implements DeferredCleanup, BooleanSupplier {
     }
 
     public static void install(FeatureContext context, Application application) throws Exception {
+        context.requireHostCapability(HostCapability.SNS_CARD);
         SnsCardRuntime owner = new SnsCardRuntime(context, application);
         context.own(owner);
         BudgetCache<String, Boolean> reservation = context.cache(owner);
@@ -81,7 +83,7 @@ public final class SnsCardRuntime implements DeferredCleanup, BooleanSupplier {
                 try {
                     Object holder = call.argument(0), adapter = source.adapter(call.receiver());
                     ViewGroup list = source.list(holder);
-                    if (list != null && source.isList(list) && trackList(list, adapter)
+                    if (list != null && source.isList(list) && source.listAdapter(list) == adapter && trackList(list, adapter)
                             && decorate(source.row(holder), list, source.rows(adapter),
                                     ((Number) call.argument(2)).intValue(), call.argument(1)))
                         scheduleRetryAfterLayout(list);
@@ -106,7 +108,7 @@ public final class SnsCardRuntime implements DeferredCleanup, BooleanSupplier {
             }
             return result;
         });
-        // q is shared with anti-recall's success observer. It only signals owned, coalesced work;
+        // The adapter commit is shared with anti-recall's success observer. It signals owned, coalesced work;
         // no host mutation or native rebind/notify is performed inside a read-only observation.
         context.after(source.committed, call -> scheduleReplay(false));
         FeatureUi.observeResumes(context, call -> {

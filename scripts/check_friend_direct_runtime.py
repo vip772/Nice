@@ -250,7 +250,7 @@ def main():
         'host/WindowStatusBarHandoff.java', 'host/WindowLayoutHandoff.java', 'host/HostDirectory.java', 'host/HostEnvironment.java',
         'host/groupstatistics/GroupStatisticsQuery.java', 'host/groupstatistics/GroupStatisticsStore.java',
         'platform/HostRecoverySignals.java', 'platform/MessageStorage.java',
-        'host/payment/PaymentImageSender.java', 'host/payment/PaymentVideoSender.java',
+        'host/payment/PaymentImageSender.java', 'host/payment/PaymentVideoSender.java', 'host/payment/PaymentVideo8080.java',
         'features/floating/FloatingExtensionFeature.java',
         'features/floating/FloatingGroupStatisticsFeature.java', 'features/frienddirect/FriendDirectFeature.java')]
     java += sorted((P / 'host/frienddirect').glob('*.java'))

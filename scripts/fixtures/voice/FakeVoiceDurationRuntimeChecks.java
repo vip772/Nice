@@ -30,10 +30,15 @@ public final class FakeVoiceDurationRuntimeChecks {
         return owner.descriptorString() + "->" + name + "()" + m.getReturnType().descriptorString();
     }
     static FeatureDefinition definition() { return FeatureDefinitions.all().stream().filter(d -> d.id().equals(ID)).findFirst().orElseThrow(); }
-    static DexLocator locator(List<String> found, Runnable backendClosed) {
-        var identity = new HostIdentity("com.tencent.mm", "com.tencent.mm", 3180, 1,
-                FakeVoiceDurationRuntimeChecks.class.getClassLoader(), List.of(new HostIdentity.Source("fixture.apk", 1, 1)));
-        return new DexLocator(identity, source -> new DexLocator.Backend() {
+    static DexLocator locator(List<String> found, Runnable backendClosed, HostProfile profile) {
+        var loader = FakeVoiceDurationRuntimeChecks.class.getClassLoader();
+        var source = new HostIdentity.Source("fixture.apk", 1, 1);
+        var build = new HostBuildInfo("com.tencent.mm", profile.versionCode(),
+                profile == HostProfile.V8080_3220 ? "8.0.80" : "8.0.78", 1,
+                List.of(new HostBuildInfo.SourceInventory(source, List.of(), 1)), true);
+        var identity = new HostIdentity(build, "com.tencent.mm", loader,
+                List.of(new HostIdentity.LoaderSource(loader, new Object(), source)), profile);
+        return new DexLocator(identity, ignoredSource -> new DexLocator.Backend() {
             public List<String> methods(DexQuery query) {
                 check(query.exactAnchors() && query.anyParameters() && query.anchors().equals(
                         List.of("MicroMsg.SceneVoice.Recorder", "Stop file success: ")) && query.returns().equals("boolean"), "Exact source anchors");
@@ -48,17 +53,23 @@ public final class FakeVoiceDurationRuntimeChecks {
         final FeatureRegistry registry;
         final Map<String, Object> values = new HashMap<>(ConfigSchema.standard().defaults());
         int scansClosed;
-        Env(List<String> found) throws Exception { this(found, "com.tencent.mm"); }
-        Env(List<String> found, String process) throws Exception {
+        final HostProfile profile;
+        Env(List<String> found) throws Exception { this(found, "com.tencent.mm", HostProfile.V8078_3180); }
+        Env(List<String> found, HostProfile profile) throws Exception { this(found, "com.tencent.mm", profile); }
+        Env(List<String> found, String process) throws Exception { this(found, process, HostProfile.V8078_3180); }
+        Env(List<String> found, String process, HostProfile profile) throws Exception {
+            this.profile = profile;
             ((HostCapabilities)PaymentInstallationBudgetChecks.field(services, RuntimeServices.class, "capabilities"))
-                    .register(HostDomains.DEX, () -> locator(found, () -> scansClosed++));
+                    .register(HostDomains.DEX, () -> locator(found, () -> scansClosed++, profile));
             registry = new FeatureRegistry(ConfigSchema.standard(), services, process, errors::add);
             registry.register(definition(), FakeVoiceDurationFeature::install);
         }
         void apply(boolean enabled, int seconds) {
             values.put(FakeVoiceDurationSettings.ENABLED.id(), enabled);
             values.put(FakeVoiceDurationSettings.SECONDS.id(), seconds);
-            registry.apply(values, 3180);
+            if (profile == HostProfile.V8080_3220)
+                registry.apply(values, com.nice.mm.runtime.host.versions.HostCapabilityManifest.environment(profile));
+            else registry.apply(values, 3180);
         }
         boolean enabled() { return "ENABLED".equals(registry.states().get(ID)); }
         long used(String budget) throws Exception {
@@ -69,8 +80,10 @@ public final class FakeVoiceDurationRuntimeChecks {
         }
     }
     static List<String> anchors() throws Exception { return List.of(descriptor(Recorder.class, "stop"), descriptor(Recorder.class, "cancel")); }
-    static Object invoke(io.github.libxposed.api.XposedInterface.Hooker hook, boolean failHost) throws Throwable {
-        return DensityHooks.invoke(hook, method(Recorder.class, "c"), new Recorder(), new Object[0], arguments -> {
+    static List<String> v8080Anchors() throws Exception { return List.of(descriptor(bm.y0.class, "stop")); }
+    static Object invoke(io.github.libxposed.api.XposedInterface.Hooker hook, Method target, Object receiver,
+                         boolean failHost) throws Throwable {
+        return DensityHooks.invoke(hook, target, receiver, new Object[0], arguments -> {
             if (failHost) throw DensityHooks.HOST_FAILURE;
             return 17L;
         });
@@ -83,18 +96,20 @@ public final class FakeVoiceDurationRuntimeChecks {
                 env.apply(true, seconds); check(env.enabled(), "Enabled with exact capacity " + env.errors);
                 var hook = DensityHooks.hooks.get(method(Recorder.class, "c"));
                 int calls = DensityHooks.nativeCalls;
-                check(invoke(hook, true).equals((long)seconds * 1000) && DensityHooks.nativeCalls == calls, "Active getter skips native and returns long milliseconds");
+                check(invoke(hook, method(Recorder.class, "c"), new Recorder(), true).equals((long)seconds * 1000)
+                        && DensityHooks.nativeCalls == calls, "Active getter skips native and returns long milliseconds");
                 check(env.used("handles") == 2 && env.used("ownedHandles") == 1 && env.used("capabilityLeases") == 1, "Exact normal peak");
                 check(env.used("cacheBytes") == 0, "No business cache");
                 int installs = DensityHooks.install;
                 env.values.put(ConfigSchema.LOGGING_ENABLED.id(), cycle % 2 == 0); env.apply(true, seconds);
                 check(DensityHooks.install == installs, "Unrelated configuration does not reinstall");
                 env.apply(true, 5);
-                check(invoke(DensityHooks.hooks.get(method(Recorder.class, "c")), false).equals(5000L), "Settings reinstall current value");
-                check(invoke(hook, false).equals(17L), "Previous generation cannot write current value");
+                check(invoke(DensityHooks.hooks.get(method(Recorder.class, "c")), method(Recorder.class, "c"),
+                        new Recorder(), false).equals(5000L), "Settings reinstall current value");
+                check(invoke(hook, method(Recorder.class, "c"), new Recorder(), false).equals(17L), "Previous generation cannot write current value");
                 env.apply(false, 5);
                 check(DensityHooks.hooks.isEmpty() && env.used("handles") == 0 && env.used("capabilityLeases") == 0, "Close releases hook/lease");
-                try { invoke(hook, true); throw new AssertionError("Native exception expected"); }
+                try { invoke(hook, method(Recorder.class, "c"), new Recorder(), true); throw new AssertionError("Native exception expected"); }
                 catch (RuntimeException failure) { check(failure == DensityHooks.HOST_FAILURE, "Late callback preserves original exception"); }
             }
             check(env.errors.isEmpty(), "Healthy lifecycle " + env.errors);
@@ -133,19 +148,39 @@ public final class FakeVoiceDurationRuntimeChecks {
             env.apply(true, 5); var late = DensityHooks.hooks.get(method(Recorder.class, "c"));
             DensityHooks.failUnhook = true; env.apply(false, 5);
             check(env.used("handles") >= 1 && !DensityHooks.hooks.isEmpty(), "Unhook failure retains actual reservation");
-            check(invoke(late, false).equals(17L), "Retained native hook still rejects inactive generation");
+            check(invoke(late, method(Recorder.class, "c"), new Recorder(), false).equals(17L), "Retained native hook still rejects inactive generation");
             int installed = DensityHooks.install; env.apply(true, 60);
             check(!env.enabled() && DensityHooks.install == installed, "Cleanup debt prevents overlapping generation");
             DensityHooks.failUnhook = false; env.apply(true, 60);
-            check(env.enabled() && invoke(DensityHooks.hooks.get(method(Recorder.class, "c")), false).equals(60000L), "Retry cleans then installs new value");
+            check(env.enabled() && invoke(DensityHooks.hooks.get(method(Recorder.class, "c")), method(Recorder.class, "c"),
+                    new Recorder(), false).equals(60000L), "Retry cleans then installs new value");
         } finally { DensityHooks.failUnhook = false; }
+    }
+    static void version8080() throws Throwable {
+        try (var env = new Env(v8080Anchors(), HostProfile.V8080_3220)) {
+            env.apply(true, 7);
+            Method getter = bm.y0.class.getDeclaredMethod("c");
+            var hook = DensityHooks.hooks.get(getter);
+            check(env.enabled() && hook != null && DensityHooks.hooks.size() == 1,
+                    "8.0.80 exact anchor resolves one reviewed bm.y0.c getter");
+            check(invoke(hook, getter, new bm.y0(), false).equals(7000L),
+                    "8.0.80 getter returns configured milliseconds");
+            env.apply(false, 7);
+            check(DensityHooks.hooks.isEmpty() && env.used("capabilityLeases") == 0,
+                    "8.0.80 close releases target and DEX lease");
+        }
+        try (var env = new Env(anchors(), HostProfile.V8080_3220)) {
+            env.apply(true, 7);
+            check(!env.enabled() && DensityHooks.hooks.isEmpty() && !env.errors.isEmpty(),
+                    "8.0.80 refuses a legacy-shaped recorder candidate");
+        }
     }
     static void related() throws Throwable {
         for (boolean first : new boolean[]{false, true}) for (boolean closeFirst : new boolean[]{false, true}) {
             try (var s = new ForwardChecks.Session(false)) {
                 VoiceExtensionRuntimeChecks.register(s);
                 var capabilities = (HostCapabilities)PaymentInstallationBudgetChecks.field(s.services, RuntimeServices.class, "capabilities");
-                capabilities.register(HostDomains.DEX, () -> locator(anchors(), () -> { }));
+                capabilities.register(HostDomains.DEX, () -> locator(anchors(), () -> { }, HostProfile.V8078_3180));
                 s.registry.register(definition(), FakeVoiceDurationFeature::install);
                 s.values.put(VoiceToTextSettings.CHATS.id(), "friend");
                 if (first) { s.values.put(FakeVoiceDurationSettings.ENABLED.id(), true); s.apply(); }
@@ -179,7 +214,7 @@ public final class FakeVoiceDurationRuntimeChecks {
         }
     }
     public static void main(String[] args) throws Throwable {
-        lifecycle(); failurePaths(); related();
+        lifecycle(); failurePaths(); related(); version8080();
         System.out.println("PASS fake duration " + assertions + " assertions: production installer/managers, 20 cycles, settings/late generation, missing/ambiguous, quota/install/unhook failures, recovery and voice/forward both orders; JVM doubles only");
     }
 }

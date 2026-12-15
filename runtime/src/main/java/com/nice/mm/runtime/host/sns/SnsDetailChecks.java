@@ -30,6 +30,7 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
     private final ArrayDeque<Long> waiting = new ArrayDeque<>();
     private final IdentityHashMap<Object, Pending> pending = new IdentityHashMap<>();
     private volatile boolean closed;
+    private final boolean current;
     private boolean pumping, cleanupQueued, cleaned;
     private final Runnable dispatchCall = this::dispatch;
     private static final Handler CLEANUP = new Handler(Looper.getMainLooper());
@@ -40,13 +41,18 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
                            IntPredicate supported) throws Exception {
         this.context = context; this.deleted = deleted; this.unavailable = unavailable;
         this.visible = visible; this.retained = retained; this.supported = supported;
+        current = switch (context.hostProfile()) {
+            case V8078_3180 -> false;
+            case V8080_3220 -> true;
+            default -> throw new UnsupportedOperationException("SNS detail profile unsupported");
+        };
         Class<?> scene = Class.forName("com.tencent.mm.plugin.sns.model.q2", false, loader);
-        Class<?> base = Class.forName("com.tencent.mm.modelbase.m1", false, loader);
-        Class<?> queues = Class.forName("com.tencent.mm.modelbase.r1", false, loader);
+        Class<?> base = Class.forName(current ? "com.tencent.mm.modelbase.n1" : "com.tencent.mm.modelbase.m1", false, loader);
+        Class<?> queues = Class.forName(current ? "com.tencent.mm.modelbase.s1" : "com.tencent.mm.modelbase.r1", false, loader);
         constructor = scene.getDeclaredConstructor(long.class, boolean.class, boolean.class);
         constructor.setAccessible(true);
-        queue = HostReflection.findMethod(Class.forName("gp0.j1", false, loader), "e");
-        account = HostReflection.findMethod(Class.forName("b41.y1", false, loader), "u");
+        queue = HostReflection.findMethod(Class.forName(current ? "zp0.j1" : "gp0.j1", false, loader), "e");
+        account = HostReflection.findMethod(Class.forName(current ? "w41.z1" : "b41.y1", false, loader), "u");
         send = HostReflection.findMethod(queues, "h", base, int.class);
         cancel = HostReflection.findMethod(queues, "d", base);
         if (!base.isAssignableFrom(scene) || queue.getReturnType() != queues || send.getReturnType() != boolean.class ||
@@ -55,7 +61,7 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
         network = field(scene, "d", "com.tencent.mm.modelbase.o");
         response = field(network.getType(), "b", "com.tencent.mm.modelbase.n");
         payload = HostReflection.findField(response.getType(), "a");
-        Class<?> result = Class.forName("pc5.gh6", false, loader);
+        Class<?> result = Class.forName(current ? "gd5.zh6" : "pc5.gh6", false, loader);
         object = field(result, "d", "com.tencent.mm.protocal.protobuf.SnsObject");
         forbidAccess = HostReflection.findMethod(scene, "I", int.class, int.class);
         if (forbidAccess.getReturnType() != boolean.class || Modifier.isStatic(forbidAccess.getModifiers()))
@@ -134,7 +140,7 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
         Class<?> scene = Class.forName("com.tencent.mm.plugin.sns.model.l3", false, loader);
         Field firstPage = HostReflection.findField(scene, "e");
         Method list = HostReflection.findMethod(scene, "I");
-        if (firstPage.getType() != boolean.class || !list.getReturnType().getName().equals("pc5.ni6"))
+        if (firstPage.getType() != boolean.class || !list.getReturnType().getName().equals(current ? "gd5.gj6" : "pc5.ni6"))
             throw new NoSuchFieldException("SNS first-page response");
         Field objects = HostReflection.findField(list.getReturnType(), "f");
         Method end = HostReflection.findMethod(scene, "onGYNetEnd", int.class, int.class, int.class,
@@ -160,13 +166,13 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
         });
     }
     private void installImproveBindings(ClassLoader loader) throws Exception {
-        Class<?> improved = Class.forName("jk4.p", false, loader);
-        Class<?> item = Class.forName("lk4.b", false, loader);
-        Class<?> measure = Class.forName("fk4.m2", false, loader);
-        Field model = field(item, "d", "jk4.p");
-        Field bound = field(measure, "p0", "lk4.b");
+        Class<?> improved = Class.forName(current ? "cl4.p" : "jk4.p", false, loader);
+        Class<?> item = Class.forName(current ? "el4.b" : "lk4.b", false, loader);
+        Class<?> measure = Class.forName(current ? "yk4.o2" : "fk4.m2", false, loader);
+        Field model = field(item, "d", current ? "cl4.p" : "jk4.p");
+        Field bound = field(measure, "p0", current ? "el4.b" : "lk4.b");
         Field content = field(improved, "field_content", "[B");
-        Method id = HostReflection.findMethod(improved, "s0");
+        Method id = HostReflection.findMethod(improved, current ? "x0" : "s0");
         Method type = HostReflection.findMethod(improved, "getType");
         Method ad = HostReflection.findMethod(improved, "isAd");
         Method changed = HostReflection.findMethod(measure, "p", item);
@@ -204,19 +210,19 @@ public final class SnsDetailChecks implements com.nice.mm.core.lifecycle.Deferre
 
     private void installListReloads(ClassLoader loader) throws Exception {
         Class<?> adapter = Class.forName("com.tencent.mm.plugin.sns.ui.improve.component.h2", false, loader);
-        Class<?> change = Class.forName("zs3.s1", false, loader);
-        Class<?> submitType = Class.forName("zs3.l0", false, loader);
-        Class<?> snsSource = Class.forName("lk4.e", false, loader);
+        Class<?> change = Class.forName(current ? "yt3.r1" : "zs3.s1", false, loader);
+        Class<?> submitType = Class.forName(current ? "yt3.k0" : "zs3.l0", false, loader);
+        Class<?> snsSource = Class.forName(current ? "el4.e" : "lk4.e", false, loader);
         Field liveList = field(adapter, "I", "com.tencent.mm.plugin.mvvmlist.MvvmList");
         Class<?> list = liveList.getType();
-        Field source = field(list, "d", "at3.f");
+        Field source = field(list, "d", current ? "zt3.f" : "at3.f");
         Field currentLoad = field(list, "z", "java.util.concurrent.atomic.AtomicInteger");
-        Field snapshotLoad = field(list, "q", "int");
+        Field snapshotLoad = field(list, current ? "r" : "q", "int");
         Field changeLoad = field(change, "f", "int");
         Field submitTypes = field(change, "d", "java.util.List");
         Field refreshAll = HostReflection.findField(submitType, "h");
         Field firstCreate = HostReflection.findField(submitType, "m");
-        Method committed = HostReflection.findMethod(adapter, "q", change);
+        Method committed = HostReflection.findMethod(adapter, current ? "n" : "q", change);
         if (committed.getReturnType() != void.class || Modifier.isStatic(committed.getModifiers()) ||
                 !source.getType().isAssignableFrom(snsSource) || refreshAll.getType() != submitType ||
                 firstCreate.getType() != submitType || !Modifier.isStatic(refreshAll.getModifiers()) ||

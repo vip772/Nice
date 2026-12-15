@@ -1,10 +1,14 @@
-"""Production 3180 transfer API + PaymentNetwork; exact host declarations and explicit context/queue doubles."""
+"""Production dual-version transfer API + PaymentNetwork; explicit host/context/queue doubles."""
 from pathlib import Path
 import ast
+import argparse
 import subprocess
 import tempfile
 
 root = Path(__file__).resolve().parents[1]
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--version', type=int, choices=(3180,3220), default=3180)
+version=parser.parse_args().version
 libs = Path('/tmp/pl-kotlin-libs')
 json_jar = Path('/tmp/join-json-20240303.jar')
 tree = ast.parse((root / 'scripts/check_payment_network_runtime.py').read_text())
@@ -175,13 +179,17 @@ with tempfile.TemporaryDirectory(prefix='nice-transfer-api-') as temporary:
     work = Path(temporary)
     paths = []
     for name, text in fixtures.items():
+        if version == 3220:
+            for old,new in [('3180','3220'),('modelbase/m1','modelbase/n1'),('modelbase/r1','modelbase/s1'),('modelbase.m1','modelbase.n1'),('modelbase.r1','modelbase.s1'),('class m1','class n1'),('class r1','class s1'),('h(m1 ','h(n1 '),('gp0','zp0'),('utils/x','utils/d0'),('utils.x','utils.d0'),('class x ','class d0 '),('public x(','public d0(')]:
+                name=name.replace(old,new);text=text.replace(old,new)
         path = work / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
         paths.append(path)
     java = [path for path in paths if path.suffix == '.java']
     java += [root / name for name in ['core/src/main/java/com/nice/mm/core/feature/FeatureInvocation.java',
-                                     'core/src/main/java/com/nice/mm/core/host/HostReflection.java',
+                                      'core/src/main/java/com/nice/mm/core/host/HostReflection.java',
+                                      'core/src/main/java/com/nice/mm/core/host/versions/HostVersions.java',
                                      'runtime/src/main/java/com/nice/mm/runtime/host/payment/PaymentNetwork.java']]
     cp = ':'.join(map(str, [work, libs / 'kotlin-stdlib-2.4.0.jar', json_jar]))
     subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', temporary, *map(str, java)], check=True)

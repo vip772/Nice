@@ -87,6 +87,7 @@ internal class SnsForwardContentResolver(
     private val logger: (String, Throwable?) -> Unit
 ) : DeferredCleanup {
     private val context = host.context
+    private val current = host.profile == com.nice.mm.core.host.HostProfile.V8080_3220
     private val localMediaMethods = host.snsLocal.locate(context, logger)
     private val nativeMediaMethods = host.snsNative.locate(context, logger)
     private val downloads = ForwardDownloads(host)
@@ -303,8 +304,8 @@ internal class SnsForwardContentResolver(
         }
     }
 
-    private val snsStorage = host.targets.exact("Lcom/tencent/mm/plugin/sns/model/p4;->Jj()Lcom/tencent/mm/plugin/sns/storage/f2;")
-    private val snsById = host.targets.exact("Lcom/tencent/mm/plugin/sns/storage/f2;->L1(J)Lcom/tencent/mm/plugin/sns/storage/SnsInfo;")
+    private val snsStorage = host.targets.exact("Lcom/tencent/mm/plugin/sns/model/p4;->${if (current) "mk" else "Jj"}()Lcom/tencent/mm/plugin/sns/storage/f2;")
+    private val snsById = host.targets.exact("Lcom/tencent/mm/plugin/sns/storage/f2;->${if (current) "V1" else "L1"}(J)Lcom/tencent/mm/plugin/sns/storage/SnsInfo;")
     private val snsGetLocalId = host.targets.exact("Lcom/tencent/mm/plugin/sns/storage/SnsInfo;->getLocalid()Ljava/lang/String;")
     // Resolve all throwing host declarations and owned handlers before opening the worker owner.
     private val workers = PREPARE_WORKERS.open("sns-prepare-${java.util.UUID.randomUUID()}", 2, context::report)

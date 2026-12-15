@@ -19,6 +19,11 @@ object ProfileExtensionFeature {
     @JvmStatic
     fun install(context: FeatureContext, application: Application) {
         HostEnvironment.requireWorker()
+        context.requireHostCapability(com.nice.mm.core.host.HostCapability.PROFILE_EXTENSION)
+        context.requireHostCapability(com.nice.mm.core.host.HostCapability.DIRECTORY)
+        check(context.hostProfile() in setOf(com.nice.mm.core.host.HostProfile.V8078_3180, com.nice.mm.core.host.HostProfile.V8080_3220)) {
+            "Profile extension host profile unsupported"
+        }
         val resources = ProfileResources(context)
         val config = ProfileConfiguration(context)
         val loader = application.classLoader
@@ -91,15 +96,17 @@ object ProfileExtensionFeature {
         database: ProfileDatabase,
         groups: ProfileGroupInfo,
     ) {
-        // These three verified 3180 wrappers delegate to the lower WCDB targets owned by
+        // The exact per-profile wrappers delegate to the lower WCDB targets owned by
         // payment/recall.
         // Observing the wrapper result preserves that delegation and requires no second lower-level
         // Hook.
         val type = database.wrapperType()
-        check(type.name in setOf("kh5.z", "kh5.b0", "b83.l"))
+        val modern = context.hostProfile() == com.nice.mm.core.host.HostProfile.V8080_3220
+        check(type.name in if (modern) setOf("ai5.b0", "ai5.d0") else setOf("kh5.z", "kh5.b0", "b83.l"))
+        val updateName = if (modern) "p" else "q"
         val signatures =
             listOf(
-                "q" to
+                updateName to
                     arrayOf(
                         String::class.java,
                         ContentValues::class.java,
@@ -108,7 +115,7 @@ object ProfileExtensionFeature {
                     ),
                 "l" to arrayOf(String::class.java, String::class.java, ContentValues::class.java),
                 "m" to arrayOf(String::class.java, String::class.java, ContentValues::class.java),
-                "w" to arrayOf(String::class.java, String::class.java, ContentValues::class.java),
+                (if (modern) "v" else "w") to arrayOf(String::class.java, String::class.java, ContentValues::class.java),
             )
         signatures.forEach { (name, parameters) ->
             val method =
@@ -116,24 +123,24 @@ object ProfileExtensionFeature {
                     ?: error("Membership signature unavailable")
             check(
                 method.returnType ==
-                    if (name == "q") Int::class.javaPrimitiveType else Long::class.javaPrimitiveType
+                    if (name == updateName) Int::class.javaPrimitiveType else Long::class.javaPrimitiveType
             )
             context.after(method) { call ->
                 val result = (call.result() as? Number)?.toLong() ?: return@after
                 if (
-                    (if (name == "q") result <= 0 else result < 0) ||
+                    (if (name == updateName) result <= 0 else result < 0) ||
                         !database.observes(call.receiver()) ||
                         call.argument(0) != "chatroom"
                 )
                     return@after
                 val values =
-                    call.argument(if (name == "q") 1 else 2) as? ContentValues ?: return@after
+                    call.argument(if (name == updateName) 1 else 2) as? ContentValues ?: return@after
                 if (!values.containsKey("memberlist")) return@after
-                val arguments = if (name == "q") call.argument(3) as? Array<*> else null
+                val arguments = if (name == updateName) call.argument(3) as? Array<*> else null
                 val group =
                     values.getAsString("chatroomname")
                         ?: if (
-                            name == "q" &&
+                            name == updateName &&
                                 (call.argument(2) as? String).orEmpty().contains("chatroomname")
                         )
                             arguments?.firstOrNull() as? String

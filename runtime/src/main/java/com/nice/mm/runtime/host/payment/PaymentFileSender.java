@@ -20,14 +20,14 @@ public final class PaymentFileSender {
     private final Field miniUser, miniPath, miniWeb, miniType;
     public PaymentFileSender(FeatureContext owner, long version, ClassLoader loader) throws Exception {
         HostEnvironment.requireWorker();
-        com.nice.mm.core.host.versions.HostVersions.requireLegacyVersion(version);
+        boolean current = com.nice.mm.core.host.versions.HostVersions.uses8080Adapter(version);
         this.owner = owner;
         Class<?> logic = Class.forName("com.tencent.mm.pluginsdk.model.app.k0", false, loader);
         Class<?> message = Class.forName("com.tencent.mm.opensdk.modelmsg.WXMediaMessage", false, loader);
         Class<?> file = Class.forName("com.tencent.mm.opensdk.modelmsg.WXFileObject", false, loader);
         directory = logic.getDeclaredMethod("k");
         attachPath = logic.getDeclaredMethod("f", String.class, String.class, String.class);
-        send = logic.getDeclaredMethod("D", message, String.class, String.class, String.class, int.class, String.class);
+        send = logic.getDeclaredMethod(current ? "F" : "D", message, String.class, String.class, String.class, int.class, String.class);
         if (!Modifier.isStatic(send.getModifiers()) || send.getReturnType() != int.class
                 || !Modifier.isStatic(directory.getModifiers()) || directory.getReturnType() != String.class
                 || !Modifier.isStatic(attachPath.getModifiers()) || attachPath.getReturnType() != String.class)
@@ -46,8 +46,12 @@ public final class PaymentFileSender {
         fileConstructor.setAccessible(true); messageConstructor.setAccessible(true);
     }
     public boolean send(String talker, String path) throws Exception {
+        return send(talker, path, () -> true);
+    }
+    public boolean send(String talker, String path, java.util.function.BooleanSupplier currentOperation) throws Exception {
         HostEnvironment.requireWorker();
-        if (!owner.isActive()) return false;
+        if (currentOperation == null) throw new IllegalArgumentException("Payment file operation guard");
+        if (!owner.isActive() || !currentOperation.getAsBoolean()) return false;
         if (talker == null || talker.isEmpty() || talker.length() > 512 || path == null || path.length() > 4096)
             throw new IllegalArgumentException("Payment file capacity");
         File source = new File(path);
@@ -58,7 +62,7 @@ public final class PaymentFileSender {
         int dot = name.lastIndexOf('.');
         String ext = dot >= 0 && dot < name.length() - 1 ? name.substring(dot + 1) : "";
         String destination = (String) HostReflection.invoke(attachPath, null, dir, name, ext);
-        if (destination == null || destination.isEmpty() || !owner.isActive()) return false;
+        if (destination == null || destination.isEmpty() || !owner.isActive() || !currentOperation.getAsBoolean()) return false;
         File target = new File(destination);
         boolean copied = !source.getCanonicalFile().equals(target.getCanonicalFile());
         boolean handedOff = false;
@@ -71,7 +75,7 @@ public final class PaymentFileSender {
                 Files.copy(source.toPath(), target.toPath());
                 created = true;
             }
-            if (!owner.isActive()) return false;
+            if (!owner.isActive() || !currentOperation.getAsBoolean()) return false;
             Object message = messageConstructor.newInstance();
             mediaObject.set(message, fileConstructor.newInstance(target.getAbsolutePath()));
             title.set(message, name.length() > 512 ? name.substring(0, 512) : name);

@@ -17,9 +17,12 @@ import android.view.ViewGroup
 import android.widget.TextView
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.FeatureInvocation
+import com.nice.mm.core.host.HostCapability
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.feature.MessageTextColorSettings as S
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.runtime.host.HostEnvironment
+import com.nice.mm.runtime.host.chat.ChatBindingContract
 import com.nice.mm.runtime.host.message.KavaReflector
 import com.nice.mm.runtime.host.message.MessageTargets
 import com.nice.mm.runtime.host.message.MessageConcurrentMap
@@ -43,6 +46,8 @@ class MessageTextColorRuntime private constructor(
     @Volatile private var closed = false
     @Volatile private var cleaned = false
     private fun active() = !closed && context.isActive()
+    private val bindingContract = if (context.hostProfile() == HostProfile.V8080_3220)
+        ChatBindingContract(application.classLoader) else null
     private val appliedViews = Collections.synchronizedMap(TextColorWeakMap<View, AppliedTextState>(256))
     private val itemMethodCache = MessageConcurrentMap<Class<*>, Method>()
     private val itemListFieldCache = MessageConcurrentMap<Class<*>, Field>()
@@ -837,7 +842,8 @@ class MessageTextColorRuntime private constructor(
     // WeChat's helper includes its in-app dark-mode preference when not following system mode.
     // Resolve the method once; only the small static mode query runs on each full-bind.
     private val hostDarkModeMethod: Method? by lazy {
-        KavaReflector.loadClass("com.tencent.mm.ui.gk", application.classLoader)
+        val modern = context.hostProfile() == HostProfile.V8080_3220
+        KavaReflector.loadClass(if (modern) "com.tencent.mm.ui.ok" else "com.tencent.mm.ui.gk", application.classLoader)
             ?.let { KavaReflector.findMethodRecursive(it, "D") }
             ?.takeIf {
                 Modifier.isStatic(it.modifiers) && it.returnType == java.lang.Boolean.TYPE
@@ -849,6 +855,7 @@ class MessageTextColorRuntime private constructor(
             Configuration.UI_MODE_NIGHT_YES)
     }
     private fun findRootView(holder: Any): View? {
+        bindingContract?.let { return if (it.itemView.declaringClass.isInstance(holder)) it.itemView.get(holder) as? View else null }
         return KavaReflector.readField(findRootField(holder.javaClass), holder) as? View
     }
 
@@ -874,6 +881,10 @@ class MessageTextColorRuntime private constructor(
 
     private fun adapterItem(adapter: Any, position: Int): Any? {
         if (position < 0) return null
+        bindingContract?.let {
+            return runCatching { it.adapterItem.invoke(adapter, position) }
+                .onFailure(context::report).getOrNull()
+        }
         itemMethodCache[adapter.javaClass]?.let {
             return KavaReflector.invoke(it, adapter, position) ?: adapterListItem(adapter, position)
         }
@@ -940,6 +951,7 @@ class MessageTextColorRuntime private constructor(
     }
 
     private fun resolveNativeMessage(source: Any): Any? {
+        bindingContract?.let { return it.message(source) }
         synchronized(nativeMessageCache) {
             nativeMessageCache[source]?.get()?.let { return it }
         }
@@ -1143,6 +1155,7 @@ class MessageTextColorRuntime private constructor(
     companion object {
         @JvmStatic fun install(context: FeatureContext, application: Application) {
             HostEnvironment.requireWorker()
+            context.requireHostCapability(HostCapability.MESSAGE_TEXT_COLOR)
             val resources = TextColorResources(context)
             context.own(resources)
             val owner = MessageTextColorRuntime(context, application, resources)

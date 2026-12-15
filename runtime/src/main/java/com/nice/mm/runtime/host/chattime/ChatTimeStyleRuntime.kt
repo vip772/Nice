@@ -12,6 +12,8 @@ import com.nice.mm.core.lifecycle.ResourceBudget
 import com.nice.mm.runtime.host.HostEnvironment
 import com.nice.mm.runtime.host.message.KavaReflector
 import com.nice.mm.runtime.host.message.MessageTargets
+import com.nice.mm.core.host.HostProfile
+import com.nice.mm.runtime.host.chat.ChatBindingContract
 import java.lang.reflect.Field
 import java.lang.reflect.Method
 import java.util.Collections
@@ -48,9 +50,13 @@ class ChatTimeStyleRuntime private constructor(private val context: FeatureConte
     @Volatile private var closed = false
     @Volatile private var cleaned = false
     @Volatile private var refreshNeeded = false
+    private var bindingContract: ChatBindingContract? = null
     private val timeFormatter = ChatTimeFormatter()
     private fun isActive() = !closed && context.isActive()
     private fun start(application: Application) {
+        if (context.hostProfile() == HostProfile.V8080_3220) {
+            bindingContract = ChatBindingContract(application.classLoader)
+        }
         val method = MessageTargets(context, application.classLoader).item()
         context.after(method) { call ->
             if (isActive()) runCatching {
@@ -63,11 +69,20 @@ class ChatTimeStyleRuntime private constructor(private val context: FeatureConte
         if (!isActive() || Looper.myLooper() != Looper.getMainLooper()) return
         val selected = style
         if (selected.mode == S.MODE_ORIGINAL) return
+        val contract = bindingContract
         val holder = messageHolder(args) ?: return
-        val root = findRootView(holder) ?: return
+        val root = if (contract != null) contract.itemView.get(holder) as? View ?: return
+            else findRootView(holder) ?: return
         val taggedHolder = root.tag ?: holder
-        val timeView = findTimeView(taggedHolder) ?: findTimeView(holder) ?: return
-        val createTime = (resolveMessageCreateTime(args?.getOrNull(1))
+        val timeView = if (contract != null) {
+            if (!contract.nativeHolder.isInstance(taggedHolder)) return
+            contract.time.get(taggedHolder) as? TextView ?: return
+        } else findTimeView(taggedHolder) ?: findTimeView(holder) ?: return
+        val createTime = if (contract != null) {
+            val message = contract.message(args?.getOrNull(1)) ?: return
+            if (contract.messageId.getLong(message) <= 0L) return
+            contract.createTime.getLong(message)
+        } else (resolveMessageCreateTime(args?.getOrNull(1))
             ?: resolveMessageCreateTime(args?.filterIndexed { index, _ -> index != 1 })) ?: 0L
         val currentText = timeView.text?.toString().orEmpty()
         // Capacity rejection leaves native rows untouched, so every changed live view remains recoverable.
@@ -151,6 +166,7 @@ class ChatTimeStyleRuntime private constructor(private val context: FeatureConte
         @Volatile private var active: ChatTimeStyleRuntime? = null
         @JvmStatic fun install(context: FeatureContext, application: Application) {
             HostEnvironment.requireWorker()
+            context.requireHostCapability(com.nice.mm.core.host.HostCapability.CHAT_TIME_STYLE)
             check(active == null) { "Previous time style resources still owned" }
             val owner = ChatTimeStyleRuntime(context)
             context.cache<String, Any>().put("time-state", owner, 1024L * 1024)

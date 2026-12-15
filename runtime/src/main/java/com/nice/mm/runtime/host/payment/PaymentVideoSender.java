@@ -54,6 +54,7 @@ public final class PaymentVideoSender implements com.nice.mm.core.lifecycle.Defe
     private final FeatureContext owner;
     private final Context application;
     private final PaymentComponentQueue main;
+    private final PaymentVideo8080 nativeVideo;
     private final Constructor<?> constructor;
     private final Method prepare, complete, remove, clearHandler, lookup, recordTalker;
     private final Field context, duration, source, thumbnail, talker, scene, compress, remux, handler;
@@ -61,10 +62,20 @@ public final class PaymentVideoSender implements com.nice.mm.core.lifecycle.Defe
 
     public PaymentVideoSender(FeatureContext owner, Context context, long version, ClassLoader loader) throws Exception {
         HostEnvironment.requireWorker();
-        com.nice.mm.core.host.versions.HostVersions.requireLegacyVersion(version);
         this.owner = owner;
         Context app = context.getApplicationContext();
         application = app == null ? context : app;
+        if (com.nice.mm.core.host.versions.HostVersions.uses8080Adapter(version)) {
+            nativeVideo = new PaymentVideo8080(owner, application, loader, BUDGET);
+            main = null;
+            constructor = null;
+            prepare = complete = remove = clearHandler = lookup = recordTalker = null;
+            this.context = duration = source = thumbnail = talker = scene = compress = remux = handler = null;
+            recordFileName = recordMessageId = null;
+            owner.own(this);
+            return;
+        }
+        nativeVideo = null;
         Class<?> type = Class.forName("qs5.d2", false, loader);
         constructor = type.getDeclaredConstructor();
         prepare = type.getDeclaredMethod("doInBackground", Object[].class);
@@ -107,6 +118,7 @@ public final class PaymentVideoSender implements com.nice.mm.core.lifecycle.Defe
     /** Existing payment consumers retain the asynchronous queue-acceptance contract. */
     public boolean send(String recipient, String path) throws Exception {
         HostEnvironment.requireWorker();
+        if (nativeVideo != null) return nativeVideo.send(recipient, path, () -> true, null);
         synchronized (this) { activeCalls++; }
         try { return sendCurrent(recipient, path, () -> true, false, ignored -> { }); }
         finally { synchronized (this) { activeCalls--; } }
@@ -120,6 +132,7 @@ public final class PaymentVideoSender implements com.nice.mm.core.lifecycle.Defe
     public boolean send(String recipient, String path, BooleanSupplier currentOperation,
                         Consumer<Boolean> completion) throws Exception {
         if (completion == null) throw new IllegalArgumentException("Payment video completion");
+        if (nativeVideo != null) return nativeVideo.send(recipient, path, currentOperation, completion);
         AtomicBoolean delivered = new AtomicBoolean();
         Consumer<Boolean> once = success -> {
             if (delivered.compareAndSet(false, true)) {
@@ -329,11 +342,13 @@ public final class PaymentVideoSender implements com.nice.mm.core.lifecycle.Defe
     }
 
     @Override public synchronized boolean cleanupComplete() {
+        if (nativeVideo != null) return nativeVideo.cleanupComplete();
         return records.isEmpty() && activeCalls == 0 && activeCallbacks == 0 && !cleanupQueued &&
                 (cleanupOwner == null || cleanupOwner.size() == 0);
     }
 
     @Override public void close() {
+        if (nativeVideo != null) { nativeVideo.close(); return; }
         synchronized (this) { closed = true; }
         main.close();
         scheduleCleanup();

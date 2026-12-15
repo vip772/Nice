@@ -33,6 +33,7 @@ class JoinTimeRecovery(
     private var installing = false
     private var epoch = 0L
     private var account = ""
+    private val modern = context.hostProfile() == com.nice.mm.core.host.HostProfile.V8080_3220
     @Volatile private var enabled = false
 
     fun open() {
@@ -41,7 +42,7 @@ class JoinTimeRecovery(
 
     fun accountKey(loader: ClassLoader?): String =
         try {
-            if (loader == null) "" else static(loader, "b41.y1", "u") as? String ?: ""
+            if (loader == null) "" else static(loader, if (modern) "w41.z1" else "b41.y1", "u") as? String ?: ""
         } catch (_: Throwable) {
             ""
         }
@@ -138,7 +139,7 @@ class JoinTimeRecovery(
                 if (pending.size >= 2 || pending.values.any { it.group == group })
                     return previous?.times ?: emptyMap()
             }
-            val type = loader.loadClass("qn.w")
+            val type = loader.loadClass(if (modern) "tn.x" else "qn.w")
             ensureHook(type, loader)
             val owned =
                 (ProfileReflection.findConstructor(
@@ -153,7 +154,7 @@ class JoinTimeRecovery(
                 ProfileReflection.writeField(body, "e", 0) &&
                     (field(body, "e") as Number).toInt() == 0
             )
-            val queue = field(static(loader, "gp0.j1", "q") ?: error("Kernel unavailable"), "b")
+            val queue = field(static(loader, if (modern) "zp0.j1" else "gp0.j1", "q") ?: error("Kernel unavailable"), "b")
             val current =
                 synchronized(lock) {
                     check(enabled && resources.isActive)

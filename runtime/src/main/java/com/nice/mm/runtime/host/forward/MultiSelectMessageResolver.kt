@@ -3,12 +3,13 @@ package com.nice.mm.runtime.host.forward
 import com.nice.mm.core.host.HostReflection
 import java.lang.reflect.Field
 
-/** Exact 3180 n5.d is the already captured message list; never invoke b5.w0 (it queries the DB). */
+/** Each callback owns an already captured message list; never query the DB from the UI callback. */
 internal class MultiSelectMessageResolver(host: ForwardHost) {
-    private val clickType = host.targets.type("com.tencent.mm.ui.chatting.component.n5")
-    private val linkType = host.targets.type("com.tencent.mm.ui.chatting.component.l5")
-    private val componentType = host.targets.type("com.tencent.mm.ui.chatting.component.b5")
-    private val messageType = host.targets.type("com.tencent.mm.storage.e9")
+    private val modern = host.profile == com.nice.mm.core.host.HostProfile.V8080_3220
+    private val clickType = host.targets.type(if (modern) "com.tencent.mm.ui.chatting.component.v5" else "com.tencent.mm.ui.chatting.component.n5")
+    private val linkType = host.targets.type(if (modern) "com.tencent.mm.ui.chatting.component.t5" else "com.tencent.mm.ui.chatting.component.l5")
+    private val componentType = host.targets.type(if (modern) "com.tencent.mm.ui.chatting.component.j5" else "com.tencent.mm.ui.chatting.component.b5")
+    private val messageType = host.targets.type(if (modern) "com.tencent.mm.storage.f9" else "com.tencent.mm.storage.e9")
     private val selected: Field = HostReflection.findField(clickType, "d").apply { check(List::class.java.isAssignableFrom(type)) }
     private val link: Field = HostReflection.findField(clickType, "g").apply { check(type == linkType) }
     private val owner: Field = HostReflection.findField(linkType, "d").apply { check(type == componentType) }

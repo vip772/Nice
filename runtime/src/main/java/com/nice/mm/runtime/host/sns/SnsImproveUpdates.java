@@ -17,18 +17,24 @@ public final class SnsImproveUpdates {
 
     public SnsImproveUpdates(FeatureContext context, ClassLoader loader) throws Exception {
         this.context = context;
-        Class<?> base = Class.forName("jp0.k", false, loader);
-        Class<?> factory = Class.forName("jp0.i", false, loader);
-        liveDatabase = Class.forName("lk4.h", false, loader);
-        improveStorage = Class.forName("lk4.g", false, loader);
-        Class<?> event = Class.forName("tf5.b", false, loader);
+        boolean current = switch (context.hostProfile()) {
+            case V8078_3180 -> false;
+            case V8080_3220 -> true;
+            default -> throw new UnsupportedOperationException("SNS Improve profile unsupported");
+        };
+        Class<?> base = Class.forName(current ? "cq0.k" : "jp0.k", false, loader);
+        Class<?> factory = Class.forName(current ? "cq0.i" : "jp0.i", false, loader);
+        liveDatabase = Class.forName(current ? "el4.h" : "lk4.h", false, loader);
+        improveStorage = Class.forName(current ? "el4.g" : "lk4.g", false, loader);
+        Class<?> event = Class.forName(current ? "jg5.b" : "tf5.b", false, loader);
         companion = HostReflection.findField(base, "h");
         update = HostReflection.findField(event, "d");
         live = HostReflection.findMethod(factory, "a", Class.class);
-        storage = HostReflection.findMethod(base, "G7", Class.class);
-        database = HostReflection.findMethod(base, "z5");
-        publish = HostReflection.findMethod(improveStorage, "Z7", long.class, event);
-        account = HostReflection.findMethod(Class.forName("b41.y1", false, loader), "u");
+        storage = HostReflection.findMethod(base, current ? "K7" : "G7", Class.class);
+        database = HostReflection.findMethod(base, current ? "N5" : "z5");
+        // 3220 Z7 updates ads; d8 is the ordinary SnsID event and rereads current storage.
+        publish = HostReflection.findMethod(improveStorage, current ? "d8" : "Z7", long.class, event);
+        account = HostReflection.findMethod(Class.forName(current ? "w41.z1" : "b41.y1", false, loader), "u");
         if (!base.isAssignableFrom(liveDatabase) || companion.getType() != factory ||
                 !Modifier.isStatic(companion.getModifiers()) || update.getType() != event ||
                 !Modifier.isStatic(update.getModifiers()) || Modifier.isStatic(live.getModifiers()) ||
@@ -36,7 +42,7 @@ public final class SnsImproveUpdates {
                 Modifier.isStatic(publish.getModifiers()) || publish.getReturnType() != boolean.class ||
                 !live.getReturnType().getName().equals("androidx.lifecycle.c1") ||
                 !storage.getReturnType().getName().equals("com.tencent.mm.sdk.storage.mvvm.MvvmStorage") ||
-                !database.getReturnType().getName().equals("qf5.k0") ||
+                !database.getReturnType().getName().equals(current ? "gg5.k0" : "qf5.k0") ||
                 account.getReturnType() != String.class || !Modifier.isStatic(account.getModifiers()))
             throw new NoSuchMethodException("SNS Improve update contract");
         initialAccount = (String) HostReflection.invoke(account, null);
@@ -47,7 +53,7 @@ public final class SnsImproveUpdates {
         if (id == 0 || !context.isActive()) return;
         if (!sameAccount()) return;
         Object owner = HostReflection.invoke(live, companion.get(null), liveDatabase);
-        // SnsCore$23 binds jp0.k.g to p4.kj(), the same p2 wrapped by f2.d.
+        // The native core binds this owner to the same SNS database wrapper held by f2.d.
         if (!liveDatabase.isInstance(owner) || expectedDatabase == null ||
                 HostReflection.invoke(database, owner) != expectedDatabase) {
             context.requestReinstallation();

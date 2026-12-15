@@ -67,7 +67,7 @@ public final class GroupLeaveMonitorRuntime implements AutoCloseable, DeferredCl
         this.feature = java.util.Objects.requireNonNull(feature);
         this.application = java.util.Objects.requireNonNull(application);
         loader = application.getClassLoader();
-        var profile = feature.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS);
+        var profile = feature.requireHostCapability(com.nice.mm.core.host.HostCapability.GROUP_LEAVE_MONITOR);
         queueCache = feature.<String, GroupLeaveMonitorRuntime>cache(this);
         feature.own(this); // reverse cleanup closes the owner before its deferred cache wrapper
         long reservation = COORDINATOR_RESERVATION_BYTES;
@@ -88,7 +88,8 @@ public final class GroupLeaveMonitorRuntime implements AutoCloseable, DeferredCl
         } else reply = null;
         membership = new GroupLeaveMembershipRuntime(feature, this);
         Class<?> resultClass = Class.forName("com.tencent.mm.modelbase.q0", false, loader);
-        Class<?> messageClass = Class.forName("com.tencent.mm.storage.e9", false, loader);
+        Class<?> messageClass = Class.forName(profile == com.nice.mm.core.host.HostProfile.V8080_3220
+                ? "com.tencent.mm.storage.f9" : "com.tencent.mm.storage.e9", false, loader);
         storedMessage = field(resultClass, "a", messageClass);
         talker = field(messageClass, "field_talker", String.class);
         content = field(messageClass, "field_content", String.class);

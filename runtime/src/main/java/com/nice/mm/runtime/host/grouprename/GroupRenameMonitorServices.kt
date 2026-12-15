@@ -54,7 +54,7 @@ internal class GroupRenameMonitorServices private constructor(
     private fun start() {
         HostEnvironment.requireWorker()
         directory = feature.capability(HostDomains.DIRECTORY, this).get()
-        rooms = GroupRenameDirectory(directory)
+        rooms = GroupRenameDirectory(directory, feature.hostProfile())
         variables = GroupRenameVariables(application, rooms, directory)
         feature.cache<String, GroupRenameMonitorServices>(this).put("state", this, S.STATE_BYTES.toLong())
         lane = GroupRenameResources(feature, initiallyPaused = true)
@@ -199,6 +199,7 @@ internal class GroupRenameMonitorServices private constructor(
     companion object {
         @JvmStatic fun install(feature: FeatureContext, application: Application) {
             HostEnvironment.requireWorker()
+            feature.requireHostCapability(com.nice.mm.core.host.HostCapability.GROUP_RENAME_MONITOR)
             val owner = GroupRenameMonitorServices(feature, application)
             feature.own(owner)
             owner.start()

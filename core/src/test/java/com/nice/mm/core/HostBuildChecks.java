@@ -5,6 +5,7 @@ import com.nice.mm.core.host.DexQuery;
 import com.nice.mm.core.host.HostBuildInfo;
 import com.nice.mm.core.host.HostIdentity;
 import com.nice.mm.core.host.HostProfile;
+import com.nice.mm.core.host.versions.HostVersions;
 import java.util.List;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -62,6 +63,14 @@ public final class HostBuildChecks {
         check(!original.sameRuntime(identity(build(3180, 1, 100), LOADER, new Object())));
         check(!HostProfile.UNKNOWN.recognized());
         check(HostProfile.V8078_3180.recognized() && HostProfile.V8078_3180.versionCode() == 3180);
+        check(!HostVersions.uses8080Adapter(HostProfile.V8078_3180.versionCode()));
+        check(HostVersions.uses8080Adapter(HostProfile.V8080_3220.versionCode()));
+        for (long unknown : List.of(-1L, 3181L, 3219L, 3221L, 3220L + (1L << 32))) {
+            try {
+                HostVersions.uses8080Adapter(unknown);
+                throw new AssertionError("Unknown adapter code accepted");
+            } catch (IllegalArgumentException expected) { /* No nearest-build fallback. */ }
+        }
         check(!new HostIdentity("com.tencent.mm", "com.tencent.mm", 3180, 1, LOADER,
                 List.of(SOURCE)).profile().recognized());
         var changed = identity(build(3180, 1, 101), LOADER, element);

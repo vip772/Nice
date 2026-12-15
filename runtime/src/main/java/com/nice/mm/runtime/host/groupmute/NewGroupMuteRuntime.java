@@ -18,11 +18,12 @@ public final class NewGroupMuteRuntime implements DeferredCleanup {
 
     private NewGroupMuteRuntime(FeatureContext context, ClassLoader loader) throws Exception {
         this.context = context;
-        nativeAccess = new NativeGroupMute(loader);
+        nativeAccess = new NativeGroupMute(loader, context.hostProfile());
         enabledSeconds = nativeAccess.nowSeconds();
     }
 
     public static void install(FeatureContext context, ClassLoader loader) throws Exception {
+        context.requireHostCapability(com.nice.mm.core.host.HostCapability.NEW_GROUP_MUTE);
         NewGroupMuteRuntime runtime = new NewGroupMuteRuntime(context, loader);
         context.own(runtime);
         context.<String, NewGroupMuteRuntime>cache(runtime).put("state", runtime, NewGroupMuteSettings.STATE_BYTES);

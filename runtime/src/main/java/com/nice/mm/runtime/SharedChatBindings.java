@@ -76,6 +76,18 @@ final class SharedChatBindings {
                 && Arrays.equals(args, new String[]{"vv5.s0", "int"});
         boolean payload = owner.equals("com.tencent.mm.view.recyclerview.WxRecyclerAdapter") && target.getName().equals("F0")
                 && Arrays.equals(args, new String[]{"vv5.s0", "int", "java.util.List"});
+        boolean item8080 = owner.equals("nm5.g") && target.getName().equals("h") && Arrays.equals(args,
+                new String[]{"qw5.s0", "qw5.c", "int", "int", "boolean", "java.util.List"});
+        boolean full8080 = owner.equals("com.tencent.mm.ui.chatting.adapter.k") && target.getName().equals("C0")
+                && Arrays.equals(args, new String[]{"qw5.s0", "int"});
+        boolean payload8080 = owner.equals("com.tencent.mm.view.recyclerview.WxRecyclerAdapter") && target.getName().equals("D0")
+                && Arrays.equals(args, new String[]{"qw5.s0", "int", "java.util.List"});
+        if (item8080 || full8080 || payload8080) {
+            return feature.equals("message_details")
+                    || feature.equals("message_text_color") && (full8080 || payload8080)
+                    || (feature.equals("message_bubble") || feature.equals("chat_time_style")
+                            || feature.equals("anti_recall")) && item8080;
+        }
         return feature.equals("message_details") && (item || full || payload)
                 || feature.equals("message_text_color") && (full || payload)
                 || feature.equals("message_bubble") && item

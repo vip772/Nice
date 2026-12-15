@@ -10,7 +10,7 @@ final class SharedHomeSurfaceTargets {
         return accepts(executable, owner)
                 || executable instanceof Method method && !Modifier.isStatic(method.getModifiers())
                         && (owner.equals("monet_color") && visibility(method)
-                            || owner.equals("four_page_immersive") && colourBinding(method));
+                            || owner.equals("four_page_immersive") && (colourBinding(method) || conversation8080(method)));
     }
 
     private static boolean visibility(Method method) {
@@ -31,10 +31,31 @@ final class SharedHomeSurfaceTargets {
                 && Arrays.equals(method.getParameterTypes(),
                         new Class<?>[]{int.class, android.view.View.class, android.view.ViewGroup.class});
     }
+
+    private static boolean conversation8080(Method method) {
+        String declaring = method.getDeclaringClass().getName();
+        String[] parameters = Arrays.stream(method.getParameterTypes()).map(Class::getName).toArray(String[]::new);
+        return declaring.equals("cp5.a1") && method.getName().equals("getView")
+                        && method.getReturnType() == android.view.View.class
+                        && Arrays.equals(parameters, new String[]{"int", "android.view.View", "android.view.ViewGroup"})
+                || declaring.equals("ip5.o") && method.getName().equals("h")
+                        && method.getReturnType() == void.class
+                        && Arrays.equals(parameters, new String[]{"qw5.s0", "qw5.c", "int", "int", "boolean", "java.util.List"});
+    }
     static boolean accepts(Executable executable, String owner) {
         if (!(executable instanceof Method method) || Modifier.isStatic(method.getModifiers()))
             return false;
         String declaring = method.getDeclaringClass().getName();
+        if (owner.equals("home_capsule_list") || owner.equals("home_text_color")) {
+            boolean list = declaring.equals("cp5.a1") && method.getName().equals("getView")
+                    && method.getReturnType() == android.view.View.class
+                    && Arrays.equals(method.getParameterTypes(), new Class<?>[]{int.class, android.view.View.class, android.view.ViewGroup.class});
+            boolean recycler = declaring.equals("ip5.o") && method.getName().equals("h")
+                    && method.getReturnType() == void.class
+                    && Arrays.equals(Arrays.stream(method.getParameterTypes()).map(Class::getName).toArray(String[]::new),
+                            new String[]{"qw5.s0", "qw5.c", "int", "int", "boolean", "java.util.List"});
+            if (list || recycler && owner.equals("home_capsule_list")) return true;
+        }
         boolean visibility = visibility(method);
         boolean binding =
                 (declaring.equals("jo5.y0")

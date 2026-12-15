@@ -37,7 +37,8 @@ public final class GroupMemberHistoryRuntime implements DeferredCleanup {
 
     private GroupMemberHistoryRuntime(FeatureContext feature, ClassLoader loader) throws Exception {
         this.feature = feature;
-        targets = new GroupMemberHistoryTargets(loader);
+        targets = new GroupMemberHistoryTargets(loader, feature.requireHostCapability(
+                com.nice.mm.core.host.HostCapability.GROUP_MEMBER_HISTORY));
     }
     public static void install(FeatureContext feature, Application application) throws Exception {
         if (Looper.myLooper() == Looper.getMainLooper())

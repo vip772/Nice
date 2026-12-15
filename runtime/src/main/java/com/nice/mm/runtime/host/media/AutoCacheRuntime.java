@@ -57,9 +57,9 @@ public final class AutoCacheRuntime implements DeferredCleanup {
         String selected = context.setting(AutoCacheSettings.CHATS);
         chats = selected.isEmpty() ? Set.of() : Set.copyOf(java.util.Arrays.asList(selected.split("\\|")));
         store = new CacheStore(context, loader);
-        nativeCache = new NativeMediaCache(store, loader);
-        payload = new PaymentMessagePayload(context.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS).versionCode(), loader);
-        Class<?> raw = Class.forName("pc5.k4", false, loader);
+        nativeCache = new NativeMediaCache(store, loader, context.hostProfile());
+        payload = new PaymentMessagePayload(context.requireHostCapability(com.nice.mm.core.host.HostCapability.AUTO_CACHE).versionCode(), loader);
+        Class<?> raw = Class.forName(context.hostProfile() == com.nice.mm.core.host.HostProfile.V8080_3220 ? "gd5.k4" : "pc5.k4", false, loader);
         messageType = CacheStore.field(raw, "g", int.class);
         messageId = CacheStore.field(raw, "r", long.class);
         Handler handler = new Handler(Looper.getMainLooper());
@@ -73,7 +73,12 @@ public final class AutoCacheRuntime implements DeferredCleanup {
     }
     public static void install(FeatureContext context, Application application) throws Exception {
         HostEnvironment.requireWorker();
-        MediaBindings.requireHost(context);
+        MediaBindings.requireHost(context, com.nice.mm.core.host.HostCapability.AUTO_CACHE);
+        context.requireHostCapability(com.nice.mm.core.host.HostCapability.DIRECTORY);
+        switch (context.hostProfile()) {
+            case V8078_3180, V8080_3220 -> { }
+            default -> throw new UnsupportedOperationException("Cache host profile unsupported");
+        }
         AutoCacheRuntime runtime = new AutoCacheRuntime(context, application.getClassLoader());
         context.own(runtime);
         context.modify(runtime.payload.resultEntryPoint(), call -> {

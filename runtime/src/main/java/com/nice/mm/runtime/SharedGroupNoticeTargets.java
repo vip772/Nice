@@ -5,7 +5,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
 
-/** The two disjoint Nice group-notice URI namespaces share one verified 3180 dispatcher. */
+/** The two disjoint Nice group-notice URI namespaces share exact profile dispatchers. */
 final class SharedGroupNoticeTargets {
     private SharedGroupNoticeTargets() { }
 
@@ -16,8 +16,9 @@ final class SharedGroupNoticeTargets {
                 || !method.getDeclaringClass().getName().equals(
                         "com.tencent.mm.app.plugin.URISpanHandlerSet$LuckyMoneyUriSpanHandler")
                 || !method.getName().equals("d")) return false;
-        return Arrays.equals(Arrays.stream(method.getParameterTypes()).map(Class::getName).toArray(String[]::new),
-                new String[]{"android.view.View", "pb5.n3", "com.tencent.mm.pluginsdk.ui.span.z"});
+        String[] parameters = Arrays.stream(method.getParameterTypes()).map(Class::getName).toArray(String[]::new);
+        return Arrays.equals(parameters, new String[]{"android.view.View", "pb5.n3", "com.tencent.mm.pluginsdk.ui.span.z"})
+                || Arrays.equals(parameters, new String[]{"android.view.View", "gc5.n3", "com.tencent.mm.pluginsdk.ui.span.z"});
     }
 
     static int order(Executable method, String owner) {

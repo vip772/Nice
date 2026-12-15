@@ -7,12 +7,14 @@ import java.util.IdentityHashMap
 
 /** Resolves native content without reparenting host views or excluding shared avatar branches. */
 internal object MessageDetailsCardHierarchy {
-    /** Match the verified declaring class, including service-notify subclasses (as extends cs).
-     * The caller reads cs's own field: a subclass's unrelated field named b must not shadow it. */
-    fun templateHolderClass(type: Class<*>): Class<*>? {
+    /** Match the verified template declaring class (8078 cs, 8080 hs), including service subclasses.
+     * Read its own body field so a subclass's unrelated field named b cannot shadow it. */
+    fun templateHolderClass(type: Class<*>, modern: Boolean = false): Class<*>? {
+        val expected = if (modern) "com.tencent.mm.ui.chatting.viewitems.hs"
+            else "com.tencent.mm.ui.chatting.viewitems.cs"
         var current: Class<*>? = type
         while (current != null && current != Any::class.java) {
-            if (current.name == "com.tencent.mm.ui.chatting.viewitems.cs") return current
+            if (current.name == expected) return current
             current = current.superclass
         }
         return null

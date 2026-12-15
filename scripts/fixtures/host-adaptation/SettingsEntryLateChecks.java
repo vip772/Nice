@@ -3,13 +3,23 @@ package fixture;
 import android.app.Application;
 import androidx.appcompat.app.AppCompatActivity;
 import com.android.dx.stock.ProxyBuilder;
+import com.nice.mm.core.feature.FeatureEnvironment;
+import com.nice.mm.core.host.HostCapability;
+import com.nice.mm.core.host.HostProfile;
 import com.nice.mm.core.lifecycle.ResourceScope;
 import com.nice.mm.runtime.entry.SettingsEntry;
+import com.nice.mm.runtime.host.HostContactPage;
+import com.nice.mm.runtime.host.versions.HostCapabilityManifest;
+import com.tencent.mm.plugin.setting.ui.setting_new.MainSettingsUI;
+import com.tencent.mm.plugin.setting.ui.setting_new.settings.SettingAdditionHeaderSearch;
+import com.tencent.mm.plugin.setting.ui.setting_new.settings.SettingGroupMain;
+import com.tencent.mm.plugin.setting.ui.setting_new.settings.SettingGroupPersonalInfo;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Set;
 
 /** Real entry/scope; interception, dex proxy and Android bodies are explicit doubles. */
 public final class SettingsEntryLateChecks {
@@ -24,13 +34,149 @@ public final class SettingsEntryLateChecks {
     private static Object invoke(InvocationHandler handler, Object item, String name) throws Throwable {
         return handler.invoke(item, method(name), null);
     }
+    private static android.os.ResultReceiver root(android.content.Intent intent) {
+        check("com.nice.mm".equals(intent.packageName) && "com.nice.mm.MainActivity".equals(intent.component), "Nice root");
+        check(intent.flags == (android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                && !intent.extras.containsKey("com.nice.mm.ROUTE"), "root flags without subroute");
+        check(intent.extras.get("com.nice.mm.HOST_SESSION") instanceof android.os.IBinder, "lifetime attached");
+        return (android.os.ResultReceiver) intent.extras.get("com.nice.mm.CONNECT");
+    }
+    private static Object modern(InvocationHandler handler, Object item, String name) throws Throwable {
+        return handler.invoke(item, fb4.f.class.getMethod(name), null);
+    }
+    private static void currentEntry(Application app, ClassLoader loader) throws Throwable {
+        var full = HostCapabilityManifest.environment(HostProfile.V8080_3220);
+        var errors = new ArrayList<Throwable>();
+        var activity = new AppCompatActivity();
+        var imports = MainSettingsUI.class.getDeclaredMethod("superImportUIComponents", HashSet.class);
+        var position = SettingGroupPersonalInfo.class.getDeclaredMethod("R7");
+        var factory = hb4.g.class.getDeclaredMethod("b", AppCompatActivity.class);
+        var click = fb4.f.class.getMethod("g8", android.content.Context.class, android.view.View.class, int.class);
+        for (int cycle = 0; cycle < 20; cycle++) {
+            var scope = new ResourceScope(7, errors::add, true);
+            int[] reconnect = {0};
+            var owner = SettingsEntry.prepare(app, loader, full, scope, errors::add, reply -> reconnect[0]++);
+            check(scope.size() == 2 && HostContactPage.lastProfile == HostProfile.V8080_3220, "only current transports");
+            check(SettingsEntry.openSettings(), "direct launch before native registration");
+            var transport = root(app.last);
+            transport.send(0, null);
+            check(reconnect[0] == 1, "refresh without picker");
+            int count = HostContactPage.requests;
+            transport.send(20, new android.os.Bundle());
+            check(HostContactPage.requests == count + 1, "ordinary directory available");
+            int[] refused = {0};
+            var request = new android.os.Bundle();
+            request.values.put("scope", "custom_notification");
+            request.values.put("reply", new android.os.ResultReceiver(null) {
+                @Override protected void onReceiveResult(int code, android.os.Bundle data) {
+                    check(code == 1 && data == null, "explicit unsupported reply");
+                    refused[0]++;
+                }
+            });
+            for (int code = 20; code <= 24; code++) transport.send(code, request);
+            check(refused[0] == 5 && HostContactPage.requests == count + 1, "legacy requests not dispatched");
+            var api = new FakeApi();
+            api.failUnhook = false;
+            owner.installNativeItem(api, loader, scope, errors::add);
+            check(scope.size() == 6 && api.callbacks.size() == 4, "two transports and four native leases");
+            var classes = new HashSet<Class<?>>();
+            for (int n = 0; n < 2; n++) api.fire(imports, new MainSettingsUI(), new Object[]{classes}, () -> {
+                classes.add(SettingGroupMain.class); return null;
+            });
+            check(classes.equals(Set.of(SettingGroupMain.class, fb4.ProxyItem.class)), "page preserves native class and de-duplicates");
+            var personal = new SettingGroupPersonalInfo();
+            var place = (na4.u) api.fire(position, personal, new Object[0], personal::R7);
+            check(place.a == SettingGroupMain.class && place.b == fb4.ProxyItem.class, "personal follows proxy");
+            var item = new fb4.ProxyItem(activity);
+            var handler = ProxyBuilder.getInvocationHandler(item);
+            var slot = (na4.u) modern(handler, item, "R7");
+            check(slot.a == place.a && slot.b == SettingAdditionHeaderSearch.class, "proxy follows search header");
+            check("com.nice.mm.settings".equals(modern(handler, item, "Q7")) && "Nice".equals(modern(handler, item, "S7")), "current key/title");
+            check(modern(handler, item, "U7") == place.a && modern(handler, item, "T7").equals(0), "parent and no resource lookup");
+            check(modern(handler, item, "b8").equals(1) && modern(handler, item, "P7").equals(1), "level and kind");
+            check(modern(handler, item, "M7").equals("other") && modern(handler, item, "N7").equals(true)
+                    && modern(handler, item, "X7").equals(0) && modern(handler, item, "c8").equals("subtitle"), "old names preserved as native");
+            int before = activity.launches;
+            handler.invoke(item, click, new Object[]{activity, null, 0});
+            check(activity.launches == before + 1 && root(activity.last) == transport, "native click shares the direct root bridge");
+            var original = new HashMap<String,Object>();
+            original.put("other", personal);
+            var result = (HashMap<?,?>) api.fire(factory, new hb4.g(), new Object[]{activity}, () -> original);
+            check(result.get("other") == personal && original.size() == 1
+                    && result.get("com.nice.mm.settings") instanceof fb4.ProxyItem, "independent key index");
+            int proceeds = api.proceeds;
+            try {
+                api.fire(imports, null, new Object[]{classes}, () -> {throw new IllegalStateException("native");});
+                throw new AssertionError("missing native import error");
+            } catch (IllegalStateException expected) {
+                check("native".equals(expected.getMessage()) && api.proceeds == proceeds + 1, "host exception propagated once");
+            }
+            scope.close();
+            transport.send(0, null);
+            handler.invoke(item, click, new Object[]{activity, null, 0});
+            check(activity.launches == before + 1 && reconnect[0] == 1 && modern(handler, item, "Q7") == null, "late callbacks inert");
+            check(!SettingsEntry.openSettings() && scope.size() == 0 && api.callbacks.isEmpty(), "all resources released");
+        }
+        check(errors.isEmpty(), "no unexpected current-entry errors");
+    }
+    private static void refusalAndRollback(Application app, ClassLoader loader) throws Throwable {
+        for (var profile : HostProfile.values()) {
+            var full = HostCapabilityManifest.environment(profile);
+            var caps = new HashSet<>(full.capabilities());
+            caps.remove(HostCapability.SETTINGS_ENTRY);
+            if (profile == HostProfile.UNKNOWN) caps.addAll(Set.of(HostCapability.values()));
+            var errors = new ArrayList<Throwable>();
+            try (var scope = new ResourceScope(7, errors::add, true)) {
+                try {
+                    SettingsEntry.prepare(app, loader, new FeatureEnvironment(profile, caps), scope, errors::add, ignored -> {});
+                    throw new AssertionError("entry accepted without capability");
+                } catch (UnsupportedOperationException expected) {
+                    check(scope.size() == 0 && !SettingsEntry.isReady(), "no entry for unsupported build/capability");
+                }
+            }
+            if (profile == HostProfile.UNKNOWN) continue;
+            int base = profile == HostProfile.V8078_3180 ? 3 : 2;
+            for (int fail = 0; fail <= 5; fail++) {
+                var scope = new ResourceScope(fail == 0 ? base + 3 : base + 4, errors::add, true);
+                var owner = SettingsEntry.prepare(app, loader, full, scope, errors::add, ignored -> {});
+                var api = new FakeApi();
+                api.failAt = Math.min(fail, 4);
+                api.failUnhook = fail == 5;
+                try {
+                    owner.installNativeItem(api, loader, scope, errors::add);
+                    throw new AssertionError("installation should fail");
+                } catch (java.util.concurrent.RejectedExecutionException expected) {
+                    check(fail == 0 && api.attempts == 3, "over capacity refused before fourth native acquisition");
+                } catch (IllegalStateException expected) {
+                    check(fail != 0 && "fixture install failure".equals(expected.getMessage()), "original install failure");
+                }
+                int debt = fail == 5 ? 3 : 0;
+                check(scope.size() == base + debt && api.callbacks.size() == debt && errors.size() == debt, "only failed unhooks retained");
+                check(SettingsEntry.openSettings(), "failure isolated from direct launch");
+                if (debt != 0) {
+                    var classes = new HashSet<Class<?>>();
+                    api.fire(MainSettingsUI.class.getMethod("superImportUIComponents", HashSet.class), null, new Object[]{classes}, () -> null);
+                    check(classes.isEmpty(), "partially installed callback cannot publish a proxy");
+                }
+                api.failUnhook = false;
+                scope.close();
+                check(scope.size() == 0 && api.callbacks.isEmpty() && !SettingsEntry.isReady(), "rollback debt released on retirement");
+            }
+            var rootOnly = new FeatureEnvironment(profile, Set.of(HostCapability.SETTINGS_ENTRY));
+            try (var scope = new ResourceScope(1, errors::add, true)) {
+                SettingsEntry.prepare(app, loader, rootOnly, scope, errors::add, ignored -> {});
+                check(SettingsEntry.openSettings() && scope.size() == 1, "root independent of directory and legacy services");
+            }
+        }
+    }
     public static void main(String[] args) throws Throwable {
         Application app = new Application();
         AppCompatActivity activity = new AppCompatActivity();
         ClassLoader loader = SettingsEntryLateChecks.class.getClassLoader();
         ArrayList<Throwable> errors = new ArrayList<>();
-        ResourceScope scope = new ResourceScope(8, errors::add, true);
-        SettingsEntry owner = SettingsEntry.prepare(app, loader, scope, errors::add, reply -> { });
+        var environment = HostCapabilityManifest.environment(HostProfile.V8078_3180);
+        ResourceScope scope = new ResourceScope(7, errors::add, true);
+        SettingsEntry owner = SettingsEntry.prepare(app, loader, environment, scope, errors::add, reply -> { });
         FakeApi api = new FakeApi();
         owner.installNativeItem(api, loader, scope, errors::add);
         check(SettingsEntry.isReady(), "prepared bridge ready");
@@ -49,6 +195,7 @@ public final class SettingsEntryLateChecks {
         handler.invoke(item, method("c8", android.content.Context.class, android.view.View.class, int.class),
                 new Object[]{activity, null, 0});
         check(activity.launches == 1 && r94.i.nativeClicks == 0, "live click launches Nice only");
+        check(root(activity.last) != null && HostContactPage.lastProfile == HostProfile.V8078_3180, "legacy launch and directory profile");
         Method factory = la4.g.class.getMethod("b", AppCompatActivity.class);
         HashMap<String,Object> original = new HashMap<>();
         original.put("native", new Object());
@@ -112,7 +259,7 @@ public final class SettingsEntryLateChecks {
 
         // Close while constructor proceeds: both constructor wrapper and factory must recheck.
         ResourceScope racedScope = new ResourceScope(8, errors::add, true);
-        SettingsEntry racedOwner = SettingsEntry.prepare(app, loader, racedScope, errors::add, reply -> { });
+        SettingsEntry racedOwner = SettingsEntry.prepare(app, loader, environment, racedScope, errors::add, reply -> { });
         FakeApi racedApi = new FakeApi();
         racedOwner.installNativeItem(racedApi, loader, racedScope, errors::add);
         ja4.ProxyItem reopened = new ja4.ProxyItem(activity);
@@ -130,6 +277,8 @@ public final class SettingsEntryLateChecks {
         racedScope.close();
         check(racedScope.size() == 0 && racedApi.callbacks.isEmpty(), "raced scope releases all owned resources");
         check(errors.size() == 4, "late callbacks introduced no new reported failure");
-        System.out.println("PASS " + assertions + " settings-entry late checks: real entry/scope, failed unhook retention/retry, concrete super, abstract neutral, constructor-close race; Android/dex/interception doubles");
+        currentEntry(app, loader);
+        refusalAndRollback(app, loader);
+        System.out.println("PASS " + assertions + " settings-entry checks: 8078/8080, placement and root launch, 20 reopen cycles, capability refusal, 4 installation failures per profile, capacity and rollback, failed unhook retry, concrete super, abstract neutral, constructor-close race; Android/dex/interception doubles");
     }
 }

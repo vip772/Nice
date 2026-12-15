@@ -2,6 +2,7 @@ package com.nice.mm.runtime.host;
 
 import android.os.Bundle;
 import android.os.ResultReceiver;
+import com.nice.mm.core.host.HostProfile;
 import com.nice.mm.core.lifecycle.SharedTasks;
 import com.nice.mm.core.lifecycle.TaskOwner;
 import com.nice.mm.runtime.config.ContactDirectoryProtocol;
@@ -14,10 +15,14 @@ public final class HostContactPage implements AutoCloseable {
     private final TaskOwner owner = tasks.open("settings.directory", 2, ignored -> { });
     private final AtomicBoolean closed = new AtomicBoolean();
     private final ClassLoader loader;
+    private final HostProfile profile;
     // Worker-only reflection metadata; each query resolves the current database again.
     private volatile HostDirectory directory;
 
-    public HostContactPage(ClassLoader loader) { this.loader = loader; }
+    public HostContactPage(ClassLoader loader, HostProfile profile) {
+        this.loader = loader;
+        this.profile = profile;
+    }
 
     @SuppressWarnings("deprecation")
     public void request(Bundle data) {
@@ -40,7 +45,7 @@ public final class HostContactPage implements AutoCloseable {
                 if (closed.get()) return;
                 int stage = ContactDirectoryProtocol.STAGE_ACCOUNT;
                 try {
-                    if (directory == null) directory = new HostDirectory(loader);
+                    if (directory == null) directory = new HostDirectory(loader, profile);
                     if (closed.get()) { directory.close(); return; }
                     String account = directory.account();
                     Object database = directory.databaseIdentity();

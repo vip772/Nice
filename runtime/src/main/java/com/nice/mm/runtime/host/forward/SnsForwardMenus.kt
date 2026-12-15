@@ -22,6 +22,7 @@ internal class SnsForwardMenus @JvmOverloads constructor(
     private val action: ((Activity, SnsForwardSnapshot) -> Unit)? = null
 ) : DeferredCleanup {
     private val context = host.context
+    private val current = host.profile == com.nice.mm.core.host.HostProfile.V8080_3220
     private val bindings = Collections.synchronizedMap(WeakHashMap<MenuItem, SnsForwardSnapshot>())
     private val foldBindings = Collections.synchronizedMap(WeakHashMap<View, WeakReference<FoldListener>>())
     private val listenerInfo = HostReflection.findField(View::class.java, "mListenerInfo")
@@ -48,10 +49,10 @@ internal class SnsForwardMenus @JvmOverloads constructor(
             return true
         }
     }
-    private val foldProtocol = host.targets.exact("Ljk4/p;->k1()Lpc5/lj6;")
-    private val foldIds = host.targets.type("pc5.lj6").getDeclaredField("d").apply { isAccessible = true }
-    private val snsStorage = host.targets.exact("Lcom/tencent/mm/plugin/sns/model/p4;->Jj()Lcom/tencent/mm/plugin/sns/storage/f2;")
-    private val snsById = host.targets.exact("Lcom/tencent/mm/plugin/sns/storage/f2;->L1(J)Lcom/tencent/mm/plugin/sns/storage/SnsInfo;")
+    private val foldProtocol = host.targets.exact(if (current) "Lcl4/p;->j1()Lgd5/ek6;" else "Ljk4/p;->k1()Lpc5/lj6;")
+    private val foldIds = host.targets.type(if (current) "gd5.ek6" else "pc5.lj6").getDeclaredField("d").apply { isAccessible = true }
+    private val snsStorage = host.targets.exact("Lcom/tencent/mm/plugin/sns/model/p4;->${if (current) "mk" else "Jj"}()Lcom/tencent/mm/plugin/sns/storage/f2;")
+    private val snsById = host.targets.exact("Lcom/tencent/mm/plugin/sns/storage/f2;->${if (current) "V1" else "L1"}(J)Lcom/tencent/mm/plugin/sns/storage/SnsInfo;")
 
     private val cleanupHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private val cleanupPermit = CLEANUPS.reserve(context.id(), 1)

@@ -59,6 +59,12 @@ internal class FloatingChatHeader(
     private val fillOwner = Any()
     private val main = Handler(Looper.getMainLooper())
     private var cleanupQueued = false
+    private val ANNOUNCEMENT_CARD_ID = targets.contract.announcementCard
+    private val ANNOUNCEMENT_ICON_ID = targets.contract.announcementIcon
+    private val ANNOUNCEMENT_TEXT_ID = targets.contract.announcementText
+    private val ANNOUNCEMENT_ARROW_ID = targets.contract.announcementArrow
+    private val TIPS_CARD_BODY_ID = targets.contract.tipsBody
+    private val BACK_UNREAD_COUNT_ID = targets.contract.backUnread
     private var reported = false
     private var installed = false
     @Volatile private var closed = false
@@ -104,14 +110,6 @@ internal class FloatingChatHeader(
         private const val TALK_ROOM_POPUP_NAV_CLASS = "com.tencent.mm.ui.base.TalkRoomPopupNav"
         private const val TIPS_BAR_GROUP_CLASS = "com.tencent.mm.ui.tipsbar.ChatTipsBarGroup"
         private const val MAX_DYNAMIC_ADAPTER_TARGETS = 32
-        // 3180 xq/xr: announcement shell, yellow notify icon and its native text.
-        private const val ANNOUNCEMENT_CARD_ID = 0x7f0a0f6a
-        private const val ANNOUNCEMENT_ICON_ID = 0x7f0a021c
-        private const val ANNOUNCEMENT_TEXT_ID = 0x7f0a021a
-        private const val ANNOUNCEMENT_ARROW_ID = 0x7f0a5ac8
-        private const val TIPS_CARD_BODY_ID = 0x7f0a3ee3
-        // 3180 ba.xml: unread-count TextView inside actionbar_up_indicator, beside a4p.
-        private const val BACK_UNREAD_COUNT_ID = 0x7f0a6ec8
     }
 
     private var cornerRadiusDp: Int = context.setting(S.CORNER_RADIUS)

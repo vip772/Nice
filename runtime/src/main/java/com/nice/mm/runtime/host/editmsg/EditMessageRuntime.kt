@@ -13,6 +13,7 @@ import android.widget.Toast
 import com.nice.mm.core.feature.EditMessageSettings
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.host.HostReflection
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.runtime.host.HostEnvironment
 import com.nice.mm.runtime.host.chatrecord.ChatMainQueue
@@ -22,18 +23,23 @@ import java.lang.reflect.Field
 import java.lang.reflect.Modifier
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** Exact 3180 menu integration. Database work never runs in the native menu callback. */
+/** Profile-specific menu integration. Database work never runs in the native menu callback. */
 class EditMessageRuntime private constructor(
     private val feature: FeatureContext,
     application: Application,
 ) : DeferredCleanup {
     private data class Binding(val id: Long, val talker: String, val activity: WeakReference<Activity>)
     private val loader = application.classLoader
+    private val modern = when (feature.hostProfile()) {
+        HostProfile.V8078_3180 -> false
+        HostProfile.V8080_3220 -> true
+        else -> throw UnsupportedOperationException("Edit message profile unsupported")
+    }
     private val store = ChatRecordStore(feature, loader)
     private val repository = EditMessageRepository(store, MessageOriginals(application, store), EditMessageWriter(store, loader))
-    private val nativeType = Class.forName("com.tencent.mm.storage.e9", false, loader)
-    // 3180 o0.a reads ps.c(), not a direct e9 field on the row tag.
-    private val tagType = Class.forName("com.tencent.mm.ui.chatting.viewitems.ps", false, loader)
+    private val nativeType = Class.forName(if (modern) "com.tencent.mm.storage.f9" else "com.tencent.mm.storage.e9", false, loader)
+    // Native menu creation reads the row tag's c() message getter.
+    private val tagType = Class.forName(if (modern) "com.tencent.mm.ui.chatting.viewitems.ws" else "com.tencent.mm.ui.chatting.viewitems.ps", false, loader)
     private val tagMessage = tagType.getDeclaredMethod("c").apply {
         check(returnType == nativeType && !Modifier.isStatic(modifiers))
         isAccessible = true
@@ -56,7 +62,7 @@ class EditMessageRuntime private constructor(
     private fun start() {
         feature.cache<String, Any>(this).put("state", this, EditMessageSettings.STATE_BYTES)
         val create = Class.forName("com.tencent.mm.ui.chatting.viewitems.o0", false, loader).getDeclaredMethod(
-            "a", Class.forName("kj5.i4", false, loader), View::class.java, ContextMenu.ContextMenuInfo::class.java)
+            "a", Class.forName(if (modern) "ak5.h4" else "kj5.i4", false, loader), View::class.java, ContextMenu.ContextMenuInfo::class.java)
         val click = Class.forName("com.tencent.mm.ui.chatting.viewitems.r0", false, loader).getDeclaredMethod(
             "onMMMenuItemSelected", MenuItem::class.java, Int::class.javaPrimitiveType!!)
         check(listOf(create, click).all { it.returnType == Void.TYPE && !Modifier.isStatic(it.modifiers) })

@@ -10,6 +10,7 @@ final class SharedGameEmojiTargets {
 
     static boolean accepts(Executable executable, String owner) {
         if (!owner.equals("game_emoji_result") && !owner.equals("mention_extension")) return false;
-        return executable instanceof Method method && GameEmojiAdapter.matchesSender(method);
+        return executable instanceof Method method && (GameEmojiAdapter.matchesSender(method)
+                || com.nice.mm.runtime.host.versions.v8080.GameEmojiDispatch.matchesSender(method));
     }
 }

@@ -10,7 +10,7 @@ public final class RedPacketDetailsFeature {
     private RedPacketDetailsFeature() { }
     public static void install(FeatureContext context, Application application) throws Exception {
         HostEnvironment.requireWorker();
-        context.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS);
+        context.requireHostCapability(com.nice.mm.core.host.HostCapability.RED_PACKET_DETAILS);
         RedPacketDetailsRuntime.install(context, application, application.getClassLoader());
     }
 }

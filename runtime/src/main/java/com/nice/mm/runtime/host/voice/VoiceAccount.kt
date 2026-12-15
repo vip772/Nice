@@ -2,6 +2,7 @@ package com.nice.mm.runtime.host.voice
 
 import com.nice.mm.core.host.HostNotReadyException
 import com.nice.mm.core.host.HostReflection
+import com.nice.mm.core.host.HostProfile
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 
@@ -10,8 +11,13 @@ internal class VoiceAccount private constructor(private val getter: Method, val 
     fun isCurrent() = read(getter) == id
 
     companion object {
-        fun capture(loader: ClassLoader): VoiceAccount {
-            val getter = HostReflection.findMethod(Class.forName("b41.y1", false, loader), "u")
+        fun capture(loader: ClassLoader, profile: HostProfile = HostProfile.V8078_3180): VoiceAccount {
+            val owner = when (profile) {
+                HostProfile.V8078_3180 -> "b41.y1"
+                HostProfile.V8080_3220 -> "w41.z1"
+                else -> error("Unsupported voice account profile")
+            }
+            val getter = HostReflection.findMethod(Class.forName(owner, false, loader), "u")
             check(Modifier.isStatic(getter.modifiers) && getter.returnType == String::class.java)
             return VoiceAccount(getter, read(getter) ?: throw HostNotReadyException())
         }
@@ -19,9 +25,10 @@ internal class VoiceAccount private constructor(private val getter: Method, val 
         private fun read(getter: Method): String? = try {
             (HostReflection.invoke(getter, null) as String?)?.takeIf(String::isNotBlank)
         } catch (failure: Exception) {
-            // WeChat 3180 main process: y1.u -> b0.c -> gp0.m.c, which throws b41.c before login.
+            // Both profiles use the native account gate; only that exact host exception means WAITING.
             val type = failure.javaClass
-            if (type.name != "b41.c" || type.classLoader !== getter.declaringClass.classLoader) throw failure
+            val notReady = if (getter.declaringClass.name == "w41.z1") "w41.c" else "b41.c"
+            if (type.name != notReady || type.classLoader !== getter.declaringClass.classLoader) throw failure
             null
         }
     }

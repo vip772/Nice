@@ -28,9 +28,16 @@ public final class GroupStatisticsStore implements AutoCloseable {
     public GroupStatisticsStore(FeatureContext feature, ClassLoader loader) throws Exception {
         HostEnvironment.requireWorker();
         this.feature = feature;
-        ready = exact(loader, "gp0.j1", "a", boolean.class);
-        self = exact(loader, "b41.y1", "u", String.class);
-        storage = HostReflection.findMethod(Class.forName("gp0.j1", false, loader), "x");
+        feature.requireHostCapability(com.nice.mm.core.host.HostCapability.FLOATING_GROUP_STATISTICS);
+        String kernel, accountOwner;
+        switch (feature.hostProfile()) {
+            case V8078_3180 -> { kernel = "gp0.j1"; accountOwner = "b41.y1"; }
+            case V8080_3220 -> { kernel = "zp0.j1"; accountOwner = "w41.z1"; }
+            default -> throw new UnsupportedOperationException("Group statistics profile unsupported");
+        }
+        ready = exact(loader, kernel, "a", boolean.class);
+        self = exact(loader, accountOwner, "u", String.class);
+        storage = HostReflection.findMethod(Class.forName(kernel, false, loader), "x");
         if (!Modifier.isStatic(storage.getModifiers())) throw new NoSuchMethodException("Group statistics storage signature");
         storageDatabase = HostReflection.findField(storage.getReturnType(), "f");
         if (Modifier.isStatic(storageDatabase.getModifiers())) throw new NoSuchFieldException("Group statistics database identity");

@@ -1,4 +1,4 @@
-"""Actual capsule owner/registry/shared bindings; explicit Android and 3180 JVM bodies.
+"""Actual capsule owner/registry/shared bindings; explicit Android and per-profile JVM bodies.
 Requires a fresh SDK compilation of the worktree. No Gradle, APK, ART or pixel claims.
 """
 from pathlib import Path
@@ -15,8 +15,15 @@ ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--sdk-classes', type=Path, required=True)
 parser.add_argument('--work', type=Path, required=True)
+parser.add_argument('--recompile-against-sdk', action='store_true', help='Reuse dependency output while recompiling all exercised production classes; not a fresh full SDK claim')
+parser.add_argument('--profile', choices=('8078', '8080'), default='8078')
 args = parser.parse_args()
-classes, dependencies = load_sdk(args.sdk_classes)
+if args.recompile_against_sdk:
+    metadata = json.loads((args.sdk_classes / 'validation.json').read_text())
+    classes, dependencies = Path(metadata['classes_dir']), [Path(p) for p in metadata['dependencies']]
+    print('Targeted production recompilation against retained SDK dependencies; full current SDK verification remains separate', flush=True)
+else:
+    classes, dependencies = load_sdk(args.sdk_classes)
 implementation = (ROOT / 'runtime/src/main/java/com/nice/mm/runtime/host/homecapsule/HomeCapsuleRuntime.java').read_text()
 assert 'setElevation(' not in implementation and 'setTranslationZ(' not in implementation, 'Capsule shadow must preserve native Z'
 assert 'outline.setAlpha(0f)' in implementation, 'Transparent clipping outline must not promise opaque coverage'
@@ -78,6 +85,19 @@ fixtures['android/graphics/Canvas.java'] = fixtures['android/graphics/Canvas.jav
     'public boolean clipOutPath(Path path){return true;}', 'public boolean clipOutPath(Path path){exclusions++;excluded.set(path.rect.left,path.rect.top,path.rect.right,path.rect.bottom);return true;}').replace(
     'public void drawRoundRect(RectF r,float rx,float ry,Paint paint){}', 'public void drawRoundRect(RectF r,float rx,float ry,Paint paint){rounds++;roundRects.add(new float[]{r.left,r.top,r.right,r.bottom,rx,ry});}').replace(
     'public void restoreToCount(int count){}', 'public void restoreToCount(int count){restores++;}')
+if args.profile == '8080':
+    fixtures['cp5/a1.java'] = fixtures['jo5/y0.java'].replace('package jo5;', 'package cp5;').replace('class y0', 'class a1').replace(' f q=new f();', ' f r=new f();')
+    fixtures['cp5/f.java'] = 'package cp5;public class f {public java.util.List<a0> d=new java.util.ArrayList<>();}'
+    fixtures['cp5/a0.java'] = 'package cp5;public class a0 implements qw5.c {public boolean q;public a0(boolean top){q=top;}}'
+    fixtures['qw5/c.java'] = 'package qw5;public interface c {}'
+    fixtures['androidx/recyclerview/widget/f2.java'] = 'package androidx.recyclerview.widget;public class f2 {}'
+    fixtures['androidx/recyclerview/widget/k3.java'] = 'package androidx.recyclerview.widget;public class k3 {public android.view.View itemView;}'
+    fixtures['androidx/recyclerview/widget/RecyclerView.java'] = 'package androidx.recyclerview.widget;public class RecyclerView extends android.view.ViewGroup {public f2 adapter;public RecyclerView(android.content.Context c){super(c);}public f2 getAdapter(){return adapter;}}'
+    fixtures['com/tencent/mm/ui/conversation/recycler/ConversationRecyclerView.java'] = 'package com.tencent.mm.ui.conversation.recycler;public class ConversationRecyclerView extends androidx.recyclerview.widget.RecyclerView {public ConversationRecyclerView(android.content.Context c){super(c);}}'
+    fixtures['com/tencent/mm/plugin/mvvmlist/ConcurrentMvvmList.java'] = 'package com.tencent.mm.plugin.mvvmlist;public class ConcurrentMvvmList {public java.util.ArrayList<cp5.a0> r=new java.util.ArrayList<>();}'
+    fixtures['ip5/v.java'] = 'package ip5;public class v extends androidx.recyclerview.widget.f2 {public com.tencent.mm.plugin.mvvmlist.ConcurrentMvvmList I=new com.tencent.mm.plugin.mvvmlist.ConcurrentMvvmList();}'
+    fixtures['qw5/s0.java'] = 'package qw5;public class s0 extends androidx.recyclerview.widget.k3 {public androidx.recyclerview.widget.f2 f;public androidx.recyclerview.widget.RecyclerView m;}'
+    fixtures['ip5/o.java'] = 'package ip5;public class o {public void h(qw5.s0 holder,qw5.c item,int pos,int type,boolean selected,java.util.List<?> payloads){}}'
 work = args.work.resolve()
 if work.exists() and any(work.iterdir()):
     parser.error('--work must be empty')
@@ -87,12 +107,32 @@ for folder in (platform, current, tests):
 production = list((ROOT / 'core/src/main/java').rglob('*.java'))
 base = ROOT / 'runtime/src/main/java/com/nice/mm/runtime'
 production += [base / name for name in ('RuntimeServices.java', 'SharedHomeSurfaceTargets.java',
-    'SharedChatBindings.java', 'host/homecapsule/HomeCapsuleRuntime.java', 'host/homecapsule/HomeConversationGroups.java',
+    'SharedChatBindings.java', 'host/versions/HostCapabilityManifest.java', 'host/homecapsule/HomeCapsuleRuntime.java', 'host/homecapsule/HomeConversationGroups.java', 'host/homecapsule/HomeCapsuleBindings.java',
     'features/homecapsule/HomeCapsuleFeature.java', 'platform/ListCardVisuals.java', 'platform/FeatureUi.java', 'platform/HostRecoverySignals.java')]
 drivers = [ROOT / 'runtime/src/test/java/com/nice/mm/runtime/PaymentInstallationBudgetChecks.java',
            ROOT / 'runtime/src/test/java/com/nice/mm/runtime/TransferInstallationBudgetChecks.java',
            ROOT / 'scripts/fixtures/home_capsule/HomeCapsuleChecks.java']
 inputs = [*production, *drivers, Path(__file__), ROOT / 'scripts/floating_install_fixtures.py']
+if args.profile == '8080':
+    driver = drivers[-1].read_text()
+    start = driver.index('        try (Run run = new Run()) {\n            var legacy =')
+    end = driver.index('        System.out.println("PASS card actual groups', start)
+    driver = driver[:start] + driver[end:]
+    driver = driver.replace('jo5.y0', 'cp5.a1').replace('jo5.z', 'cp5.a0').replace('.q.d', '.r.d')
+    driver = driver.replace('HostProfile.V8078_3180', 'HostProfile.V8080_3220')
+    driver = driver.replace('List.of("cp5.a1", "com.tencent.mm.ui.conversation.o2")', 'List.of("cp5.a1")')
+    driver = driver.replace('binding("com.tencent.mm.ui.conversation.o2")', 'binding("cp5.a1")')
+    driver = driver.replace('two native bindings, 48 enable/disable cycles, 3888 binds', 'one native ListView binding, 24 enable/disable cycles, 1944 binds')
+    driver = driver.replace('0x7f0a16a8', '0x7f0a16bf').replace('0x7f0a16a9', '0x7f0a16c0')
+    driver = driver.replace('registry.apply(values, 3180L)', 'registry.apply(values, new FeatureEnvironment(com.nice.mm.core.host.HostProfile.V8080_3220, Set.of(com.nice.mm.core.host.HostCapability.HOME_CAPSULE_LIST, com.nice.mm.core.host.HostCapability.HOME_TEXT_COLOR)))')
+    driver = driver.replace('            registry.register(definition, installer);', '            if (id.equals("home_text_color")) definition = definition.withRequirements(FeatureRequirements.required("Explicit shared subscription fixture", com.nice.mm.core.host.HostCapability.HOME_TEXT_COLOR));\n            registry.register(definition, installer);')
+    extra = ROOT / 'scripts/fixtures/home_capsule/RecyclerChecks.java.inc'
+    inputs.append(extra)
+    driver = driver.replace('    public static void main(String[] args)', extra.read_text() + '\n    public static void main(String[] args)')
+    driver = driver.replace('transparentComposition(); repeatAndRestore();', 'recycler(); transparentComposition(); repeatAndRestore();')
+    generated = work / 'HomeCapsuleChecks.java'
+    generated.write_text(driver)
+    drivers[-1] = generated
 before = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in inputs}
 cp = ':'.join(map(str, [current, classes, *dependencies]))
 subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(current), *map(str, production)], check=True)

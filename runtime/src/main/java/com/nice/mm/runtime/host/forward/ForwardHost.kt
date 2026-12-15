@@ -14,6 +14,7 @@ import java.lang.ref.WeakReference
 internal class ForwardHost @JvmOverloads constructor(val context: FeatureContext, val application: Application, initializeDisk: Boolean = true,
     cleanupOwner: com.nice.mm.core.lifecycle.DeferredCleanup? = null,
     borrowedDirectory: HostDirectory? = null) : AutoCloseable {
+    val profile = context.hostProfile().also { check(it.recognized()) { "Forward host profile unsupported" } }
     val loader: ClassLoader = application.classLoader
     val targets = ForwardTargets(context, loader)
     private val playbackOnly = borrowedDirectory != null
@@ -23,13 +24,22 @@ internal class ForwardHost @JvmOverloads constructor(val context: FeatureContext
     private var pickerDirectory = borrowedDirectory
     internal val directory: HostDirectory get() = checkNotNull(ownedDirectory ?: pickerDirectory)
     private val account = directory.account()
-    private val storage = MessageStorage(loader)
-    private val storedMessage = targets.method("com.tencent.mm.storage.f9", "O3",
-        targets.type("com.tencent.mm.storage.e9"), String::class.java, java.lang.Long.TYPE)
-    private val partition = targets.method("com.tencent.mm.storage.f9", "Za", String::class.java, String::class.java)
+    private val storage by lazy { MessageStorage(loader, profile) }
+    private val storedMessage by lazy { targets.method(
+        if (profile == com.nice.mm.core.host.HostProfile.V8080_3220) "com.tencent.mm.storage.g9" else "com.tencent.mm.storage.f9",
+        if (profile == com.nice.mm.core.host.HostProfile.V8080_3220) "U3" else "O3",
+        targets.type(if (profile == com.nice.mm.core.host.HostProfile.V8080_3220) "com.tencent.mm.storage.f9" else "com.tencent.mm.storage.e9"),
+        String::class.java, java.lang.Long.TYPE) }
+    private val partition by lazy { targets.method(
+        if (profile == com.nice.mm.core.host.HostProfile.V8080_3220) "com.tencent.mm.storage.g9" else "com.tencent.mm.storage.f9",
+        if (profile == com.nice.mm.core.host.HostProfile.V8080_3220) "mb" else "Za", String::class.java, String::class.java) }
     private val databaseQuery = HostReflection.findMethod(directory.databaseIdentity().javaClass, "B",
         String::class.java, Array<String>::class.java)
-    private val self = targets.type("b41.y1").getDeclaredMethod("u").apply { isAccessible = true }
+    private val self = targets.type(if (profile == com.nice.mm.core.host.HostProfile.V8080_3220) "w41.z1" else "b41.y1")
+        .getDeclaredMethod("u").apply {
+            check(returnType == String::class.java && java.lang.reflect.Modifier.isStatic(modifiers))
+            isAccessible = true
+        }
     private val retransmitPage = targets.type("com.tencent.mm.ui.transmit.MsgRetransmitUI")
     private var activityRef = WeakReference<Activity>(null)
     @Volatile private var talker = ""
@@ -46,10 +56,10 @@ internal class ForwardHost @JvmOverloads constructor(val context: FeatureContext
     val ui = ForwardUi(context, application)
     val single = SingleMessageMenuLocator(this)
     val multi = MultiSelectMessageMenuLocator(this)
-    val multiResolver = MultiSelectMessageResolver(this)
+    val multiResolver by lazy { MultiSelectMessageResolver(this) }
     val multiUi = MultiSelectMessageUi(this)
     val favoriteMenus = FavoriteMenuLocator(this)
-    val favoriteResolver = FavoriteMenuItemResolver(this)
+    val favoriteResolver by lazy { FavoriteMenuItemResolver(this) }
     val snsLocal = SnsForwardLocalMediaLocator(this)
     val snsNative = SnsForwardNativeMediaLocator(this)
     val livePhotoLocator = ChatLivePhotoLocator(this)
@@ -60,7 +70,7 @@ internal class ForwardHost @JvmOverloads constructor(val context: FeatureContext
     val favoriteVoiceDialog by lazy { FavoriteVoiceDialog(this) }
     private val coordinatorState = lazy { SelectedMessagesRuntimeCoordinator(this) { _, error -> error?.let(context::report) } }
     val coordinator by coordinatorState
-    val network by lazy { com.nice.mm.runtime.host.payment.PaymentNetwork(context, context.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS).versionCode(), loader) }
+    val network by lazy { com.nice.mm.runtime.host.payment.PaymentNetwork(context, profile.versionCode(), loader) }
     fun message() = this
     fun sender() = messageSender
     fun messages() = messageSender

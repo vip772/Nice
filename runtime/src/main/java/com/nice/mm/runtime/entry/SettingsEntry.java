@@ -5,52 +5,77 @@ import android.content.Context;
 import android.content.Intent;
 import android.view.View;
 import com.android.dx.stock.ProxyBuilder;
+import com.nice.mm.core.feature.FeatureEnvironment;
+import com.nice.mm.core.host.HostCapability;
+import com.nice.mm.core.host.HostProfile;
 import com.nice.mm.core.lifecycle.ResourceScope;
+import com.nice.mm.runtime.config.ContactDirectoryProtocol;
 import io.github.libxposed.api.XposedInterface;
 import java.io.File;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.function.Consumer;
 
-/** Version 3180 native settings item; no list reparenting or global resource interception. */
+/** One settings bridge per verified host, independently of the optional plus-menu shortcut. */
 public final class SettingsEntry implements AutoCloseable {
     private static final String PREFIX = "com.tencent.mm.plugin.setting.ui.setting_new.";
     private static final String KEY = "com.nice.mm.settings";
     private static volatile SettingsEntry active;
     private final android.os.IBinder hostSession = new android.os.Binder();
     private final Application application;
+    private final HostProfile profile;
     private volatile android.os.ResultReceiver settingsTransport;
     private volatile boolean closed;
+    private volatile boolean nativeReady;
     private volatile Location location;
     private record Location(Class<?> parent, Class<?> front) { }
     private final com.nice.mm.runtime.host.HostTransferAccounts transferAccounts;
     private final com.nice.mm.runtime.host.HostGroupMembersPage customNotificationMembers;
     private final com.nice.mm.runtime.plugin.PluginManagement plugins;
-    private SettingsEntry(Application application, ClassLoader loader, Consumer<Throwable> errors) {
+    private SettingsEntry(Application application, ClassLoader loader, HostProfile profile, boolean legacy,
+                          Consumer<Throwable> errors) {
         this.application = application;
-        plugins = new com.nice.mm.runtime.plugin.PluginManagement(application, errors);
-        transferAccounts = new com.nice.mm.runtime.host.HostTransferAccounts(application, loader);
-        customNotificationMembers = new com.nice.mm.runtime.host.HostGroupMembersPage(loader);
+        this.profile = profile;
+        plugins = legacy ? new com.nice.mm.runtime.plugin.PluginManagement(application, errors) : null;
+        transferAccounts = legacy ? new com.nice.mm.runtime.host.HostTransferAccounts(application, loader) : null;
+        customNotificationMembers = legacy ? new com.nice.mm.runtime.host.HostGroupMembersPage(loader) : null;
     }
 
     /** Available to direct settings launches before the optional native item is installed. */
-    public static SettingsEntry prepare(Application application, ClassLoader loader, ResourceScope scope,
+    public static SettingsEntry prepare(Application application, ClassLoader loader,
+                                        FeatureEnvironment environment, ResourceScope scope,
                                         Consumer<Throwable> errors,
                                         Consumer<android.os.ResultReceiver> reconnect) {
-        SettingsEntry owner = new SettingsEntry(application, loader, errors);
+        if (!environment.supports(HostCapability.SETTINGS_ENTRY))
+            throw new UnsupportedOperationException("Settings entry unavailable");
+        boolean directory = environment.supports(HostCapability.DIRECTORY);
+        boolean legacy = environment.profile() == HostProfile.V8078_3180
+                && environment.supports(HostCapability.LEGACY_CONTRACTS);
+        SettingsEntry owner = new SettingsEntry(application, loader, environment.profile(), legacy, errors);
         if (!scope.own(owner)) throw new IllegalStateException("Entry owner rejected");
-        var contacts = new com.nice.mm.runtime.host.HostContactPage(loader);
-        if (!scope.own(contacts)) throw new IllegalStateException("Directory transport rejected");
-        var pinnedGroups = new com.nice.mm.runtime.host.groupbar.GroupBarPicker(loader);
-        if (!scope.own(pinnedGroups)) throw new IllegalStateException("Pinned group picker transport rejected");
+        var contacts = directory ? new com.nice.mm.runtime.host.HostContactPage(loader, owner.profile) : null;
+        if (contacts != null && !scope.own(contacts)) throw new IllegalStateException("Directory transport rejected");
+        var pinnedGroups = legacy && directory ? new com.nice.mm.runtime.host.groupbar.GroupBarPicker(loader) : null;
+        if (pinnedGroups != null && !scope.own(pinnedGroups)) throw new IllegalStateException("Pinned group picker transport rejected");
         owner.settingsTransport = new android.os.ResultReceiver(null) {
             @Override protected void onReceiveResult(int code, android.os.Bundle data) {
                 if (owner.closed) return;
-                if (code == 20) { contacts.request(data); return; }
+                // Root settings and refresh do not depend on any version-specific picker.
+                if (code == ContactDirectoryProtocol.REQUEST) {
+                    if (contacts == null || (!legacy && data != null && ContactDirectoryProtocol.NOTIFICATION_SCOPE
+                            .equals(data.getString("scope", "")))) refuse(data);
+                    else contacts.request(data);
+                    return;
+                }
+                if (code >= 21 && code <= 24 && (!legacy || (!directory && code != 22))) {
+                    refuse(data);
+                    return;
+                }
                 if (code == 23 && data != null) { pinnedGroups.request(data); return; }
                 if (code == 24 && data != null) { owner.customNotificationMembers.request(data); return; }
                 if (code == 21) { owner.transferAccounts.request(data); return; }
@@ -80,27 +105,63 @@ public final class SettingsEntry implements AutoCloseable {
         active = owner;
         return owner;
     }
+    @SuppressWarnings("deprecation")
+    private static void refuse(android.os.Bundle data) {
+        android.os.ResultReceiver reply = data == null ? null : data.getParcelable("reply");
+        if (reply != null) reply.send(1, null);
+    }
+
+    // A failed native installation must leave the direct launch bridge usable. A failed
+    // release stays charged in the same retryable scope until retirement.
     public void installNativeItem(XposedInterface api, ClassLoader loader, ResourceScope scope,
                                   Consumer<Throwable> errors) throws Exception {
+        var leases = new ArrayDeque<AutoCloseable>(4);
+        try {
+            bind(api, loader, scope, errors, leases);
+            nativeReady = true;
+        } catch (Exception | Error failure) {
+            for (var lease : leases) {
+                try { lease.close(); }
+                catch (Throwable cleanup) { errors.accept(cleanup); }
+            }
+            throw failure;
+        }
+    }
+    private void bind(XposedInterface api, ClassLoader loader, ResourceScope scope, Consumer<Throwable> errors,
+                      ArrayDeque<AutoCloseable> leases) throws Exception {
         SettingsEntry owner = this;
+        boolean modern = switch (profile) {
+            case V8078_3180 -> false;
+            case V8080_3220 -> true;
+            default -> throw new UnsupportedOperationException("Unknown settings item");
+        };
         Class<?> page = Class.forName(PREFIX + "MainSettingsUI", false, loader);
         Class<?> group = Class.forName(PREFIX + "settings.SettingGroupMain", false, loader);
         Class<?> personal = Class.forName(PREFIX + "settings.SettingGroupPersonalInfo", false, loader);
         Class<?> header = Class.forName(PREFIX + "settings.SettingAdditionHeaderSearch", false, loader);
-        Class<?> item = Class.forName("r94.i", false, loader);
-        Class<?> jumpItem = Class.forName("ja4.f", false, loader);
-        Class<?> placement = Class.forName("r94.u", false, loader);
+        Class<?> item = Class.forName(modern ? "na4.i" : "r94.i", false, loader);
+        Class<?> jumpItem = Class.forName(modern ? "fb4.f" : "ja4.f", false, loader);
+        Class<?> placement = Class.forName(modern ? "na4.u" : "r94.u", false, loader);
+        Class<?> factory = Class.forName(modern ? "hb4.g" : "la4.g", false, loader);
         Class<?> activity = Class.forName("androidx.appcompat.app.AppCompatActivity", false, loader);
+        if (jumpItem.getSuperclass() != item) throw new NoSuchMethodException("Settings item hierarchy");
+        jumpItem.getConstructor(activity);
         Constructor<?> newLocation = placement.getConstructor(Class.class, Class.class);
-        Method personalLocation = personal.getDeclaredMethod("N7");
-        Field parentField = placement.getDeclaredField("a");
-        Field frontField = placement.getDeclaredField("b");
-        parentField.setAccessible(true);
-        frontField.setAccessible(true);
+        Method personalLocation = target(personal, modern ? "R7" : "N7", placement);
+        Method imports = target(page, "superImportUIComponents", void.class, HashSet.class);
+        Method index = target(factory, "b", HashMap.class, activity);
+        Field parentField = slot(placement, "a");
+        Field frontField = slot(placement, "b");
+        Method key = virtual(jumpItem, modern ? "Q7" : "M7", String.class);
+        Method location = virtual(jumpItem, personalLocation.getName(), placement);
+        Method title = virtual(jumpItem, modern ? "S7" : "O7", String.class);
+        Method titleResource = virtual(jumpItem, modern ? "T7" : "P7", int.class);
+        Method parent = virtual(jumpItem, modern ? "U7" : "Q7", Class.class);
+        Method kind = virtual(jumpItem, modern ? "P7" : "L7", int.class);
+        Method level = virtual(jumpItem, modern ? "b8" : "X7", int.class);
+        Method click = virtual(jumpItem, modern ? "g8" : "c8", void.class, Context.class, View.class, int.class);
         owner.location = new Location(group, header);
-        item.getDeclaredMethod("c8", Context.class, View.class, int.class);
-        item.getDeclaredMethod("O7");
-        File cache = new File(application.getCodeCacheDir(), "nice-setting-item-3180");
+        File cache = new File(application.getCodeCacheDir(), "nice-setting-item-" + profile.versionCode());
         if (!cache.isDirectory() && !cache.mkdirs()) throw new IllegalStateException("Proxy cache unavailable");
         Class<?> proxy = ProxyBuilder.forClass(jumpItem).parentClassLoader(loader).dexCache(cache)
                 .constructorArgTypes(activity).buildProxyClass();
@@ -110,61 +171,59 @@ public final class SettingsEntry implements AutoCloseable {
                     return ProxyBuilder.callSuper(instance, method, args == null ? new Object[0] : args);
                 return inactiveValue(method.getReturnType());
             }
-            switch (method.getName()) {
-                case "M7": return KEY;
-                case "O7": return "Nice";
-                case "L7": case "X7": return 1;
-                case "P7": return 0; // O7 supplies the title directly, without a fake resource ID.
-                case "Q7": return group;
-                case "N7":
-                    Location current = owner.location;
-                    return newLocation.newInstance(current.parent(), current.front());
-                case "c8":
-                    try { owner.launch((Context) args[0], null); }
-                    catch (RuntimeException failure) { errors.accept(failure); }
-                    return null;
-                default:
-                    if (Modifier.isAbstract(method.getModifiers()))
-                        throw new IllegalStateException("Unmapped native setting contract");
-                    return ProxyBuilder.callSuper(instance, method, args == null ? new Object[0] : args);
+            if (method.equals(key)) return KEY;
+            if (method.equals(title)) return "Nice";
+            if (method.equals(kind) || method.equals(level)) return 1;
+            if (method.equals(titleResource)) return 0;
+            if (method.equals(parent)) return group;
+            if (method.equals(location)) {
+                Location current = owner.location;
+                return newLocation.newInstance(current.parent(), current.front());
             }
+            if (method.equals(click)) {
+                try { owner.launch((Context) args[0], null); }
+                catch (RuntimeException failure) { errors.accept(failure); }
+                return null;
+            }
+            if (Modifier.isAbstract(method.getModifiers()))
+                throw new IllegalStateException("Unmapped native setting contract");
+            return ProxyBuilder.callSuper(instance, method, args == null ? new Object[0] : args);
         };
         Constructor<?> constructor = proxy.getConstructor(activity);
-        own(scope, api.hook(constructor).setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
+        leases.push(scope.lease(() -> api.hook(constructor).setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
                 .intercept(chain -> {
                     Object result = chain.proceed();
-                    if (!owner.closed) ProxyBuilder.setInvocationHandler(chain.getThisObject(), handler);
+                    if (owner.nativeReady && !owner.closed) ProxyBuilder.setInvocationHandler(chain.getThisObject(), handler);
                     return result;
-                }));
-        own(scope, api.hook(personalLocation).setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
+                })::unhook));
+        leases.push(scope.lease(() -> api.hook(personalLocation).setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE)
                 .intercept(chain -> {
                     Object original = chain.proceed();
-                    if (owner.closed || original == null) return original;
+                    if (!owner.nativeReady || owner.closed || original == null) return original;
                     try {
                         Class<?> previous = (Class<?>) frontField.get(original);
                         if (previous == proxy) return original;
-                        Class<?> parent = (Class<?>) parentField.get(original);
-                        Object patched = newLocation.newInstance(parent, proxy);
-                        owner.location = new Location(parent, previous);
+                        Class<?> parentGroup = (Class<?>) parentField.get(original);
+                        Object patched = newLocation.newInstance(parentGroup, proxy);
+                        owner.location = new Location(parentGroup, previous);
                         return patched;
                     } catch (ReflectiveOperationException failure) { errors.accept(failure); return original; }
-                }));
-        own(scope, api.hook(page.getDeclaredMethod("superImportUIComponents", HashSet.class))
+                })::unhook));
+        leases.push(scope.lease(() -> api.hook(imports)
                 .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE).intercept(chain -> {
                     Object result = chain.proceed();
-                    if (!owner.closed) {
+                    if (owner.nativeReady && !owner.closed) {
                         @SuppressWarnings("unchecked")
                         HashSet<Class<?>> classes = (HashSet<Class<?>>) chain.getArg(0);
                         classes.add(proxy);
                     }
                     return result;
-                }));
+                })::unhook));
         // The native factory also builds items for keyed navigation, independently of page imports.
-        Class<?> factory = Class.forName("la4.g", false, loader);
-        own(scope, api.hook(factory.getDeclaredMethod("b", activity))
+        leases.push(scope.lease(() -> api.hook(index)
                 .setExceptionMode(XposedInterface.ExceptionMode.PROTECTIVE).intercept(chain -> {
                     Object result = chain.proceed();
-                    if (owner.closed) return result;
+                    if (!owner.nativeReady || owner.closed) return result;
                     try {
                         @SuppressWarnings("unchecked")
                         HashMap<String, Object> original = (HashMap<String, Object>) result;
@@ -177,7 +236,27 @@ public final class SettingsEntry implements AutoCloseable {
                     } catch (ReflectiveOperationException | RuntimeException failure) {
                         errors.accept(failure); return result;
                     }
-                }));
+                })::unhook));
+    }
+    private static Field slot(Class<?> type, String name) throws ReflectiveOperationException {
+        Field field = type.getDeclaredField(name);
+        if (field.getType() != Class.class || Modifier.isStatic(field.getModifiers())) throw new NoSuchFieldException(name);
+        field.setAccessible(true);
+        return field;
+    }
+    private static Method target(Class<?> type, String name, Class<?> result, Class<?>... parameters)
+            throws NoSuchMethodException {
+        Method method = type.getDeclaredMethod(name, parameters);
+        if (method.getReturnType() != result || Modifier.isStatic(method.getModifiers())
+                || Modifier.isAbstract(method.getModifiers())) throw new NoSuchMethodException(name);
+        return method;
+    }
+    private static Method virtual(Class<?> type, String name, Class<?> result, Class<?>... parameters)
+            throws NoSuchMethodException {
+        Method method = type.getMethod(name, parameters);
+        if (method.getReturnType() != result || Modifier.isStatic(method.getModifiers())
+                || Modifier.isFinal(method.getModifiers())) throw new NoSuchMethodException(name);
+        return method;
     }
     public static boolean isReady() {
         SettingsEntry owner = active;
@@ -227,13 +306,11 @@ public final class SettingsEntry implements AutoCloseable {
         if (type == double.class) return 0D;
         return null; // references and void
     }
-    private static void own(ResourceScope scope, XposedInterface.HookHandle handle) {
-        if (!scope.own(handle::unhook)) throw new IllegalStateException("Entry hook rejected");
-    }
     @Override public void close() {
         closed = true;
         settingsTransport = null;
         if (active == this) active = null;
+        if (plugins == null) return;
         try { plugins.close(); }
         finally {
             try { transferAccounts.close(); }

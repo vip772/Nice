@@ -154,7 +154,8 @@ public final class HostRuntime implements AutoCloseable {
         });
     }
     private void prepareSettingsEntry() {
-        if (!services.hostEnvironment().capabilities().contains(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS)) return;
+        var environment = services.hostEnvironment();
+        if (!environment.supports(com.nice.mm.core.host.HostCapability.SETTINGS_ENTRY)) return;
         try {
             ResourceScope entryScope = new ResourceScope(7, error -> enqueueError("settings.cleanup", error), true);
             settingsResources = entryScope;
@@ -162,9 +163,12 @@ public final class HostRuntime implements AutoCloseable {
                 @Override public void close() { entryScope.close(); }
                 @Override public boolean cleanupComplete() { return entryScope.isClosed() && entryScope.size() == 0; }
             });
-            settingsEntry = SettingsEntry.prepare(context, context.getClassLoader(), settingsResources,
+            settingsEntry = SettingsEntry.prepare(context, context.getClassLoader(), environment, entryScope,
                     error -> enqueueError("settings.entry", error), this::connectFromSettings);
-        } catch (Exception failure) { reportError("settings.entry", failure); }
+        } catch (Exception | LinkageError failure) {
+            if (settingsResources != null) settingsResources.close();
+            reportError("settings.entry", failure);
+        }
     }
     private void installSettingsEntry() {
         if (closed.get() || settingsEntryAttempted) return;
@@ -175,7 +179,7 @@ public final class HostRuntime implements AutoCloseable {
                     error -> enqueueError("settings.entry", error));
             else if (!services.hostEnvironment().profile().recognized())
                 reportError("settings.unsupported_build", new IllegalStateException());
-        } catch (Exception failure) { reportError("settings.entry", failure); }
+        } catch (Exception | LinkageError failure) { reportError("settings.entry", failure); }
     }
     private void requestRefresh() {
         if (closed.get()) return;

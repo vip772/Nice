@@ -14,10 +14,15 @@ public interface Cursor extends AutoCloseable {
     boolean moveToFirst(); boolean moveToNext(); boolean isNull(int index);
     String getString(int index); byte[] getBlob(int index); void close();
     // Paging only reads text; unrelated analysis methods stay explicitly outside this double.
+    int FIELD_TYPE_INTEGER = 1, FIELD_TYPE_FLOAT = 2, FIELD_TYPE_STRING = 3;
+    default int getType(int index) { throw new UnsupportedOperationException("cursor type outside paging fixture"); }
+    default double getDouble(int index) { throw new UnsupportedOperationException("numeric cursor outside paging fixture"); }
     default int getColumnIndexOrThrow(String name) { throw new UnsupportedOperationException(name); }
     default long getLong(int index) { throw new UnsupportedOperationException("numeric cursor outside paging fixture"); }
     default int getInt(int index) { throw new UnsupportedOperationException("numeric cursor outside paging fixture"); }
 }''',
+    'android/database/SQLException.java': '''package android.database;
+public class SQLException extends RuntimeException {}''',
     'android/os/Bundle.java': '''package android.os;
 public class Bundle {
     private final java.util.Map<String,Object> values = new java.util.HashMap<>();
@@ -107,9 +112,12 @@ with tempfile.TemporaryDirectory(prefix='nice-contact-transport-') as tmp:
         path.write_text(text)
         sources.append(path)
     sources.extend((root / 'core/src/main/java').rglob('*.java'))
-    sources.append(root / 'runtime/src/main/java/com/nice/mm/runtime/config/ContactDirectoryProtocol.java')
+    sources.extend(root / 'runtime/src/main/java/com/nice/mm/runtime/config' / name
+                   for name in ('ContactDirectoryProtocol.java', 'EmojiChoiceProtocol.java'))
     sources.extend(root / 'runtime/src/main/java/com/nice/mm/runtime/host' / name
                    for name in ('HostDirectory.java', 'HostContactPage.java', 'RoomMemberNames.java'))
+    sources.extend(root / 'scripts/fixtures/directory8080' / name
+                   for name in ('zp0/j1.java', 'zp0/b0.java', 'gg5/k0.java', 'ai5/b0.java', 'w41/v1.java'))
     subprocess.run(['javac', '--release', '17', '-d', tmp, *map(str, sources)], check=True)
     source = root / 'app/src/main/java/com/nice/mm/contacts'
     kotlin = [source / name for name in ('PaymentContact.kt', 'ContactSnapshotStore.kt',

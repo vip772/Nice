@@ -4,12 +4,25 @@ import hashlib
 import json
 import re
 import struct
+import argparse
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('output', nargs='?', type=Path)
+parser.add_argument('--dex-dir', type=Path, default=Path('/tmp/wechat8078_dex'))
+parser.add_argument('--profile', choices=('8078', '8080'), default='8078')
+options = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 source = (root / 'runtime/src/main/java/com/nice/mm/runtime/host/immersive/BackgroundBeautyRuntime.kt').read_text()
 wanted = {'L' + name.replace('.', '/') + ';' for name in re.findall(r'"(com\.tencent\.[A-Za-z0-9_.$]+)"', source)}
 wanted.update({'Lcom/tencent/mm/ui/MainTabUI$TabsAdapter;', 'Lcom/tencent/mm/pluginsdk/ui/tools/ScrollControlRecyclerView;'})
+wanted.update({'Lcom/tencent/mm/ui/' + name + ';' for name in
+               (('t5', 'wf', 'ok') if options.profile == '8080' else ('v5', 'uf', 'gk'))})
+wanted.add('Lcom/tencent/mm/sdk/platformtools/' + ('u3' if options.profile == '8080' else 'x3') + ';')
+wanted.add('Lcom/tencent/mm/ui/chatting/component/' + ('a3' if options.profile == '8080' else 'v2') + ';')
+wanted.add('Lcom/tencent/mm/ui/chatting/ChattingUIFragment;')
+if options.profile == '8080':
+    wanted.update({'Lcp5/a1;', 'Lip5/o;', 'Lqw5/s0;', 'Lqw5/c;'})
 all_classes = {}
-for path in sorted(Path('/tmp/wechat8078_dex').glob('*.dex')):
+for path in sorted(options.dex_dir.glob('*.dex')):
     data = path.read_bytes()
     def u32(offset): return struct.unpack_from('<I', data, offset)[0]
     def uleb(offset):
@@ -77,9 +90,9 @@ names = set(re.findall(r'"([A-Za-z0-9_<>]+)"', fixture.split('public static void
 for item in result:
     item['methods'] = [{key: method[key] for key in ('name', 'signature', 'flags')}
                        for method in item['methods'] if method['name'] in names]
-    item['fields'] = [field for field in item['fields'] if field['name'] in {'d', 'g', 'm', 'o', 'v', 'q', 'u', 'C'}]
-import sys
-output = Path(sys.argv[1]) if len(sys.argv) > 1 else root / 'docs/evidence/home-side/immersive-install/host-3180-declarations.json'
+    item['fields'] = [field for field in item['fields'] if field['name'] in
+                      {'a', 'c', 'd', 'f', 'g', 'm', 'o', 'v', 'q', 'u', 'C', 'T', 'R', 'G1', 'K', 'P', 'x0', 'I', 'w', 'x', 's', 'X1', 'W1', 'U1', 'T1', 'itemView'}]
+output = options.output or root / 'docs/evidence/home-side/immersive-install/host-3180-declarations.json'
 output.parent.mkdir(parents=True, exist_ok=True)
 output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + chr(10))
-print('PASS extracted', len(result), 'retained 3180 native declarations without method bodies:', output)
+print('PASS extracted', len(result), 'retained', options.profile, 'native declarations without method bodies:', output)

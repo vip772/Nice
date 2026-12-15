@@ -26,12 +26,13 @@ final class GroupLeaveLinksRuntime {
 
     GroupLeaveLinksRuntime(FeatureContext feature, Application application) throws Exception {
         ClassLoader loader = application.getClassLoader();
-        Class<?> item = Class.forName("pb5.n3", false, loader);
+        boolean modern = feature.hostProfile() == com.nice.mm.core.host.HostProfile.V8080_3220;
+        Class<?> item = Class.forName(modern ? "gc5.n3" : "pb5.n3", false, loader);
         Class<?> callback = Class.forName("com.tencent.mm.pluginsdk.ui.span.z", false, loader);
         Class<?> owner = Class.forName("com.tencent.mm.app.plugin.URISpanHandlerSet$LuckyMoneyUriSpanHandler", false, loader);
         Method getter = item.getDeclaredMethod("e");
         java.lang.reflect.Field messageField = HostReflection.findField(item, "p");
-        Class<?> messageType = Class.forName("com.tencent.mm.storage.e9", false, loader);
+        Class<?> messageType = Class.forName(modern ? "com.tencent.mm.storage.f9" : "com.tencent.mm.storage.e9", false, loader);
         java.lang.reflect.Field talkerField = HostReflection.findField(messageType, "field_talker");
         if (messageField.getType() != messageType || talkerField.getType() != String.class)
             throw new NoSuchFieldException("Group notice span message signature");

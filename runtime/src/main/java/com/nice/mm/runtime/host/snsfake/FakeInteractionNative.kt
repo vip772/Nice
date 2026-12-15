@@ -27,19 +27,24 @@ internal class FakeInteractionNative(
     loader: ClassLoader,
     private val codec: FakeInteractionCodec = FakeInteractionCodec()
 ) : AutoCloseable {
+    private val current = when (context.hostProfile()) {
+        com.nice.mm.core.host.HostProfile.V8078_3180 -> false
+        com.nice.mm.core.host.HostProfile.V8080_3220 -> true
+        else -> error("SNS interaction profile unsupported")
+    }
     private val info = Class.forName(INFO, false, loader)
     private val store = Class.forName(STORE, false, loader)
     private val storage = exact(Class.forName("com.tencent.mm.plugin.sns.model.p4", false, loader),
-        "Jj", store, true)
-    private val get = exact(store, "L1", info, false, Long::class.javaPrimitiveType!!)
-    private val database = typedField(store, "d", Class.forName("com.tencent.mm.plugin.sns.storage.p2", false, loader))
-    private val update = exact(database.type, "q", Int::class.javaPrimitiveType!!, false,
+        if (current) "mk" else "Jj", store, true)
+    private val get = exact(store, if (current) "V1" else "L1", info, false, Long::class.javaPrimitiveType!!)
+    private val database = typedField(store, "d", Class.forName(if (current) "com.tencent.mm.plugin.sns.storage.r2" else "com.tencent.mm.plugin.sns.storage.p2", false, loader))
+    private val update = exact(database.type, if (current) "p" else "q", Int::class.javaPrimitiveType!!, false,
         String::class.java, ContentValues::class.java, String::class.java, Array<String>::class.java)
     private val notifyChanged = exact(store, "doNotify", Void.TYPE, false)
     private val attrs = typedField(info, "field_attrBuf", ByteArray::class.java)
     private val idField = typedField(info, "field_snsId", Long::class.javaPrimitiveType!!)
     private val setAttrs = exact(info, "setAttrBuf", Void.TYPE, false, ByteArray::class.java)
-    private val account = exact(Class.forName("b41.y1", false, loader), "u", String::class.java, true)
+    private val account = exact(Class.forName(if (current) "w41.z1" else "b41.y1", false, loader), "u", String::class.java, true)
     private val initialAccount = (invoke(account, null) as? String)?.takeIf { it.isNotBlank() }
         ?: throw HostNotReadyException()
     private val identity = WeakReference(invoke(storage, null) ?: throw HostNotReadyException())
@@ -47,10 +52,10 @@ internal class FakeInteractionNative(
     private val improve = SnsImproveUpdates(context, loader)
     private val suppress = ThreadLocal<Boolean>()
     private val closed = AtomicBoolean()
-    private val node = Class.forName("pc5.uf6", false, loader)
+    private val node = Class.forName(if (current) "gd5.mg6" else "pc5.uf6", false, loader)
     private val nodeBytes = exact(node, "toByteArray", ByteArray::class.java, false)
     private val service = Class.forName("com.tencent.mm.plugin.sns.model.h6", false, loader)
-    private val action = Class.forName("lj4.a", false, loader)
+    private val action = Class.forName(if (current) "ek4.a" else "lj4.a", false, loader)
 
     /** Exact successful-post modifier targets, not read-only after observers. */
     val recordReadMethods: List<Method> = listOf(
@@ -58,8 +63,8 @@ internal class FakeInteractionNative(
         exact(info, "convertFrom", ContentValues::class.java, false, ContentValues::class.java)
     )
 
-    private val improveRecord = Class.forName("im.t6", false, loader)
-    private val improveId = exact(improveRecord, "s0", Long::class.javaPrimitiveType!!, false)
+    private val improveRecord = Class.forName(if (current) "lm.t6" else "im.t6", false, loader)
+    private val improveId = exact(improveRecord, if (current) "x0" else "s0", Long::class.javaPrimitiveType!!, false)
     val improveReadMethod = exact(improveRecord, "p0", ByteArray::class.java, false)
     fun improveRowId(row: Any?): Long = if (active() && row != null && improveRecord.isInstance(row))
         (invoke(improveId, row) as Number).toLong() else 0L
@@ -67,15 +72,15 @@ internal class FakeInteractionNative(
         if (active() && suppress.get() != true) codec.merge(bytes, entry, entry, likes, comments) else bytes
 
     /** Success observer only: enqueue the scalar ID; do not modify/retain its row. */
-    val storedMethod: Method = exact(store, "x4", Boolean::class.javaPrimitiveType!!, false,
+    val storedMethod: Method = exact(store, if (current) "l5" else "x4", Boolean::class.javaPrimitiveType!!, false,
         Long::class.javaPrimitiveType!!, info)
 
-    /** q delegates r, r delegates o, n delegates o; no fourth guard is necessary. */
+    /** Flag wrappers delegate the selected core guard; the scalar-ID path remains separate. */
     val replyGuardMethods: List<Method> = listOf(
-        exact(service, "m", node, true, info, Int::class.javaPrimitiveType!!, String::class.java,
+        exact(service, if (current) "o" else "m", node, true, info, Int::class.javaPrimitiveType!!, String::class.java,
             Long::class.javaPrimitiveType!!, String::class.java, Boolean::class.javaPrimitiveType!!,
             Int::class.javaPrimitiveType!!),
-        exact(service, "o", node, true, info, Int::class.javaPrimitiveType!!, action, node,
+        exact(service, if (current) "n" else "o", node, true, info, Int::class.javaPrimitiveType!!, action, node,
             Boolean::class.javaPrimitiveType!!, Int::class.javaPrimitiveType!!, Int::class.javaPrimitiveType!!),
         exact(service, "r", node, true, info, Int::class.javaPrimitiveType!!, action, node,
             Boolean::class.javaPrimitiveType!!, Int::class.javaPrimitiveType!!, Int::class.javaPrimitiveType!!)

@@ -11,9 +11,10 @@ import java.io.File
 
 /** Stateless native send adapters use this feature's generation and account, never another feature's switch. */
 internal class ForwardMessageSender(private val host: ForwardHost) {
-    private val text = PaymentTextSender(host.context, host.context.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS).versionCode(), host.loader)
-    private val xml = PaymentXmlSender(host.context, host.context.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS).versionCode(), host.loader)
-    private val raw = host.targets.type("v51.r0").getDeclaredConstructor(String::class.java, String::class.java,
+    private val text = PaymentTextSender(host.context, host.profile.versionCode(), host.loader)
+    private val xml = PaymentXmlSender(host.context, host.profile.versionCode(), host.loader)
+    private val raw = host.targets.type(if (host.profile == com.nice.mm.core.host.HostProfile.V8080_3220) "q61.s0" else "v51.r0")
+        .getDeclaredConstructor(String::class.java, String::class.java,
         Integer.TYPE, Integer.TYPE, java.lang.Long.TYPE, String::class.java).apply { isAccessible = true }
     fun sendText(talker: String, content: String): Boolean = host.sameAccount() && text.sendText(talker, content)
     fun sendXml(talker: String, content: String): Boolean = host.sameAccount() && xml.sendXml(talker, content)

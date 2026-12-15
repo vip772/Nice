@@ -19,7 +19,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     private boolean hostInitializationAttempted;
     public com.nice.mm.core.feature.FeatureEnvironment hostEnvironment() {
         var identity = hostIdentity;
-        return com.nice.mm.runtime.host.versions.v8078.HostCapabilityManifest.environment(
+        return com.nice.mm.runtime.host.versions.HostCapabilityManifest.environment(
                 identity == null || hostInvalidated ? com.nice.mm.core.host.HostProfile.UNKNOWN : identity.profile());
     }
     /** Called only on the event-driven control worker, never from native/UI callbacks. */

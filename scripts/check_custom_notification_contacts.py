@@ -22,11 +22,16 @@ LIBS = Path('/tmp/pl-kotlin-libs')
 ANDROID_DOUBLES = {
     'android/database/Cursor.java': '''package android.database;
 public interface Cursor extends AutoCloseable {
+ int FIELD_TYPE_INTEGER=1,FIELD_TYPE_FLOAT=2,FIELD_TYPE_STRING=3;
+ default int getType(int i){return FIELD_TYPE_STRING;}
+ default double getDouble(int i){return Double.parseDouble(getString(i));}
  boolean moveToFirst(); boolean moveToNext(); boolean isNull(int i); String getString(int i);
  byte[] getBlob(int i); default int getInt(int i){return Integer.parseInt(getString(i));}
  default long getLong(int i){return Long.parseLong(getString(i));}
  default int getColumnIndexOrThrow(String name){throw new UnsupportedOperationException(name);} void close();
 }''',
+    'android/database/SQLException.java': '''package android.database;
+public class SQLException extends RuntimeException {}''',
     'android/os/Bundle.java': '''package android.os;
 public class Bundle {
  private final java.util.Map<String,Object> values = new java.util.HashMap<>();
@@ -184,6 +189,7 @@ def main():
         'runtime/src/main/java/com/nice/mm/runtime/host/HostGroupMembersPage.java',
         'runtime/src/main/java/com/nice/mm/runtime/host/RoomMemberNames.java',
         'runtime/src/main/java/com/nice/mm/runtime/config/ContactDirectoryProtocol.java',
+        'runtime/src/main/java/com/nice/mm/runtime/config/EmojiChoiceProtocol.java',
         'runtime/src/main/java/com/nice/mm/runtime/config/CustomNotificationGroupMembersProtocol.java',
         'app/src/main/java/com/nice/mm/ui/CustomNotificationPage.kt',
         'app/src/main/java/com/nice/mm/ui/PaymentContactAvatar.kt',
@@ -209,7 +215,7 @@ def main():
         # Select the SQLite-backed host explicitly; the historical root j1.java is an unused row-only double.
         java_sources += [FIXTURES / 'gp0/j1.java']
         java_sources += [ROOT / ('runtime/src/main/java/com/nice/mm/runtime/' + path) for path in (
-            'config/ContactDirectoryProtocol.java', 'config/CustomNotificationGroupMembersProtocol.java',
+            'config/ContactDirectoryProtocol.java', 'config/EmojiChoiceProtocol.java', 'config/CustomNotificationGroupMembersProtocol.java',
             'host/HostDirectory.java', 'host/HostContactPage.java', 'host/HostGroupMembersPage.java', 'host/RoomMemberNames.java')]
         subprocess.run(['javac', '--release', '17', '-d', tmp, *map(str, java_sources)], check=True)
         prefix = '''package com.nice.mm.ui

@@ -27,6 +27,7 @@ object CustomBalanceFeature {
     @JvmStatic
     fun install(context: FeatureContext, application: Application) {
         HostEnvironment.requireWorker()
+        context.requireHostCapability(com.nice.mm.core.host.HostCapability.CUSTOM_BALANCE)
         CustomBalanceHooker(context, application.classLoader).install()
     }
 }
@@ -45,14 +46,19 @@ private class CustomBalanceHooker(private val context: FeatureContext, private v
     private var tickerSetText: Method? = null
 
     fun install() {
-        val money = BalanceReflection.declaredMethods(BalanceReflection.loadClass(WC_PAY_MONEY_LOADING_VIEW, loader))
+        val reviewed = if (context.hostProfile() == com.nice.mm.core.host.HostProfile.V8080_3220)
+            BalanceTargets.reviewed8080(loader) else null
+        fun methods(name: String) = reviewed?.filter { it.declaringClass.name == name }
+            ?: BalanceReflection.declaredMethods(BalanceReflection.loadClass(name, loader))
+        val money = methods(WC_PAY_MONEY_LOADING_VIEW)
             .filter { isMoneyLoadingMethod(it) }
-        val ticker = BalanceTargets.tickerMethods(context, loader)
+        val ticker = reviewed?.filter { it.declaringClass.name == TICKER_VIEW && it.name != "setTextSize" }
+            ?: BalanceTargets.tickerMethods(context, loader)
         val tickerSize = BalanceReflection.findDeclaredMethod(BalanceReflection.loadClass(TICKER_VIEW, loader),
             "setTextSize", java.lang.Float.TYPE)
-        val cell = BalanceReflection.declaredMethods(BalanceReflection.loadClass(MALL_WALLET_SECTION_CELL_VIEW, loader))
+        val cell = methods(MALL_WALLET_SECTION_CELL_VIEW)
             .filter { isMallWalletSectionCellMethod(it) }
-        val lqt = BalanceReflection.declaredMethods(BalanceReflection.loadClass(WX_CROSS_SERVICES, loader))
+        val lqt = methods(WX_CROSS_SERVICES)
             .filter { isLqtDetailEntryMethod(it) }
         val tickerClass = BalanceReflection.loadClass(TICKER_VIEW, loader)
         animatorField = BalanceReflection.declaredFields(tickerClass)

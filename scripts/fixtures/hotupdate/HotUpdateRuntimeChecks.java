@@ -26,6 +26,48 @@ public final class HotUpdateRuntimeChecks {
     }
     private static Object field(Object value,String name)throws Exception{Field f=value.getClass().getDeclaredField(name);f.setAccessible(true);return f.get(value);}
     private static long used(RuntimeServices s,String name)throws Exception{return ((ResourceBudget)field(s,name)).used(HOT);}
+    private static Set<Method> expectedTargets(boolean hot, boolean dpi) throws Exception {
+        var targets = new HashSet<Method>();
+        if (hot) {
+            for (int index = 0; index < 8; index++) targets.add(PatchTargets.class.getMethod("c" + index,
+                    com.tencent.mm.plugin.hp.util.TinkerSyncResponse.class));
+            targets.add(PatchTargets.class.getMethod("u0", java.io.File.class));
+            targets.add(PatchTargets.class.getMethod("manual", String.class,
+                    com.tencent.mm.plugin.hp.util.TinkerSyncResponse.class));
+            targets.add(com.tencent.mm.hotpatch.LegacyTinkerCore.PatchService.class.getMethod("a",
+                    com.tencent.tinker.lib.service.PatchResult.class));
+        }
+        if (dpi) {
+            Class<?> metrics = android.util.DisplayMetrics.class, config = android.content.res.Configuration.class;
+            for (Class<?> type : List.of(android.content.res.Resources.class, le5.j.class,
+                    com.tencent.mm.plugin.appbrand.widget.a.class, com.tencent.mm.plugin.appbrand.ui.w9.class)) {
+                targets.add(type.getMethod("getDisplayMetrics"));
+                targets.add(type.getMethod("getConfiguration"));
+            }
+            targets.add(le5.f.class.getMethod("e"));
+            targets.add(le5.f.class.getMethod("d"));
+            targets.add(le5.f.class.getMethod("b", config));
+            targets.add(android.content.res.ResourcesImpl.class.getMethod("updateConfiguration", config, metrics,
+                    android.content.res.CompatibilityInfo.class));
+            targets.add(android.content.res.Resources.class.getMethod("updateConfiguration", config, metrics));
+            targets.add(xc1.f.class.getMethod("a", metrics, config));
+            targets.add(com.tencent.mm.plugin.appbrand.ui.w9.class.getMethod("c", config, metrics, boolean.class));
+            targets.add(com.tencent.mm.plugin.appbrand.platform.window.activity.r0.class.getMethod("D",
+                    android.app.Activity.class, boolean.class));
+            targets.add(com.tencent.mm.plugin.appbrand.widget.halfscreen.f.class.getMethod("getVDisplayMetrics"));
+            targets.add(af.g.class.getMethod("getDisplayMetrics"));
+            targets.add(af.g.class.getMethod("getVDisplayMetrics", boolean.class));
+            targets.add(ke5.a.class.getMethod("f", android.content.Context.class, int.class));
+            targets.add(th5.a.class.getMethod("e", android.content.res.Resources.class, int.class, float.class));
+            targets.add(n76.l.class.getMethod("b"));
+            targets.add(Class.forName("org.chromium.ui.display.PhysicalDisplayAndroid", false, n76.k.a.c)
+                    .getMethod("getForcedDIPScale"));
+        }
+        return targets;
+    }
+    private static void selection(boolean hot, boolean dpi, String label) throws Exception {
+        check(DensityHooks.hooks.keySet().equals(expectedTargets(hot, dpi)), label + ": exact hot/DPI targets");
+    }
     private static void released(RuntimeServices s)throws Exception{
         check(DensityHooks.hooks.isEmpty(),"all physical hooks released");
         for(String n:List.of("handles","ownedHandles","capabilityLeases"))check(used(s,n)==0,"released "+n);
@@ -115,9 +157,9 @@ public final class HotUpdateRuntimeChecks {
             try(var s=new RuntimeServices(DensityHooks.api(),errors::add)){
                 var app=new Application();var r=registry(s,app,errors,true);
                 for(int i=0;i<20;i++){
-                    r.apply(values(hotFirst,!hotFirst),3180);check(DensityHooks.hooks.size()==(hotFirst?11:16),"independent single enable");
-                    r.apply(values(true,true),3180);check(DensityHooks.hooks.size()==27,"both functions coexist");
-                    r.apply(values(!hotFirst,hotFirst),3180);check(DensityHooks.hooks.size()==(hotFirst?16:11),"closing first preserves second");
+                    r.apply(values(hotFirst,!hotFirst),3180);selection(hotFirst,!hotFirst,"independent single enable");
+                    r.apply(values(true,true),3180);selection(true,true,"both functions coexist");
+                    r.apply(values(!hotFirst,hotFirst),3180);selection(!hotFirst,hotFirst,"closing first preserves second");
                     if(hotFirst)check(app.resources.getDisplayMetrics().densityDpi==320,"DPI remains active after hot-update close");else blocked();
                     r.apply(values(false,false),3180);released(s);
                 }r.close();check(errors.isEmpty(),"both activation orders have no errors");
@@ -136,16 +178,17 @@ public final class HotUpdateRuntimeChecks {
         for(String process:List.of("com.tencent.mm:push","com.tencent.mm:tools")){
             HostDex.reset();var app=new Application();app.resolver.snapshot=snapshot(true,process.endsWith(":tools"));
             var r=new HostChildRuntime(app,DensityHooks.api(),process);r.start();drain(r);
-            boolean dpi=process.endsWith(":tools");check(DensityHooks.hooks.size()==(dpi?27:11),"private process installs applicable definitions only");
+            boolean dpi=process.endsWith(":tools");selection(true,dpi,"private process installs applicable definitions only");
             check(app.resolver.observers.size()==1,"one managed configuration observer");
             app.resolver.snapshot=null;app.resolver.notifyConfig();drain(r);
-            check(DensityHooks.hooks.size()==(dpi?27:11),"unavailable configuration preserves installed generation");
+            selection(true,dpi,"unavailable configuration preserves installed generation");
             app.resolver.snapshot=snapshot(true,dpi);app.resolver.notifyConfig();drain(r);
             app.granted=false;
             app.resolver.snapshot=snapshot(false,dpi);app.resolver.notifyConfig();drain(r);
             check(app.broadcasts==1 && app.granted && android.os.Handler.pending()==0,
                     "live child reconnects on grant loss without returning to startup timers");
-            check(DensityHooks.hooks.size()==(dpi?16:0)&&app.resolver.observers.isEmpty(),"disabling hot-update removes only its hooks and observer");
+            selection(false,dpi,"disabling hot-update preserves only DPI targets");
+            check(app.resolver.observers.isEmpty(),"disabling hot-update removes its observer");
             r.close();check(((ControlScheduler)field(r,"control")).awaitTermination(5,TimeUnit.SECONDS),"child closes");
             check(DensityHooks.hooks.isEmpty()&&app.callbacks.isEmpty(),"child releases hooks/recovery");
         }

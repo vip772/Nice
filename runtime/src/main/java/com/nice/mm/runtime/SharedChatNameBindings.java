@@ -38,9 +38,15 @@ final class SharedChatNameBindings {
                 && Arrays.stream(parameters).map(Class::getName).toList().equals(Arrays.asList(
                         "com.tencent.mm.ui.chatting.viewitems.h0", "gk5.d",
                         "com.tencent.mm.storage.e9", "java.lang.String"));
+        boolean currentNicknameBinder = nicknameWidth
+                && owner.equals("com.tencent.mm.ui.chatting.viewitems.b0")
+                && method.getName().equals("p")
+                && Arrays.stream(parameters).map(Class::getName).toList().equals(Arrays.asList(
+                        "com.tencent.mm.ui.chatting.viewitems.h0", "wk5.d",
+                        "com.tencent.mm.storage.f9", "java.lang.String"));
         boolean refresh = owner.equals("com.tencent.mm.ui.chatting.component.q2")
                 && method.getName().equals("w0") && parameters.length == 0;
-        return binder || !nicknameWidth && refresh;
+        return binder || currentNicknameBinder || !nicknameWidth && refresh;
     }
 
     private static int order(Executable method, String feature) {

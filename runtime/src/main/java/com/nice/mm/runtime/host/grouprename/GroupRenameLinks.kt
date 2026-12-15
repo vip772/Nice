@@ -15,7 +15,8 @@ internal object GroupRenameLinks {
     const val PREFIX = "weixin://weixinhongbao/nice/group_rename_profile/"
     fun uri(member: String, room: String): String = PREFIX + Uri.encode(member) + "?room=" + Uri.encode(room)
     fun install(feature: FeatureContext, loader: ClassLoader) {
-        val span = Class.forName("pb5.n3", false, loader)
+        val modern = feature.hostProfile() == com.nice.mm.core.host.HostProfile.V8080_3220
+        val span = Class.forName(if (modern) "gc5.n3" else "pb5.n3", false, loader)
         val callback = Class.forName("com.tencent.mm.pluginsdk.ui.span.z", false, loader)
         val target = Class.forName("com.tencent.mm.app.plugin.URISpanHandlerSet\$LuckyMoneyUriSpanHandler", false, loader)
             .getDeclaredMethod("d", View::class.java, span, callback)

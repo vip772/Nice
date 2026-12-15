@@ -23,7 +23,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.locks.ReentrantLock
 
 /**
- * Official 3180 local-only forward writer. Construct/install on the owned worker.
+ * Profile-selected local-only forward writer. Construct/install on the owned worker.
  * Registry reads must be memory-only; writes must throw on persistence failure and be bound to
  * this account generation. The installer owns this component and keeps protection alive while
  * registered rows exist, even when its menu is disabled. Never use these IDs for network checks.
@@ -40,7 +40,7 @@ class FakeForwardNative(
     private val register: (Long) -> Unit,
     private val unregister: (Long) -> Unit
 ) : AutoCloseable {
-    private val native = Native(loader)
+    private val native = Native(loader, context.hostProfile())
     private val updates = com.nice.mm.runtime.host.sns.SnsImproveUpdates(context, loader)
     private val initialAccount = account().takeIf { it.isNotBlank() } ?: throw HostNotReadyException()
     private val closed = AtomicBoolean()
@@ -369,7 +369,12 @@ class FakeForwardNative(
     }
 
     /** Resolve inherited members once; callback paths perform no class/member discovery. */
-    private class Native(private val loader: ClassLoader) {
+    private class Native(private val loader: ClassLoader, profile: com.nice.mm.core.host.HostProfile) {
+        private val current = when (profile) {
+            com.nice.mm.core.host.HostProfile.V8078_3180 -> false
+            com.nice.mm.core.host.HostProfile.V8080_3220 -> true
+            else -> error("Local SNS forward profile unsupported")
+        }
         private fun type(name: String): Class<*> = Class.forName(name, false, loader)
         private fun method(owner: Class<*>, name: String, result: Class<*>, vararg args: Class<*>,
                            static: Boolean = false): Method =
@@ -394,11 +399,11 @@ class FakeForwardNative(
         val infoConstructor = info.getDeclaredConstructor().apply { isAccessible = true }
         val timelineConstructor = line.getDeclaredConstructor().apply { isAccessible = true }
         val objectConstructor = obj.getDeclaredConstructor().apply { isAccessible = true }
-        val storage = method(type("com.tencent.mm.plugin.sns.model.p4"), "Jj", store, static = true)
-        val database = field(store, "d", type("com.tencent.mm.plugin.sns.storage.p2"))
-        val lookup = method(store, "L1", info, long)
-        val query = method(store, "Q1", Cursor::class.java, string, int, int)
-        val insert = method(store, "M4", int, info)
+        val storage = method(type("com.tencent.mm.plugin.sns.model.p4"), if (current) "mk" else "Jj", store, static = true)
+        val database = field(store, "d", type(if (current) "com.tencent.mm.plugin.sns.storage.r2" else "com.tencent.mm.plugin.sns.storage.p2"))
+        val lookup = method(store, if (current) "V1" else "L1", info, long)
+        val query = method(store, if (current) "n2" else "Q1", Cursor::class.java, string, int, int)
+        val insert = method(store, if (current) "y5" else "M4", int, info)
         val delete = method(store, "delete", bool, long)
         val convertTo = method(info, "convertTo", ContentValues::class.java)
         val convertFrom = method(info, "convertFrom", ContentValues::class.java, ContentValues::class.java)
@@ -436,18 +441,18 @@ class FakeForwardNative(
         val objectLists = arrayOf("LikeUserList", "CommentUserList", "WithUserList", "GroupList",
             "BlackList", "GroupUser").map { field(obj, it, LinkedList::class.java) }
         private val old = type("com.tencent.mm.plugin.sns.ui.listener.w")
-        private val new = type("gk4.a0")
+        private val new = type(if (current) "zk4.a0" else "gk4.a0")
         val oldDelete = method(old, "a", void, bool, string)
         val oldView = field(old, "a", View::class.java)
         val newDelete = method(new, "a", void, bool, string)
-        val newModel = field(new, "a", type("jk4.p"))
-        val modelId = method(type("im.t6"), "s0", long)
+        val newModel = field(new, "a", type(if (current) "cl4.p" else "jk4.p"))
+        val modelId = method(type(if (current) "lm.t6" else "im.t6"), if (current) "x0" else "s0", long)
         val dataComponent = type("com.tencent.mm.plugin.sns.ui.improve.component.data.ImproveDataUIC")
         val uiComponents = method(type("com.tencent.mm.ui.component.UIComponentActivity"),
             "getUiComponents", type("java.util.HashSet"))
-        val liveList = method(dataComponent, "J7", type("com.tencent.mm.plugin.mvvmlist.MvvmList"))
+        val liveList = method(dataComponent, if (current) "N7" else "J7", type("com.tencent.mm.plugin.mvvmlist.MvvmList"))
         val mvvmClass = type("com.tencent.mm.plugin.mvvmlist.MvvmList")
-        val refresh = method(mvvmClass, "w", void, mvvmClass, type("zs3.r1"), int,
+        val refresh = method(mvvmClass, "w", void, mvvmClass, type(if (current) "yt3.q1" else "zs3.r1"), int,
             Any::class.java, static = true)
         private fun parser(owner: Class<*>): Method =
             HostReflection.findMethod(owner, "parseFrom", bytes).also {

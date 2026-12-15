@@ -5,13 +5,15 @@ import android.database.Cursor
 import com.nice.mm.core.grouprename.GroupRenameConfig
 import com.nice.mm.core.grouprename.GroupRenameSnapshot
 import com.nice.mm.core.host.HostReflection
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.realtail.GroupRealNameTailContactProfile
 import com.nice.mm.runtime.host.HostDirectory
 import com.nice.mm.runtime.host.HostEnvironment
 import java.lang.ref.WeakReference
 
 /** Account-scoped reads. Native values are copied as bounded scalars before leaving a success observer. */
-internal class GroupRenameDirectory(private val directory: HostDirectory) {
+internal class GroupRenameDirectory(private val directory: HostDirectory,
+    private val profile: HostProfile = HostProfile.V8078_3180) {
     data class Change(val room: String, val membersChanged: Boolean, val dataChanged: Boolean,
         val members: String?, val names: String?, val data: Any?)
     data class Contact(val name: String, val alias: String, val gender: Int, val region: String)
@@ -24,7 +26,12 @@ internal class GroupRenameDirectory(private val directory: HostDirectory) {
     private fun writeIdentities(): List<Any> {
         val primary = directory.writeDatabaseIdentity()
         val wrapper = directory.databaseIdentity()
-        if (wrapper.javaClass.name != "kh5.b0") return listOf(primary)
+        val overlayWrapper = when (profile) {
+            HostProfile.V8078_3180 -> "kh5.b0"
+            HostProfile.V8080_3220 -> "ai5.d0"
+            else -> error("Rename directory profile unsupported")
+        }
+        if (wrapper.javaClass.name != overlayWrapper) return listOf(primary)
         val holder = HostReflection.findField(wrapper.javaClass, "b").get(wrapper) ?: return listOf(primary)
         val overlay = HostReflection.findField(holder.javaClass, "b").get(holder)
         return if (overlay != null && overlay !== primary) listOf(primary, overlay) else listOf(primary)

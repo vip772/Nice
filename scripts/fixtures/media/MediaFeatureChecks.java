@@ -35,8 +35,11 @@ public final class MediaFeatureChecks {
         public final Map<String,Object> values = new HashMap<>(schema.defaults());
         public final FeatureRegistry registry = new FeatureRegistry(schema,services,"com.tencent.mm",errors::add);
         public final Map<String,FeatureContext> contexts = new HashMap<>();
+        private final FeatureEnvironment environment;
         public int recoveries;
-        public Session() throws Exception {
+        public Session() throws Exception { this(null); }
+        public Session(FeatureEnvironment environment) throws Exception {
+            this.environment = environment;
             services.setRecovery(()->recoveries++);
             var capabilities=(HostCapabilities)field(services,RuntimeServices.class,"capabilities");
             capabilities.register(HostDomains.DIRECTORY,()->HostDirectory.class.getDeclaredConstructor().newInstance());
@@ -61,7 +64,13 @@ public final class MediaFeatureChecks {
                 check(System.nanoTime()<end,"Managed tasks must exit");Thread.sleep(1);
             }
         }
-        public void apply() throws Exception { registry.apply(values,3180);await();Handler.drain();registry.apply(values,3180);await();Handler.drain(); }
+        public void apply() throws Exception {
+            if(environment!=null){apply(environment);return;}
+            registry.apply(values,3180);await();Handler.drain();registry.apply(values,3180);await();Handler.drain();
+        }
+        public void apply(FeatureEnvironment environment) throws Exception {
+            registry.apply(values,environment);await();Handler.drain();registry.apply(values,environment);await();Handler.drain();
+        }
         public void set(String id,boolean enabled) throws Exception { values.put(id+".enabled",enabled);apply(); }
         public void healthy() {
             check(errors.isEmpty(),"Unexpected errors "+errors+" states="+registry.states());
@@ -161,5 +170,5 @@ public final class MediaFeatureChecks {
         }
         System.out.println("PASS view-original actual page hooks, 301 pages, idempotence, stale-page guard, late listeners and removal failure/retry");
     }
-    public static void main(String[] args) throws Exception { lifecycle();rollback();gallery();pages(); }
+    public static void main(String[] args) throws Exception { lifecycle();rollback();gallery();pages();AutoOriginalImage8080Checks.run(); }
 }

@@ -201,6 +201,23 @@ public final class PlPlusMenuChecks {
                 check(titles(menu).size()==5 && position(menu,"Cycle")==0 && activeMenuHooks(),"three owners coexist independently");
                 if (i % 3 == 0) s.enabled(first,false);
                 if (i % 3 == 1) s.enabled(second,false);
+                if (i % 3 == 2) {
+                    // PL observed this row first, before its Quick owner could bind the generation.
+                    String title = first.equals(QuickSettingsSettings.ID) ? "Nice" : "一键强停";
+                    int old = position(menu, title), callbacks = CLICKS.size();
+                    View retired = render(menu.r, old, null);
+                    s.values.put(first + ".enabled", false);
+                    s.registry.apply(s.values, QuickSettingsChecks.HOST);
+                    check(Handler.pending() > 0 && position(menu, title) == old, "Quick row awaiting main detach");
+                    clickView(menu, retired, old);
+                    Handler.drain(); s.apply();
+                    check(position(menu, title) < 0, "Quick row removed after main detach");
+                    clickView(menu, retired, old);
+                    check(menu.clicks == 0 && SettingsEntry.opens == 0 && Process.kills == 0 && CLICKS.size() == callbacks,
+                            "PL-first observation cannot dispatch a retired Quick row during or after detach");
+                    s.enabled(first,true); show(menu);
+                    check(titles(menu).size() == 5 && activeMenuHooks(), "Quick reopens beside both other owners");
+                }
                 check(registered(5) && position(menu,"Cycle")==0,"disabling siblings preserves the script row");
                 stop(s);
                 check(position(menu,"Cycle")<0,"feature disable removes its exact rows");
@@ -241,7 +258,7 @@ public final class PlPlusMenuChecks {
             behavior(work.resolve("main"));
             cycles(work.resolve("cycles"));
             soleContributorDebt(work.resolve("sole-debt"));
-            System.out.println("PASS four PL overloads, opened-menu refresh, positions/icons/Activity, cross-owner handles, dedup, stale clicks, failure retry, and 20 mixed enable/disable cycles");
+            System.out.println("PASS four PL overloads, opened-menu refresh, positions/icons/Activity, cross-owner handles, dedup, PL-first stale Quick clicks, failure retry, and 20 mixed enable/disable cycles");
         } finally {
             try (var paths = Files.walk(work)) {
                 for (Path path : paths.sorted(java.util.Comparator.reverseOrder()).toList()) Files.deleteIfExists(path);

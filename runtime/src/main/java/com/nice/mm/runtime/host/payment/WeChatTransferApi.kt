@@ -8,7 +8,7 @@ import java.lang.reflect.InvocationTargetException
 import java.lang.reflect.Modifier
 import java.util.IdentityHashMap
 
-/** Verified 3180 request mapping. Metadata is resolved once; requests and callbacks belong to one generation. */
+/** Reviewed profile request mapping. Metadata is resolved once; requests and callbacks belong to one generation. */
 class WeChatTransferApi(
     private val feature: FeatureContext,
     version: Long,
@@ -36,7 +36,7 @@ class WeChatTransferApi(
 
     init {
         HostEnvironment.requireWorker()
-        com.nice.mm.core.host.versions.HostVersions.requireLegacyVersion(version)
+        val current = com.nice.mm.core.host.versions.HostVersions.uses8080Adapter(version)
         val operation = Class.forName("com.tencent.mm.plugin.remittance.model.n0", false, loader)
         val operationTypes = arrayOf(String::class.java, String::class.java, Int::class.javaPrimitiveType!!,
             String::class.java, String::class.java, Int::class.javaPrimitiveType!!, String::class.java,
@@ -65,7 +65,7 @@ class WeChatTransferApi(
             require(this.type.name == type && !Modifier.isStatic(modifiers))
             isAccessible = true
         }
-        intercept = field("e", "com.tencent.mm.plugin.wallet_core.utils.x")
+        intercept = field("e", if (current) "com.tencent.mm.plugin.wallet_core.utils.d0" else "com.tencent.mm.plugin.wallet_core.utils.x")
         interceptKind = intercept.type.getDeclaredField("d").apply {
             require(type == Int::class.javaPrimitiveType && !Modifier.isStatic(modifiers))
             isAccessible = true

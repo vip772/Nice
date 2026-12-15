@@ -32,6 +32,9 @@ final class MediaBindings {
     static void requireHost(FeatureContext context) {
         context.requireHostCapability(HostCapability.LEGACY_CONTRACTS);
     }
+    static void requireHost(FeatureContext context, HostCapability capability) {
+        context.requireHostCapability(capability);
+    }
     static boolean chatSend(Activity activity, int sourceDefault) {
         Intent intent = activity.getIntent();
         if (intent == null || intent.getIntExtra("query_source_type", sourceDefault) != 3) return false;

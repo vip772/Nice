@@ -11,6 +11,7 @@ import android.widget.TextView
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.InputHintSettings as S
 import com.nice.mm.core.host.HostReflection
+import com.nice.mm.core.host.HostProfile
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.runtime.host.chatrecord.ChatMainQueue
 import com.nice.mm.runtime.host.chatrecord.ChatRecordStore
@@ -55,6 +56,12 @@ class InputHintRuntime private constructor(private val feature: FeatureContext) 
         feature.cache<String, Any>(this).put("state", this, S.STATE_BYTES)
         val loader = application.classLoader
         val footer = Class.forName(FOOTER, false, loader)
+        if (feature.hostProfile() == HostProfile.V8080_3220) {
+            inputField = footer.getDeclaredField("m").apply {
+                check(!Modifier.isStatic(modifiers) && type.name == "nu5.i")
+                isAccessible = true
+            }
+        }
         val attached = footer.getDeclaredMethod("onAttachedToWindow").apply { isAccessible = true }
         val hint = footer.getDeclaredMethod("setHint", CharSequence::class.java).apply { isAccessible = true }
         check(attached.returnType == Void.TYPE && hint.returnType == Void.TYPE)

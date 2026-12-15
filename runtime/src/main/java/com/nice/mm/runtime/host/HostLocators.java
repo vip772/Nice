@@ -6,7 +6,7 @@ public final class HostLocators {
     public static HostDirectory directory(HostIdentity identity) throws Exception {
         if (!identity.profile().recognized() || !identity.process().equals("com.tencent.mm"))
             throw new UnsupportedOperationException("Directory version unsupported");
-        return new HostDirectory(identity.loader());
+        return new HostDirectory(identity.loader(), identity.profile());
     }
     public static DexLocator open(HostIdentity identity, Runnable requireCurrent) {
         HostEnvironment.requireWorker();

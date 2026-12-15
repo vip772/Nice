@@ -10,7 +10,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.function.BooleanSupplier;
 
-/** 3180 native webpage-card sender owned by group-leave replies. */
+/** Profile-bound native webpage-card sender owned by group-leave replies. */
 final class GroupLeaveReplyCardSender {
     private static final String APP_ID = "wx4310bbd51be7d979";
     private final FeatureContext owner;
@@ -20,7 +20,7 @@ final class GroupLeaveReplyCardSender {
 
     GroupLeaveReplyCardSender(FeatureContext owner, Context context, long version, ClassLoader loader) throws Exception {
         HostEnvironment.requireWorker();
-        com.nice.mm.core.host.versions.HostVersions.requireLegacyVersion(version);
+        boolean current = com.nice.mm.core.host.versions.HostVersions.uses8080Adapter(version);
         this.owner = owner;
         Class<?> message = Class.forName("com.tencent.mm.opensdk.modelmsg.WXMediaMessage", false, loader);
         Class<?> webpage = Class.forName("com.tencent.mm.opensdk.modelmsg.WXWebpageObject", false, loader);
@@ -31,7 +31,7 @@ final class GroupLeaveReplyCardSender {
         title = message.getField("title");
         description = message.getField("description");
         thumbData = message.getField("thumbData");
-        send = Class.forName("com.tencent.mm.pluginsdk.model.app.k0", false, loader).getDeclaredMethod("D",
+        send = Class.forName("com.tencent.mm.pluginsdk.model.app.k0", false, loader).getDeclaredMethod(current ? "F" : "D",
                 message, String.class, String.class, String.class, int.class, String.class);
         if (!Modifier.isStatic(send.getModifiers()) || send.getReturnType() != int.class
                 || pageUrl.getType() != String.class || title.getType() != String.class

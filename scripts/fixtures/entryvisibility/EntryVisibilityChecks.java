@@ -23,9 +23,21 @@ import java.util.function.Consumer;
 /** Actual FeatureRegistry/Context, cache/handle budgets and production installer; explicit host doubles. */
 public final class EntryVisibilityChecks {
     static final FeatureDefinition DEF = FeatureDefinitions.all().stream()
-            .filter(d -> d.id().equals(MeEntryVisibilitySettings.ID)).findFirst().orElseThrow();
+            .filter(d -> d.id().equals(MeEntryVisibilitySettings.ID)).findFirst().orElseThrow()
+            .withRequirements(FeatureRequirements.required("Explicit hidden-entry installer fixture",
+                    com.nice.mm.core.host.HostCapability.ENTRY_VISIBILITY));
     static final ConfigSchema SCHEMA = ConfigSchema.standard();
     static int assertions;
+    static boolean v8080;
+    static int voiceId() { return v8080 ? 0x7f0a6372 : 0x7f0a64c1; }
+    static int pcIcon() { return v8080 ? 0x7f110295 : 0x7f11028b; }
+    static int lockedIcon() { return v8080 ? 0x7f110293 : 0x7f110289; }
+    static FeatureEnvironment environment() {
+        return new FeatureEnvironment(v8080 ? com.nice.mm.core.host.HostProfile.V8080_3220
+                : com.nice.mm.core.host.HostProfile.V8078_3180,
+                Set.of(com.nice.mm.core.host.HostCapability.ENTRY_VISIBILITY));
+    }
+    static void status(SpeechInputLayout view) { view.update(); }
     static void check(boolean value, String message) {
         assertions++;
         if (!value) throw new AssertionError(message);
@@ -92,7 +104,7 @@ public final class EntryVisibilityChecks {
         }
     }
     static SpeechInputLayout voice(ChatFooter footer) {
-        SpeechInputLayout v = new SpeechInputLayout(); v.setId(0x7f0a64c1); footer.addView(v); return v;
+        SpeechInputLayout v = new SpeechInputLayout(); v.setId(voiceId()); footer.addView(v); return v;
     }
     static void finish(Resources resources, FeatureRegistry registry) {
         registry.close(); Handler.drain(); registry.close(); resources.zero();
@@ -100,7 +112,7 @@ public final class EntryVisibilityChecks {
     static void semantics() throws Exception {
         Resources resources = new Resources(); FeatureRegistry registry = resources.registry();
         var on = values(true);
-        registry.apply(on, 3180L); Handler.drain();
+        registry.apply(on, environment()); Handler.drain();
         check(Native.hooks.size() == 10 && resources.handles.used() == 11, "All ten selected hooks and owner fit exact budget");
         check(resources.bytes.used() == 128*1024, "State reservation admitted");
         MoreTabUI page = new MoreTabUI(); g0 adapter = (g0) page.s;
@@ -117,31 +129,31 @@ public final class EntryVisibilityChecks {
         });
         ChatFooter footer = new ChatFooter(); SpeechInputLayout button = voice(footer);
         View left = new View(); left.setId(42); footer.addView(left);
-        SpeechInputLayout unrelatedVoice = new SpeechInputLayout(); unrelatedVoice.setId(0x7f0a64c1);
-        MainUI home = new MainUI(); home.x.banner.p.setTag(0x7f11028b);
+        SpeechInputLayout unrelatedVoice = new SpeechInputLayout(); unrelatedVoice.setId(voiceId());
+        MainUI home = new MainUI(); home.helper().banner.p.setTag(pcIcon());
         ui(() -> {
             footer.onAttachedToWindow(); check(button.getVisibility() == View.GONE && left.getVisibility() == View.VISIBLE, "Only right voice hidden");
-            button.next = View.INVISIBLE; button.c(1); check(button.getVisibility() == View.GONE, "Native update reapplied");
-            unrelatedVoice.c(1); check(unrelatedVoice.getVisibility() == View.VISIBLE, "Shared search input untouched");
-            home.onResume(); check(home.x.banner.n.getVisibility() == View.GONE, "Computer banner hidden");
-            check(!home.x.banner.i() && home.x.banner.f.getVisibility() == View.GONE && home.x.banner.h.getVisibility() == View.GONE, "Shared header bool/container state hidden");
-            home.x.banner.p.setTag(0x12345678); check(home.x.banner.i(), "Tablet/watch tags not intercepted");
-            check(home.x.banner.n.getVisibility() == View.VISIBLE, "Non-PC row remains native");
-            home.x.banner.p.setTag(0x7f110289); check(!home.x.banner.i(), "Locked computer icon covered");
+            button.next = View.INVISIBLE; status(button); check(button.getVisibility() == View.GONE, "Native update reapplied");
+            status(unrelatedVoice); check(unrelatedVoice.getVisibility() == View.VISIBLE, "Shared search input untouched");
+            home.onResume(); check(home.helper().banner.n.getVisibility() == View.GONE, "Computer banner hidden");
+            check(!home.helper().banner.i() && home.helper().banner.f.getVisibility() == View.GONE && home.helper().banner.h.getVisibility() == View.GONE, "Shared header bool/container state hidden");
+            home.helper().banner.p.setTag(0x12345678); check(home.helper().banner.i(), "Tablet/watch tags not intercepted");
+            check(home.helper().banner.n.getVisibility() == View.VISIBLE, "Non-PC row remains native");
+            home.helper().banner.p.setTag(lockedIcon()); check(!home.helper().banner.i(), "Locked computer icon covered");
             button.next = View.VISIBLE; button.fail = true;
-            try { button.c(1); throw new AssertionError("Host voice failure expected"); }
+            try { status(button); throw new AssertionError("Host voice failure expected"); }
             catch (IllegalArgumentException expected) { check(button.getVisibility() == View.VISIBLE, "Native failure skips re-hide"); }
             button.fail = false; footer.onAttachedToWindow();
             left.setVisibility(View.INVISIBLE);
         });
-        int helperCalls = home.x.rebuilds;
+        int helperCalls = home.helper().rebuilds;
         registry.close();
         check(resources.bytes.used() == 128*1024, "Main cleanup remains charged");
         registry.close(); // Must not cancel an already queued cleanup.
         Handler.drain(); registry.close(); resources.zero();
         check(button.getVisibility() == View.VISIBLE && left.getVisibility() == View.INVISIBLE, "Disable restores only owned right control");
         check(adapter.visible.size() == 6 && !adapter.visible.contains("settings_emoji_store"), "Disable keeps native hidden entry");
-        check(home.x.rebuilds == helperCalls+1 && home.x.banner.n.getVisibility() == View.VISIBLE, "Disable rebuilds shared banner helper after unhook");
+        check(home.helper().rebuilds == helperCalls+1 && home.helper().banner.n.getVisibility() == View.VISIBLE, "Disable rebuilds shared banner helper after unhook");
         int[] nativeCalls = {0};
         ui(() -> {
             try { for (FeatureInterceptor old : Native.retired) old.invoke(Native.call(footer, new Object[0], () -> { nativeCalls[0]++; return null; })); }
@@ -153,7 +165,7 @@ public final class EntryVisibilityChecks {
     static void lifecycle() throws Exception {
         Resources resources = new Resources(); FeatureRegistry registry = resources.registry();
         for (int round=0; round<20; round++) {
-            registry.apply(values(true), 3180L); Handler.drain();
+            registry.apply(values(true), environment()); Handler.drain();
             ChatFooter footer = new ChatFooter(); SpeechInputLayout button = voice(footer);
             ui(footer::onAttachedToWindow);
             check(button.getVisibility() == View.GONE, "Repeated generation hides");
@@ -162,18 +174,18 @@ public final class EntryVisibilityChecks {
         }
         registry.apply(values(true), 3179L); check(Native.hooks.isEmpty(), "Unsupported host never installs");
         var justVoice = values(false); justVoice.put(MeEntryVisibilitySettings.VOICE.id(), true);
-        registry.apply(justVoice, 3180L); Handler.drain();
+        registry.apply(justVoice, environment()); Handler.drain();
         check(Native.hooks.size() == 4, "Only selected subfeature targets installed");
         ChatFooter footer = new ChatFooter(); SpeechInputLayout button = voice(footer);
         ui(footer::onAttachedToWindow);
         button.failRestore = true;
         registry.close(); Handler.drain(); registry.close(); Handler.drain();
         check(resources.bytes.used() == 128*1024 && resources.handles.used() == 1, "Failed restore keeps cache and owner charged");
-        registry.apply(values(true), 3180L); Handler.drain();
+        registry.apply(values(true), environment()); Handler.drain();
         check(Native.hooks.isEmpty(), "Old cleanup debt blocks new generation");
         button.failRestore = false;
         finish(resources, registry);
-        registry.apply(values(true), 3180L); Handler.drain();
+        registry.apply(values(true), environment()); Handler.drain();
         check(Native.hooks.size() == 10, "Reopens once old generation released");
         resources.failUnhook = 1;
         registry.close();
@@ -188,34 +200,34 @@ public final class EntryVisibilityChecks {
         config.put(MeEntryVisibilitySettings.VOICE.id(), true);
         config.put(MeEntryVisibilitySettings.COMPUTER.id(), true);
         config = new HashMap<>(ConfigCodec.decodeCurrentOrLegacy(ConfigCodec.encode(SCHEMA, config, true), true));
-        registry.apply(config, 3180L); EntryVisibilityRuntime.configure(config); Handler.drain();
+        registry.apply(config, environment()); EntryVisibilityRuntime.configure(config); Handler.drain();
         MoreTabUI page = new MoreTabUI(); g0 adapter = (g0) page.s;
         ChatFooter footer = new ChatFooter(); SpeechInputLayout button = voice(footer);
-        MainUI home = new MainUI(); home.x.banner.p.setTag(0x7f11028b);
+        MainUI home = new MainUI(); home.helper().banner.p.setTag(pcIcon());
         ui(() -> { page.onResume(); footer.onAttachedToWindow(); home.onResume(); });
         check(!adapter.visible.contains("settings_mm_favorite") && adapter.visible.contains("settings_my_album"), "Restored nondefault backup drives selected Me filter");
-        check(button.getVisibility() == View.GONE && home.x.banner.n.getVisibility() == View.GONE, "Restored backup drives voice and computer runtime behavior");
+        check(button.getVisibility() == View.GONE && home.helper().banner.n.getVisibility() == View.GONE, "Restored backup drives voice and computer runtime behavior");
         FeatureInterceptor identity = Native.hooks.get(g0.class.getMethod("q"));
         config.put(MeEntryVisibilitySettings.FAVORITE.id(), false);
         config.put(MeEntryVisibilitySettings.MOMENTS.id(), true);
-        registry.apply(config, 3180L);
+        registry.apply(config, environment());
         com.nice.mm.runtime.host.entryvisibility.EntryVisibilityRuntime.configure(config);
         Handler.drain();
         check(Native.hooks.get(g0.class.getMethod("q")) == identity, "Selection update retains same managed generation");
         check(adapter.visible.contains("settings_mm_favorite") && !adapter.visible.contains("settings_my_album"), "Already-owned Me adapter refreshes without another resume");
-        check(button.getVisibility() == View.GONE && home.x.banner.n.getVisibility() == View.GONE, "Other two source owners survive Me selection update");
+        check(button.getVisibility() == View.GONE && home.helper().banner.n.getVisibility() == View.GONE, "Other two source owners survive Me selection update");
         for (int i=0;i<20;i++) {
             config.put(MeEntryVisibilitySettings.VOICE.id(), false);
-            registry.apply(config, 3180L); com.nice.mm.runtime.host.entryvisibility.EntryVisibilityRuntime.configure(config); Handler.drain();
+            registry.apply(config, environment()); com.nice.mm.runtime.host.entryvisibility.EntryVisibilityRuntime.configure(config); Handler.drain();
             check(Native.hooks.size() == 6 && button.getVisibility() == View.VISIBLE, "Voice off releases only its four subscriptions and restores view");
             config.put(MeEntryVisibilitySettings.VOICE.id(), true);
-            registry.apply(config, 3180L); com.nice.mm.runtime.host.entryvisibility.EntryVisibilityRuntime.configure(config); Handler.drain();
+            registry.apply(config, environment()); com.nice.mm.runtime.host.entryvisibility.EntryVisibilityRuntime.configure(config); Handler.drain();
             ui(footer::onAttachedToWindow);
             check(Native.hooks.size() == 10 && button.getVisibility() == View.GONE && resources.handles.used() == 11, "Dynamic leases reuse exact capacity over twenty toggles");
         }
         config.put(MeEntryVisibilitySettings.COMPUTER.id(), false);
-        registry.apply(config, 3180L); com.nice.mm.runtime.host.entryvisibility.EntryVisibilityRuntime.configure(config); Handler.drain();
-        check(Native.hooks.size() == 7 && home.x.banner.n.getVisibility() == View.VISIBLE, "Computer off rebuilds header while voice and Me remain active");
+        registry.apply(config, environment()); com.nice.mm.runtime.host.entryvisibility.EntryVisibilityRuntime.configure(config); Handler.drain();
+        check(Native.hooks.size() == 7 && home.helper().banner.n.getVisibility() == View.VISIBLE, "Computer off rebuilds header while voice and Me remain active");
         finish(resources, registry); Native.retired.clear();
     }
     static void dynamicInstallFailures() throws Exception {
@@ -224,16 +236,16 @@ public final class EntryVisibilityChecks {
             for (int offset = 1; offset <= targets; offset++) {
                 Resources resources = new Resources(); FeatureRegistry registry = resources.registry();
                 var config = values(true); config.put(setting.id(), false);
-                registry.apply(config, 3180L); Handler.drain();
+                registry.apply(config, environment()); Handler.drain();
                 MoreTabUI page = new MoreTabUI(); g0 adapter = (g0) page.s;
                 ChatFooter footer = new ChatFooter(); SpeechInputLayout button = voice(footer);
-                MainUI home = new MainUI(); home.x.banner.p.setTag(0x7f11028b);
+                MainUI home = new MainUI(); home.helper().banner.p.setTag(pcIcon());
                 ui(() -> { page.onResume(); footer.onAttachedToWindow(); home.onResume(); });
                 FeatureInterceptor identity = Native.hooks.get(g0.class.getMethod("q"));
                 int installed = resources.installations;
                 check(installed == 10 - targets && adapter.visible.isEmpty(), "Existing Me and other subfeature installed before dynamic failure");
                 resources.failAt = installed + offset;
-                config.put(setting.id(), true); registry.apply(config, 3180L);
+                config.put(setting.id(), true); registry.apply(config, environment());
                 check(Native.hooks.get(g0.class.getMethod("q")) == identity && resources.installations == installed,
                         "New subfeature requested within existing managed generation");
                 try { EntryVisibilityRuntime.configure(config); throw new AssertionError("Dynamic install failure expected"); }
@@ -244,16 +256,16 @@ public final class EntryVisibilityChecks {
                         "Dynamic rollback retains only deferred owner and state until main cleanup");
                 int calls = adapter.calls; ui(adapter::q);
                 check(adapter.calls == calls + 1 && adapter.visible.size() == 7, "Aborted owner no longer filters native Me work");
-                registry.apply(config, 3180L);
+                registry.apply(config, environment());
                 check(resources.installations == installed + offset && Native.hooks.isEmpty(), "Deferred rollback blocks premature reinstallation");
                 Handler.drain(); registry.close(); resources.zero();
-                check(button.getVisibility() == View.VISIBLE && home.x.banner.n.getVisibility() == View.VISIBLE,
+                check(button.getVisibility() == View.VISIBLE && home.helper().banner.n.getVisibility() == View.VISIBLE,
                         "Dynamic failure restores previously owned voice and computer views");
-                registry.apply(config, 3180L); EntryVisibilityRuntime.configure(config); Handler.drain();
+                registry.apply(config, environment()); EntryVisibilityRuntime.configure(config); Handler.drain();
                 check(Native.hooks.size() == 10 && resources.handles.used() == 11
                         && Native.hooks.get(g0.class.getMethod("q")) != identity, "Cleaned dynamic failure reopens one fresh fully bounded generation");
                 ui(() -> { page.onResume(); footer.onAttachedToWindow(); home.onResume(); });
-                check(adapter.visible.isEmpty() && button.getVisibility() == View.GONE && home.x.banner.n.getVisibility() == View.GONE,
+                check(adapter.visible.isEmpty() && button.getVisibility() == View.GONE && home.helper().banner.n.getVisibility() == View.GONE,
                         "Reopened generation resumes all three source behaviors");
                 finish(resources, registry); Native.retired.clear();
             }
@@ -271,10 +283,10 @@ public final class EntryVisibilityChecks {
             int count = isVoice ? 4 : 3;
             for (int target = 0; target < count; target++) {
                 Resources resources = new Resources(); FeatureRegistry registry = resources.registry();
-                var config = values(true); registry.apply(config, 3180L); Handler.drain();
+                var config = values(true); registry.apply(config, environment()); Handler.drain();
                 MoreTabUI page = new MoreTabUI(); g0 adapter = (g0) page.s;
                 ChatFooter footer = new ChatFooter(); SpeechInputLayout button = voice(footer);
-                MainUI home = new MainUI(); home.x.banner.p.setTag(0x7f11028b);
+                MainUI home = new MainUI(); home.helper().banner.p.setTag(pcIcon());
                 ui(() -> { page.onResume(); footer.onAttachedToWindow(); home.onResume(); });
                 List<Executable> selected = subfeatureHooks(isVoice);
                 check(selected.size() == count, "Every dynamically released source target enumerated");
@@ -282,7 +294,7 @@ public final class EntryVisibilityChecks {
                 FeatureInterceptor identity = Native.hooks.get(g0.class.getMethod("q"));
                 FeatureInterceptor stale = Native.hooks.get(blocked);
                 int installed = resources.installations;
-                config.put(setting.id(), false); registry.apply(config, 3180L);
+                config.put(setting.id(), false); registry.apply(config, environment());
                 check(Native.hooks.get(g0.class.getMethod("q")) == identity, "Subfeature disable first retains the active owner");
                 try { EntryVisibilityRuntime.configure(config); throw new AssertionError("Dynamic unhook failure expected"); }
                 catch (IllegalStateException expected) { check(expected.getMessage().equals("Fixture unhook failure"), "Dynamic release failure propagated"); }
@@ -291,7 +303,7 @@ public final class EntryVisibilityChecks {
                 check(resources.bytes.used() == MeEntryVisibilitySettings.STATE_BYTES && resources.entries.used() == 1,
                         "Failed dynamic release retains pending restoration state");
                 Handler.drain();
-                check(button.getVisibility() == View.VISIBLE && home.x.banner.n.getVisibility() == View.VISIBLE && adapter.visible.size() == 7,
+                check(button.getVisibility() == View.VISIBLE && home.helper().banner.n.getVisibility() == View.VISIBLE && adapter.visible.size() == 7,
                         "Failed unhook callbacks become inert while main restores all owned native state");
                 Object marker = new Object(); int[] calls = {0};
                 ui(() -> {
@@ -300,17 +312,17 @@ public final class EntryVisibilityChecks {
                         check(result == marker && calls[0] == 1, "Still-installed stale callback preserves native result exactly once");
                     } catch (Throwable failure) { throw new AssertionError(failure); }
                 });
-                config.put(setting.id(), true); registry.apply(config, 3180L);
+                config.put(setting.id(), true); registry.apply(config, environment());
                 check(resources.installations == installed && Native.hooks.keySet().equals(Set.of(blocked))
                         && registry.states().get(DEF.id()).equals("FAILED"), "Unhook debt blocks new generation even after UI restoration");
                 check(resources.handles.used() == 1 && resources.bytes.used() == 0 && resources.entries.used() == 0,
                         "Completed UI cleanup releases state while failed physical hook stays charged");
                 resources.blockedUnhooks.clear();
-                registry.apply(config, 3180L); EntryVisibilityRuntime.configure(config); Handler.drain();
+                registry.apply(config, environment()); EntryVisibilityRuntime.configure(config); Handler.drain();
                 check(Native.hooks.size() == 10 && resources.handles.used() == 11
                         && Native.hooks.get(g0.class.getMethod("q")) != identity, "Successful unhook retry permits one fresh full generation");
                 ui(() -> { page.onResume(); footer.onAttachedToWindow(); home.onResume(); });
-                check(adapter.visible.isEmpty() && button.getVisibility() == View.GONE && home.x.banner.n.getVisibility() == View.GONE,
+                check(adapter.visible.isEmpty() && button.getVisibility() == View.GONE && home.helper().banner.n.getVisibility() == View.GONE,
                         "Fresh generation restores selected behavior after each failed release target");
                 check(!resources.failures.isEmpty(), "Failed dynamic unhook is reported");
                 finish(resources, registry); Native.retired.clear();
@@ -342,7 +354,7 @@ public final class EntryVisibilityChecks {
         for (String operation : List.of("contains", "add", "removeAll")) {
             Resources resources = new Resources(); FeatureRegistry registry = resources.registry();
             var config = values(false); config.put(MeEntryVisibilitySettings.FAVORITE.id(), true);
-            registry.apply(config, 3180L); Handler.drain();
+            registry.apply(config, environment()); Handler.drain();
             MoreTabUI page = new MoreTabUI(); g0 adapter = (g0) page.s; ui(page::onResume);
             FaultyHiddenSet hidden = new FaultyHiddenSet(operation);
             hidden.add("settings_emoji_store"); hidden.failing = true; adapter.g = hidden;
@@ -368,15 +380,15 @@ public final class EntryVisibilityChecks {
     static void failures() throws Exception {
         for (int target=1;target<=10;target++) {
             Resources resources = new Resources(); resources.failAt = target;
-            FeatureRegistry registry = resources.registry(); registry.apply(values(true), 3180L);
+            FeatureRegistry registry = resources.registry(); registry.apply(values(true), environment());
             finish(resources, registry);
             check(!resources.failures.isEmpty(), "Partial install failure reported");
         }
         Resources small = new Resources(128*1024-1); FeatureRegistry rejected = small.registry();
-        rejected.apply(values(true), 3180L); finish(small, rejected);
+        rejected.apply(values(true), environment()); finish(small, rejected);
         check(!small.failures.isEmpty(), "State over capacity rejected before hooks");
         Resources resources = new Resources(); FeatureRegistry registry = resources.registry();
-        Handler.accept = false; registry.apply(values(true), 3180L);
+        Handler.accept = false; registry.apply(values(true), environment());
         check(resources.bytes.used() == 128*1024, "Rejected main dispatch keeps cleanup debt");
         Handler.accept = true; finish(resources, registry);
         Native.retired.clear();
@@ -390,7 +402,7 @@ public final class EntryVisibilityChecks {
         signals.onActivityResumed(activity);
         Resources resources = new Resources(); FeatureRegistry registry = resources.registry();
         var config = values(false); config.put(MeEntryVisibilitySettings.VOICE.id(), true);
-        registry.apply(config, 3180L); Handler.drain();
+        registry.apply(config, environment()); Handler.drain();
         check(button.getVisibility() == View.GONE, "One bounded enable lookup adopts current footer");
         ui(() -> button.setVisibility(View.INVISIBLE));
         finish(resources, registry);
@@ -409,7 +421,7 @@ public final class EntryVisibilityChecks {
             com.tencent.mm.ui.LauncherUI.instance = launcher;
             com.tencent.mm.ui.LauncherUI.lookups = 0;
             var config = values(false); config.put(MeEntryVisibilitySettings.FAVORITE.id(), true);
-            registry.apply(config, 3180L); Handler.drain();
+            registry.apply(config, environment()); Handler.drain();
             check(!adapter.visible.contains("settings_mm_favorite"), "Existing cold page adopted without another native resume");
             check(page.resumes == 0 && adapter.calls == calls + 1, "One native rebuild, no synthetic page lifecycle");
             check(com.tencent.mm.ui.LauncherUI.lookups == 1, "Single main-thread existing-Launcher lookup, no polling");
@@ -433,7 +445,7 @@ public final class EntryVisibilityChecks {
             if (!unavailable.equals("no_page")) launcher.home.tabs.o.put(3, page);
             com.tencent.mm.ui.LauncherUI.instance = unavailable.equals("absent") ? null : launcher;
             var config = values(false); config.put(MeEntryVisibilitySettings.FAVORITE.id(), true);
-            registry.apply(config, 3180L); Handler.drain();
+            registry.apply(config, environment()); Handler.drain();
             check(adapter.calls == calls, unavailable + " does not create/adopt an invalid page");
             check(resources.failures.isEmpty(), unavailable + " remains available for a future native lifecycle");
             ui(page::onResume);
@@ -446,12 +458,27 @@ public final class EntryVisibilityChecks {
         MoreTabUI page = new MoreTabUI(); g0 adapter = (g0) page.s; ui(adapter::q); int calls = adapter.calls;
         launcher.home.tabs.o.put(3, page); com.tencent.mm.ui.LauncherUI.instance = launcher;
         var config = values(false); config.put(MeEntryVisibilitySettings.FAVORITE.id(), true);
-        registry.apply(config, 3180L); registry.close(); Handler.drain(); registry.close();
+        registry.apply(config, environment()); registry.close(); Handler.drain(); registry.close();
         check(adapter.calls == calls, "Closed queued bootstrap cannot mutate the native adapter");
         resources.zero(); com.tencent.mm.ui.LauncherUI.instance = null; Native.retired.clear();
     }
     public static void main(String[] args) throws Exception {
+        v8080 = args.length > 0 && args[0].equals("8080");
+        Native.v8080 = v8080;
+        // Each compilation exposes just one native profile's declarations.
+        Resources manifestResources = new Resources(); FeatureRegistry manifestRegistry = manifestResources.registry();
+        manifestRegistry.apply(values(true), com.nice.mm.runtime.host.versions.HostCapabilityManifest.environment(environment().profile()));
+        Handler.drain(); check(Native.hooks.size() == 10, "Real manifest admits complete profile");
+        finish(manifestResources, manifestRegistry);
+        for (FeatureEnvironment denied : List.of(new FeatureEnvironment(environment().profile(), Set.of()),
+                new FeatureEnvironment(com.nice.mm.core.host.HostProfile.UNKNOWN,
+                        Set.of(com.nice.mm.core.host.HostCapability.ENTRY_VISIBILITY)))) {
+            Resources resources = new Resources(); FeatureRegistry registry = resources.registry();
+            registry.apply(values(true), denied); Handler.drain();
+            check(Native.hooks.isEmpty(), "Missing contract or unknown profile cannot acquire hooks");
+            finish(resources, registry);
+        }
         coldMeBootstrap(); semantics(); lifecycle(); liveConfiguration(); dynamicInstallFailures(); dynamicUnhookFailures(); overlayFailures(); failures(); bootstrap();
-        System.out.println("PASS hidden entries: "+assertions+" assertions; 10 initial and 7 dynamic install rollback points, 7 persistent dynamic unhook failures/reopens, backup-restored behavior, overlay/native outcomes, 20 generations and exact deferred budgets; Android/3180 are doubles");
+        System.out.println("PASS hidden entries: "+assertions+" assertions; 10 initial and 7 dynamic install rollback points, 7 persistent dynamic unhook failures/reopens, backup-restored behavior, overlay/native outcomes, 20 generations and exact deferred budgets; Android/"+(v8080?"3220":"3180")+" are doubles");
     }
 }

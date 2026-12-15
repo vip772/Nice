@@ -11,7 +11,7 @@ public final class AutoRedPacketFeature {
     private AutoRedPacketFeature() { }
 
     public static void install(FeatureContext feature, Application application) throws Exception {
-        feature.requireHostCapability(com.nice.mm.core.host.HostCapability.LEGACY_CONTRACTS);
+        feature.requireHostCapability(com.nice.mm.core.host.HostCapability.PAYMENT_AUTO_REDPACKET);
         var host = HostEnvironment.capture(application);
         if (!"com.tencent.mm".equals(host.process())
                 || !feature.setting(AutoRedPacketSettings.ENABLED)) {

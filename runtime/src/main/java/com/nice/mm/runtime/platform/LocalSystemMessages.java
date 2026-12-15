@@ -7,7 +7,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
-/** Verified 8.0.78 PocketMoneyNewXMLListener entry. No retained host service or message. */
+/** Verified profile-bound PocketMoneyNewXMLListener entry. No retained host service or message. */
 public final class LocalSystemMessages {
     private final FeatureContext context;
     private final Method providerGet, entry;
@@ -18,13 +18,18 @@ public final class LocalSystemMessages {
 
     public LocalSystemMessages(FeatureContext context, ClassLoader loader) throws Exception {
         this.context = context;
-        Class<?> owner = Class.forName("xw3.l", false, loader);
-        Class<?> providerType = Class.forName("xw3.n", false, loader);
+        boolean modern = switch (context.hostProfile()) {
+            case V8078_3180 -> false;
+            case V8080_3220 -> true;
+            default -> throw new IllegalArgumentException("Unsupported local system-message profile");
+        };
+        Class<?> owner = Class.forName(modern ? "zx3.l" : "xw3.l", false, loader);
+        Class<?> providerType = Class.forName(modern ? "zx3.n" : "xw3.n", false, loader);
         provider = providerType.getDeclaredField("e");
         providerGet = providerType.getDeclaredMethod("get");
         entry = owner.getDeclaredMethod("a", String.class, String.class, String.class);
         if (entry.getReturnType() != void.class) throw new NoSuchMethodException("System entry descriptor");
-        Class<?> message = Class.forName("com.tencent.mm.storage.e9", false, loader);
+        Class<?> message = Class.forName(modern ? "com.tencent.mm.storage.f9" : "com.tencent.mm.storage.e9", false, loader);
         talkerField = field(message, "field_talker");
         typeField = field(message, "field_type");
         // e9.r1 ignores reserved under migrated-message storage.
@@ -33,13 +38,13 @@ public final class LocalSystemMessages {
         reservedDirty = field(message, "q");
         if (reserved.getType() != String.class || reservedDirty.getType() != boolean.class)
             throw new NoSuchFieldException("System reserved descriptor");
-        Method createTime = Class.forName("b41.aa", false, loader)
-                .getDeclaredMethod("n", String.class, long.class);
+        Method createTime = Class.forName(modern ? "w41.ba" : "b41.aa", false, loader)
+                .getDeclaredMethod(modern ? "o" : "n", String.class, long.class);
         if (createTime.getReturnType() != long.class) throw new NoSuchMethodException("System time descriptor");
         clock = context.scoped(createTime);
         try {
-            insertion = context.scoped(Class.forName("com.tencent.mm.storage.f9", false, loader)
-                    .getDeclaredMethod("yb", message));
+            insertion = context.scoped(Class.forName(modern ? "com.tencent.mm.storage.g9" : "com.tencent.mm.storage.f9", false, loader)
+                    .getDeclaredMethod(modern ? "Zb" : "yb", message));
         } catch (Exception failure) {
             try { clock.close(); } catch (Exception cleanup) { failure.addSuppressed(cleanup); }
             throw failure;

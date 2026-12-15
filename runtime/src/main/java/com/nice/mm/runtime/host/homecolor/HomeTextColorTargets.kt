@@ -3,11 +3,13 @@ import android.content.Context
 import android.util.AttributeSet
 import android.view.View
 import android.view.ViewGroup
+import com.nice.mm.core.host.HostProfile
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 
-/** Exact 8.0.78/3180 declarations. Resolution is worker-only, before any native hook is installed. */
-internal class HomeTextColorTargets(private val loader: ClassLoader) {
+/** Exact declarations resolved on the worker before installing any native hook. */
+internal class HomeTextColorTargets(private val loader: ClassLoader, profile: HostProfile) {
+    private val contract = HomeTextColorContract.forProfile(profile)
     private fun type(name: String) = Class.forName(name, false, loader)
     private fun method(owner: String, name: String, returns: Class<*>, vararg args: Class<*>): Method =
         type(owner).getDeclaredMethod(name, *args).apply {
@@ -18,13 +20,13 @@ internal class HomeTextColorTargets(private val loader: ClassLoader) {
         }
     private fun adapter(owner: String) = method(owner, "getView", View::class.java,
         Integer.TYPE, View::class.java, ViewGroup::class.java)
-    val conversation = adapter("com.tencent.mm.ui.conversation.o2")
+    val conversation = adapter(contract.conversation)
     val contacts = adapter("com.tencent.mm.ui.contact.e")
     val preference = adapter("com.tencent.mm.ui.base.preference.g0")
-    val holder = method("jo5.i0", "b", Void.TYPE, type("jo5.s"), View::class.java)
-    val modernBind = method("jo5.i0", "a", Void.TYPE, Integer.TYPE, type("jo5.s"),
-        type("jo5.z"), type("com.tencent.mm.storage.k4"))
-    val factory = method("com.tencent.mm.ui.gd", "onCreateView", View::class.java,
+    val holder = method(contract.binder, "b", Void.TYPE, type(contract.holder), View::class.java)
+    val modernBind = method(contract.binder, "a", Void.TYPE, Integer.TYPE, type(contract.holder),
+        type(contract.item), type(contract.message))
+    val factory = method(contract.factory, "onCreateView", View::class.java,
         String::class.java, Context::class.java, AttributeSet::class.java)
     // Preserve the source's RecyclerView bridge signatures, not the different vv5.s0 E0/F0 delegates.
     val recycler = listOf(

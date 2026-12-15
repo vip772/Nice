@@ -1,4 +1,4 @@
-"""SDK/API102 compile plus production one-key termination and related-owner regressions.
+"""SDK/API102 compile plus production quick settings, termination and related-owner regressions.
 Android scheduling/Binder, native interception and host bodies are explicit JVM fixtures; no APK/ART.
 """
 from pathlib import Path
@@ -14,7 +14,8 @@ from message_details_fixtures import extend as message_extend
 from swipe_quote_fixtures import extend as swipe_extend
 from forward_fixtures import extend as forward_extend
 from game_emoji_fixtures import extend as game_extend
-from quick_terminate_fixtures import extend as terminate_extend
+from quick_terminate_fixtures import extend as terminate_extend, version8080
+from sdk_validation import load_sdk
 
 root = Path(__file__).resolve().parents[1]
 source = root / 'scripts/check_custom_balance.py'
@@ -72,15 +73,25 @@ print('PASS shared existing settings page with two direct switches/no descriptio
 
 
 def run(work):
-    sdk = work / 'sdk'
-    sdk.mkdir(exist_ok=True)
-    cp = ':'.join(map(str, [sdk, *deps]))
-    subprocess.run(['java', '-Xmx640m', '-cp', ':'.join(map(str, libs.glob('*.jar'))),
-                    'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect',
-                    '-jvm-target', '17', '-classpath', cp, '-d', str(sdk), *map(str, kotlin + java)], check=True)
-    subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(sdk), *map(str, java)], check=True)
-    print('PASS current production core/runtime/script SDK/API102 compile', flush=True)
-    cp = ':'.join(map(str, [work, sdk, *deps]))
+    # The retained 3180 forward/mention/recall graph now checks the kernel service return type.
+    fixtures['gp0/j1.java'] = fixtures['gp0/j1.java'].replace('public static Object v(Class<?> key)',
+                                                          'public static lp0.a v(Class<?> key)')
+    fixtures['lp0/a.java'] = 'package lp0;public interface a {}'
+    fixtures['tn3/c4.java'] = 'package tn3;public interface c4 extends lp0.a {}'
+    retained = os.environ.get('NICE_TERMINATE_SDK_CLASSES')
+    if retained:
+        sdk, dependencies = load_sdk(retained)
+    else:
+        sdk = work / 'sdk'
+        sdk.mkdir(exist_ok=True)
+        cp = ':'.join(map(str, [sdk, *deps]))
+        subprocess.run(['java', '-Xmx640m', '-cp', ':'.join(map(str, libs.glob('*.jar'))),
+                        'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect',
+                        '-jvm-target', '17', '-classpath', cp, '-d', str(sdk), *map(str, kotlin + java)], check=True)
+        subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(sdk), *map(str, java)], check=True)
+        print('PASS current production core/runtime/script SDK/API102 compile', flush=True)
+        dependencies = deps
+    cp = ':'.join(map(str, [work, sdk, *dependencies]))
     paths = []
     for name, text in fixtures.items():
         path = work / 'fixtures' / name
@@ -90,7 +101,9 @@ def run(work):
     paths.extend(root / 'runtime/src/test/java/com/nice/mm/runtime' / name for name in (
         'PaymentInstallationBudgetChecks.java', 'TransferInstallationBudgetChecks.java'))
     paths.extend((root / 'scripts/fixtures/balance').glob('*.java'))
-    paths.extend((root / 'scripts/fixtures/message').glob('*.java'))
+    # ChatBinding8080Checks uses the separate nm5/qw5 declarations in check_message_details_8080.py.
+    paths.extend(path for path in (root / 'scripts/fixtures/message').glob('*.java')
+                 if path.name != 'ChatBinding8080Checks.java')
     paths.extend((root / 'scripts/fixtures/forward').glob('*.java'))
     paths.append(root / 'scripts/fixtures/forward/im/t6.java')
     paths.extend((root / 'scripts/fixtures/gameemoji').glob('*.java'))
@@ -110,6 +123,21 @@ def run(work):
     assert result.returncode == 0 and 'FALLBACK_KILL_RETURNED' in result.stdout, result.stdout + result.stderr
     print('PASS original System.exit(0) fallback in isolated JVM after current-pid kill returns', flush=True)
 
+    # 8080 uses wg/ug for different roles; never load both host generations in one JVM.
+    current = work / 'v8080'
+    current.mkdir(exist_ok=True)
+    current_paths = []
+    for name, text in version8080(fixtures).items():
+        path = current / 'fixtures' / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+        current_paths.append(path)
+    current_paths.extend((root / 'scripts/fixtures/terminate/v8080').glob('*.java'))
+    current_paths.append(root / 'scripts/fixtures/dpi/DensityHooks.java')
+    current_cp = ':'.join(map(str, [current, work, sdk, *dependencies]))
+    subprocess.run(['javac', '--release', '17', '-cp', current_cp, '-d', str(current), *map(str, current_paths)], check=True)
+    subprocess.run(['java', '-cp', current_cp, 'com.nice.mm.runtime.QuickTerminate8080Checks'], check=True, timeout=120)
+
 
 if os.environ.get('NICE_TERMINATE_WORK'):
     work = Path(os.environ['NICE_TERMINATE_WORK'])
@@ -118,4 +146,4 @@ if os.environ.get('NICE_TERMINATE_WORK'):
 else:
     with tempfile.TemporaryDirectory(prefix='nice-quick-terminate-') as temporary:
         run(Path(temporary))
-print('PASS one-key termination and related owners; explicit platform/process doubles, no device/performance acceptance')
+print('PASS 8078/8080 quick settings and termination; explicit platform/process doubles, no device/performance acceptance')

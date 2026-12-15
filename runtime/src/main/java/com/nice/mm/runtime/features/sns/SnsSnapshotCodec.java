@@ -38,7 +38,11 @@ final class SnsSnapshotCodec {
         id = numberField(type, "Id", long.class);
         username = HostReflection.findField(type, "Username");
         if (username.getType() != String.class) throw new NoSuchFieldException("SNS author type");
-        nodeType = Class.forName("pc5.uf6", false, loader);
+        nodeType = Class.forName(switch (context.hostProfile()) {
+            case V8078_3180 -> "pc5.uf6";
+            case V8080_3220 -> "gd5.mg6";
+            default -> throw new UnsupportedOperationException("SNS comment profile unsupported");
+        }, false, loader);
         nodeUser = HostReflection.findField(nodeType, "d");
         nodeText = HostReflection.findField(nodeType, "h");
         if (nodeUser.getType() != String.class || nodeText.getType() != String.class)

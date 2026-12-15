@@ -10,7 +10,7 @@ import java.lang.reflect.Modifier;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
-/** 3180 AppMsg parser and full MsgSource send entry, resolved once on a worker. */
+/** Per-build AppMsg parser and full MsgSource send entry, resolved once on a worker. */
 public final class PaymentXmlSender {
     private static final Pattern APPID = Pattern.compile("<appmsg\\b[^>]*\\bappid\\s*=\\s*([\"'])(.*?)\\1", Pattern.CASE_INSENSITIVE);
     private static final Pattern SOURCE = Pattern.compile("<sourcedisplayname>\\s*(?:<!\\[CDATA\\[)?(.*?)(?:]]>)?\\s*</sourcedisplayname>", Pattern.CASE_INSENSITIVE | Pattern.DOTALL);
@@ -21,13 +21,13 @@ public final class PaymentXmlSender {
 
     public PaymentXmlSender(FeatureContext context, long version, ClassLoader loader) throws Exception {
         HostEnvironment.requireWorker();
-        com.nice.mm.core.host.versions.HostVersions.requireLegacyVersion(version);
+        boolean current = com.nice.mm.core.host.versions.HostVersions.uses8080Adapter(version);
         this.context = context;
-        Class<?> app = Class.forName("dx0.r", false, loader);
+        Class<?> app = Class.forName(current ? "xx0.r" : "dx0.r", false, loader);
         Class<?> id = Class.forName("com.tencent.mm.plugin.msg.MsgIdTalker", false, loader);
         parse = app.getDeclaredMethod("v", String.class);
         identity = id.getDeclaredConstructor(long.class, String.class);
-        send = Class.forName("com.tencent.mm.pluginsdk.model.app.k0", false, loader).getDeclaredMethod("M",
+        send = Class.forName("com.tencent.mm.pluginsdk.model.app.k0", false, loader).getDeclaredMethod(current ? "O" : "M",
                 app, String.class, String.class, String.class, String.class, byte[].class,
                 String.class, String.class, String.class, id, boolean.class, String.class, String.class);
         if (!Modifier.isStatic(parse.getModifiers()) || parse.getReturnType() != app

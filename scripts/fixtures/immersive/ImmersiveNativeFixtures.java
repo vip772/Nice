@@ -20,6 +20,16 @@ public class ImmersiveNativeFixtures implements Opcodes {
           "h",
           "C0",
           "B0",
+          "A0",
+          "y0",
+          "Z0",
+          "b1",
+          "a1",
+          "c1",
+          "D",
+          "k",
+          "t",
+          "v",
           "onConfigurationChanged",
           "f",
           "d",
@@ -88,13 +98,13 @@ public class ImmersiveNativeFixtures implements Opcodes {
           name,
           null,
           parent,
-          name.equals("com/tencent/mm/ui/v5") ? new String[] {"java/lang/Runnable"} : null);
+          Set.of("com/tencent/mm/ui/v5", "com/tencent/mm/ui/t5").contains(name) ? new String[] {"java/lang/Runnable"} : null);
       JSONArray fields = item.getJSONArray("fields");
       for (int j = 0; j < fields.length(); j++) {
         JSONObject field = fields.getJSONObject(j);
         boolean desktopField = desktopState && name.equals("com/tencent/mm/plugin/taskbar/ui/b0")
             && Set.of("P", "x0", "I").contains(field.getString("name"));
-        if (!desktopField && !Set.of("d", "g", "m", "o", "v", "q", "u", "C").contains(field.getString("name")))
+        if (!desktopField && !Set.of("a", "c", "d", "f", "g", "m", "o", "v", "q", "u", "C", "T", "R", "G1", "K", "w", "x", "s", "X1", "W1", "U1", "T1", "itemView").contains(field.getString("name")))
           continue;
         String desc = field.getString("type");
         dep(Type.getType(desc), dependencies);
@@ -163,7 +173,7 @@ public class ImmersiveNativeFixtures implements Opcodes {
         mv.visitMaxs(4, locals);
         mv.visitEnd();
       }
-      if (name.equals("com/tencent/mm/ui/v5")) {
+      if (Set.of("com/tencent/mm/ui/v5", "com/tencent/mm/ui/t5").contains(name)) {
         MethodVisitor mv = writer.visitMethod(ACC_PUBLIC, "run", "()V", null, null);
         mv.visitCode();
         mv.visitInsn(RETURN);

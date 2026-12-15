@@ -1,15 +1,21 @@
 package com.nice.mm.runtime.host.nicknamewidth
 
 import android.widget.TextView
+import com.nice.mm.core.host.HostProfile
 import java.lang.reflect.Method
 import java.lang.reflect.Modifier
 
-/** Exact 8.0.78/3180 source contract; no title/visibility or database dependencies. */
-internal class GroupNicknameWidthContract(private val loader: ClassLoader) {
+/** Exact native name binder; no title/visibility or database dependencies. */
+internal class GroupNicknameWidthContract(private val loader: ClassLoader, profile: HostProfile) {
     private fun type(name: String) = Class.forName(name, false, loader)
+    private val names = when (profile) {
+        HostProfile.V8078_3180 -> "gk5.d" to "com.tencent.mm.storage.e9"
+        HostProfile.V8080_3220 -> "wk5.d" to "com.tencent.mm.storage.f9"
+        else -> error("Unsupported group nickname width host profile")
+    }
     private val holder = type("com.tencent.mm.ui.chatting.viewitems.h0")
-    private val chat = type("gk5.d")
-    private val message = type("com.tencent.mm.storage.e9")
+    private val chat = type(names.first)
+    private val message = type(names.second)
     val binder: Method = type("com.tencent.mm.ui.chatting.viewitems.b0")
         .getDeclaredMethod("p", holder, chat, message, String::class.java).also {
             require(!Modifier.isStatic(it.modifiers) && it.returnType == Void.TYPE)

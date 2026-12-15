@@ -161,6 +161,20 @@ public final class ProfileDatabase {
 
     String messageTableForTalker(String group) {
         verify();
+        if (context.hostProfile() == com.nice.mm.core.host.HostProfile.V8080_3220) {
+            try {
+                ClassLoader loader = query.getDeclaringClass().getClassLoader();
+                Object storage = new com.nice.mm.runtime.platform.MessageStorage(loader, context.hostProfile()).get();
+                Method partition = HostReflection.findMethod(storage.getClass(), "mb", String.class);
+                if (partition.getReturnType() != String.class || java.lang.reflect.Modifier.isStatic(partition.getModifiers()))
+                    throw new NoSuchMethodException("Profile partition signature");
+                String name = (String) HostReflection.invoke(partition, storage, group);
+                verify();
+                return quoteTable(name).isEmpty() ? "" : name;
+            } catch (Exception unavailable) {
+                return "";
+            }
+        }
         try {
             Object storage =
                     HostReflection.invoke(
