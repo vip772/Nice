@@ -178,7 +178,7 @@ def main():
 def static_checks():
     ui = ROOT / 'app/src/main/java/com/nice/mm/ui'
     page = (ui / 'MessageMenuGridPage.kt').read_text()
-    assert 'PaymentSwitchRow' in page and page.count('PaymentChoiceRow') >= 2, 'Use existing Nice switch/choice rows'
+    assert 'FeatureSwitchCard' in page and page.count('PaymentChoiceRow') >= 2, 'Use outlined activation card and existing Nice choice rows'
     inline = page.split('if (enabled) {', 1)[1]
     assert inline.count('PaymentChoiceRow(') == 2 and 'navigate(' not in inline, 'Show both dropdowns directly on the enabled feature page'
     assert 'MessageMenuSettingRow' not in page, 'Do not reopen separate parameter pages from the feature page'

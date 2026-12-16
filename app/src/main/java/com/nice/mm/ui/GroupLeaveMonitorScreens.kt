@@ -31,29 +31,43 @@ internal fun GroupLeaveMonitorPage(model: SettingsModel, route: String, navigate
 @Composable
 private fun GroupLeaveMonitorHome(model: SettingsModel, navigate: (String) -> Unit) {
     Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)
-    MonitorSection("系统消息") {
-        MonitorSwitchRow("退群系统消息", model.value(S.ENABLED), !model.busy,
-            "检测到成员退出后插入可点击资料页的系统消息") { model.update(S.ENABLED, it) }
-        if (model.value(S.ENABLED)) MonitorText(model, S.LEAVE_NOTICE_TEXT, "退群系统消息模板", 32768,
-            "wxid变量会生成可点击资料链接", 3, monitorLeaveVariables)
-        HorizontalDivider()
-        MonitorSwitchRow("邀请详情", model.value(S.INVITE_DETAIL_ENABLE), !model.busy,
-            "检测到邀请进群后插入邀请者、被邀请者和累计邀请次数") { model.update(S.INVITE_DETAIL_ENABLE, it) }
-        if (model.value(S.INVITE_DETAIL_ENABLE)) MonitorText(model, S.INVITE_NOTICE_TEXT, "邀请详情系统消息模板", 32768,
-            "邀请者和被邀请者wxid会生成可点击资料链接", 4, monitorInviteVariables)
-        if (model.value(S.ENABLED) || model.value(S.INVITE_DETAIL_ENABLE)) {
-            HorizontalDivider()
+    Text("系统消息", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    FeatureSwitchCard(
+        title = "退群系统消息",
+        checked = model.value(S.ENABLED),
+        enabled = !model.busy,
+        summary = "检测到成员退出后插入可点击资料页的系统消息",
+    ) { model.update(S.ENABLED, it) }
+    if (model.value(S.ENABLED)) MonitorText(model, S.LEAVE_NOTICE_TEXT, "退群系统消息模板", 32768,
+        "wxid变量会生成可点击资料链接", 3, monitorLeaveVariables)
+    FeatureSwitchCard(
+        title = "邀请详情",
+        checked = model.value(S.INVITE_DETAIL_ENABLE),
+        enabled = !model.busy,
+        summary = "检测到邀请进群后插入邀请者、被邀请者和累计邀请次数",
+    ) { model.update(S.INVITE_DETAIL_ENABLE, it) }
+    if (model.value(S.INVITE_DETAIL_ENABLE)) MonitorText(model, S.INVITE_NOTICE_TEXT, "邀请详情系统消息模板", 32768,
+        "邀请者和被邀请者wxid会生成可点击资料链接", 4, monitorInviteVariables)
+    if (model.value(S.ENABLED) || model.value(S.INVITE_DETAIL_ENABLE)) {
+        MonitorSection("适用群聊") {
             PaymentChoiceRow("适用群聊", if (model.value(S.NOTICE_SCOPE) == "specific") 1 else 0,
                 listOf("全部群聊", "指定群聊"), !model.busy) {
                 model.update(S.NOTICE_SCOPE, if (it == 1) "specific" else "all")
             }
             if (model.value(S.NOTICE_SCOPE) == "specific") MonitorGroupListRow(model, S.NOTICE_GROUPS, "选择指定群聊")
         }
-        HorizontalDivider()
+    }
+    MonitorSection("资料链接样式") {
         MonitorWxidColor(model)
     }
-    MonitorSection("进退群回复") {
-        MonitorSwitchRow("启用自动回复", model.value(S.REPLY_ENABLE), !model.busy, "只对下方监听群生效，默认关闭") { model.update(S.REPLY_ENABLE, it) }
+    Text("进退群回复", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    FeatureSwitchCard(
+        title = "启用自动回复",
+        checked = model.value(S.REPLY_ENABLE),
+        enabled = !model.busy,
+        summary = "只对下方监听群生效，默认关闭",
+    ) { model.update(S.REPLY_ENABLE, it) }
+    MonitorSection("回复设置") {
         HorizontalDivider()
         MonitorSwitchRow("进群回复", model.value(S.JOIN_REPLY_ENABLE), !model.busy, "检测到新成员进群后发送欢迎内容") { model.update(S.JOIN_REPLY_ENABLE, it) }
         HorizontalDivider()

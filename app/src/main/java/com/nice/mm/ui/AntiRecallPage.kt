@@ -15,7 +15,9 @@ import com.nice.mm.core.feature.AntiRecallSettings as Settings
 internal fun AntiRecallPage(model: SettingsModel) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("无视撤回", style = MaterialTheme.typography.headlineSmall)
-        RecallSwitch(model, Settings.ENABLED, "启用无视撤回")
+        FeatureSwitchCard("启用无视撤回", model.value(Settings.ENABLED), !model.busy) {
+            model.update(Settings.ENABLED, it)
+        }
         if (!model.value(Settings.ENABLED)) return@Column
 
         RecallSwitch(model, Settings.KEEP_SELF, "保留自己撤回")

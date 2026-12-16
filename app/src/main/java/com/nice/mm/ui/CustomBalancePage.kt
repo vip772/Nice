@@ -48,7 +48,11 @@ internal fun CustomBalancePage(model: SettingsModel, section: String) {
     Text("自定义余额", style = MaterialTheme.typography.headlineSmall)
     Text("显示", style = MaterialTheme.typography.titleMedium)
     balanceAccounts.forEach { account ->
-        PaymentSwitchRow(account.title, model.value(account.enabled), !model.busy) {
+        FeatureSwitchCard(
+            title = account.title,
+            checked = model.value(account.enabled),
+            enabled = !model.busy,
+        ) {
             model.update(account.enabled, it)
         }
     }

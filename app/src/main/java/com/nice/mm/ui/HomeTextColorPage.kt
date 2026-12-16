@@ -16,7 +16,7 @@ import com.nice.mm.core.feature.HomeTextColorSettings as S
 internal fun HomeTextColorPage(model: SettingsModel) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)
-        PaymentSwitchRow(S.TITLE, model.value(S.ENABLED), !model.busy) { model.update(S.ENABLED, it) }
+        FeatureSwitchCard(S.TITLE, model.value(S.ENABLED), !model.busy) { model.update(S.ENABLED, it) }
         Text("设置微信、通讯录、发现和我的标题与副标题颜色，支持单色和水平双色渐变。留空时跟随微信。",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         listOf(S.TITLE_COLOR to "标题颜色", S.SUBTITLE_COLOR to "副标题颜色").forEach { (key, title) ->

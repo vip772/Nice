@@ -54,7 +54,14 @@ internal fun FloatingHomeBarPage(model: SettingsModel, navigate: (String) -> Uni
     FloatingIntegerSlider(model, S.SCALE_PERCENT, "底栏缩放", S.MIN_SCALE_PERCENT..S.MAX_SCALE_PERCENT,
         unit = "%", step = S.SCALE_STEP)
     HomeBarSwitch(model, S.FINDER_BADGE, "显示“发现”标签角标", "包含朋友圈新通知数量等")
-    FloatingFeatureRow(model, S.CUSTOM_ICONS_TITLE, S.CUSTOM_ICONS) { navigate(S.CUSTOM_ICONS_ROUTE) }
+    FeatureSwitchNavigationCard(
+        title = S.CUSTOM_ICONS_TITLE,
+        checked = model.value(S.CUSTOM_ICONS),
+        enabled = !model.busy,
+        onNavigate = { navigate(S.CUSTOM_ICONS_ROUTE) },
+    ) {
+        model.update(S.CUSTOM_ICONS, it)
+    }
 }
 
 @Composable

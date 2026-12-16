@@ -36,10 +36,13 @@ internal fun SnsFakePage(model: SettingsModel, route: String, navigate: (String)
     val menu = if (like) S.LIKE_MENU_TEXT else if (forward) S.FORWARD_MENU_TEXT else S.COMMENT_MENU_TEXT
     var action by remember(route) { mutableStateOf<String?>(null) }
     Text(title, style = MaterialTheme.typography.headlineSmall)
-    DetailCard("功能开关") {
-        SnsSwitch(model, enabled, title)
-        Text(if (forward) "仅保存在本机。关闭入口后，已保存的本地朋友圈仍会保留。" else "关闭后隐藏本地伪互动，保留记录供再次开启。")
-    }
+    FeatureSwitchCard(
+        title = title,
+        checked = model.value(enabled),
+        enabled = !model.busy,
+        summary = if (forward) "仅保存在本机。关闭入口后，已保存的本地朋友圈仍会保留。"
+            else "关闭后隐藏本地伪互动，保留记录供再次开启。",
+    ) { model.update(enabled, it) }
     if (like) DetailCard("生成方式") {
         SnsSwitch(model, S.LIKE_USE_NON_FRIENDS, "使用非好友")
         Text("仅在本功能选择器中额外加入群成员。")

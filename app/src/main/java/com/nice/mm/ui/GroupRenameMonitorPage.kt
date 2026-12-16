@@ -68,7 +68,11 @@ internal fun GroupRenameMonitorPage(model: SettingsModel, route: String, navigat
 @Composable
 private fun GroupRenameMain(model: SettingsModel, navigate: (String) -> Unit) {
     Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)
-    PaymentSwitchRow("插入改名系统消息", model.value(S.NOTICE_ENABLE), !model.busy) { model.update(S.NOTICE_ENABLE, it) }
+    FeatureSwitchCard(
+        title = "插入改名系统消息",
+        checked = model.value(S.NOTICE_ENABLE),
+        enabled = !model.busy,
+    ) { model.update(S.NOTICE_ENABLE, it) }
     if (model.value(S.NOTICE_ENABLE)) {
         GroupRenameSettingText(model, S.NOTICE_TEXT, "系统消息模板")
         GroupRenameChoice("系统消息适用群", model.value(S.NOTICE_SCOPE), listOf("all", "specific"), listOf("所有群", "指定群"), !model.busy) {
@@ -78,7 +82,11 @@ private fun GroupRenameMain(model: SettingsModel, navigate: (String) -> Unit) {
         GroupRenameSettingColor(model)
     }
     HorizontalDivider()
-    PaymentSwitchRow("发送改名提醒", model.value(S.SEND_ENABLE), !model.busy) { model.update(S.SEND_ENABLE, it) }
+    FeatureSwitchCard(
+        title = "发送改名提醒",
+        checked = model.value(S.SEND_ENABLE),
+        enabled = !model.busy,
+    ) { model.update(S.SEND_ENABLE, it) }
     if (model.value(S.SEND_ENABLE)) {
         RenameEntry("选择监听群", !model.busy) { navigate(GroupRenameNavigation.LISTEN_GROUPS) }
         RenameEntry("监听群独立配置", !model.busy) { navigate(GroupRenameNavigation.GROUPS) }

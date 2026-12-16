@@ -15,8 +15,11 @@ import com.nice.mm.core.feature.DisableHotUpdateSettings as S
 internal fun DisableHotUpdatePage(model: SettingsModel) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)
-        PaymentSwitchRow(S.TITLE, model.value(S.ENABLED), !model.busy) { model.update(S.ENABLED, it) }
-        Text("更改后请完整重启微信生效。", style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        FeatureSwitchCard(
+            title = S.TITLE,
+            checked = model.value(S.ENABLED),
+            enabled = !model.busy,
+            summary = "更改后请完整重启微信生效。",
+        ) { model.update(S.ENABLED, it) }
     }
 }

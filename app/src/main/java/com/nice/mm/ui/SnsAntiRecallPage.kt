@@ -14,34 +14,37 @@ import com.nice.mm.core.feature.SnsAntiRecallSettings as S
 internal fun SnsAntiRecallPage(model: SettingsModel) {
     DisposableEffect(model) { onDispose { model.flushEdits() } }
     Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)
-    DetailCard("朋友圈动态") {
-        PaymentSwitchRow("朋友圈防撤回", model.value(S.ENABLED), !model.busy) {
-            model.update(S.ENABLED, it)
-        }
-        Text("已缓存的朋友圈在对方删除或限制可见范围后继续显示", style = MaterialTheme.typography.bodyMedium)
-        PaymentSwitchRow("自定义朋友圈撤回提示", model.value(S.CUSTOM_MARK_ENABLED), !model.busy) {
-            model.update(S.CUSTOM_MARK_ENABLED, it)
-        }
-        if (model.value(S.CUSTOM_MARK_ENABLED)) {
-            SnsMarkInput(model, S.CUSTOM_MARK_TEXT, "朋友圈提示文案")
-        }
-        PaymentSwitchRow("强制旧版个人主页朋友圈", model.value(S.FORCE_LEGACY_PROFILE),
-            !model.busy && model.value(S.ENABLED)) {
-            model.update(S.FORCE_LEGACY_PROFILE, it)
-        }
-        Text("仅在朋友圈动态防撤回开启时生效", style = MaterialTheme.typography.bodyMedium)
+    Text("朋友圈动态", style = MaterialTheme.typography.titleMedium)
+    FeatureSwitchCard(
+        title = "朋友圈防撤回",
+        checked = model.value(S.ENABLED),
+        enabled = !model.busy,
+        summary = "已缓存的朋友圈在对方删除或限制可见范围后继续显示",
+    ) { model.update(S.ENABLED, it) }
+    PaymentSwitchRow("自定义朋友圈撤回提示", model.value(S.CUSTOM_MARK_ENABLED), !model.busy) {
+        model.update(S.CUSTOM_MARK_ENABLED, it)
     }
-    DetailCard("朋友圈评论") {
-        PaymentSwitchRow("朋友圈评论防撤回", model.value(S.COMMENT_ENABLED), !model.busy) {
-            model.update(S.COMMENT_ENABLED, it)
-        }
-        Text("已缓存的朋友圈评论被删除后继续显示，并标记已删除", style = MaterialTheme.typography.bodyMedium)
-        PaymentSwitchRow("自定义评论撤回提示", model.value(S.COMMENT_CUSTOM_MARK_ENABLED), !model.busy) {
-            model.update(S.COMMENT_CUSTOM_MARK_ENABLED, it)
-        }
-        if (model.value(S.COMMENT_CUSTOM_MARK_ENABLED)) {
-            SnsMarkInput(model, S.COMMENT_CUSTOM_MARK_TEXT, "评论提示文案")
-        }
+    if (model.value(S.CUSTOM_MARK_ENABLED)) {
+        SnsMarkInput(model, S.CUSTOM_MARK_TEXT, "朋友圈提示文案")
+    }
+    PaymentSwitchRow("强制旧版个人主页朋友圈", model.value(S.FORCE_LEGACY_PROFILE),
+        !model.busy && model.value(S.ENABLED)) {
+        model.update(S.FORCE_LEGACY_PROFILE, it)
+    }
+    Text("仅在朋友圈动态防撤回开启时生效", style = MaterialTheme.typography.bodyMedium)
+
+    Text("朋友圈评论", style = MaterialTheme.typography.titleMedium)
+    FeatureSwitchCard(
+        title = "朋友圈评论防撤回",
+        checked = model.value(S.COMMENT_ENABLED),
+        enabled = !model.busy,
+        summary = "已缓存的朋友圈评论被删除后继续显示，并标记已删除",
+    ) { model.update(S.COMMENT_ENABLED, it) }
+    PaymentSwitchRow("自定义评论撤回提示", model.value(S.COMMENT_CUSTOM_MARK_ENABLED), !model.busy) {
+        model.update(S.COMMENT_CUSTOM_MARK_ENABLED, it)
+    }
+    if (model.value(S.COMMENT_CUSTOM_MARK_ENABLED)) {
+        SnsMarkInput(model, S.COMMENT_CUSTOM_MARK_TEXT, "评论提示文案")
     }
 }
 

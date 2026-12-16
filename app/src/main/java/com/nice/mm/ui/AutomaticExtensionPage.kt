@@ -26,16 +26,16 @@ private val cacheTypeLabels = cacheTypes.map { it.first }
 @Composable
 internal fun AutomaticExtensionPage(model: SettingsModel, navigate: (String) -> Unit) {
     Text(MediaFeatureNavigation.GROUP_TITLE, style = MaterialTheme.typography.headlineSmall)
-    PaymentSwitchRow("自动缓存", model.value(AutoCacheSettings.ENABLED), !model.busy) {
+    FeatureSwitchCard("自动缓存", model.value(AutoCacheSettings.ENABLED), !model.busy) {
         model.update(AutoCacheSettings.ENABLED, it)
     }
-    PaymentSwitchRow("自动查看原图", model.value(AutoViewOriginalSettings.ENABLED), !model.busy) {
+    FeatureSwitchCard("自动查看原图", model.value(AutoViewOriginalSettings.ENABLED), !model.busy) {
         model.update(AutoViewOriginalSettings.ENABLED, it)
     }
-    PaymentSwitchRow("自动勾选原图", model.value(AutoOriginalImageSettings.ENABLED), !model.busy) {
+    FeatureSwitchCard("自动勾选原图", model.value(AutoOriginalImageSettings.ENABLED), !model.busy) {
         model.update(AutoOriginalImageSettings.ENABLED, it)
     }
-    PaymentSwitchRow("自动勾选合并", model.value(AutoMergeSettings.ENABLED), !model.busy) {
+    FeatureSwitchCard("自动勾选合并", model.value(AutoMergeSettings.ENABLED), !model.busy) {
         model.update(AutoMergeSettings.ENABLED, it)
     }
     HorizontalDivider()

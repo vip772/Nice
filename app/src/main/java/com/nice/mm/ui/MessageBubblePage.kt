@@ -22,7 +22,7 @@ internal fun MessageBubblePage(model: SettingsModel, route: String, navigate: (S
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(kind?.title() ?: S.TITLE, style = MaterialTheme.typography.headlineSmall)
         if (kind == null) {
-            PaymentSwitchRow(S.TITLE, model.value(S.ENABLED), !model.busy) { model.update(S.ENABLED, it) }
+            FeatureSwitchCard(S.TITLE, model.value(S.ENABLED), !model.busy) { model.update(S.ENABLED, it) }
             PaymentSwitchRow("独立深色气泡", model.value(S.SEPARATE_DARK_MODE), !model.busy) { model.update(S.SEPARATE_DARK_MODE, it) }
             Text("支持普通图片和九宫格图片。单张不超过32 MiB、最长边2048像素、总像素200万；移除图片恢复微信气泡。深色图片未设置时回退同类浅色图片。",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -83,7 +83,13 @@ internal fun AutoRedPacketPage(model: SettingsModel, section: String, navigate: 
                     Text("${current.toString().split('|').count { it.isNotBlank() }}项")
                 }
             } else if (current is Boolean) {
-                PaymentSwitchRow(title, current, !model.busy) { model.savePaymentSettings(mapOf(source to it)) }
+                if (source == "hb_auto_enable") {
+                    FeatureSwitchCard(title = title, checked = current, enabled = !model.busy) {
+                        model.savePaymentSettings(mapOf(source to it))
+                    }
+                } else {
+                    PaymentSwitchRow(title, current, !model.busy) { model.savePaymentSettings(mapOf(source to it)) }
+                }
             } else if (source in setOf("hb_notify_sound_mode", "hb_notify_sound_uri")) {
                 if (source == "hb_notify_sound_mode") PaymentSoundSettings(model)
 

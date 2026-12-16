@@ -58,22 +58,21 @@ internal object CustomAvatarNavigation {
 internal fun CustomAvatarPage(model: SettingsModel, route: String, navigate: (String) -> Unit) {
     if (route == S.GROUP_ROUTE) {
         Text(CustomAvatarNavigation.GROUP_TITLE, style = MaterialTheme.typography.headlineSmall)
-        OutlinedCard(onClick = { navigate(S.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
-            Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Text(S.TITLE, Modifier.weight(1f).padding(end = 12.dp), style = MaterialTheme.typography.titleMedium)
-                Switch(checked = model.value(S.ENABLED), enabled = !model.busy,
-                    onCheckedChange = { model.update(S.ENABLED, it) })
-            }
+        FeatureSwitchNavigationCard(
+            title = S.TITLE,
+            checked = model.value(S.ENABLED),
+            enabled = !model.busy,
+            onNavigate = { navigate(S.ROUTE) },
+        ) {
+            model.update(S.ENABLED, it)
         }
-        OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.RoundAvatarSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
-            Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Text(com.nice.mm.core.feature.RoundAvatarSettings.TITLE, Modifier.weight(1f).padding(end = 12.dp),
-                    style = MaterialTheme.typography.titleMedium)
-                Switch(checked = model.value(com.nice.mm.core.feature.RoundAvatarSettings.ENABLED), enabled = !model.busy,
-                    onCheckedChange = { model.update(com.nice.mm.core.feature.RoundAvatarSettings.ENABLED, it) })
-            }
+        FeatureSwitchNavigationCard(
+            title = com.nice.mm.core.feature.RoundAvatarSettings.TITLE,
+            checked = model.value(com.nice.mm.core.feature.RoundAvatarSettings.ENABLED),
+            enabled = !model.busy,
+            onNavigate = { navigate(com.nice.mm.core.feature.RoundAvatarSettings.ROUTE) },
+        ) {
+            model.update(com.nice.mm.core.feature.RoundAvatarSettings.ENABLED, it)
         }
         return
     }
@@ -90,7 +89,7 @@ internal fun CustomAvatarPage(model: SettingsModel, route: String, navigate: (St
         onDispose { model.cancelPaymentContacts() }
     }
     Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)
-    PaymentSwitchRow("启用自定义头像", model.value(S.ENABLED), !model.busy) { model.update(S.ENABLED, it) }
+    FeatureSwitchCard("启用自定义头像", model.value(S.ENABLED), !model.busy) { model.update(S.ENABLED, it) }
     Text("仅修改本机显示，不会更改微信中的原头像。", style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (!model.value(S.ENABLED)) return

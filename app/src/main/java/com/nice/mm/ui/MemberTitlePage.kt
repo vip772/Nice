@@ -51,18 +51,17 @@ internal fun MemberTitlePage(model: SettingsModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)
-        PaymentSwitchRow("启用群员头衔", model.value(S.ENABLED), !model.busy) {
+        FeatureSwitchCard(
+            title = "启用群员头衔",
+            checked = model.value(S.ENABLED),
+            enabled = !model.busy,
+            summary = "群聊昵称行显示群主、管理员或群员头衔；颜色支持单色和水平渐变。",
+        ) {
             model.update(S.ENABLED, it)
         }
         PaymentSwitchRow("显示普通群员头衔", model.value(S.SHOW_MEMBER), !model.busy) {
             model.update(S.SHOW_MEMBER, it)
         }
-        Text(
-            "群聊昵称行显示群主、管理员或群员头衔；颜色支持单色和水平渐变。",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-
         OutlinedCard(Modifier.fillMaxWidth()) {
             Column(
                 Modifier.fillMaxWidth().padding(16.dp),

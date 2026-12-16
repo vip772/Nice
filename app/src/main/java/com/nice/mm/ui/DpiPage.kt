@@ -17,9 +17,12 @@ internal fun DpiPage(model: SettingsModel) {
     val enabled = model.value(S.ENABLED)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)
-        MonitorSwitchRow(S.TITLE, enabled, !model.busy) { model.update(S.ENABLED, it) }
-        Text("开启、修改数值或关闭后，均须完整重启微信（包括小程序、网页等子进程）生效。仅影响微信，不修改系统 DPI。",
-            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        FeatureSwitchCard(
+            title = S.TITLE,
+            checked = enabled,
+            enabled = !model.busy,
+            summary = "开启、修改数值或关闭后，均须完整重启微信（包括小程序、网页等子进程）生效。仅影响微信，不修改系统 DPI。",
+        ) { model.update(S.ENABLED, it) }
         if (!enabled) return@Column
         val saved = model.value(S.DPI)
         var draft by rememberSaveable(saved) { mutableStateOf(saved.toString()) }

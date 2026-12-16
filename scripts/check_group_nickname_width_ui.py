@@ -18,7 +18,7 @@ app = read(UI / "NiceApp.kt")
 settings = read(ROOT / "core/src/main/java/com/nice/mm/core/feature/GroupNicknameWidthSettings.java")
 
 assert "internal fun GroupNicknameWidthPage(model: SettingsModel)" in page
-assert "PaymentSwitchRow(S.TITLE, model.value(S.ENABLED), !model.busy)" in page
+assert re.search(r"FeatureSwitchCard\([\s\S]*?model\.value\(S\.ENABLED\)[\s\S]*?model\.update\(S\.ENABLED, it\)", page)
 assert "model.update(S.ENABLED, it)" in page
 assert "verticalScroll(" not in page and "LazyColumn" not in page
 assert "Modifier.fillMaxWidth().padding(vertical = 8.dp)" in page and "spacedBy(12.dp)" in page

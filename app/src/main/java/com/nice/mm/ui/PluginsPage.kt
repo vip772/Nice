@@ -55,11 +55,13 @@ internal fun PluginsPage(model: SettingsModel, modifier: Modifier = Modifier) {
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Text("脚本插件", style = MaterialTheme.typography.headlineSmall) }
         item {
-            OutlinedCard(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    PluginSwitch("启用脚本插件", enabled, !model.busy && !model.pluginBusy) { model.update(ScriptPluginSettings.ENABLED, it) }
-                    Text("目录：Android/media/com.tencent.mm/Nice/脚本插件/", style = MaterialTheme.typography.bodySmall)
-                }
+            FeatureSwitchCard(
+                title = "启用脚本插件",
+                checked = enabled,
+                enabled = !model.busy && !model.pluginBusy,
+                summary = "目录：Android/media/com.tencent.mm/Nice/脚本插件/",
+            ) {
+                model.update(ScriptPluginSettings.ENABLED, it)
             }
         }
         item {

@@ -30,10 +30,14 @@ switches = (
     "ENABLED", "MESSAGE_QUERY", "VISIBLE_QUERY", "GLOBAL_PREFIX_ENABLED", "SHOW_GENDER", "SHOW_REGION"
 )
 for key in switches:
+    row = "FeatureSwitchCard" if key == "ENABLED" else "PaymentSwitchRow"
     require(re.search(
-        rf'PaymentSwitchRow\([^\n]*model\.value\(S\.{key}\)[\s\S]*?model\.update\(S\.{key}, it\)', page
+        rf'{row}\([\s\S]*?model\.value\(S\.{key}\)[\s\S]*?model\.update\(S\.{key}, it\)', page
     ), f"{key} must be an immediate switch setting")
-require(page.count("PaymentSwitchRow(") == 6, "the page must expose exactly the six source switches")
+require(re.search(r'FeatureSwitchCard\([\s\S]*?model\.value\(S\.ENABLED\)[\s\S]*?model\.update\(S\.ENABLED, it\)', page),
+        "ENABLED must be an immediate activation card setting")
+require(page.count("FeatureSwitchCard(") == 1 and page.count("PaymentSwitchRow(") == 5,
+        "the page must expose one activation card and five preference switches")
 
 text_keys = ("GLOBAL_PREFIX", "GENDER_MALE_TEXT", "GENDER_FEMALE_TEXT", "GENDER_UNKNOWN_TEXT")
 color_keys = ("TAIL_COLOR", "BRACKET_COLOR", "GENDER_COLOR", "REGION_COLOR")

@@ -16,7 +16,7 @@ internal fun MessageDetailsPage(model: SettingsModel, section: String, navigate:
     when (section) {
         "" -> {
             Text("消息详情", style = MaterialTheme.typography.headlineSmall)
-            PaymentSwitchRow("启用消息详情", model.value(S.ENABLED), !model.busy) { model.update(S.ENABLED, it) }
+            FeatureSwitchCard("启用消息详情", model.value(S.ENABLED), !model.busy) { model.update(S.ENABLED, it) }
             PaymentSwitchRow("点击显详情", model.value(S.CLICK_SHOW), !model.busy) { model.update(S.CLICK_SHOW, it) }
             PaymentSwitchRow("内容格式化", model.value(S.FORMAT_CONTENT), !model.busy) { model.update(S.FORMAT_CONTENT, it) }
             MessageSection("显示颜色", "浅色与深色模式的背景和文字", "colors", navigate)

@@ -45,17 +45,14 @@ internal fun ConversationAnalysisPage(
         if (section == "ai") ConversationAnalysisAiSettings(model)
         else {
             Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)
-            PaymentSwitchRow("启用群聊分析", model.value(S.ENABLED), !model.busy) {
-                model.update(S.ENABLED, it)
-            }
-            OutlinedCard(
-                onClick = { if (!model.busy) navigate("${S.ROUTE}/ai") },
-                modifier = Modifier.fillMaxWidth(),
+            FeatureSwitchNavigationCard(
+                title = "启用群聊分析",
+                checked = model.value(S.ENABLED),
+                enabled = !model.busy,
+                summary = "AI 总结设置：接口地址、模型、密钥与消息采样",
+                onNavigate = { if (!model.busy) navigate("${S.ROUTE}/ai") },
             ) {
-                Column(Modifier.padding(16.dp)) {
-                    Text("AI 总结设置", style = MaterialTheme.typography.titleMedium)
-                    Text("接口地址、模型、密钥与消息采样", style = MaterialTheme.typography.bodyMedium)
-                }
+                model.update(S.ENABLED, it)
             }
         }
     }

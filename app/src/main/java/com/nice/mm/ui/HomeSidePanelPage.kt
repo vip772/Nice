@@ -154,7 +154,9 @@ internal fun HomeSidePanelPage(model: SettingsModel, section: String, navigate: 
             Text("可在侧屏中长按拖动快捷入口调整顺序。", style = MaterialTheme.typography.bodyMedium)
         }
         else -> {
-            SideSwitch(model, S.ENABLE, "启用首页侧屏")
+            FeatureSwitchCard("启用首页侧屏", model.value(S.ENABLE), !model.busy) {
+                model.update(S.ENABLE, it)
+            }
             sideSections.forEach { (id, title) ->
                 OutlinedCard(
                     onClick = { navigate("${S.ROUTE}/$id") },
@@ -184,7 +186,9 @@ internal fun ImmersivePage(model: SettingsModel, section: String, navigate: (Str
     val title = slots.firstOrNull { it.first == section }?.second
     Text(title ?: I.TITLE, style = MaterialTheme.typography.headlineSmall)
     if (title == null) {
-        SideSwitch(model, I.ENABLE, "启用四页沉浸")
+        FeatureSwitchCard("启用四页沉浸", model.value(I.ENABLE), !model.busy) {
+            model.update(I.ENABLE, it)
+        }
         slots.forEach { (id, name) ->
             OutlinedCard(
                 onClick = { navigate("${I.ROUTE}/$id") },

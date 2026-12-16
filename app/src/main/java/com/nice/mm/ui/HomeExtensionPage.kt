@@ -73,7 +73,9 @@ internal fun HomeExtensionPage(model: SettingsModel, section: String, navigate: 
         }
         "order" -> HomeOrder(model)
         else -> {
-            HomeSwitch(model, S.ENABLED, "启用首页扩展")
+            FeatureSwitchCard("启用首页扩展", model.value(S.ENABLED), !model.busy) {
+                model.update(S.ENABLED, it)
+            }
             Text("显示在微信首页会话列表顶部。", style = MaterialTheme.typography.bodyMedium)
             homeSections.forEach { (id, title) ->
                 OutlinedCard(onClick = { navigate("${S.ROUTE}/$id") }, modifier = Modifier.fillMaxWidth()) {

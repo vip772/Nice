@@ -49,7 +49,7 @@ internal fun InputHintPage(model: SettingsModel, route: String, navigate: (Strin
                 if (parts.isNotEmpty()) model.updateAll(mapOf(start to parts.first(), end to parts.last()))
             }
         } else {
-            PaymentSwitchRow(S.TITLE, model.value(S.ENABLED), !model.busy) { model.update(S.ENABLED, it) }
+            FeatureSwitchCard(S.TITLE, model.value(S.ENABLED), !model.busy) { model.update(S.ENABLED, it) }
             OutlinedTextField(value = editor,
                 onValueChange = {
                     if (it.text.length <= S.MAX_TEMPLATE) {
@@ -88,7 +88,7 @@ internal fun InputHintPage(model: SettingsModel, route: String, navigate: (Strin
 internal fun EditMessagePage(model: SettingsModel) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(EditMessageSettings.TITLE, style = MaterialTheme.typography.headlineSmall)
-        PaymentSwitchRow(EditMessageSettings.TITLE, model.value(EditMessageSettings.ENABLED), !model.busy) {
+        FeatureSwitchCard(EditMessageSettings.TITLE, model.value(EditMessageSettings.ENABLED), !model.busy) {
             model.update(EditMessageSettings.ENABLED, it)
         }
 

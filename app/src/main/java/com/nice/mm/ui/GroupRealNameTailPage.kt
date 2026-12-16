@@ -70,7 +70,11 @@ internal fun GroupRealNameTailPage(model: SettingsModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)
-        PaymentSwitchRow("启用群聊实名尾字", model.value(S.ENABLED), !model.busy) {
+        FeatureSwitchCard(
+            title = "启用群聊实名尾字",
+            checked = model.value(S.ENABLED),
+            enabled = !model.busy,
+        ) {
             model.update(S.ENABLED, it)
         }
         PaymentSwitchRow("收到群聊消息时查询实名", model.value(S.MESSAGE_QUERY), !model.busy) {

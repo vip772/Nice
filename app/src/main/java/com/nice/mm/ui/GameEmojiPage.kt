@@ -17,16 +17,14 @@ internal fun GameEmojiPage(model: SettingsModel, section: String, navigate: (Str
         return
     }
     Text("筛子猜拳", style = MaterialTheme.typography.headlineSmall)
-    DetailCard("发送方式") {
-        PaymentSwitchRow("使用固定结果", model.value(S.FIXED_RESULT), !model.busy) { enabled ->
-            // Stage both mode values before one configuration commit, as in the original editor.
-            model.update(S.PICK_BEFORE_SEND, if (enabled) false else model.value(S.PICK_BEFORE_SEND), deferred = true)
-            model.update(S.FIXED_RESULT, enabled)
-        }
-        PaymentSwitchRow("发送时选择", model.value(S.PICK_BEFORE_SEND), !model.busy) { enabled ->
-            model.update(S.FIXED_RESULT, if (enabled) false else model.value(S.FIXED_RESULT), deferred = true)
-            model.update(S.PICK_BEFORE_SEND, enabled)
-        }
+    FeatureSwitchCard("使用固定结果", model.value(S.FIXED_RESULT), !model.busy) { enabled ->
+        // Stage both mode values before one configuration commit, as in the original editor.
+        model.update(S.PICK_BEFORE_SEND, if (enabled) false else model.value(S.PICK_BEFORE_SEND), deferred = true)
+        model.update(S.FIXED_RESULT, enabled)
+    }
+    FeatureSwitchCard("发送时选择", model.value(S.PICK_BEFORE_SEND), !model.busy) { enabled ->
+        model.update(S.FIXED_RESULT, if (enabled) false else model.value(S.FIXED_RESULT), deferred = true)
+        model.update(S.PICK_BEFORE_SEND, enabled)
     }
     if (model.value(S.FIXED_RESULT)) {
         DetailCard("固定结果") {

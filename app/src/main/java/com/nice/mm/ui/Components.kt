@@ -28,13 +28,63 @@ internal fun DetailCard(title: String, content: @Composable ColumnScope.() -> Un
 }
 
 @Composable
-internal fun FeatureNavigationIndicator(modifier: Modifier = Modifier) {
-    Icon(
-        imageVector = Icons.Outlined.ChevronRight,
-        contentDescription = null,
-        modifier = modifier.size(20.dp),
-        tint = MaterialTheme.colorScheme.onSurfaceVariant
-    )
+internal fun FeatureSwitchCard(
+    title: String,
+    checked: Boolean,
+    enabled: Boolean,
+    summary: String = "",
+    modifier: Modifier = Modifier.fillMaxWidth(),
+    onChange: (Boolean) -> Unit
+) {
+    OutlinedCard(modifier = modifier) {
+        FeatureSwitchCardContent(title, checked, enabled, summary, onChange)
+    }
+}
+
+@Composable
+internal fun FeatureSwitchNavigationCard(
+    title: String,
+    checked: Boolean,
+    enabled: Boolean,
+    summary: String = "",
+    onNavigate: () -> Unit,
+    modifier: Modifier = Modifier.fillMaxWidth(),
+    onChange: (Boolean) -> Unit
+) {
+    OutlinedCard(onClick = onNavigate, modifier = modifier) {
+        FeatureSwitchCardContent(title, checked, enabled, summary, onChange, showNavigation = true)
+    }
+}
+
+@Composable
+private fun FeatureSwitchCardContent(
+    title: String,
+    checked: Boolean,
+    enabled: Boolean,
+    summary: String,
+    onChange: (Boolean) -> Unit,
+    showNavigation: Boolean = false
+) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            if (summary.isNotBlank()) {
+                Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        Switch(checked = checked, enabled = enabled, onCheckedChange = onChange)
+        if (showNavigation) {
+            Icon(
+                imageVector = Icons.Outlined.ChevronRight,
+                contentDescription = null,
+                modifier = Modifier.padding(start = 8.dp).size(20.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
 }
 
 @Composable
@@ -44,9 +94,6 @@ internal fun FeatureNavigationCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     OutlinedCard(onClick = onClick, modifier = modifier) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), content = content)
-            FeatureNavigationIndicator(Modifier.padding(end = 16.dp))
-        }
+        Column(Modifier.fillMaxWidth(), content = content)
     }
 }

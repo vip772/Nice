@@ -8,41 +8,40 @@ def check_text_group():
     page = (ROOT / 'app/src/main/java/com/nice/mm/ui/TextColorPage.kt').read_text()
     before, branches = page.split('if (!messagePage) {', 1)
     group, detail = branches.split('} else {', 1)
-    switch = 'PaymentSwitchRow(S.TITLE'
+    switch = 'FeatureSwitchNavigationCard('
     assert switch not in before, 'Message switch must not be rendered before both branches'
-    assert group.count(switch) == 1, 'Group must contain exactly one message text colour switch'
-    assert detail.count(switch) == 1, 'Message detail must retain its own switch'
-    assert group.count('PaymentSwitchRow(H.TITLE') == 1
-    assert group.count('PaymentSwitchRow(com.nice.mm.core.feature.MessageBubbleSettings.TITLE') == 1
-    assert group.index('MessageBubbleSettings.ROUTE') < group.index(switch) < group.index('navigate(S.ROUTE)')
-    assert group.index('navigate(S.ROUTE)') < group.index('PaymentSwitchRow(H.TITLE') < group.index('navigate(H.ROUTE)')
+    assert group.count(switch) == 3, 'Group must contain bubble, message and home activation/navigation cards'
+    assert detail.count('FeatureSwitchCard(S.TITLE') == 1, 'Message detail must retain its standalone switch card'
+    bubble = group.index('title = com.nice.mm.core.feature.MessageBubbleSettings.TITLE')
+    bubble_route = group.index('onNavigate = { navigate(com.nice.mm.core.feature.MessageBubbleSettings.ROUTE) }')
+    message = group.index('title = S.TITLE')
+    message_route = group.index('onNavigate = { navigate(S.ROUTE) }')
+    home = group.index('title = H.TITLE')
+    home_route = group.index('onNavigate = { navigate(H.ROUTE) }')
+    assert bubble < bubble_route < message < message_route < home < home_route
     print('PASS single independent bubble/message/home switch with matching settings route; detail switch retained')
 
 
 def check_floating_rows():
     page = (ROOT / 'app/src/main/java/com/nice/mm/ui/FloatingExtensionPage.kt').read_text()
     row = page.split('fun FloatingFeatureRow(', 1)[1].split('@Composable', 1)[0]
-    assert 'heightIn(min = 52.dp)' in row, 'Floating row must use compact 52dp minimum, not an 80dp padded switch'
-    assert '.padding(horizontal = 16.dp)' in row and 'Modifier.padding(16.dp)' not in row
-    assert 'OutlinedCard(onClick = openSettings' in row, 'Card must still open its settings'
-    assert 'onCheckedChange = { model.update(enabledKey, it) }' in row
+    assert 'FeatureSwitchNavigationCard(' in row, 'Outlined switch card must still open its settings'
+    assert 'onNavigate = openSettings' in row and 'model.update(enabledKey, it)' in row
+    assert page.count('FeatureSwitchNavigationCard(') == 1
     assert page.count('FloatingFeatureRow(model, ') == 4
     assert 'navigate(Statistics.ROUTE)' in page and '"group-statistics" ->' in page
-    print('PASS all four compact floating rows retain independent switches and settings navigation')
+    print('PASS all four floating activation cards retain separate switches and settings navigation')
 
 
 def check_avatar_row():
     page = (ROOT / 'app/src/main/java/com/nice/mm/ui/CustomAvatarPage.kt').read_text()
     group = page.split('if (route == S.GROUP_ROUTE) {', 1)[1].split('return', 1)[0]
-    assert 'heightIn(min = 52.dp)' in group, 'Avatar entry must match the compact sibling feature rows'
-    assert '.padding(horizontal = 16.dp)' in group and 'Modifier.padding(16.dp)' not in group
-    assert 'OutlinedCard(onClick = { navigate(S.ROUTE) }' in group
-    assert 'checked = model.value(S.ENABLED)' in group
-    assert 'onCheckedChange = { model.update(S.ENABLED, it) }' in group
-    assert group.count('heightIn(min = 52.dp)') == 2, 'Both avatar entries must keep the compact sibling size'
+    assert group.count('FeatureSwitchNavigationCard(') == 2, 'Both avatar activation cards must retain navigation affordances'
+    assert 'checked = model.value(S.ENABLED)' in group and 'model.update(S.ENABLED, it)' in group
+    assert 'onNavigate = { navigate(S.ROUTE) }' in group
     assert 'navigate(com.nice.mm.core.feature.RoundAvatarSettings.ROUTE)' in group
     assert 'model.update(com.nice.mm.core.feature.RoundAvatarSettings.ENABLED, it)' in group
-    print('PASS both compact 52dp avatar entries retain independent switches and settings navigation')
+    print('PASS both avatar activation cards retain independent switches and settings navigation')
 
 
 def check_mention_recall_rows():
@@ -50,7 +49,8 @@ def check_mention_recall_rows():
     for filename, prefix, count in (('MentionExtensionPage.kt', 'Mention', 7), ('AntiRecallPage.kt', 'Recall', 4)):
         page = (ui / filename).read_text()
         assert 'Arrangement.spacedBy(8.dp)' in page
-        assert page.count(prefix + 'Switch(model, Settings.') == count
+        assert page.count(prefix + 'Switch(model, Settings.') == count - 1
+        assert 'FeatureSwitchCard(' in page and 'model.update(Settings.ENABLED, it)' in page
         assert 'MonitorSwitchRow(title, model.value(key), !model.busy)' in page
         assert 'OutlinedCard' not in page and 'padding(16.dp)' not in page
     from check_settings_editor_visibility import block
@@ -78,8 +78,23 @@ def check_mention_recall_rows():
     print('PASS mention/recall 52dp shared switches, compact colour actions, 8dp spacing and unified position choice; '
           'default colour entry and colour dialog retained (source contracts, not pixels)')
 
+
+def check_card_interactions():
+    ui = ROOT / 'app/src/main/java/com/nice/mm/ui'
+    components = (ui / 'Components.kt').read_text()
+    regular = components.split('internal fun FeatureSwitchCard(', 1)[1].split('@Composable', 1)[0]
+    navigable = components.split('internal fun FeatureSwitchNavigationCard(', 1)[1].split('@Composable', 1)[0]
+    plain_nav = components.split('internal fun FeatureNavigationCard(', 1)[1]
+    assert 'OutlinedCard(modifier = modifier)' in regular and 'onChange: (Boolean) -> Unit' in regular
+    assert 'OutlinedCard(onClick = onNavigate' in navigable and 'showNavigation = true' in navigable
+    assert 'FeatureNavigationIndicator' not in plain_nav
+    assert 'FeatureNavigationIndicator' not in (ui / 'FeaturesPage.kt').read_text()
+    assert 'FeatureNavigationIndicator' not in (ui / 'EnabledFeaturesPage.kt').read_text()
+    print('PASS switch-only cards toggle; navigable switch cards route separately; pure navigation lists omit arrows')
+
 if __name__ == '__main__':
     check_text_group()
     check_floating_rows()
     check_avatar_row()
     check_mention_recall_rows()
+    check_card_interactions()

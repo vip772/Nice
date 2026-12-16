@@ -9,10 +9,12 @@ import com.nice.mm.core.feature.HomeCapsuleSettings as S
 @Composable
 internal fun HomeCapsulePage(model: SettingsModel) {
     Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)
-    MonitorSection("功能设置") {
-        MonitorSwitchRow(S.TITLE, model.value(S.ENABLED), !model.busy) {
-            model.update(S.ENABLED, it)
-        }
+    FeatureSwitchCard(
+        title = S.TITLE,
+        checked = model.value(S.ENABLED),
+        enabled = !model.busy,
+    ) {
+        model.update(S.ENABLED, it)
     }
     if (model.value(S.ENABLED)) {
         MonitorSection("外观调节") {

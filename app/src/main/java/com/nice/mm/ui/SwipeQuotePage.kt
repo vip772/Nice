@@ -10,10 +10,10 @@ import com.nice.mm.core.feature.SwipeQuoteSettings as S
 @Composable
 internal fun SwipeQuotePage(model: SettingsModel) {
     Text("快捷引用复读", style = MaterialTheme.typography.headlineSmall)
-    PaymentSwitchRow("左划引用", model.value(S.QUOTE_ENABLED), !model.busy) {
+    FeatureSwitchCard("左划引用", model.value(S.QUOTE_ENABLED), !model.busy) {
         model.update(S.QUOTE_ENABLED, it)
     }
-    PaymentSwitchRow("右划复读", model.value(S.REPEAT_ENABLED), !model.busy) {
+    FeatureSwitchCard("右划复读", model.value(S.REPEAT_ENABLED), !model.busy) {
         model.update(S.REPEAT_ENABLED, it)
     }
 }

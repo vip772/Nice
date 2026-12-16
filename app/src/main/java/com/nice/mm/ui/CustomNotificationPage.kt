@@ -339,7 +339,11 @@ internal fun CustomNotificationPage(
 private fun NotificationMain(model: SettingsModel, rules: List<Rule>, navigate: (String) -> Unit, modifier: Modifier) {
     Page(modifier) {
         Text(NOTIFICATION_TITLE, style = MaterialTheme.typography.headlineSmall)
-        PaymentSwitchRow("启用自定义通知", model.value(S.ENABLED), !model.busy) {
+        FeatureSwitchCard(
+            title = "启用自定义通知",
+            checked = model.value(S.ENABLED),
+            enabled = !model.busy,
+        ) {
             model.updateAll(mapOf(S.ENABLED to it))
         }
         listOf(Triple("private", "默认私聊通知", S.DEFAULT_PRIVATE),

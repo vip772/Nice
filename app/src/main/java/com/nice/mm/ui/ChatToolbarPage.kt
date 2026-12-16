@@ -127,15 +127,14 @@ internal fun ChatToolbarPage(
                         )
                     }
                     else -> {
-                        MonitorSection("聊天输入区") {
-                            MonitorSwitchRow(
-                                title = S.TITLE,
-                                checked = enabled,
-                                enabled = !model.busy,
-                                summary = "在输入框上方显示当前会话可用的微信工具",
-                            ) { enabled = it }
-                            if (enabled) {
-                                HorizontalDivider()
+                        FeatureSwitchCard(
+                            title = S.TITLE,
+                            checked = enabled,
+                            enabled = !model.busy,
+                            summary = "在输入框上方显示当前会话可用的微信工具",
+                        ) { enabled = it }
+                        if (enabled) {
+                            MonitorSection("聊天输入区") {
                                 val modes = listOf(S.DISPLAY_BOTH, S.DISPLAY_ICON, S.DISPLAY_TEXT)
                                 PaymentChoiceRow(
                                     title = "显示方式",

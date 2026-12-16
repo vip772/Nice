@@ -35,6 +35,6 @@ page = (ROOT / 'app/src/main/java/com/nice/mm/ui/RedPacketDetailsPage.kt').read_
 assert 'navigate(com.nice.mm.core.feature.RedPacketDetailsSettings.ROUTE)' in screens
 assert 'RedPacketDetailsPage(model)' in screens
 assert 'featureRoute == com.nice.mm.core.feature.RedPacketDetailsSettings.ROUTE -> Categories.TRANSFER.route' in app
-assert 'PaymentSwitchRow(S.TITLE, model.value(S.ENABLED), !model.busy)' in page
+assert 'FeatureSwitchCard(S.TITLE, model.value(S.ENABLED), !model.busy)' in page
 assert 'MaterialTheme.typography' in page
 print('PASS Nice shared switch/category/search definition/back route contracts; native rendering not tested')

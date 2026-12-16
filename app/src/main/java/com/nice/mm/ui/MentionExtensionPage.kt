@@ -15,7 +15,9 @@ import com.nice.mm.core.feature.MentionExtensionSettings as Settings
 internal fun MentionExtensionPage(model: SettingsModel) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("艾特扩展", style = MaterialTheme.typography.headlineSmall)
-        MentionSwitch(model, Settings.ENABLED, "启用艾特扩展")
+        FeatureSwitchCard("启用艾特扩展", model.value(Settings.ENABLED), !model.busy) {
+            model.update(Settings.ENABLED, it)
+        }
         if (!model.value(Settings.ENABLED)) {
             if (model.message.isNotEmpty()) Text(model.message, style = MaterialTheme.typography.bodyMedium)
             return@Column

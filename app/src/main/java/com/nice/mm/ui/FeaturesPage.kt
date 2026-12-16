@@ -96,7 +96,6 @@ internal fun FeaturesPage(model: com.nice.mm.SettingsModel, enabledCount: Int, r
                 OutlinedButton(onClick = { navigate(feature.route()) }, modifier = Modifier.fillMaxWidth()) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(feature.title(), modifier = Modifier.weight(1f), textAlign = TextAlign.Start)
-                        FeatureNavigationIndicator(Modifier.padding(start = 8.dp))
                     }
                 }
             }
@@ -114,7 +113,6 @@ internal fun FeaturesPage(model: com.nice.mm.SettingsModel, enabledCount: Int, r
                     "总功能（${com.nice.mm.core.feature.FeatureCatalog.all().size}） · 已开启（$enabledCount）",
                     modifier = Modifier.weight(1f), textAlign = TextAlign.Center
                 )
-                FeatureNavigationIndicator(Modifier.padding(start = 8.dp))
             }
         }
         LazyVerticalGrid(
@@ -134,7 +132,6 @@ internal fun FeaturesPage(model: com.nice.mm.SettingsModel, enabledCount: Int, r
                             "${category.title}（${com.nice.mm.core.feature.FeatureCatalog.count(category.catalogCategory)}）",
                             modifier = Modifier.weight(1f), textAlign = TextAlign.Center
                         )
-                        FeatureNavigationIndicator(Modifier.padding(start = 4.dp).size(16.dp))
                     }
                 }
             }

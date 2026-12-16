@@ -10,10 +10,18 @@ import com.nice.mm.core.feature.QuickSettingsSettings as Q
 @Composable
 internal fun QuickTerminatePage(model: SettingsModel) {
     Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)
-    PaymentSwitchRow(S.TITLE, model.value(S.ENABLED), !model.busy) {
+    FeatureSwitchCard(
+        title = S.TITLE,
+        checked = model.value(S.ENABLED),
+        enabled = !model.busy,
+    ) {
         model.update(S.ENABLED, it)
     }
-    PaymentSwitchRow(Q.TITLE, model.value(Q.ENABLED), !model.busy) {
+    FeatureSwitchCard(
+        title = Q.TITLE,
+        checked = model.value(Q.ENABLED),
+        enabled = !model.busy,
+    ) {
         model.update(Q.ENABLED, it)
     }
 }

@@ -43,7 +43,7 @@ internal fun MessageMenuGridPage(model: SettingsModel, route: String, navigate: 
         else -> {
             val enabled = model.value(S.ENABLED)
             Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)
-            PaymentSwitchRow(S.TITLE, enabled, !model.busy) {
+            FeatureSwitchCard(S.TITLE, enabled, !model.busy) {
                 model.update(S.ENABLED, it)
             }
             if (enabled) {

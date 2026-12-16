@@ -11,6 +11,10 @@ import com.nice.mm.core.feature.FakeScanCameraSettings as S
 internal fun FakeScanCameraPage(model: SettingsModel) {
     Column(Modifier.fillMaxWidth()) {
         Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)
-        PaymentSwitchRow(S.TITLE, model.value(S.ENABLED), !model.busy) { model.update(S.ENABLED, it) }
+        FeatureSwitchCard(
+            title = S.TITLE,
+            checked = model.value(S.ENABLED),
+            enabled = !model.busy,
+        ) { model.update(S.ENABLED, it) }
     }
 }

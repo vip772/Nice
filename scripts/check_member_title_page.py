@@ -107,7 +107,10 @@ def callbacks(sources):
     require(result["DRAFTS"].count(" by ") == 0 and result["DRAFTS"].count("var ") == 11,
             "eleven draft fields must initialize from the actual saved-value remember keys")
     for setting in ("ENABLED", "SHOW_MEMBER"):
-        pattern = r'PaymentSwitchRow\("[^"\n]+", model.value\(S\.' + setting + r'\), !model.busy\) \{\s*(model.update\(S\.' + setting + r', it\))\s*\}'
+        if setting == "ENABLED":
+            pattern = r'FeatureSwitchCard\([\s\S]*?model\.value\(S\.ENABLED\)[\s\S]*?\)\s*\{\s*(model\.update\(S\.ENABLED, it\))'
+        else:
+            pattern = r'PaymentSwitchRow\("[^"\n]+", model.value\(S\.SHOW_MEMBER\), !model.busy\) \{\s*(model.update\(S\.SHOW_MEMBER, it\))\s*\}'
         result[setting] = witness(page, pattern, f"{setting} uses its actual enabled gate and direct setting callback").group(1)
     for role in ("owner", "admin", "member"):
         result[role.upper() + "_EDIT"] = witness(page, r'TitleDraftField\("[^"\n]+", ' + role

@@ -3,9 +3,7 @@ package com.nice.mm.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -20,27 +18,29 @@ internal fun TextColorPage(model: SettingsModel, messagePage: Boolean, navigate:
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(if (messagePage) S.TITLE else S.GROUP_TITLE, style = MaterialTheme.typography.headlineSmall)
         if (!messagePage) {
-            PaymentSwitchRow(com.nice.mm.core.feature.MessageBubbleSettings.TITLE,
-                model.value(com.nice.mm.core.feature.MessageBubbleSettings.ENABLED), !model.busy) {
-                model.update(com.nice.mm.core.feature.MessageBubbleSettings.ENABLED, it)
-            }
-            OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.MessageBubbleSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
-                Text("消息气泡设置", Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
-            }
-            PaymentSwitchRow(S.TITLE, model.value(S.ENABLED), !model.busy) {
-                model.update(S.ENABLED, it)
-            }
-            OutlinedCard(onClick = { navigate(S.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
-                Text("消息文本颜色设置", Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
-            }
-            PaymentSwitchRow(H.TITLE, model.value(H.ENABLED), !model.busy) {
-                model.update(H.ENABLED, it)
-            }
-            OutlinedCard(onClick = { navigate(H.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
-                Text("首页文字颜色设置", Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
-            }
+            FeatureSwitchNavigationCard(
+                title = com.nice.mm.core.feature.MessageBubbleSettings.TITLE,
+                checked = model.value(com.nice.mm.core.feature.MessageBubbleSettings.ENABLED),
+                enabled = !model.busy,
+                summary = "消息气泡设置",
+                onNavigate = { navigate(com.nice.mm.core.feature.MessageBubbleSettings.ROUTE) },
+            ) { model.update(com.nice.mm.core.feature.MessageBubbleSettings.ENABLED, it) }
+            FeatureSwitchNavigationCard(
+                title = S.TITLE,
+                checked = model.value(S.ENABLED),
+                enabled = !model.busy,
+                summary = "消息文本颜色设置",
+                onNavigate = { navigate(S.ROUTE) },
+            ) { model.update(S.ENABLED, it) }
+            FeatureSwitchNavigationCard(
+                title = H.TITLE,
+                checked = model.value(H.ENABLED),
+                enabled = !model.busy,
+                summary = "首页文字颜色设置",
+                onNavigate = { navigate(H.ROUTE) },
+            ) { model.update(H.ENABLED, it) }
         } else {
-            PaymentSwitchRow(S.TITLE, model.value(S.ENABLED), !model.busy) { model.update(S.ENABLED, it) }
+            FeatureSwitchCard(S.TITLE, model.value(S.ENABLED), !model.busy) { model.update(S.ENABLED, it) }
             Text("分别设置自己与对方消息在浅色、深色模式下的颜色，支持单色和水平双色渐变。",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             listOf(S.LEFT_LIGHT to "左侧浅色", S.RIGHT_LIGHT to "右侧浅色",

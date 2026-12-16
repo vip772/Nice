@@ -15,7 +15,7 @@ internal fun RoundAvatarPage(model: SettingsModel) {
     val saved = model.value(S.RADIUS_PERCENT)
     var percent by remember(saved) { mutableFloatStateOf(saved.toFloat()) }
     Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)
-    PaymentSwitchRow("启用圆形头像", model.value(S.ENABLED), !model.busy) { model.update(S.ENABLED, it) }
+    FeatureSwitchCard("启用圆形头像", model.value(S.ENABLED), !model.busy) { model.update(S.ENABLED, it) }
     Text("统一应用到微信界面和通知头像", style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (model.value(S.ENABLED)) {

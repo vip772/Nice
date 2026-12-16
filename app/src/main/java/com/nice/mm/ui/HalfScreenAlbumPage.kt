@@ -13,6 +13,6 @@ import com.nice.mm.core.feature.HalfScreenAlbumSettings as S
 internal fun HalfScreenAlbumPage(model: SettingsModel) {
     Column(Modifier.fillMaxWidth()) {
         Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)
-        PaymentSwitchRow(S.TITLE, model.value(S.ENABLED), !model.busy) { model.update(S.ENABLED, it) }
+        FeatureSwitchCard(S.TITLE, model.value(S.ENABLED), !model.busy) { model.update(S.ENABLED, it) }
     }
 }

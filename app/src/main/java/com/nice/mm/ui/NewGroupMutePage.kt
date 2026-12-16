@@ -20,7 +20,11 @@ internal fun NewGroupMutePage(model: SettingsModel) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)
-        PaymentSwitchRow(S.TITLE, model.value(S.ENABLED), !model.busy) {
+        FeatureSwitchCard(
+            title = S.TITLE,
+            checked = model.value(S.ENABLED),
+            enabled = !model.busy,
+        ) {
             model.update(S.ENABLED, it)
         }
     }

@@ -28,11 +28,11 @@ def check():
     assert 'val enabled = model.value(S.ENABLED)' in time
     assert 'val editingFormat = formatPage && enabled' in time
     switch = block(time, 'if (!editingFormat)')
-    assert 'PaymentSwitchRow(S.TITLE, enabled, !model.busy)' in switch
+    assert 'FeatureSwitchCard(S.TITLE, enabled, !model.busy)' in switch
     assert 'model.update(S.ENABLED, it)' in switch
     assert time.count('S.ENABLED') == 2 and 'model.updateAll' not in time
     stop = time.index('if (!enabled) return@Column')
-    assert time.index('PaymentSwitchRow(') < stop
+    assert time.index('FeatureSwitchCard(') < stop
     for editor in ('PaymentChoiceRow(', 'OutlinedTextField(', 'OutlinedCard(', 'Text("调整聊天记录'):
         assert stop < time.index(editor), editor
     mode = block(time, 'PaymentChoiceRow(')
@@ -53,7 +53,7 @@ def check():
         for editor in editors:
             assert main.count(editor) == 1 and visible.count(editor) == 1, editor
     assert 'PaymentSwitchRow' not in notice + send
-    assert main.count('PaymentSwitchRow(') == 2
+    assert main.count('FeatureSwitchCard(') == 2
     for key in ('NOTICE_ENABLE', 'SEND_ENABLE'):
         assert f'model.update(S.{key}, it)' in main
     assert 'S.SEND_ENABLE' not in notice and 'S.NOTICE_ENABLE' not in send
@@ -93,7 +93,12 @@ def check_mention_recall():
             assert 'TextMentionSettings.ENABLED' not in page
         else:
             gate = page.index('if (!model.value(Settings.ENABLED)) return@Column')
-        assert page.index(prefix + 'Switch(model, Settings.ENABLED,') < gate
+        if prefix == 'Mention':
+            assert page.index('FeatureSwitchCard(') < gate
+            assert 'model.update(Settings.ENABLED, it)' in page[:gate]
+        else:
+            assert page.index('FeatureSwitchCard(') < gate
+            assert 'model.update(Settings.ENABLED, it)' in page[:gate]
         for child in children:
             assert page.count(prefix + 'Switch(model, Settings.' + child + ',') == 1
             assert gate < page.index(prefix + 'Switch(model, Settings.' + child + ',')

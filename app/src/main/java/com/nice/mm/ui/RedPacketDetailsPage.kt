@@ -17,6 +17,10 @@ import com.nice.mm.core.feature.RedPacketDetailsSettings as S
 internal fun RedPacketDetailsPage(model: SettingsModel) {
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)
-        PaymentSwitchRow(S.TITLE, model.value(S.ENABLED), !model.busy) { model.update(S.ENABLED, it) }
+        FeatureSwitchCard(
+            title = S.TITLE,
+            checked = model.value(S.ENABLED),
+            enabled = !model.busy,
+        ) { model.update(S.ENABLED, it) }
     }
 }

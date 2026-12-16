@@ -47,7 +47,7 @@ internal fun ProfileExtensionPage(
 
 @Composable
 private fun ProfileSwitch(model: SettingsModel, title: String, key: SettingKey<Boolean>) {
-    PaymentSwitchRow(title, model.value(key), !model.busy) { model.update(key, it) }
+    FeatureSwitchCard(title, model.value(key), !model.busy) { model.update(key, it) }
 }
 
 @Composable

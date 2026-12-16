@@ -48,7 +48,7 @@ internal object VoiceExtensionNavigation {
 internal fun VoiceExtensionPage(model: SettingsModel, navigate: (String) -> Unit) {
     Text(VoiceExtensionNavigation.TITLE, style = MaterialTheme.typography.headlineSmall)
     val converting = model.value(VoiceToTextSettings.ENABLED)
-    PaymentSwitchRow(VoiceToTextSettings.TITLE, converting, !model.busy) {
+    FeatureSwitchCard(VoiceToTextSettings.TITLE, converting, !model.busy) {
         model.update(VoiceToTextSettings.ENABLED, it)
     }
     if (converting) {
@@ -58,10 +58,10 @@ internal fun VoiceExtensionPage(model: SettingsModel, navigate: (String) -> Unit
     }
     val preview = model.value(VoicePreviewSettings.ENABLED)
     val takeover = model.value(VoicePlaybackTakeoverSettings.ENABLED)
-    PaymentSwitchRow(VoicePreviewSettings.TITLE, preview, !model.busy) {
+    FeatureSwitchCard(VoicePreviewSettings.TITLE, preview, !model.busy) {
         model.update(VoicePreviewSettings.ENABLED, it)
     }
-    PaymentSwitchRow(VoicePlaybackTakeoverSettings.TITLE, takeover, !model.busy) {
+    FeatureSwitchCard(VoicePlaybackTakeoverSettings.TITLE, takeover, !model.busy) {
         model.update(VoicePlaybackTakeoverSettings.ENABLED, it)
     }
     if (preview || takeover) {
@@ -75,7 +75,7 @@ internal fun VoiceExtensionPage(model: SettingsModel, navigate: (String) -> Unit
             color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     val faking = model.value(FakeVoiceDurationSettings.ENABLED)
-    PaymentSwitchRow(FakeVoiceDurationSettings.TITLE, faking, !model.busy) {
+    FeatureSwitchCard(FakeVoiceDurationSettings.TITLE, faking, !model.busy) {
         model.update(FakeVoiceDurationSettings.ENABLED, it)
     }
     if (faking) {
@@ -90,10 +90,10 @@ internal fun VoiceExtensionPage(model: SettingsModel, navigate: (String) -> Unit
             supportingText = { Text("1～60") },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
     }
-    PaymentSwitchRow(MultiVoiceForwardSettings.TITLE, model.value(MultiVoiceForwardSettings.ENABLED), !model.busy) {
+    FeatureSwitchCard(MultiVoiceForwardSettings.TITLE, model.value(MultiVoiceForwardSettings.ENABLED), !model.busy) {
         model.update(MultiVoiceForwardSettings.ENABLED, it)
     }
-    PaymentSwitchRow(MultiVoiceMergeSettings.TITLE, model.value(MultiVoiceMergeSettings.ENABLED), !model.busy) {
+    FeatureSwitchCard(MultiVoiceMergeSettings.TITLE, model.value(MultiVoiceMergeSettings.ENABLED), !model.busy) {
         model.update(MultiVoiceMergeSettings.ENABLED, it)
     }
 }

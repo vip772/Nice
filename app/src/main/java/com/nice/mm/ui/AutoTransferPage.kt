@@ -59,7 +59,11 @@ internal fun AutoTransferPage(model: SettingsModel, section: String, navigate: (
     DisposableEffect(model) { model.loadTransferAccounts(); onDispose { model.cancelTransferAccounts() } }
     Text(if (section.isEmpty()) "自动收款" else sections[section] ?: "收款规则", style = MaterialTheme.typography.headlineSmall)
     if (section.isEmpty()) {
-        PaymentSwitchRow("自动收款", model.value(AutoTransferSettings.ENABLED), !model.busy) {
+        FeatureSwitchCard(
+            title = "自动收款",
+            checked = model.value(AutoTransferSettings.ENABLED),
+            enabled = !model.busy,
+        ) {
             model.saveTransferSettings(mapOf("transfer_auto_enable" to it))
         }
         sections.forEach { (id, label) ->

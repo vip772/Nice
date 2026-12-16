@@ -28,7 +28,7 @@ media = (ui / 'AutomaticExtensionPage.kt').read_text()
 assert 'AlertDialog' not in media and 'PaymentChoiceRow("缓存类型"' in media
 assert not (ui / 'MediaFeaturePage.kt').exists()
 settings_page = media.split('internal fun AutomaticExtensionPage(', 1)[1].split('private fun AutoCacheOptions(', 1)[0]
-assert re.findall(r'PaymentSwitchRow\("([^\"]+)", model.value\((Auto\w+Settings)\.ENABLED\)', settings_page) == [
+assert re.findall(r'FeatureSwitchCard\("([^\"]+)", model.value\((Auto\w+Settings)\.ENABLED\)', settings_page) == [
     ('自动缓存', 'AutoCacheSettings'), ('自动查看原图', 'AutoViewOriginalSettings'),
     ('自动勾选原图', 'AutoOriginalImageSettings'), ('自动勾选合并', 'AutoMergeSettings')]
 for setting in ('AutoCacheSettings', 'AutoViewOriginalSettings', 'AutoOriginalImageSettings', 'AutoMergeSettings'):

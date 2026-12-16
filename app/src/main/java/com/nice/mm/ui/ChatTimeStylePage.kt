@@ -14,7 +14,7 @@ internal fun ChatTimeStylePage(model: SettingsModel, formatPage: Boolean, naviga
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(if (editingFormat) "时间格式" else S.TITLE, style = MaterialTheme.typography.headlineSmall)
         if (!editingFormat) {
-            PaymentSwitchRow(S.TITLE, enabled, !model.busy) { model.update(S.ENABLED, it) }
+            FeatureSwitchCard(S.TITLE, enabled, !model.busy) { model.update(S.ENABLED, it) }
         }
         if (!enabled) return@Column
         val mode = model.value(S.MODE)

@@ -2,7 +2,6 @@ package com.nice.mm.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,13 +44,12 @@ private enum class Restriction(
 internal fun RemoveRestrictionsPage(model: SettingsModel) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(RemoveRestrictionsSettings.TITLE, style = MaterialTheme.typography.headlineSmall)
-        Restriction.entries.forEachIndexed { index, entry ->
-            if (index > 0) HorizontalDivider()
-            MonitorSwitchRow(
-                entry.title,
-                model.value(entry.setting),
-                !model.busy,
-                entry.detail,
+        Restriction.entries.forEach { entry ->
+            FeatureSwitchCard(
+                title = entry.title,
+                checked = model.value(entry.setting),
+                enabled = !model.busy,
+                summary = entry.detail,
             ) { model.update(entry.setting, it) }
         }
     }
@@ -66,13 +64,8 @@ private fun ChatUtilitySetting(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(title, style = MaterialTheme.typography.headlineSmall)
-        PaymentSwitchRow(switchTitle, model.value(setting), !model.busy) {
+        FeatureSwitchCard(switchTitle, model.value(setting), !model.busy, summary = detail) {
             model.update(setting, it)
         }
-        Text(
-            detail,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }

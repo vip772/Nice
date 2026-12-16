@@ -35,7 +35,7 @@ internal fun MonetPage(model: SettingsModel) {
     var resetOpen by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(MonetSettings.TITLE, style = MaterialTheme.typography.headlineSmall)
-        PaymentSwitchRow("启用莫奈取色", model.value(MonetSettings.ENABLED), !model.busy) {
+        FeatureSwitchCard("启用莫奈取色", model.value(MonetSettings.ENABLED), !model.busy) {
             model.update(MonetSettings.ENABLED, it)
         }
         Text("仅为已适配的微信原生控件应用主题色。头像、图片、视频和表情保留原色；同色图标的不同业务含义可能无法区分。",

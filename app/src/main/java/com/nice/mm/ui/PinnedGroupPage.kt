@@ -137,7 +137,13 @@ internal fun PinnedGroupPage(model: SettingsModel, section: String, navigate: (S
         )
     }
     Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)
-    PaymentSwitchRow("启用置顶分组", model.value(S.ENABLED), !model.busy) { model.update(S.ENABLED, it) }
+    FeatureSwitchNavigationCard(
+        title = "启用置顶分组",
+        checked = model.value(S.ENABLED),
+        enabled = !model.busy,
+        summary = "管理固定与自定义分组",
+        onNavigate = { if (!model.busy) navigate(PinnedGroupNavigation.manageRoute) },
+    ) { model.update(S.ENABLED, it) }
     PaymentChoiceRow("分组样式", model.value(S.STYLE), listOf("标准分组", "悬浮分组"), !model.busy) {
         model.update(S.STYLE, it)
     }
@@ -156,13 +162,6 @@ internal fun PinnedGroupPage(model: SettingsModel, section: String, navigate: (S
                 onValueChangeFinished = model::flushEdits,
             )
         }
-    }
-    OutlinedButton(
-        onClick = { navigate(PinnedGroupNavigation.manageRoute) },
-        enabled = !model.busy,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Text("管理分组")
     }
     Text(
         "五个固定分组，最多添加五个自定义分组；一屏显示六组，可左右滑动。长按微信首页分组拖动排序，松手保存。",

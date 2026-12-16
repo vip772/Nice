@@ -23,7 +23,7 @@ assert 'navigate(com.nice.mm.core.feature.NewGroupMuteSettings.ROUTE)' in screen
 assert 'NewGroupMutePage(model)' in screens
 parent = app.split('featureRoute == com.nice.mm.core.feature.NewGroupMuteSettings.ROUTE ||', 1)[1].split('->', 1)[1]
 assert parent.lstrip().startswith('Categories.GROUP.route')
-assert 'PaymentSwitchRow(S.TITLE, model.value(S.ENABLED), !model.busy)' in page
+assert 'FeatureSwitchCard(S.TITLE, model.value(S.ENABLED), !model.busy)' in page
 assert 'heightIn(min = 52.dp)' in screens
 print('PASS new group mute shared switch/page/category/back navigation source contracts', flush=True)
 classes, dependencies = load_sdk(args.sdk_classes)
