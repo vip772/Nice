@@ -1,0 +1,427 @@
+package com.nice.mm.runtime.host.quotexiaowei;
+
+import android.app.Application;
+import android.content.Intent;
+import android.os.Binder;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.ParcelFileDescriptor;
+import android.os.ResultReceiver;
+import com.nice.mm.core.feature.FeatureContext;
+import com.nice.mm.core.feature.FeatureInvocation;
+import com.nice.mm.core.feature.QuoteXiaoweiSettings;
+import com.nice.mm.core.lifecycle.ControlScheduler;
+import com.nice.mm.core.lifecycle.DeferredCleanup;
+import com.nice.mm.core.lifecycle.KeyedCallbacks;
+import com.nice.mm.core.lifecycle.ResourceBudget;
+import com.nice.mm.core.xiaowei.QuoteXiaoweiCommand;
+import com.nice.mm.core.xiaowei.QuoteXiaoweiOperation;
+import com.nice.mm.core.xiaowei.QuoteXiaoweiOperation.State;
+import com.nice.mm.runtime.config.QuoteXiaoweiProtocol;
+import com.nice.mm.runtime.config.ReceiverTransport;
+import com.nice.mm.runtime.host.HostEnvironment;
+import com.nice.mm.runtime.host.monet.MonetUiTheme;
+import com.nice.mm.runtime.platform.SingleFeatureNotice;
+import java.io.File;
+import java.io.IOException;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+
+/** One command, fixed account and talker, a Nice comparison page, and one manual image send. */
+public final class QuoteXiaoweiRuntime implements DeferredCleanup {
+    interface Bridge extends DeferredCleanup {
+        interface Listener {
+            default void originalReady() { }
+            void progress(String message);
+            void result(String path);
+            void error();
+        }
+        void start(String operation, QuoteSourceMedia.Input image, String prompt, Listener listener) throws Exception;
+        default void presentationChanged(boolean shown) { }
+    }
+    @FunctionalInterface interface BridgeFactory { Bridge open(BooleanSupplier current) throws Exception; }
+    interface Sender extends DeferredCleanup {
+        /** dispatch runs immediately before native entry. Completion also signals the end of file use. */
+        void send(String account, String talker, String operation, File image, BooleanSupplier current,
+                  Runnable dispatch, Consumer<Boolean> completion) throws Exception;
+    }
+    static final long STATE_BYTES = 256L * 1024;
+    private static final String ID = QuoteXiaoweiSettings.ID;
+    private static final ResourceBudget GENERATIONS = new ResourceBudget(Map.of(ID, 1L));
+    private static final ResourceBudget MAIN = new ResourceBudget(Map.of(ID, 4L));
+    private static final ResourceBudget DISK = new ResourceBudget(Map.of(ID, QuoteXiaoweiProtocol.MAX_IMAGE_BYTES));
+    private final FeatureContext context;
+    private final Application application;
+    private final BridgeFactory bridges;
+    private final Sender sender;
+    private final SingleFeatureNotice notice;
+    private final AutoCloseable generation;
+    private final KeyedCallbacks main;
+    private final Binder session = new Binder();
+    private QuoteSourceMedia media;
+    private volatile QuoteXiaoweiOperation operation;
+    private volatile Bridge bridge;
+    private volatile ResultReceiver page;
+    private volatile boolean presented;
+    private long connection;
+    private long originalSent = -1, resultSent = -1;
+    private volatile File original, result;
+    private volatile long originalBytes, resultBytes;
+    private AutoCloseable disk;
+    private volatile String message = "正在准备引用图片";
+    private volatile boolean closed, cleaned;
+    private int workers;
+    private final AtomicBoolean cleanupRequested = new AtomicBoolean();
+    private boolean reported;
+    private final ResultReceiver commands = new ResultReceiver(null) {
+        @Override protected void onReceiveResult(int code, Bundle data) { receive(code, data); }
+    };
+
+    QuoteXiaoweiRuntime(FeatureContext context, Application application, BridgeFactory bridges, Sender sender) throws Exception {
+        this.context = context;
+        this.application = application;
+        this.bridges = bridges;
+        this.sender = sender;
+        generation = GENERATIONS.reserve(ID, 1);
+        Handler handler = new Handler(Looper.getMainLooper());
+        main = new KeyedCallbacks(new KeyedCallbacks.Dispatcher() {
+            public boolean enqueue(Runnable action, long delay) { return handler.postDelayed(action, delay); }
+            public void remove(Runnable action) { handler.removeCallbacks(action); }
+        }, MAIN, ID, 3, this::active, context::report);
+        notice = new SingleFeatureNotice(context, application, "引用问小薇暂不可用或已有操作，请先关闭当前弹窗后再试");
+    }
+
+    /** Profile and capability admission precede every native metadata lookup and hook. */
+    public static void install(FeatureContext context, Application application) throws Exception {
+        HostEnvironment.requireWorker();
+        context.requireHostCapability(com.nice.mm.core.host.HostCapability.QUOTE_XIAOWEI);
+        if (context.hostProfile() != com.nice.mm.core.host.HostProfile.V8080_3220)
+            throw new UnsupportedOperationException("Quote image profile unsupported");
+        QuoteImageSender sender = new QuoteImageSender(context, application);
+        QuoteXiaoweiRuntime runtime = new QuoteXiaoweiRuntime(context, application,
+                current -> new QuoteXiaoweiBridge(context, application, current, sender::cleanupComplete), sender);
+        runtime.install();
+    }
+
+    void install() throws Exception {
+        HostEnvironment.requireWorker();
+        context.own(this);
+        context.cache(this).put("runtime", this, STATE_BYTES);
+        media = new QuoteSourceMedia(context, application, this);
+        context.modify(media.quote, this::quote);
+    }
+
+    private boolean active() { return !closed && context.isActive(); }
+    private boolean current(QuoteXiaoweiOperation expected) {
+        return active() && operation == expected && expected.snapshot().state() != State.CLOSED && media.currentIdentity();
+    }
+    private void report(Throwable failure) {
+        synchronized (this) { if (reported) return; reported = true; }
+        context.reportCleanup(failure);
+    }
+
+    private Object quote(FeatureInvocation call) throws Throwable {
+        if (!(call.argument(0) instanceof String text) || !QuoteXiaoweiCommand.matches(text)) return call.proceed();
+        // A recognized command never falls back into ChatFooter.g's ordinary full-text send.
+        if (!active()) return true;
+        String prompt = QuoteXiaoweiCommand.prompt(text, QuoteXiaoweiProtocol.MAX_PROMPT_CHARS);
+        QuoteXiaoweiOperation.Source source = null;
+        try { if (prompt != null) source = media.capture(call.receiver()); }
+        catch (Exception | LinkageError failure) { report(failure); }
+        if (source == null || prompt == null) { notice.post(); return true; }
+        QuoteXiaoweiOperation next;
+        synchronized (this) {
+            if (operation != null || !active()) { notice.post(); return true; }
+            next = new QuoteXiaoweiOperation(UUID.randomUUID().toString(), media.account(), source, prompt);
+            operation = next;
+        }
+        call.argument(0, QuoteXiaoweiSettings.PLACEHOLDER);
+        Object consumed;
+        try { consumed = call.proceed(); }
+        catch (Throwable hostFailure) {
+            next.fail();
+            message = "引用发送结果未确认，请检查原会话";
+            show(next);
+            throw hostFailure;
+        }
+        if (!Boolean.TRUE.equals(consumed)) {
+            next.fail();
+            message = "引用图片已失效，请重新引用";
+            show(next);
+            return true;
+        }
+        show(next);
+        if (!submit(() -> prepare(next))) fail(next, "图片准备繁忙，请关闭弹窗后重试");
+        return true;
+    }
+
+    private void show(QuoteXiaoweiOperation expected) {
+        if (!main.post("open", 0, () -> {
+            if (!current(expected)) return;
+            try {
+                Intent intent = new Intent().setClassName("com.nice.mm", "com.nice.mm.QuoteXiaoweiActivity")
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        .putExtra(QuoteXiaoweiProtocol.EXTRA, ReceiverTransport.remote(commands))
+                        .putExtra(QuoteXiaoweiProtocol.VERSION_KEY, QuoteXiaoweiProtocol.VERSION)
+                        .putExtra(QuoteXiaoweiProtocol.OPERATION, expected.id());
+                Bundle extras = new Bundle();
+                extras.putBinder("com.nice.mm.HOST_SESSION", session);
+                intent.putExtras(extras);
+                MonetUiTheme.attach(intent);
+                application.startActivity(intent);
+            } catch (Exception | LinkageError failure) { report(failure); retire(); }
+        })) { report(new RejectedExecutionException("Quote page queue unavailable")); retire(); }
+    }
+
+    private void prepare(QuoteXiaoweiOperation expected) {
+        try {
+            if (!current(expected)) return;
+            media.requireCurrent();
+            disk = DISK.reserve(ID, QuoteXiaoweiProtocol.MAX_IMAGE_BYTES);
+            File folder = new File(application.getCacheDir(), "Nice_quote_xiaowei");
+            if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("Quote cache unavailable");
+            original = File.createTempFile("quote_", ".image", folder);
+            QuoteSourceMedia.Input input = media.prepare(expected.source(), original, () -> current(expected));
+            originalBytes = original.length();
+            if (!current(expected)) return;
+            bridge = bridges.open(() -> current(expected));
+            if (!current(expected)) { bridge.close(); return; }
+            if (!expected.processing()) return;
+            message = originalBytes > 0 ? "小薇正在处理图片" : "正在获取引用图片";
+            deliver(expected, true);
+            bridge.start(expected.id(), input, expected.prompt(), new Bridge.Listener() {
+                public void originalReady() {
+                    if (!current(expected)) { requestCleanupIfRetired(); return; }
+                    // The bridge calls this only after copying and validating on its admitted worker.
+                    try {
+                        media.requireCurrent();
+                        QuoteSourceMedia.validate(original);
+                        originalBytes = original.length();
+                        message = "小薇正在处理图片";
+                        deliver(expected, true);
+                    } catch (Exception | LinkageError failure) {
+                        report(failure); fail(expected, "引用原图不可用，请关闭弹窗后重试");
+                    }
+                }
+                public void progress(String ignored) {
+                    // Processing has one stable state; SDK progress does not enqueue UI refreshes.
+                    requestCleanupIfRetired();
+                }
+                public void result(String path) {
+                    if (!current(expected)) { requestCleanupIfRetired(); return; }
+                    if (!submit(() -> prepared(expected, path))) fail(expected, "结果准备繁忙，请关闭弹窗后重试");
+                }
+                public void error() {
+                    fail(expected, "小薇未能完成本次改图，请关闭弹窗后重试");
+                    requestCleanupIfRetired();
+                }
+            });
+            bridge.presentationChanged(presented);
+        } catch (Exception | LinkageError failure) {
+            report(failure);
+            fail(expected, "图片准备或小薇服务不可用，请关闭弹窗后重试");
+        }
+    }
+
+    private void prepared(QuoteXiaoweiOperation expected, String path) {
+        try {
+            if (!current(expected) || expected.snapshot().state() != State.PROCESSING
+                    || path == null || path.length() > 4096) return;
+            media.requireCurrent();
+            File image = new File(path);
+            QuoteSourceMedia.validate(image);
+            synchronized (this) {
+                if (!current(expected) || expected.snapshot().state() != State.PROCESSING) return;
+                result = image;
+                resultBytes = image.length();
+                if (!expected.ready()) return;
+            }
+            message = "改图已完成，确认对比后可发送到原会话";
+            deliver(expected, true);
+        } catch (Exception | LinkageError failure) { report(failure); fail(expected, "改图结果不可用，请关闭弹窗后重试"); }
+    }
+
+    private void receive(int code, Bundle data) {
+        QuoteXiaoweiOperation expected = operation;
+        if (data == null || expected == null) return;
+        try {
+            if (!expected.id().equals(data.getString(QuoteXiaoweiProtocol.OPERATION))) return;
+            if (code == QuoteXiaoweiProtocol.CLOSE) { retire(); return; }
+            if (!current(expected)) { retire(); return; }
+            if (data.getInt(QuoteXiaoweiProtocol.VERSION_KEY, 0) != QuoteXiaoweiProtocol.VERSION) return;
+            if (code == QuoteXiaoweiProtocol.CONNECT) {
+                Object receiver = data.getParcelable(QuoteXiaoweiProtocol.REPLY);
+                if (!(receiver instanceof ResultReceiver connected)) return;
+                synchronized (this) { page = connected; connection++; }
+                if (!submit(() -> deliver(expected, true))) fail(expected, "会话暂忙，请关闭弹窗后重试");
+            } else if (code == QuoteXiaoweiProtocol.PRESENTATION && page != null) {
+                presented = data.getInt(QuoteXiaoweiProtocol.VISIBLE, 0) == 1;
+                Bridge current = bridge;
+                if (current != null) current.presentationChanged(presented);
+            } else if (code == QuoteXiaoweiProtocol.SEND && result != null
+                    && expected.beginSend(expected.id(), data.getInt(QuoteXiaoweiProtocol.REVISION, -1), media.account())) {
+                message = "正在发送到原会话，请勿重复操作";
+                if (!submit(() -> send(expected))) fail(expected, "发送准备繁忙，请先检查原会话");
+            }
+        } catch (RuntimeException failure) { report(failure); }
+    }
+
+    private void send(QuoteXiaoweiOperation expected) {
+        try {
+            if (!current(expected)) return;
+            media.requireCurrent();
+            File image = result;
+            if (image == null) throw new IOException("Quote result unavailable");
+            QuoteSourceMedia.validate(image);
+            deliver(expected, false);
+            sender.send(expected.account(), expected.source().talker(), expected.id(), image,
+                    () -> current(expected) && expected.snapshot().state() == State.SENDING,
+                    () -> { if (!current(expected) || !expected.dispatch()) throw new RejectedExecutionException("Quote dispatch retired"); },
+                    accepted -> {
+                        if (current(expected)) {
+                            if (accepted && expected.sent()) message = "已交给微信，请在原会话确认发送状态";
+                            else { expected.fail(); message = "发送结果未确认，请在原会话检查，勿重复发送"; }
+                            deliver(expected, false);
+                        }
+                        requestCleanupIfRetired();
+                    });
+        } catch (Exception | LinkageError failure) {
+            report(failure);
+            fail(expected, expected.snapshot().attempted() ? "发送结果未确认，请在原会话检查，勿重复发送"
+                    : "发送前检查未通过，请关闭弹窗后重新引用");
+        }
+    }
+
+    private void fail(QuoteXiaoweiOperation expected, String text) {
+        if (!current(expected) || !expected.fail()) return;
+        message = text;
+        deliver(expected, false);
+    }
+
+    private void deliver(QuoteXiaoweiOperation expected, boolean includeMedia) {
+        ResultReceiver receiver;
+        boolean sourceMedia = false, resultMedia = false;
+        synchronized (this) {
+            receiver = page;
+            if (includeMedia && current(expected)) {
+                sourceMedia = originalBytes > 0 && originalSent != connection;
+                resultMedia = resultBytes > 0 && resultSent != connection;
+                if (sourceMedia) originalSent = connection;
+                if (resultMedia) resultSent = connection;
+            }
+        }
+        if (receiver == null || operation != expected) return;
+        var snapshot = expected.snapshot();
+        Bundle state = new Bundle();
+        state.putInt(QuoteXiaoweiProtocol.VERSION_KEY, QuoteXiaoweiProtocol.VERSION);
+        state.putString(QuoteXiaoweiProtocol.OPERATION, expected.id());
+        state.putInt(QuoteXiaoweiProtocol.REVISION, snapshot.revision());
+        state.putInt(QuoteXiaoweiProtocol.STATUS, snapshot.state().ordinal());
+        state.putString(QuoteXiaoweiProtocol.MESSAGE, message);
+        state.putString(QuoteXiaoweiProtocol.PROMPT, expected.prompt());
+        ParcelFileDescriptor source = null, output = null;
+        try {
+            if (includeMedia && current(expected)) {
+                HostEnvironment.requireWorker();
+                if (sourceMedia && original != null) {
+                    source = ParcelFileDescriptor.open(original, ParcelFileDescriptor.MODE_READ_ONLY);
+                    state.putParcelable(QuoteXiaoweiProtocol.ORIGINAL, source);
+                    state.putLong(QuoteXiaoweiProtocol.ORIGINAL_BYTES, originalBytes);
+                }
+                if (resultMedia && result != null) {
+                    output = ParcelFileDescriptor.open(result, ParcelFileDescriptor.MODE_READ_ONLY);
+                    state.putParcelable(QuoteXiaoweiProtocol.RESULT, output);
+                    state.putLong(QuoteXiaoweiProtocol.RESULT_BYTES, resultBytes);
+                }
+            }
+            receiver.send(QuoteXiaoweiProtocol.STATE, state);
+        } catch (Exception | LinkageError failure) { report(failure); }
+        finally {
+            try { if (source != null) source.close(); } catch (IOException failure) { report(failure); }
+            try { if (output != null) output.close(); } catch (IOException failure) { report(failure); }
+        }
+    }
+
+    private boolean submit(Runnable action) {
+        synchronized (this) {
+            if (!active() || workers >= 2) return false;
+            workers++;
+        }
+        try {
+            context.submit(action, () -> {
+                synchronized (QuoteXiaoweiRuntime.this) { workers--; }
+                requestCleanupIfRetired();
+            });
+            return true;
+        } catch (RuntimeException failure) {
+            synchronized (this) { workers--; }
+            report(failure);
+            requestCleanupIfRetired();
+            return false;
+        }
+    }
+
+    private void retire() {
+        close();
+        if (context.isActive()) context.requestReinstallation();
+    }
+
+    @Override public void close() {
+        QuoteXiaoweiOperation expected;
+        synchronized (this) { closed = true; expected = operation; }
+        if (expected != null && expected.close()) {
+            message = "本次引用问小薇已关闭";
+            deliver(expected, false);
+        }
+        synchronized (this) { page = null; }
+        main.close();
+        notice.close();
+        if (!ControlScheduler.isControlThread()) { requestCleanupIfRetired(); return; }
+        cleanupRequested.set(false);
+        // A native sender may still be reading the generated file after the page/feature closed.
+        try { sender.close(); } catch (Exception failure) { report(failure); }
+        completeCleanup();
+    }
+
+    private void closeBridgeIfUnused() {
+        Bridge current = bridge;
+        if (current != null && sender.cleanupComplete()) {
+            try { current.close(); } catch (Exception failure) { report(failure); }
+        }
+    }
+
+    private void requestCleanupIfRetired() {
+        if (!closed && media != null && !media.currentIdentity()) { retire(); return; }
+        if (closed && !cleaned && cleanupRequested.compareAndSet(false, true)) {
+            try { context.requestCleanup(); }
+            catch (RuntimeException failure) { cleanupRequested.set(false); report(failure); }
+        }
+    }
+
+    private void completeCleanup() {
+        synchronized (this) {
+            if (!closed || cleaned || workers != 0) return;
+        }
+        closeBridgeIfUnused();
+        Bridge current = bridge;
+        if (!sender.cleanupComplete() || current != null && !current.cleanupComplete()) return;
+        try {
+            File source = original;
+            if (source != null && source.exists() && !source.delete()) throw new IOException("Quote source cleanup failed");
+            original = null;
+            result = null; // The bridge owns and releases its generated file.
+            if (disk != null) { disk.close(); disk = null; }
+            generation.close();
+            cleaned = true;
+        } catch (Exception | LinkageError failure) { report(failure); }
+    }
+
+    @Override public boolean cleanupComplete() {
+        return cleaned && main.outstandingCount() == 0;
+    }
+}

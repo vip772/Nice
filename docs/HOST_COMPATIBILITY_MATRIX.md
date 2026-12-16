@@ -1,10 +1,10 @@
 # 宿主档案与能力兼容矩阵
 
-**主进程准入为微信 8.0.78（3180）66/66，8.0.80（3220）66/66，未知档案 0/66。** 这里按注册器允许尝试安装的功能 ID 计数。实际开启、成功安装和实机验收分别统计。3220 从双入口阶段的 32 项，经首批 47 项增至 66 项。
+**主进程准入为微信 8.0.78（3180）66/67，8.0.80（3220）67/67，未知档案 0/67。** 这里按注册器允许尝试安装的功能 ID 计数。实际开启、成功安装和实机验收分别统计。3220 从双入口阶段的 32 项，经首批 47 项增至 66 项；本轮增加仅适用于3220的「引用问小薇」。
 
-微信设置中的「Nice」是常规入口，不占功能 ID；首页「＋」菜单中的「Nice」是独立的 `quick_settings`，计入上述 66 项。两版都声明这两个入口所需的能力。入口可准入不代表每个设置页对应的业务都能运行。
+微信设置中的「Nice」是常规入口，不占功能 ID；首页「＋」菜单中的「Nice」是独立的 `quick_settings`，计入上述功能项。两版都声明这两个入口所需的能力。入口可准入不代表每个设置页对应的业务都能运行。
 
-本表对应 `dev2@b43f147b` 之后的工作树。第 1–4 节是当前状态，第 4.1 节为唯一逐 ID 表；第 5–6 节只保留历史证据。见[源码盘点](HOST_ADAPTATION_INVENTORY.md)、[双入口阶段](evidence/wechat-8080-20261214/REVIEW.md)和[本轮证据](evidence/wechat-8080-next/REVIEW.md)。
+本表对应 `main@c974f7cf` 之后的引用问小薇工作树。第 1–4 节是当前状态，第 4.1 节为唯一逐 ID 表；第 5–6 节只保留历史证据。见[源码盘点](HOST_ADAPTATION_INVENTORY.md)、[双入口阶段](evidence/wechat-8080-20261214/REVIEW.md)、[前阶段证据](evidence/wechat-8080-next/REVIEW.md)和[引用问小薇证据](evidence/quote-xiaowei-20261216/REVIEW.md)。
 
 ## 1. 状态和证据等级
 
@@ -26,9 +26,9 @@
 
 | 档案 | 具体构建条件 | 主进程能力数 | 主进程功能准入 / 阻止 |
 | --- | --- | ---: | ---: |
-| V8078_3180 | versionCode=3180；APK 280614450 B；ZIP 15937 项；17 个 DEX；选择器不另限 versionName | 69 | 66 / 0 |
-| V8080_3220 | versionCode=3220 且 versionName=8.0.80；APK 286320088 B；ZIP 15664 项；18 个 DEX | 68 | 66 / 0 |
-| UNKNOWN | 未登记包或构建、清单不符、多 split、加载器来源未核实，或运行时身份失效 | 0 | 0 / 66 |
+| V8078_3180 | versionCode=3180；APK 280614450 B；ZIP 15937 项；17 个 DEX；选择器不另限 versionName | 69 | 66 / 1 |
+| V8080_3220 | versionCode=3220 且 versionName=8.0.80；APK 286320088 B；ZIP 15664 项；18 个 DEX | 69 | 67 / 0 |
+| UNKNOWN | 未登记包或构建、清单不符、多 split、加载器来源未核实，或运行时身份失效 | 0 | 0 / 67 |
 
 ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`requireCurrent` 复验包、进程、版本、更新时间、文件路径/大小/mtime 及加载器与元素身份；缓存复用不重读 ZIP。同大小和 mtime 的原地替换、同一 DexFile 内重定义、任意补丁组合及真实 ART 隐藏接口行为不在此证明范围。`RuntimeServices.hostEnvironment()` 在身份缺失或失效时返回 UNKNOWN 环境。
 
@@ -40,8 +40,8 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 
 | 能力 | 8078 | 8080 | 消费者或用途 |
 | --- | --- | --- | --- |
-| LEGACY_CONTRACTS | 有 | 无 | 仅保留在 3180，当前 66 项均未声明此依赖 |
-| DIRECTORY | 有 | 有 | `HostLocators.directory` → `HostDirectory`；31 项声明需要目录，限主进程 |
+| LEGACY_CONTRACTS | 有 | 无 | 仅保留在 3180，当前 67 项均未声明此依赖 |
+| DIRECTORY | 有 | 有 | `HostLocators.directory` → `HostDirectory`；32 项声明需要目录，限主进程 |
 | DEX | 有 | 有 | `DexLocator`、冷查询和备用定位；23 项声明需要，命中候选不等于业务适配 |
 | HOME_BAR_RENDER | 有 | 有 | `floating_home_bar` 的图形资源域 |
 | GAME_EMOJI_SEND | 有 | 有 | `game_emoji_result`、`mention_extension`，后者另需艾特专用能力 |
@@ -64,6 +64,7 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 | CONVERSATION_ANALYSIS | 有 | 有 | `conversation_analysis` |
 | MESSAGE_FORWARD | 有 | 有 | `message_forward` 四个来源共用一个 ID |
 | SWIPE_QUOTE | 有 | 有 | `swipe_quote` |
+| QUOTE_XIAOWEI | 无 | 有 | `quote_xiaowei`，仅3220；来源、真实助手结果、Nice对比和单次手动发送 |
 | MENTION_EXTENSION | 有 | 有 | `mention_extension` |
 | ANTI_RECALL | 有 | 有 | `anti_recall`，仅聊天消息 |
 | SCRIPT_PLUGINS | 有 | 有 | `script_plugins` 及设置请求 22 |
@@ -114,7 +115,7 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 
 ### 3.1 两个设置入口如何计数
 
-- **微信设置 → Nice**：`HostRuntime.prepareSettingsEntry` 按 `SETTINGS_ENTRY` 准备会话，`installSettingsEntry` 再装原生条目。它由主进程独立管理，不是第 67 个 `FeatureDefinition`，不要求加号菜单、强停开关或预先取得 `DIRECTORY`。原生条目安装失败时回滚已取得的 Hook，保留已准备好的直接打开通道。
+- **微信设置 → Nice**：`HostRuntime.prepareSettingsEntry` 按 `SETTINGS_ENTRY` 准备会话，`installSettingsEntry` 再装原生条目。它由主进程独立管理，不计入 `FeatureDefinition`，不要求加号菜单、强停开关或预先取得 `DIRECTORY`。原生条目安装失败时回滚已取得的 Hook，保留已准备好的直接打开通道。
 - **首页「＋」 → Nice**：`quick_settings` 默认开启，显式关闭值保留。它同时要求 `QUICK_TERMINATE_MENU` 和 `SETTINGS_ENTRY`，由 `QuickSettingsFeature` 调用 `QuickTerminateMenu.installSettings`。只有设置会话就绪才添加该行，点击时调用 `SettingsEntry.openSettings()`；关闭只撤去自己的快捷项，不关闭常规入口。
 - `quick_terminate` 只要求菜单能力，默认关闭。`SharedPlusMenuTargets` 在双版按精确目标接纳强停、快捷设置和插件。三方分别持有菜单行、配置和清理责任，普通菜单点击直通。
 
@@ -124,6 +125,7 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 
 - **游戏与艾特**。8078 保留 `GameEmojiAdapter` 的 `com.tencent.mm.feature.emoji.b0.sj(String, EmojiInfo, storage.e9, MsgIdTalker, p95.d, int):void`。8080 使用路由前入口 `i82.h.Y(String, EmojiInfo, storage.f9, MsgIdTalker, ga5.d, int):boolean`，延迟选择后按返回结果续接。`SharedGameEmojiTargets` 只接受游戏和艾特两类所有者的精确目标。
 - **消息写入**。`message_insert_sharing` 在每个档案只占一个物理目标。艾特在外层修改，插件在原生调用成功后观察。短路或原生抛错均不通知插件。两者独立订阅并分别计费。
+- **引用发送**。`quote_send_sharing` 仅接受引用问小薇与艾特扩展。3220的Q0先捕获完整改图要求，再把“小薇”交给原引用／指定艾特链；3180的V0仅有艾特消费者。每个版本只占一个精确物理目标，独立关闭和清理。
 - **聊天绑定**。详情可使用行、完整和增量绑定。聊天撤回、气泡与时间只共享行绑定。艾特、快捷引用复读只共享完整绑定。文字颜色使用完整和增量绑定。群成员历史记录走独立资料和聊天观察。
 - **支付与沉浸**：两版均按专用能力放行。两项支付的离线安装与视频清理回归不代表实际交易；沉浸的独立安装和共享回调不代表全部相邻功能或实机绘制通过。
 
@@ -133,9 +135,9 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 
 生产路径为 `HostRuntime.refresh` → `FeatureRegistry.apply(config, environment)`。在主进程、已识别档案和已声明需求的前提下，**必需集合是该档案发布集合的子集**才记 `ALLOW`，否则 `BLOCK`。旧 `apply(config, long)` 仅用于历史夹具，不参与计算。原来七项依赖旧合同的功能现各有专用能力，目录与 DEX 条件仍逐项保留。
 
-`ALLOW` 不等于 `ENABLED`：还要看 `requiresInstallation(config)`、身份是否仍有效、安装器实际解析、账号就绪、资源与清理结果。工具栏的基础安装、朋友圈本地记录恢复也不能简单按可见开关推算。当前 66 项均为 required；框架允许的 optional 缺失降级 `PARTIAL` 不用于把本表的 `BLOCK` 改成部分准入。状态由 `featureStatuses().runtimeState()` 区分，不删除被拒绝项的配置或备份。
+`ALLOW` 不等于 `ENABLED`：还要看 `requiresInstallation(config)`、身份是否仍有效、安装器实际解析、账号就绪、资源与清理结果。工具栏的基础安装、朋友圈本地记录恢复也不能简单按可见开关推算。当前 67 项均为 required；框架允许的 optional 缺失降级 `PARTIAL` 不用于把本表的 `BLOCK` 改成部分准入。状态由 `featureStatuses().runtimeState()` 区分，不删除被拒绝项的配置或备份。
 
-### 4.1 双版本主进程 66 项逐 ID 准入、适配与缺口
+### 4.1 双版本主进程 67 项逐 ID 准入、适配与缺口
 
 两版使用同一套需求，差异来自第 3 节清单。下表最后一列只解释 **8080** 的适配范围。设备上的实际表现仍待验收。
 
@@ -184,6 +186,7 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 | chat_toolbar | DEX, DIRECTORY, CHAT_TOOLBAR | ALLOW | ALLOW | 按新版聊天进退信号、输入区及面板重入接管，关闭可见工具后保留基础提示避让。 |
 | message_forward | DIRECTORY, MESSAGE_FORWARD | ALLOW | ALLOW | 聊天单条、多选、收藏、朋友圈四入口，按档案选择媒体、群发、编辑器及回执。 |
 | swipe_quote | DEX, DIRECTORY, SWIPE_QUOTE | ALLOW | ALLOW | 新版行绑定、引用和复读分开校验，切号或行复用时拒绝旧动作。 |
+| quote_xiaowei | DIRECTORY, QUOTE_XIAOWEI | BLOCK | ALLOW | 仅3220的图片来源、专属助手会话、真实结果关联与Nice对比；一次手动发送，实际服务端和ART待验。 |
 | mention_extension | DEX, DIRECTORY, GAME_EMOJI_SEND, MENTION_EXTENSION | ALLOW | ALLOW | 区分指定成员、文本、引用与表情，写入和游戏表情分别受控共享。 |
 | anti_recall | ANTI_RECALL | ALLOW | ALLOW | 接收与本人撤回、分表、标记、提示及启动恢复独立接入。 |
 | auto_redpacket | DIRECTORY, PAYMENT_AUTO_REDPACKET | ALLOW | ALLOW | 双版离线安装、共享观察及回滚通过；非实际业务验收。 |
@@ -208,9 +211,9 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 | auto_merge | AUTO_MERGE | ALLOW | ALLOW | 相册与预览页分别核对选中项、异步代次与可合并条件。 |
 | auto_view_original | AUTO_VIEW_ORIGINAL | ALLOW | ALLOW | 识别当前图片或视频查看页，移除监听失败保留清理责任。 |
 
-**本轮变化**包括对 12 项原有独立能力的逐项发布，以及对 7 项旧合同依赖的拆分。两版全部 66 行均满足声明的必需条件。撤销必要能力仍会拒绝相应功能，未知档案全部拒绝。
+**本轮变化**为新增仅3220的 `quote_xiaowei` 与 `QUOTE_XIAOWEI` 能力；此前12项独立能力发布和7项旧合同拆分保留。8078满足原66行，8080满足67行；撤销必要能力仍会拒绝相应功能，未知档案全部拒绝。
 
-**复核方法：** 在仓库根目录用 JDK 17 运行 `python3 -B scripts/check_host_admission.py --rows`。该[校验脚本](../scripts/check_host_admission.py)编译当前定义、中央清单、真实注册器及绑定表，使用应用与安装器替身，在三种档案下请求每个功能，逐行对比第 3 节发布清单、第 4.1 节必需能力集合及两版判定。`--rows` 同时打印分类、中文名称和 8080 缺失能力；顺序不同不算差异，重复、缺漏、状态不符会失败。此项核对不证明 66 个真实安装器同开。接续顺序和实机检查见[进度页](WECHAT_8080_PROGRESS.md)。
+**复核方法：** 在仓库根目录用 JDK 17 运行 `python3 -B scripts/check_host_admission.py --rows`。该[校验脚本](../scripts/check_host_admission.py)编译当前定义、中央清单、真实注册器及绑定表，使用应用与安装器替身，在三种档案下请求每个功能，逐行对比第 3 节发布清单、第 4.1 节必需能力集合及两版判定。`--rows` 同时打印分类、中文名称和 8080 缺失能力；顺序不同不算差异，重复、缺漏、状态不符会失败。此项核对不证明真实安装器同开。接续顺序和实机检查见[进度页](WECHAT_8080_PROGRESS.md)。
 
 ## 5. 历史验收与阶段回执（不作为当前准入）
 

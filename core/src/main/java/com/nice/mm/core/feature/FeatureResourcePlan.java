@@ -19,7 +19,7 @@ public final class FeatureResourcePlan {
             + (long) ScriptPluginSettings.MAX_RUNNING * ScriptPluginSettings.STORED_MESSAGE_RECENT_BYTES
             + ScriptPluginSettings.PLUS_MENU_STATE_BYTES + ScriptPluginSettings.MESSAGE_MENU_STATE_BYTES
             + ScriptPluginSettings.PCM_M4A_STATE_BYTES + ScriptPluginSettings.PL_ROOM_JOURNAL_BYTES
-            + ScriptPluginSettings.PL_ROOM_HISTORY_BYTES;
+            + ScriptPluginSettings.PL_ROOM_HISTORY_BYTES + QuoteXiaoweiSettings.STATE_BYTES;
     private final Map<String, FeatureBudget> budgets;
     public FeatureResourcePlan(Collection<FeatureDefinition> definitions) {
         if (definitions.isEmpty() || definitions.size() > MAX_FEATURES)
@@ -27,7 +27,8 @@ public final class FeatureResourcePlan {
         Map<String, FeatureBudget> next = new HashMap<>();
         for (FeatureDefinition definition : definitions) {
             if (java.util.Set.of("database_write_sharing", "database_transaction_sharing", "group_notice_link_sharing", "plus_menu_sharing", "database_query_sharing", "payment_message_sharing", "chat_binding_observers", "native_system_notice", "chat_message_binding", "chat_name_sharing", "before_transfer_sharing", "red_packet_scene_sharing", "forward_menu_sharing", "sns_fake_shared", "game_emoji_send_sharing", "home_surface_sharing", "view_group_touch_sharing", "event_dispatch_sharing", "floating_surface_sharing", "home_bar_sharing", "avatar_shape_sharing", "entry_lifecycle_sharing")
-                    .contains(definition.id()) || definition.id().equals("message_insert_sharing")) throw new IllegalArgumentException("Reserved adapter owner");
+                    .contains(definition.id()) || definition.id().equals("message_insert_sharing")
+                    || definition.id().equals("quote_send_sharing")) throw new IllegalArgumentException("Reserved adapter owner");
             if (!definition.budget().declared() || next.putIfAbsent(definition.id(), definition.budget()) != null)
                 throw new IllegalArgumentException("Missing or duplicate feature resource declaration");
         }
@@ -80,6 +81,8 @@ public final class FeatureResourcePlan {
         addAdapter(result, "forward_menu_sharing", 11);
         addAdapter(result, "sns_fake_shared", 7);
         addAdapter(result, "game_emoji_send_sharing", 1);
+        // Command capture and specified mentions enclose one exact native quote sender.
+        addAdapter(result, "quote_send_sharing", 1);
         // Visibility + two home adapters + contacts/preference colour/immersive bindings.
         addAdapter(result, "home_surface_sharing", 5);
         addAdapter(result, "view_group_touch_sharing", 3);

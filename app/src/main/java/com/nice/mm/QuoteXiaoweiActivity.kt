@@ -1,0 +1,230 @@
+package com.nice.mm
+
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.ParcelFileDescriptor
+import android.os.ResultReceiver
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.nice.mm.runtime.config.QuoteXiaoweiProtocol as P
+import com.nice.mm.runtime.config.ReceiverTransport
+import com.nice.mm.runtime.host.monet.MonetUiTheme
+import com.nice.mm.ui.theme.NiceTheme
+import com.nice.mm.ui.xiaowei.QuoteImageLoader
+import com.nice.mm.ui.xiaowei.QuoteXiaoweiUiState
+import com.nice.mm.ui.xiaowei.QuoteXiaoweiWindow
+import java.lang.ref.WeakReference
+
+/** Ephemeral host operation. Images/prompt never enter saved state, settings or diagnostics. */
+class QuoteXiaoweiActivity : ComponentActivity() {
+    private val main = Handler(Looper.getMainLooper())
+    private val session = HostSession(this) { release() }
+    private var remote: ResultReceiver? = null
+    private var loader: QuoteImageLoader? = null
+    private var operation = ""
+    private var revision = -1
+    private var originalRequested = false
+    private var resultRequested = false
+    private var pendingDecodes = 0
+    private var released = false
+    private var failed = false
+    private var closeSent = false
+    private var resumed = false
+    private var contentDrawn = false
+    private var presentationQueued = false
+    private var presented = false
+    private var view by mutableStateOf(QuoteXiaoweiUiState())
+    private val timeout = Runnable {
+        if (view.sendAttempted) view = view.copy(message = "发送结果尚未确认，请查看原聊天；本窗口不会重复发送")
+        else fail("连接微信超时，请关闭后重新引用图片")
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (!session.attach(intent)) return
+        operation = intent.getStringExtra(P.OPERATION).orEmpty()
+        remote = try { intent.getParcelableExtra(P.EXTRA) } catch (_: RuntimeException) { null }
+        if (intent.getIntExtra(P.VERSION_KEY, -1) != P.VERSION || operation.isBlank() || operation.length > 128 || remote == null) {
+            finish(); return
+        }
+        window.setBackgroundDrawableResource(android.R.color.transparent)
+        enableEdgeToEdge()
+        val theme = MonetUiTheme.fromIntent(intent)
+        setContent {
+            NiceTheme(theme) {
+                BackHandler { finish() }
+                QuoteXiaoweiWindow(view, ::send, ::finish, ::drawn)
+            }
+        }
+        loader = QuoteImageLoader.open()
+        if (loader == null) { fail("上一张图片仍在释放，请关闭后重试"); return }
+        val weak = WeakReference(this)
+        val reply = ReceiverTransport.remote(object : ResultReceiver(main) {
+            override fun onReceiveResult(code: Int, data: Bundle?) {
+                // Take both fds before checking the weak owner; all late/invalid deliveries close them.
+                val original = descriptor(data, P.ORIGINAL)
+                val result = descriptor(data, P.RESULT)
+                val page = weak.get()
+                if (page == null) { closeDescriptor(original); closeDescriptor(result) }
+                else page.receive(code, data, original, result)
+            }
+        })
+        try {
+            remote?.send(P.CONNECT, identity().apply { putParcelable(P.REPLY, reply) })
+            main.postDelayed(timeout, 10_000)
+        } catch (_: RuntimeException) { fail("无法连接微信，请关闭后重试") }
+    }
+
+    private fun receive(code: Int, data: Bundle?, originalFd: ParcelFileDescriptor?, resultFd: ParcelFileDescriptor?) {
+        var original = originalFd
+        var result = resultFd
+        try {
+            if (released || failed || !session.check() || code != P.STATE || data == null ||
+                data.getString(P.OPERATION) != operation || data.getInt(P.VERSION_KEY, P.VERSION) != P.VERSION) return
+            val nextRevision = data.getInt(P.REVISION, -1)
+            val status = data.getInt(P.STATUS, -1)
+            if (nextRevision < 0 || nextRevision < revision || status !in P.PREPARING..P.CLOSED || status < view.status ||
+                nextRevision == revision && status != view.status ||
+                status in P.SENDING..P.SENT && !view.sendAttempted) return
+            if (nextRevision == revision && (original == null || originalRequested) &&
+                (result == null || resultRequested || status != P.READY)) return
+            revision = nextRevision
+            main.removeCallbacks(timeout)
+            if (status == P.CLOSED) { closeSent = true; finish(); return }
+            val prompt = data.getString(P.PROMPT) ?: view.prompt
+            if (prompt.length > P.MAX_PROMPT_CHARS) { fail("图片处理要求超出容量"); return }
+            val message = data.getString(P.MESSAGE).orEmpty().take(P.MAX_MESSAGE_CHARS).ifBlank { defaultMessage(status) }
+            if (status == P.FAILED) { fail(message); return }
+            view = view.copy(status = status, message = message, prompt = prompt)
+            if (status == P.SENT) { finish(); return }
+            if (original != null && !originalRequested) {
+                originalRequested = true
+                val accepted = original; original = null
+                decode(accepted, data.getLong(P.ORIGINAL_BYTES, -1), true)
+            }
+            if (!failed && result != null && !resultRequested && status == P.READY) {
+                resultRequested = true
+                val accepted = result; result = null
+                decode(accepted, data.getLong(P.RESULT_BYTES, -1), false)
+            }
+            // Concurrent host publishers may supplement the same READY revision with its one-shot fd.
+            if (!failed && status == P.READY && (!originalRequested || !resultRequested)) main.postDelayed(timeout, 10_000)
+            if (!failed && status == P.SENDING) main.postDelayed(timeout, 20_000)
+        } catch (_: RuntimeException) { fail("图片工作会话已失效，请关闭后重试") }
+        finally { closeDescriptor(original); closeDescriptor(result) }
+    }
+
+    private fun decode(source: ParcelFileDescriptor, bytes: Long, original: Boolean) {
+        val decoder = loader
+        if (decoder == null) { closeDescriptor(source); fail("图片预览已关闭"); return }
+        pendingDecodes++
+        view = view.copy(decoding = true)
+        val weak = WeakReference(this)
+        val accepted = decoder.load(source, bytes) { image ->
+            val page = weak.get()
+            if (page == null || page.released || page.failed || !page.session.check()) image?.close()
+            else {
+                page.pendingDecodes--
+                if (image == null) page.fail(if (original) "原图无法预览或超出图片容量" else "处理结果无法预览或超出图片容量")
+                else page.view = if (original) page.view.copy(original = image, decoding = page.pendingDecodes != 0)
+                    else page.view.copy(result = image, decoding = page.pendingDecodes != 0)
+            }
+        }
+        if (!accepted) { pendingDecodes--; fail("图片预览容量已满，请关闭后重试") }
+    }
+
+    /** The sole SEND call site. A timeout or a host failure never rearms this button. */
+    private fun send() {
+        if (released || failed || isFinishing || isDestroyed || !view.canSend || !session.check()) return
+        view = view.copy(sendAttempted = true, message = "正在请求微信发送…")
+        try {
+            remote?.send(P.SEND, identity().apply { putInt(P.REVISION, revision) })
+            main.removeCallbacks(timeout)
+            main.postDelayed(timeout, 20_000)
+        } catch (_: RuntimeException) { fail("发送结果未确认，请查看原聊天；本窗口不会重复发送") }
+    }
+
+    private fun identity() = Bundle().apply { putInt(P.VERSION_KEY, P.VERSION); putString(P.OPERATION, operation) }
+
+    /** Draw callbacks only enqueue one receipt; the receipt runs after the drawing stack returned. */
+    private fun drawn() {
+        contentDrawn = true
+        if (released || failed || !resumed || presented || presentationQueued) return
+        presentationQueued = true
+        if (!main.post {
+                presentationQueued = false
+                if (!released && !failed && resumed && contentDrawn && session.check()) presentation(true)
+            }) presentationQueued = false
+    }
+
+    private fun presentation(visible: Boolean) {
+        if (presented == visible || released || closeSent) return
+        presented = visible
+        try { remote?.send(P.PRESENTATION, identity().apply { putInt(P.VISIBLE, if (visible) 1 else 0) }) }
+        catch (_: RuntimeException) { fail("图片工作窗口连接已失效，请关闭后重试") }
+    }
+
+    private fun fail(message: String) {
+        if (released || failed) return
+        failed = true
+        main.removeCallbacks(timeout)
+        view = view.copy(status = P.FAILED, message = message, decoding = false)
+        loader?.close()
+        closeRemote()
+    }
+
+    private fun closeRemote() {
+        if (closeSent || operation.isEmpty()) return
+        closeSent = true
+        try { remote?.send(P.CLOSE, identity()) } catch (_: RuntimeException) { }
+    }
+
+    private fun release() {
+        if (released) return
+        released = true
+        closeRemote()
+        remote = null
+        main.removeCallbacksAndMessages(null)
+        loader?.close(); loader = null
+        val original = view.original
+        val result = view.result
+        view = QuoteXiaoweiUiState()
+        original?.close(); result?.close()
+    }
+
+    override fun finish() { release(); super.finish() }
+    override fun onResume() {
+        super.onResume()
+        resumed = true
+        if (session.check() && contentDrawn) drawn()
+    }
+    override fun onStop() { resumed = false; presentation(false); super.onStop() }
+    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean =
+        if (!released && session.check()) super.dispatchTouchEvent(event) else true
+    @android.annotation.SuppressLint("RestrictedApi")
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean =
+        if (!released && session.check()) super.dispatchKeyEvent(event) else true
+    override fun onDestroy() { release(); session.close(); super.onDestroy() }
+
+    private companion object {
+        @Suppress("DEPRECATION")
+        fun descriptor(data: Bundle?, key: String): ParcelFileDescriptor? =
+            try { data?.getParcelable(key) } catch (_: RuntimeException) { null }
+        fun closeDescriptor(fd: ParcelFileDescriptor?) { try { fd?.close() } catch (_: Exception) { } }
+        fun defaultMessage(status: Int): String = when (status) {
+            P.PREPARING -> "正在准备原图…"
+            P.PROCESSING -> "小薇正在处理图片…"
+            P.READY -> "处理完成，可拖动对比后发送"
+            P.SENDING -> "正在请求微信发送…"
+            P.SENT -> "已交给微信，请在原聊天确认"
+            else -> "图片处理失败"
+        }
+    }
+}

@@ -1,0 +1,18 @@
+{
+  "result": "PASS",
+  "returncode": 0,
+  "kotlin_returncode": 0,
+  "java_returncode": 0,
+  "content_target_verified": true,
+  "input_count": 1120,
+  "changed_inputs": [],
+  "post_compilation_input_drift": 0,
+  "dependency_count": 80,
+  "duplicate_classes": 0,
+  "gradle": false,
+  "apk": false,
+  "scope": "All app/runtime/core/script-engine production Java and Kotlin; real Android SDK/API102/Compose dependencies; no production substitutes or reused production classes",
+  "original_receipt": "/tmp/nice-quote-sdk-r5/report/result.json",
+  "full_log": "/tmp/nice-quote-sdk-r5.log",
+  "boundary": "Compilation and source identity only, not Android/R8, ART, Binder, service-side image generation, pixels or device acceptance"
+}

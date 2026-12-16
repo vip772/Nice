@@ -86,6 +86,8 @@ final class RuntimeFeatures {
                         context -> com.nice.mm.runtime.features.forward.MessageForwardFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.SwipeQuoteSettings.ID,
                         context -> com.nice.mm.runtime.features.swipe.SwipeQuoteFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.QuoteXiaoweiSettings.ID,
+                        context -> com.nice.mm.runtime.features.quotexiaowei.QuoteXiaoweiFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.MentionExtensionSettings.ID,
                         context -> com.nice.mm.runtime.features.mention.MentionExtensionFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.AntiRecallSettings.ID,

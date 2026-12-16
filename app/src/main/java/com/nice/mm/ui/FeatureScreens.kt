@@ -226,6 +226,10 @@ internal object FeatureScreens {
             SwipeQuotePage(model)
             return
         }
+        if (route == com.nice.mm.core.feature.QuoteXiaoweiSettings.ROUTE) {
+            QuoteXiaoweiPage(model)
+            return
+        }
         if (route == "message-details" || route.startsWith("message-details/")) {
             MessageDetailsPage(model, route.substringAfter('/', ""), navigate)
             return
@@ -364,6 +368,7 @@ internal object FeatureScreens {
                 }
                 listOf(VoiceExtensionNavigation.ROUTE to VoiceExtensionNavigation.TITLE,
                     com.nice.mm.core.feature.HalfScreenAlbumSettings.ROUTE to com.nice.mm.core.feature.HalfScreenAlbumSettings.TITLE,
+                    com.nice.mm.core.feature.QuoteXiaoweiSettings.ROUTE to com.nice.mm.core.feature.QuoteXiaoweiSettings.TITLE,
                     MessageTextColorSettings.GROUP_ROUTE to MessageTextColorSettings.GROUP_TITLE,
                     ChatTimeStyleSettings.ROUTE to ChatTimeStyleSettings.TITLE,
                     com.nice.mm.core.feature.InputHintSettings.ROUTE to com.nice.mm.core.feature.InputHintSettings.TITLE,

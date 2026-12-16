@@ -9,6 +9,9 @@ import java.util.function.Consumer;
 
 /** FIFO control mailbox with a reserved terminal operation and no caller execution. */
 public final class ControlScheduler implements AutoCloseable {
+    private static final ThreadLocal<Boolean> CONTROL = new ThreadLocal<>();
+    /** Cleanup adapters may run bounded filesystem release only inside this existing control worker. */
+    public static boolean isControlThread() { return Boolean.TRUE.equals(CONTROL.get()); }
     private record Command(String key, Runnable work) { }
     private final ArrayDeque<Command> pending = new ArrayDeque<>();
     private final Set<String> keys = new HashSet<>();
@@ -71,13 +74,14 @@ public final class ControlScheduler implements AutoCloseable {
         }
     }
     private void runIsolated(Runnable work) {
+        CONTROL.set(Boolean.TRUE);
         try { work.run(); }
         catch (VirtualMachineError | ThreadDeath fatal) { throw fatal; }
         catch (Throwable failure) {
             try { errors.accept(failure); }
             catch (VirtualMachineError | ThreadDeath fatal) { throw fatal; }
             catch (Throwable ignored) { /* A broken diagnostic consumer cannot strand cleanup. */ }
-        }
+        } finally { CONTROL.remove(); }
     }
     /** No wait, retry thread or queue slot is needed for close. Accepted commands run before cleanup. */
     @Override public synchronized void close() {

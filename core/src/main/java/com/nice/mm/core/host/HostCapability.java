@@ -27,6 +27,7 @@ public enum HostCapability {
     CONVERSATION_ANALYSIS("host.group.conversation_analysis.v1"),
     MESSAGE_FORWARD("host.chat.message_forward.v1"),
     SWIPE_QUOTE("host.chat.swipe_quote.v1"),
+    QUOTE_XIAOWEI("host.chat.quote_xiaowei.v1"),
     ANTI_RECALL("host.chat.anti_recall.v1"),
     MENTION_EXTENSION("host.chat.mention_extension.v1"),
     SCRIPT_PLUGINS("host.script_plugins.v1"),

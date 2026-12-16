@@ -1,0 +1,104 @@
+"""UI transport, source lookup and SDK bridge doubles for the production operation owner."""
+from quote_xiaowei_fixtures import FIXTURES
+
+
+def fixtures():
+    values = {name: text for name, text in FIXTURES.items() if not name.startswith(
+        ('fi5/', 'pt/', 'ep3/', 'w41/', 'ta0/', 'xa0/', 'lt5/',
+         'com/nice/mm/runtime/host/quotexiaowei/QuoteXiaoweiRuntime.java'))}
+    values.update({
+        'android/os/IBinder.java': 'package android.os;public interface IBinder {}',
+        'android/os/Binder.java': 'package android.os;public class Binder implements IBinder {}',
+        'android/os/Bundle.java': '''package android.os;public class Bundle {
+private final java.util.Map<String,Object> v=new java.util.HashMap<>();
+public void putInt(String k,int n){v.put(k,n);}public int getInt(String k,int d){return v.get(k) instanceof Integer n?n:d;}
+public void putLong(String k,long n){v.put(k,n);}public long getLong(String k){return v.get(k) instanceof Long n?n:0;}
+public void putString(String k,String s){v.put(k,s);}public String getString(String k){return (String)v.get(k);}
+public void putParcelable(String k,Object o){v.put(k,o);}public Object getParcelable(String k){return v.get(k);}
+public void putBinder(String k,IBinder b){v.put(k,b);}public IBinder getBinder(String k){return (IBinder)v.get(k);}
+public void putAll(Bundle b){v.putAll(b.v);}}
+''',
+        'android/content/Intent.java': '''package android.content;public class Intent {
+public static final int FLAG_ACTIVITY_NEW_TASK=1;public final android.os.Bundle extras=new android.os.Bundle();
+public Intent setClassName(String p,String c){return this;}public Intent addFlags(int f){return this;}
+public Intent putExtra(String k,Object o){extras.putParcelable(k,o);return this;}
+public Intent putExtra(String k,String s){extras.putString(k,s);return this;}
+public Intent putExtra(String k,int n){extras.putInt(k,n);return this;}
+public Intent putExtras(android.os.Bundle b){extras.putAll(b);return this;}}''',
+        'android/app/Application.java': '''package android.app;public class Application extends android.content.Context {
+public android.content.Intent launched;public int launches;public static java.io.File root;
+public ClassLoader getClassLoader(){return getClass().getClassLoader();}
+public java.io.File getCacheDir(){return root;}public void startActivity(android.content.Intent i){launched=i;launches++;}}''',
+        'android/os/ResultReceiver.java': '''package android.os;public class ResultReceiver {
+public ResultReceiver(Handler h){}protected void onReceiveResult(int c,Bundle b){}
+public void send(int c,Bundle b){onReceiveResult(c,b);}}''',
+        'android/os/ParcelFileDescriptor.java': '''package android.os;public class ParcelFileDescriptor implements AutoCloseable {
+public static final int MODE_READ_ONLY=1;public final java.io.File file;public boolean closed;
+private ParcelFileDescriptor(java.io.File f){file=f;}
+public static ParcelFileDescriptor open(java.io.File f,int m)throws java.io.IOException{
+if(Looper.onMain)throw new AssertionError("PFD open on main");if(!f.isFile())throw new java.io.IOException();return new ParcelFileDescriptor(f);}
+public void close()throws java.io.IOException{closed=true;}}''',
+        'android/os/Handler.java': '''package android.os;public class Handler {
+private static final java.util.ArrayDeque<Runnable> QUEUE=new java.util.ArrayDeque<>();
+public Handler(Looper ignored){}public boolean post(Runnable r){QUEUE.addLast(r);return true;}
+public boolean postDelayed(Runnable r,long delay){return post(r);}public void removeCallbacks(Runnable r){QUEUE.remove(r);}
+public static void drain(){boolean old=Looper.onMain;Looper.onMain=true;try{
+for(int i=0;!QUEUE.isEmpty();i++){if(i>32)throw new AssertionError("unbounded main loop");QUEUE.removeFirst().run();}
+}finally{Looper.onMain=old;}}}''',
+        'com/nice/mm/core/feature/FeatureContext.java': '''package com.nice.mm.core.feature;
+public final class FeatureContext {
+public boolean active=true;public int recoveries;public final java.util.List<Throwable> errors=new java.util.ArrayList<>();
+public FeatureInterceptor interceptor;public final java.util.List<AutoCloseable> owned=new java.util.ArrayList<>();
+private final java.util.ArrayDeque<Runnable> work=new java.util.ArrayDeque<>();
+public com.nice.mm.core.host.HostProfile hostProfile(){return com.nice.mm.core.host.HostProfile.V8080_3220;}
+public void requireHostCapability(com.nice.mm.core.host.HostCapability ignored){}
+public boolean isActive(){return active;}public String id(){return "quote_xiaowei";}
+public void report(Throwable e){if(active)errors.add(e);}public void reportCleanup(Throwable e){errors.add(e);}
+public void requestCleanup(){recoveries++;}public void requestReinstallation(){active=false;recoveries++;}
+public void own(AutoCloseable o){owned.add(o);}public void modify(java.lang.reflect.Executable e,FeatureInterceptor c){
+interceptor=call->isActive()?c.invoke(call):call.proceed();}
+public <K,V> com.nice.mm.core.lifecycle.BudgetCache<K,V> cache(com.nice.mm.core.lifecycle.DeferredCleanup o){
+return new com.nice.mm.core.lifecycle.BudgetCache<>(new com.nice.mm.core.lifecycle.ResourceBudget(262144,262144,1),id(),1);}
+public java.util.concurrent.Future<?> submit(Runnable r,Runnable exit){
+if(!active||work.size()>=2)throw new java.util.concurrent.RejectedExecutionException();
+java.util.concurrent.FutureTask<Void> f=new java.util.concurrent.FutureTask<>(()->{if(active)r.run();},null);
+work.add(()->{try{f.run();}finally{exit.run();}});return f;}
+public java.util.concurrent.Future<?> submit(Runnable r){return submit(r,()->{});}
+public void flush(){while(!work.isEmpty())work.removeFirst().run();}}''',
+        'com/nice/mm/runtime/config/ReceiverTransport.java': '''package com.nice.mm.runtime.config;
+public final class ReceiverTransport {public static android.os.ResultReceiver remote(android.os.ResultReceiver r){return r;}}''',
+        'com/nice/mm/runtime/host/monet/MonetUiTheme.java': '''package com.nice.mm.runtime.host.monet;
+public final class MonetUiTheme {public static android.content.Intent attach(android.content.Intent i){return i;}}''',
+        'com/nice/mm/runtime/platform/SingleFeatureNotice.java': '''package com.nice.mm.runtime.platform;
+public final class SingleFeatureNotice implements AutoCloseable {public static int notices;
+public SingleFeatureNotice(com.nice.mm.core.feature.FeatureContext c,android.app.Application a,String s){}
+public void post(){notices++;}public void close(){}}''',
+        'com/nice/mm/runtime/host/quotexiaowei/QuoteImageSender.java': '''package com.nice.mm.runtime.host.quotexiaowei;
+final class QuoteImageSender implements QuoteXiaoweiRuntime.Sender {
+QuoteImageSender(com.nice.mm.core.feature.FeatureContext c,android.app.Application a){}
+public void send(String a,String t,String o,java.io.File f,java.util.function.BooleanSupplier c,Runnable d,
+java.util.function.Consumer<Boolean> done){throw new AssertionError("Owner checks inject their sender");}
+public void close(){}public boolean cleanupComplete(){return true;}}''',
+        'com/nice/mm/runtime/host/quotexiaowei/QuoteXiaoweiBridge.java': '''package com.nice.mm.runtime.host.quotexiaowei;
+final class QuoteXiaoweiBridge implements QuoteXiaoweiRuntime.Bridge {
+QuoteXiaoweiBridge(com.nice.mm.core.feature.FeatureContext c,android.app.Application a,
+java.util.function.BooleanSupplier current,java.util.function.BooleanSupplier filesUnused){}
+public void start(String op,QuoteSourceMedia.Input image,String prompt,Listener listener){
+throw new AssertionError("Owner checks inject their bridge");}
+public void close(){}public boolean cleanupComplete(){return true;}}''',
+        'com/nice/mm/runtime/host/quotexiaowei/QuoteSourceMedia.java': '''package com.nice.mm.runtime.host.quotexiaowei;
+final class QuoteSourceMedia {
+record Input(String localImage,String fileId,String aesKey,String md5,String fileType){
+Input(String localImage,String fileId,String aesKey,String md5){this(localImage,fileId,aesKey,md5,"1");}}
+public static boolean current=true,eligible=true,failPrepare;public final java.lang.reflect.Method quote;
+QuoteSourceMedia(com.nice.mm.core.feature.FeatureContext c,android.app.Application a,
+com.nice.mm.core.lifecycle.DeferredCleanup o)throws Exception{quote=String.class.getMethod("toString");}
+String account(){return "account-a";}boolean currentIdentity(){return current;}
+void requireCurrent(){if(!current)throw new IllegalStateException();}
+com.nice.mm.core.xiaowei.QuoteXiaoweiOperation.Source capture(Object o){return eligible?new com.nice.mm.core.xiaowei.QuoteXiaoweiOperation.Source("fixed@chatroom",10,20):null;}
+Input prepare(com.nice.mm.core.xiaowei.QuoteXiaoweiOperation.Source s,java.io.File f,java.util.function.BooleanSupplier g)throws Exception{
+com.nice.mm.runtime.host.HostEnvironment.requireWorker();if(failPrepare)throw new java.io.IOException("prepare failed");
+java.nio.file.Files.write(f.toPath(),new byte[]{1,2,3});return new Input(f.getAbsolutePath(),"file-id","aes-key","0123456789abcdef0123456789abcdef");}
+static void validate(java.io.File f){com.nice.mm.runtime.host.HostEnvironment.requireWorker();if(!f.isFile())throw new IllegalStateException();}}''',
+    })
+    return values

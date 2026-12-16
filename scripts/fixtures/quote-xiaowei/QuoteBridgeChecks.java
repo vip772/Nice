@@ -1,0 +1,313 @@
+package com.nice.mm.runtime.host.quotexiaowei;
+
+import android.app.Application;
+import com.nice.mm.core.feature.FeatureContext;
+import com.nice.mm.core.xiaowei.QuoteXiaoweiCards;
+import com.nice.mm.runtime.host.HostEnvironment;
+import java.io.File;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+public final class QuoteBridgeChecks {
+    private static int checks, bridgeStorePeak, sharedHandoffPeak;
+    private static File root;
+    private static void check(boolean value, String reason) {
+        checks++;
+        if (!value) throw new AssertionError(reason);
+    }
+    private static void control(QuoteXiaoweiBridge bridge) { HostEnvironment.in("control", bridge::close); }
+    private static File image(File folder, String name, int payload) throws Exception {
+        File file = new File(folder, name);
+        Files.write(file.toPath(), new byte[]{'I', 'M', 'G', (byte) payload});
+        return file;
+    }
+    private static void reset() {
+        QuoteXiaoweiDownload.all.clear();
+        QuoteXiaoweiSession.failConstruction = false;
+        QuoteXiaoweiSession.queryOnStart = false;
+        QuoteXiaoweiSession.constructing = () -> {};
+        QuoteXiaoweiStore.onWatch = () -> {};
+        QuoteSourceMedia.duringCopy = () -> {};
+        QuoteSourceMedia.copies = QuoteSourceMedia.validations = 0;
+    }
+    private static final class Fixture {
+        final FeatureContext context = new FeatureContext();
+        final AtomicBoolean current = new AtomicBoolean(true), unused = new AtomicBoolean(false);
+        final List<String> events = new ArrayList<>();
+        final File folder, original, cachedSource, cachedResult;
+        final QuoteXiaoweiBridge bridge;
+        final QuoteXiaoweiDownload source, output;
+        final QuoteXiaoweiSession session;
+        final QuoteXiaoweiStore store;
+        File result;
+        int errors, originals;
+        Fixture(String name, boolean cached) throws Exception {
+            reset();
+            folder = new File(root, name);
+            check(folder.mkdirs(), "Fixture folder");
+            original = new File(folder, "original.image");
+            if (cached) Files.write(original.toPath(), new byte[]{'I', 'M', 'G', 1});
+            else check(original.createNewFile(), "Empty remote destination");
+            cachedSource = image(folder, "host-source.image", 2);
+            cachedResult = image(folder, "host-result.image", 3);
+            HostEnvironment.lane = "worker";
+            bridge = new QuoteXiaoweiBridge(context, new Application(folder), current::get, unused::get);
+            HostEnvironment.lane = "test";
+            source = QuoteXiaoweiDownload.all.get(0);
+            output = QuoteXiaoweiDownload.all.get(1);
+            session = QuoteXiaoweiSession.last;
+            store = QuoteXiaoweiStore.last;
+        }
+        void start() {
+            HostEnvironment.in("worker", () -> bridge.start("owned-operation",
+                    new QuoteSourceMedia.Input(original.getAbsolutePath(), "source-file", "source-key",
+                            "0123456789abcdef0123456789abcdef", "1"), "make it blue",
+                    new QuoteXiaoweiRuntime.Bridge.Listener() {
+                        public void originalReady() {
+                            HostEnvironment.requireWorker();
+                            check(original.length() > 0 && session.starts == 0, "Original bytes precede native start");
+                            originals++;
+                            events.add("original");
+                        }
+                        public void progress(String ignored) { throw new AssertionError("Unexpected progress churn"); }
+                        public void result(String path) {
+                            HostEnvironment.requireWorker();
+                            result = new File(path);
+                            events.add("result");
+                        }
+                        public void error() { errors++; }
+                    }));
+        }
+        void query() {
+            session.report(71, "owned-trace");
+            context.flush();
+            check(store.watches == 1 && store.query == 71 && store.trace.equals("owned-trace"), "Store gets exact query and trace");
+        }
+        void resultDescriptor() {
+            store.emit(new QuoteXiaoweiCards.Image("https://example.invalid/result", "result-file", "result-key", "2", 71, 91));
+            context.flush();
+            check(output.calls == 1, "One result download after the worker image signal");
+        }
+        void finish() {
+            unused.set(true);
+            session.ack();
+            control(bridge);
+            context.flush();
+            control(bridge);
+            context.scopeClose();
+            context.scopeClose();
+            check(bridge.cleanupComplete() && context.bytes.used() == 0, "Real completion releases bridge and its deferred cache weight");
+            if (!folder.getName().equals("peak")) bridgeStorePeak = Math.max(bridgeStorePeak, context.peak);
+        }
+    }
+
+    private static void remoteAndBorrowedFile() throws Exception {
+        Fixture f = new Fixture("remote", false);
+        f.start();
+        check(f.context.queued() == 1 && f.source.calls == 0, "Start only admits a worker");
+        f.context.one();
+        check(f.source.calls == 1 && f.source.fileType.equals("1") && f.session.starts == 0, "Remote original uses exact type and waits");
+        f.source.finish(true, f.cachedSource.getAbsolutePath());
+        check(f.original.length() == 0 && f.originals == 0 && QuoteSourceMedia.copies == 0, "Native source callback does no file copy or publish");
+        f.context.flush();
+        check(Arrays.equals(Files.readAllBytes(f.original.toPath()), Files.readAllBytes(f.cachedSource.toPath())), "Worker copied the actual source bytes");
+        check(f.originals == 1 && f.session.starts == 1 && f.events.equals(List.of("original")), "Source ready precedes one native start");
+        f.query();
+        f.session.report(71, "owned-trace");
+        f.context.flush();
+        check(f.store.watches == 1 && f.errors == 0, "Identical query signal is idempotent");
+        f.resultDescriptor();
+        int copies = QuoteSourceMedia.copies;
+        f.output.finish(true, f.cachedResult.getAbsolutePath());
+        check(f.result == null && QuoteSourceMedia.copies == copies, "Result callback only schedules the worker");
+        f.context.flush();
+        check(f.result != null && !f.result.equals(f.cachedResult) && f.result.isFile(), "Result is an owned feature file");
+        check(Arrays.equals(Files.readAllBytes(f.result.toPath()), Files.readAllBytes(f.cachedResult.toPath())), "Result preview uses actual downloaded bytes");
+        check(f.events.equals(List.of("original", "result")) && f.session.pending, "Image readiness does not end the native query");
+        File owned = f.result;
+        f.context.scopeClose();
+        check(!f.bridge.cleanupComplete() && owned.isFile(), "Independent scope close cannot delete a file still borrowed by sender");
+        f.session.ack();
+        control(f.bridge);
+        check(!f.bridge.cleanupComplete() && owned.isFile(), "Native query/download completion still waits for sender file use");
+        f.unused.set(true);
+        control(f.bridge);
+        check(f.bridge.cleanupComplete() && !owned.exists(), "Sender completion permits owned result deletion");
+        check(f.original.isFile() && f.cachedSource.isFile() && f.cachedResult.isFile(), "Bridge does not delete original or host cache files");
+        f.finish();
+    }
+
+    private static void unknownOriginalClose() throws Exception {
+        Fixture f = new Fixture("unknown-source", false);
+        f.start(); f.context.flush();
+        HostEnvironment.in("callback", f.bridge::close);
+        check(f.source.closes == 0 && !f.bridge.cleanupComplete() && f.context.cleanupRequests > 0, "Callback close only requests control cleanup");
+        f.unused.set(true);
+        control(f.bridge);
+        check(f.source.closed && f.source.pending && !f.bridge.cleanupComplete(), "Unknown original request remains charged after close");
+        f.source.finish(true, f.cachedSource.getAbsolutePath());
+        check(f.original.length() == 0 && f.session.starts == 0 && f.context.queued() == 0, "Late retired callback never copies or starts native work");
+        control(f.bridge);
+        check(f.bridge.cleanupComplete() && f.cachedSource.isFile(), "Exact late completion drains and preserves host cache");
+        f.finish();
+    }
+
+    private static void enteredDownloadFailure() throws Exception {
+        Fixture f = new Fixture("entered-throw", false);
+        f.source.throwRequest = true;
+        f.start(); f.context.flush();
+        check(f.errors == 1 && f.source.calls == 1 && f.source.pending, "Entered native exception reports once and stays pending");
+        f.unused.set(true);
+        control(f.bridge);
+        check(!f.bridge.cleanupComplete(), "Throw after entry is not native completion");
+        f.source.finish(false, "");
+        f.finish();
+    }
+
+    private static void closeDuringCopy() throws Exception {
+        Fixture f = new Fixture("copy-close", true);
+        f.start(); f.context.flush(); f.query(); f.resultDescriptor();
+        f.session.ack();
+        f.unused.set(true);
+        final boolean[] observed = {false};
+        QuoteSourceMedia.duringCopy = () -> {
+            control(f.bridge);
+            File[] own = new File(f.folder, "Nice_quote_xiaowei").listFiles();
+            check(!f.bridge.cleanupComplete() && own != null && own.length == 1 && own[0].exists(), "Control close waits for the actual copy worker to exit");
+            observed[0] = true;
+        };
+        f.output.finish(true, f.cachedResult.getAbsolutePath());
+        f.context.flush();
+        check(observed[0] && f.result == null, "Interrupted copy never publishes a result");
+        control(f.bridge);
+        File[] own = new File(f.folder, "Nice_quote_xiaowei").listFiles();
+        check(f.bridge.cleanupComplete() && own != null && own.length == 0, "Exited copy's partial owned result is removed");
+        check(f.cachedResult.isFile() && f.original.isFile(), "Close racing copy preserves borrowed files");
+        QuoteSourceMedia.duringCopy = () -> {};
+        f.finish();
+    }
+
+    private static void constructorAndAdmissionFailure() throws Exception {
+        Fixture f = new Fixture("constructor-base", true);
+        f.finish();
+        reset();
+        FeatureContext context = new FeatureContext();
+        QuoteXiaoweiSession.failConstruction = true;
+        HostEnvironment.lane = "worker";
+        try {
+            new QuoteXiaoweiBridge(context, new Application(f.folder), () -> true, () -> true);
+            throw new AssertionError("Session constructor should fail");
+        } catch (IllegalStateException expected) { checks++; }
+        finally { HostEnvironment.lane = "test"; }
+        check(context.owned.size() == 2 && context.bytes.used() == QuoteXiaoweiBridge.STATE_BYTES, "Partial constructor remains reachable and charged");
+        context.scopeClose(); context.scopeClose();
+        check(context.bytes.used() == 0 && QuoteXiaoweiDownload.all.stream().allMatch(v -> v.closed), "Partial construction cleans previously acquired children");
+
+        reset();
+        FeatureContext racing = new FeatureContext();
+        QuoteXiaoweiSession.constructing = racing::scopeClose;
+        HostEnvironment.lane = "worker";
+        QuoteXiaoweiBridge bridge;
+        try { bridge = new QuoteXiaoweiBridge(racing, new Application(f.folder), () -> true, () -> true); }
+        finally { HostEnvironment.lane = "test"; }
+        check(!bridge.cleanupComplete() && racing.bytes.used() > 0 && racing.cleanupRequests > 0, "Scope close cannot finish cleanup before constructor exits");
+        racing.scopeClose(); racing.scopeClose();
+        check(bridge.cleanupComplete() && racing.bytes.used() == 0 && QuoteXiaoweiSession.last.closed, "Constructor tail triggers cleanup of its final assigned session");
+
+        Fixture rejected = new Fixture("rejected-worker", true);
+        rejected.context.reject = true;
+        rejected.start();
+        check(rejected.errors == 1 && rejected.context.outstanding == 0 && rejected.session.starts == 0, "Worker rejection leaves no phantom worker or native request");
+        rejected.finish();
+    }
+
+    private static void identityAndFailure() throws Exception {
+        Fixture f = new Fixture("query-conflict", true);
+        f.start(); f.context.flush(); f.query();
+        f.session.report(72, "foreign-trace");
+        f.context.flush();
+        check(f.errors == 1 && f.store.watches == 1 && f.output.calls == 0, "Changed query identity fails instead of observing another query");
+        f.finish();
+
+        Fixture bad = new Fixture("result-failure", true);
+        bad.start(); bad.context.flush(); bad.query(); bad.resultDescriptor();
+        bad.output.finish(false, ""); bad.context.flush();
+        check(bad.errors == 1 && bad.result == null, "Failed result completion cannot publish an image");
+        bad.finish();
+    }
+
+    private static void retiredQueuedTaskExit() throws Exception {
+        Fixture queued = new Fixture("queued-retired", false);
+        queued.start();
+        check(queued.context.queued() == 1 && queued.context.outstanding == 1, "Initial bridge task is admitted before invalidation");
+        queued.unused.set(true);
+        queued.context.scopeClose();
+        check(!queued.bridge.cleanupComplete() && queued.context.bytes.used() == QuoteXiaoweiBridge.STATE_BYTES,
+                "Invalidated queued task keeps its bridge state charged until afterExit");
+        int cleanups = queued.context.cleanupRequests;
+        queued.context.one();
+        check(queued.context.skipped == 1 && queued.context.entered == 0 && queued.context.exited == 1
+                && queued.context.outstanding == 0, "Inactive admitted task skips its body and still signals exactly one afterExit");
+        check(queued.context.cleanupRequests > cleanups && queued.context.queued() == 0,
+                "Skipped bridge task asks control cleanup without requeueing business work");
+        check(queued.source.calls == 0 && queued.session.starts == 0 && queued.original.length() == 0,
+                "Invalidated queued original task performs no I/O or native entry");
+        queued.finish();
+
+        Fixture reply = new Fixture("queued-result-retired", true);
+        reply.start(); reply.context.flush(); reply.query(); reply.resultDescriptor();
+        reply.output.finish(true, reply.cachedResult.getAbsolutePath());
+        check(reply.context.queued() == 1, "Downloaded result queues one copy worker");
+        reply.unused.set(true);
+        reply.session.ack();
+        reply.context.scopeClose();
+        check(!reply.bridge.cleanupComplete(), "Closed bridge still owns its admitted result-copy task");
+        int exited = reply.context.exited;
+        int copies = QuoteSourceMedia.copies;
+        reply.context.flush();
+        check(reply.context.skipped == 1 && reply.context.exited == exited + 1 && reply.context.outstanding == 0,
+                "Invalidated result-copy task leaves owner accounting through afterExit");
+        check(reply.result == null && QuoteSourceMedia.copies == copies && reply.cachedResult.isFile(),
+                "Retired queued result is never copied/published or deleted from host cache");
+        reply.finish();
+    }
+
+    private static void admittedHandoffPeak() throws Exception {
+        Fixture f = new Fixture("peak", true);
+        QuoteXiaoweiSession.queryOnStart = true;
+        // The existing second pool worker may run Bridge while Runtime.prepare still owns its
+        // first slot. Store.watch admits its initial read; a CONNECT can admit Runtime's second job.
+        QuoteXiaoweiStore.onWatch = () -> f.context.submit(() -> {}, () -> {});
+        f.context.submit(() -> { f.start(); f.context.one(); }, () -> {});
+        f.context.flush();
+        sharedHandoffPeak = f.context.peak;
+        check(sharedHandoffPeak == 4 && f.context.outstanding == 0, "Reachable Runtime/Bridge/Store/CONNECT handoff needs four shared slots");
+        QuoteXiaoweiStore.onWatch = () -> {};
+        f.finish();
+    }
+
+    private static void childCleanupOutsideBridgeLock() throws Exception {
+        Fixture f = new Fixture("child-lock", true);
+        f.start(); f.context.flush();
+        int[] queried = {0};
+        f.session.cleanupProbe = () -> {
+            queried[0]++;
+            check(!Thread.holdsLock(f.bridge), "Child queue state is never queried under the bridge monitor");
+        };
+        f.finish();
+        check(queried[0] > 0, "Closed bridge really checked child completion before releasing its weight");
+    }
+
+    public static void main(String[] args) throws Exception {
+        root = new File(args[0]);
+        check(root.mkdirs(), "Bridge fixture root");
+        remoteAndBorrowedFile(); unknownOriginalClose(); enteredDownloadFailure(); closeDuringCopy();
+        constructorAndAdmissionFailure(); identityAndFailure(); retiredQueuedTaskExit(); admittedHandoffPeak();
+        childCleanupOutsideBridgeLock();
+        System.out.println("PASS production bridge checks=" + checks + " bridgeStorePeak=" + bridgeStorePeak
+                + " sharedHandoffPeak=" + sharedHandoffPeak);
+    }
+}

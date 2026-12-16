@@ -1,0 +1,212 @@
+package com.nice.mm.runtime.host.quotexiaowei;
+
+import android.app.Application;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.ParcelFileDescriptor;
+import android.os.ResultReceiver;
+import com.nice.mm.core.feature.FeatureContext;
+import com.nice.mm.core.feature.FeatureInvocation;
+import com.nice.mm.core.lifecycle.ControlScheduler;
+import com.nice.mm.runtime.config.QuoteXiaoweiProtocol;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+
+/** Real operation owner; UI Binder, media storage, and native bridge are explicit JVM doubles. */
+public final class QuoteRuntimeChecks {
+    private static int assertions;
+    private static void check(boolean value, String reason) { assertions++; if (!value) throw new AssertionError(reason); }
+    private static final class Bridge implements QuoteXiaoweiRuntime.Bridge {
+        Listener listener;
+        QuoteSourceMedia.Input input;
+        String prompt, operation;
+        boolean closed;
+        int starts, presentations;
+        boolean shown;
+        public void start(String op, QuoteSourceMedia.Input media, String text, Listener callback) {
+            operation = op; input = media; prompt = text; listener = callback; starts++;
+        }
+        public void close() { closed = true; }
+        public void presentationChanged(boolean visible) { shown = visible; presentations++; }
+        public boolean cleanupComplete() { return closed; }
+    }
+    private static final class Sender implements QuoteXiaoweiRuntime.Sender {
+        String account, talker, operation;
+        File file;
+        Consumer<Boolean> completion;
+        boolean closed, pending;
+        int sends;
+        public void send(String a, String t, String o, File f, BooleanSupplier current, Runnable dispatch, Consumer<Boolean> reply) {
+            if (!current.getAsBoolean()) throw new AssertionError("Stale send entered");
+            dispatch.run(); account = a; talker = t; operation = o; file = f;
+            completion = reply; pending = true; sends++;
+        }
+        void finish(boolean success) { pending = false; completion.accept(success); }
+        public void close() { closed = true; }
+        public boolean cleanupComplete() { return closed && !pending; }
+    }
+    private static final class Page extends ResultReceiver {
+        final List<Bundle> states = new ArrayList<>();
+        int source, result;
+        Page() { super(null); }
+        @Override protected void onReceiveResult(int code, Bundle data) {
+            check(code == QuoteXiaoweiProtocol.STATE, "Only state messages enter the page");
+            states.add(data);
+            if (data.getParcelable(QuoteXiaoweiProtocol.ORIGINAL) instanceof ParcelFileDescriptor pfd) {
+                check(data.getLong(QuoteXiaoweiProtocol.ORIGINAL_BYTES) == pfd.file.length(), "Accurate source PFD bytes"); source++;
+            }
+            if (data.getParcelable(QuoteXiaoweiProtocol.RESULT) instanceof ParcelFileDescriptor pfd) {
+                check(data.getLong(QuoteXiaoweiProtocol.RESULT_BYTES) == pfd.file.length(), "Accurate result PFD bytes"); result++;
+            }
+        }
+        Bundle last() { return states.get(states.size() - 1); }
+    }
+    private static final class Call implements FeatureInvocation {
+        final Object[] arguments;
+        int calls;
+        boolean consumed = true;
+        Runnable firstArgument;
+        Call(String text) { arguments = new Object[]{text, null, null}; }
+        public Object receiver() { return this; }
+        public Object argument(int i) {
+            if (i == 0 && firstArgument != null) {
+                Runnable entered = firstArgument; firstArgument = null; entered.run();
+            }
+            return arguments[i];
+        }
+        public int argumentCount() { return arguments.length; }
+        public void argument(int i, Object value) { arguments[i] = value; }
+        public Object proceed() { calls++; return consumed; }
+        public Object proceedWith(Object receiver, Object[] args) { throw new AssertionError(); }
+    }
+    private static Bundle request(String op) {
+        Bundle data = new Bundle(); data.putString(QuoteXiaoweiProtocol.OPERATION, op);
+        data.putInt(QuoteXiaoweiProtocol.VERSION_KEY, QuoteXiaoweiProtocol.VERSION); return data;
+    }
+    private static void controlClose(QuoteXiaoweiRuntime runtime) throws Exception {
+        CountDownLatch done = new CountDownLatch(1);
+        try (ControlScheduler control = new ControlScheduler(1, () -> { }, failure -> { throw new AssertionError(failure); })) {
+            control.submit(null, () -> { try { runtime.close(); } finally { done.countDown(); } });
+            check(done.await(3, TimeUnit.SECONDS), "Control cleanup completes without another private executor");
+        }
+    }
+    public static void main(String[] args) throws Throwable {
+        Application.root = new File(args[0]); check(Application.root.mkdirs(), "Fixture media directory");
+        for (int cycle = 0; cycle < 20; cycle++) {
+            var context = new FeatureContext(); var app = new Application(); var bridge = new Bridge(); var sender = new Sender();
+            var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender); runtime.install();
+            Call ordinary = new Call("普通引用");
+            check(Boolean.TRUE.equals(context.interceptor.invoke(ordinary)) && ordinary.calls == 1, "Ordinary quote goes through once");
+            Call command = new Call("#小薇 保留人物\n改成蓝色");
+            check(Boolean.TRUE.equals(context.interceptor.invoke(command)) && command.calls == 1
+                    && command.argument(0).equals("小薇"), "Actual chat text contains only the placeholder");
+            Call full = new Call("#小薇 后续问题");
+            check(Boolean.TRUE.equals(context.interceptor.invoke(full)) && full.calls == 0, "Full operation refuses without leaking the question");
+            Handler.drain(); context.flush();
+            check(app.launches == 1 && bridge.starts == 1 && bridge.prompt.equals("保留人物\n改成蓝色")
+                    && bridge.input.fileId().equals("file-id"), "One operation sends full problem and native CDN descriptor to the bridge");
+            ResultReceiver commands = (ResultReceiver) app.launched.extras.getParcelable(QuoteXiaoweiProtocol.EXTRA);
+            Page page = new Page(); Bundle connect = request(bridge.operation); connect.putParcelable(QuoteXiaoweiProtocol.REPLY, page);
+            commands.send(QuoteXiaoweiProtocol.CONNECT, connect); context.flush();
+            check(page.source == 1 && page.last().getInt(QuoteXiaoweiProtocol.STATUS, -1) == QuoteXiaoweiProtocol.PROCESSING,
+                    "Nice page receives the original while processing");
+            Bundle drawn = request(bridge.operation); drawn.putInt(QuoteXiaoweiProtocol.VISIBLE, 1);
+            commands.send(QuoteXiaoweiProtocol.PRESENTATION, drawn);
+            check(bridge.shown, "Only the explicit Nice draw receipt presents the owned bridge");
+            drawn.putInt(QuoteXiaoweiProtocol.VISIBLE, 0);
+            commands.send(QuoteXiaoweiProtocol.PRESENTATION, drawn);
+            check(!bridge.shown, "A stopped window hides the presentation without starting or sending work");
+            File output = new File(Application.root, "result-" + cycle + ".image");
+            java.nio.file.Files.write(output.toPath(), new byte[]{4,5,6,7});
+            bridge.listener.result(output.getAbsolutePath()); context.flush();
+            Bundle ready = page.last(); int revision = ready.getInt(QuoteXiaoweiProtocol.REVISION, -1);
+            check(page.source == 1 && page.result == 1 && ready.getInt(QuoteXiaoweiProtocol.STATUS, -1) == QuoteXiaoweiProtocol.READY,
+                    "The same connection receives each PFD once");
+            File duplicate = new File(Application.root, "duplicate-" + cycle + ".image");
+            java.nio.file.Files.write(duplicate.toPath(), new byte[]{8,9});
+            bridge.listener.result(duplicate.getAbsolutePath()); context.flush();
+            Bundle foreign = request("foreign"); foreign.putInt(QuoteXiaoweiProtocol.REVISION, revision);
+            commands.send(QuoteXiaoweiProtocol.SEND, foreign); context.flush();
+            Bundle stale = request(bridge.operation); stale.putInt(QuoteXiaoweiProtocol.REVISION, revision - 1);
+            commands.send(QuoteXiaoweiProtocol.SEND, stale); context.flush();
+            check(sender.sends == 0, "Foreign operation and stale revision cannot send");
+            Bundle send = request(bridge.operation); send.putInt(QuoteXiaoweiProtocol.REVISION, revision);
+            commands.send(QuoteXiaoweiProtocol.SEND, send); commands.send(QuoteXiaoweiProtocol.SEND, send); context.flush();
+            check(sender.sends == 1 && sender.account.equals("account-a") && sender.talker.equals("fixed@chatroom")
+                    && sender.operation.equals(bridge.operation) && sender.file.equals(output),
+                    "Double tap sends the first accepted result once to the fixed account and original talker");
+            File source = new File(bridge.input.localImage());
+            commands.send(QuoteXiaoweiProtocol.CLOSE, request(bridge.operation));
+            check(!context.active && source.isFile() && !runtime.cleanupComplete(), "Binder close invalidates before filesystem release");
+            controlClose(runtime);
+            check(source.isFile() && !bridge.closed && !runtime.cleanupComplete(), "Native pending keeps the bridge output and original accounted");
+            sender.finish(true); controlClose(runtime);
+            check(!source.exists() && bridge.closed && runtime.cleanupComplete(), "Late native Finish triggers control-owned final cleanup");
+            bridge.listener.result(output.getAbsolutePath()); context.flush();
+            check(sender.sends == 1, "Late bridge result never revives or repeats a send");
+        }
+        {
+            var context = new FeatureContext(); var app = new Application(); var bridge = new Bridge(); var sender = new Sender();
+            var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender); runtime.install();
+            context.interceptor.invoke(new Call("#小薇 改色")); Handler.drain(); context.flush();
+            QuoteSourceMedia.current = false;
+            bridge.listener.result("old-account.image");
+            controlClose(runtime);
+            check(!context.active && bridge.closed && sender.sends == 0 && runtime.cleanupComplete(), "Account change retires old callbacks and sends CLOSED");
+            QuoteSourceMedia.current = true;
+        }
+        {
+            var context = new FeatureContext(); var app = new Application(); var bridge = new Bridge(); var sender = new Sender();
+            var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender); runtime.install();
+            QuoteSourceMedia.eligible = false;
+            Call unsupported = new Call("#小薇 改色");
+            check(Boolean.TRUE.equals(context.interceptor.invoke(unsupported)) && unsupported.calls == 0 && bridge.starts == 0,
+                    "Unavailable source is consumed without sending full text");
+            QuoteSourceMedia.eligible = true; context.active = false; controlClose(runtime);
+            check(runtime.cleanupComplete(), "Empty operation releases on feature close");
+        }
+        {
+            var context = new FeatureContext(); var app = new Application(); var bridge = new Bridge(); var sender = new Sender();
+            var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender); runtime.install();
+            context.active = false;
+            Call disabled = new Call("#小薇 入场前已停用");
+            disabled.firstArgument = () -> { throw new AssertionError("Disabled generation must bypass the callback"); };
+            check(Boolean.TRUE.equals(context.interceptor.invoke(disabled)) && disabled.calls == 1,
+                    "A generation disabled before callback entry leaves the original chain intact");
+            controlClose(runtime);
+        }
+        {
+            var context = new FeatureContext(); var app = new Application(); var bridge = new Bridge(); var sender = new Sender();
+            var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender); runtime.install();
+            CountDownLatch entered = new CountDownLatch(1), closed = new CountDownLatch(1);
+            try (ControlScheduler control = new ControlScheduler(1, () -> { }, context::reportCleanup)) {
+                control.submit(null, () -> {
+                    try {
+                        if (!entered.await(3, TimeUnit.SECONDS)) throw new AssertionError("Quote callback never entered");
+                        context.active = false;
+                        runtime.close();
+                    } catch (InterruptedException failure) { throw new AssertionError(failure); }
+                    finally { closed.countDown(); }
+                });
+                Call retiring = new Call("#小薇 入场后关闭时不能发送完整问题");
+                retiring.firstArgument = () -> {
+                    entered.countDown();
+                    try {
+                        if (!closed.await(3, TimeUnit.SECONDS)) throw new AssertionError("Control close did not finish");
+                    } catch (InterruptedException failure) { throw new AssertionError(failure); }
+                };
+                check(Boolean.TRUE.equals(context.interceptor.invoke(retiring)) && retiring.calls == 0,
+                        "A recognized command whose admitted callback races with close never reaches native full-text send");
+                Handler.drain(); context.flush();
+                check(runtime.cleanupComplete() && context.errors.isEmpty() && app.launches == 0 && bridge.starts == 0 && sender.sends == 0,
+                        "Control close during admitted command entry leaves no page, bridge work or image send");
+            }
+        }
+        System.out.println("PASS production operation runtime: " + assertions + " assertions; UI/media/SDK are doubles");
+    }
+}

@@ -84,6 +84,76 @@ public final class FeatureContextChecks {
                 Set.of("com.tencent.mm"), Set.of(3180L), capacity);
     }
     public static void observed() { }
+    private static void quoteCleanupHooksSurviveInvalidation() throws Exception {
+        var definition = new FeatureDefinition(QuoteXiaoweiSettings.ID, QuoteXiaoweiSettings.TITLE, "test",
+                QuoteXiaoweiSettings.ROUTE, QuoteXiaoweiSettings.ENABLED, QuoteXiaoweiSettings.ALL_SETTINGS,
+                Set.of("com.tencent.mm"), Set.of(3220L), 8);
+        var schema = FeatureDefinitions.schema(List.of(definition));
+        var enabled = new HashMap<String, Object>(schema.defaults());
+        enabled.put(QuoteXiaoweiSettings.ENABLED.id(), true);
+        var method = FeatureContextChecks.class.getMethod("observed");
+        var calls = new AtomicInteger();
+        var installs = new AtomicInteger();
+        var proceed = new AtomicInteger();
+        var failures = new ArrayList<Throwable>();
+        boolean[] detached = {false};
+        FeatureContext[] owner = {null};
+        var ownObject = new Object();
+        class Invocation implements FeatureInvocation {
+            final Object receiver;
+            Invocation(Object receiver) { this.receiver = receiver; }
+            public Object receiver() { return receiver; }
+            public int argumentCount() { return 0; }
+            public Object argument(int index) { throw new IndexOutOfBoundsException(); }
+            public void argument(int index, Object value) { throw new IndexOutOfBoundsException(); }
+            public Object proceed() { proceed.incrementAndGet(); return "host"; }
+            public Object proceedWith(Object target, Object[] arguments) { throw new AssertionError(); }
+        }
+        try (Services services = new Services()) {
+            var registry = new FeatureRegistry(schema, services, "com.tencent.mm", failures::add);
+            registry.register(definition, context -> {
+                installs.incrementAndGet(); owner[0] = context;
+                context.quoteXiaoweiCleanupModification(method, call -> {
+                    if (call.receiver() != ownObject) return call.proceed();
+                    calls.incrementAndGet();
+                    return "owned";
+                }, () -> detached[0]);
+            });
+            registry.apply(enabled, 3220L);
+            FeatureInterceptor callback = services.modifying.get(method);
+            try {
+                check(callback.invoke(new Invocation(ownObject)).equals("owned"));
+                registry.close();
+                check(!owner[0].isActive() && services.modifying.size() == 1);
+                check(callback.invoke(new Invocation(ownObject)).equals("owned"));
+                check(callback.invoke(new Invocation(new Object())).equals("host"));
+                check(calls.get() == 2 && proceed.get() == 1);
+                registry.apply(enabled, 3220L);
+                check(installs.get() == 1 && services.modifying.size() == 1);
+                reject(() -> owner[0].quoteXiaoweiCleanupModification(method, call -> call.proceed(), () -> true));
+                detached[0] = true;
+                registry.close(); registry.close();
+                check(services.modifying.isEmpty());
+                check(callback.invoke(new Invocation(ownObject)).equals("host"));
+                check(calls.get() == 2 && proceed.get() == 2);
+                registry.apply(enabled, 3220L);
+                check(installs.get() == 2);
+                registry.close();
+            } catch (Throwable failure) { throw new AssertionError(failure); }
+            check(failures.isEmpty());
+            var other = definition(8);
+            var otherSchema = FeatureDefinitions.schema(List.of(other));
+            var otherOn = new HashMap<String, Object>(otherSchema.defaults());
+            otherOn.put(ENABLED.id(), true);
+            var otherRegistry = new FeatureRegistry(otherSchema, services, "com.tencent.mm", failures::add);
+            otherRegistry.register(other, context -> reject(() -> context.quoteXiaoweiCleanupModification(
+                    method, call -> call.proceed(), () -> true)));
+            otherRegistry.apply(otherOn, 3180L);
+            check(services.modifying.isEmpty());
+            otherRegistry.close();
+        }
+        System.out.println("PASS quote cleanup hooks: owned receipts after invalidation, foreign passthrough, charged tail and blocked reinstall");
+    }
     private static void exitNotificationSurvivesClose() throws Exception {
         FeatureDefinition definition = definition(8);
         ConfigSchema schema = FeatureDefinitions.schema(List.of(definition));
@@ -124,6 +194,11 @@ public final class FeatureContextChecks {
                     } finally { queuedExited.countDown(); }
                 });
                 registry.close();
+                int recovery = services.recoveries.get();
+                context.requestCleanup();
+                check(!context.isActive() && services.recoveries.get() == recovery + 1);
+                context.requestReinstallation();
+                check(services.recoveries.get() == recovery + 1); // Ordinary recovery still aborts only once.
                 context.report(new IllegalStateException("inactive operation report"));
                 check(failures.isEmpty());
                 context.reportCleanup(new IllegalStateException("admitted cleanup failure"));
@@ -193,6 +268,7 @@ public final class FeatureContextChecks {
         System.out.println("PASS deferred capability: entered-work exit, blocked reopen, close-once and unreceived lease rollback");
     }
     public static void main(String[] args) throws Exception {
+        quoteCleanupHooksSurviveInvalidation();
         deferredCapabilityExit();
         FeatureDefinition definition = definition(8);
         ConfigSchema schema = FeatureDefinitions.schema(List.of(definition));

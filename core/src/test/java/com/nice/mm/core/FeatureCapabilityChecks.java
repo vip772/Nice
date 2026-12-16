@@ -125,7 +125,7 @@ public final class FeatureCapabilityChecks {
         check(rejected, "same contract cannot be both required and optional");
     }
     private static void productionDeclarations() {
-        check(FeatureDefinitions.all().size() == 66, "current inventory count");
+        check(FeatureDefinitions.all().size() == 67, "current inventory count");
         for (var feature : FeatureDefinitions.all()) {
             check(feature.requirements().declared(), "explicit requirement: " + feature.id());
             boolean migrated = Set.of("home_capsule_list", "disable_hot_update", "fake_voice_duration",
@@ -142,7 +142,7 @@ public final class FeatureCapabilityChecks {
                     "custom_notification", "pinned_groups", "chat_toolbar", "voice_preview",
                     "voice_playback_takeover", "multi_voice_forward", "multi_voice_merge",
                     "friend_direct", "member_title", "sns_fake_like", "sns_fake_comment", "sns_fake_forward",
-                    "real_name_tail", "conversation_analysis", "message_forward", "swipe_quote",
+                    "real_name_tail", "conversation_analysis", "message_forward", "swipe_quote", "quote_xiaowei",
                     "anti_recall", "mention_extension", "script_plugins",
                     "message_menu_grid", "quick_read", "auto_redpacket", "auto_transfer").contains(feature.id());
             boolean requiresLegacy = feature.requirements().contracts().stream().anyMatch(requirement -> requirement.required()
@@ -172,6 +172,14 @@ public final class FeatureCapabilityChecks {
                     .map(CapabilityRequirement::capability).collect(java.util.stream.Collectors.toSet()).equals(entry.getValue()),
                     "precise migrated capability set: " + entry.getKey());
         }
+        var quote = FeatureDefinitions.all().stream()
+                .filter(feature -> feature.id().equals(QuoteXiaoweiSettings.ID)).findFirst().orElseThrow();
+        check(quote.versions().equals(Set.of(3220L)) && quote.processes().equals(Set.of("com.tencent.mm")),
+                "quote's historical version entry and process are exact");
+        check(quote.requirements().contracts().stream().filter(CapabilityRequirement::required)
+                        .map(CapabilityRequirement::capability).collect(java.util.stream.Collectors.toSet())
+                        .equals(Set.of(HostCapability.DIRECTORY, HostCapability.QUOTE_XIAOWEI)),
+                "quote requires its independent 3220 contract and directory");
     }
     private static void productionAdmissionMatrix() {
         var definitions = FeatureDefinitions.all();
@@ -184,7 +192,8 @@ public final class FeatureCapabilityChecks {
              var registry = new FeatureRegistry(schema, services, "com.tencent.mm", failure -> { })) {
             definitions.forEach(feature -> registry.register(feature, context -> installs.merge(context.id(), 1, Integer::sum)));
             registry.apply(config, all);
-            check(installs.size() == 66, "all known-contract declarations admitted");
+            // This is a synthetic all-capabilities environment, not the 3180 production manifest.
+            check(installs.size() == 67, "all supplied contracts admit every declaration");
             var v8080 = new FeatureEnvironment(HostProfile.V8080_3220, Set.of(HostCapability.DEX,
                     HostCapability.AUTO_ORIGINAL_IMAGE, HostCapability.FAKE_VOICE_DURATION,
                     HostCapability.DISABLE_HOT_UPDATE,
@@ -229,6 +238,6 @@ public final class FeatureCapabilityChecks {
     }
     public static void main(String[] args) {
         admissionAndIsolation(); optionalAndFailure(); readinessAndCompatibility(); productionDeclarations(); productionAdmissionMatrix();
-        System.out.println("PASS verified/unknown capability admission; required owner isolation; optional semantics and generation changes; readiness and install/cleanup failure; legacy fixture compatibility; 66 declarations. JVM fixture only, no ART/device acceptance");
+        System.out.println("PASS verified/unknown capability admission; required owner isolation; optional semantics and generation changes; readiness and install/cleanup failure; legacy fixture compatibility; 67 declarations including independent quote contract. JVM fixture only, no ART/device acceptance");
     }
 }

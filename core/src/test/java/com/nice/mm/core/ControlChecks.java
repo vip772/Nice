@@ -12,14 +12,16 @@ public final class ControlChecks {
         catch (InterruptedException failure) { throw new AssertionError(failure); }
     }
     public static void main(String[] args) throws Exception {
+        check(!ControlScheduler.isControlThread());
         List<Integer> order = Collections.synchronizedList(new ArrayList<>());
         AtomicInteger errors = new AtomicInteger(), cleanup = new AtomicInteger();
         CountDownLatch entered = new CountDownLatch(1), release = new CountDownLatch(1);
         ControlScheduler control = new ControlScheduler(2, () -> {
+            check(ControlScheduler.isControlThread());
             order.add(5); cleanup.incrementAndGet();
         }, failure -> errors.incrementAndGet());
         try {
-            control.submit(null, () -> { entered.countDown(); await(release); order.add(0); });
+            control.submit(null, () -> { check(ControlScheduler.isControlThread()); entered.countDown(); await(release); order.add(0); });
             await(entered);
             control.submit(null, () -> order.add(1));
             control.submit(null, () -> { order.add(2); throw new IllegalStateException(); });
@@ -40,6 +42,7 @@ public final class ControlChecks {
         } finally { release.countDown(); control.close(); }
         check(control.awaitTermination(3, TimeUnit.SECONDS));
         check(order.equals(Arrays.asList(0,1,2,3,4,5)) && errors.get() == 1 && cleanup.get() == 1);
+        check(!ControlScheduler.isControlThread());
         AtomicInteger afterError = new AtomicInteger(), errorReports = new AtomicInteger();
         CountDownLatch errorDone = new CountDownLatch(1);
         ControlScheduler errorIsolation = new ControlScheduler(2, afterError::incrementAndGet,

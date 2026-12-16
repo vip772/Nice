@@ -178,6 +178,33 @@ public final class FeatureContext {
         session.acquire(() -> resources.modify(method, id(), call ->
                 isActive() ? callback.invoke(call) : call.proceed()));
     }
+    /**
+     * Reviewed quote bridge tail: owned-session presentation suppression and native exit receipts
+     * remain attached after invalidation. The callback must pass foreign objects/keys through and
+     * must not start business work while inactive. Its physical hook stays charged until detached.
+     */
+    @SuppressWarnings("try")
+    public AutoCloseable quoteXiaoweiCleanupModification(Executable method, FeatureInterceptor callback,
+            java.util.function.BooleanSupplier detached) throws Exception {
+        requireActive();
+        if (!QuoteXiaoweiSettings.ID.equals(id())) throw new IllegalArgumentException("Wrong quote cleanup owner");
+        Objects.requireNonNull(callback);
+        Objects.requireNonNull(detached);
+        return session.lease(() -> {
+            var complete = new java.util.concurrent.atomic.AtomicBoolean();
+            var lease = resources.modify(method, id(), call ->
+                    complete.get() ? call.proceed() : callback.invoke(call));
+            return new com.nice.mm.core.lifecycle.DeferredCleanup() {
+                @Override public synchronized void close() throws Exception {
+                    if (complete.get() || !detached.getAsBoolean()) return;
+                    lease.close();
+                    if (!(lease instanceof com.nice.mm.core.lifecycle.DeferredCleanup deferred)
+                            || deferred.cleanupComplete()) complete.set(true);
+                }
+                @Override public boolean cleanupComplete() { return complete.get(); }
+            };
+        });
+    }
     /** Releasable specified-mode subscription; uses the same approved shared/independent targets. */
     public AutoCloseable specifiedMentionModification(Executable method, FeatureInterceptor callback) throws Exception {
         requireActive();
@@ -241,6 +268,8 @@ public final class FeatureContext {
     public void requestReinstallation() {
         if (session.abortInstallation()) resources.requestReinstallation(id());
     }
+    /** A late resource-exit event asks the existing control worker to retry this generation's cleanup. */
+    public void requestCleanup() { resources.requestReinstallation(id()); }
     public void report(Throwable failure) {
         if (isActive()) reportCleanup(failure);
     }

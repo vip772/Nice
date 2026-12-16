@@ -224,10 +224,16 @@ public final class FeatureDefinitions {
             SwipeQuoteSettings.ID, "快捷引用复读", "聊天功能 滑动手势 左划引用 左滑引用 右划复读 右滑复读 指纹",
             SwipeQuoteSettings.ROUTE, SwipeQuoteSettings.QUOTE_ENABLED, SwipeQuoteSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), com.nice.mm.core.host.versions.HostVersions.LEGACY_VERSIONS, 24, SwipeQuoteSettings.ACTIVATION_SWITCHES,
-            new FeatureBudget(8, 24, 8, 0, 2, 8, 4 * 1024 * 1024, 2, 4, 0)), new FeatureDefinition(FeatureCategory.ADVANCED,
+            new FeatureBudget(8, 24, 8, 0, 2, 8, 4 * 1024 * 1024, 2, 4, 0)), new FeatureDefinition(FeatureCategory.CHAT,
+            QuoteXiaoweiSettings.ID, QuoteXiaoweiSettings.TITLE, "聊天功能 引用图片 小薇 改图 图片编辑 原图 结果 拖动对比 手动发送",
+            QuoteXiaoweiSettings.ROUTE, QuoteXiaoweiSettings.ENABLED, QuoteXiaoweiSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), Set.of(3220L), 14,
+            // Six session targets at construction peak, one shared quote subscription and four owners.
+            // Two deferred caches and one TaskOwner also occupy scope slots. Entered tails stay charged.
+            new FeatureBudget(6, 11, 4, 0, 4, 2, QuoteXiaoweiSettings.STATE_BYTES, 1, 0, 0)), new FeatureDefinition(FeatureCategory.ADVANCED,
             MentionExtensionSettings.ID, "艾特扩展", "黑科技 艾特全体 隐藏艾特 表情艾特 艾特高亮 艾特提醒 头像提醒 艾特文本 指定艾特 @我 @所有人",
             MentionExtensionSettings.ROUTE, MentionExtensionSettings.ENABLED, MentionExtensionSettings.ALL_SETTINGS,
-            Set.of("com.tencent.mm"), com.nice.mm.core.host.versions.HostVersions.LEGACY_VERSIONS, 40, new FeatureBudget(18, 36, 33, 8, 4, 64, 1024 * 1024, 4, 5, 2)), new FeatureDefinition(FeatureCategory.ADVANCED,
+            Set.of("com.tencent.mm"), com.nice.mm.core.host.versions.HostVersions.LEGACY_VERSIONS, 40, new FeatureBudget(17, 36, 33, 8, 4, 64, 1024 * 1024, 4, 5, 2)), new FeatureDefinition(FeatureCategory.ADVANCED,
             AntiRecallSettings.ID, "无视撤回", "黑科技 防撤回 撤回消息 保留消息 图片 视频 语音",
             AntiRecallSettings.ROUTE, AntiRecallSettings.ENABLED, AntiRecallSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), com.nice.mm.core.host.versions.HostVersions.LEGACY_VERSIONS, 32, new FeatureBudget(16, 32, 32, 8, 4, 64, 1024 * 1024, 4, 3, 2)), new FeatureDefinition(FeatureCategory.TRANSFER,
@@ -367,6 +373,7 @@ public final class FeatureDefinitions {
             case "conversation_analysis" -> contract(id, HostCapability.DIRECTORY, HostCapability.CONVERSATION_ANALYSIS);
             case "message_forward" -> contract(id, HostCapability.DIRECTORY, HostCapability.MESSAGE_FORWARD);
             case "swipe_quote" -> contract(id, HostCapability.DEX, HostCapability.DIRECTORY, HostCapability.SWIPE_QUOTE);
+            case "quote_xiaowei" -> contract(id, HostCapability.DIRECTORY, HostCapability.QUOTE_XIAOWEI);
             case "sns_fake_like" -> contract(id, HostCapability.DIRECTORY, HostCapability.SNS_FAKE_LIKE);
             case "sns_fake_comment" -> contract(id, HostCapability.DIRECTORY, HostCapability.SNS_FAKE_COMMENT);
             case "sns_fake_forward" -> contract(id, HostCapability.DIRECTORY, HostCapability.SNS_FAKE_FORWARD);
