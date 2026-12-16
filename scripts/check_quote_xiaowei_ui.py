@@ -33,6 +33,8 @@ public void linkToDeath(DeathRecipient d,int f)throws RemoteException{if(!alive)
 public boolean unlinkToDeath(DeathRecipient d,int f){death=null;return true;}public boolean isBinderAlive(){return alive;}
 public void die(){alive=false;if(death!=null)death.binderDied();}}''',
 'android/os/Looper.java': 'package android.os;public class Looper {private static final Looper MAIN=new Looper();public static Looper getMainLooper(){return MAIN;}}',
+'android/os/Build.java': '''package android.os;public class Build {
+public static class VERSION {public static int SDK_INT=30;}public static class VERSION_CODES {public static final int R=30;}}''',
 'android/os/SystemClock.java': 'package android.os;public class SystemClock {public static long uptimeMillis(){return 0;}}',
 'android/os/Handler.java': '''package android.os;public class Handler {
 private record Task(Handler owner,Runnable action,Object token){} public static boolean rejecting;public static Runnable afterPost;
@@ -73,6 +75,7 @@ public int getWidth(){return w;}public int getHeight(){return h;}public int getA
 private static final java.util.Map<java.io.FileDescriptor,ParcelFileDescriptor> all=new java.util.concurrent.ConcurrentHashMap<>();
 private final java.io.FileDescriptor fd=new java.io.FileDescriptor();public final int width,height;public final long bytes;public boolean closed,readonly=true,seekable=true;
 public java.util.concurrent.CountDownLatch entered,unblock;public ParcelFileDescriptor(int w,int h,long b){width=w;height=h;bytes=b;all.put(fd,this);}
+public int getFd(){return 42;}
 public java.io.FileDescriptor getFileDescriptor(){return fd;}public long getStatSize(){return bytes;}public void close(){closed=true;}public static ParcelFileDescriptor of(java.io.FileDescriptor fd){return all.get(fd);}}''',
 'android/graphics/BitmapFactory.java': '''package android.graphics;public class BitmapFactory {public static int lastSample;public static boolean oversize,returnNull;
 public static class Options {public boolean inJustDecodeBounds,inScaled;public int outWidth,outHeight,inSampleSize=1;public Bitmap.Config inPreferredConfig;}
@@ -80,8 +83,18 @@ public static Bitmap decodeFileDescriptor(java.io.FileDescriptor fd,Object rect,
 if(p.closed)throw new AssertionError("closed fd used");if(o.inJustDecodeBounds){o.outWidth=p.width;o.outHeight=p.height;return null;}
 if(p.entered!=null){p.entered.countDown();try{if(!p.unblock.await(3,java.util.concurrent.TimeUnit.SECONDS))throw new AssertionError("decode timeout");}catch(InterruptedException e){throw new AssertionError(e);}}
 lastSample=o.inSampleSize;if(returnNull)return null;return new Bitmap(oversize?p.width:(p.width+o.inSampleSize-1)/o.inSampleSize,oversize?p.height:(p.height+o.inSampleSize-1)/o.inSampleSize);}}''',
-'android/system/OsConstants.java': 'package android.system;public class OsConstants {public static final int F_GETFL=3,O_ACCMODE=3,O_RDONLY=0,SEEK_SET=0;}',
-'android/system/Os.java': '''package android.system;public class Os {public static int fcntlInt(java.io.FileDescriptor fd,int cmd,int arg){return android.os.ParcelFileDescriptor.of(fd).readonly?0:2;}
+'android/system/OsConstants.java': '''package android.system;public class OsConstants {
+public static final int F_GETFL=3,O_ACCMODE=3,O_RDONLY=0,SEEK_SET=0,S_IFLNK=0120000,S_IRUSR=0400,S_IWUSR=0200,S_IXUSR=0100;
+public static boolean S_ISLNK(int mode){return (mode & 0170000)==S_IFLNK;}}''',
+'android/system/StructStat.java': 'package android.system;public class StructStat {public final int st_mode;public StructStat(int mode){st_mode=mode;}}',
+'android/system/Os.java': '''package android.system;public class Os {
+public static int linkMode;
+public static StructStat lstat(String path){
+ if(android.os.Build.VERSION.SDK_INT>=30||!path.equals("/proc/self/fd/42"))throw new AssertionError("unexpected fd lookup");
+ if(linkMode<0)throw new SecurityException();return new StructStat(linkMode);}
+public static int fcntlInt(java.io.FileDescriptor fd,int cmd,int arg){
+ if(android.os.Build.VERSION.SDK_INT<30)throw new NoSuchMethodError("fcntlInt");
+ return android.os.ParcelFileDescriptor.of(fd).readonly?0:2;}
 public static long lseek(java.io.FileDescriptor fd,long pos,int whence){if(!android.os.ParcelFileDescriptor.of(fd).seekable)throw new IllegalArgumentException();return pos;}}''',
 'com/nice/mm/runtime/config/ReceiverTransport.java': 'package com.nice.mm.runtime.config;public class ReceiverTransport {public static android.os.ResultReceiver remote(android.os.ResultReceiver r){return r;}}',
 'com/nice/mm/runtime/host/monet/MonetUiTheme.java': 'package com.nice.mm.runtime.host.monet;public class MonetUiTheme {public static class Snapshot {}public static Snapshot fromIntent(android.content.Intent i){return null;}}',
@@ -121,6 +134,8 @@ kotlin['Checks.kt'] = '''package com.nice.mm.ui.xiaowei
 import android.content.Intent
 import android.graphics.*
 import android.os.*
+import android.system.Os
+import android.system.OsConstants.*
 import com.nice.mm.HostSession
 import com.nice.mm.QuoteXiaoweiActivity
 import com.nice.mm.runtime.config.QuoteXiaoweiProtocol as P
@@ -157,6 +172,18 @@ internal object QuoteUiChecks {
    check(invalid.closed);l.close();freeOwner()
   }
   println("PASS readonly fds/encoded byte/source edge+pixel/preview allocation limits, sampling and two-owner reference recycling")
+  val readLink=S_IFLNK or S_IRUSR or S_IXUSR
+  for(api in 27..29){
+   Build.VERSION.SDK_INT=api
+   for(mode in listOf(readLink,readLink or S_IWUSR,S_IFLNK or S_IWUSR,S_IFLNK,S_IRUSR,-1)){
+    Os.linkMode=mode
+    l=QuoteImageLoader.open()!!;val fd=image()
+    check(l.load(fd,fd.statSize){check((it!=null)==(mode==readLink));it?.close()})
+    Handler.runOne();workerExit();check(fd.closed);l.close();freeOwner()
+   }
+  }
+  Build.VERSION.SDK_INT=30
+  println("PASS API 27-29 accept only read-only fd links, reject missing permissions and denied lookups, release ownership")
   l=QuoteImageLoader.open()!!;val running=image();running.entered=CountDownLatch(1);running.unblock=CountDownLatch(1)
   check(l.load(running,running.statSize){error("late callback")});check(running.entered.await(3,TimeUnit.SECONDS))
   val queued=image();check(l.load(queued,queued.statSize){error("queued callback")});val refused=image();check(!l.load(refused,refused.statSize){})

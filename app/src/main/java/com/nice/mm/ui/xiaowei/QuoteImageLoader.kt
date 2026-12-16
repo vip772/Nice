@@ -2,6 +2,7 @@ package com.nice.mm.ui.xiaowei
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
@@ -163,10 +164,21 @@ internal class QuoteImageLoader private constructor() : AutoCloseable {
 
         private fun closeFd(source: ParcelFileDescriptor?) { try { source?.close() } catch (_: Exception) { } }
 
+        private fun isReadOnly(source: ParcelFileDescriptor): Boolean {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val flags = Os.fcntlInt(source.fileDescriptor, OsConstants.F_GETFL, 0)
+                return flags and OsConstants.O_ACCMODE == OsConstants.O_RDONLY
+            }
+            // On API 27–29, the procfs link's owner bits describe the open fd. Do not follow it.
+            val mode = Os.lstat("/proc/self/fd/${source.fd}").st_mode
+            return OsConstants.S_ISLNK(mode) &&
+                mode and (OsConstants.S_IRUSR or OsConstants.S_IWUSR) == OsConstants.S_IRUSR
+        }
+
         private fun decode(source: ParcelFileDescriptor, expectedBytes: Long, active: () -> Boolean): Bitmap? {
-            val fd = source.fileDescriptor
             if (!active() || source.statSize != expectedBytes || expectedBytes !in 1..P.MAX_IMAGE_BYTES ||
-                Os.fcntlInt(fd, OsConstants.F_GETFL, 0) and OsConstants.O_ACCMODE != OsConstants.O_RDONLY) return null
+                !isReadOnly(source)) return null
+            val fd = source.fileDescriptor
             Os.lseek(fd, 0, OsConstants.SEEK_SET)
             val options = BitmapFactory.Options().apply { inJustDecodeBounds = true; inScaled = false }
             BitmapFactory.decodeFileDescriptor(fd, null, options)

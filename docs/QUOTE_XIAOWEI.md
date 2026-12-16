@@ -51,3 +51,9 @@
 统一配置只增加 `quote_xiaowei.enabled`，默认 `false`，BackupPolicy 为 INCLUDE。与固定前版 `c974f7cf` 的真实 format 3 新旧读写及旧版编辑再升级检查覆盖开、关与普通配置、备份四种组合；更早的发布兼容基线未建立。
 
 本轮未运行 Gradle、构建 APK、操作微信界面、跟踪 CI 或下载构建产物。静态合同、SDK 编译和 JVM 替身检查的证据边界见[验证记录](evidence/quote-xiaowei-20261216/REVIEW.md)。
+
+## 预览的 Android 版本兼容性
+
+`main@b1972037` 的 `:app:lintRelease` 因预览读取器直接调用 API 30 才公开的 `Os.fcntlInt` 失败。最低版本保持 API 27。API 30 及以上继续用 `F_GETFL`，API 27–29 在解码线程用 `Os.lstat` 检查 `/proc/self/fd/<fd>` 链接本身的读写位。无法确认只读时拒绝预览并关闭描述符。宿主发送方式、Hook、配置和预览资源上限均不变。
+
+使用 SDK 37 定向编译读取器和协议类，独立 Lint 9.3.0 在 `minSdk=27` 下运行 `--check NewApi --exitcode`，修复前复现 1 个错误（退出 1），修复后 0 个错误（退出 0）。`python3 -B scripts/check_quote_xiaowei_ui.py` 退出 0，覆盖 API 27–29 每版 6 种链接或查询结果、API 30 只读检查及 20 轮窗口关闭。测试使用 Android 替身，完整 Release 构建与旧系统实机预览仍待验证。
