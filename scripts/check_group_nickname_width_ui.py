@@ -26,7 +26,7 @@ assert re.search(
     r"if \(route == GroupNicknameWidthSettings\.ROUTE\) \{\s*GroupNicknameWidthPage\(model\)", screens
 )
 assert re.search(
-    r"OutlinedCard\(onClick = \{ navigate\(GroupNicknameWidthSettings\.ROUTE\) \}, modifier = Modifier\.fillMaxWidth\(\)\) \{\s*Column\(Modifier\.padding\(16\.dp\)\) \{\s*Text\(GroupNicknameWidthSettings\.TITLE, style = MaterialTheme\.typography\.titleMedium\)",
+    r"FeatureNavigationCard\(onClick = \{ navigate\(GroupNicknameWidthSettings\.ROUTE\) \}, modifier = Modifier\.fillMaxWidth\(\)\) \{\s*Column\(Modifier\.padding\(16\.dp\)\) \{\s*Text\(GroupNicknameWidthSettings\.TITLE, style = MaterialTheme\.typography\.titleMedium\)",
     screens,
 ), "Category entry must retain the established title-card dimensions"
 assert re.search(

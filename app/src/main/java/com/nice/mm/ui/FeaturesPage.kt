@@ -9,6 +9,7 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -93,7 +94,10 @@ internal fun FeaturesPage(model: com.nice.mm.SettingsModel, enabledCount: Int, r
         if (normalizedQuery.isNotEmpty() && route == null) {
             com.nice.mm.core.feature.FeatureCatalog.search(normalizedQuery).forEach { feature ->
                 OutlinedButton(onClick = { navigate(feature.route()) }, modifier = Modifier.fillMaxWidth()) {
-                    Text(feature.title())
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(feature.title(), modifier = Modifier.weight(1f), textAlign = TextAlign.Start)
+                        FeatureNavigationIndicator(Modifier.padding(start = 8.dp))
+                    }
                 }
             }
         }
@@ -105,7 +109,13 @@ internal fun FeaturesPage(model: com.nice.mm.SettingsModel, enabledCount: Int, r
             onClick = { navigate(ENABLED_FEATURES_ROUTE) },
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
         ) {
-            Text("总功能（${com.nice.mm.core.feature.FeatureCatalog.all().size}） · 已开启（$enabledCount）", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "总功能（${com.nice.mm.core.feature.FeatureCatalog.all().size}） · 已开启（$enabledCount）",
+                    modifier = Modifier.weight(1f), textAlign = TextAlign.Center
+                )
+                FeatureNavigationIndicator(Modifier.padding(start = 8.dp))
+            }
         }
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
@@ -118,7 +128,15 @@ internal fun FeaturesPage(model: com.nice.mm.SettingsModel, enabledCount: Int, r
                 OutlinedButton(
                     onClick = { navigate(category.route) },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                ) { Text("${category.title}（${com.nice.mm.core.feature.FeatureCatalog.count(category.catalogCategory)}）") }
+                ) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            "${category.title}（${com.nice.mm.core.feature.FeatureCatalog.count(category.catalogCategory)}）",
+                            modifier = Modifier.weight(1f), textAlign = TextAlign.Center
+                        )
+                        FeatureNavigationIndicator(Modifier.padding(start = 4.dp).size(16.dp))
+                    }
+                }
             }
         }
     }

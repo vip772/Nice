@@ -62,7 +62,7 @@ def route_contract(sources):
     witness(features, r'GROUP\("群聊功能", "category-group", com\.nice\.mm\.core\.feature\.FeatureCategory\.GROUP\)', "group category route")
     witness(features, r"val category = visibleCategories\[index\]\s+OutlinedButton\(\s*onClick = \{ navigate\(category.route\) \}",
             "category grid must dispatch its own route")
-    witness(screens, r"category == Categories.GROUP\) \{\s*OutlinedCard\(onClick = \{ navigate\(MemberTitleSettings.ROUTE\) \}",
+    witness(screens, r"category == Categories.GROUP\) \{\s*FeatureNavigationCard\(onClick = \{ navigate\(MemberTitleSettings.ROUTE\) \}",
             "group card must select the member-title route")
     witness(features, r"FeatureCatalog.search\(normalizedQuery\).forEach \{ feature ->\s*OutlinedButton\(onClick = \{ navigate\(feature.route\(\)\) \}",
             "search uses the registered feature route")

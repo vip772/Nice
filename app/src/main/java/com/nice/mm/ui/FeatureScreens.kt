@@ -240,122 +240,123 @@ internal object FeatureScreens {
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(category.title, style = MaterialTheme.typography.headlineSmall)
             if (category == Categories.ADVANCED) {
-                OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.DisableHotUpdateSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate(com.nice.mm.core.feature.DisableHotUpdateSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp),
                         contentAlignment = androidx.compose.ui.Alignment.CenterStart) {
                         Text(com.nice.mm.core.feature.DisableHotUpdateSettings.TITLE, style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.FakeScanCameraSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate(com.nice.mm.core.feature.FakeScanCameraSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp),
                         contentAlignment = androidx.compose.ui.Alignment.CenterStart) {
                         Text(com.nice.mm.core.feature.FakeScanCameraSettings.TITLE, style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.ChatToolbarSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate(com.nice.mm.core.feature.ChatToolbarSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp),
                         contentAlignment = androidx.compose.ui.Alignment.CenterStart) {
                         Text(com.nice.mm.core.feature.ChatToolbarSettings.TITLE, style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.DpiSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate(com.nice.mm.core.feature.DpiSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp),
                         contentAlignment = androidx.compose.ui.Alignment.CenterStart) {
                         Text(com.nice.mm.core.feature.DpiSettings.TITLE, style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.QuickTerminateSettings.ROUTE) },
+                FeatureNavigationCard(onClick = { navigate(com.nice.mm.core.feature.QuickTerminateSettings.ROUTE) },
                     modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text(com.nice.mm.core.feature.QuickTerminateSettings.TITLE, style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                OutlinedCard(onClick = { navigate("game-emoji") }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate("game-emoji") }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text("筛子猜拳", style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                OutlinedCard(onClick = { navigate(MentionExtensionSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate(MentionExtensionSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text("艾特扩展", style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                OutlinedCard(onClick = { navigate(AntiRecallSettings.ROUTE) },
+                FeatureNavigationCard(onClick = { navigate(AntiRecallSettings.ROUTE) },
                     modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text("无视撤回", style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                OutlinedCard(onClick = { navigate("profile-extension") }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate("profile-extension") }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text("资料页扩展", style = MaterialTheme.typography.titleMedium)
                     }
                 }
             } else if (category == Categories.APPEARANCE) {
-                OutlinedCard(onClick = { navigate(MeEntryVisibilitySettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate(MeEntryVisibilitySettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp),
                         contentAlignment = androidx.compose.ui.Alignment.CenterStart) {
                         Text(MeEntryVisibilitySettings.TITLE, style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.CustomFriendAvatarSettings.GROUP_ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate(com.nice.mm.core.feature.CustomFriendAvatarSettings.GROUP_ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Text(CustomAvatarNavigation.GROUP_TITLE, Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
                 }
                 listOf(com.nice.mm.core.feature.HomeCapsuleSettings.ROUTE to com.nice.mm.core.feature.HomeCapsuleSettings.TITLE,
                     MonetSettings.ROUTE to MonetSettings.TITLE,
                     "home-side-panel" to "首页侧屏", "four-page-immersive" to "四页沉浸").forEach { (route,title) ->
-                    OutlinedCard(onClick = { navigate(route) }, modifier = Modifier.fillMaxWidth()) {
+                    FeatureNavigationCard(onClick = { navigate(route) }, modifier = Modifier.fillMaxWidth()) {
                         Text(title, Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                OutlinedCard(onClick = { navigate(FLOATING_EXTENSION_ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate(FLOATING_EXTENSION_ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Text(FLOATING_EXTENSION_TITLE, Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
                 }
-                OutlinedCard(onClick = { navigate("home-extension") }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate("home-extension") }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text("首页扩展", style = MaterialTheme.typography.titleMedium)
                     }
                 }
             } else if (category == Categories.GROUP) {
-                OutlinedCard(onClick = { navigate(MemberTitleSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate(MemberTitleSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text(MemberTitleSettings.TITLE, style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.NewGroupMuteSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate(com.nice.mm.core.feature.NewGroupMuteSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp),
                         contentAlignment = androidx.compose.ui.Alignment.CenterStart) {
                         Text(com.nice.mm.core.feature.NewGroupMuteSettings.TITLE, style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                OutlinedCard(onClick = { navigate(GroupNicknameWidthSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate(GroupNicknameWidthSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text(GroupNicknameWidthSettings.TITLE, style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                RenameEntry(com.nice.mm.core.feature.GroupRenameMonitorSettings.TITLE) {
-                    navigate(com.nice.mm.core.feature.GroupRenameMonitorSettings.ROUTE)
+                FeatureNavigationCard(onClick = { navigate(com.nice.mm.core.feature.GroupRenameMonitorSettings.ROUTE) }) {
+                    Text(com.nice.mm.core.feature.GroupRenameMonitorSettings.TITLE,
+                        Modifier.padding(horizontal = 16.dp, vertical = 12.dp), style = MaterialTheme.typography.titleMedium)
                 }
-                OutlinedCard(onClick = { navigate(GroupRealNameTailSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate(GroupRealNameTailSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text(GroupRealNameTailSettings.TITLE, style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.ConversationAnalysisSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate(com.nice.mm.core.feature.ConversationAnalysisSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) { Text(com.nice.mm.core.feature.ConversationAnalysisSettings.TITLE, style = MaterialTheme.typography.titleMedium) }
                 }
-                OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.GroupLeaveMonitorSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate(com.nice.mm.core.feature.GroupLeaveMonitorSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text(com.nice.mm.core.feature.GroupLeaveMonitorSettings.TITLE, style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                OutlinedCard(onClick = { navigate(GroupMemberHistorySettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate(GroupMemberHistorySettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text(GroupMemberHistorySettings.TITLE, style = MaterialTheme.typography.titleMedium)
                     }
                 }
             } else if (category == Categories.CHAT) {
-                OutlinedCard(onClick = { navigate(MessageMenuGridSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate(MessageMenuGridSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp),
                         contentAlignment = androidx.compose.ui.Alignment.CenterStart) {
                         Text(MessageMenuGridSettings.TITLE, style = MaterialTheme.typography.titleMedium)
@@ -370,65 +371,65 @@ internal object FeatureScreens {
                     com.nice.mm.core.feature.CustomNotificationSettings.ROUTE to com.nice.mm.core.feature.CustomNotificationSettings.TITLE,
                     QuickReadSettings.ROUTE to QuickReadSettings.TITLE,
                     RemoveRestrictionsSettings.ROUTE to RemoveRestrictionsSettings.TITLE).forEach { (target, title) ->
-                    OutlinedCard(onClick = { navigate(target) }, modifier = Modifier.fillMaxWidth()) {
+                    FeatureNavigationCard(onClick = { navigate(target) }, modifier = Modifier.fillMaxWidth()) {
                         Text(title, Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                OutlinedCard(onClick = { navigate(PinnedGroupSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate(PinnedGroupSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text(PinnedGroupSettings.TITLE, style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.MessageForwardSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate(com.nice.mm.core.feature.MessageForwardSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text("N转发", style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                OutlinedCard(onClick = { navigate("swipe-quote") }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate("swipe-quote") }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text("快捷引用复读", style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                OutlinedCard(onClick = { navigate("message-details") }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate("message-details") }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text("消息详情", style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                OutlinedCard(onClick = { navigate(MediaFeatureNavigation.GROUP_ROUTE) },
+                FeatureNavigationCard(onClick = { navigate(MediaFeatureNavigation.GROUP_ROUTE) },
                     modifier = Modifier.fillMaxWidth()) {
                     Text(MediaFeatureNavigation.GROUP_TITLE, modifier = Modifier.padding(16.dp),
                         style = MaterialTheme.typography.titleMedium)
                 }
             } else if (category == Categories.MOMENTS) {
-                OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.SnsCardSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate(com.nice.mm.core.feature.SnsCardSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Text(com.nice.mm.core.feature.SnsCardSettings.TITLE, Modifier.padding(16.dp),
                         style = MaterialTheme.typography.titleMedium)
                 }
                 SnsFakeNavigation.entries.forEach { (route, title) ->
-                    OutlinedCard(onClick = { navigate(route) }, modifier = Modifier.fillMaxWidth()) {
+                    FeatureNavigationCard(onClick = { navigate(route) }, modifier = Modifier.fillMaxWidth()) {
                         Text(title, Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                OutlinedCard(onClick = { navigate(SnsAntiRecallSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate(SnsAntiRecallSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Text(SnsAntiRecallSettings.TITLE, modifier = Modifier.padding(16.dp),
                         style = MaterialTheme.typography.titleMedium)
                 }
             } else if (category == Categories.TRANSFER) {
-                OutlinedCard(onClick = { navigate("auto-redpacket") }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate("auto-redpacket") }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text("自动抢红包", style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                OutlinedCard(onClick = { navigate(com.nice.mm.core.feature.RedPacketDetailsSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate(com.nice.mm.core.feature.RedPacketDetailsSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Text(com.nice.mm.core.feature.RedPacketDetailsSettings.TITLE, Modifier.padding(16.dp),
                         style = MaterialTheme.typography.titleMedium)
                 }
-                OutlinedCard(onClick = { navigate("auto-transfer") }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate("auto-transfer") }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text("自动收款", style = MaterialTheme.typography.titleMedium)
                     }
                 }
-                OutlinedCard(onClick = { navigate("custom-balance") }, modifier = Modifier.fillMaxWidth()) {
+                FeatureNavigationCard(onClick = { navigate("custom-balance") }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text("自定义余额", style = MaterialTheme.typography.titleMedium)
                     }
