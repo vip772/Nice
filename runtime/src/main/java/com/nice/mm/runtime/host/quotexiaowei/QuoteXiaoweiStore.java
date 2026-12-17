@@ -23,7 +23,7 @@ final class QuoteXiaoweiStore implements DeferredCleanup {
     private static final String DATABASE = "chatbot_message.sqlite3";
     private static final String POSITION = "SELECT IFNULL(MAX(localId),0) FROM chatbot_message";
     // A native picture launch has no headless round ID. Bind only its fresh, unique uplink.
-    private static final String UPLINK = "SELECT DISTINCT dialogueId,traceMsgid FROM chatbot_message "
+    private static final String UPLINK = "SELECT DISTINCT dialogueId,traceMsgid,IFNULL(userQaSeq,0) FROM chatbot_message "
             + "WHERE localId>? AND direction=1 AND dialogueId>0 AND length(traceMsgid) BETWEEN 1 AND 256 "
             + "AND length(cardWrapListData)<=65536 AND instr(cardWrapListData,CAST(? AS BLOB))>0 LIMIT 2";
     // Keep the newest row of each kind. Older image rows must not hide a streaming answer.
@@ -32,6 +32,16 @@ final class QuoteXiaoweiStore implements DeferredCleanup {
             + "WHERE dialogueId=? AND traceMsgid=? AND direction=0 AND type IN (1,30) GROUP BY type) "
             + "ORDER BY type LIMIT 2";
 
+    // 3220 can reply on either input trace. Re-evaluate the unique photo when reading the
+    // answer, since the prompt, photo and reply need not be committed in one WAL write.
+    private static final String PICTURE_SQL = "SELECT svrid,length(cardWrapListData),substr(cardWrapListData,1,65537) "
+            + "FROM chatbot_message WHERE localId IN (SELECT MAX(localId) FROM chatbot_message "
+            + "WHERE dialogueId=? AND localId>? AND direction=0 AND type IN (1,30) "
+            + "AND (traceMsgid=? OR (userQaSeq=? AND userQaSeq>0 AND traceMsgid=("
+            + "SELECT CASE WHEN MIN(traceMsgid)=MAX(traceMsgid) THEN MIN(traceMsgid) END "
+            + "FROM chatbot_message WHERE dialogueId=? AND userQaSeq=? AND localId>? "
+            + "AND direction=1 AND type=1 AND length(traceMsgid) BETWEEN 1 AND 256))) "
+            + "GROUP BY type) ORDER BY type LIMIT 2";
     interface Listener {
         /** Runs once on an admitted worker, with an exact persisted one-time image reply. */
         void image(QuoteXiaoweiCards.Image image) throws Exception;
@@ -55,7 +65,7 @@ final class QuoteXiaoweiStore implements DeferredCleanup {
     private final Method rawQuery, isOpened;
     private Object hostDatabase, reader;
     private Cursor pending;
-    private long firstLocal;
+    private long firstLocal, pictureSequence;
     private String marker, lastAnswer;
     private long completedAnswer;
     private boolean lastEnded, picture;
@@ -203,12 +213,18 @@ final class QuoteXiaoweiStore implements DeferredCleanup {
             if (!cursor.moveToFirst()) return false;
             long id = cursor.getLong(0);
             String key = cursor.getString(1);
+            long sequence = cursor.getLong(2);
             if (id <= 0 || key == null || key.isBlank() || cursor.moveToNext())
                 throw new IOException("Ambiguous quote reply");
+            if (query != 0 && (query != id || !key.equals(trace)))
+                throw new IOException("Quote prompt identity changed");
+            boolean first = query == 0;
             query = id;
             trace = key;
-            marker = null;
-            listener.bound();
+            pictureSequence = sequence;
+            // A provisional prompt still accepts its exact trace. Recheck only on a real write.
+            if (sequence > 0) marker = null;
+            if (first) listener.bound();
             return true;
         }
     }
@@ -243,7 +259,9 @@ final class QuoteXiaoweiStore implements DeferredCleanup {
                 }
             }
             if (!database.isFile() || !connect(database) || !bindPicture()) return;
-            Cursor cursor = select(SQL, query, trace);
+            Cursor cursor = picture
+                    ? select(PICTURE_SQL, query, firstLocal, trace, pictureSequence, query, pictureSequence, firstLocal)
+                    : select(SQL, query, trace);
             synchronized (this) { pending = cursor; }
             if (!cursor.moveToFirst()) return;
             String text = null;

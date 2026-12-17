@@ -9,8 +9,6 @@ public final class QuoteXiaoweiSettings {
     public static final String ID = "quote_xiaowei";
     public static final String TITLE = "引用问小薇";
     public static final String ROUTE = "quote-xiaowei";
-    public static final String COMMAND = "#小薇";
-    public static final String PLACEHOLDER = "小薇";
     // Admission weight: one 5 MiB SQLite reader/window, 512 KiB native bridge state,
     // and 256 KiB command/window state. Encoded files and app previews have separate owners.
     public static final long STATE_BYTES = 5L * 1024 * 1024 + 512L * 1024 + 256L * 1024;

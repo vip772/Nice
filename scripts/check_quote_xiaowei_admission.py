@@ -34,8 +34,9 @@ public final class QuoteInstallerChecks {
    int before=QuoteImageSender.constructed;
    if(profile==HostProfile.V8080_3220&&capability){
     com.nice.mm.runtime.features.quotexiaowei.QuoteXiaoweiFeature.install(context,app);
-    check(QuoteImageSender.constructed==before+1&&context.owned.size()==1&&context.interceptor!=null,
+    check(QuoteImageSender.constructed==before+1&&context.owned.size()==1&&context.interceptor!=null&&app.lifecycle!=null,
       "Verified build reaches the runtime and its command hook");
+    context.releaseListener();check(app.lifecycle==null,"Host return listener removed");
     for(AutoCloseable owner:context.owned)owner.close();
     try(var control=new com.nice.mm.core.lifecycle.ControlScheduler(1,()->{},context::reportCleanup)){
      java.util.concurrent.CountDownLatch closed=new java.util.concurrent.CountDownLatch(1);
@@ -49,7 +50,7 @@ public final class QuoteInstallerChecks {
     try{com.nice.mm.runtime.features.quotexiaowei.QuoteXiaoweiFeature.install(context,app);
       throw new AssertionError("Denied installer entered");}
     catch(UnsupportedOperationException expected){
-     check(QuoteImageSender.constructed==before&&context.owned.isEmpty()&&context.interceptor==null,
+     check(QuoteImageSender.constructed==before&&context.owned.isEmpty()&&context.interceptor==null&&app.lifecycle==null,
        "Profile/capability refusal precedes sender metadata and command hook");
     }
    }

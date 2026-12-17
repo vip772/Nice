@@ -1,13 +1,13 @@
 package com.nice.mm.core.xiaowei;
 
-/** A command requires a boundary after its exact token; its text never enters the chat payload. */
+/** Only a separated keyword starts a command. Its compact chat form cannot trigger a second request. */
 public final class QuoteXiaoweiCommand {
-    private static final String TOKEN = "#小薇";
+    public static final String TOKEN = "小薇";
     private QuoteXiaoweiCommand() { }
 
     public static boolean matches(String text) {
         return text != null && text.startsWith(TOKEN)
-                && (text.length() == TOKEN.length() || Character.isWhitespace(text.charAt(TOKEN.length())));
+                && text.length() > TOKEN.length() && Character.isWhitespace(text.charAt(TOKEN.length()));
     }
 
     /** Null means a recognized but unusable command, and must still be consumed by the caller. */

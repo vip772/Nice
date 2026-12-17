@@ -1,5 +1,6 @@
 package com.nice.mm.runtime.host.quotexiaowei;
 
+import android.app.Activity;
 import android.app.Application;
 import android.content.Intent;
 import android.os.Binder;
@@ -76,6 +77,7 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
     private volatile Bridge bridge;
     private volatile ResultReceiver page;
     private volatile boolean presented;
+    private volatile boolean pageStopped, hostResumed;
     private long connection;
     private long originalSent = -1, resultSent = -1;
     private volatile File original, result;
@@ -121,6 +123,22 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
         context.own(this);
         context.cache(this).put("runtime", this, STATE_BYTES);
         media = new QuoteSourceMedia(context, application, this);
+        context.listen(() -> {
+            var lifecycle = new Application.ActivityLifecycleCallbacks() {
+                @Override public void onActivityResumed(Activity activity) {
+                    hostResumed = true;
+                    retireHiddenPage();
+                }
+                @Override public void onActivityPaused(Activity activity) { hostResumed = false; }
+                @Override public void onActivityCreated(Activity activity, Bundle state) { }
+                @Override public void onActivityStarted(Activity activity) { }
+                @Override public void onActivityStopped(Activity activity) { }
+                @Override public void onActivitySaveInstanceState(Activity activity, Bundle state) { }
+                @Override public void onActivityDestroyed(Activity activity) { }
+            };
+            application.registerActivityLifecycleCallbacks(lifecycle);
+            return () -> application.unregisterActivityLifecycleCallbacks(lifecycle);
+        });
         context.modify(media.quote, this::quote);
     }
 
@@ -147,12 +165,16 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
     }
     private Object quote(FeatureInvocation call) throws Throwable {
         if (!(call.argument(0) instanceof String text) || !QuoteXiaoweiCommand.matches(text)) return call.proceed();
-        // A recognized command never falls back into ChatFooter.g's ordinary full-text send.
         if (!active()) return true;
+        // Without a visible quotation this is an ordinary message, even if it starts with the name.
+        boolean quoted;
+        try { quoted = media.hasQuote(call.receiver()); }
+        catch (IllegalAccessException | RuntimeException failure) { report(failure); return true; }
+        if (!quoted) return call.proceed();
         // Preserve the active turn and consume duplicates before the shared quote send.
         if (operation != null) { busy(); return true; }
         String prompt = QuoteXiaoweiCommand.prompt(text, QuoteXiaoweiProtocol.MAX_PROMPT_CHARS);
-        if (prompt == null) { notice("请在 #小薇 后输入空格和有效指令，最多 2048 字"); return true; }
+        if (prompt == null) { notice("请在“小薇”后输入空格和有效指令，最多 2048 字"); return true; }
         QuoteXiaoweiOperation.Source source = null;
         try { source = media.capture(call.receiver()); }
         catch (Exception | LinkageError failure) { report(failure); }
@@ -167,7 +189,7 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
             next = new QuoteXiaoweiOperation(UUID.randomUUID().toString(), media.account(), source, prompt);
             operation = next;
         }
-        call.argument(0, QuoteXiaoweiSettings.PLACEHOLDER);
+        call.argument(0, QuoteXiaoweiCommand.TOKEN + prompt);
         Object consumed;
         try { consumed = call.proceed(); }
         catch (Throwable hostFailure) {
@@ -331,7 +353,8 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
         if (text == null || text.isBlank() || text.length() > QuoteXiaoweiProtocol.MAX_MESSAGE_CHARS
                 || !current(expected) || expected.snapshot().state() != State.PROCESSING) return;
         synchronized (this) {
-            if (operation != expected || closed || message.equals(text)) return;
+            if (operation != expected || closed || answer != null || message.equals(text)
+                    || expected.snapshot().state() != State.PROCESSING) return;
             message = text;
         }
         deliver(expected, false);
@@ -369,6 +392,28 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
         }
     }
 
+    // A stopped translucent task can stay alive when the user opens WeChat again.
+    // Either cross-process notification may arrive first. A pause alone is not a dismissal.
+    private void retireHiddenPage() {
+        if (!pageStopped || !hostResumed || !active()) return;
+        synchronized (this) {
+            if (closed || !pageStopped || !hostResumed || page == null || operation == null
+                    || operation.snapshot().state() == State.SENDING) return;
+            closed = true;
+        }
+        retire();
+    }
+    // The Nice process may be frozen with its own timer. Bound an unanswered host request too.
+    private void expireSilentTurn(QuoteXiaoweiOperation expected) {
+        synchronized (this) {
+            if (closed || operation != expected || answer != null) return;
+            State state = expected.snapshot().state();
+            if ((state != State.PREPARING && state != State.PROCESSING) || !expected.fail()) return;
+            message = "等待小薇超过 5 分钟，已结束本次请求，未自动重发";
+        }
+        deliver(expected, false);
+        retire();
+    }
     private void receive(int code, Bundle data) {
         QuoteXiaoweiOperation expected = operation;
         if (data == null || expected == null) return;
@@ -388,14 +433,25 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
                     page = connected;
                     connection++;
                 }
-                main.cancel("connect");
+                // Reuse the connection slot. The deadline never moves when progress changes.
+                if (!main.post("connect", QuoteXiaoweiProtocol.PROCESSING_TIMEOUT_MS, () -> expireSilentTurn(expected))) {
+                    retire();
+                    return;
+                }
                 if (!submit(() -> deliver(expected, true))) fail(expected, "会话暂忙，请关闭弹窗后重试");
             } else if (code == QuoteXiaoweiProtocol.PRESENTATION && page != null) {
-                presented = data.getInt(QuoteXiaoweiProtocol.VISIBLE, 0) == 1;
+                int visible = data.getInt(QuoteXiaoweiProtocol.VISIBLE, -1);
+                if (visible != 0 && visible != 1) return;
+                presented = visible == 1;
+                pageStopped = !presented;
                 Bridge current = bridge;
                 if (current != null) current.presentationChanged(presented);
-            } else if (code == QuoteXiaoweiProtocol.SEND && result != null
-                    && expected.beginSend(expected.id(), data.getInt(QuoteXiaoweiProtocol.REVISION, -1), media.account())) {
+                if (!presented) retireHiddenPage();
+            } else if (code == QuoteXiaoweiProtocol.SEND && result != null) {
+                synchronized (this) {
+                    if (closed || !expected.beginSend(expected.id(), data.getInt(QuoteXiaoweiProtocol.REVISION, -1),
+                            media.account())) return;
+                }
                 message = "正在发送到原会话，请勿重复操作";
                 if (!submit(() -> send(expected))) fail(expected, "发送准备繁忙，请先检查原会话");
             }
@@ -419,6 +475,7 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
                             else { expected.fail(); message = "发送结果未确认，请在原会话检查，勿重复发送"; }
                             deliver(expected, false);
                         }
+                        retireHiddenPage();
                         requestCleanupIfRetired();
                     });
         } catch (Exception | LinkageError failure) {
@@ -432,6 +489,8 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
         if (!current(expected) || !expected.fail()) return;
         message = text;
         deliver(expected, false);
+        // Send preparation can fail before the native completion callback takes ownership.
+        retireHiddenPage();
     }
 
     private void deliver(QuoteXiaoweiOperation expected, boolean includeMedia) {

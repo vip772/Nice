@@ -125,7 +125,7 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 
 - **游戏与艾特**。8078 保留 `GameEmojiAdapter` 的 `com.tencent.mm.feature.emoji.b0.sj(String, EmojiInfo, storage.e9, MsgIdTalker, p95.d, int):void`。8080 使用路由前入口 `i82.h.Y(String, EmojiInfo, storage.f9, MsgIdTalker, ga5.d, int):boolean`，延迟选择后按返回结果续接。`SharedGameEmojiTargets` 只接受游戏和艾特两类所有者的精确目标。
 - **消息写入**。`message_insert_sharing` 在每个档案只占一个物理目标。艾特在外层修改，插件在原生调用成功后观察。短路或原生抛错均不通知插件。两者独立订阅并分别计费。
-- **引用发送**。`quote_send_sharing` 仅接受引用问小薇与艾特扩展。3220 的 Q0 先捕获引用来源与完整指令，再把“小薇”交给原引用／指定艾特链；3180的V0仅有艾特消费者。每个版本只占一个精确物理目标，独立关闭和清理。
+- **引用发送**。`quote_send_sharing` 仅接受引用问小薇与艾特扩展。3220 的 Q0 先捕获引用来源与完整指令，再把“小薇”与指令正文拼接后交给原引用和指定艾特逻辑。3180 的 V0 仅供艾特扩展使用。每个版本只占一个精确物理目标，独立关闭和清理。
 - **聊天绑定**。详情可使用行、完整和增量绑定。聊天撤回、气泡与时间只共享行绑定。艾特、快捷引用复读只共享完整绑定。文字颜色使用完整和增量绑定。群成员历史记录走独立资料和聊天观察。
 - **支付与沉浸**：两版均按专用能力放行。两项支付的离线安装与视频清理回归不代表实际交易；沉浸的独立安装和共享回调不代表全部相邻功能或实机绘制通过。
 
@@ -186,7 +186,7 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 | chat_toolbar | DEX, DIRECTORY, CHAT_TOOLBAR | ALLOW | ALLOW | 按新版聊天进退信号、输入区及面板重入接管，关闭可见工具后保留基础提示避让。 |
 | message_forward | DIRECTORY, MESSAGE_FORWARD | ALLOW | ALLOW | 聊天单条、多选、收藏、朋友圈四入口，按档案选择媒体、群发、编辑器及回执。 |
 | swipe_quote | DEX, DIRECTORY, SWIPE_QUOTE | ALLOW | ALLOW | 新版行绑定、引用和复读分开校验，切号或行复用时拒绝旧动作。 |
-| quote_xiaowei | DIRECTORY, QUOTE_XIAOWEI | BLOCK | ALLOW | 仅 3220。未缓存图片可请求微信图库下载，后台会话由微信分配。接收本轮图片卡或文字流中的生成图，用户确认后单次发图。[微信实机待验](evidence/quote-xiaowei-20261218/REVIEW.md)。 |
+| quote_xiaowei | DIRECTORY, QUOTE_XIAOWEI | BLOCK | ALLOW | 仅 3220。未缓存图片可请求微信图库下载，后台会话由微信分配。按指令或同轮唯一图片追踪号接收回答。聊天显示完整指令，改图由用户确认后单次发送。[新版连续引用待实测](evidence/quote-xiaowei-replies-20261218/REVIEW.md)。 |
 | mention_extension | DEX, DIRECTORY, GAME_EMOJI_SEND, MENTION_EXTENSION | ALLOW | ALLOW | 区分指定成员、文本、引用与表情，写入和游戏表情分别受控共享。 |
 | anti_recall | ANTI_RECALL | ALLOW | ALLOW | 接收与本人撤回、分表、标记、提示及启动恢复独立接入。 |
 | auto_redpacket | DIRECTORY, PAYMENT_AUTO_REDPACKET | ALLOW | ALLOW | 双版离线安装、共享观察及回滚通过；非实际业务验收。 |

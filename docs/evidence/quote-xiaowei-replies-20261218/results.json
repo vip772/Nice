@@ -1,0 +1,101 @@
+{
+  "baseline": "f651849edfb30589f4d6303d39906b38e51fe2ab",
+  "version": "1.0.139 (148)",
+  "jdk": 17,
+  "sdk_inputs": 1120,
+  "changed_during_compile": [],
+  "verified_code_and_test_paths": 19,
+  "checks": [
+    {
+      "name": "sdk",
+      "command": "NICE_SDK_OUTPUT=$out/sdk python3 -B scripts/check_payment_page_sdk.py",
+      "exit": 0
+    },
+    {
+      "name": "base",
+      "command": "python3 -B scripts/check_quote_xiaowei.py --work $out/base --sdk $out/sdk",
+      "exit": 0
+    },
+    {
+      "name": "mention",
+      "command": "python3 -B scripts/check_mention_8080.py --sdk $out/sdk --work $out/mention",
+      "exit": 0
+    },
+    {
+      "name": "store",
+      "command": "python3 -B scripts/check_quote_xiaowei_store.py --work $out/store",
+      "exit": 0
+    },
+    {
+      "name": "bridge",
+      "command": "python3 -B scripts/check_quote_xiaowei_bridge.py --work $out/bridge",
+      "exit": 0
+    },
+    {
+      "name": "download",
+      "command": "python3 -B scripts/check_quote_xiaowei_download.py --work $out/download",
+      "exit": 0
+    },
+    {
+      "name": "session",
+      "command": "python3 -B scripts/check_quote_xiaowei_session.py --work $out/session",
+      "exit": 0
+    },
+    {
+      "name": "admission",
+      "command": "python3 -B scripts/check_quote_xiaowei_admission.py --work $out/admission",
+      "exit": 0
+    },
+    {
+      "name": "ui",
+      "command": "python3 -B scripts/check_quote_xiaowei_ui.py",
+      "exit": 0
+    },
+    {
+      "name": "config",
+      "command": "python3 -B scripts/check_quote_xiaowei_config.py",
+      "exit": 0
+    },
+    {
+      "name": "project",
+      "command": "python3 -B scripts/check_project.py",
+      "exit": 0
+    }
+  ],
+  "read_only_replay": {
+    "selected_paired_turns": 4,
+    "old_query_matches": 1,
+    "new_query_matches": 4,
+    "scope": "selected persisted turns only, reconstructed start position, not end-to-end service acceptance"
+  },
+  "android_isolated_wcdb": {
+    "api": 36,
+    "wechat": 3220,
+    "first_exit": 1,
+    "reason": "missing qn0.a dependency",
+    "final_exit": 0,
+    "result": [
+      "PASS missing ChatBot directory, watched creation, synthetic uplink and reply, cleanup",
+      "PASS closed existing WCDB, observed new uplink and answer after host reopened",
+      "WCDB pool visible=true",
+      "journal=wal",
+      "PASS API 36 3220 WCDB, production store, 10 text + 10 split-trace pictures, updates, terminal re-read, image, cleanup; synthetic records only"
+    ]
+  },
+  "gradle": false,
+  "apk_build": false,
+  "r8": false,
+  "new_version_wechat_acceptance": "pending",
+  "hidden_send_regression": {
+    "check": "QuoteRuntimeChecks.hiddenSendCompletion",
+    "before_fix": 1,
+    "failure": "preflight after page stop and host resume left operation active",
+    "after_fix": 0,
+    "cases": [
+      "preflight",
+      "rejected",
+      "sent"
+    ],
+    "scope": "production runtime, JVM doubles for Android and native sender"
+  }
+}

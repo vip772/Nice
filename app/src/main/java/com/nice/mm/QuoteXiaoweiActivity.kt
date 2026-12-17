@@ -120,7 +120,7 @@ class QuoteXiaoweiActivity : ComponentActivity() {
             if (status == P.PREPARING || status == P.PROCESSING) {
                 if (!operationWaitArmed) {
                     main.removeCallbacks(timeout)
-                    if (!main.postDelayed(timeout, PROCESSING_TIMEOUT_MILLIS)) {
+                    if (!main.postDelayed(timeout, P.PROCESSING_TIMEOUT_MS)) {
                         fail("无法等待微信问小薇的处理结果；本次不会自动重发")
                         return
                     }
@@ -207,7 +207,8 @@ class QuoteXiaoweiActivity : ComponentActivity() {
     }
 
     private fun presentation(visible: Boolean) {
-        if (presented == visible || released || closeSent) return
+        // Report a real stop even if the window stopped before its first drawing callback.
+        if ((visible && presented) || released || closeSent) return
         presented = visible
         try { remote?.send(P.PRESENTATION, identity().apply { putInt(P.VISIBLE, if (visible) 1 else 0) }) }
         catch (_: RuntimeException) { fail("问小薇窗口连接已失效，请关闭后重试") }
@@ -250,7 +251,7 @@ class QuoteXiaoweiActivity : ComponentActivity() {
     override fun onStop() {
         resumed = false
         // Leaving an already displayed result ends this turn even if Android retains the task.
-        // A background request or an in-flight manual send still owns its callbacks and files.
+        // A hidden request can resume until WeChat itself returns. Only the host owns the send tail.
         if (!released && resultDrawn && !view.sendAttempted) finish() else presentation(false)
         super.onStop()
     }
@@ -262,7 +263,6 @@ class QuoteXiaoweiActivity : ComponentActivity() {
     override fun onDestroy() { release(); session.close(); super.onDestroy() }
 
     private companion object {
-        const val PROCESSING_TIMEOUT_MILLIS = 5 * 60 * 1000L
         @Suppress("DEPRECATION")
         fun descriptor(data: Bundle?, key: String): ParcelFileDescriptor? =
             try { data?.getParcelable(key) } catch (_: RuntimeException) { null }

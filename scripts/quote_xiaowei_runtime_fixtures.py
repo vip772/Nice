@@ -31,7 +31,19 @@ public Intent putExtra(String k,Object o){extras.putParcelable(k,o);return this;
 public Intent putExtra(String k,String s){extras.putString(k,s);return this;}
 public Intent putExtra(String k,int n){extras.putInt(k,n);return this;}
 public Intent putExtras(android.os.Bundle b){extras.putAll(b);return this;}}''',
+        'android/app/Activity.java': 'package android.app;public class Activity {}',
         'android/app/Application.java': '''package android.app;public class Application extends android.content.Context {
+public interface ActivityLifecycleCallbacks {
+ void onActivityResumed(Activity a);void onActivityPaused(Activity a);void onActivityStopped(Activity a);
+ void onActivityCreated(Activity a,android.os.Bundle b);void onActivityStarted(Activity a);
+ void onActivitySaveInstanceState(Activity a,android.os.Bundle b);void onActivityDestroyed(Activity a);
+}
+public ActivityLifecycleCallbacks lifecycle; public boolean detachFailure;
+public void registerActivityLifecycleCallbacks(ActivityLifecycleCallbacks l){
+ if(lifecycle!=null)throw new AssertionError("duplicate listener");lifecycle=l;}
+public void unregisterActivityLifecycleCallbacks(ActivityLifecycleCallbacks l){
+ if(lifecycle!=l)throw new AssertionError("wrong owner");
+ if(detachFailure)throw new IllegalStateException("busy");lifecycle=null;}
 public android.content.Intent launched;public int launches;public static java.io.File root;
 public ClassLoader getClassLoader(){return getClass().getClassLoader();}
 public java.io.File getCacheDir(){return root;}public void startActivity(android.content.Intent i){launched=i;launches++;}}''',
@@ -47,10 +59,12 @@ public void close()throws java.io.IOException{closed=true;}}''',
         'android/os/Handler.java': '''package android.os;public class Handler {
 private static final java.util.ArrayDeque<Runnable> QUEUE=new java.util.ArrayDeque<>();
 public Handler(Looper ignored){}public boolean post(Runnable r){QUEUE.addLast(r);return true;}
-private static final java.util.ArrayDeque<Runnable> delayed=new java.util.ArrayDeque<>();
-public boolean postDelayed(Runnable r,long delay){if(delay<=0)return post(r);delayed.add(r);return true;}
+private static final java.util.Map<Runnable,Long> delayed=new java.util.LinkedHashMap<>();
+public boolean postDelayed(Runnable r,long delay){if(delay<=0)return post(r);delayed.put(r,delay);return true;}
 public void removeCallbacks(Runnable r){QUEUE.remove(r);delayed.remove(r);}
-public static void expire(){while(!delayed.isEmpty())delayed.removeFirst().run();}
+public static void expire(){expire(Long.MAX_VALUE);}
+public static void expire(long delay){for(Runnable r:new java.util.ArrayList<>(delayed.keySet()))
+ if(delayed.getOrDefault(r,Long.MAX_VALUE)<=delay && delayed.remove(r)!=null)r.run();}
 public static void drain(){boolean old=Looper.onMain;Looper.onMain=true;try{
 for(int i=0;!QUEUE.isEmpty();i++){if(i>32)throw new AssertionError("unbounded main loop");QUEUE.removeFirst().run();}
 }finally{Looper.onMain=old;}}}''',
@@ -64,6 +78,13 @@ public void requireHostCapability(com.nice.mm.core.host.HostCapability ignored){
 public boolean isActive(){return active;}public String id(){return "quote_xiaowei";}
 public void report(Throwable e){if(active)errors.add(e);}public void reportCleanup(Throwable e){errors.add(e);}
 public void requestCleanup(){recoveries++;}public void requestReinstallation(){active=false;recoveries++;}
+public interface Registration{AutoCloseable register()throws Exception;}
+public AutoCloseable lifecycle;public boolean refuseListener;
+public void listen(Registration r)throws Exception{
+ AutoCloseable acquired=r.register();
+ if(refuseListener || lifecycle!=null){acquired.close();throw new java.util.concurrent.RejectedExecutionException();}
+ lifecycle=acquired;}
+public void releaseListener()throws Exception{if(lifecycle!=null){lifecycle.close();lifecycle=null;}}
 public void own(AutoCloseable o){owned.add(o);}public void modify(java.lang.reflect.Executable e,FeatureInterceptor c){
 interceptor=call->isActive()?c.invoke(call):call.proceed();}
 public <K,V> com.nice.mm.core.lifecycle.BudgetCache<K,V> cache(com.nice.mm.core.lifecycle.DeferredCleanup o){
@@ -119,6 +140,7 @@ static final class Original {
 public static boolean current=true,eligible=true,failPrepare,textSource;public final java.lang.reflect.Method quote;
 QuoteSourceMedia(com.nice.mm.core.feature.FeatureContext c,android.app.Application a,
 com.nice.mm.core.lifecycle.DeferredCleanup o)throws Exception{quote=String.class.getMethod("toString");}
+static boolean quoted=true;boolean hasQuote(Object o)throws IllegalAccessException{return quoted;}
 String account(){return "account-a";}boolean currentIdentity(){return current;}
 void requireCurrent(){if(!current)throw new IllegalStateException();}
 com.nice.mm.core.xiaowei.QuoteXiaoweiOperation.Source capture(Object o){return eligible?new com.nice.mm.core.xiaowei.QuoteXiaoweiOperation.Source("fixed@chatroom",10,20,textSource):null;}

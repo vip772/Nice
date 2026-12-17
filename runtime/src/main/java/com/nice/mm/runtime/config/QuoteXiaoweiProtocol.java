@@ -29,6 +29,7 @@ public final class QuoteXiaoweiProtocol {
     public static final String WINDOW = "window";
     public static final String ANSWER_COMPLETE = "answerComplete";
     public static final long CONNECT_TIMEOUT_MS = 10_000L;
+    public static final long PROCESSING_TIMEOUT_MS = 5 * 60 * 1000L;
     public static final String VISIBLE = "visible";
 
     public static final int PREPARING = 0;

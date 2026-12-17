@@ -125,6 +125,19 @@ public final class QuoteStoreChecks {
             check(SQLiteDatabase.reads == reads + 2 && context.queue.isEmpty());
             store.close(); check(store.cleanupComplete());
         }
+        for (boolean conflict : new boolean[]{false, true}) {
+            var context = new FeatureContext(); var events = new Events();
+            var store = new QuoteXiaoweiStore(context, QuoteStoreChecks.class.getClassLoader(), () -> true, events);
+            events.owner = store; SQLiteDatabase.data = null; SQLiteDatabase.uplinks = 1; SQLiteDatabase.sequence = 0;
+            store.watchPicture("marker"); context.flush();
+            check(events.bindings == 1 && events.answers.isEmpty() && context.queue.isEmpty());
+            SQLiteDatabase.sequence = 71;
+            SQLiteDatabase.markerTrace = conflict ? "other" : "owned";
+            SQLiteDatabase.data = stream(7, 9, "reply"); event(); context.flush();
+            check(events.bindings == 1 && events.errors == (conflict ? 1 : 0));
+            check(events.answers.equals(conflict ? java.util.List.of() : java.util.List.of("reply")));
+            store.close(); check(store.cleanupComplete()); SQLiteDatabase.markerTrace = "owned";
+        }
         {
             var context = new FeatureContext(); var events = new Events();
             var store = new QuoteXiaoweiStore(context, QuoteStoreChecks.class.getClassLoader(), () -> true, events);

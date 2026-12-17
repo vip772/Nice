@@ -227,10 +227,10 @@ public final class FeatureDefinitions {
             new FeatureBudget(8, 24, 8, 0, 2, 8, 4 * 1024 * 1024, 2, 4, 0)), new FeatureDefinition(FeatureCategory.ADVANCED,
             QuoteXiaoweiSettings.ID, QuoteXiaoweiSettings.TITLE, "黑科技 引用问小微 引用图片 引用文字 小薇 问答 翻译 图片分析 改图 图片编辑 原图 结果 拖动对比 手动发送",
             QuoteXiaoweiSettings.ROUTE, QuoteXiaoweiSettings.ENABLED, QuoteXiaoweiSettings.ALL_SETTINGS,
-            Set.of("com.tencent.mm"), Set.of(3220L), 14,
-            // Six session targets at construction peak, one shared quote subscription and four owners.
+            Set.of("com.tencent.mm"), Set.of(3220L), 15,
+            // Six session targets, one shared quote subscription and five owners including host lifecycle.
             // Two deferred caches and one TaskOwner also occupy scope slots. Entered tails stay charged.
-            new FeatureBudget(6, 11, 4, 0, 4, 2, QuoteXiaoweiSettings.STATE_BYTES, 1, 0, 0)), new FeatureDefinition(FeatureCategory.ADVANCED,
+            new FeatureBudget(6, 12, 5, 0, 4, 2, QuoteXiaoweiSettings.STATE_BYTES, 1, 0, 0)), new FeatureDefinition(FeatureCategory.ADVANCED,
             MentionExtensionSettings.ID, "艾特扩展", "黑科技 艾特全体 隐藏艾特 表情艾特 艾特高亮 艾特提醒 头像提醒 艾特文本 指定艾特 @我 @所有人",
             MentionExtensionSettings.ROUTE, MentionExtensionSettings.ENABLED, MentionExtensionSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), com.nice.mm.core.host.versions.HostVersions.LEGACY_VERSIONS, 40,

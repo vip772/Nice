@@ -12,11 +12,13 @@ public final class QuoteXiaoweiChecks {
     }
     public static void main(String[] args) {
         check(!QuoteXiaoweiCommand.matches(null) && !QuoteXiaoweiCommand.matches("普通引用"), "Ordinary text passes through");
-        check(!QuoteXiaoweiCommand.matches("#小薇修改") && !QuoteXiaoweiCommand.matches("#小薇2 修改"), "Exact command boundary");
-        check(QuoteXiaoweiCommand.matches("#小薇") && QuoteXiaoweiCommand.prompt("#小薇", 2048) == null,
+        check(!QuoteXiaoweiCommand.matches("小薇修改") && !QuoteXiaoweiCommand.matches("小薇2 修改"), "Exact command boundary");
+        check(!QuoteXiaoweiCommand.matches("小薇") && !QuoteXiaoweiCommand.matches("#小薇 修改"), "Name and old prefix pass through");
+        check("把 A  B 改成 C".equals(QuoteXiaoweiCommand.prompt("小薇　 把 A  B 改成 C", 2048)), "Internal spaces retained");
+        check(QuoteXiaoweiCommand.matches("小薇 ") && QuoteXiaoweiCommand.prompt("小薇 ", 2048) == null,
                 "Blank command is recognized and consumed");
-        check("保留人物\n修改背景".equals(QuoteXiaoweiCommand.prompt("#小薇 \t保留人物\n修改背景  ", 2048)), "Complete multiline problem");
-        check(QuoteXiaoweiCommand.prompt("#小薇 " + "a".repeat(2049), 2048) == null, "Question capacity is explicit");
+        check("保留人物\n修改背景".equals(QuoteXiaoweiCommand.prompt("小薇 \t保留人物\n修改背景  ", 2048)), "Complete multiline problem");
+        check(QuoteXiaoweiCommand.prompt("小薇 " + "a".repeat(2049), 2048) == null, "Question capacity is explicit");
         for (int cycle = 0; cycle < 20; cycle++) {
             var source = new QuoteXiaoweiOperation.Source("fixed@chatroom", 100, 900);
             var op = new QuoteXiaoweiOperation("operation-" + cycle, "account-a", source, "改成蓝色");

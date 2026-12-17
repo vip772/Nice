@@ -3,6 +3,7 @@ package com.nice.mm.runtime;
 import com.nice.mm.core.feature.FeatureInterceptor;
 import com.nice.mm.core.feature.FeatureInvocation;
 import com.nice.mm.core.lifecycle.ResourceBudget;
+import com.nice.mm.core.xiaowei.QuoteXiaoweiCommand;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -66,7 +67,8 @@ public final class QuoteSendSharingChecks {
                 }, budget, ignored -> { }, SharedQuoteSendTargets::accepts, 1, SharedQuoteSendTargets::order);
                 FeatureInterceptor edit = call -> {
                     order.add("xiaowei");
-                    if (call.argument(0).equals("#小薇 改色")) call.argument(0, "小薇");
+                    String prompt = QuoteXiaoweiCommand.prompt((String) call.argument(0), 2048);
+                    if (prompt != null) call.argument(0, QuoteXiaoweiCommand.TOKEN + prompt);
                     return call.proceed();
                 };
                 FeatureInterceptor mention = call -> { order.add("mention:" + call.argument(0)); return call.proceed(); };
@@ -74,12 +76,12 @@ public final class QuoteSendSharingChecks {
                         xiaoweiFirst ? edit : mention);
                 AutoCloseable second = shared.subscribe(target, xiaoweiFirst ? "mention_extension" : "quote_xiaowei",
                         xiaoweiFirst ? mention : edit);
-                var command = new Call("#小薇 改色");
+                var command = new Call("小薇 改色");
                 Object originalSource = command.argument(2);
                 check(Boolean.TRUE.equals(hook[0].invoke(command)) && command.calls == 1
-                        && command.argument(0).equals("小薇") && command.argument(2) == originalSource,
+                        && command.argument(0).equals("小薇改色") && command.argument(2) == originalSource,
                         "Actual outgoing body changes before one host call; manual source stays intact");
-                check(order.equals(List.of("xiaowei", "mention:小薇")) && installations[0] == 1 && budget.used() == 2,
+                check(order.equals(List.of("xiaowei", "mention:小薇改色")) && installations[0] == 1 && budget.used() == 2,
                         "Fixed order and one physical target in either installation order");
                 order.clear();
                 var ordinary = new Call("普通引用");

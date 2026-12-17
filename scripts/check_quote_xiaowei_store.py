@@ -15,14 +15,14 @@ def run(work: Path):
     sql = ''.join(re.findall(r'"([^"]*)"', declaration))
     with sqlite3.connect(':memory:') as database:
         database.execute('CREATE TABLE chatbot_message(localId INTEGER PRIMARY KEY,svrid INTEGER,dialogueId INTEGER,'
-                         'traceMsgid TEXT,direction INTEGER,type INTEGER,cardWrapListData BLOB)')
+                         'traceMsgid TEXT,direction INTEGER,type INTEGER,cardWrapListData BLOB,userQaSeq INTEGER DEFAULT 0)')
         database.execute('CREATE INDEX chatbot_message_idx_dialogueId ON chatbot_message(dialogueId)')
         rows = [(1, 8, 7, 'owned', 0, 1, b'old'), (2, 9, 7, 'owned', 0, 1, b'new'),
                 (3, 10, 70, 'owned', 0, 1, b'other-query'), (4, 11, 7, 'foreign', 0, 1, b'other-trace'),
                 (5, 12, 7, 'owned', 1, 1, b'uplink'), (6, 13, 7, 'owned', 0, 17, b'progress')]
-        database.executemany('INSERT INTO chatbot_message VALUES(?,?,?,?,?,?,?)', rows)
+        database.executemany('INSERT INTO chatbot_message(localId,svrid,dialogueId,traceMsgid,direction,type,cardWrapListData) VALUES(?,?,?,?,?,?,?)', rows)
         assert database.execute(sql, (7, 'owned')).fetchall() == [(9, 3, b'new')]
-        database.executemany('INSERT INTO chatbot_message VALUES(?,?,?,?,?,?,?)', [
+        database.executemany('INSERT INTO chatbot_message(localId,svrid,dialogueId,traceMsgid,direction,type,cardWrapListData) VALUES(?,?,?,?,?,?,?)', [
             (8, 15, 7, 'owned', 0, 30, b'partial'), (9, 15, 7, 'owned', 0, 30, b'complete'),
             (10, 16, 7, 'other', 0, 30, b'wrong'), (11, 17, 7, 'owned', 1, 30, b'echo')])
         assert database.execute(sql, (7, 'owned')).fetchall() == [(9, 3, b'new'), (15, 8, b'complete')]
@@ -33,16 +33,46 @@ def run(work: Path):
             return database.execute(uplink, (11, token)).fetchall()
         database.execute('UPDATE chatbot_message SET cardWrapListData=? WHERE localId=11', (token.encode(),))
         assert not matches()
-        database.executemany('INSERT INTO chatbot_message VALUES(?,?,?,?,?,?,?)', [
+        database.executemany('INSERT INTO chatbot_message(localId,svrid,dialogueId,traceMsgid,direction,type,cardWrapListData) VALUES(?,?,?,?,?,?,?)', [
             (12, 7, 7, 'owned', 1, 1, b'other'), (13, 20, 20, 'echo', 0, 1, token.encode())])
         assert not matches()
-        database.execute("INSERT INTO chatbot_message VALUES(14,7,7,'owned',1,1,?)", (b'prefix' + token.encode(),))
-        assert matches() == [(7, 'owned')]
-        database.execute("INSERT INTO chatbot_message VALUES(15,8,8,'other',1,1,?)", (token.encode(),))
+        database.execute("INSERT INTO chatbot_message(localId,svrid,dialogueId,traceMsgid,direction,type,cardWrapListData) VALUES(14,7,7,'owned',1,1,?)", (b'prefix' + token.encode(),))
+        assert matches() == [(7, 'owned', 0)]
+        database.execute("INSERT INTO chatbot_message(localId,svrid,dialogueId,traceMsgid,direction,type,cardWrapListData) VALUES(15,8,8,'other',1,1,?)", (token.encode(),))
         assert len(matches()) == 2
+        # The same prompt and image can have different traces. One request number anchors both.
+        picture = source.read_text().split('private static final String PICTURE_SQL = ', 1)[1].split(';', 1)[0]
+        picture = ''.join(re.findall(r'"([^"]*)"', picture))
+        def replies(seq=71):
+            return database.execute(picture, (21, 20, 'prompt', seq, 21, seq, 20)).fetchall()
+        def add(*row):
+            database.execute('INSERT INTO chatbot_message VALUES(?,?,?,?,?,?,?,?)', row)
+        add(16, 18, 21, 'stale-image', 1, 1, b'old', 71)
+        add(17, 19, 21, 'prompt', 0, 1, b'old answer', 71)
+        add(22, 21, 21, 'prompt', 1, 30, token.encode(), 71)
+        assert database.execute(uplink, (20, token)).fetchall() == [(21, 'prompt', 71)]
+        add(23, 32, 21, 'image', 0, 30, b'first', 71)
+        add(24, 33, 21, 'stale-image', 0, 30, b'wrong', 71)
+        add(25, 35, 21, 'image', 0, 30, b'wrong seq', 72)
+        add(26, 36, 21, 'foreign', 0, 30, b'foreign trace', 71)
+        add(27, 37, 22, 'image', 1, 1, b'foreign dialogue', 71)
+        add(28, 38, 21, 'image', 1, 30, b'no image', 71)
+        add(29, 39, 21, 'foreign', 1, 1, b'other round', 72)
+        assert not replies()
+        add(21, 20, 21, 'image', 1, 1, b'photo', 71)
+        assert replies() == [(32, 5, b'first')] and not replies(0)
+        add(30, 40, 21, 'prompt', 0, 30, b'text', 71)
+        add(31, 41, 21, 'image', 0, 1, b'edit', 71)
+        assert replies() == [(41, 4, b'edit'), (40, 4, b'text')]
+        add(32, 42, 21, 'other-image', 1, 1, b'ambiguous', 71)
+        assert replies() == [(40, 4, b'text')]
+        assert database.execute(sql, (21, 'prompt')).fetchall() == [(19, 10, b'old answer'), (40, 4, b'text')]
+        plan = database.execute('EXPLAIN QUERY PLAN ' + picture, (21, 20, 'prompt', 71, 21, 71, 20)).fetchall()
+        assert sum('SEARCH' in row[3] and 'idx_dialogueId' in row[3] for row in plan) >= 2, plan
+        print('PASS image and prompt replies, late sibling, no stale/foreign/ambiguous trace, indexed pair')
         plan = database.execute('EXPLAIN QUERY PLAN ' + sql, (7, 'owned')).fetchall()
         assert any('SEARCH' in row[3] and 'idx_dialogueId' in row[3] for row in plan), plan
-        database.execute('INSERT INTO chatbot_message VALUES(7,14,7,?,0,1,?)', ('owned', b'x' * 70_000))
+        database.execute('INSERT INTO chatbot_message(localId,svrid,dialogueId,traceMsgid,direction,type,cardWrapListData) VALUES(7,14,7,?,0,1,?)', ('owned', b'x' * 70_000))
         answer, size, blob = database.execute(sql, (7, 'owned')).fetchone()
         assert answer == 14 and size == 70_000 and len(blob) == 65_537
     print('PASS actual SQLite SQL: indexed owned-query/trace/direction/type selection and preallocation blob bound', flush=True)
@@ -78,7 +108,7 @@ public final class Database {
         'com/tencent/wcdb/compat/SQLiteDatabase.java': '''package com.tencent.wcdb.compat;
 import android.database.Cursor;
 public final class SQLiteDatabase {
- public static byte[] data;public static long answer=9;public static int reads,opens,closes,uplinks;
+ public static byte[] data;public static long answer=9,sequence=71;public static String markerTrace="owned";public static int reads,opens,closes,uplinks;
  public static boolean closeFailure,readFailure;public static Runnable onRead;
  public SQLiteDatabase(com.tencent.wcdb.core.Database db){}
  public Cursor rawQuery(String sql,Object[] args){
@@ -87,7 +117,8 @@ public final class SQLiteDatabase {
   else if(uplink){if(!args[0].equals(42L)||!args[1].equals("marker"))throw new AssertionError();}
   else {
    if(!sql.contains("direction=0 AND type IN (1,30)")||!sql.contains("substr(cardWrapListData,1,65537)")
-    ||!args[0].equals(7L)||!args[1].equals("owned"))throw new AssertionError();
+    ||!args[0].equals(7L)||args.length==2&&!args[1].equals("owned"))throw new AssertionError();
+   if(args.length!=2 && !java.util.Arrays.equals(args,new Object[]{7L,42L,"owned",sequence,7L,sequence,42L}))throw new AssertionError();
    reads++;if(onRead!=null){Runnable action=onRead;onRead=null;action.run();}
    if(readFailure)throw new IllegalStateException("fixture read");
   }
@@ -95,8 +126,8 @@ public final class SQLiteDatabase {
   return new Cursor(){boolean closed;
    public boolean moveToFirst(){return baseline||(uplink?uplinks>0:data!=null);}
    public boolean moveToNext(){return uplink&&uplinks>1;}
-   public String getString(int i){if(!uplink||i!=1)throw new AssertionError();return "owned";}
-   public long getLong(int i){return baseline?42:uplink?7:i==0?answer:data.length;}
+   public String getString(int i){if(!uplink||i!=1)throw new AssertionError();return markerTrace;}
+   public long getLong(int i){return baseline?42:uplink?(i==2?sequence:7):i==0?answer:data.length;}
    public byte[] getBlob(int i){if(i!=2)throw new AssertionError();return java.util.Arrays.copyOf(data,Math.min(data.length,65537));}
    public void close(){if(closeFailure){closeFailure=false;throw new IllegalStateException("fixture close");}
     if(closed)throw new AssertionError("double close");closed=true;closes++;}};

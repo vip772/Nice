@@ -99,6 +99,10 @@ public final class QuoteSourceChecks {
         com.tencent.mm.storage.g9.row = tag.a;
         tag.a.field_type = 1;
         tag.a.field_content = "wxid_sender:\nfirst line\nsecond line";
+        footer.N.shown = false;
+        check(!media.hasQuote(footer) && media.capture(footer) == null, "Hidden quote tag is an ordinary message");
+        footer.N.shown = true;
+        check(media.hasQuote(footer), "Visible quote enters source verification");
         var group = media.capture(footer);
         check(group.text() && media.prepare(group, null, () -> true).quotedText().equals("first line\nsecond line"),
                 "Only the group sender prefix is removed");

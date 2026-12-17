@@ -148,6 +148,9 @@ final class QuoteSourceMedia {
             throw new IOException("Quote image storage unavailable");
     }
 
+    boolean hasQuote(Object footer) throws IllegalAccessException {
+        return quoteView.get(footer) instanceof View view && view.isShown();
+    }
     Source capture(Object footer) throws Exception {
         if (!currentIdentity() || !(quoteView.get(footer) instanceof View view) || !view.isShown()) return null;
         Object tag = view.getTag();
