@@ -21,7 +21,7 @@ internal fun QuoteXiaoweiPage(model: SettingsModel) {
             enabled = !model.busy,
         ) { model.update(S.ENABLED, it) }
         Text(
-            "仅适用于微信 8.0.80（3220）。引用他人的一张图片后发送“#小薇 修改要求”，原聊天只发送“小薇”。在 Nice 弹窗中查看结果，左右拖动分界线对比，点击发送后才会发送图片到原聊天。",
+            "适用于微信 8.0.80（3220）。在群聊或私聊引用他人发送的文字或图片，输入“#小薇 这是什么意思”或“#小薇 把背景改成蓝色”。原聊天只发送“小薇”。图片请求会启动微信图片助手并附上本次请求编号。在 Nice 查看回答或对比图片，点击发送才会把结果图发到原聊天。",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

@@ -31,8 +31,13 @@ import java.util.function.BooleanSupplier;
 
 /** Installation resolves metadata; quote callbacks only read scalars, all file work stays on workers. */
 final class QuoteSourceMedia {
-    record Input(String localImage, String fileId, String aesKey, String md5, String fileType) {
-        @Override public String toString() { return "QuoteImageInput"; }
+    record Input(String localImage, String fileId, String aesKey, String md5, String fileType,
+                 String quotedText, WeakReference<View> origin) {
+        Input(String localImage, String fileId, String aesKey, String md5, String fileType) {
+            this(localImage, fileId, aesKey, md5, fileType, null, null);
+        }
+        boolean text() { return quotedText != null; }
+        @Override public String toString() { return "QuoteInput"; }
     }
     static final class ImageFailure extends IOException {
         private static final long serialVersionUID = 1L;
@@ -43,6 +48,7 @@ final class QuoteSourceMedia {
 
     private static final String CONVERSION_FAILED = "微信图片格式转换失败，请在微信中查看原图后重新引用";
     private final FeatureContext context;
+    private WeakReference<View> origin;
     private final HostDirectory directory;
     private final WeakReference<Object> database;
     private final String account;
@@ -143,13 +149,17 @@ final class QuoteSourceMedia {
         Object tag = view.getTag();
         if (!quoteMessage.getDeclaringClass().isInstance(tag)) return null;
         Object source = quoteMessage.get(tag);
-        if (source == null || type.getInt(source) != 3 || direction.getInt(source) != 0
+        if (source == null) return null;
+        int kind = type.getInt(source);
+        if ((kind != 1 && kind != 3) || direction.getInt(source) != 0
                 || (flags.getInt(source) & 4) != 0) return null;
         String chat = (String) talker.get(source);
         String target = (String) HostReflection.invoke(footerTalker, footerContext.get(footer));
         if (!ordinaryChat(chat) || !chat.equals(target)) return null;
         long id = localId.getLong(source), server = serverId.getLong(source);
-        return id > 0 && server > 0 ? new Source(chat, id, server) : null;
+        if (id <= 0 || server <= 0) return null;
+        origin = kind == 3 ? new WeakReference<>(view) : null;
+        return new Source(chat, id, server, kind == 1);
     }
 
     private static boolean ordinaryChat(String chat) {
@@ -164,8 +174,21 @@ final class QuoteSourceMedia {
         if (!current.getAsBoolean()) throw new IOException("Quote image retired");
         Object row = HostReflection.invoke(stored, storage.get(), source.talker(), source.serverId());
         if (row == null || localId.getLong(row) != source.localId() || serverId.getLong(row) != source.serverId()
-                || !source.talker().equals(talker.get(row)) || type.getInt(row) != 3 || direction.getInt(row) != 0
+                || !source.talker().equals(talker.get(row)) || type.getInt(row) != (source.text() ? 1 : 3) || direction.getInt(row) != 0
                 || (flags.getInt(row) & 4) != 0) throw new IOException("Quote image unavailable");
+        if (source.text()) {
+            String text = (String) content.get(row);
+            if (text != null && (source.talker().endsWith("@chatroom") || source.talker().endsWith("@im.chatroom"))) {
+                int end = text.indexOf(":\n");
+                if (end > 0 && end <= 128 && text.substring(0, end).matches("[a-zA-Z0-9_@.-]+"))
+                    text = text.substring(end + 2);
+            }
+            if (text == null || text.isBlank() || text.length() > QuoteXiaoweiProtocol.MAX_QUOTE_CHARS)
+                throw new IOException("Quote text unavailable or oversized");
+            requireCurrent();
+            if (!current.getAsBoolean()) throw new IOException("Quote retired");
+            return new Input(null, null, null, null, null, text, null);
+        }
         Input descriptor = descriptor(row, destination);
         requireMediaReady();
         Object images = HostReflection.invoke(imageStore, null);
@@ -209,7 +232,7 @@ final class QuoteSourceMedia {
                 || digest == null || !digest.matches("[0-9a-fA-F]{32}"))
             throw new IOException("Quote image descriptor unavailable");
         // 3220 NetSceneGetMsgImg uses CDN type 1 with cdnbigimgurl and type 2 with cdnmidimgurl.
-        return new Input(destination.getAbsolutePath(), file, key, digest, fileType);
+        return new Input(destination.getAbsolutePath(), file, key, digest, fileType, null, origin);
     }
 
     private static InputStream openImage(Method open, String path) throws Exception {

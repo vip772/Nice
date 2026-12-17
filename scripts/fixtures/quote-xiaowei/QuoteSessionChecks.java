@@ -13,10 +13,13 @@ import java.util.Map;
 /** Synthetic SDK callbacks; tests production ownership, identity and teardown ordering. */
 public final class QuoteSessionChecks {
     private static int checks;
-    private static final QuoteSourceMedia.Input IMAGE = new QuoteSourceMedia.Input("preview", "cdn-id", "aes", "md5", "1");
+    private static final QuoteSourceMedia.Input TEXT = new QuoteSourceMedia.Input(null, null, null, null, null, "hello", null);
+    private static QuoteSourceMedia.Input picture(android.view.View view) {
+        return new QuoteSourceMedia.Input("preview", "cdn-id", "aes", "md5", "1", null, new java.lang.ref.WeakReference<>(view));
+    }
     private static final class Events implements QuoteXiaoweiSession.Listener {
-        int queries, errors, cleanup; long query; String trace; Runnable onQuery = () -> { }, onCleanup = () -> { };
-        public void query(long q, long a, String t) { queries++; query = q; trace = t; onQuery.run(); }
+        int queries, errors, cleanup; long query, answer; String trace; Runnable onQuery = () -> { }, onCleanup = () -> { };
+        public void query(long q, long a, String t) { queries++; query = q; answer = a; trace = t; onQuery.run(); }
         public void error() { errors++; }
         public void cleanupReady() { cleanup++; onCleanup.run(); }
     }
@@ -29,7 +32,7 @@ public final class QuoteSessionChecks {
         check(context.ownCount == 1 && context.hookCount() == 6, "partial install has one owner before six hooks");
         return new Round(context, events, session);
     }
-    private static void start(Round value) throws Exception { value.session.start("operation", IMAGE, "draw cat"); }
+    private static void start(Round value) throws Exception { value.session.start("operation", TEXT, "translate"); }
     private static void control(QuoteXiaoweiSession session) {
         boolean old = ControlScheduler.control; ControlScheduler.control = true;
         try { session.close(); } finally { ControlScheduler.control = old; }
@@ -76,6 +79,12 @@ public final class QuoteSessionChecks {
         value.session.presentationChanged(false); Host.action(1, 3); Handler.drain();
         check(l2.presented == 1, "hidden Nice window does not acknowledge new revision");
         value.session.presentationChanged(true); Handler.drain(); check(l2.presented == 2, "resumed Nice window acknowledges latest revision");
+        var report = new com.tencent.wechat.aff.chatbot.ZIDL_E4jAvA0rDGB(j3.observer.marker);
+        report.ZIDL_A(2, Host.bytes("owned-sid"), 41, 91, 1, 0, Host.bytes("trace-owned"));
+        report.ZIDL_A(3, Host.bytes("foreign"), 41, 91, 9, 0, Host.bytes("trace-owned"));
+        check(value.events.answer == 0, "First token and other session cannot mark the answer complete");
+        report.ZIDL_A(3, Host.bytes("owned-sid"), 41, 91, 9, 0, Host.bytes(""));
+        check(value.events.answer == 91 && value.events.trace.equals("trace-owned"), "Terminal signal retains owned trace");
         Host.report("foreign-after", 501, "wrong");
         check(value.session.queryId() == 41 && value.events.errors == 0, "foreign reports cannot change query identity");
         Host.launch.ZIDL_A(Host.bytes("another_9"), 9, 0, new byte[0]);
@@ -222,18 +231,30 @@ public final class QuoteSessionChecks {
                 "an unproved fence remains charged with its sole phantom retained");
     }
     private static void requestShape() throws Exception {
-        byte[] request = QuoteXiaoweiSession.request("business", "reuse", IMAGE, "draw cat");
+        byte[] request = QuoteXiaoweiSession.request("business", "reuse", TEXT, "translate");
         Map<Integer,List<Object>> config = Host.parse(request);
         check(config.keySet().equals(java.util.Set.of(1,2,3,4,8,13)), "only proven config presence fields are emitted");
         check(config.get(3).get(0).equals(6L) && config.get(4).get(0).equals(2L) && config.get(13).get(0).equals(1L), "scene, policy and text-round type encoded");
         Map<Integer,List<Object>> inputs = Host.parse((byte[]) config.get(8).get(0));
-        List<Object> list = inputs.get(1); check(list.size() == 2, "one text item and one card item");
-        Map<Integer,List<Object>> text = Host.parse((byte[]) list.get(0)), card = Host.parse((byte[]) list.get(1));
-        check(Host.text(Host.parse((byte[]) text.get(10).get(0)), 1).equals("draw cat"), "text request is separate from image descriptor");
-        Map<Integer,List<Object>> image = Host.parse((byte[]) card.get(13).get(0));
-        check(image.keySet().equals(java.util.Set.of(1,2)) && image.get(1).get(0).equals(11L), "Type11 JSON omits unproven schema/XML fields");
-        String json = Host.text(image, 2);
-        check(json.contains("cdn-id") && json.contains("file_aes_key") && json.contains("cmd_list") && !json.contains("preview"), "CDN descriptor carries no local preview upload");
+        List<Object> list = inputs.get(1); check(list.size() == 1, "One text item only");
+        var text = Host.parse((byte[]) list.get(0));
+        check(Host.text(Host.parse((byte[]) text.get(10).get(0)), 1).equals("引用原文：\nhello\n\n我的指令：\ntranslate"),
+                "Native text contains both original and prompt");
+        var picture = picture(null);
+        try { QuoteXiaoweiSession.request("business", "reuse", picture, "draw cat"); throw new AssertionError(); }
+        catch (IOException expected) { checks++; }
+        var launch = Host.parse(QuoteXiaoweiSession.pictureRequest("business", picture, "draw cat"));
+        check(launch.keySet().equals(java.util.Set.of(1,2,3,4,5,8)) && launch.get(1).get(0).equals(1L)
+                && launch.get(4).get(0).equals(22L) && Host.text(launch,3).equals("md5"), "Native image editor scene and key");
+        var items = Host.parse((byte[]) launch.get(5).get(0));
+        check(items.get(1).size() == 2 && items.get(2).get(0).equals(2L), "Initial image and text only");
+        var image = Host.parse((byte[]) items.get(1).get(0));
+        var instruction = Host.parse((byte[]) items.get(1).get(1));
+        check(Host.text(Host.parse((byte[]) image.get(11).get(0)),1).equals("preview")
+                && Host.text(Host.parse((byte[]) instruction.get(10).get(0)),1).equals("draw cat"), "Local image path and instruction");
+        String extra = Host.text(image,2);
+        check(extra.contains("image_edit_ask_msg") && extra.contains("image_msg") && extra.contains("md5")
+                && !extra.contains("cdn-id") && !extra.contains("aes"), "Image request excludes download credentials");
         check(QuoteXiaoweiSession.ownedKey("business", "business_18446744073709551615"), "unsigned key suffix");
         check(!QuoteXiaoweiSession.ownedKey("business", "business_18446744073709551616")
                 && !QuoteXiaoweiSession.ownedKey("business", "businessx_9"), "foreign and overflowing keys rejected");
@@ -243,7 +264,29 @@ public final class QuoteSessionChecks {
             catch (IOException expected) { checks++; }
         }
     }
+    private static void pictureDispatch() throws Exception {
+        for (String mode : List.of("ok", "busy", "finished", "retired", "missing")) {
+            Round value = open();
+            android.app.Activity activity = new android.app.Activity();
+            activity.finished = mode.equals("finished");
+            android.view.View origin = new android.view.View(new android.content.ContextWrapper(activity));
+            var ui = fi5.n0.ui; ui.launches = 0; ui.busy = mode.equals("busy");
+            value.session.start("picture", picture(mode.equals("missing") ? null : origin), "change background");
+            check(ui.launches == 0 && j3.starts == 0 && j3.attaches == 0, "No headless image request");
+            if (mode.equals("retired")) control(value.session);
+            Handler.drain();
+            if (mode.equals("ok")) {
+                check(ui.launches == 1 && ui.host == activity && Host.launch.originalA == 1, "Wrapped activity and original launch action");
+                Host.launch.ZIDL_B(Host.bytes(Host.key), 2); Host.destroyed();
+                check(Host.launch.originalB == 1 && Host.launch.originalC == 1, "Host owns image lifecycle");
+            } else check(ui.launches == 0 && value.events.errors == (mode.equals("retired") ? 0 : 1), "Unavailable picture dispatch");
+            control(value.session); Handler.drain(); control(value.session);
+            check(value.session.cleanupComplete() && value.context.hookCount() == 0 && l2.destroys == 0,
+                    "No orphaned callbacks or forced half-screen destroy");
+        }
+    }
     public static void main(String[] args) throws Exception {
+        pictureDispatch();
         canonicalPrecondition(); requestShape(); earlySignalsAndPresentation(); reportAfterTeardown(); closeBeforeBind(); noPresentationAndNoQuery();
         rejectedStart(); sdkRollback(); sdkRollbackBeforeLaunch(); cleanupOrderAndInFlight(); mainExitReceipt(); partialInstallation();
         queueRejection(); expiredIdentityRemainsCharged(); callbackIdentityMismatch(); foreignDestructorAndLifecycle(); inlineFenceIsNotAnExit();

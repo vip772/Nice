@@ -36,6 +36,27 @@ public final class QuoteSourceChecks {
         var tag = new com.tencent.mm.storage.ca();
         tag.a = new com.tencent.mm.storage.f9(); footer.N.tag = tag;
         com.tencent.mm.storage.g9.row = tag.a;
+        tag.a.field_type = 1;
+        tag.a.field_content = "wxid_sender:\nfirst line\nsecond line";
+        var group = media.capture(footer);
+        check(group.text() && media.prepare(group, null, () -> true).quotedText().equals("first line\nsecond line"),
+                "Only the group sender prefix is removed");
+        tag.a.field_isSend = 1; check(media.capture(footer) == null, "Reject own text"); tag.a.field_isSend = 0;
+        tag.a.F = 4; reject(() -> media.prepare(group, null, () -> true), "Recall during read"); tag.a.F = 0;
+        tag.a.field_content = "sender:\n   "; reject(() -> media.prepare(group, null, () -> true), "Empty quote");
+        tag.a.field_content = "x".repeat(8193); reject(() -> media.prepare(group, null, () -> true), "Overlong quote");
+        tag.a.field_type = 3; reject(() -> media.prepare(group, null, () -> true), "Row type changed");
+        footer.A3 = () -> tag.a.field_talker;
+        for (String excluded : new String[]{"weixin", "gh_account", "filehelper", "user@special"}) {
+            tag.a.field_talker = excluded; tag.a.field_type = 1;
+            check(media.capture(footer) == null, "Special or system account rejected");
+        }
+        tag.a.field_talker = "private"; tag.a.field_content = "title:\nhello";
+        var direct = media.capture(footer);
+        check(media.prepare(direct, null, () -> true).quotedText().equals(tag.a.field_content), "Private text kept intact");
+        tag.a.field_type = 3; tag.a.field_content = "sender:\n<msg><img /></msg>";
+        check(!media.capture(footer).text(), "Private image is a picture source");
+        tag.a.field_talker = "fixed@chatroom"; footer.A3 = () -> "fixed@chatroom";
         var source = media.capture(footer);
         check(source != null && source.localId() == 10 && source.serverId() == 20 && source.talker().equals("fixed@chatroom"),
                 "Capture reads only exact native scalar identity");
@@ -45,7 +66,7 @@ public final class QuoteSourceChecks {
                 && input.md5().equals(y95.a.md5) && input.fileType().equals("1")
                 && y95.a.seen.equals("<msg><img /></msg>"), "Native XML parser maps big descriptor/type and strips group sender prefix");
         check(own.length() == 4 && nativeImage.length() == 4 && !own.equals(nativeImage), "Read-only source becomes a distinct bounded feature copy");
-        check(input.toString().equals("QuoteImageInput"), "Descriptor string cannot expose CDN credentials");
+        check(input.toString().equals("QuoteInput"), "Descriptor string cannot expose CDN credentials");
         byte[] wxam = {'w','x','g','f',0,0,0,1};
         Files.write(nativeImage.toPath(), wxam);
         input = media.prepare(source, own, () -> true);

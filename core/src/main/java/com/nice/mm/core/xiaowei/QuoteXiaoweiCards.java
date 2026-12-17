@@ -33,6 +33,42 @@ public final class QuoteXiaoweiCards {
         return selected;
     }
 
+    /** 3220 persists stream answers in wrap field 16, with the answer text in field 2. */
+    public static String answer(byte[] data, long queryId, long answerId) throws IOException {
+        if (data == null || data.length == 0 || data.length > MAX_BYTES || queryId <= 0 || answerId <= 0)
+            throw new IOException("Quote answer capacity or identity");
+        Reader list = new Reader(data, 0, data.length);
+        StringBuilder result = new StringBuilder();
+        while (list.hasNext()) {
+            int item = list.tag();
+            if (item != 10) { list.skip(item); continue; }
+            Reader card = list.message(), stream = null;
+            long type = 0, query = 0, answer = 0;
+            while (card.hasNext()) {
+                int tag = card.tag();
+                if (tag == 8) type = card.varint();
+                else if (tag == 130) stream = card.message();
+                else if (tag == 98) {
+                    Reader extra = card.message();
+                    while (extra.hasNext()) {
+                        int field = extra.tag();
+                        if (field == 40) query = extra.varint();
+                        else if (field == 48) answer = extra.varint();
+                        else extra.skip(field);
+                    }
+                } else card.skip(tag);
+            }
+            if (type != 30 || stream == null || query != queryId || answer != answerId) continue;
+            while (stream.hasNext()) {
+                int field = stream.tag();
+                if (field == 18) result.append(stream.text(MAX_BYTES));
+                else stream.skip(field);
+            }
+        }
+        String value = result.toString();
+        return value.isBlank() ? null : value;
+    }
+
     private static Image card(Reader card, long queryId, long answerId) throws IOException {
         long type = 0, query = 0, answer = 0;
         Image selected = null;

@@ -91,16 +91,18 @@ final class QuoteSourceMedia {
 static final class ImageFailure extends java.io.IOException {
  private static final long serialVersionUID=1L;final String hint;
  ImageFailure(String hint){super("private diagnostic");this.hint=hint;}}
-record Input(String localImage,String fileId,String aesKey,String md5,String fileType){
-Input(String localImage,String fileId,String aesKey,String md5){this(localImage,fileId,aesKey,md5,"1");}}
-public static boolean current=true,eligible=true,failPrepare;public final java.lang.reflect.Method quote;
+record Input(String localImage,String fileId,String aesKey,String md5,String fileType,String quotedText){
+boolean text(){return quotedText!=null;}
+Input(String localImage,String fileId,String aesKey,String md5){this(localImage,fileId,aesKey,md5,"1",null);}}
+public static boolean current=true,eligible=true,failPrepare,textSource;public final java.lang.reflect.Method quote;
 QuoteSourceMedia(com.nice.mm.core.feature.FeatureContext c,android.app.Application a,
 com.nice.mm.core.lifecycle.DeferredCleanup o)throws Exception{quote=String.class.getMethod("toString");}
 String account(){return "account-a";}boolean currentIdentity(){return current;}
 void requireCurrent(){if(!current)throw new IllegalStateException();}
-com.nice.mm.core.xiaowei.QuoteXiaoweiOperation.Source capture(Object o){return eligible?new com.nice.mm.core.xiaowei.QuoteXiaoweiOperation.Source("fixed@chatroom",10,20):null;}
+com.nice.mm.core.xiaowei.QuoteXiaoweiOperation.Source capture(Object o){return eligible?new com.nice.mm.core.xiaowei.QuoteXiaoweiOperation.Source("fixed@chatroom",10,20,textSource):null;}
 Input prepare(com.nice.mm.core.xiaowei.QuoteXiaoweiOperation.Source s,java.io.File f,java.util.function.BooleanSupplier g)throws Exception{
 com.nice.mm.runtime.host.HostEnvironment.requireWorker();if(failPrepare)throw new ImageFailure("无法识别图片格式");
+if(s.text()){if(f!=null)throw new AssertionError("unexpected picture file");return new Input(null,null,null,null,null,"original sentence");}
 java.nio.file.Files.write(f.toPath(),new byte[]{1,2,3});return new Input(f.getAbsolutePath(),"file-id","aes-key","0123456789abcdef0123456789abcdef");}
 static void validate(java.io.File f){com.nice.mm.runtime.host.HostEnvironment.requireWorker();if(!f.isFile())throw new IllegalStateException();}}''',
     })

@@ -65,9 +65,12 @@ public final class QuoteBridgeChecks {
             session = QuoteXiaoweiSession.last;
             store = QuoteXiaoweiStore.last;
         }
-        void start() {
+        String answer;
+        void start() { start(false); }
+        void start(boolean text) {
             HostEnvironment.in("worker", () -> bridge.start("owned-operation",
-                    new QuoteSourceMedia.Input(original.getAbsolutePath(), "source-file", "source-key",
+                    text ? new QuoteSourceMedia.Input(null, null, null, null, null, "quoted text", null)
+                         : new QuoteSourceMedia.Input(original.getAbsolutePath(), "source-file", "source-key",
                             "0123456789abcdef0123456789abcdef", "1"), "make it blue",
                     new QuoteXiaoweiRuntime.Bridge.Listener() {
                         public void originalReady() {
@@ -76,6 +79,7 @@ public final class QuoteBridgeChecks {
                             originals++;
                             events.add("original");
                         }
+                        public void text(String value, boolean ended) { answer = value; }
                         public void progress(String message) { progress.add(message); }
                         public void result(String path) {
                             HostEnvironment.requireWorker();
@@ -89,7 +93,12 @@ public final class QuoteBridgeChecks {
                     }));
         }
         void query() {
-            session.report(71, "owned-trace");
+            if (store.marker == null) session.report(71, "owned-trace");
+            else {
+                check(store.query == 0 && !store.marker.isBlank() && session.sent.endsWith(store.marker),
+                        "Picture matches only its own armed uplink");
+                store.bind(71, "owned-trace");
+            }
             context.flush();
             check(store.watches == 1 && store.query == 71 && store.trace.equals("owned-trace"), "Store gets exact query and trace");
         }
@@ -122,11 +131,12 @@ public final class QuoteBridgeChecks {
         f.context.flush();
         check(Arrays.equals(Files.readAllBytes(f.original.toPath()), Files.readAllBytes(f.cachedSource.toPath())), "Worker copied the actual source bytes");
         check(f.originals == 1 && f.session.starts == 1 && f.events.equals(List.of("original")), "Source ready precedes one native start");
-        check(f.progress.equals(List.of("正在提交图片和要求给微信内置问小薇…", "请求已提交，等待问小薇回执…")),
+        check(f.progress.equals(List.of("正在提交图片和要求给微信内置问小薇…", "正在等待微信图片助手接收请求…")),
                 "Progress distinguishes native request submission from its later query receipt");
         f.query();
-        check(f.progress.get(2).equals("已收到问小薇回执，正在等待图片结果…"), "Query receipt advances the visible operation stage");
-        f.session.report(71, "owned-trace");
+        check(f.progress.get(2).equals("已匹配本次图片请求，正在接收回答…"), "Query receipt advances the visible operation stage");
+        f.store.listener.text("image analysis", false);
+        check("image analysis".equals(f.answer) && f.output.calls == 0, "Image analysis does not request image download");
         f.context.flush();
         check(f.store.watches == 1 && f.errors == 0, "Identical query signal is idempotent");
         f.resultDescriptor();
@@ -275,12 +285,23 @@ public final class QuoteBridgeChecks {
 
     private static void identityAndFailure() throws Exception {
         Fixture f = new Fixture("query-conflict", true);
-        f.start(); f.context.flush(); f.query();
+        f.start(true); f.context.flush();
+        check(f.originals == 0 && f.source.calls == 0 && f.session.starts == 1 && f.store.watches == 0
+                && f.session.sent.equals("make it blue"), "Text round skips original and waits for query");
+        f.query(); f.session.report(71, "owned-trace"); f.context.flush();
+        check(f.store.watches == 1 && f.store.marker == null && f.errors == 0, "Duplicate text report is idempotent");
+        f.session.listener.query(71, 91, "owned-trace"); f.context.flush();
+        check(f.store.ended == 91 && f.store.watches == 1, "Exact terminal receipt reaches existing reader");
+        f.store.listener.text("first", false); f.store.listener.text("first and second", false);
+        check(f.answer.equals("first and second") && f.output.calls == 0, "Text stream updates do not request images");
         f.session.report(72, "foreign-trace");
         f.context.flush();
         check(f.errors == 1 && f.store.watches == 1 && f.output.calls == 0, "Changed query identity fails instead of observing another query");
         f.finish();
 
+        f.finish();
+        f.store.listener.text("late", false);
+        check(f.answer.equals("first and second"), "Text callback after retirement ignored");
         Fixture bad = new Fixture("result-failure", true);
         bad.start(); bad.context.flush(); bad.query(); bad.resultDescriptor();
         bad.output.finish(false, ""); bad.context.flush();
@@ -334,7 +355,7 @@ public final class QuoteBridgeChecks {
 
     private static void admittedHandoffPeak() throws Exception {
         Fixture f = new Fixture("peak", true);
-        QuoteXiaoweiSession.queryOnStart = true;
+        // Image launch arms its reader before entering the native service.
         // The existing second pool worker may run Bridge while Runtime.prepare still owns its
         // first slot. Store.watch admits its initial read; a CONNECT can admit Runtime's second job.
         QuoteXiaoweiStore.onWatch = () -> f.context.submit(() -> {}, () -> {});

@@ -64,7 +64,7 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 | CONVERSATION_ANALYSIS | 有 | 有 | `conversation_analysis` |
 | MESSAGE_FORWARD | 有 | 有 | `message_forward` 四个来源共用一个 ID |
 | SWIPE_QUOTE | 有 | 有 | `swipe_quote` |
-| QUOTE_XIAOWEI | 无 | 有 | `quote_xiaowei`，仅3220；来源、真实助手结果、Nice对比和单次手动发送 |
+| QUOTE_XIAOWEI | 无 | 有 | `quote_xiaowei`，仅 3220，引用文字或图片，Nice 显示回答、对比图片并单次手动发图 |
 | MENTION_EXTENSION | 有 | 有 | `mention_extension` |
 | ANTI_RECALL | 有 | 有 | `anti_recall`，仅聊天消息 |
 | SCRIPT_PLUGINS | 有 | 有 | `script_plugins` 及设置请求 22 |
@@ -125,7 +125,7 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 
 - **游戏与艾特**。8078 保留 `GameEmojiAdapter` 的 `com.tencent.mm.feature.emoji.b0.sj(String, EmojiInfo, storage.e9, MsgIdTalker, p95.d, int):void`。8080 使用路由前入口 `i82.h.Y(String, EmojiInfo, storage.f9, MsgIdTalker, ga5.d, int):boolean`，延迟选择后按返回结果续接。`SharedGameEmojiTargets` 只接受游戏和艾特两类所有者的精确目标。
 - **消息写入**。`message_insert_sharing` 在每个档案只占一个物理目标。艾特在外层修改，插件在原生调用成功后观察。短路或原生抛错均不通知插件。两者独立订阅并分别计费。
-- **引用发送**。`quote_send_sharing` 仅接受引用问小薇与艾特扩展。3220的Q0先捕获完整改图要求，再把“小薇”交给原引用／指定艾特链；3180的V0仅有艾特消费者。每个版本只占一个精确物理目标，独立关闭和清理。
+- **引用发送**。`quote_send_sharing` 仅接受引用问小薇与艾特扩展。3220 的 Q0 先捕获引用来源与完整指令，再把“小薇”交给原引用／指定艾特链；3180的V0仅有艾特消费者。每个版本只占一个精确物理目标，独立关闭和清理。
 - **聊天绑定**。详情可使用行、完整和增量绑定。聊天撤回、气泡与时间只共享行绑定。艾特、快捷引用复读只共享完整绑定。文字颜色使用完整和增量绑定。群成员历史记录走独立资料和聊天观察。
 - **支付与沉浸**：两版均按专用能力放行。两项支付的离线安装与视频清理回归不代表实际交易；沉浸的独立安装和共享回调不代表全部相邻功能或实机绘制通过。
 
@@ -186,7 +186,7 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 | chat_toolbar | DEX, DIRECTORY, CHAT_TOOLBAR | ALLOW | ALLOW | 按新版聊天进退信号、输入区及面板重入接管，关闭可见工具后保留基础提示避让。 |
 | message_forward | DIRECTORY, MESSAGE_FORWARD | ALLOW | ALLOW | 聊天单条、多选、收藏、朋友圈四入口，按档案选择媒体、群发、编辑器及回执。 |
 | swipe_quote | DEX, DIRECTORY, SWIPE_QUOTE | ALLOW | ALLOW | 新版行绑定、引用和复读分开校验，切号或行复用时拒绝旧动作。 |
-| quote_xiaowei | DIRECTORY, QUOTE_XIAOWEI | BLOCK | ALLOW | 仅3220的图片来源、专属助手会话、真实结果关联与Nice对比；一次手动发送，实际服务端和ART待验。 |
+| quote_xiaowei | DIRECTORY, QUOTE_XIAOWEI | BLOCK | ALLOW | 仅 3220，文字轮次与原生图片半屏分流，WCDB 读取本轮文字和图片。一次手动发图，微信内实测待验。 |
 | mention_extension | DEX, DIRECTORY, GAME_EMOJI_SEND, MENTION_EXTENSION | ALLOW | ALLOW | 区分指定成员、文本、引用与表情，写入和游戏表情分别受控共享。 |
 | anti_recall | ANTI_RECALL | ALLOW | ALLOW | 接收与本人撤回、分表、标记、提示及启动恢复独立接入。 |
 | auto_redpacket | DIRECTORY, PAYMENT_AUTO_REDPACKET | ALLOW | ALLOW | 双版离线安装、共享观察及回滚通过；非实际业务验收。 |

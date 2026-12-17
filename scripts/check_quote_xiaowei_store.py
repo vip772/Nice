@@ -1,4 +1,4 @@
-"""Owned result SQL/production reader checks; SQLite/ART/FileObserver device behavior remains untested."""
+"""Owned result SQL/production reader checks; in-memory SQLite and WCDB interface doubles."""
 import argparse
 from pathlib import Path
 import re
@@ -22,6 +22,24 @@ def run(work: Path):
                 (5, 12, 7, 'owned', 1, 1, b'uplink'), (6, 13, 7, 'owned', 0, 17, b'progress')]
         database.executemany('INSERT INTO chatbot_message VALUES(?,?,?,?,?,?,?)', rows)
         assert database.execute(sql, (7, 'owned')).fetchall() == [(9, 3, b'new')]
+        database.executemany('INSERT INTO chatbot_message VALUES(?,?,?,?,?,?,?)', [
+            (8, 15, 7, 'owned', 0, 30, b'partial'), (9, 15, 7, 'owned', 0, 30, b'complete'),
+            (10, 16, 7, 'other', 0, 30, b'wrong'), (11, 17, 7, 'owned', 1, 30, b'echo')])
+        assert database.execute(sql, (7, 'owned')).fetchall() == [(9, 3, b'new'), (15, 8, b'complete')]
+        uplink = source.read_text().split('private static final String UPLINK = ', 1)[1].split(';', 1)[0]
+        uplink = ''.join(re.findall(r'"([^"]*)"', uplink))
+        token = '[请求编号 test-1]'
+        def matches():
+            return database.execute(uplink, (11, token)).fetchall()
+        database.execute('UPDATE chatbot_message SET cardWrapListData=? WHERE localId=11', (token.encode(),))
+        assert not matches()
+        database.executemany('INSERT INTO chatbot_message VALUES(?,?,?,?,?,?,?)', [
+            (12, 7, 7, 'owned', 1, 1, b'other'), (13, 20, 20, 'echo', 0, 1, token.encode())])
+        assert not matches()
+        database.execute("INSERT INTO chatbot_message VALUES(14,7,7,'owned',1,1,?)", (b'prefix' + token.encode(),))
+        assert matches() == [(7, 'owned')]
+        database.execute("INSERT INTO chatbot_message VALUES(15,8,8,'other',1,1,?)", (token.encode(),))
+        assert len(matches()) == 2
         plan = database.execute('EXPLAIN QUERY PLAN ' + sql, (7, 'owned')).fetchall()
         assert any('SEARCH' in row[3] and 'idx_dialogueId' in row[3] for row in plan), plan
         database.execute('INSERT INTO chatbot_message VALUES(7,14,7,?,0,1,?)', ('owned', b'x' * 70_000))
@@ -30,27 +48,60 @@ def run(work: Path):
     print('PASS actual SQLite SQL: indexed owned-query/trace/direction/type selection and preallocation blob bound', flush=True)
     fixtures = {
         'android/database/Cursor.java': '''package android.database;
-public interface Cursor extends AutoCloseable {boolean moveToFirst();long getLong(int column);byte[] getBlob(int column);void close();}''',
+public interface Cursor extends AutoCloseable {boolean moveToFirst();boolean moveToNext();String getString(int column);long getLong(int column);byte[] getBlob(int column);void close();}''',
         'android/database/sqlite/SQLiteDatabase.java': '''package android.database.sqlite;
 import android.database.Cursor;
-public final class SQLiteDatabase {
+public final class SQLiteDatabase implements AutoCloseable {
  public static final int OPEN_READONLY=1,NO_LOCALIZED_COLLATORS=16;
- public static byte[] data;public static long answer=9;public static int reads,closes,cursors,opens;
- public static boolean closeFailure,readFailure;public static Runnable onRead;public boolean closed;
- public static SQLiteDatabase openDatabase(String p,Object factory,int flags){if(flags!=17||!p.endsWith("/ChatBot/chatbot_message.sqlite3"))throw new AssertionError();opens++;return new SQLiteDatabase();}
- // API 36 can reopen a connection on first prepare. LruCache then needs a positive capacity.
- private int statementCapacity=25;
- public void setMaxSqlCacheSize(int n){statementCapacity=n;}
- public Cursor rawQuery(String sql,String[] args){
-  if(statementCapacity<=0)throw new IllegalArgumentException("maxSize <= 0");
-  if(!sql.contains("direction=0 AND type=1")||!sql.contains("substr(cardWrapListData,1,65537)")||!args[0].equals("7")||!args[1].equals("owned"))throw new AssertionError();
-  reads++;if(onRead!=null){Runnable action=onRead;onRead=null;action.run();}if(readFailure)throw new IllegalStateException("fixture read");
-  return new Cursor(){public boolean moveToFirst(){return data!=null;}
-   public long getLong(int column){return column==0?answer:data.length;}
-   public byte[] getBlob(int column){if(column!=2)throw new AssertionError();return java.util.Arrays.copyOf(data,Math.min(data.length,65537));}
-   public void close(){cursors++;}};
+ public static int reads,closes;
+ public static SQLiteDatabase openDatabase(String file,Object factory,int flags,java.util.function.Consumer<SQLiteDatabase> handler){
+  if(flags!=17||handler==null||!file.endsWith("/ChatBot/chatbot_message.sqlite3"))throw new AssertionError();
+  return new SQLiteDatabase();
  }
- public void close(){if(closeFailure){closeFailure=false;throw new IllegalStateException("fixture close");}if(closed)throw new AssertionError("double close");closed=true;closes++;}
+ public Cursor rawQuery(String sql,String[] args){
+  if(!sql.equals("SELECT IFNULL(MAX(localId),0) FROM chatbot_message")||args!=null)throw new AssertionError();
+  reads++;return new Cursor(){
+   public boolean moveToFirst(){return true;}public boolean moveToNext(){return false;}
+   public String getString(int i){throw new AssertionError();}public long getLong(int i){return 42;}
+   public byte[] getBlob(int i){throw new AssertionError();}public void close(){}
+  };
+ }
+ public void close(){closes++;}
+}''',
+        'com/tencent/wcdb/core/Database.java': '''package com.tencent.wcdb.core;
+public final class Database {
+ public static boolean opened=true;
+ public Database(String path){if(!path.endsWith("/ChatBot/chatbot_message.sqlite3"))throw new AssertionError();}
+ public boolean isOpened(){return opened;}
+ public void close(){throw new AssertionError("borrowed pool closed");}
+}''',
+        'com/tencent/wcdb/compat/SQLiteDatabase.java': '''package com.tencent.wcdb.compat;
+import android.database.Cursor;
+public final class SQLiteDatabase {
+ public static byte[] data;public static long answer=9;public static int reads,opens,closes,uplinks;
+ public static boolean closeFailure,readFailure;public static Runnable onRead;
+ public SQLiteDatabase(com.tencent.wcdb.core.Database db){}
+ public Cursor rawQuery(String sql,Object[] args){
+  boolean baseline=sql.startsWith("SELECT IFNULL"), uplink=sql.startsWith("SELECT DISTINCT");
+  if(baseline){if(args.length!=0)throw new AssertionError();}
+  else if(uplink){if(!args[0].equals(42L)||!args[1].equals("marker"))throw new AssertionError();}
+  else {
+   if(!sql.contains("direction=0 AND type IN (1,30)")||!sql.contains("substr(cardWrapListData,1,65537)")
+    ||!args[0].equals(7L)||!args[1].equals("owned"))throw new AssertionError();
+   reads++;if(onRead!=null){Runnable action=onRead;onRead=null;action.run();}
+   if(readFailure)throw new IllegalStateException("fixture read");
+  }
+  opens++;
+  return new Cursor(){boolean closed;
+   public boolean moveToFirst(){return baseline||(uplink?uplinks>0:data!=null);}
+   public boolean moveToNext(){return uplink&&uplinks>1;}
+   public String getString(int i){if(!uplink||i!=1)throw new AssertionError();return "owned";}
+   public long getLong(int i){return baseline?42:uplink?7:i==0?answer:data.length;}
+   public byte[] getBlob(int i){if(i!=2)throw new AssertionError();return java.util.Arrays.copyOf(data,Math.min(data.length,65537));}
+   public void close(){if(closeFailure){closeFailure=false;throw new IllegalStateException("fixture close");}
+    if(closed)throw new AssertionError("double close");closed=true;closes++;}};
+ }
+ public void close(){throw new AssertionError("host-owned reader closed");}
 }''',
         'android/os/FileObserver.java': '''package android.os;
 public abstract class FileObserver {

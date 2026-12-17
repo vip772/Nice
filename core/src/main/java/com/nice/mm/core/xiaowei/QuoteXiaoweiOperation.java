@@ -2,10 +2,11 @@ package com.nice.mm.core.xiaowei;
 
 import java.util.Objects;
 
-/** One fixed-recipient edit transaction. Native image dispatch is an irreversible single attempt. */
+/** One fixed-recipient assistant request. Native image dispatch is an irreversible single attempt. */
 public final class QuoteXiaoweiOperation {
     public enum State { PREPARING, PROCESSING, READY, SENDING, SENT, FAILED, CLOSED }
-    public record Source(String talker, long localId, long serverId) {
+    public record Source(String talker, long localId, long serverId, boolean text) {
+        public Source(String talker, long localId, long serverId) { this(talker, localId, serverId, false); }
         public Source {
             if (talker == null || talker.isBlank() || talker.length() > 512 || localId <= 0 || serverId <= 0)
                 throw new IllegalArgumentException("Quote source identity");

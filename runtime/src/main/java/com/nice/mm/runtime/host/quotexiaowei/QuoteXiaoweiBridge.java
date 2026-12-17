@@ -15,6 +15,7 @@ import java.io.InputStream;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.function.BooleanSupplier;
 
@@ -35,7 +36,7 @@ final class QuoteXiaoweiBridge implements QuoteXiaoweiRuntime.Bridge {
     private Listener listener;
     private String operation, prompt;
     private QuoteSourceMedia.Input input;
-    private long query;
+    private long query, completedAnswer;
     private String trace;
     private QuoteXiaoweiCards.Image resultImage;
     private QuoteXiaoweiDownload.Result sourceReply, resultReply;
@@ -70,11 +71,20 @@ final class QuoteXiaoweiBridge implements QuoteXiaoweiRuntime.Bridge {
                     }
                     changed();
                 }
+                public void text(String answer, boolean ended) {
+                    Listener target;
+                    synchronized (QuoteXiaoweiBridge.this) {
+                        if (!available() || delivered || resultImage != null) return;
+                        target = listener;
+                    }
+                    if (target != null) target.text(answer, ended);
+                }
+                public void bound() { progress("已匹配本次图片请求，正在接收回答…"); }
                 public void error(Throwable failure) { fail(failure); }
                 public void exited() { changed(); }
             });
             session = new QuoteXiaoweiSession(context, application, this::available, new QuoteXiaoweiSession.Listener() {
-                public void query(long queryId, long answerId, String traceId) { queryReady(queryId, traceId); }
+                public void query(long queryId, long answerId, String traceId) { queryReady(queryId, answerId, traceId); }
                 public void error() { fail(new IOException("Quote native request failed")); }
                 public void cleanupReady() { changed(); }
             });
@@ -101,13 +111,17 @@ final class QuoteXiaoweiBridge implements QuoteXiaoweiRuntime.Bridge {
         changed();
     }
 
-    private void queryReady(long queryId, String traceId) {
+    private void queryReady(long queryId, long answerId, String traceId) {
         boolean conflict;
         synchronized (this) {
             if (!available() || delivered) return;
             conflict = queryId <= 0 || traceId == null || traceId.isBlank() || traceId.length() > 256
                     || query != 0 && (query != queryId || !trace.equals(traceId));
-            if (!conflict) { query = queryId; trace = traceId; }
+            if (!conflict) {
+                query = queryId;
+                trace = traceId;
+                if (answerId > 0) completedAnswer = answerId;
+            }
         }
         if (conflict) fail(new IOException("Quote native query identity changed"));
         else changed();
@@ -149,8 +163,14 @@ final class QuoteXiaoweiBridge implements QuoteXiaoweiRuntime.Bridge {
         synchronized (this) { dirty = false; }
         try {
             if (!available()) return;
-            File original = new File(input.localImage());
+            if (!nativeStarted && input.text()) {
+                synchronized (this) { nativeStarted = true; }
+                progress("正在向微信内置问小薇提交原文和指令…");
+                session.start(operation, input, prompt);
+                progress("请求已提交，等待问小薇回执…");
+            }
             if (!nativeStarted) {
+                File original = new File(input.localImage());
                 if (original.length() == 0) {
                     QuoteXiaoweiDownload.Result reply;
                     synchronized (this) { reply = sourceReply; sourceReply = null; }
@@ -174,19 +194,25 @@ final class QuoteXiaoweiBridge implements QuoteXiaoweiRuntime.Bridge {
                 synchronized (this) { target = listener; nativeStarted = true; }
                 if (target != null) target.originalReady();
                 if (!available()) return;
-                // Set nativeStarted before entry: an exception may follow a native side effect.
+                // Normal picture launches have no headless query callback. Arm the reader before
+                // dispatch and use a one-round, non-account reference in the assistant-only text.
+                String marker = "[请求编号 " + UUID.randomUUID() + "]";
+                store.watchPicture(marker);
+                watching = true;
+                if (!available()) return;
                 progress("正在提交图片和要求给微信内置问小薇…");
-                session.start(operation, input, prompt);
-                progress("请求已提交，等待问小薇回执…");
+                session.start(operation, input, prompt + "\n" + marker);
+                progress("正在等待微信图片助手接收请求…");
             }
-            long qid;
+            long qid, ended;
             String traceId;
-            synchronized (this) { qid = query; traceId = trace; }
+            synchronized (this) { qid = query; traceId = trace; ended = completedAnswer; }
             if (qid != 0 && !watching && available()) {
-                progress("已收到问小薇回执，正在等待图片结果…");
+                progress("已收到问小薇回执，正在接收回答…");
                 watching = true;
                 store.watch(qid, traceId);
             }
+            if (ended > 0 && input.text() && available()) store.answerComplete(ended);
             QuoteXiaoweiCards.Image image;
             QuoteXiaoweiDownload.Result reply;
             synchronized (this) { image = resultImage; reply = resultReply; resultReply = null; }

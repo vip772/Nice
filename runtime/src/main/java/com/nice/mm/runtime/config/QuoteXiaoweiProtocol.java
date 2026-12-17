@@ -1,9 +1,9 @@
 package com.nice.mm.runtime.config;
 
-/** One ephemeral image operation; media crosses the bridge through read-only file descriptors. */
+/** One ephemeral quote operation; media crosses the bridge through read-only file descriptors. */
 public final class QuoteXiaoweiProtocol {
     public static final String EXTRA = "quote_xiaowei";
-    public static final int VERSION = 1;
+    public static final int VERSION = 2;
     public static final int CLOSE = 0;
     public static final int CONNECT = 1;
     public static final int STATE = 2;
@@ -16,6 +16,11 @@ public final class QuoteXiaoweiProtocol {
     public static final String REPLY = "reply";
     public static final String STATUS = "status";
     public static final String MESSAGE = "message";
+    public static final String QUESTION = "question";
+    public static final String ANSWER = "answer";
+    public static final String TEXT_SOURCE = "textSource";
+    public static final int MAX_QUOTE_CHARS = 8192;
+    public static final int MAX_ANSWER_CHARS = 32768;
     public static final String PROMPT = "prompt";
     public static final String ORIGINAL = "original";
     public static final String RESULT = "result";

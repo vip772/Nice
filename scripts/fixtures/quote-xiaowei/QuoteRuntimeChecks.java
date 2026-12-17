@@ -136,7 +136,7 @@ public final class QuoteRuntimeChecks {
                 }
                 default -> {
                     bridge.listener.error(new java.io.IOException("private host message and /cache/example.image"));
-                    expected = "小薇未能完成本次改图，请关闭弹窗后重试";
+                    expected = "问小薇未能完成本次请求，请关闭弹窗后重试";
                 }
             }
             check(page.last().getInt(QuoteXiaoweiProtocol.STATUS, -1) == QuoteXiaoweiProtocol.FAILED
@@ -152,6 +152,29 @@ public final class QuoteRuntimeChecks {
     public static void main(String[] args) throws Throwable {
         Application.root = new File(args[0]); check(Application.root.mkdirs(), "Fixture media directory");
         imageFailures();
+        {
+            var context = new FeatureContext(); var app = new Application(); var bridge = new Bridge(); var sender = new Sender();
+            var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender); runtime.install();
+            QuoteSourceMedia.textSource = true;
+            Call command = new Call("#小薇 翻译");
+            context.interceptor.invoke(command); Handler.drain(); context.flush();
+            QuoteSourceMedia.textSource = false;
+            check(command.calls == 1 && command.argument(0).equals("小薇") && bridge.input.text() && bridge.prompt.equals("翻译"),
+                    "Only placeholder in chat, quoted text and instruction reach assistant");
+            ResultReceiver commands = (ResultReceiver) app.launched.extras.getParcelable(QuoteXiaoweiProtocol.EXTRA);
+            Page page = new Page(); Bundle connect = request(bridge.operation); connect.putParcelable(QuoteXiaoweiProtocol.REPLY, page);
+            commands.send(QuoteXiaoweiProtocol.CONNECT, connect); context.flush();
+            bridge.listener.text("first", false); bridge.listener.text("first and last", true); context.flush();
+            check(page.last().getString(QuoteXiaoweiProtocol.MESSAGE).equals("小薇已结束文字生成"), "Completion is separate from the first chunk");
+            check(page.source == 0 && page.result == 0 && page.last().getInt(QuoteXiaoweiProtocol.TEXT_SOURCE, 0) == 1
+                    && "original sentence".equals(page.last().getString(QuoteXiaoweiProtocol.QUESTION))
+                    && "first and last".equals(page.last().getString(QuoteXiaoweiProtocol.ANSWER)), "Text-only updates carry no image");
+            Bundle send = request(bridge.operation); send.putInt(QuoteXiaoweiProtocol.REVISION, page.last().getInt(QuoteXiaoweiProtocol.REVISION, -1));
+            commands.send(QuoteXiaoweiProtocol.SEND, send); context.flush();
+            commands.send(QuoteXiaoweiProtocol.CLOSE, request(bridge.operation)); controlClose(runtime);
+            bridge.listener.text("late", false); context.flush();
+            check(sender.sends == 0 && runtime.cleanupComplete(), "Text cannot send an image or revive a closed owner");
+        }
         for (int cycle = 0; cycle < 20; cycle++) {
             var context = new FeatureContext(); var app = new Application(); var bridge = new Bridge(); var sender = new Sender();
             var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender); runtime.install();

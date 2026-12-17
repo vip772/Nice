@@ -34,6 +34,7 @@ assert 'clipRect(right = x) { fitted(before) }' in comparison and 'fitted(after)
 assert '向左拖看改后，向右拖看改前' in comparison and 'setProgress' in comparison
 assert 'Text(state.message,' in comparison
 assert 'DisposableEffect(original, result)' in comparison and 'original.retain()' in comparison
+assert 'SelectionContainer { Text(state.answer' in comparison and 'state.original != null && state.result != null' in comparison
 assert 'inSampleSize = sample' in loader and 'ArrayBlockingQueue(1)' in loader
 assert 'MAX_SOURCE_PIXELS' in loader and 'MAX_PREVIEW_PIXELS' in loader and 'allocationByteCount' in loader
 print('PASS source boundaries: one explicit SEND, weak host session, stale fd cleanup, Nice work card/divider and bounded worker decode', flush=True)
@@ -163,16 +164,18 @@ internal object QuoteUiChecks {
  fun image(w:Int=4000,h:Int=3000,bytes:Long=1024)=ParcelFileDescriptor(w,h,bytes)
  fun freeOwner(){val l=QuoteImageLoader.open();check(l!=null){"owner leaked"};l.close()}
  class Host:ResultReceiver(null){val commands=mutableListOf<Int>();var reply:ResultReceiver?=null;var rev=0
-  override fun onReceiveResult(c:Int,b:Bundle?){commands+=c;if(c==P.CONNECT){check(b!!.getInt(P.VERSION_KEY,-1)==1&&b.getString(P.OPERATION)=="one");reply=b.getParcelable(P.REPLY)}}
-  fun state(status:Int,original:ParcelFileDescriptor?=null,result:ParcelFileDescriptor?=null,revision:Int=++rev,op:String="one",message:String?=null){
-   reply!!.send(P.STATE,Bundle().apply{putString(P.OPERATION,op);putInt(P.REVISION,revision);putInt(P.STATUS,status);putString(P.PROMPT,"修改背景")
+  override fun onReceiveResult(c:Int,b:Bundle?){commands+=c;if(c==P.CONNECT){check(b!!.getInt(P.VERSION_KEY,-1)==P.VERSION&&b.getString(P.OPERATION)=="one");reply=b.getParcelable(P.REPLY)}}
+  fun state(status:Int,original:ParcelFileDescriptor?=null,result:ParcelFileDescriptor?=null,revision:Int=++rev,op:String="one",message:String?=null,question:String?=null,answer:String?=null){
+   reply!!.send(P.STATE,Bundle().apply{putString(P.OPERATION,op);putInt(P.VERSION_KEY,P.VERSION);putInt(P.REVISION,revision);putInt(P.STATUS,status);putString(P.PROMPT,"修改背景")
     if(message!=null)putString(P.MESSAGE,message)
+    if(question!=null){putInt(P.TEXT_SOURCE,1);putString(P.QUESTION,question)}
+    if(answer!=null)putString(P.ANSWER,answer)
     if(original!=null){putParcelable(P.ORIGINAL,original);putLong(P.ORIGINAL_BYTES,original.statSize)}
     if(result!=null){putParcelable(P.RESULT,result);putLong(P.RESULT_BYTES,result.statSize)}})
   }
  }
  fun launch(binder:Binder=Binder()):Pair<QuoteXiaoweiActivity,Host>{val host=Host();val page=QuoteXiaoweiActivity()
-  page.intent=Intent().putExtra(P.EXTRA,host).putExtra(P.VERSION_KEY,1).putExtra(P.OPERATION,"one").also{it.extras.putBinder(HostSession.EXTRA,binder)}
+  page.intent=Intent().putExtra(P.EXTRA,host).putExtra(P.VERSION_KEY,P.VERSION).putExtra(P.OPERATION,"one").also{it.extras.putBinder(HostSession.EXTRA,binder)}
   page.onCreate(null);Render.render();return page to host
  }
  @JvmStatic fun main(args:Array<String>){
@@ -238,13 +241,34 @@ internal object QuoteUiChecks {
   page.onDestroy();Handler.drain();check(before.isRecycled&&after.isRecycled);freeOwner()
   val late=image();host.state(P.READY,result=late);check(late.closed)
   println("PASS production Activity connects, streams real previews, rejects stale/foreign fds, requires one explicit SEND and does not retry uncertain send")
+  check(P.VERSION==2)
+  val previousDecoder=QuoteImageLoader.open()!!
+  val (reader,rh)=launch()
+  val obsolete=image()
+  rh.reply!!.send(P.STATE,Bundle().apply{putString(P.OPERATION,"one");putInt(P.VERSION_KEY,1);putInt(P.REVISION,55)
+   putInt(P.STATUS,P.READY);putParcelable(P.RESULT,obsolete)})
+  check(obsolete.closed)
+  rh.state(P.PROCESSING,revision=1,question="hello",answer="你")
+  Render.render();check(Render.state.textSource&&Render.state.question=="hello"&&Render.state.answer=="你")
+  rh.state(P.PROCESSING,revision=1,question="hello",answer="你好")
+  Render.render();Render.send();check(!Render.state.canSend&&Render.state.answer=="你好"&&P.SEND !in rh.commands)
+  Handler.expire();Render.render();check(Render.state.answer=="你好"&&rh.commands.count{it==P.CLOSE}==1)
+  Render.dismiss();reader.onDestroy();Handler.drain();previousDecoder.close();freeOwner()
+  val (generated,gh)=launch()
+  gh.state(P.PROCESSING,question="quote",answer="caption")
+  val unexpected=image();val generatedImage=image()
+  gh.state(P.READY,original=unexpected,result=generatedImage);Handler.runOne();workerExit();Render.render()
+  check(unexpected.closed&&Render.state.original==null&&Render.state.result!=null&&Render.state.canSend)
+  check(P.SEND !in gh.commands);Render.send();Render.send();check(gh.commands.count{it==P.SEND}==1)
+  Render.dismiss();generated.onDestroy();Handler.drain();freeOwner()
+  println("PASS quoted text, same-revision stream refresh, retained answer on timeout, no image SEND")
   val (processing,processingHost)=launch();val waiting=image()
   processingHost.state(P.PROCESSING,original=waiting,revision=1,message="请求已提交，等待问小薇回执…")
   Handler.runOne();workerExit();Render.render()
   check(Render.state.status==P.PROCESSING&&Render.state.message.contains("等待问小薇回执"))
-  processingHost.state(P.PROCESSING,revision=1,message="已收到问小薇回执，正在等待图片结果…")
+  processingHost.state(P.PROCESSING,revision=1,message="已收到问小薇回执，正在接收回答…")
   Render.render()
-  check(Render.state.message.contains("等待图片结果"))
+  check(Render.state.message.contains("正在接收回答"))
   Handler.expire();Render.render()
   check(Render.state.status==P.FAILED&&Render.state.message.contains("超过 5 分钟")&&P.SEND !in processingHost.commands
     && processingHost.commands.count{it==P.CLOSE}==1)

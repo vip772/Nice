@@ -10,6 +10,7 @@ import com.nice.mm.core.xiaowei.QuoteXiaoweiCards;
 import com.nice.mm.runtime.host.HostEnvironment;
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.function.BooleanSupplier;
@@ -17,17 +18,25 @@ import java.util.function.BooleanSupplier;
 /** Event-driven reads of one owned query; no history scan, database writes or periodic polling. */
 final class QuoteXiaoweiStore implements DeferredCleanup {
     static final int MAX_CARD_BYTES = QuoteXiaoweiCards.MAX_BYTES;
-    // Admission weight includes the platform SQLite reader/window; it is not a measured RAM peak.
+    // Admission weight includes the WCDB result window and bounded card buffers; it is not a measured RAM peak.
     static final long STATE_BYTES = 5L * 1024 * 1024;
     private static final String DATABASE = "chatbot_message.sqlite3";
-    // Both columns come from the native query's report signal, never from a timestamp/latest-chat guess.
-    private static final String SQL = "SELECT svrid,length(cardWrapListData),substr(cardWrapListData,1,65537) FROM chatbot_message "
-            + "WHERE dialogueId=? AND traceMsgid=? AND direction=0 AND type=1 "
-            + "ORDER BY localId DESC LIMIT 1";
+    private static final String POSITION = "SELECT IFNULL(MAX(localId),0) FROM chatbot_message";
+    // A native picture launch has no headless round ID. Bind only its fresh, unique uplink.
+    private static final String UPLINK = "SELECT DISTINCT dialogueId,traceMsgid FROM chatbot_message "
+            + "WHERE localId>? AND direction=1 AND dialogueId>0 AND length(traceMsgid) BETWEEN 1 AND 256 "
+            + "AND length(cardWrapListData)<=65536 AND instr(cardWrapListData,CAST(? AS BLOB))>0 LIMIT 2";
+    // Keep the newest row of each kind. Older image rows must not hide a streaming answer.
+    private static final String SQL = "SELECT svrid,length(cardWrapListData),substr(cardWrapListData,1,65537) "
+            + "FROM chatbot_message WHERE localId IN (SELECT MAX(localId) FROM chatbot_message "
+            + "WHERE dialogueId=? AND traceMsgid=? AND direction=0 AND type IN (1,30) GROUP BY type) "
+            + "ORDER BY type LIMIT 2";
 
     interface Listener {
         /** Runs once on an admitted worker, with an exact persisted one-time image reply. */
         void image(QuoteXiaoweiCards.Image image) throws Exception;
+        void text(String answer, boolean ended);
+        void bound();
         void error(Throwable failure);
         void exited();
     }
@@ -40,14 +49,29 @@ final class QuoteXiaoweiStore implements DeferredCleanup {
     private File database;
     private long query;
     private String trace;
-    private boolean closed, dirty, submitted;
+    private boolean closed, dirty, submitted, waitingForDirectory;
     private int workers;
-    private SQLiteDatabase connection;
+    private final Constructor<?> databaseConstructor, wrapperConstructor;
+    private final Method rawQuery, isOpened;
+    private Object hostDatabase, reader;
+    private Cursor pending;
+    private long firstLocal;
+    private String marker, lastAnswer;
+    private long completedAnswer;
+    private boolean lastEnded;
 
     QuoteXiaoweiStore(FeatureContext context, ClassLoader loader, BooleanSupplier current, Listener listener) throws Exception {
         this.context = context;
         this.listener = listener;
         this.current = current;
+        Class<?> db = Class.forName("com.tencent.wcdb.core.Database", false, loader);
+        Class<?> wrapper = Class.forName("com.tencent.wcdb.compat.SQLiteDatabase", false, loader);
+        databaseConstructor = db.getConstructor(String.class);
+        wrapperConstructor = wrapper.getConstructor(db);
+        rawQuery = HostReflection.findMethod(wrapper, "rawQuery", String.class, Object[].class);
+        isOpened = HostReflection.findMethod(db, "isOpened");
+        if (rawQuery.getReturnType() != Cursor.class || isOpened.getReturnType() != boolean.class)
+            throw new NoSuchMethodException("Quote WCDB reader descriptor");
         Class<?> paths = Class.forName("com.tencent.mm.vfs.t7", false, loader);
         documentPath = HostReflection.findMethod(paths, "b", String.class);
         if (!Modifier.isStatic(documentPath.getModifiers()) || documentPath.getReturnType() != String.class)
@@ -59,28 +83,83 @@ final class QuoteXiaoweiStore implements DeferredCleanup {
         HostEnvironment.requireWorker();
         if (queryId <= 0 || traceId == null || traceId.isBlank() || traceId.length() > 256)
             throw new IllegalArgumentException("Quote query identity unavailable");
+        begin(queryId, traceId, null);
+    }
+
+    void watchPicture(String token) throws Exception {
+        HostEnvironment.requireWorker();
+        if (token == null || token.isBlank() || token.length() > 128) throw new IOException("Quote operation absent");
+        begin(0, null, token);
+    }
+
+    private void begin(long queryId, String traceId, String token) throws Exception {
         Object value = HostReflection.invoke(documentPath, null, "chatbot");
         if (!(value instanceof String root) || root.isBlank() || root.length() > 4096)
             throw new IOException("Quote document path unavailable");
         File directory = new File(root, "ChatBot");
-        if (!directory.isDirectory()) throw new IOException("Quote result storage unavailable");
+        File file = new File(directory, DATABASE);
+        long position = token != null && file.isFile() ? initialPosition(file) : 0;
         synchronized (this) {
-            if (closed || !context.isActive()) return;
+            if (closed || !context.isActive()) {
+                releaseReader();
+                return;
+            }
             if (database != null) {
-                if (query != queryId || !trace.equals(traceId))
+                if (query != queryId || !java.util.Objects.equals(trace, traceId) || token != null)
                     throw new IllegalStateException("Quote query identity changed");
                 return;
             }
-            database = new File(directory, DATABASE);
+            database = file;
+            firstLocal = position;
+            marker = token;
             query = queryId;
             trace = traceId;
-            observer = new FileObserver(directory.getAbsolutePath(), FileObserver.MODIFY | FileObserver.CLOSE_WRITE
-                    | FileObserver.MOVED_TO | FileObserver.CREATE) {
-                @Override public void onEvent(int event, String path) {
-                    if (DATABASE.equals(path) || (DATABASE + "-wal").equals(path)) changed();
-                }
-            };
-            observer.startWatching();
+            observeDirectory(directory);
+        }
+        changed();
+    }
+
+    // The picture UI may be the first component to open WCDB after process startup. Only the
+    // lower bound is needed before launch. A stale lower bound cannot match a different UUID.
+    private long initialPosition(File file) throws Exception {
+        if (connect(file)) {
+            try (Cursor cursor = select(POSITION)) { return position(cursor); }
+        }
+        // Never create, repair, delete or reconfigure the host database. All reply reads use WCDB.
+        int flags = SQLiteDatabase.OPEN_READONLY | SQLiteDatabase.NO_LOCALIZED_COLLATORS;
+        try (SQLiteDatabase snapshot = SQLiteDatabase.openDatabase(file.getAbsolutePath(), null, flags, ignored -> { });
+             Cursor cursor = snapshot.rawQuery(POSITION, null)) {
+            return position(cursor);
+        }
+    }
+
+    private static long position(Cursor cursor) throws IOException {
+        if (!cursor.moveToFirst()) throw new IOException("Quote initial position unavailable");
+        return cursor.getLong(0);
+    }
+
+    // Before first use, let the host create ChatBot. Move the single watch, then read immediately
+    // so a file created while changing watches is also visible. Called under the owner lock.
+    private void observeDirectory(File directory) throws IOException {
+        waitingForDirectory = !directory.isDirectory();
+        File watch = waitingForDirectory ? directory.getParentFile() : directory;
+        if (watch == null || !watch.isDirectory()) throw new IOException("Quote result storage unavailable");
+        String name = waitingForDirectory ? directory.getName() : DATABASE;
+        String wal = waitingForDirectory ? null : DATABASE + "-wal";
+        observer = new FileObserver(watch.getAbsolutePath(), FileObserver.MODIFY | FileObserver.CLOSE_WRITE
+                | FileObserver.MOVED_TO | FileObserver.CREATE) {
+            @Override public void onEvent(int event, String path) {
+                if (name.equals(path) || wal != null && wal.equals(path)) changed();
+            }
+        };
+        observer.startWatching();
+    }
+
+    // Completion may precede the final WAL write. Re-read once and keep the file watch alive.
+    void answerComplete(long answerId) {
+        synchronized (this) {
+            if (closed || answerId <= 0 || answerId == completedAnswer) return;
+            completedAnswer = answerId;
         }
         changed();
     }
@@ -102,34 +181,81 @@ final class QuoteXiaoweiStore implements DeferredCleanup {
         }
     }
 
+    // The host opens this file with libWCDB. Borrow its pool, never reconfigure or close it.
+    // compat.rawQuery materializes the bounded rows and closes the native statement and handle.
+    private boolean connect(File file) throws Exception {
+        if (hostDatabase == null) {
+            hostDatabase = databaseConstructor.newInstance(file.getAbsolutePath());
+            reader = wrapperConstructor.newInstance(hostDatabase);
+        }
+        return Boolean.TRUE.equals(HostReflection.invoke(isOpened, hostDatabase));
+    }
+    private Cursor select(String sql, Object... args) throws Exception {
+        return (Cursor) HostReflection.invoke(rawQuery, reader, sql, args);
+    }
+    private boolean bindPicture() throws Exception {
+        if (marker == null) return query > 0;
+        try (Cursor cursor = select(UPLINK, firstLocal, marker)) {
+            if (!cursor.moveToFirst()) return false;
+            long id = cursor.getLong(0);
+            String key = cursor.getString(1);
+            if (id <= 0 || key == null || key.isBlank() || cursor.moveToNext())
+                throw new IOException("Ambiguous quote reply");
+            query = id;
+            trace = key;
+            marker = null;
+            listener.bound();
+            return true;
+        }
+    }
     private void read() {
         HostEnvironment.requireWorker();
         synchronized (this) { dirty = false; if (closed || !context.isActive()) return; }
         try {
-            if (!current.getAsBoolean()) throw new IOException("Quote result account changed");
-            releaseConnection();
-            synchronized (this) {
-                if (connection != null) throw new IOException("Quote database cleanup pending");
+            if (!current.getAsBoolean()) throw new IOException("Quote retired before read");
+            if (waitingForDirectory) {
+                File directory = database.getParentFile();
+                if (directory == null || !directory.isDirectory()) return;
+                synchronized (this) {
+                    if (closed || !context.isActive()) return;
+                    observer.stopWatching();
+                    observer = null;
+                    observeDirectory(directory);
+                }
             }
-            if (!database.isFile()) return;
-            SQLiteDatabase next = SQLiteDatabase.openDatabase(database.getAbsolutePath(), null,
-                    SQLiteDatabase.OPEN_READONLY | SQLiteDatabase.NO_LOCALIZED_COLLATORS);
-            synchronized (this) { connection = next; }
-            // Only one statement is used. On API 36 a zero limit breaks LruCache on first prepare.
-            next.setMaxSqlCacheSize(1);
-            // Bound in SQL before data enters the cursor or a Java array.
-            try (Cursor cursor = next.rawQuery(SQL, new String[]{Long.toString(query), trace})) {
-                if (!cursor.moveToFirst()) return;
-                long answer = cursor.getLong(0);
-                long length = cursor.getLong(1);
-                if (length <= 0 || length > MAX_CARD_BYTES)
-                    throw new IOException("Quote result metadata capacity");
+            if (!database.isFile() || !connect(database) || !bindPicture()) return;
+            Cursor cursor = select(SQL, query, trace);
+            synchronized (this) { pending = cursor; }
+            if (!cursor.moveToFirst()) return;
+            String text = null;
+            long textId = 0;
+            QuoteXiaoweiCards.Image image = null;
+            do {
+                long answer = cursor.getLong(0), length = cursor.getLong(1);
+                if (answer <= 0 || length <= 0) continue;
+                if (length > MAX_CARD_BYTES) throw new IOException("Quote result metadata capacity");
                 byte[] data = cursor.getBlob(2);
-                if (data == null || data.length != length)
-                    throw new IOException("Quote result metadata truncated");
-                QuoteXiaoweiCards.Image image = QuoteXiaoweiCards.read(data, query, answer);
-                if (image == null) return;
-                if (!current.getAsBoolean()) throw new IOException("Quote result account changed");
+                if (data == null || data.length != length) throw new IOException("Quote metadata truncated");
+                QuoteXiaoweiCards.Image candidate = QuoteXiaoweiCards.read(data, query, answer);
+                if (candidate != null) image = candidate;
+                else if (text == null) {
+                    text = QuoteXiaoweiCards.answer(data, query, answer);
+                    if (text != null) textId = answer;
+                }
+            } while (cursor.moveToNext());
+            if (!current.getAsBoolean()) return;
+            if (text != null) {
+                boolean ended, publish;
+                synchronized (this) {
+                    if (closed || !context.isActive()) return;
+                    ended = completedAnswer == textId;
+                    publish = !text.equals(lastAnswer) || lastEnded != ended;
+                    lastAnswer = text;
+                    lastEnded = ended;
+                }
+                if (publish) listener.text(text, ended);
+            }
+            if (image != null && current.getAsBoolean()) {
                 synchronized (this) {
                     if (closed || !context.isActive()) return;
                     closed = true;
@@ -139,19 +265,17 @@ final class QuoteXiaoweiStore implements DeferredCleanup {
                 listener.image(image);
             }
         } catch (Exception | LinkageError failure) {
+            synchronized (this) { if (closed || !context.isActive()) return; }
             listener.error(failure);
-        } finally {
-            releaseConnection();
-        }
+        } finally { releaseCursor(); }
     }
-
-    private void releaseConnection() {
-        SQLiteDatabase target;
-        synchronized (this) { target = connection; }
-        if (target == null) return;
+    private void releaseCursor() {
+        Cursor cursor;
+        synchronized (this) { cursor = pending; }
+        if (cursor == null) return;
         try {
-            target.close();
-            synchronized (this) { if (connection == target) connection = null; }
+            cursor.close();
+            synchronized (this) { if (pending == cursor) pending = null; }
         } catch (RuntimeException failure) { listener.error(failure); }
     }
 
@@ -160,7 +284,8 @@ final class QuoteXiaoweiStore implements DeferredCleanup {
         synchronized (this) {
             workers--;
             submitted = false;
-            again = dirty && !closed && context.isActive() && connection == null;
+            again = dirty && !closed && context.isActive() && pending == null;
+            if (closed) releaseReader();
         }
         if (again) changed();
         listener.exited();
@@ -170,9 +295,16 @@ final class QuoteXiaoweiStore implements DeferredCleanup {
         synchronized (this) { closed = true; dirty = false; }
         stopWatching();
         synchronized (this) { if (workers != 0) return; }
-        releaseConnection();
+        releaseCursor();
+        releaseReader();
     }
 
+    private synchronized void releaseReader() {
+        reader = null;
+        hostDatabase = null;
+        marker = null;
+        lastAnswer = null;
+    }
     private void stopWatching() {
         FileObserver target;
         synchronized (this) { target = observer; }
@@ -185,6 +317,6 @@ final class QuoteXiaoweiStore implements DeferredCleanup {
     }
 
     @Override public synchronized boolean cleanupComplete() {
-        return closed && observer == null && workers == 0 && connection == null;
+        return closed && observer == null && workers == 0 && pending == null && reader == null;
     }
 }

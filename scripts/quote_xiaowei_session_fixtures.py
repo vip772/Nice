@@ -9,6 +9,27 @@ def fixtures():
     result = {
         'android/app/Application.java': r'''package android.app;
 public class Application {public ClassLoader getClassLoader(){return getClass().getClassLoader();}}''',
+        'android/content/Context.java': 'package android.content;public class Context {}',
+        'android/content/ContextWrapper.java': '''package android.content;public class ContextWrapper extends Context {
+private final Context base;public ContextWrapper(Context base){this.base=base;}public Context getBaseContext(){return base;}}''',
+        'android/app/Activity.java': '''package android.app;public class Activity extends android.content.ContextWrapper {
+public Activity(){super(null);}public boolean finished;public boolean isFinishing(){return finished;}public boolean isDestroyed(){return false;}}''',
+        'android/view/View.java': '''package android.view;public class View {private final android.content.Context c;
+public View(android.content.Context c){this.c=c;}public android.content.Context getContext(){return c;}}''',
+        'fi5/m.java': 'package fi5; public interface m {}',
+        'fi5/n0.java': '''package fi5;public final class n0 {public static final uy.e3 ui=new uy.e3();
+public static m c(Class<?> type){if(type!=uy.l8.class)throw new AssertionError();return ui;}}''',
+        'eb6/a.java': 'package eb6;public interface a {}',
+        'uy/l8.java': 'package uy;public interface l8 extends fi5.m {}',
+        'uy/e3.java': '''package uy;import com.tencent.wechat.aff.chatbot.*;
+public final class e3 implements l8 {public boolean busy;public int launches;public android.content.Context host;
+public boolean Kj(){return busy;}
+public e2 bk(android.content.Context activity,b2 config,eb6.a dismiss,eb6.a present){
+ if(!android.os.Looper.onMain || !(activity instanceof android.app.Activity))throw new AssertionError();
+ launches++;host=activity;Host.key=Host.text(Host.parse(config.value),2)+"_42";Host.action(0,1);return new e2();}}''',
+        'com/tencent/wechat/aff/chatbot/e2.java': 'package com.tencent.wechat.aff.chatbot;public final class e2 {}',
+        'com/tencent/wechat/aff/chatbot/b2.java': '''package com.tencent.wechat.aff.chatbot;public final class b2 {
+ public byte[] value;public b2 d(byte[] raw){value=raw;return this;}}''',
         'android/os/Looper.java': r'''package android.os;
 public final class Looper {private static final Looper MAIN=new Looper();public static boolean onMain;
 public static Looper getMainLooper(){return MAIN;}public static Looper myLooper(){return onMain?MAIN:null;}}''',
@@ -60,7 +81,8 @@ public Object proceedWith(Object value,Object[] values)throws Throwable{throw ne
 }catch(RuntimeException|Error failure){throw failure;}catch(Throwable failure){throw new IllegalStateException(failure);}}
 }''',
         'com/nice/mm/runtime/host/quotexiaowei/QuoteSourceMedia.java': r'''package com.nice.mm.runtime.host.quotexiaowei;
-final class QuoteSourceMedia {record Input(String localImage,String fileId,String aesKey,String md5,String fileType){}}''',
+final class QuoteSourceMedia {record Input(String localImage,String fileId,String aesKey,String md5,String fileType,
+String quotedText,java.lang.ref.WeakReference<android.view.View> origin){boolean text(){return quotedText!=null;}}}''',
         'com/tencent/wechat/zidl2/ZidlBaseCaller.java': r'''package com.tencent.wechat.zidl2;
 public class ZidlBaseCaller {public long nativeHandler;public String zidlIdentity="identity",zidlSvrIdentity="server";
 public void readyForLifeCycle(){}}''',

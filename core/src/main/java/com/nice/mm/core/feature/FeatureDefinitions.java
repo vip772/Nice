@@ -225,7 +225,7 @@ public final class FeatureDefinitions {
             SwipeQuoteSettings.ROUTE, SwipeQuoteSettings.QUOTE_ENABLED, SwipeQuoteSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), com.nice.mm.core.host.versions.HostVersions.LEGACY_VERSIONS, 24, SwipeQuoteSettings.ACTIVATION_SWITCHES,
             new FeatureBudget(8, 24, 8, 0, 2, 8, 4 * 1024 * 1024, 2, 4, 0)), new FeatureDefinition(FeatureCategory.ADVANCED,
-            QuoteXiaoweiSettings.ID, QuoteXiaoweiSettings.TITLE, "黑科技 引用问小微 引用图片 小薇 改图 图片编辑 原图 结果 拖动对比 手动发送",
+            QuoteXiaoweiSettings.ID, QuoteXiaoweiSettings.TITLE, "黑科技 引用问小微 引用图片 引用文字 小薇 问答 翻译 图片分析 改图 图片编辑 原图 结果 拖动对比 手动发送",
             QuoteXiaoweiSettings.ROUTE, QuoteXiaoweiSettings.ENABLED, QuoteXiaoweiSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), Set.of(3220L), 14,
             // Six session targets at construction peak, one shared quote subscription and four owners.

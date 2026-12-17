@@ -38,6 +38,7 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
         interface Listener {
             default void originalReady() { }
             void progress(String message);
+            void text(String answer, boolean ended);
             void result(String path);
             void error(Throwable failure);
         }
@@ -73,7 +74,8 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
     private volatile File original, result;
     private volatile long originalBytes, resultBytes;
     private AutoCloseable disk;
-    private volatile String message = "正在准备引用图片";
+    private volatile String question, answer;
+    private volatile String message = "正在准备引用内容";
     private volatile boolean closed, cleaned;
     private int workers;
     private final AtomicBoolean cleanupRequested = new AtomicBoolean();
@@ -129,6 +131,8 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
         if (!(call.argument(0) instanceof String text) || !QuoteXiaoweiCommand.matches(text)) return call.proceed();
         // A recognized command never falls back into ChatFooter.g's ordinary full-text send.
         if (!active()) return true;
+        // A second command must not replace the first picture's source window.
+        if (operation != null) { notice.post(); return true; }
         String prompt = QuoteXiaoweiCommand.prompt(text, QuoteXiaoweiProtocol.MAX_PROMPT_CHARS);
         QuoteXiaoweiOperation.Source source = null;
         try { if (prompt != null) source = media.capture(call.receiver()); }
@@ -151,12 +155,12 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
         }
         if (!Boolean.TRUE.equals(consumed)) {
             next.fail();
-            message = "引用图片已失效，请重新引用";
+            message = "引用内容已失效，请重新引用";
             show(next);
             return true;
         }
         show(next);
-        if (!submit(() -> prepare(next))) fail(next, "图片准备繁忙，请关闭弹窗后重试");
+        if (!submit(() -> prepare(next))) fail(next, "引用内容准备繁忙，请关闭弹窗后重试");
         return true;
     }
 
@@ -182,18 +186,21 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
         try {
             if (!current(expected)) return;
             media.requireCurrent();
-            disk = DISK.reserve(ID, QuoteXiaoweiProtocol.MAX_IMAGE_BYTES);
-            File folder = new File(application.getCacheDir(), "Nice_quote_xiaowei");
-            if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("Quote cache unavailable");
-            original = File.createTempFile("quote_", ".image", folder);
+            if (!expected.source().text()) {
+                disk = DISK.reserve(ID, QuoteXiaoweiProtocol.MAX_IMAGE_BYTES);
+                File folder = new File(application.getCacheDir(), "Nice_quote_xiaowei");
+                if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("Quote cache unavailable");
+                original = File.createTempFile("quote_", ".image", folder);
+            }
             QuoteSourceMedia.Input input = media.prepare(expected.source(), original, () -> current(expected));
-            originalBytes = original.length();
+            if (input.text()) question = input.quotedText();
+            else originalBytes = original.length();
             if (!current(expected)) return;
             // Keep a failed operation visible to CONNECT, but stop further image work immediately.
             bridge = bridges.open(() -> current(expected) && expected.snapshot().state() != State.FAILED);
             if (!current(expected)) { bridge.close(); return; }
             if (!expected.processing()) return;
-            message = originalBytes > 0 ? "小薇正在处理图片" : "正在获取引用图片";
+            message = input.text() ? "正在准备提问" : originalBytes > 0 ? "小薇正在处理图片" : "正在获取引用图片";
             deliver(expected, true);
             bridge.start(expected.id(), input, expected.prompt(), new Bridge.Listener() {
                 public void originalReady() {
@@ -214,6 +221,19 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
                     }
                 }
                 public void progress(String text) { publishProgress(expected, text); }
+                public void text(String value, boolean ended) {
+                    if (!current(expected) || value == null || value.isBlank()) return;
+                    if (value.length() > QuoteXiaoweiProtocol.MAX_ANSWER_CHARS) {
+                        fail(expected, "小薇回答过长，无法完整显示");
+                        return;
+                    }
+                    synchronized (QuoteXiaoweiRuntime.this) {
+                        if (closed || operation != expected || expected.snapshot().state() != State.PROCESSING) return;
+                        answer = value;
+                        message = ended ? "小薇已结束文字生成" : "已收到回答，后续内容会继续更新";
+                    }
+                    deliver(expected, false);
+                }
                 public void result(String path) {
                     if (!current(expected) || expected.snapshot().state() != State.PROCESSING) {
                         requestCleanupIfRetired();
@@ -222,14 +242,14 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
                     if (!submit(() -> prepared(expected, path))) fail(expected, "结果准备繁忙，请关闭弹窗后重试");
                 }
                 public void error(Throwable failure) {
-                    fail(expected, imageHint(failure, "小薇未能完成本次改图，请关闭弹窗后重试"));
+                    fail(expected, imageHint(failure, "问小薇未能完成本次请求，请关闭弹窗后重试"));
                     requestCleanupIfRetired();
                 }
             });
             bridge.presentationChanged(presented);
         } catch (Exception | LinkageError failure) {
             report(failure);
-            fail(expected, imageHint(failure, "图片准备或小薇服务不可用，请关闭弹窗后重试"));
+            fail(expected, imageHint(failure, "引用内容或小薇服务不可用，请关闭弹窗后重试"));
         }
     }
 
@@ -261,7 +281,8 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
                 resultBytes = image.length();
                 if (!expected.ready()) return;
             }
-            message = "改图已完成，确认对比后可发送到原会话";
+            message = expected.source().text() ? "已收到结果图片，确认后可发送到原会话"
+                    : "改图已完成，确认对比后可发送到原会话";
             deliver(expected, true);
         } catch (Exception | LinkageError failure) {
             report(failure);
@@ -347,6 +368,9 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
         state.putInt(QuoteXiaoweiProtocol.STATUS, snapshot.state().ordinal());
         state.putString(QuoteXiaoweiProtocol.MESSAGE, message);
         state.putString(QuoteXiaoweiProtocol.PROMPT, expected.prompt());
+        state.putInt(QuoteXiaoweiProtocol.TEXT_SOURCE, expected.source().text() ? 1 : 0);
+        if (question != null) state.putString(QuoteXiaoweiProtocol.QUESTION, question);
+        if (answer != null) state.putString(QuoteXiaoweiProtocol.ANSWER, answer);
         ParcelFileDescriptor source = null, output = null;
         try {
             if (includeMedia && current(expected)) {
@@ -401,7 +425,7 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
             message = "本次引用问小薇已关闭";
             deliver(expected, false);
         }
-        synchronized (this) { page = null; }
+        synchronized (this) { page = null; question = null; answer = null; }
         main.close();
         notice.close();
         if (!ControlScheduler.isControlThread()) { requestCleanupIfRetired(); return; }

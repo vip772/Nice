@@ -1,6 +1,7 @@
 package com.nice.mm.ui.xiaowei
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -37,12 +38,15 @@ internal data class QuoteXiaoweiUiState(
     val status: Int = P.PREPARING,
     val message: String = "正在连接微信…",
     val prompt: String = "",
+    val textSource: Boolean = false,
+    val question: String = "",
+    val answer: String = "",
     val original: QuotePreview? = null,
     val result: QuotePreview? = null,
     val decoding: Boolean = false,
     val sendAttempted: Boolean = false,
 ) {
-    val canSend: Boolean get() = status == P.READY && original != null && result != null && !decoding && !sendAttempted
+    val canSend: Boolean get() = status == P.READY && (textSource || original != null) && result != null && !decoding && !sendAttempted
 }
 
 /** A Nice image work window, owned by its Activity; all actions are explicit callbacks. */
@@ -77,24 +81,39 @@ internal fun QuoteXiaoweiWindow(state: QuoteXiaoweiUiState, onSend: () -> Unit, 
                 ) {
                     if (state.prompt.isNotBlank()) Text(state.prompt, style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Box(Modifier.fillMaxWidth().height(imageHeight).clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainerLowest), contentAlignment = Alignment.Center) {
-                        val original = state.original
-                        if (original != null) QuoteImageComparison(original, state.result)
-                        else if (state.status == P.FAILED) Text("图片预览不可用", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        else CircularProgressIndicator()
+                    if (state.textSource && state.question.isNotBlank()) {
+                        Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
+                            Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                                Text("引用原文", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                                Text(state.question, style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
                     }
-                    if (state.result != null) Text("向左拖看改后，向右拖看改前", style = MaterialTheme.typography.bodySmall,
+                    if (state.answer.isNotBlank()) {
+                        Text("小薇的回答", style = MaterialTheme.typography.titleMedium)
+                        SelectionContainer { Text(state.answer, style = MaterialTheme.typography.bodyLarge) }
+                    }
+                    if (!state.textSource || state.result != null) {
+                        Box(Modifier.fillMaxWidth().height(imageHeight).clip(RoundedCornerShape(16.dp))
+                            .background(MaterialTheme.colorScheme.surfaceContainerLowest), contentAlignment = Alignment.Center) {
+                            val original = state.original
+                            if (original != null) QuoteImageComparison(original, state.result)
+                            else if (state.textSource && state.result != null) QuoteImageComparison(state.result, null, true)
+                            else if (state.status == P.FAILED) Text("图片预览不可用", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            else CircularProgressIndicator()
+                        }
+                    }
+                    if (state.original != null && state.result != null) Text("向左拖看改后，向右拖看改前", style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalAlignment = Alignment.CenterVertically) {
-                        if (state.status in P.PREPARING..P.PROCESSING || state.status == P.SENDING || state.decoding)
+                        if ((state.status in P.PREPARING..P.PROCESSING && state.answer.isBlank()) || state.status == P.SENDING || state.decoding)
                             CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                         Text(state.message, style = MaterialTheme.typography.bodyMedium,
                             color = if (state.status == P.FAILED) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                Button(onClick = onSend, enabled = state.canSend,
+                if (state.result != null || (!state.textSource && state.answer.isBlank())) Button(onClick = onSend, enabled = state.canSend,
                     modifier = Modifier.fillMaxWidth().padding(20.dp).heightIn(min = 48.dp)) {
                     Text(if (state.sendAttempted && state.status != P.FAILED) "已请求发送" else "发送")
                 }
@@ -105,7 +124,7 @@ internal fun QuoteXiaoweiWindow(state: QuoteXiaoweiUiState, onSend: () -> Unit, 
 
 /** Before occupies the left side: decreasing the divider exposes more of the real result. */
 @Composable
-private fun QuoteImageComparison(original: QuotePreview, result: QuotePreview?) {
+private fun QuoteImageComparison(original: QuotePreview, result: QuotePreview?, generated: Boolean = false) {
     // A displayed image holds a separate reference until Compose removes its drawing node.
     DisposableEffect(original, result) {
         original.retain()
@@ -153,7 +172,7 @@ private fun QuoteImageComparison(original: QuotePreview, result: QuotePreview?) 
             }
         }
         Row(Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            ComparisonLabel(if (after == null) "原图" else "改前")
+            ComparisonLabel(if (generated) "结果图" else if (after == null) "原图" else "改前")
             if (after != null) ComparisonLabel("改后")
         }
     }

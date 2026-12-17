@@ -1,6 +1,10 @@
 package com.nice.mm.runtime.host.quotexiaowei;
 
+import android.app.Activity;
 import android.app.Application;
+import android.content.Context;
+import android.content.ContextWrapper;
+import android.view.View;
 import android.os.Handler;
 import android.os.Looper;
 import com.nice.mm.core.feature.FeatureContext;
@@ -25,10 +29,9 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.BooleanSupplier;
-import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Owns one 3220 text round; shared SDK singletons remain owned by WeChat. */
+/** Owns one 3220 assistant request; shared SDK singletons remain owned by WeChat. */
 final class QuoteXiaoweiSession implements DeferredCleanup {
     interface Listener {
         void query(long queryId, long answerId, String traceId);
@@ -200,11 +203,19 @@ final class QuoteXiaoweiSession implements DeferredCleanup {
         synchronized (this) {
             if (started || closed) throw new IllegalStateException("Quote round already started or retired");
             started = true;
-            business = "nice_quote_" + UUID.randomUUID();
-            reuse = UUID.randomUUID().toString();
+            // Only the headless text round is owned by Nice. WeChat presents and retires its own
+            // picture half-screen, including failed launches with no callback. Keep our hook key empty.
+            if (image.text()) {
+                business = "nice_quote_" + UUID.randomUUID();
+                reuse = UUID.randomUUID().toString();
+            }
             entries++;
         }
         try {
+            if (!image.text()) {
+                preparePicture(image, prompt);
+                return;
+            }
             byte[] request = request(business, reuse, image, prompt);
             requireLaunchRegistration();
             voice = voiceSingleton.get(null);
@@ -252,6 +263,39 @@ final class QuoteXiaoweiSession implements DeferredCleanup {
         }
     }
 
+    // 3220 i00.m -> uy.e3.bk -> h00.p.w. The SDK submits the image from its own half-screen.
+    // The headless text worker explicitly discards card items and must never receive this request.
+    private void preparePicture(QuoteSourceMedia.Input input, String prompt) throws Exception {
+        requireLaunchRegistration();
+        Class<?> configClass = type("b2"), callback = Class.forName("eb6.a", false, loader);
+        Class<?> api = Class.forName("uy.l8", false, loader), service = Class.forName("uy.e3", false, loader);
+        Method lookup = exact(Class.forName("fi5.n0", false, loader), "c", true,
+                Class.forName("fi5.m", false, loader), Class.class);
+        Method busy = exact(service, "Kj", false, boolean.class);
+        Method show = exact(service, "bk", false, type("e2"), Context.class, configClass, callback, callback);
+        byte[] payload = pictureRequest("nice_quote_" + UUID.randomUUID(), input, prompt);
+        Object config = HostReflection.invoke(exact(configClass, "d", false, configClass, byte[].class),
+                constructor(configClass).newInstance(), payload);
+        if (config == null || !active()) throw new IOException("Quote picture config unavailable");
+        if (!main.post("picture", 0, () -> {
+            synchronized (this) { if (closed || failed) return; entries++; }
+            try {
+                View from = input.origin() == null ? null : input.origin().get();
+                Context host = from == null ? null : from.getContext();
+                for (int i = 0; i < 12 && !(host instanceof Activity) && host instanceof ContextWrapper wrapper; i++)
+                    host = wrapper.getBaseContext();
+                if (!(host instanceof Activity activity) || activity.isFinishing() || activity.isDestroyed())
+                    throw new IOException("Quote activity unavailable");
+                Object ui = HostReflection.invoke(lookup, null, api);
+                if (!service.isInstance(ui) || Boolean.TRUE.equals(HostReflection.invoke(busy, ui)))
+                    throw new IOException("Quote picture service unavailable");
+                if (!active()) return;
+                // h00.p.w schedules h00.n and returns an empty payload even on a successful enqueue.
+                HostReflection.invoke(show, ui, activity, config, null, null);
+            } catch (Exception | LinkageError problem) { error(problem); }
+            finally { synchronized (this) { entries--; } signal(); }
+        })) throw new IOException("Quote picture dispatch rejected");
+    }
     void presentationChanged(boolean visible) {
         synchronized (this) { shown = visible; }
         // Hidden windows still need the identity receipt; only actual presentation is gated by shown.
@@ -331,9 +375,12 @@ final class QuoteXiaoweiSession implements DeferredCleanup {
         if (reportStub.get(call.receiver()) != reportMarker) return call.proceed();
         synchronized (this) { inFlight++; }
         try {
-            if (closed || (int) call.argument(0) != 1) return null;
+            // 3220 HeadlessVoice sends query_id_ready=1, answer_first_token=2, answer_complete=3.
+            int kind = (int) call.argument(0);
+            if (closed || (kind != 1 && kind != 3)) return null;
             String sid = bytes(call.argument(1), 512), nextTrace = bytes(call.argument(6), 256);
-            long nextQuery = (long) call.argument(2), nextAnswer = (long) call.argument(3);
+            long nextQuery = (long) call.argument(2), nextAnswer = kind == 3 ? (long) call.argument(3) : 0;
+            if (kind == 3 && nextAnswer <= 0) return null;
             if (sid.isEmpty() || nextQuery <= 0) return null;
             synchronized (this) {
                 // Each private observer receives global reports. Never bind this operation to the first report.
@@ -625,23 +672,32 @@ final class QuoteXiaoweiSession implements DeferredCleanup {
         catch (NumberFormatException invalid) { return false; }
     }
 
-    /** Presence is encoded by writing only proven fields; Type 11 intentionally has no schema tag 4. */
-    static byte[] request(String business, String reuse, QuoteSourceMedia.Input image, String prompt) throws Exception {
-        if (business == null || business.isBlank() || reuse == null || reuse.isBlank() || image == null
-                || prompt == null || prompt.isBlank() || prompt.length() > 8192)
-            throw new IOException("Quote request unavailable");
-        JSONObject imageMessage = new JSONObject().put("file_id", image.fileId())
-                .put("file_aes_key", image.aesKey()).put("md5", image.md5());
-        String json = new JSONObject().put("image_msg", imageMessage)
-                .put("cmd_list", new JSONArray().put(prompt)).toString();
-        byte[] text = new Writer().text(1, prompt).bytes();
-        byte[] card = new Writer().number(1, 11).text(2, json).bytes();
-        byte[] input = new Writer().message(1, new Writer().message(10, text).bytes())
-                .message(1, new Writer().message(13, card).bytes()).bytes();
+    /** Only a text round takes j3.h. Keep the quoted message separate from the actual instruction. */
+    static byte[] request(String business, String reuse, QuoteSourceMedia.Input input, String prompt) throws IOException {
+        if (business == null || business.isBlank() || reuse == null || reuse.isBlank()
+                || input == null || !input.text() || input.quotedText().isBlank() || input.quotedText().length() > 8192
+                || prompt == null || prompt.isBlank() || prompt.length() > 2048)
+            throw new IOException("Quote text request unavailable");
+        String question = "引用原文：\n" + input.quotedText() + "\n\n我的指令：\n" + prompt;
+        byte[] text = new Writer().text(1, question).bytes();
+        byte[] items = new Writer().message(1, new Writer().message(10, text).bytes()).bytes();
         return new Writer().text(1, business).text(2, reuse).number(3, 6).number(4, 2)
-                .message(8, input).number(13, 1).bytes();
+                .message(8, items).number(13, 1).bytes();
     }
 
+    /** Native b2 launch version 1, image editor scene 22, initial y1 with x1.g (2). */
+    static byte[] pictureRequest(String business, QuoteSourceMedia.Input input, String prompt) throws Exception {
+        if (input == null || input.text() || input.localImage().isBlank() || input.md5().isBlank()
+                || prompt == null || prompt.isBlank() || prompt.length() > 2304)
+            throw new IOException("Quote picture request unavailable");
+        String extra = new JSONObject().put("image_edit_ask_msg", new JSONObject()
+                .put("image_msg", new JSONObject().put("md5", input.md5()))).toString();
+        byte[] image = new Writer().text(2, extra).message(11, new Writer().text(1, input.localImage()).bytes()).bytes();
+        byte[] text = new Writer().message(10, new Writer().text(1, prompt).bytes()).bytes();
+        byte[] items = new Writer().message(1, image).message(1, text).number(2, 2).bytes();
+        return new Writer().number(1, 1).text(2, business).text(3, input.md5()).number(4, 22)
+                .message(5, items).text(8, "{}").bytes();
+    }
     record StartResult(long round, int error) { }
 
     static StartResult readStart(byte[] bytes) throws IOException {

@@ -43,9 +43,14 @@ class QuoteXiaoweiActivity : ComponentActivity() {
     private var view by mutableStateOf(QuoteXiaoweiUiState())
     private val timeout = Runnable {
         if (view.sendAttempted) view = view.copy(message = "发送结果尚未确认，请查看原聊天；本窗口不会重复发送")
-        else if (view.status == P.PROCESSING) fail("小薇处理超过 5 分钟仍未返回图片结果；本次不会自动重发，请确认后再试")
-        else if (view.status == P.PREPARING) fail("原图准备超过 5 分钟仍未完成；请检查网络和微信图片状态")
-        else fail("连接微信超时，请关闭后重新引用图片")
+        else if (view.status == P.PROCESSING && view.answer.isNotBlank()) {
+            // Stop observing without losing a delivered answer or requesting another turn.
+            closeRemote()
+            view = view.copy(message = "已停止接收本次后续结果")
+        }
+        else if (view.status == P.PROCESSING) fail("问小薇超过 5 分钟仍未返回结果，请查看微信助手，本次不会自动重发")
+        else if (view.status == P.PREPARING) fail("引用内容准备超过 5 分钟仍未完成，请检查微信状态")
+        else fail("连接微信超时，请关闭后重新引用")
     }
 
     @Suppress("DEPRECATION")
@@ -66,8 +71,6 @@ class QuoteXiaoweiActivity : ComponentActivity() {
                 QuoteXiaoweiWindow(view, ::send, ::finish, ::drawn)
             }
         }
-        loader = QuoteImageLoader.open()
-        if (loader == null) { fail("上一张图片仍在释放，请关闭后重试"); return }
         val weak = WeakReference(this)
         val reply = ReceiverTransport.remote(object : ResultReceiver(main) {
             override fun onReceiveResult(code: Int, data: Bundle?) {
@@ -89,16 +92,20 @@ class QuoteXiaoweiActivity : ComponentActivity() {
         var original = originalFd
         var result = resultFd
         try {
-            if (released || failed || !session.check() || code != P.STATE || data == null ||
-                data.getString(P.OPERATION) != operation || data.getInt(P.VERSION_KEY, P.VERSION) != P.VERSION) return
+            if (released || failed || closeSent || !session.check() || code != P.STATE || data == null ||
+                data.getString(P.OPERATION) != operation || data.getInt(P.VERSION_KEY, -1) != P.VERSION) return
             val nextRevision = data.getInt(P.REVISION, -1)
             val status = data.getInt(P.STATUS, -1)
             val nextMessage = data.getString(P.MESSAGE).orEmpty().take(P.MAX_MESSAGE_CHARS)
+            val textSource = data.getInt(P.TEXT_SOURCE, if (view.textSource) 1 else 0) == 1
+            val question = data.getString(P.QUESTION) ?: view.question
+            val answer = data.getString(P.ANSWER) ?: view.answer
             if (nextRevision < 0 || nextRevision < revision || status !in P.PREPARING..P.CLOSED || status < view.status ||
                 nextRevision == revision && status != view.status ||
                 status in P.SENDING..P.SENT && !view.sendAttempted) return
             if (nextRevision == revision && (original == null || originalRequested) &&
-                (result == null || resultRequested || status != P.READY) && nextMessage == view.message) return
+                (result == null || resultRequested || status != P.READY) && nextMessage == view.message &&
+                textSource == view.textSource && question == view.question && answer == view.answer) return
             revision = nextRevision
             if (status == P.PREPARING || status == P.PROCESSING) {
                 if (!operationWaitArmed) {
@@ -115,12 +122,14 @@ class QuoteXiaoweiActivity : ComponentActivity() {
             }
             if (status == P.CLOSED) { closeSent = true; finish(); return }
             val prompt = data.getString(P.PROMPT) ?: view.prompt
-            if (prompt.length > P.MAX_PROMPT_CHARS) { fail("图片处理要求超出容量"); return }
+            if (prompt.length > P.MAX_PROMPT_CHARS || question.length > P.MAX_QUOTE_CHARS ||
+                answer.length > P.MAX_ANSWER_CHARS) { fail("引用内容或回答过长"); return }
             val message = nextMessage.ifBlank { defaultMessage(status) }
             if (status == P.FAILED) { fail(message); return }
-            view = view.copy(status = status, message = message, prompt = prompt)
+            view = view.copy(status = status, message = message, prompt = prompt,
+                textSource = textSource, question = question, answer = answer)
             if (status == P.SENT) { finish(); return }
-            if (original != null && !originalRequested) {
+            if (!textSource && original != null && !originalRequested) {
                 originalRequested = true
                 val accepted = original; original = null
                 decode(accepted, data.getLong(P.ORIGINAL_BYTES, -1), true)
@@ -131,15 +140,16 @@ class QuoteXiaoweiActivity : ComponentActivity() {
                 decode(accepted, data.getLong(P.RESULT_BYTES, -1), false)
             }
             // Same-revision progress text and one-shot media descriptors can arrive independently.
-            if (!failed && status == P.READY && (!originalRequested || !resultRequested)) main.postDelayed(timeout, 10_000)
+            if (!failed && status == P.READY && ((!textSource && !originalRequested) || !resultRequested)) main.postDelayed(timeout, 10_000)
             if (!failed && status == P.SENDING) main.postDelayed(timeout, 20_000)
-        } catch (_: RuntimeException) { fail("图片工作会话已失效，请关闭后重试") }
+        } catch (_: RuntimeException) { fail("问小薇会话已失效，请关闭后重试") }
         finally { closeDescriptor(original); closeDescriptor(result) }
     }
 
     private fun decode(source: ParcelFileDescriptor, bytes: Long, original: Boolean) {
-        val decoder = loader
-        if (decoder == null) { closeDescriptor(source); fail("图片预览已关闭"); return }
+        // A text answer does not need an image owner, even while the previous decode is draining.
+        val decoder = loader ?: QuoteImageLoader.open()?.also { loader = it }
+        if (decoder == null) { closeDescriptor(source); fail("上一张图片仍在释放，请关闭后重试"); return }
         pendingDecodes++
         view = view.copy(decoding = true)
         val weak = WeakReference(this)
@@ -184,7 +194,7 @@ class QuoteXiaoweiActivity : ComponentActivity() {
         if (presented == visible || released || closeSent) return
         presented = visible
         try { remote?.send(P.PRESENTATION, identity().apply { putInt(P.VISIBLE, if (visible) 1 else 0) }) }
-        catch (_: RuntimeException) { fail("图片工作窗口连接已失效，请关闭后重试") }
+        catch (_: RuntimeException) { fail("问小薇窗口连接已失效，请关闭后重试") }
     }
 
     private fun fail(message: String) {
@@ -236,12 +246,12 @@ class QuoteXiaoweiActivity : ComponentActivity() {
             try { data?.getParcelable(key) } catch (_: RuntimeException) { null }
         fun closeDescriptor(fd: ParcelFileDescriptor?) { try { fd?.close() } catch (_: Exception) { } }
         fun defaultMessage(status: Int): String = when (status) {
-            P.PREPARING -> "正在准备原图…"
-            P.PROCESSING -> "小薇正在处理图片…"
+            P.PREPARING -> "正在准备引用内容…"
+            P.PROCESSING -> "小薇正在处理…"
             P.READY -> "处理完成，可拖动对比后发送"
             P.SENDING -> "正在请求微信发送…"
             P.SENT -> "已交给微信，请在原聊天确认"
-            else -> "图片处理失败"
+            else -> "请求失败"
         }
     }
 }

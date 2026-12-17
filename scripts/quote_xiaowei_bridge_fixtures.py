@@ -53,7 +53,7 @@ for(int i=owned.size()-1;i>=0;i--){try{owned.get(i).close();}catch(Exception err
 }''',
     'com/nice/mm/runtime/host/quotexiaowei/QuoteXiaoweiRuntime.java': '''package com.nice.mm.runtime.host.quotexiaowei;
 final class QuoteXiaoweiRuntime {@SuppressWarnings("try") interface Bridge extends com.nice.mm.core.lifecycle.DeferredCleanup {
-interface Listener {default void originalReady(){}void progress(String text);void result(String path);void error(Throwable failure);}
+interface Listener {default void originalReady(){}void progress(String text);void text(String answer,boolean ended);void result(String path);void error(Throwable failure);}
 void start(String op,QuoteSourceMedia.Input image,String prompt,Listener listener)throws Exception;
 default void presentationChanged(boolean shown){}}}''',
     'com/nice/mm/runtime/host/quotexiaowei/QuoteXiaoweiDownload.java': '''package com.nice.mm.runtime.host.quotexiaowei;
@@ -78,13 +78,13 @@ import com.nice.mm.core.feature.FeatureContext;import com.nice.mm.runtime.host.H
 final class QuoteXiaoweiSession implements com.nice.mm.core.lifecycle.DeferredCleanup {
 interface Listener{void query(long query,long answer,String trace);void error();void cleanupReady();}
 static QuoteXiaoweiSession last;static boolean failConstruction,queryOnStart;static Runnable constructing=()->{};
-final Listener listener;boolean pending,closed;int starts,closes;boolean shown;Runnable cleanupProbe=()->{};
+final Listener listener;String sent;boolean pending,closed;int starts,closes;boolean shown;Runnable cleanupProbe=()->{};
 QuoteXiaoweiSession(FeatureContext c,android.app.Application a,java.util.function.BooleanSupplier current,Listener l){
 listener=l;last=this;constructing.run();if(failConstruction)throw new IllegalStateException("fixture constructor failure");}
 void start(String op,QuoteSourceMedia.Input input,String prompt){HostEnvironment.requireWorker();
-if(closed||starts!=0)throw new AssertionError("invalid native start");starts++;pending=true;
+if(closed||starts!=0)throw new AssertionError("invalid native start");starts++;pending=true;sent=prompt;
 if(queryOnStart)listener.query(71,91,"owned-trace");}
-void report(long query,String trace){HostEnvironment.in("callback",()->listener.query(query,91,trace));}
+void report(long query,String trace){HostEnvironment.in("callback",()->listener.query(query,0,trace));}
 void ack(){pending=false;HostEnvironment.in("callback",listener::cleanupReady);}
 void presentationChanged(boolean visible){shown=visible;}
 public void close(){HostEnvironment.requireControl();closed=true;closes++;}
@@ -95,11 +95,14 @@ import com.nice.mm.core.feature.FeatureContext;import com.nice.mm.core.xiaowei.Q
 import com.nice.mm.runtime.host.HostEnvironment;
 final class QuoteXiaoweiStore implements com.nice.mm.core.lifecycle.DeferredCleanup {
 static final long STATE_BYTES=5L*1024*1024;static QuoteXiaoweiStore last;static Runnable onWatch=()->{};
-interface Listener{void image(QuoteXiaoweiCards.Image image)throws Exception;void error(Throwable error);void exited();}
+interface Listener{void image(QuoteXiaoweiCards.Image image)throws Exception;void text(String answer,boolean ended);void bound();void error(Throwable error);void exited();}
 final FeatureContext context;final Listener listener;final java.util.function.BooleanSupplier current;
 boolean closed;int reads,watches,pending,closes;long query;String trace;
 QuoteXiaoweiStore(FeatureContext c,ClassLoader l,java.util.function.BooleanSupplier live,Listener result){
 context=c;current=live;listener=result;last=this;}
+String marker;long ended;void answerComplete(long answer){ended=answer;}
+void watchPicture(String token){HostEnvironment.requireWorker();marker=token;watches++;enqueue(null);onWatch.run();}
+void bind(long id,String key){if(marker==null||query!=0)throw new AssertionError();query=id;trace=key;listener.bound();}
 void watch(long id,String key){HostEnvironment.requireWorker();watches++;query=id;trace=key;enqueue(null);onWatch.run();}
 void emit(QuoteXiaoweiCards.Image image){enqueue(image);}
 private void enqueue(QuoteXiaoweiCards.Image image){pending++;try{context.submit(()->{reads++;
