@@ -3,8 +3,11 @@ package com.nice.mm.runtime.host.quotexiaowei;
 import android.app.Application;
 import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.lifecycle.DeferredCleanup;
+import com.nice.mm.runtime.config.QuoteXiaoweiProtocol;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.util.Arrays;
 
 public final class QuoteSourceChecks {
     private static int assertions;
@@ -14,10 +17,17 @@ public final class QuoteSourceChecks {
         try { work.run(); throw new AssertionError(reason); }
         catch (IOException expected) { assertions++; }
     }
+    private static void imageFailure(Action work, String hint) throws Exception {
+        try { work.run(); throw new AssertionError("Expected image failure: " + hint); }
+        catch (QuoteSourceMedia.ImageFailure expected) {
+            check(expected.hint.contains(hint), "Wrong failure hint: " + expected.hint);
+        }
+    }
     public static void main(String[] args) throws Exception {
         File folder = new File(args[0]); check(folder.mkdirs(), "Source fixture folder");
         File nativeImage = new File(folder, "native.image");
-        java.nio.file.Files.write(nativeImage.toPath(), new byte[]{1,2,3,4});
+        byte[] plain = {'I','M','G',4};
+        Files.write(nativeImage.toPath(), plain);
         g61.k0.path = nativeImage.getAbsolutePath();
         var context = new FeatureContext();
         var owner = new DeferredCleanup() { public void close() { } public boolean cleanupComplete() { return true; } };
@@ -36,6 +46,60 @@ public final class QuoteSourceChecks {
                 && y95.a.seen.equals("<msg><img /></msg>"), "Native XML parser maps big descriptor/type and strips group sender prefix");
         check(own.length() == 4 && nativeImage.length() == 4 && !own.equals(nativeImage), "Read-only source becomes a distinct bounded feature copy");
         check(input.toString().equals("QuoteImageInput"), "Descriptor string cannot expose CDN credentials");
+        byte[] wxam = {'w','x','g','f',0,0,0,1};
+        Files.write(nativeImage.toPath(), wxam);
+        input = media.prepare(source, own, () -> true);
+        check(r72.z.calls == 1 && Arrays.equals(Files.readAllBytes(own.toPath()), r72.z.output)
+                && Arrays.equals(Files.readAllBytes(nativeImage.toPath()), wxam), "Convert wxgf to a readable preview without touching the host cache");
+        check(input.fileId().equals("big-file") && input.md5().equals(y95.a.md5), "Conversion preserves original edit identity");
+        com.tencent.mm.vfs.z6.logical = new byte[]{'I','M','G',7};
+        media.prepare(source, own, () -> true);
+        check(Arrays.equals(Files.readAllBytes(own.toPath()), com.tencent.mm.vfs.z6.logical) && r72.z.calls == 1,
+                "Read the VFS image even when a physical file exists at the same path");
+        com.tencent.mm.vfs.z6.logical = null;
+        com.tencent.mm.graphics.e.width = 16385;
+        imageFailure(() -> media.prepare(source, own, () -> true), "尺寸超过限制");
+        com.tencent.mm.graphics.e.width = 640;
+        com.tencent.mm.vfs.z6.bytes = 16L * 1024 * 1024 + 1;
+        imageFailure(() -> media.prepare(source, own, () -> true), "16 MiB");
+        com.tencent.mm.vfs.z6.bytes = 0;
+        var active = new java.util.concurrent.atomic.AtomicBoolean(true);
+        com.tencent.mm.graphics.e.onBounds = () -> active.set(false);
+        reject(() -> media.prepare(source, own, active::get), "Retirement during wxgf header read prevents conversion");
+        check(r72.z.calls == 1, "Only admitted, current wxgf inputs reach conversion");
+        com.tencent.mm.graphics.e.onBounds = () -> {};
+        active.set(true); r72.z.during = () -> active.set(false);
+        reject(() -> media.prepare(source, own, active::get), "Retired conversion cannot publish its output");
+        check(!own.exists(), "Retired conversion output removed");
+        r72.z.during = () -> { throw new IllegalStateException("private host error"); };
+        imageFailure(() -> media.prepare(source, own, () -> true), "转换失败");
+        check(!own.exists(), "Conversion exception discards partial output");
+        r72.z.during = () -> {};
+        r72.z.output = new byte[0];
+        imageFailure(() -> media.prepare(source, own, () -> true), "转换失败");
+        r72.z.output = new byte[]{0,1,2};
+        imageFailure(() -> media.prepare(source, own, () -> true), "无法识别图片格式");
+        check(!own.exists(), "Successful return with unreadable bytes cannot publish");
+        r72.z.output = plain;
+        com.tencent.mm.vfs.z6.bytes = QuoteXiaoweiProtocol.MAX_IMAGE_BYTES;
+        media.prepare(source, own, () -> true);
+        check(Arrays.equals(Files.readAllBytes(own.toPath()), plain), "Exact input limit accepted");
+        com.tencent.mm.vfs.z6.bytes = 0;
+        r72.z.during = () -> {
+            try (var output = new java.io.RandomAccessFile(own, "rw")) {
+                output.setLength(QuoteXiaoweiProtocol.MAX_IMAGE_BYTES + 1);
+            } catch (IOException failure) { throw new AssertionError(failure); }
+        };
+        imageFailure(() -> media.prepare(source, own, () -> true), "16 MiB");
+        check(!own.exists() && Arrays.equals(Files.readAllBytes(nativeImage.toPath()), wxam), "Oversized output discarded without deleting host media");
+        r72.z.during = () -> {};
+        Files.write(nativeImage.toPath(), new byte[]{'w','x','g'});
+        imageFailure(() -> media.prepare(source, own, () -> true), "无法识别图片格式");
+        Files.write(nativeImage.toPath(), plain);
+        com.tencent.mm.vfs.z6.missing = true;
+        media.prepare(source, own, () -> true);
+        check(Arrays.equals(Files.readAllBytes(own.toPath()), plain), "Unmapped readable download falls back to its plain file");
+        com.tencent.mm.vfs.z6.missing = false;
         y95.a.big = "";
         input = media.prepare(source, own, () -> true);
         check(input.fileId().equals("mid-file") && input.fileType().equals("2"), "Compressed descriptor fallback uses native mid ID and type");
@@ -81,8 +145,15 @@ public final class QuoteSourceChecks {
         tag.a.F = 4; check(media.capture(footer) == null, "Recalled original never captured");
         reject(() -> media.prepare(source, own, () -> true), "Recalled source cannot be prepared"); tag.a.F = 0;
         tag.a.field_isSend = 1; check(media.capture(footer) == null, "Only another person's source qualifies"); tag.a.field_isSend = 0;
+        android.graphics.BitmapFactory.width = 8000;
+        android.graphics.BitmapFactory.height = 4000;
+        media.prepare(source, own, () -> true);
+        check(own.length() == plain.length, "Exact pixel limit accepted");
+        android.graphics.BitmapFactory.height++;
+        imageFailure(() -> media.prepare(source, own, () -> true), "尺寸超过限制");
+        android.graphics.BitmapFactory.height = 50;
         android.graphics.BitmapFactory.width = 17000;
-        reject(() -> media.prepare(source, own, () -> true), "Oversized source dimensions reject before pixel decoding");
+        imageFailure(() -> media.prepare(source, own, () -> true), "尺寸超过限制");
         android.graphics.BitmapFactory.width = 100;
         reject(() -> QuoteSourceMedia.copy(new java.io.ByteArrayInputStream(new byte[]{1}), own, () -> false), "Canceled copy never publishes");
         g61.k0.path = null;

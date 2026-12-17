@@ -1,6 +1,7 @@
 package com.nice.mm.runtime.host.quotexiaowei;
 
 import android.app.Application;
+import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.view.View;
 import com.nice.mm.core.feature.FeatureContext;
@@ -13,8 +14,10 @@ import com.nice.mm.runtime.host.HostDirectory;
 import com.nice.mm.runtime.host.HostDomains;
 import com.nice.mm.runtime.host.HostEnvironment;
 import com.nice.mm.runtime.platform.MessageStorage;
+import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -23,6 +26,7 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.nio.file.Files;
 import java.util.function.BooleanSupplier;
 
 /** Installation resolves metadata; quote callbacks only read scalars, all file work stays on workers. */
@@ -30,6 +34,14 @@ final class QuoteSourceMedia {
     record Input(String localImage, String fileId, String aesKey, String md5, String fileType) {
         @Override public String toString() { return "QuoteImageInput"; }
     }
+    static final class ImageFailure extends IOException {
+        private static final long serialVersionUID = 1L;
+        final String hint;
+        private ImageFailure(String hint) { this(hint, null); }
+        private ImageFailure(String hint, Throwable cause) { super(null, cause); this.hint = hint; }
+    }
+
+    private static final String CONVERSION_FAILED = "微信图片格式转换失败，请在微信中查看原图后重新引用";
     private final FeatureContext context;
     private final HostDirectory directory;
     private final WeakReference<Object> database;
@@ -172,12 +184,7 @@ final class QuoteSourceMedia {
         }
         if (path.isBlank() || path.length() > 4096) throw new IOException("Quote image cache path unavailable");
         requireCurrent();
-        File direct = new File(path);
-        InputStream input = direct.isFile() && direct.canRead() ? new FileInputStream(direct)
-                : (InputStream) HostReflection.invoke(open, null, path);
-        if (input == null) throw new IOException("Quote image source unavailable");
-        try (input) { copy(input, destination, current); }
-        validate(destination);
+        copyImage(open, path, destination, current);
         requireCurrent();
         if (!current.getAsBoolean()) throw new IOException("Quote image retired");
         return descriptor;
@@ -205,15 +212,88 @@ final class QuoteSourceMedia {
         return new Input(destination.getAbsolutePath(), file, key, digest, fileType);
     }
 
+    private static InputStream openImage(Method open, String path) throws Exception {
+        try {
+            InputStream stream = (InputStream) HostReflection.invoke(open, null, path);
+            if (stream == null) throw new IOException("Quote image source unavailable");
+            return stream;
+        } catch (FileNotFoundException missing) {
+            // Some downloads are plain files outside the host's VFS.
+            File direct = new File(path);
+            if (!direct.isFile() || !direct.canRead()) throw missing;
+            return new FileInputStream(direct);
+        }
+    }
+
+    /** Only the operation-owned target is writable. Always read the host's logical image first. */
+    static void copyImage(Method open, String path, File target, BooleanSupplier current) throws Exception {
+        HostEnvironment.requireWorker();
+        checkCurrent(current);
+        try {
+            boolean wxam;
+            try (BufferedInputStream input = new BufferedInputStream(openImage(open, path), 8)) {
+                // 3220 y1.g checks the wxgf signature regardless of the path extension.
+                input.mark(4);
+                wxam = input.read() == 'w' && input.read() == 'x' && input.read() == 'g' && input.read() == 'f';
+                if (!wxam) {
+                    input.reset();
+                    copy(input, target, current);
+                }
+            }
+            if (wxam) convertWxam(open.getDeclaringClass(), path, target, current);
+            checkCurrent(current);
+            validate(target);
+        } catch (Exception | LinkageError failure) {
+            // Rj has no output limit and can leave bytes even when it reports an error.
+            // The owner keeps its reservation and retries deletion at close if necessary.
+            try { Files.deleteIfExists(target.toPath()); }
+            catch (IOException | SecurityException cleanup) { failure.addSuppressed(cleanup); }
+            throw failure;
+        }
+    }
+
+    /** 3220's received-image conversion writes directly into the one operation-owned file. */
+    private static void convertWxam(Class<?> vfs, String path, File target, BooleanSupplier current) throws Exception {
+        checkCurrent(current);
+        ClassLoader loader = vfs.getClassLoader();
+        long bytes = (long) HostReflection.invoke(exact(vfs, "k", true, long.class, String.class), null, path);
+        checkSize(bytes);
+        BitmapFactory.Options bounds = new BitmapFactory.Options();
+        bounds.inJustDecodeBounds = true;
+        Method header = exact(type(loader, "com.tencent.mm.graphics.e"), "d", true, Bitmap.class,
+                String.class, BitmapFactory.Options.class);
+        HostReflection.invoke(header, null, path, bounds);
+        checkDimensions(bounds);
+        checkCurrent(current);
+        try {
+            Method service = exact(type(loader, "fi5.n0"), "c", true, type(loader, "fi5.m"), Class.class);
+            Object converter = HostReflection.invoke(service, null, type(loader, "u72.v"));
+            Class<?> implementation = type(loader, "r72.z");
+            Method convert = exact(implementation, "Rj", false, int.class, String.class, String.class, int.class);
+            checkCurrent(current);
+            if (implementation.isInstance(converter)
+                    && (int) HostReflection.invoke(convert, converter, path, target.getAbsolutePath(), 1) == 0
+                    && target.length() > 0) return;
+        } catch (Exception | LinkageError failure) {
+            checkCurrent(current);
+            throw new ImageFailure(CONVERSION_FAILED, failure);
+        }
+        throw new ImageFailure(CONVERSION_FAILED);
+    }
+
+    private static void checkCurrent(BooleanSupplier current) throws IOException {
+        if (!current.getAsBoolean() || Thread.currentThread().isInterrupted()) throw new IOException("Quote image retired");
+    }
+
     static void copy(InputStream input, File target, BooleanSupplier current) throws IOException {
         HostEnvironment.requireWorker();
         byte[] buffer = new byte[32 * 1024];
         long total = 0;
         try (FileOutputStream output = new FileOutputStream(target)) {
             for (int count; (count = input.read(buffer)) >= 0; ) {
-                if (!current.getAsBoolean() || Thread.currentThread().isInterrupted()) throw new IOException("Quote copy retired");
+                checkCurrent(current);
                 total += count;
-                if (total > QuoteXiaoweiProtocol.MAX_IMAGE_BYTES) throw new IOException("Quote image size capacity");
+                if (total > QuoteXiaoweiProtocol.MAX_IMAGE_BYTES) throw tooLarge();
                 output.write(buffer, 0, count);
             }
         }
@@ -222,15 +302,30 @@ final class QuoteSourceMedia {
 
     static void validate(File file) throws IOException {
         HostEnvironment.requireWorker();
-        if (!file.isFile() || !file.canRead() || file.length() <= 0 || file.length() > QuoteXiaoweiProtocol.MAX_IMAGE_BYTES)
-            throw new IOException("Quote image size capacity");
+        if (!file.isFile() || !file.canRead()) throw new IOException("Quote image unavailable");
+        checkSize(file.length());
         BitmapFactory.Options options = new BitmapFactory.Options();
         options.inJustDecodeBounds = true;
         BitmapFactory.decodeFile(file.getAbsolutePath(), options);
-        if (options.outWidth <= 0 || options.outHeight <= 0 || options.outWidth > QuoteXiaoweiProtocol.MAX_SOURCE_EDGE
+        checkDimensions(options);
+    }
+
+    private static void checkSize(long bytes) throws IOException {
+        if (bytes <= 0) throw new IOException("Quote image empty");
+        if (bytes > QuoteXiaoweiProtocol.MAX_IMAGE_BYTES) throw tooLarge();
+    }
+
+    private static ImageFailure tooLarge() {
+        return new ImageFailure("图片超过 16 MiB，请换一张较小的图片");
+    }
+
+    private static void checkDimensions(BitmapFactory.Options options) throws IOException {
+        if (options.outWidth <= 0 || options.outHeight <= 0)
+            throw new ImageFailure("无法识别图片格式，请在微信中查看原图后重新引用");
+        if (options.outWidth > QuoteXiaoweiProtocol.MAX_SOURCE_EDGE
                 || options.outHeight > QuoteXiaoweiProtocol.MAX_SOURCE_EDGE
                 || (long) options.outWidth * options.outHeight > QuoteXiaoweiProtocol.MAX_SOURCE_PIXELS)
-            throw new IOException("Quote image dimensions capacity");
+            throw new ImageFailure("图片尺寸超过限制，请换一张分辨率较低的图片");
     }
 
     private static Class<?> type(ClassLoader loader, String name) throws ClassNotFoundException {

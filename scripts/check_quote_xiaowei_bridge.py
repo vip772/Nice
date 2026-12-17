@@ -19,9 +19,11 @@ def run(work: Path):
         sources.append(path)
     core = ROOT / 'core/src/main/java/com/nice/mm/core'
     sources += [
-        core / 'host/HostReflection.java', core / 'xiaowei/QuoteXiaoweiCards.java',
+        *(core / 'host' / name for name in ('HostReflection.java', 'HostProfile.java', 'CapabilityKey.java', 'CapabilityLease.java')),
+        core / 'xiaowei/QuoteXiaoweiCards.java', core / 'xiaowei/QuoteXiaoweiOperation.java',
         *(core / 'lifecycle' / name for name in ('DeferredCleanup.java', 'ResourceBudget.java', 'BudgetCache.java')),
         ROOT / 'runtime/src/main/java/com/nice/mm/runtime/config/QuoteXiaoweiProtocol.java',
+        ROOT / 'runtime/src/main/java/com/nice/mm/runtime/host/quotexiaowei/QuoteSourceMedia.java',
         ROOT / 'runtime/src/main/java/com/nice/mm/runtime/host/quotexiaowei/QuoteXiaoweiBridge.java',
         ROOT / 'scripts/fixtures/quote-xiaowei/QuoteBridgeChecks.java',
     ]
@@ -38,7 +40,7 @@ def run(work: Path):
     (work / 'checks.txt').write_text(checked.stdout + checked.stderr, encoding='utf-8')
     match = re.search(r'checks=(\d+) bridgeStorePeak=(\d+) sharedHandoffPeak=(\d+)', checked.stdout)
     result = {'compileExitCode': compiled.returncode, 'checksExitCode': checked.returncode,
-              'boundary': 'JDK17 production Bridge and real filesystem; minimal Session/Store/Download/Android doubles; '
+              'boundary': 'JDK17 production Bridge, QuoteSourceMedia and real filesystem; Session/Store/Download/Android/codec doubles; '
                           'deterministic admitted-worker interleavings, no real JNI/database/bitmap decode'}
     if match:
         result.update(zip(('assertions', 'bridgeStorePeak', 'sharedHandoffPeak'), map(int, match.groups())))

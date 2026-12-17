@@ -39,7 +39,7 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
             default void originalReady() { }
             void progress(String message);
             void result(String path);
-            void error();
+            void error(Throwable failure);
         }
         void start(String operation, QuoteSourceMedia.Input image, String prompt, Listener listener) throws Exception;
         default void presentationChanged(boolean shown) { }
@@ -189,14 +189,18 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
             QuoteSourceMedia.Input input = media.prepare(expected.source(), original, () -> current(expected));
             originalBytes = original.length();
             if (!current(expected)) return;
-            bridge = bridges.open(() -> current(expected));
+            // Keep a failed operation visible to CONNECT, but stop further image work immediately.
+            bridge = bridges.open(() -> current(expected) && expected.snapshot().state() != State.FAILED);
             if (!current(expected)) { bridge.close(); return; }
             if (!expected.processing()) return;
             message = originalBytes > 0 ? "小薇正在处理图片" : "正在获取引用图片";
             deliver(expected, true);
             bridge.start(expected.id(), input, expected.prompt(), new Bridge.Listener() {
                 public void originalReady() {
-                    if (!current(expected)) { requestCleanupIfRetired(); return; }
+                    if (!current(expected) || expected.snapshot().state() != State.PROCESSING) {
+                        requestCleanupIfRetired();
+                        return;
+                    }
                     // The bridge calls this only after copying and validating on its admitted worker.
                     try {
                         media.requireCurrent();
@@ -205,7 +209,8 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
                         message = "小薇正在处理图片";
                         deliver(expected, true);
                     } catch (Exception | LinkageError failure) {
-                        report(failure); fail(expected, "引用原图不可用，请关闭弹窗后重试");
+                        report(failure);
+                        fail(expected, imageHint(failure, "引用原图不可用，请关闭弹窗后重试"));
                     }
                 }
                 public void progress(String ignored) {
@@ -213,19 +218,27 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
                     requestCleanupIfRetired();
                 }
                 public void result(String path) {
-                    if (!current(expected)) { requestCleanupIfRetired(); return; }
+                    if (!current(expected) || expected.snapshot().state() != State.PROCESSING) {
+                        requestCleanupIfRetired();
+                        return;
+                    }
                     if (!submit(() -> prepared(expected, path))) fail(expected, "结果准备繁忙，请关闭弹窗后重试");
                 }
-                public void error() {
-                    fail(expected, "小薇未能完成本次改图，请关闭弹窗后重试");
+                public void error(Throwable failure) {
+                    fail(expected, imageHint(failure, "小薇未能完成本次改图，请关闭弹窗后重试"));
                     requestCleanupIfRetired();
                 }
             });
             bridge.presentationChanged(presented);
         } catch (Exception | LinkageError failure) {
             report(failure);
-            fail(expected, "图片准备或小薇服务不可用，请关闭弹窗后重试");
+            fail(expected, imageHint(failure, "图片准备或小薇服务不可用，请关闭弹窗后重试"));
         }
+    }
+
+    private static String imageHint(Throwable failure, String fallback) {
+        // Never send a host exception message or file path to the page.
+        return failure instanceof QuoteSourceMedia.ImageFailure image ? image.hint : fallback;
     }
 
     private void prepared(QuoteXiaoweiOperation expected, String path) {
@@ -243,7 +256,10 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
             }
             message = "改图已完成，确认对比后可发送到原会话";
             deliver(expected, true);
-        } catch (Exception | LinkageError failure) { report(failure); fail(expected, "改图结果不可用，请关闭弹窗后重试"); }
+        } catch (Exception | LinkageError failure) {
+            report(failure);
+            fail(expected, imageHint(failure, "改图结果不可用，请关闭弹窗后重试"));
+        }
     }
 
     private void receive(int code, Bundle data) {

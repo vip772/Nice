@@ -2,10 +2,12 @@
 
 Work counts queued/running jobs until its body exits, before afterExit, like TaskOwner.
 Session has no work-pool task; Store's initial/event read has one, like the production adapter.
-Source copy uses real files with a tiny fake bounds validator. Native requests never run.
+The production source reader uses real files with shared VFS and codec doubles. Native requests never run.
 """
+from quote_xiaowei_source_fixtures import source_fixtures
 
 FIXTURES = {
+    **source_fixtures(),
     'android/app/Application.java': '''package android.app;
 public class Application {private final java.io.File root;public Application(java.io.File root){this.root=root;}
 public ClassLoader getClassLoader(){return getClass().getClassLoader();}public java.io.File getCacheDir(){return root;}}''',
@@ -22,6 +24,10 @@ public final class QuoteXiaoweiSettings {public static final String ID="quote_xi
 import com.nice.mm.core.lifecycle.*;import com.nice.mm.runtime.host.HostEnvironment;import java.util.*;
 public final class FeatureContext {
 private record Job(Runnable body,Runnable exit){}
+public com.nice.mm.core.host.HostProfile hostProfile(){return com.nice.mm.core.host.HostProfile.V8080_3220;}
+public <T extends AutoCloseable> com.nice.mm.core.host.CapabilityLease<T> capability(
+com.nice.mm.core.host.CapabilityKey<T> key,DeferredCleanup owner){throw new AssertionError("Unexpected source installation");}
+public void requestReinstallation(){throw new AssertionError("Unexpected account change");}
 public boolean active=true,reject,failCache;public int outstanding,peak,submitted,cleanupRequests,entered,skipped,exited;
 public final List<Throwable> errors=new ArrayList<>();public final List<AutoCloseable> owned=new ArrayList<>();
 public final ResourceBudget bytes=new ResourceBudget(Map.of("quote_xiaowei",8L*1024*1024));
@@ -45,29 +51,11 @@ public void flush(){for(int n=0;!queue.isEmpty();n++){if(n>64)throw new Assertio
 public void scopeClose(){active=false;HostEnvironment.in("control",()->{
 for(int i=owned.size()-1;i>=0;i--){try{owned.get(i).close();}catch(Exception error){throw new AssertionError(error);}}});}
 }''',
-    'com/tencent/mm/vfs/z6.java': '''package com.tencent.mm.vfs;
-public class z6 {public static java.io.InputStream E(String path)throws java.io.IOException{
-com.nice.mm.runtime.host.HostEnvironment.requireWorker();return new java.io.FileInputStream(path);}}''',
     'com/nice/mm/runtime/host/quotexiaowei/QuoteXiaoweiRuntime.java': '''package com.nice.mm.runtime.host.quotexiaowei;
 final class QuoteXiaoweiRuntime {@SuppressWarnings("try") interface Bridge extends com.nice.mm.core.lifecycle.DeferredCleanup {
-interface Listener {default void originalReady(){}void progress(String text);void result(String path);void error();}
+interface Listener {default void originalReady(){}void progress(String text);void result(String path);void error(Throwable failure);}
 void start(String op,QuoteSourceMedia.Input image,String prompt,Listener listener)throws Exception;
 default void presentationChanged(boolean shown){}}}''',
-    'com/nice/mm/runtime/host/quotexiaowei/QuoteSourceMedia.java': '''package com.nice.mm.runtime.host.quotexiaowei;
-import java.io.*;import java.util.function.BooleanSupplier;import com.nice.mm.runtime.host.HostEnvironment;
-final class QuoteSourceMedia {
-record Input(String localImage,String fileId,String aesKey,String md5,String fileType){}
-static int copies,validations;static Runnable duringCopy=()->{};
-static void copy(InputStream input,File target,BooleanSupplier current)throws IOException {
-HostEnvironment.requireWorker();copies++;duringCopy.run();byte[] buffer=new byte[64];long total=0;
-try(FileOutputStream output=new FileOutputStream(target)){for(int n;(n=input.read(buffer))>=0;){
-if(!current.getAsBoolean())throw new IOException("retired copy");total+=n;
-if(total>com.nice.mm.runtime.config.QuoteXiaoweiProtocol.MAX_IMAGE_BYTES)throw new IOException("capacity");output.write(buffer,0,n);}}
-if(total==0||!current.getAsBoolean())throw new IOException("empty or retired");}
-static void validate(File file)throws IOException {HostEnvironment.requireWorker();validations++;
-if(!file.isFile()||file.length()<3)throw new IOException("fake bounds invalid");
-try(FileInputStream input=new FileInputStream(file)){if(input.read()!='I'||input.read()!='M'||input.read()!='G')throw new IOException("fake bounds invalid");}}
-}''',
     'com/nice/mm/runtime/host/quotexiaowei/QuoteXiaoweiDownload.java': '''package com.nice.mm.runtime.host.quotexiaowei;
 import com.nice.mm.core.feature.FeatureContext;import com.nice.mm.runtime.host.HostEnvironment;
 final class QuoteXiaoweiDownload implements com.nice.mm.core.lifecycle.DeferredCleanup {

@@ -21,6 +21,7 @@ import com.nice.mm.core.feature.TextMentionSettings
 import com.nice.mm.core.feature.MonetSettings
 import com.nice.mm.core.feature.PinnedGroupSettings
 import com.nice.mm.core.feature.QuickReadSettings
+import com.nice.mm.core.feature.QuoteXiaoweiSettings
 import com.nice.mm.core.feature.RemoveRestrictionsSettings
 import com.nice.mm.core.feature.SnsAntiRecallSettings
 
@@ -226,7 +227,7 @@ internal object FeatureScreens {
             SwipeQuotePage(model)
             return
         }
-        if (route == com.nice.mm.core.feature.QuoteXiaoweiSettings.ROUTE) {
+        if (route == QuoteXiaoweiSettings.ROUTE) {
             QuoteXiaoweiPage(model)
             return
         }
@@ -278,6 +279,9 @@ internal object FeatureScreens {
                     Column(Modifier.padding(16.dp)) {
                         Text("筛子猜拳", style = MaterialTheme.typography.titleMedium)
                     }
+                }
+                FeatureNavigationCard(onClick = { navigate(QuoteXiaoweiSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                    Text(QuoteXiaoweiSettings.TITLE, Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium)
                 }
                 FeatureNavigationCard(onClick = { navigate(MentionExtensionSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
@@ -368,7 +372,6 @@ internal object FeatureScreens {
                 }
                 listOf(VoiceExtensionNavigation.ROUTE to VoiceExtensionNavigation.TITLE,
                     com.nice.mm.core.feature.HalfScreenAlbumSettings.ROUTE to com.nice.mm.core.feature.HalfScreenAlbumSettings.TITLE,
-                    com.nice.mm.core.feature.QuoteXiaoweiSettings.ROUTE to com.nice.mm.core.feature.QuoteXiaoweiSettings.TITLE,
                     MessageTextColorSettings.GROUP_ROUTE to MessageTextColorSettings.GROUP_TITLE,
                     ChatTimeStyleSettings.ROUTE to ChatTimeStyleSettings.TITLE,
                     com.nice.mm.core.feature.InputHintSettings.ROUTE to com.nice.mm.core.feature.InputHintSettings.TITLE,

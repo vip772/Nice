@@ -88,6 +88,9 @@ throw new AssertionError("Owner checks inject their bridge");}
 public void close(){}public boolean cleanupComplete(){return true;}}''',
         'com/nice/mm/runtime/host/quotexiaowei/QuoteSourceMedia.java': '''package com.nice.mm.runtime.host.quotexiaowei;
 final class QuoteSourceMedia {
+static final class ImageFailure extends java.io.IOException {
+ private static final long serialVersionUID=1L;final String hint;
+ ImageFailure(String hint){super("private diagnostic");this.hint=hint;}}
 record Input(String localImage,String fileId,String aesKey,String md5,String fileType){
 Input(String localImage,String fileId,String aesKey,String md5){this(localImage,fileId,aesKey,md5,"1");}}
 public static boolean current=true,eligible=true,failPrepare;public final java.lang.reflect.Method quote;
@@ -97,7 +100,7 @@ String account(){return "account-a";}boolean currentIdentity(){return current;}
 void requireCurrent(){if(!current)throw new IllegalStateException();}
 com.nice.mm.core.xiaowei.QuoteXiaoweiOperation.Source capture(Object o){return eligible?new com.nice.mm.core.xiaowei.QuoteXiaoweiOperation.Source("fixed@chatroom",10,20):null;}
 Input prepare(com.nice.mm.core.xiaowei.QuoteXiaoweiOperation.Source s,java.io.File f,java.util.function.BooleanSupplier g)throws Exception{
-com.nice.mm.runtime.host.HostEnvironment.requireWorker();if(failPrepare)throw new java.io.IOException("prepare failed");
+com.nice.mm.runtime.host.HostEnvironment.requireWorker();if(failPrepare)throw new ImageFailure("无法识别图片格式");
 java.nio.file.Files.write(f.toPath(),new byte[]{1,2,3});return new Input(f.getAbsolutePath(),"file-id","aes-key","0123456789abcdef0123456789abcdef");}
 static void validate(java.io.File f){com.nice.mm.runtime.host.HostEnvironment.requireWorker();if(!f.isFile())throw new IllegalStateException();}}''',
     })

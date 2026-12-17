@@ -18,9 +18,14 @@ public boolean isActive()''')
     values.update({
         'android/view/View.java': '''package android.view;public class View {
 public Object tag;public boolean shown=true;public Object getTag(){return tag;}public boolean isShown(){return shown;}}''',
+        'android/graphics/Bitmap.java': 'package android.graphics;public class Bitmap {}',
         'android/graphics/BitmapFactory.java': '''package android.graphics;public class BitmapFactory {
 public static int width=100,height=50;public static class Options {public boolean inJustDecodeBounds;public int outWidth,outHeight;}
-public static Object decodeFile(String p,Options o){if(!o.inJustDecodeBounds)throw new AssertionError("full decode");o.outWidth=width;o.outHeight=height;return null;}}''',
+public static Bitmap decodeFile(String p,Options o){if(!o.inJustDecodeBounds)throw new AssertionError("full decode");
+try(var input=new java.io.FileInputStream(p)){
+ if(input.read()!='I'||input.read()!='M'||input.read()!='G'){o.outWidth=o.outHeight=-1;return null;}
+}catch(java.io.IOException error){throw new AssertionError(error);}
+o.outWidth=width;o.outHeight=height;return null;}}''',
         'com/nice/mm/runtime/host/HostDirectory.java': '''package com.nice.mm.runtime.host;public class HostDirectory implements AutoCloseable {
 public static Object DB=new Object();public static String account="account-a";
 public String account(){return account;}public Object databaseIdentity(){return DB;}public void close(){}}''',
@@ -47,7 +52,27 @@ public boolean Q0(String text,Integer flags,java.util.HashMap<?,?> source){retur
         'g61/k0.java': '''package g61;public class k0 {public static String path;public static Runnable read=()->{};
 public String M2(com.tencent.mm.storage.f9 row){read.run();return path;}}''',
         'com/tencent/mm/vfs/z6.java': '''package com.tencent.mm.vfs;public class z6 {
-public static java.io.InputStream E(String path)throws Exception {return new java.io.FileInputStream(path);}}''',
+public static byte[] logical;public static long bytes;public static int opens;public static boolean missing;
+public static Runnable onOpen=()->{};
+public static java.io.InputStream E(String path)throws Exception {
+com.nice.mm.runtime.host.HostEnvironment.requireWorker();opens++;onOpen.run();
+if(missing)throw new java.io.FileNotFoundException();
+return logical==null?new java.io.FileInputStream(path):new java.io.ByteArrayInputStream(logical);}
+public static long k(String path){return bytes!=0?bytes:new java.io.File(path).length();}}''',
+        'com/tencent/mm/graphics/e.java': '''package com.tencent.mm.graphics;public class e {
+public static int width=640;public static Runnable onBounds=()->{};
+public static android.graphics.Bitmap d(String path,android.graphics.BitmapFactory.Options o){
+ if(!o.inJustDecodeBounds)throw new AssertionError("host pixel decode");
+ o.outWidth=width;o.outHeight=480;onBounds.run();return null;}}''',
+        'fi5/m.java': 'package fi5;public interface m {}',
+        'fi5/n0.java': '''package fi5;public class n0 {
+public static m c(Class<?> key){if(key!=u72.v.class)throw new AssertionError("service key");return new r72.z();}}''',
+        'u72/v.java': 'package u72;public interface v extends fi5.m {}',
+        'r72/z.java': '''package r72;public class z implements u72.v {
+public static int calls,code;public static byte[] output={'I','M','G',9};public static Runnable during=()->{};
+public int Rj(String source,String target,int scene)throws Exception{
+ if(scene!=1||source.equals(target)||android.os.Looper.onMain)throw new AssertionError("unsafe conversion");
+ calls++;java.nio.file.Files.write(java.nio.file.Path.of(target),output);during.run();return code;}}''',
         'y95/a.java': '''package y95;public class a {
 public static String big="big-file",mid="mid-file",key="aes-key",md5="0123456789abcdef0123456789abcdef";
 public static String seen;public a(){}public a fromXml(String raw){seen=raw;return this;}

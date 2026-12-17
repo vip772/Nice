@@ -6,6 +6,21 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / 'app/src/main/java/com/nice/mm'
 UI = APP / 'ui/xiaowei'
+
+# The catalog drives search and enabled entries, but the actual cards and BackHandler are separate.
+screens = ' '.join((APP / 'ui/FeatureScreens.kt').read_text().split()).replace('com.nice.mm.core.feature.', '')
+assert 'if (route == QuoteXiaoweiSettings.ROUTE) { QuoteXiaoweiPage(model) return }' in screens
+cards = screens.split('val category = Categories.entries', 1)[1]
+advanced = cards.split('category == Categories.ADVANCED)', 1)[1].split('else if (category ==', 1)[0]
+assert cards.count('QuoteXiaoweiSettings.ROUTE') == 1, 'Expected exactly one quote card across categories'
+assert any('onClick = { navigate(QuoteXiaoweiSettings.ROUTE) }' in card and 'Text(QuoteXiaoweiSettings.TITLE,' in card
+           for card in advanced.split('FeatureNavigationCard(')[1:]), 'Expected the named quote card in 黑科技'
+back = (APP / 'ui/NiceApp.kt').read_text().split('featureRoute = when {', 1)[1].split('else ->', 1)[0]
+assert back.count('QuoteXiaoweiSettings.ROUTE') == 1
+target = back.split('QuoteXiaoweiSettings.ROUTE', 1)[1].partition('->')[2].split()
+assert target and target[0] == 'Categories.ADVANCED.route', 'Quote settings must return to 黑科技'
+print('PASS source navigation: one 黑科技 card, quote settings page and return to 黑科技', flush=True)
+
 activity = (APP / 'QuoteXiaoweiActivity.kt').read_text()
 comparison = (UI / 'QuoteImageComparison.kt').read_text()
 loader = (UI / 'QuoteImageLoader.kt').read_text()
@@ -17,6 +32,7 @@ assert 'putParcelable(P.REPLY, reply)' in activity and 'HostSession(this)' in ac
 assert all(x not in activity + comparison + loader for x in ('rememberSaveable', 'Log.', 'ConfigStore', 'FileOutputStream', 'decodeByteArray', 'ByteArrayOutputStream', 'WebView', 'CapsuleChoice'))
 assert 'clipRect(right = x) { fitted(before) }' in comparison and 'fitted(after)' in comparison
 assert '向左拖看改后，向右拖看改前' in comparison and 'setProgress' in comparison
+assert 'Text(state.message,' in comparison
 assert 'DisposableEffect(original, result)' in comparison and 'original.retain()' in comparison
 assert 'inSampleSize = sample' in loader and 'ArrayBlockingQueue(1)' in loader
 assert 'MAX_SOURCE_PIXELS' in loader and 'MAX_PREVIEW_PIXELS' in loader and 'allocationByteCount' in loader
@@ -148,8 +164,9 @@ internal object QuoteUiChecks {
  fun freeOwner(){val l=QuoteImageLoader.open();check(l!=null){"owner leaked"};l.close()}
  class Host:ResultReceiver(null){val commands=mutableListOf<Int>();var reply:ResultReceiver?=null;var rev=0
   override fun onReceiveResult(c:Int,b:Bundle?){commands+=c;if(c==P.CONNECT){check(b!!.getInt(P.VERSION_KEY,-1)==1&&b.getString(P.OPERATION)=="one");reply=b.getParcelable(P.REPLY)}}
-  fun state(status:Int,original:ParcelFileDescriptor?=null,result:ParcelFileDescriptor?=null,revision:Int=++rev,op:String="one"){
+  fun state(status:Int,original:ParcelFileDescriptor?=null,result:ParcelFileDescriptor?=null,revision:Int=++rev,op:String="one",message:String?=null){
    reply!!.send(P.STATE,Bundle().apply{putString(P.OPERATION,op);putInt(P.REVISION,revision);putInt(P.STATUS,status);putString(P.PROMPT,"修改背景")
+    if(message!=null)putString(P.MESSAGE,message)
     if(original!=null){putParcelable(P.ORIGINAL,original);putLong(P.ORIGINAL_BYTES,original.statSize)}
     if(result!=null){putParcelable(P.RESULT,result);putLong(P.RESULT_BYTES,result.statSize)}})
   }
@@ -225,13 +242,19 @@ internal object QuoteUiChecks {
    when(action){0->Render.dismiss();1->Render.back();2->{binder.die();Handler.drain()};else->h.state(P.CLOSED)}
    check(p.isFinishing&&P.SEND !in h.commands);p.onDestroy();check(h.commands.count{it==P.CLOSE}==if(action==3)0 else 1);freeOwner()
   }
+  val (failed,fh)=launch();val hint="微信图片格式转换失败，请在微信中查看原图后重新引用"
+  fh.state(P.FAILED,message=hint);Handler.expire();Render.render()
+  check(Render.state.status==P.FAILED&&Render.state.message==hint&&!Render.state.canSend)
+  Render.send();Render.dismiss();check(failed.isFinishing);failed.onDestroy();freeOwner()
+  check(fh.commands==listOf(P.CONNECT,P.CLOSE))
+  println("PASS host FAILED hint retained, send disabled and one CLOSE")
   val (broken,bh)=launch();bh.state(P.READY);Handler.expire();Render.render();check(Render.state.status==P.FAILED&&!Render.state.canSend&&P.SEND !in bh.commands)
   val bad=image();bh.state(P.READY,result=bad);check(bad.closed);broken.finish();broken.onDestroy();freeOwner()
   val (supplemented,sh)=launch();sh.state(P.READY,revision=1);Render.render();check(!Render.state.canSend)
   val first=image();sh.state(P.READY,original=first,revision=1);Handler.runOne();workerExit()
   val second=image();sh.state(P.READY,result=second,revision=1);Handler.runOne();workerExit();Render.render()
   check(Render.state.canSend);val duplicate=image();sh.state(P.READY,result=duplicate,revision=1);check(duplicate.closed)
-  supplemented.finish();supplemented.onDestroy();freeOwner();check(P.SEND !in sh.commands)
+  Render.dismiss();Render.send();check(supplemented.isFinishing);supplemented.onDestroy();freeOwner();check(P.SEND !in sh.commands)
   check(Bitmap.made.all{it.isRecycled})
   println("PASS 20 blank/back/host death/remote CLOSE cycles, incomplete READY timeout, same-revision fd supplements and duplicate cleanup; no auto send")
   workers().shutdownNow()

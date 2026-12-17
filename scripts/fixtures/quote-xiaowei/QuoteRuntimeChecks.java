@@ -23,6 +23,7 @@ public final class QuoteRuntimeChecks {
     private static void check(boolean value, String reason) { assertions++; if (!value) throw new AssertionError(reason); }
     private static final class Bridge implements QuoteXiaoweiRuntime.Bridge {
         Listener listener;
+        BooleanSupplier current;
         QuoteSourceMedia.Input input;
         String prompt, operation;
         boolean closed;
@@ -95,8 +96,62 @@ public final class QuoteRuntimeChecks {
             check(done.await(3, TimeUnit.SECONDS), "Control cleanup completes without another private executor");
         }
     }
+
+    private static void imageFailures() throws Throwable {
+        for (String stage : List.of("prepare", "conversion", "host", "originalReady", "lateOriginalReady")) {
+            var context = new FeatureContext(); var app = new Application(); var bridge = new Bridge(); var sender = new Sender();
+            var runtime = new QuoteXiaoweiRuntime(context, app, current -> { bridge.current = current; return bridge; }, sender);
+            runtime.install();
+            QuoteSourceMedia.failPrepare = stage.equals("prepare");
+            context.interceptor.invoke(new Call("#小薇 改色")); Handler.drain(); context.flush();
+            QuoteSourceMedia.failPrepare = false;
+            String operation = app.launched.extras.getString(QuoteXiaoweiProtocol.OPERATION);
+            ResultReceiver commands = (ResultReceiver) app.launched.extras.getParcelable(QuoteXiaoweiProtocol.EXTRA);
+            Page page = new Page(); Bundle connect = request(operation); connect.putParcelable(QuoteXiaoweiProtocol.REPLY, page);
+            commands.send(QuoteXiaoweiProtocol.CONNECT, connect); context.flush();
+            String expected;
+            switch (stage) {
+                case "prepare" -> {
+                    check(bridge.starts == 0 && page.source == 0, "A local failure before CONNECT never exposes the file or opens a request");
+                    expected = "无法识别图片格式";
+                }
+                case "conversion" -> {
+                    bridge.listener.error(new QuoteSourceMedia.ImageFailure("微信图片格式转换失败"));
+                    expected = "微信图片格式转换失败";
+                }
+                case "originalReady" -> {
+                    java.nio.file.Files.delete(new File(bridge.input.localImage()).toPath());
+                    bridge.listener.originalReady();
+                    expected = "引用原图不可用，请关闭弹窗后重试";
+                }
+                case "lateOriginalReady" -> {
+                    bridge.listener.error(new QuoteSourceMedia.ImageFailure("wxgf 转换失败"));
+                    context.flush();
+                    int before = page.source;
+                    bridge.listener.originalReady();
+                    context.flush();
+                    check(page.source == before && page.last().getInt(QuoteXiaoweiProtocol.STATUS, -1)
+                            == QuoteXiaoweiProtocol.FAILED, "Late source-ready callback cannot revive failed UI state");
+                    expected = "wxgf 转换失败";
+                }
+                default -> {
+                    bridge.listener.error(new java.io.IOException("private host message and /cache/example.image"));
+                    expected = "小薇未能完成本次改图，请关闭弹窗后重试";
+                }
+            }
+            check(page.last().getInt(QuoteXiaoweiProtocol.STATUS, -1) == QuoteXiaoweiProtocol.FAILED
+                    && expected.equals(page.last().getString(QuoteXiaoweiProtocol.MESSAGE)), "Only the safe hint reaches the page: " + stage);
+            check(bridge.current == null || !bridge.current.getAsBoolean(), "Failure stops bridge work before the page's CLOSE receipt");
+            commands.send(QuoteXiaoweiProtocol.SEND, request(operation)); context.flush();
+            check(page.result == 0 && sender.sends == 0, "Failed operation never publishes or sends an edited image");
+            commands.send(QuoteXiaoweiProtocol.CLOSE, request(operation)); controlClose(runtime);
+            check(runtime.cleanupComplete(), "Image failure releases the generation and file reservation");
+        }
+    }
+
     public static void main(String[] args) throws Throwable {
         Application.root = new File(args[0]); check(Application.root.mkdirs(), "Fixture media directory");
+        imageFailures();
         for (int cycle = 0; cycle < 20; cycle++) {
             var context = new FeatureContext(); var app = new Application(); var bridge = new Bridge(); var sender = new Sender();
             var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender); runtime.install();

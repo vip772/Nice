@@ -10,7 +10,6 @@ import com.nice.mm.core.xiaowei.QuoteXiaoweiCards;
 import com.nice.mm.runtime.config.QuoteXiaoweiProtocol;
 import com.nice.mm.runtime.host.HostEnvironment;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Method;
@@ -158,8 +157,9 @@ final class QuoteXiaoweiBridge implements QuoteXiaoweiRuntime.Bridge {
                         });
                         return;
                     }
+                } else {
+                    QuoteSourceMedia.validate(original);
                 }
-                QuoteSourceMedia.validate(original);
                 if (!available()) return;
                 Listener target;
                 synchronized (this) { target = listener; nativeStarted = true; }
@@ -200,14 +200,9 @@ final class QuoteXiaoweiBridge implements QuoteXiaoweiRuntime.Bridge {
 
     private void copy(QuoteXiaoweiDownload.Result reply, File target) throws Exception {
         if (!reply.success() || !available()) throw new IOException("Quote image download unavailable");
-        File cached = new File(reply.path());
-        InputStream stream = cached.isFile() && cached.canRead() ? new FileInputStream(cached)
-                : (InputStream) HostReflection.invoke(open, null, reply.path());
-        if (stream == null) throw new IOException("Quote downloaded image unavailable");
-        try (stream) { QuoteSourceMedia.copy(stream, target, this::available); }
-        QuoteSourceMedia.validate(target);
+        // Only target belongs to this operation. The host cache is borrowed and read-only.
+        QuoteSourceMedia.copyImage(open, reply.path(), target, this::available);
         if (!available()) throw new IOException("Quote image retired");
-        // cached is borrowed from WeChat. Only target is owned by this operation.
     }
 
     private void workerExited() {
@@ -230,7 +225,7 @@ final class QuoteXiaoweiBridge implements QuoteXiaoweiRuntime.Bridge {
             target = listener;
         }
         context.reportCleanup(failure);
-        if (target != null) target.error();
+        if (target != null) target.error(failure);
     }
 
     @Override public void presentationChanged(boolean shown) {

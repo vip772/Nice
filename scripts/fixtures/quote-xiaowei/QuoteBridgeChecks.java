@@ -4,6 +4,7 @@ import android.app.Application;
 import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.xiaowei.QuoteXiaoweiCards;
 import com.nice.mm.runtime.host.HostEnvironment;
+import com.tencent.mm.vfs.z6;
 import java.io.File;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -30,8 +31,10 @@ public final class QuoteBridgeChecks {
         QuoteXiaoweiSession.queryOnStart = false;
         QuoteXiaoweiSession.constructing = () -> {};
         QuoteXiaoweiStore.onWatch = () -> {};
-        QuoteSourceMedia.duringCopy = () -> {};
-        QuoteSourceMedia.copies = QuoteSourceMedia.validations = 0;
+        z6.onOpen = () -> {};
+        z6.opens = 0;
+        r72.z.calls = r72.z.code = 0;
+        r72.z.during = () -> {};
     }
     private static final class Fixture {
         final FeatureContext context = new FeatureContext();
@@ -78,7 +81,10 @@ public final class QuoteBridgeChecks {
                             result = new File(path);
                             events.add("result");
                         }
-                        public void error() { errors++; }
+                        public void error(Throwable failure) {
+                            check(context.errors.contains(failure), "Forward the reported cause to the owner");
+                            errors++;
+                        }
                     }));
         }
         void query() {
@@ -111,7 +117,7 @@ public final class QuoteBridgeChecks {
         f.context.one();
         check(f.source.calls == 1 && f.source.fileType.equals("1") && f.session.starts == 0, "Remote original uses exact type and waits");
         f.source.finish(true, f.cachedSource.getAbsolutePath());
-        check(f.original.length() == 0 && f.originals == 0 && QuoteSourceMedia.copies == 0, "Native source callback does no file copy or publish");
+        check(f.original.length() == 0 && f.originals == 0 && z6.opens == 0, "Native source callback does no file copy or publish");
         f.context.flush();
         check(Arrays.equals(Files.readAllBytes(f.original.toPath()), Files.readAllBytes(f.cachedSource.toPath())), "Worker copied the actual source bytes");
         check(f.originals == 1 && f.session.starts == 1 && f.events.equals(List.of("original")), "Source ready precedes one native start");
@@ -120,9 +126,9 @@ public final class QuoteBridgeChecks {
         f.context.flush();
         check(f.store.watches == 1 && f.errors == 0, "Identical query signal is idempotent");
         f.resultDescriptor();
-        int copies = QuoteSourceMedia.copies;
+        int opens = z6.opens;
         f.output.finish(true, f.cachedResult.getAbsolutePath());
-        check(f.result == null && QuoteSourceMedia.copies == copies, "Result callback only schedules the worker");
+        check(f.result == null && z6.opens == opens, "Result callback only schedules the worker");
         f.context.flush();
         check(f.result != null && !f.result.equals(f.cachedResult) && f.result.isFile(), "Result is an owned feature file");
         check(Arrays.equals(Files.readAllBytes(f.result.toPath()), Files.readAllBytes(f.cachedResult.toPath())), "Result preview uses actual downloaded bytes");
@@ -138,6 +144,44 @@ public final class QuoteBridgeChecks {
         check(f.bridge.cleanupComplete() && !owned.exists(), "Sender completion permits owned result deletion");
         check(f.original.isFile() && f.cachedSource.isFile() && f.cachedResult.isFile(), "Bridge does not delete original or host cache files");
         f.finish();
+    }
+
+    private static void convertedDownloads() throws Exception {
+        byte[] wxam = {'w','x','g','f',0,0,0,1};
+        Fixture f = new Fixture("wxam", false);
+        Files.write(f.cachedSource.toPath(), wxam);
+        Files.write(f.cachedResult.toPath(), wxam);
+        f.start(); f.context.flush();
+        f.source.finish(true, f.cachedSource.getAbsolutePath()); f.context.flush();
+        check(r72.z.calls == 1 && f.originals == 1 && f.session.starts == 1
+                && Arrays.equals(Files.readAllBytes(f.original.toPath()), r72.z.output), "Convert source before native entry");
+        f.query(); f.resultDescriptor();
+        f.output.finish(true, f.cachedResult.getAbsolutePath()); f.context.flush();
+        check(r72.z.calls == 2 && f.errors == 0 && f.events.equals(List.of("original", "result"))
+                && Arrays.equals(Files.readAllBytes(f.result.toPath()), r72.z.output), "Both downloads use the production media reader");
+        f.finish();
+        check(!f.result.exists() && Arrays.equals(Files.readAllBytes(f.cachedSource.toPath()), wxam)
+                && Arrays.equals(Files.readAllBytes(f.cachedResult.toPath()), wxam), "Only operation-owned bytes are removed");
+
+        Fixture failed = new Fixture("wxam-failure", true);
+        failed.start(); failed.context.flush(); failed.query(); failed.resultDescriptor();
+        Files.write(failed.cachedResult.toPath(), wxam);
+        r72.z.code = -10;
+        failed.output.finish(true, failed.cachedResult.getAbsolutePath()); failed.context.flush();
+        File[] files = new File(failed.folder, "Nice_quote_xiaowei").listFiles();
+        check(failed.result == null && failed.errors == 1 && failed.output.calls == 1 && r72.z.calls == 1
+                && failed.context.errors.get(0) instanceof QuoteSourceMedia.ImageFailure
+                && files != null && files.length == 0, "Nonzero result rejects even decodable output and discards it immediately");
+        failed.finish();
+
+        Fixture retired = new Fixture("wxam-retired", false);
+        retired.start(); retired.context.flush();
+        Files.write(retired.cachedSource.toPath(), wxam);
+        r72.z.during = () -> control(retired.bridge);
+        retired.source.finish(true, retired.cachedSource.getAbsolutePath()); retired.context.flush();
+        check(r72.z.calls == 1 && retired.originals == 0 && retired.session.starts == 0 && retired.errors == 0
+                && !retired.original.exists() && retired.cachedSource.isFile(), "Close during conversion prevents native start and publication");
+        retired.finish();
     }
 
     private static void unknownOriginalClose() throws Exception {
@@ -173,7 +217,7 @@ public final class QuoteBridgeChecks {
         f.session.ack();
         f.unused.set(true);
         final boolean[] observed = {false};
-        QuoteSourceMedia.duringCopy = () -> {
+        z6.onOpen = () -> {
             control(f.bridge);
             File[] own = new File(f.folder, "Nice_quote_xiaowei").listFiles();
             check(!f.bridge.cleanupComplete() && own != null && own.length == 1 && own[0].exists(), "Control close waits for the actual copy worker to exit");
@@ -186,7 +230,7 @@ public final class QuoteBridgeChecks {
         File[] own = new File(f.folder, "Nice_quote_xiaowei").listFiles();
         check(f.bridge.cleanupComplete() && own != null && own.length == 0, "Exited copy's partial owned result is removed");
         check(f.cachedResult.isFile() && f.original.isFile(), "Close racing copy preserves borrowed files");
-        QuoteSourceMedia.duringCopy = () -> {};
+        z6.onOpen = () -> {};
         f.finish();
     }
 
@@ -237,6 +281,14 @@ public final class QuoteBridgeChecks {
         bad.output.finish(false, ""); bad.context.flush();
         check(bad.errors == 1 && bad.result == null, "Failed result completion cannot publish an image");
         bad.finish();
+
+        Fixture corrupt = new Fixture("invalid-source", false);
+        corrupt.start(); corrupt.context.flush();
+        Files.write(corrupt.cachedSource.toPath(), new byte[]{1,2,3});
+        corrupt.source.finish(true, corrupt.cachedSource.getAbsolutePath()); corrupt.context.flush();
+        check(corrupt.errors == 1 && corrupt.originals == 0 && corrupt.session.starts == 0
+                && corrupt.source.calls == 1, "Invalid downloaded original is never published, submitted or retried");
+        corrupt.finish();
     }
 
     private static void retiredQueuedTaskExit() throws Exception {
@@ -266,11 +318,11 @@ public final class QuoteBridgeChecks {
         reply.context.scopeClose();
         check(!reply.bridge.cleanupComplete(), "Closed bridge still owns its admitted result-copy task");
         int exited = reply.context.exited;
-        int copies = QuoteSourceMedia.copies;
+        int opens = z6.opens;
         reply.context.flush();
         check(reply.context.skipped == 1 && reply.context.exited == exited + 1 && reply.context.outstanding == 0,
                 "Invalidated result-copy task leaves owner accounting through afterExit");
-        check(reply.result == null && QuoteSourceMedia.copies == copies && reply.cachedResult.isFile(),
+        check(reply.result == null && z6.opens == opens && reply.cachedResult.isFile(),
                 "Retired queued result is never copied/published or deleted from host cache");
         reply.finish();
     }
@@ -304,7 +356,7 @@ public final class QuoteBridgeChecks {
     public static void main(String[] args) throws Exception {
         root = new File(args[0]);
         check(root.mkdirs(), "Bridge fixture root");
-        remoteAndBorrowedFile(); unknownOriginalClose(); enteredDownloadFailure(); closeDuringCopy();
+        remoteAndBorrowedFile(); convertedDownloads(); unknownOriginalClose(); enteredDownloadFailure(); closeDuringCopy();
         constructorAndAdmissionFailure(); identityAndFailure(); retiredQueuedTaskExit(); admittedHandoffPeak();
         childCleanupOutsideBridgeLock();
         System.out.println("PASS production bridge checks=" + checks + " bridgeStorePeak=" + bridgeStorePeak

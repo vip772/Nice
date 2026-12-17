@@ -128,8 +128,8 @@ public final class QuoteAdmissionChecks implements FeatureResources {
         var budget = definition.budget();
         check(definition.resourceLimit() == 14 && budget.equals(new FeatureBudget(
                 6, 11, 4, 0, 4, 2, 6_029_312L, 1, 0, 0)), "Final quote ownership envelope");
-        check(!QuoteXiaoweiSettings.ENABLED.defaultValue() && definition.category() == FeatureCategory.CHAT,
-                "Independent opt-in chat feature");
+        check(!QuoteXiaoweiSettings.ENABLED.defaultValue() && definition.category() == FeatureCategory.ADVANCED,
+                "Independent opt-in advanced feature");
         var plan = new FeatureResourcePlan(FeatureDefinitions.all());
         check(plan.modifyingPartitions().get("quote_send_sharing") == 1,
                 "The exact quote sender uses one physical shared partition");
