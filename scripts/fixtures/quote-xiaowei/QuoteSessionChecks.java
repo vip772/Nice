@@ -81,12 +81,33 @@ public final class QuoteSessionChecks {
         Host.launch.ZIDL_A(Host.bytes("another_9"), 9, 0, new byte[0]);
         Host.launch.ZIDL_B(Host.bytes("another_9"), 9); Host.launch.ZIDL_C(Host.bytes("another_9"));
         check(Host.launch.originalA == 1 && Host.launch.originalB == 1 && Host.launch.originalC == 1, "foreign launch events preserve original bodies");
-        ZIDL_E4jAvA0rDGB other = new ZIDL_E4jAvA0rDGB(new d3() { });
+        ZIDL_E4jAvA0rDGB other = new ZIDL_E4jAvA0rDGB(new ia3.y5(ia3.a6.a));
         other.ZIDL_A(1, Host.bytes("owned-sid"), 41, 0, 0, 0, Host.bytes("trace-owned"));
         check(other.original == 1, "foreign observer marker passes through");
         retire(value);
         check(j3.cancels == 1 && l2.destroys == 1 && ZIDL_NvbKk8gPK.detaches == 1 && t0.fences == 1, "cleanup entry effects occur once");
         control(value.session); check(j3.cancels == 1 && l2.destroys == 1, "duplicate owner close is idempotent");
+    }
+    private static void reportAfterTeardown() throws Exception {
+        ZIDL_E4jAvA0rDGB previous = null;
+        for (int cycle = 0; cycle < 20; cycle++) {
+            Round value = open();
+            start(value);
+            Host.bind("owned"); Host.action(3, 1); Handler.drain();
+            var stub = new ZIDL_E4jAvA0rDGB(j3.observer.marker);
+            if (previous != null) {
+                previous.ZIDL_A(1, Host.bytes("owned"), 77, 0, 0, 0, Host.bytes("prior"));
+                check(previous.original == 2 && value.session.queryId() == 0, "retired marker cannot claim a new round");
+            }
+            stub.ZIDL_A(1, Host.bytes("owned"), 41, 0, 0, 0, Host.bytes("current"));
+            check(stub.original == 0 && value.session.queryId() == 41, "own observer handles the bound report");
+            retire(value);
+            int before = value.events.queries;
+            stub.ZIDL_A(1, Host.bytes("owned"), 77, 0, 0, 0, Host.bytes("late"));
+            check(stub.original == 1 && value.events.queries == before, "unhooked original accepts a late callback");
+            check(((ia3.y5)stub.a).a == ia3.a6.a, "same report owner as the native registration");
+            previous = stub;
+        }
     }
     private static void closeBeforeBind() throws Exception {
         Round value = open(); start(value); value.session.close(); control(value.session);
@@ -184,7 +205,7 @@ public final class QuoteSessionChecks {
     }
     private static void foreignDestructorAndLifecycle() throws Exception {
         Round value = open();
-        c3 other = new c3(new d3() { });
+        c3 other = new c3(new ia3.y5(ia3.a6.a));
         check(b3.created == 1, "foreign readyForLifeCycle keeps its original body");
         com.tencent.wechat.zidl2.DestructorThread.Destructor foreign = DestructorThread.DestructorList.values.iterator().next();
         foreign.enqueue(); DestructorThread.drain();
@@ -223,7 +244,7 @@ public final class QuoteSessionChecks {
         }
     }
     public static void main(String[] args) throws Exception {
-        canonicalPrecondition(); requestShape(); earlySignalsAndPresentation(); closeBeforeBind(); noPresentationAndNoQuery();
+        canonicalPrecondition(); requestShape(); earlySignalsAndPresentation(); reportAfterTeardown(); closeBeforeBind(); noPresentationAndNoQuery();
         rejectedStart(); sdkRollback(); sdkRollbackBeforeLaunch(); cleanupOrderAndInFlight(); mainExitReceipt(); partialInstallation();
         queueRejection(); expiredIdentityRemainsCharged(); callbackIdentityMismatch(); foreignDestructorAndLifecycle(); inlineFenceIsNotAnExit();
         System.out.println("PASS QuoteSessionChecks: " + checks + " assertions");

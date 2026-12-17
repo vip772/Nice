@@ -120,8 +120,7 @@ final class QuoteXiaoweiSession implements DeferredCleanup {
         destroyCompletion = constructor(Class.forName("h00.g", false, loader), String.class, String.class);
         presented = exact(launchClass, "h", false, void.class, String.class, long.class);
         fence = exact(reddotClass, "e", false, void.class, completionClass);
-        reportMarker = Proxy.newProxyInstance(loader, new Class<?>[]{marker},
-                (proxy, method, args) -> objectMethod(proxy, method, args));
+        reportMarker = newReportMarker(marker);
         fenceCompletion = Proxy.newProxyInstance(loader, new Class<?>[]{completionClass}, (proxy, method, args) -> {
             if (method.getName().equals("complete") && method.getReturnType() == void.class
                     && method.getParameterCount() == 1 && method.getParameterTypes()[0] == boolean.class) {
@@ -705,6 +704,18 @@ final class QuoteXiaoweiSession implements DeferredCleanup {
     }
 
     private Class<?> type(String name) throws ClassNotFoundException { return Class.forName(CHATBOT + name, false, loader); }
+    /** 3220 casts d3 to ia3.y5 in the original JNI callback, including after our hook detaches. */
+    private Object newReportMarker(Class<?> marker) throws Exception {
+        Class<?> owner = Class.forName("ia3.a6", false, loader);
+        Class<?> target = Class.forName("ia3.y5", false, loader);
+        Field instance = HostReflection.findField(owner, "a");
+        if (!marker.isAssignableFrom(target) || instance.getType() != owner || !Modifier.isStatic(instance.getModifiers()))
+            throw new NoSuchFieldException("Quote report owner descriptor");
+        Object chain = instance.get(null);
+        if (chain == null) throw new IllegalStateException("Quote report owner unavailable");
+        // Match ia3.l2.c(). Only the owner is shared. Each round needs its own marker identity.
+        return constructor(target, owner).newInstance(chain);
+    }
     private void requireLaunchRegistration() throws Exception {
         Object registered = launchRegistration.get(null);
         if (registered == null || registered != launchCreator.get(null))

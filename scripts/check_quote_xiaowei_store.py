@@ -38,8 +38,11 @@ public final class SQLiteDatabase {
  public static byte[] data;public static long answer=9;public static int reads,closes,cursors,opens;
  public static boolean closeFailure,readFailure;public static Runnable onRead;public boolean closed;
  public static SQLiteDatabase openDatabase(String p,Object factory,int flags){if(flags!=17||!p.endsWith("/ChatBot/chatbot_message.sqlite3"))throw new AssertionError();opens++;return new SQLiteDatabase();}
- public void setMaxSqlCacheSize(int n){if(n!=0)throw new AssertionError();}
+ // API 36 can reopen a connection on first prepare. LruCache then needs a positive capacity.
+ private int statementCapacity=25;
+ public void setMaxSqlCacheSize(int n){statementCapacity=n;}
  public Cursor rawQuery(String sql,String[] args){
+  if(statementCapacity<=0)throw new IllegalArgumentException("maxSize <= 0");
   if(!sql.contains("direction=0 AND type=1")||!sql.contains("substr(cardWrapListData,1,65537)")||!args[0].equals("7")||!args[1].equals("owned"))throw new AssertionError();
   reads++;if(onRead!=null){Runnable action=onRead;onRead=null;action.run();}if(readFailure)throw new IllegalStateException("fixture read");
   return new Cursor(){public boolean moveToFirst(){return data!=null;}

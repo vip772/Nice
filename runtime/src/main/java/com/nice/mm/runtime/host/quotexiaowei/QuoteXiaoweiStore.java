@@ -115,7 +115,8 @@ final class QuoteXiaoweiStore implements DeferredCleanup {
             SQLiteDatabase next = SQLiteDatabase.openDatabase(database.getAbsolutePath(), null,
                     SQLiteDatabase.OPEN_READONLY | SQLiteDatabase.NO_LOCALIZED_COLLATORS);
             synchronized (this) { connection = next; }
-            next.setMaxSqlCacheSize(0);
+            // Only one statement is used. On API 36 a zero limit breaks LruCache on first prepare.
+            next.setMaxSqlCacheSize(1);
             // Bound in SQL before data enters the cursor or a Java array.
             try (Cursor cursor = next.rawQuery(SQL, new String[]{Long.toString(query), trace})) {
                 if (!cursor.moveToFirst()) return;

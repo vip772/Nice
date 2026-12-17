@@ -106,6 +106,13 @@ public void destruct(){beforeDestruct.run();destroyed++;if(destroyed>created)thr
 ''',
         'com/tencent/wechat/aff/chatbot/n8.java': r'''package com.tencent.wechat.aff.chatbot;
 public final class n8 {public static com.tencent.wechat.zidl2.ZidlStubCreator a=h00.v.a;}''',
+        'ia3/a6.java': r'''package ia3;
+public final class a6 { public static final a6 a = new a6(); private a6() {} }''',
+        'ia3/y5.java': r'''package ia3;
+public final class y5 implements com.tencent.wechat.aff.chatbot.d3 {
+    public final a6 a;
+    public y5(a6 owner) { a = owner; }
+}''',
         'com/tencent/wechat/aff/chatbot/ZIDL_E4jAvA0rDGB.java': r'''package com.tencent.wechat.aff.chatbot;
 import com.nice.mm.core.feature.FeatureContext;
 public final class ZIDL_E4jAvA0rDGB {
@@ -113,7 +120,10 @@ public final d3 a;public int original;public ZIDL_E4jAvA0rDGB(d3 marker){a=marke
 public void ZIDL_A(int kind,byte[] sid,long query,long answer,int code,long time,byte[] trace){
 FeatureContext.invoke(this,ZIDL_E4jAvA0rDGB.class,"ZIDL_A",
 new Class<?>[]{int.class,byte[].class,long.class,long.class,int.class,long.class,byte[].class},
-new Object[]{kind,sid,query,answer,code,time,trace},()->{original++;return null;});}}
+new Object[]{kind,sid,query,answer,code,time,trace},()->{
+// The 3220 stub casts the marker before looking up a matching host report.
+((ia3.y5)a).a.getClass();
+original++;return null;});}}
 ''',
         'com/tencent/wechat/aff/chatbot/ZIDL__nzUsqdwB.java': r'''package com.tencent.wechat.aff.chatbot;
 import com.nice.mm.core.feature.FeatureContext;
