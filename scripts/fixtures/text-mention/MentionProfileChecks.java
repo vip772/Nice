@@ -38,6 +38,27 @@ public final class MentionProfileChecks {
                     MentionExtensionSettings.NOTICE,MentionExtensionSettings.AVATAR))s.values.put(key.id(),true);
             s.mode(true,true,3);
             check(s.errors.isEmpty()&&"ENABLED".equals(s.registry.states().get(id)),"all settings "+s.errors);
+            var slots=(ResourceBudget)field(s.services,RuntimeServices.class,"cacheEntries");
+            var bytes=(ResourceBudget)field(s.services,RuntimeServices.class,"cacheBytes");
+            long active=slots.used(id);
+            System.out.println("All settings metadata entries="+active+" bytes="+bytes.used(id));
+            var plan=new FeatureResourcePlan(FeatureDefinitions.all());
+            int limit=plan.budget(id).cacheEntries();
+            check(active<=64 && limit-active>=64+32+1+16,"room for notices and a complete specified batch");
+            long usedBytes=bytes.used(id);
+            try(var extra=s.services.<Integer,String>cache(id)){
+                for(int i=0;i<limit-active;i++)extra.put(i,"pending",256);
+                check(slots.used(id)==limit,"at capacity");
+                try{extra.put(-1,"overflow",256);throw new AssertionError("overflow accepted");}
+                catch(java.util.concurrent.RejectedExecutionException expected){}
+                extra.remove(0);
+                try{extra.put(-1,"overweight",plan.budget(id).cacheBytes());throw new AssertionError("byte overflow accepted");}
+                catch(java.util.concurrent.RejectedExecutionException expected){}
+                check(slots.used(id)==limit-1,"byte rejection returned slot");
+                extra.put(-1,"retry",256);
+            }
+            check(slots.used(id)==active && bytes.used(id)==usedBytes,"release preserves live metadata");
+            System.out.println("PASS mention slots="+limit+" total="+plan.total(FeatureBudget::cacheEntries)+" bytes="+plan.total(FeatureBudget::cacheBytes));
             var handles=(ResourceBudget)field(s.services,RuntimeServices.class,"handles");
             var owned=(ResourceBudget)field(s.services,RuntimeServices.class,"ownedHandles");
             System.out.println("All mention settings physical="+nativeHooks.size()+" handles="+handles.used(id)+" owned="+owned.used(id));
@@ -52,10 +73,29 @@ public final class MentionProfileChecks {
             check(nativeHooks.containsKey(avatar),"avatar observer");
             var quote=com.tencent.mm.pluginsdk.ui.chat.ChatFooter.class.getMethod(modern?"Q0":"V0",String.class,Integer.class,HashMap.class);
             check(nativeHooks.containsKey(quote)&&nativeHooks.containsKey(GameEmojiChecks.sender()),"input and emoji targets");
+            for(int i=0;i<16;i++)s.quote("room@chatroom","小薇",true);
+            check(s.errors.isEmpty() && s.nativeReplies==16 && slots.used(id)>=active+16,"specified quote batch with all settings "+s.errors);
+            long beforeRoom=slots.used(id);
+            var store=s.getClass().getDeclaredMethod("store",row);
+            var command=row.getConstructor().newInstance();
+            row.getField("field_type").setInt(command,1);row.getField("field_isSend").setInt(command,1);
+            row.getField("field_talker").set(command,"room@chatroom");row.getField("field_content").set(command,"#aa hello");
+            Runnable send=()->{try{store.invoke(s,command);}catch(ReflectiveOperationException e){throw new AssertionError(e);}};
+            var members=com.nice.mm.runtime.host.HostDirectory.memberIds;
+            try {
+                com.nice.mm.runtime.host.HostDirectory.memberIds=List.of("bad id");
+                android.os.Looper.onMain(send);s.settle();
+                check(s.errors.size()==1 && s.errors.get(0) instanceof IllegalArgumentException,"failed member lookup reported "+s.errors);
+                check(slots.used(id)==beforeRoom,"failed lookup returns room slot");
+            } finally { com.nice.mm.runtime.host.HostDirectory.memberIds=members; }
+            android.os.Looper.onMain(send);s.settle();
+            check(slots.used(id)==beforeRoom+1 && s.errors.size()==1,"same room retry does not wait for stale placeholder");
+            System.out.println("PASS all settings + 16 outgoing quotes + failed room preparation and immediate retry");
             int installed=attempts;
             s.values.put(com.nice.mm.core.config.ConfigSchema.LOGGING_ENABLED.id(),true);s.apply();
             check(attempts==installed,"unrelated setting preserves active hooks");
             s.mode(false,true,3);check(nativeHooks.isEmpty(),"complete close");
+            check(slots.used(id)==0 && bytes.used(id)==0,"mention cache fully released");
         }
     }
     static void rendering()throws Exception {

@@ -2,6 +2,7 @@ package com.nice.mm.runtime.features.mention;
 
 import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.lifecycle.BudgetCache;
+import com.nice.mm.core.feature.MentionExtensionSettings;
 import com.nice.mm.core.feature.MentionPolicy;
 import java.util.ArrayDeque;
 
@@ -47,7 +48,7 @@ final class MentionNotices {
             if (closed || !context.isActive()) return;
             String key = message.talker() + ":" + message.serverId();
             if (pending.get(key) != null) return;
-            if (queue.size() >= 32) return;
+            if (queue.size() >= MentionExtensionSettings.NOTICE_QUEUE) return;
             try {
                 pending.put(key, message, 256L + 2L * (key.length() + message.talker().length() +
                         message.content().length() + message.source().length()));
@@ -115,7 +116,7 @@ final class MentionNotices {
             if (closed || !context.isActive()) return;
             String key = message.talker() + ":" + message.serverId();
             if (handled.get(key) != null) return;
-            if (recent.size() >= 64) handled.remove(recent.removeFirst());
+            if (recent.size() >= MentionExtensionSettings.NOTICE_HISTORY) handled.remove(recent.removeFirst());
             handled.put(key, Boolean.TRUE, 96L + 2L * key.length());
             recent.addLast(key);
         }

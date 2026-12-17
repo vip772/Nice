@@ -165,8 +165,9 @@ internal object QuoteUiChecks {
  fun freeOwner(){val l=QuoteImageLoader.open();check(l!=null){"owner leaked"};l.close()}
  class Host:ResultReceiver(null){val commands=mutableListOf<Int>();var reply:ResultReceiver?=null;var rev=0
   override fun onReceiveResult(c:Int,b:Bundle?){commands+=c;if(c==P.CONNECT){check(b!!.getInt(P.VERSION_KEY,-1)==P.VERSION&&b.getString(P.OPERATION)=="one");reply=b.getParcelable(P.REPLY)}}
-  fun state(status:Int,original:ParcelFileDescriptor?=null,result:ParcelFileDescriptor?=null,revision:Int=++rev,op:String="one",message:String?=null,question:String?=null,answer:String?=null){
+  fun state(status:Int,original:ParcelFileDescriptor?=null,result:ParcelFileDescriptor?=null,revision:Int=++rev,op:String="one",message:String?=null,question:String?=null,answer:String?=null,ended:Boolean=false){
    reply!!.send(P.STATE,Bundle().apply{putString(P.OPERATION,op);putInt(P.VERSION_KEY,P.VERSION);putInt(P.REVISION,revision);putInt(P.STATUS,status);putString(P.PROMPT,"修改背景")
+    if(ended)putInt(P.ANSWER_COMPLETE,1)
     if(message!=null)putString(P.MESSAGE,message)
     if(question!=null){putInt(P.TEXT_SOURCE,1);putString(P.QUESTION,question)}
     if(answer!=null)putString(P.ANSWER,answer)
@@ -217,6 +218,19 @@ internal object QuoteUiChecks {
    check(drawHost.commands.count{it==P.PRESENTATION}==2);drawing.onResume();Handler.drain()
    check(drawHost.commands.count{it==P.PRESENTATION}==3);drawing.finish();drawing.onDestroy();Handler.drain();freeOwner()
    println("PASS presentation waits real draw callback and resumed window; repeats are coalesced and stop hides")
+  for (kind in listOf("image","text","stream","sending")) {
+   val (turn,ownerHost)=launch();turn.onResume();Render.draw();Handler.drain()
+   if (kind=="image" || kind=="sending") {
+    ownerHost.state(P.READY,question="quote",result=image());Handler.runOne();workerExit()
+   } else ownerHost.state(P.PROCESSING,question="quote",answer="answer",ended=kind=="text")
+   Render.render();Render.draw();Handler.drain()
+   if (kind=="sending") Render.send()
+   turn.onStop()
+   check(turn.isFinishing==(kind=="image"||kind=="text"))
+   check(ownerHost.commands.count{it==P.SEND}==if(kind=="sending")1 else 0)
+   turn.onDestroy();Handler.drain();check(ownerHost.commands.count{it==P.CLOSE}==1);freeOwner()
+  }
+  println("PASS completed results close on stop, stream and send stay active")
   for(nullResult in listOf(false,true)){
    l=QuoteImageLoader.open()!!;val owner=l;val fd=image();BitmapFactory.returnNull=nullResult
    Handler.afterPost=Runnable {

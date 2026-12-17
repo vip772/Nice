@@ -7,6 +7,12 @@ import java.util.List;
 /** Restorable preferences; specified recipients are stored by account and group, never by message. */
 public final class MentionExtensionSettings {
     public static final String ID = "mention_extension";
+    public static final int NOTICE_QUEUE = 32;
+    public static final int NOTICE_HISTORY = 64;
+    public static final int SPECIFIED_WORKERS = 16;
+    // Preserve the existing 64 reflection/room/transport slots while a full notice drain and
+    // one admitted batch of specified replies overlap. All still share the same byte limit.
+    static final int CACHE_ENTRIES = 64 + NOTICE_HISTORY + NOTICE_QUEUE + 1 + SPECIFIED_WORKERS;
     public static final String ROUTE = "mention-extension";
     public static final SettingKey<Boolean> ENABLED = flag("enabled");
     public static final SettingKey<Boolean> ALL = flag("all");

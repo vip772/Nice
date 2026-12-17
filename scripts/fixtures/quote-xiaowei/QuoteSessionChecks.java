@@ -13,9 +13,9 @@ import java.util.Map;
 /** Synthetic SDK callbacks; tests production ownership, identity and teardown ordering. */
 public final class QuoteSessionChecks {
     private static int checks;
-    private static final QuoteSourceMedia.Input TEXT = new QuoteSourceMedia.Input(null, null, null, null, null, "hello", null);
-    private static QuoteSourceMedia.Input picture(android.view.View view) {
-        return new QuoteSourceMedia.Input("preview", "cdn-id", "aes", "md5", "1", null, new java.lang.ref.WeakReference<>(view));
+    private static final QuoteSourceMedia.Input TEXT = new QuoteSourceMedia.Input(null, null, null, null, null, "hello");
+    private static QuoteSourceMedia.Input picture() {
+        return new QuoteSourceMedia.Input("preview", "cdn-id", "aes", "md5", "1", null);
     }
     private static final class Events implements QuoteXiaoweiSession.Listener {
         int queries, errors, cleanup; long query, answer; String trace; Runnable onQuery = () -> { }, onCleanup = () -> { };
@@ -240,7 +240,7 @@ public final class QuoteSessionChecks {
         var text = Host.parse((byte[]) list.get(0));
         check(Host.text(Host.parse((byte[]) text.get(10).get(0)), 1).equals("引用原文：\nhello\n\n我的指令：\ntranslate"),
                 "Native text contains both original and prompt");
-        var picture = picture(null);
+        var picture = picture();
         try { QuoteXiaoweiSession.request("business", "reuse", picture, "draw cat"); throw new AssertionError(); }
         catch (IOException expected) { checks++; }
         var launch = Host.parse(QuoteXiaoweiSession.pictureRequest("business", picture, "draw cat"));
@@ -265,25 +265,34 @@ public final class QuoteSessionChecks {
         }
     }
     private static void pictureDispatch() throws Exception {
-        for (String mode : List.of("ok", "busy", "finished", "retired", "missing")) {
+        for (String mode : List.of("ok", "busy", "missing", "stale", "foreign", "truncated", "retired", "refused", "late", "ok")) {
             Round value = open();
-            android.app.Activity activity = new android.app.Activity();
-            activity.finished = mode.equals("finished");
-            android.view.View origin = new android.view.View(new android.content.ContextWrapper(activity));
             var ui = fi5.n0.ui; ui.launches = 0; ui.busy = mode.equals("busy");
-            value.session.start("picture", picture(mode.equals("missing") ? null : origin), "change background");
-            check(ui.launches == 0 && j3.starts == 0 && j3.attaches == 0, "No headless image request");
-            if (mode.equals("retired")) control(value.session);
-            Handler.drain();
-            if (mode.equals("ok")) {
-                check(ui.launches == 1 && ui.host == activity && Host.launch.originalA == 1, "Wrapped activity and original launch action");
-                Host.launch.ZIDL_B(Host.bytes(Host.key), 2); Host.destroyed();
-                check(Host.launch.originalB == 1 && Host.launch.originalC == 1, "Host owns image lifecycle");
-            } else check(ui.launches == 0 && value.events.errors == (mode.equals("retired") ? 0 : 1), "Unavailable picture dispatch");
-            control(value.session); Handler.drain(); control(value.session);
-            check(value.session.cleanupComplete() && value.context.hookCount() == 0 && l2.destroys == 0,
-                    "No orphaned callbacks or forced half-screen destroy");
+            ZIDL_YYLZF5l5tK.mode = mode;
+            ZIDL_YYLZF5l5tK.claims = ZIDL_YYLZF5l5tK.submits = ZIDL_YYLZF5l5tK.adoptions = 0;
+            ZIDL_YYLZF5l5tK.afterClaim = () -> { if (mode.equals("retired")) value.session.close(); };
+            boolean rejected = false;
+            try { value.session.start("picture", picture(), "change background"); }
+            catch (IOException expected) { rejected = true; }
+            boolean success = mode.equals("ok") || mode.equals("late");
+            check(rejected == (!success && !mode.equals("retired")), "Picture acceptance " + mode);
+            if (mode.equals("late")) Host.action(0, 1);
+            value.session.presentationChanged(true); Handler.drain();
+            check(ui.launches == 0 && Host.launch.originalA == 0 && l2.presented == 0, "No half-screen in " + mode);
+            check(j3.starts == 0 && j3.attaches == 0, "No voice or text submit for pictures");
+            int expected = success || mode.equals("refused") ? 1 : 0;
+            check(ZIDL_YYLZF5l5tK.submits == expected && ZIDL_YYLZF5l5tK.adoptions == expected, "Exact claim only, once");
+            check(ZIDL_YYLZF5l5tK.claims == (ui.busy || mode.equals("missing") ? 0 : 1), "No claim without a session");
+            Host.launch.ZIDL_A(Host.bytes("foreign_42"), 1, 0, new byte[0]);
+            check(Host.launch.originalA == 1, "Unrelated native UI untouched");
+            control(value.session);
+            if (!ui.busy) {
+                check(l2.destroys == 1 && !value.session.cleanupComplete(), "Await image session exit");
+                Host.destroyed(); control(value.session);
+            }
+            check(value.session.cleanupComplete() && value.context.hookCount() == 0 && j3.cancels == 0, "Picture tail releases");
         }
+        System.out.println("PASS 3220 picture worker, identity, revision, refusal, no UI, foreign passthrough and retirement");
     }
     public static void main(String[] args) throws Exception {
         pictureDispatch();

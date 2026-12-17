@@ -186,7 +186,7 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 | chat_toolbar | DEX, DIRECTORY, CHAT_TOOLBAR | ALLOW | ALLOW | 按新版聊天进退信号、输入区及面板重入接管，关闭可见工具后保留基础提示避让。 |
 | message_forward | DIRECTORY, MESSAGE_FORWARD | ALLOW | ALLOW | 聊天单条、多选、收藏、朋友圈四入口，按档案选择媒体、群发、编辑器及回执。 |
 | swipe_quote | DEX, DIRECTORY, SWIPE_QUOTE | ALLOW | ALLOW | 新版行绑定、引用和复读分开校验，切号或行复用时拒绝旧动作。 |
-| quote_xiaowei | DIRECTORY, QUOTE_XIAOWEI | BLOCK | ALLOW | 仅 3220，文字轮次与原生图片半屏分流，WCDB 读取本轮文字和图片。一次手动发图，微信内实测待验。 |
+| quote_xiaowei | DIRECTORY, QUOTE_XIAOWEI | BLOCK | ALLOW | 仅 3220，文字轮次和图片后台提交分流，图片须由微信为本轮建立后台会话，WCDB 读取本轮文字和图片。一次手动发图，微信内实测待验。 |
 | mention_extension | DEX, DIRECTORY, GAME_EMOJI_SEND, MENTION_EXTENSION | ALLOW | ALLOW | 区分指定成员、文本、引用与表情，写入和游戏表情分别受控共享。 |
 | anti_recall | ANTI_RECALL | ALLOW | ALLOW | 接收与本人撤回、分表、标记、提示及启动恢复独立接入。 |
 | auto_redpacket | DIRECTORY, PAYMENT_AUTO_REDPACKET | ALLOW | ALLOW | 双版离线安装、共享观察及回滚通过；非实际业务验收。 |

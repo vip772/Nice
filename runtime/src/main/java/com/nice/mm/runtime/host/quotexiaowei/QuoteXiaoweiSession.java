@@ -1,10 +1,6 @@
 package com.nice.mm.runtime.host.quotexiaowei;
 
-import android.app.Activity;
 import android.app.Application;
-import android.content.Context;
-import android.content.ContextWrapper;
-import android.view.View;
 import android.os.Handler;
 import android.os.Looper;
 import com.nice.mm.core.feature.FeatureContext;
@@ -68,6 +64,7 @@ final class QuoteXiaoweiSession implements DeferredCleanup {
     private volatile boolean closed, failed;
     private boolean captureDone, constructionUnknown, detachRequested, detachReturned;
     private boolean fenceRequested, fenceDone, destructorQueued, observerReleased;
+    private boolean picture;
     private boolean launchSeen, cancelRequested, destroyRequested, destroyed, sdkStartFailed, notAlive;
     private volatile boolean hooksClosed;
 
@@ -203,12 +200,9 @@ final class QuoteXiaoweiSession implements DeferredCleanup {
         synchronized (this) {
             if (started || closed) throw new IllegalStateException("Quote round already started or retired");
             started = true;
-            // Only the headless text round is owned by Nice. WeChat presents and retires its own
-            // picture half-screen, including failed launches with no callback. Keep our hook key empty.
-            if (image.text()) {
-                business = "nice_quote_" + UUID.randomUUID();
-                reuse = UUID.randomUUID().toString();
-            }
+            picture = !image.text();
+            business = "nice_quote_" + UUID.randomUUID();
+            reuse = picture ? image.md5() : UUID.randomUUID().toString();
             entries++;
         }
         try {
@@ -254,7 +248,8 @@ final class QuoteXiaoweiSession implements DeferredCleanup {
             // StartVoiceInput returns its round before EnsureHeadlessSession runs on the SDK thread.
             schedulePresentation();
         } catch (Exception | LinkageError failure) {
-            error(failure);
+            // Image failures propagate synchronously to the worker, preserving the safe UI hint.
+            if (!picture) error(failure);
             throw failure;
         } finally {
             synchronized (this) { entries--; captureDone = true; }
@@ -263,39 +258,105 @@ final class QuoteXiaoweiSession implements DeferredCleanup {
         }
     }
 
-    // 3220 i00.m -> uy.e3.bk -> h00.p.w. The SDK submits the image from its own half-screen.
-    // The headless text worker explicitly discards card items and must never receive this request.
-    private void preparePicture(QuoteSourceMedia.Input input, String prompt) throws Exception {
-        requireLaunchRegistration();
-        Class<?> configClass = type("b2"), callback = Class.forName("eb6.a", false, loader);
+    // 3220 builds the launch context in h00.p.w before h00.n calls l2.k on a worker.
+    // Reuse that context without storing account/device fields or scheduling the Flutter route.
+    private byte[] pictureConfig(QuoteSourceMedia.Input input, String prompt) throws Exception {
         Class<?> api = Class.forName("uy.l8", false, loader), service = Class.forName("uy.e3", false, loader);
         Method lookup = exact(Class.forName("fi5.n0", false, loader), "c", true,
                 Class.forName("fi5.m", false, loader), Class.class);
-        Method busy = exact(service, "Kj", false, boolean.class);
-        Method show = exact(service, "bk", false, type("e2"), Context.class, configClass, callback, callback);
-        byte[] payload = pictureRequest("nice_quote_" + UUID.randomUUID(), input, prompt);
-        Object config = HostReflection.invoke(exact(configClass, "d", false, configClass, byte[].class),
-                constructor(configClass).newInstance(), payload);
-        if (config == null || !active()) throw new IOException("Quote picture config unavailable");
-        if (!main.post("picture", 0, () -> {
-            synchronized (this) { if (closed || failed) return; entries++; }
-            try {
-                View from = input.origin() == null ? null : input.origin().get();
-                Context host = from == null ? null : from.getContext();
-                for (int i = 0; i < 12 && !(host instanceof Activity) && host instanceof ContextWrapper wrapper; i++)
-                    host = wrapper.getBaseContext();
-                if (!(host instanceof Activity activity) || activity.isFinishing() || activity.isDestroyed())
-                    throw new IOException("Quote activity unavailable");
-                Object ui = HostReflection.invoke(lookup, null, api);
-                if (!service.isInstance(ui) || Boolean.TRUE.equals(HostReflection.invoke(busy, ui)))
-                    throw new IOException("Quote picture service unavailable");
-                if (!active()) return;
-                // h00.p.w schedules h00.n and returns an empty payload even on a successful enqueue.
-                HostReflection.invoke(show, ui, activity, config, null, null);
-            } catch (Exception | LinkageError problem) { error(problem); }
-            finally { synchronized (this) { entries--; } signal(); }
-        })) throw new IOException("Quote picture dispatch rejected");
+        Object host = HostReflection.invoke(lookup, null, api);
+        if (!service.isInstance(host) || Boolean.TRUE.equals(HostReflection.invoke(
+                exact(service, "Kj", false, boolean.class), host)))
+            throw new QuoteSourceMedia.ImageFailure("微信图片助手正忙，请稍后重新引用");
+        Class<?> manager = Class.forName("h00.p", false, loader), factory = Class.forName("h00.e", false, loader);
+        Field provider = HostReflection.findField(manager, "D");
+        if (provider.getType() != factory || !Modifier.isStatic(provider.getModifiers()))
+            throw new NoSuchFieldException("Quote launch manager descriptor");
+        Object instance = HostReflection.invoke(exact(factory, "a", false, manager), provider.get(null));
+        Object extra = HostReflection.invoke(exact(manager, "c", false, type("d2")), instance);
+        Class<?> configType = type("b2");
+        Object config = HostReflection.invoke(exact(configType, "d", false, configType, byte[].class),
+                constructor(configType).newInstance(), pictureRequest(business, input, prompt));
+        boolean[] present = (boolean[]) field(configType, "v", boolean[].class).get(config);
+        if (extra == null || present == null || present.length <= 13) throw new IOException("Quote launch context unavailable");
+        field(configType, "s", type("d2")).set(config, extra);
+        present[13] = true;
+        return (byte[]) HostReflection.invoke(exact(configType, "toByteArray", false, byte[].class), config);
     }
+
+    private void preparePicture(QuoteSourceMedia.Input input, String prompt) throws Exception {
+        requireLaunchRegistration();
+        byte[] config = pictureConfig(input, prompt);
+        Class<?> api = type("l2"), nativeType = type("ZIDL_YYLZF5l5tK");
+        Method prepare = exact(api, "k", false, byte[].class, byte[].class);
+        Method claim = exact(nativeType, "ZIDL_IB", false, byte[].class, long.class, byte[].class);
+        Method submit = exact(nativeType, "ZIDL_KB", false, byte[].class, long.class, byte[].class, long.class, byte[].class);
+        Method ready = exact(nativeType, "ZIDL_LB", false, void.class, long.class, byte[].class, byte[].class);
+        launch = launchSingleton.get(null);
+        voice = voiceSingleton.get(null);
+        Object client = field(api, "a", nativeType).get(launch);
+        long handle = nativeHandler.getLong(launch);
+        if (client == null || handle == 0 || config == null || config.length == 0)
+            throw new IOException("Quote picture service unavailable");
+        if (!active()) return;
+        // The launch callback can run synchronously. Its owner key must already be installed.
+        synchronized (this) { startInvoked = true; }
+        PictureReceipt launchResult = receipt((byte[]) HostReflection.invoke(prepare, launch, config), false);
+        String key = launchResult.key();
+        long turn = launchResult.revision();
+        synchronized (this) {
+            if (!owns(key, true) || turn <= 0 || launchResult.error() != 0 || revision >= 0 && revision != turn)
+                throw new IOException("Quote picture launch rejected");
+            revision = turn;
+        }
+        if (!active()) return;
+        // Only use a session WeChat attached to this fresh scene-22 key. The host may decline
+        // background connection. Never reuse another chat, change experiment flags or launch UI.
+        String sid = scalar(HostReflection.invoke(keySid, launch, key), 512);
+        if (sid.isBlank()) throw new QuoteSourceMedia.ImageFailure("微信未为本次图片建立后台会话，无法继续处理");
+        synchronized (this) { session = sid; }
+        if (!active()) return;
+        byte[] identity = key.getBytes(StandardCharsets.UTF_8);
+        PictureReceipt pending = receipt((byte[]) HostReflection.invoke(claim, client, handle, identity), true);
+        if (!pending.pending() || pending.revision() != turn || !sid.equals(pending.key())
+                || !sid.equals(HostReflection.invoke(keySid, launch, key)))
+            throw new IOException("Quote picture claim mismatch");
+        if (!active()) return;
+        // The exact-turn reader is armed before start. Let the SDK flush buffered storage IDs.
+        HostReflection.invoke(ready, client, handle, identity, sid.getBytes(StandardCharsets.UTF_8));
+        synchronized (this) {
+            if (destroyed || revision != turn) throw new IOException("Quote picture turn changed");
+        }
+        if (!active()) return;
+        // SubmitTurn owns the CDN wait and recognizes an already carried revision. No retry.
+        PictureReceipt submitted = receipt((byte[]) HostReflection.invoke(submit, client, handle, identity, turn, new byte[0]), false);
+        if (submitted.revision() != turn || submitted.error() != 0)
+            throw new QuoteSourceMedia.ImageFailure("微信未接受本次后台图片请求，请检查微信助手状态");
+    }
+
+    private record PictureReceipt(String key, long revision, long error, boolean pending) { }
+    // LaunchResult (also returned by SubmitTurn) and LaunchClaimResult have different field 1/5 types.
+    private static PictureReceipt receipt(byte[] data, boolean claim) throws IOException {
+        if (data == null || data.length == 0 || data.length > 256 * 1024) throw new IOException("Quote picture receipt size");
+        Reader reader = new Reader(data);
+        String key = "";
+        long revision = -1, error = 0;
+        boolean pending = false;
+        while (reader.position < data.length) {
+            int tag = (int) reader.varint();
+            if (tag == 16) revision = reader.varint();
+            else if (claim && tag == 8) pending = reader.varint() == 1;
+            else if (!claim && tag == 32) error = reader.varint();
+            else if (tag == (claim ? 42 : 10)) {
+                long size = reader.varint();
+                if (size < 0 || size > 512 || size > data.length - reader.position) throw new IOException("Quote receipt identity");
+                key = new String(data, reader.position, (int) size, StandardCharsets.UTF_8);
+                reader.position += (int) size;
+            } else reader.skip(tag);
+        }
+        return new PictureReceipt(key, revision, error, pending);
+    }
+
     void presentationChanged(boolean visible) {
         synchronized (this) { shown = visible; }
         // Hidden windows still need the identity receipt; only actual presentation is gated by shown.
@@ -360,7 +421,7 @@ final class QuoteXiaoweiSession implements DeferredCleanup {
                 if (destruction) {
                     destroyed = true;
                     // Without an owned DestroySession call this is the SDK's failed-start rollback receipt.
-                    if (!verified && !destroyRequested) sdkStartFailed = true;
+                    if (!picture && !verified && !destroyRequested) sdkStartFailed = true;
                 }
             }
         }
@@ -460,7 +521,7 @@ final class QuoteXiaoweiSession implements DeferredCleanup {
     private void schedulePresentation() {
         if (!closed && !active()) return;
         synchronized (this) {
-            if (hooksClosed || sdkStartFailed || !startReturned || round <= 0 || instance.isEmpty()
+            if (picture || hooksClosed || sdkStartFailed || !startReturned || round <= 0 || instance.isEmpty()
                     || verified && (closed || !shown || revision < 0 || revision <= acknowledged)) return;
         }
         main.post("present", 0, this::mainTick);
@@ -496,7 +557,7 @@ final class QuoteXiaoweiSession implements DeferredCleanup {
     private void retryIdentity() {
         long delay;
         synchronized (this) {
-            if (hooksClosed || verified || sdkStartFailed || startRejected || instance.isEmpty()) return;
+            if (picture || hooksClosed || verified || sdkStartFailed || startRejected || instance.isEmpty()) return;
             delay = identityRetries == IDENTITY_DELAYS.length ? -1 : IDENTITY_DELAYS[identityRetries++];
         }
         if (delay < 0) { if (!failed) error(new IOException("Quote SDK startup identity unavailable")); return; }
@@ -563,11 +624,13 @@ final class QuoteXiaoweiSession implements DeferredCleanup {
             long cancelRound;
             boolean startupGone;
             synchronized (this) { startupGone = sdkStartFailed; }
-            if (!startupGone) verifyIdentity();
+            if (!picture && !startupGone) verifyIdentity();
             synchronized (this) {
                 // An accepted but unbound SDK startup thread can still create its core session after cancel.
                 // Retain the tail until a real identity or native failure receipt arrives.
-                destroyNow = verified && !destroyRequested;
+                // PrepareLaunch has no voice round. Destroy only the key captured from our own
+                // synchronous response or launch callback, even when no transport was attached.
+                destroyNow = !destroyRequested && !destroyed && (verified || picture && !instance.isEmpty());
                 cancelRound = verified && !cancelRequested ? round : 0;
                 if (cancelRound > 0) cancelRequested = true;
                 if (destroyNow) destroyRequested = true;
@@ -591,8 +654,8 @@ final class QuoteXiaoweiSession implements DeferredCleanup {
             }
             boolean retry, stopMain;
             synchronized (this) {
-                retry = !verified && !sdkStartFailed && startReturned && !startRejected && !instance.isEmpty();
-                stopMain = verified || sdkStartFailed || !startInvoked || startRejected;
+                retry = !picture && !verified && !sdkStartFailed && startReturned && !startRejected && !instance.isEmpty();
+                stopMain = picture || verified || sdkStartFailed || !startInvoked || startRejected;
             }
             if (retry && main.outstandingCount() == 0) retryIdentity();
             if (stopMain) main.close();
@@ -607,7 +670,8 @@ final class QuoteXiaoweiSession implements DeferredCleanup {
         synchronized (this) {
             complete = closed && !installing && entries == 0 && inFlight == 0 && !constructionUnknown && captureDone
                     && (observer == null && destructor == null || observerReleased)
-                    && (!startInvoked || startRejected || sdkStartFailed && launchSeen || destroyed && notAlive);
+                    && (picture ? instance.isEmpty() || destroyed && (session.isEmpty() || notAlive)
+                            : !startInvoked || startRejected || sdkStartFailed && launchSeen || destroyed && notAlive);
         }
         return complete && main.outstandingCount() == 0;
     }

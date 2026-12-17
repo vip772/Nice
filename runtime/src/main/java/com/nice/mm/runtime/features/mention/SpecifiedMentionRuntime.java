@@ -41,7 +41,7 @@ import java.util.stream.IntStream;
 final class SpecifiedMentionRuntime implements AutoCloseable {
     private static final int MENU_ID = 0x4e4d4154;
     private static final int TEXT_APP_ROW = 16777265, QUOTE_ROW = 822083633;
-    private static final int ART_SMILEY_FLAG = 4, MAX_QUEUED_WORKERS = 16;
+    private static final int ART_SMILEY_FLAG = 4, MAX_QUEUED_WORKERS = MentionExtensionSettings.SPECIFIED_WORKERS;
     private static final long SOURCE_TTL = 120_000, ROSTER_TTL = 30_000;
     private record Account(String id, WeakReference<Object> storage) { }
     private record Membership(Account account, String room, Set<String> members, long expires) { }
@@ -436,10 +436,15 @@ final class SpecifiedMentionRuntime implements AutoCloseable {
         if (!live(send)) return;
         try {
             long now = SystemClock.elapsedRealtime();
-            pending.removeIf((key, value) -> value.expires() <= now || value.account() != send.account());
-            long weight = 256;
-            for (String idValue : send.users()) weight += 48L + idValue.length() * 2L;
-            pending.put(new Key(send.account().id(), send.room(), id, send.type()), send, weight);
+            var key = new Key(send.account().id(), send.room(), id, send.type());
+            synchronized (pending) {
+                pending.removeIf((ignored, value) -> value.expires() <= now || value.account() != send.account());
+                // The insertion and its outer send can both return the same outgoing row.
+                if (pending.get(key) != null) return;
+                long weight = 256;
+                for (String idValue : send.users()) weight += 48L + idValue.length() * 2L;
+                pending.put(key, send, weight);
+            }
         } catch (Exception failure) { context.report(failure); }
     }
 

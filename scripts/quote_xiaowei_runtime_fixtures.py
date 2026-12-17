@@ -7,8 +7,14 @@ def fixtures():
         ('fi5/', 'pt/', 'ep3/', 'w41/', 'ta0/', 'xa0/', 'lt5/',
          'com/nice/mm/runtime/host/quotexiaowei/QuoteXiaoweiRuntime.java'))}
     values.update({
-        'android/os/IBinder.java': 'package android.os;public interface IBinder {}',
-        'android/os/Binder.java': 'package android.os;public class Binder implements IBinder {}',
+        'android/os/RemoteException.java': '''package android.os;public class RemoteException extends Exception {
+private static final long serialVersionUID=1L;}''',
+        'android/os/IBinder.java': '''package android.os;public interface IBinder {
+interface DeathRecipient {void binderDied();}void linkToDeath(DeathRecipient r,int f)throws RemoteException;
+boolean unlinkToDeath(DeathRecipient r,int f);}''',
+        'android/os/Binder.java': '''package android.os;public class Binder implements IBinder {
+public DeathRecipient death;public void linkToDeath(DeathRecipient r,int f){death=r;}
+public boolean unlinkToDeath(DeathRecipient r,int f){if(r!=death)throw new AssertionError();death=null;return true;}}''',
         'android/os/Bundle.java': '''package android.os;public class Bundle {
 private final java.util.Map<String,Object> v=new java.util.HashMap<>();
 public void putInt(String k,int n){v.put(k,n);}public int getInt(String k,int d){return v.get(k) instanceof Integer n?n:d;}
@@ -41,7 +47,10 @@ public void close()throws java.io.IOException{closed=true;}}''',
         'android/os/Handler.java': '''package android.os;public class Handler {
 private static final java.util.ArrayDeque<Runnable> QUEUE=new java.util.ArrayDeque<>();
 public Handler(Looper ignored){}public boolean post(Runnable r){QUEUE.addLast(r);return true;}
-public boolean postDelayed(Runnable r,long delay){return post(r);}public void removeCallbacks(Runnable r){QUEUE.remove(r);}
+private static final java.util.ArrayDeque<Runnable> delayed=new java.util.ArrayDeque<>();
+public boolean postDelayed(Runnable r,long delay){if(delay<=0)return post(r);delayed.add(r);return true;}
+public void removeCallbacks(Runnable r){QUEUE.remove(r);delayed.remove(r);}
+public static void expire(){while(!delayed.isEmpty())delayed.removeFirst().run();}
 public static void drain(){boolean old=Looper.onMain;Looper.onMain=true;try{
 for(int i=0;!QUEUE.isEmpty();i++){if(i>32)throw new AssertionError("unbounded main loop");QUEUE.removeFirst().run();}
 }finally{Looper.onMain=old;}}}''',
@@ -69,10 +78,10 @@ public void flush(){while(!work.isEmpty())work.removeFirst().run();}}''',
 public final class ReceiverTransport {public static android.os.ResultReceiver remote(android.os.ResultReceiver r){return r;}}''',
         'com/nice/mm/runtime/host/monet/MonetUiTheme.java': '''package com.nice.mm.runtime.host.monet;
 public final class MonetUiTheme {public static android.content.Intent attach(android.content.Intent i){return i;}}''',
-        'com/nice/mm/runtime/platform/SingleFeatureNotice.java': '''package com.nice.mm.runtime.platform;
-public final class SingleFeatureNotice implements AutoCloseable {public static int notices;
-public SingleFeatureNotice(com.nice.mm.core.feature.FeatureContext c,android.app.Application a,String s){}
-public void post(){notices++;}public void close(){}}''',
+        'android/widget/Toast.java': '''package android.widget;public class Toast {
+public static final int LENGTH_SHORT=0;public static String last;
+public static Toast makeText(android.content.Context c,String text,int t){last=text;return new Toast();}
+public void show(){}}''',
         'com/nice/mm/runtime/host/quotexiaowei/QuoteImageSender.java': '''package com.nice.mm.runtime.host.quotexiaowei;
 final class QuoteImageSender implements QuoteXiaoweiRuntime.Sender {
 QuoteImageSender(com.nice.mm.core.feature.FeatureContext c,android.app.Application a){}

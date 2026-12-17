@@ -54,6 +54,7 @@ public final class MentionNoticeChecks {
         class Api implements MentionNotices.Gateway {
             volatile String account = "self";
             volatile boolean exists;
+            final CountDownLatch blocked = new CountDownLatch(1), resume = new CountDownLatch(1);
             public void refreshAccount() { }
             public String self() { return account; }
             public String displayName(String user) { return "sender"; }
@@ -61,6 +62,7 @@ public final class MentionNoticeChecks {
             public long insertNotice(String talker, String content, long time, String identity) throws Exception {
                 int count = inserts.incrementAndGet();
                 if (count == 1) { entered.countDown(); check(release.await(5, TimeUnit.SECONDS)); }
+                if (count == 67) { blocked.countDown(); check(resume.await(5, TimeUnit.SECONDS)); }
                 check(content.endsWith("艾特了你") && identity.contains(account));
                 return count;
             }
@@ -92,6 +94,22 @@ public final class MentionNoticeChecks {
                 switched.content(), switched.source()));
         awaitIdle(notices);
         check(inserts.get() == 2);
+        api.exists = false;
+        java.util.function.IntFunction<MessageSnapshot> next = i -> new MessageSnapshot(i, 1000L + i, now,
+                1, 0, switched.talker(), switched.content(), switched.source());
+        for (int i = 0; i < 64; i++) { notices.inserted(next.apply(i)); awaitIdle(notices); }
+        check(inserts.get() == 66);
+        notices.inserted(next.apply(64));
+        check(api.blocked.await(5, TimeUnit.SECONDS));
+        try {
+            for (int i = 65; i <= 97; i++) notices.inserted(next.apply(i));
+        } finally { api.resume.countDown(); }
+        awaitIdle(notices);
+        check(inserts.get() == 99); // One processing, 32 queued, and one beyond the queue limit.
+        notices.inserted(next.apply(97)); awaitIdle(notices);
+        notices.inserted(next.apply(97)); awaitIdle(notices);
+        check(inserts.get() == 100);
+        System.out.println("PASS: 64 replay keys plus 1 active / 32 queued, excess rejected, retry once");
         System.out.println("PASS: mention notices: processing/queued/completed replay, account switch, persisted replay");
     }
 }

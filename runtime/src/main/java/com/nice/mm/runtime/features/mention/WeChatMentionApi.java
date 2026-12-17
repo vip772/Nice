@@ -75,9 +75,12 @@ final class WeChatMentionApi implements MentionNotices.Gateway {
     public String self() { return self; }
     public void refreshAccount() throws Exception {
         String current = directory.get().account();
-        if (!current.equals(self)) {
-            rooms.removeIf((key, value) -> true);
-            self = current;
+        synchronized (rooms) {
+            if (!current.equals(self)) {
+                // Initial resolution can race the first room worker. Only a change invalidates it.
+                if (!self.isEmpty()) rooms.removeIf((key, value) -> true);
+                self = current;
+            }
         }
     }
     List<String> members(String talker) throws Exception {
@@ -126,25 +129,40 @@ final class WeChatMentionApi implements MentionNotices.Gateway {
     }
     void prepareRoom(String talker) {
         if (!context.isActive() || !talker.endsWith("@chatroom")) return;
+        Room loading;
         synchronized (rooms) {
+            long now = android.os.SystemClock.elapsedRealtime();
             Room room = rooms.get(talker);
-            if (room != null && room.expires() > android.os.SystemClock.elapsedRealtime()) return;
+            if (room != null && room.expires() > now) return;
             try {
-                rooms.removeIf((key, value) -> value.expires() <= android.os.SystemClock.elapsedRealtime());
-                rooms.put(talker, new Room(List.of(), android.os.SystemClock.elapsedRealtime() + 30000), 128);
+                rooms.removeIf((key, value) -> value.expires() <= now);
+                loading = new Room(List.of(), now + 30000);
+                rooms.put(talker, loading, 128);
             } catch (Exception failure) { context.report(failure); return; }
         }
-        try { context.submit(() -> {
-            try {
-                List<String> users = members(talker);
-                if (!context.isActive()) return;
-                synchronized (rooms) {
-                    rooms.remove(talker);
-                    rooms.put(talker, new Room(users, android.os.SystemClock.elapsedRealtime() + 30000),
-                            256L + users.stream().mapToLong(user -> 48L + user.length() * 2L).sum());
-                }
-            } catch (Exception failure) { context.report(failure); }
-        }); } catch (java.util.concurrent.RejectedExecutionException full) { context.report(full); }
+        try {
+            context.submit(() -> {
+                try {
+                    List<String> users = members(talker);
+                    long weight = 256L + users.stream().mapToLong(user -> 48L + user.length() * 2L).sum();
+                    synchronized (rooms) {
+                        if (!context.isActive() || rooms.get(talker) != loading) return;
+                        rooms.remove(talker);
+                        rooms.put(talker, new Room(users, android.os.SystemClock.elapsedRealtime() + 30000), weight);
+                    }
+                } catch (Exception failure) { context.report(failure); }
+                finally { releaseLoading(talker, loading); }
+            });
+        } catch (java.util.concurrent.RejectedExecutionException full) {
+            releaseLoading(talker, loading);
+            context.report(full);
+        }
+    }
+    private void releaseLoading(String talker, Room loading) {
+        synchronized (rooms) {
+            try { if (rooms.get(talker) == loading) rooms.remove(talker); }
+            catch (Exception failure) { context.report(failure); }
+        }
     }
     public String displayName(String id) throws Exception { return directory.get().displayName(id); }
     com.nice.mm.runtime.host.HostDirectory directory() throws Exception { return directory.get(); }

@@ -152,6 +152,27 @@ public final class QuoteRuntimeChecks {
     public static void main(String[] args) throws Throwable {
         Application.root = new File(args[0]); check(Application.root.mkdirs(), "Fixture media directory");
         imageFailures();
+        for (int cycle = 0; cycle < 20; cycle++) {
+            var context = new FeatureContext(); var app = new Application(); var bridge = new Bridge(); var sender = new Sender();
+            var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender); runtime.install();
+            Call command = new Call("#小薇 第二次引用");
+            context.interceptor.invoke(command); Handler.drain(); context.flush();
+            check(command.calls == 1 && bridge.starts == 1 && app.launches == 1, "Previous retirement permits next turn");
+            ResultReceiver commands = (ResultReceiver) app.launched.extras.getParcelable(QuoteXiaoweiProtocol.EXTRA);
+            android.os.Binder token = new android.os.Binder();
+            if (cycle % 3 != 0) {
+                Bundle connect = request(bridge.operation);
+                connect.putBinder(QuoteXiaoweiProtocol.WINDOW, token);
+                connect.putParcelable(QuoteXiaoweiProtocol.REPLY, new Page());
+                commands.send(QuoteXiaoweiProtocol.CONNECT, connect); context.flush(); Handler.expire();
+                check(context.active && token.death != null, "Connection disarms timeout and tracks only this window");
+                if (cycle % 3 == 1) token.death.binderDied();
+                else commands.send(QuoteXiaoweiProtocol.CLOSE, request(bridge.operation));
+            } else Handler.expire();
+            check(!context.active && token.death == null, "Disconnected page or death retires the turn");
+            controlClose(runtime);
+            check(runtime.cleanupComplete() && context.errors.isEmpty() && sender.sends == 0, "Reclaim orphan before reinstallation");
+        }
         {
             var context = new FeatureContext(); var app = new Application(); var bridge = new Bridge(); var sender = new Sender();
             var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender); runtime.install();
@@ -166,6 +187,7 @@ public final class QuoteRuntimeChecks {
             commands.send(QuoteXiaoweiProtocol.CONNECT, connect); context.flush();
             bridge.listener.text("first", false); bridge.listener.text("first and last", true); context.flush();
             check(page.last().getString(QuoteXiaoweiProtocol.MESSAGE).equals("小薇已结束文字生成"), "Completion is separate from the first chunk");
+            check(page.last().getInt(QuoteXiaoweiProtocol.ANSWER_COMPLETE, 0) == 1, "Explicit text completion");
             check(page.source == 0 && page.result == 0 && page.last().getInt(QuoteXiaoweiProtocol.TEXT_SOURCE, 0) == 1
                     && "original sentence".equals(page.last().getString(QuoteXiaoweiProtocol.QUESTION))
                     && "first and last".equals(page.last().getString(QuoteXiaoweiProtocol.ANSWER)), "Text-only updates carry no image");
@@ -245,7 +267,12 @@ public final class QuoteRuntimeChecks {
             Call unsupported = new Call("#小薇 改色");
             check(Boolean.TRUE.equals(context.interceptor.invoke(unsupported)) && unsupported.calls == 0 && bridge.starts == 0,
                     "Unavailable source is consumed without sending full text");
-            QuoteSourceMedia.eligible = true; context.active = false; controlClose(runtime);
+            Handler.drain();
+            check(android.widget.Toast.last.contains("他人"), "Source rejection does not claim another operation");
+            QuoteSourceMedia.eligible = true;
+            Call blank = new Call("#小薇 "); context.interceptor.invoke(blank); Handler.drain();
+            check(blank.calls == 0 && android.widget.Toast.last.contains("指令"), "Empty command has its own reason");
+            context.active = false; controlClose(runtime);
             check(runtime.cleanupComplete(), "Empty operation releases on feature close");
         }
         {

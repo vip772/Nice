@@ -1,0 +1,89 @@
+{
+  "baseline": "b74effd0dba61414f5aa489e1d05f50cbd08c96a",
+  "version": "1.0.139 (148)",
+  "jdk": 17,
+  "sdk_inputs": 1120,
+  "changed_during_compile": [],
+  "checks": [
+    {
+      "name": "sdk",
+      "command": "NICE_SDK_OUTPUT=$out/sdk python3 scripts/check_payment_page_sdk.py",
+      "exit": 0
+    },
+    {
+      "name": "mention",
+      "command": "python3 scripts/check_mention_8080.py --sdk $out/sdk --work $out/mention",
+      "exit": 0
+    },
+    {
+      "name": "base",
+      "command": "python3 scripts/check_quote_xiaowei.py --work $out/base --sdk $out/sdk",
+      "exit": 0
+    },
+    {
+      "name": "session",
+      "command": "python3 scripts/check_quote_xiaowei_session.py --work $out/session",
+      "exit": 0
+    },
+    {
+      "name": "store",
+      "command": "python3 scripts/check_quote_xiaowei_store.py --work $out/store",
+      "exit": 0
+    },
+    {
+      "name": "bridge",
+      "command": "python3 scripts/check_quote_xiaowei_bridge.py --work $out/bridge",
+      "exit": 0
+    },
+    {
+      "name": "download",
+      "command": "python3 scripts/check_quote_xiaowei_download.py --work $out/download",
+      "exit": 0
+    },
+    {
+      "name": "admission",
+      "command": "python3 scripts/check_quote_xiaowei_admission.py --work $out/admission",
+      "exit": 0
+    },
+    {
+      "name": "ui",
+      "command": "python3 scripts/check_quote_xiaowei_ui.py",
+      "exit": 0
+    },
+    {
+      "name": "config",
+      "command": "python3 scripts/check_quote_xiaowei_config.py",
+      "exit": 0
+    },
+    {
+      "name": "project",
+      "command": "python3 scripts/check_project.py",
+      "exit": 0
+    }
+  ],
+  "recovery": {
+    "bridge_initial_exit": 1,
+    "fixture_only_change": "scripts/quote_xiaowei_runtime_fixtures.py (RemoteException.serialVersionUID)",
+    "fixture_consumers_retested": [
+      "bridge",
+      "base",
+      "admission"
+    ],
+    "project_interrupted_exit": null,
+    "project_interruption": "proot Errno 38",
+    "project_rerun": {
+      "project rc": "0",
+      "code_inputs": "0"
+    }
+  },
+  "android_api_36_standalone_3220": [
+    "PASS 3220 ART manager and native image descriptors, no service call",
+    "PASS production pictureRequest -> 3220 b2.d -> y1/x2/w1/w2 and byte roundtrip, scene=22 + synthetic image path, md5, instruction",
+    "PASS native b2 context presence and synthetic d2 roundtrip",
+    "PASS host e2 success/refusal reserialization -> current picture receipt reader",
+    "PASS production request -> 3220 l3.parseFrom -> one text item including both quote and instruction, byte roundtrip"
+  ],
+  "wechat_end_to_end": "pending",
+  "gradle_apk_r8": "not run",
+  "performance": "not measured"
+}

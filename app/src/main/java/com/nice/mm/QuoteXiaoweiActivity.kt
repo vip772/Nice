@@ -1,5 +1,6 @@
 package com.nice.mm
 
+import android.os.Binder
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -34,7 +35,10 @@ class QuoteXiaoweiActivity : ComponentActivity() {
     private var pendingDecodes = 0
     private var released = false
     private var failed = false
+    private val windowLifetime = Binder()
     private var closeSent = false
+    private var answerComplete = false
+    private var resultDrawn = false
     private var resumed = false
     private var contentDrawn = false
     private var presentationQueued = false
@@ -83,8 +87,11 @@ class QuoteXiaoweiActivity : ComponentActivity() {
             }
         })
         try {
-            remote?.send(P.CONNECT, identity().apply { putParcelable(P.REPLY, reply) })
-            main.postDelayed(timeout, 10_000)
+            remote?.send(P.CONNECT, identity().apply {
+                putParcelable(P.REPLY, reply)
+                putBinder(P.WINDOW, windowLifetime)
+            })
+            main.postDelayed(timeout, P.CONNECT_TIMEOUT_MS)
         } catch (_: RuntimeException) { fail("无法连接微信，请关闭后重试") }
     }
 
@@ -103,9 +110,12 @@ class QuoteXiaoweiActivity : ComponentActivity() {
             if (nextRevision < 0 || nextRevision < revision || status !in P.PREPARING..P.CLOSED || status < view.status ||
                 nextRevision == revision && status != view.status ||
                 status in P.SENDING..P.SENT && !view.sendAttempted) return
-            if (nextRevision == revision && (original == null || originalRequested) &&
+            val ended = data.getInt(P.ANSWER_COMPLETE, 0) == 1
+            if (ended == answerComplete && nextRevision == revision && (original == null || originalRequested) &&
                 (result == null || resultRequested || status != P.READY) && nextMessage == view.message &&
                 textSource == view.textSource && question == view.question && answer == view.answer) return
+            if (ended != answerComplete || nextRevision != revision || answer != view.answer) resultDrawn = false
+            answerComplete = ended
             revision = nextRevision
             if (status == P.PREPARING || status == P.PROCESSING) {
                 if (!operationWaitArmed) {
@@ -182,6 +192,12 @@ class QuoteXiaoweiActivity : ComponentActivity() {
     /** Draw callbacks only enqueue one receipt; the receipt runs after the drawing stack returned. */
     private fun drawn() {
         contentDrawn = true
+        if (resumed && (view.canSend || view.status == P.PROCESSING && answerComplete && view.answer.isNotBlank())) {
+            resultDrawn = true
+        }
+        queuePresentation()
+    }
+    private fun queuePresentation() {
         if (released || failed || !resumed || presented || presentationQueued) return
         presentationQueued = true
         if (!main.post {
@@ -229,9 +245,15 @@ class QuoteXiaoweiActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         resumed = true
-        if (session.check() && contentDrawn) drawn()
+        if (session.check() && contentDrawn) queuePresentation()
     }
-    override fun onStop() { resumed = false; presentation(false); super.onStop() }
+    override fun onStop() {
+        resumed = false
+        // Leaving an already displayed result ends this turn even if Android retains the task.
+        // A background request or an in-flight manual send still owns its callbacks and files.
+        if (!released && resultDrawn && !view.sendAttempted) finish() else presentation(false)
+        super.onStop()
+    }
     override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean =
         if (!released && session.check()) super.dispatchTouchEvent(event) else true
     @android.annotation.SuppressLint("RestrictedApi")

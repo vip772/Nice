@@ -69,7 +69,7 @@ public final class QuoteBridgeChecks {
         void start() { start(false); }
         void start(boolean text) {
             HostEnvironment.in("worker", () -> bridge.start("owned-operation",
-                    text ? new QuoteSourceMedia.Input(null, null, null, null, null, "quoted text", null)
+                    text ? new QuoteSourceMedia.Input(null, null, null, null, null, "quoted text")
                          : new QuoteSourceMedia.Input(original.getAbsolutePath(), "source-file", "source-key",
                             "0123456789abcdef0123456789abcdef", "1"), "make it blue",
                     new QuoteXiaoweiRuntime.Bridge.Listener() {

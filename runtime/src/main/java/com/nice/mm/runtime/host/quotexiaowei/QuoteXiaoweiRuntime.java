@@ -5,9 +5,12 @@ import android.content.Intent;
 import android.os.Binder;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.IBinder;
 import android.os.Looper;
 import android.os.ParcelFileDescriptor;
+import android.os.RemoteException;
 import android.os.ResultReceiver;
+import android.widget.Toast;
 import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.feature.FeatureInvocation;
 import com.nice.mm.core.feature.QuoteXiaoweiSettings;
@@ -22,7 +25,6 @@ import com.nice.mm.runtime.config.QuoteXiaoweiProtocol;
 import com.nice.mm.runtime.config.ReceiverTransport;
 import com.nice.mm.runtime.host.HostEnvironment;
 import com.nice.mm.runtime.host.monet.MonetUiTheme;
-import com.nice.mm.runtime.platform.SingleFeatureNotice;
 import java.io.File;
 import java.io.IOException;
 import java.util.Map;
@@ -60,7 +62,9 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
     private final Application application;
     private final BridgeFactory bridges;
     private final Sender sender;
-    private final SingleFeatureNotice notice;
+    private final IBinder.DeathRecipient pageDeath = this::retire;
+    private IBinder windowLifetime;
+    private volatile boolean answerComplete;
     private final AutoCloseable generation;
     private final KeyedCallbacks main;
     private final Binder session = new Binder();
@@ -95,7 +99,6 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
             public boolean enqueue(Runnable action, long delay) { return handler.postDelayed(action, delay); }
             public void remove(Runnable action) { handler.removeCallbacks(action); }
         }, MAIN, ID, 3, this::active, context::report);
-        notice = new SingleFeatureNotice(context, application, "引用问小薇暂不可用或已有操作，请先关闭当前弹窗后再试");
     }
 
     /** Profile and capability admission precede every native metadata lookup and hook. */
@@ -127,20 +130,37 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
         context.reportCleanup(failure);
     }
 
+    private void notice(String hint) {
+        main.post("notice", 0, () -> Toast.makeText(application, hint, Toast.LENGTH_SHORT).show());
+    }
+    private void busy() {
+        var current = operation;
+        if (current == null) return;
+        notice(switch (current.snapshot().state()) {
+            case SENDING -> "上一次图片仍在发送，请勿重复操作";
+            case READY, SENT, FAILED, CLOSED -> "请先关闭上一次的 Nice 结果弹窗";
+            default -> answerComplete ? "请先关闭上一次的 Nice 回答" : "小薇正在处理上一次引用，请稍候";
+        });
+    }
     private Object quote(FeatureInvocation call) throws Throwable {
         if (!(call.argument(0) instanceof String text) || !QuoteXiaoweiCommand.matches(text)) return call.proceed();
         // A recognized command never falls back into ChatFooter.g's ordinary full-text send.
         if (!active()) return true;
-        // A second command must not replace the first picture's source window.
-        if (operation != null) { notice.post(); return true; }
+        // Preserve the active turn and consume duplicates before the shared quote send.
+        if (operation != null) { busy(); return true; }
         String prompt = QuoteXiaoweiCommand.prompt(text, QuoteXiaoweiProtocol.MAX_PROMPT_CHARS);
+        if (prompt == null) { notice("请在 #小薇 后输入空格和有效指令，最多 2048 字"); return true; }
         QuoteXiaoweiOperation.Source source = null;
-        try { if (prompt != null) source = media.capture(call.receiver()); }
+        try { source = media.capture(call.receiver()); }
         catch (Exception | LinkageError failure) { report(failure); }
-        if (source == null || prompt == null) { notice.post(); return true; }
+        if (source == null) {
+            if (!media.currentIdentity()) retire();
+            else notice("请在当前聊天中重新引用他人发来的普通文字或图片");
+            return true;
+        }
         QuoteXiaoweiOperation next;
         synchronized (this) {
-            if (operation != null || !active()) { notice.post(); return true; }
+            if (operation != null || !active()) { busy(); return true; }
             next = new QuoteXiaoweiOperation(UUID.randomUUID().toString(), media.account(), source, prompt);
             operation = next;
         }
@@ -177,6 +197,9 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
                 extras.putBinder("com.nice.mm.HOST_SESSION", session);
                 intent.putExtras(extras);
                 MonetUiTheme.attach(intent);
+                if (!main.post("connect", QuoteXiaoweiProtocol.CONNECT_TIMEOUT_MS, () -> {
+                    if (operation == expected && page == null) retire();
+                })) { retire(); return; }
                 application.startActivity(intent);
             } catch (Exception | LinkageError failure) { report(failure); retire(); }
         })) { report(new RejectedExecutionException("Quote page queue unavailable")); retire(); }
@@ -230,6 +253,7 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
                     synchronized (QuoteXiaoweiRuntime.this) {
                         if (closed || operation != expected || expected.snapshot().state() != State.PROCESSING) return;
                         answer = value;
+                        answerComplete = ended;
                         message = ended ? "小薇已结束文字生成" : "已收到回答，后续内容会继续更新";
                     }
                     deliver(expected, false);
@@ -301,7 +325,15 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
             if (code == QuoteXiaoweiProtocol.CONNECT) {
                 Object receiver = data.getParcelable(QuoteXiaoweiProtocol.REPLY);
                 if (!(receiver instanceof ResultReceiver connected)) return;
-                synchronized (this) { page = connected; connection++; }
+                IBinder token = data.getBinder(QuoteXiaoweiProtocol.WINDOW);
+                synchronized (this) {
+                    if (closed || operation != expected || page != null) return;
+                    if (token != null) token.linkToDeath(pageDeath, 0);
+                    windowLifetime = token;
+                    page = connected;
+                    connection++;
+                }
+                main.cancel("connect");
                 if (!submit(() -> deliver(expected, true))) fail(expected, "会话暂忙，请关闭弹窗后重试");
             } else if (code == QuoteXiaoweiProtocol.PRESENTATION && page != null) {
                 presented = data.getInt(QuoteXiaoweiProtocol.VISIBLE, 0) == 1;
@@ -312,9 +344,9 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
                 message = "正在发送到原会话，请勿重复操作";
                 if (!submit(() -> send(expected))) fail(expected, "发送准备繁忙，请先检查原会话");
             }
-        } catch (RuntimeException failure) { report(failure); }
+        } catch (RemoteException deadPage) { retire(); }
+        catch (RuntimeException failure) { report(failure); }
     }
-
     private void send(QuoteXiaoweiOperation expected) {
         try {
             if (!current(expected)) return;
@@ -371,6 +403,7 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
         state.putInt(QuoteXiaoweiProtocol.TEXT_SOURCE, expected.source().text() ? 1 : 0);
         if (question != null) state.putString(QuoteXiaoweiProtocol.QUESTION, question);
         if (answer != null) state.putString(QuoteXiaoweiProtocol.ANSWER, answer);
+        if (answerComplete) state.putInt(QuoteXiaoweiProtocol.ANSWER_COMPLETE, 1);
         ParcelFileDescriptor source = null, output = null;
         try {
             if (includeMedia && current(expected)) {
@@ -425,9 +458,19 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
             message = "本次引用问小薇已关闭";
             deliver(expected, false);
         }
-        synchronized (this) { page = null; question = null; answer = null; }
+        IBinder token;
+        synchronized (this) {
+            token = windowLifetime;
+            windowLifetime = null;
+            page = null;
+            question = null;
+            answer = null;
+        }
+        if (token != null) {
+            try { token.unlinkToDeath(pageDeath, 0); }
+            catch (RuntimeException failure) { report(failure); }
+        }
         main.close();
-        notice.close();
         if (!ControlScheduler.isControlThread()) { requestCleanupIfRetired(); return; }
         cleanupRequested.set(false);
         // A native sender may still be reading the generated file after the page/feature closed.

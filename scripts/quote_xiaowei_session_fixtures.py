@@ -29,7 +29,31 @@ public e2 bk(android.content.Context activity,b2 config,eb6.a dismiss,eb6.a pres
  launches++;host=activity;Host.key=Host.text(Host.parse(config.value),2)+"_42";Host.action(0,1);return new e2();}}''',
         'com/tencent/wechat/aff/chatbot/e2.java': 'package com.tencent.wechat.aff.chatbot;public final class e2 {}',
         'com/tencent/wechat/aff/chatbot/b2.java': '''package com.tencent.wechat.aff.chatbot;public final class b2 {
- public byte[] value;public b2 d(byte[] raw){value=raw;return this;}}''',
+ public byte[] value;public d2 s;public final boolean[] v=new boolean[16];
+ public byte[] toByteArray(){if(!v[13]||s==null)throw new AssertionError("missing launch context");return value;}
+ public b2 d(byte[] raw){value=raw;return this;}}''',
+        'com/tencent/wechat/aff/chatbot/d2.java': 'package com.tencent.wechat.aff.chatbot;public final class d2 {}',
+        'h00/e.java': 'package h00;public final class e {public p a(){return new p();}}',
+        'h00/p.java': '''package h00;import com.tencent.wechat.aff.chatbot.d2;public final class p {
+public static final e D=new e();public d2 c(){return new d2();}}''',
+        'com/tencent/wechat/aff/chatbot/ZIDL_YYLZF5l5tK.java': r'''package com.tencent.wechat.aff.chatbot;
+import java.io.ByteArrayOutputStream;import java.util.Arrays;
+public final class ZIDL_YYLZF5l5tK {
+ public static String mode; public static int claims,submits,adoptions;public static Runnable afterClaim;
+ static byte[] receipt(boolean pending,String id,int revision,int error){
+  ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+  if(pending){bytes.write(8);bytes.write(1);}
+  bytes.write(pending?42:10);bytes.write(id.length());bytes.writeBytes(Host.bytes(id));
+  bytes.write(16);bytes.write(revision);if(!pending){bytes.write(32);bytes.write(error);}return bytes.toByteArray();}
+ static void validate(long handle,byte[] key){if(handle!=777||!Arrays.equals(key,Host.bytes(Host.key))||android.os.Looper.onMain)throw new AssertionError();}
+ public byte[] ZIDL_IB(long handle,byte[] key){validate(handle,key);claims++;afterClaim.run();
+  if(mode.equals("truncated"))return new byte[]{42,5,1};
+  return receipt(true,mode.equals("foreign")?"other":l2.sid,mode.equals("stale")?2:1,0);}
+ public void ZIDL_LB(long handle,byte[] key,byte[] sid){validate(handle,key);
+  if(!Arrays.equals(sid,Host.bytes(l2.sid)))throw new AssertionError();adoptions++;}
+ public byte[] ZIDL_KB(long handle,byte[] key,long rev,byte[] extra){validate(handle,key);
+  if(rev!=1||extra.length!=0||adoptions!=1)throw new AssertionError();submits++;
+  return receipt(false,"",1,mode.equals("refused")?26:0);}}''',
         'android/os/Looper.java': r'''package android.os;
 public final class Looper {private static final Looper MAIN=new Looper();public static boolean onMain;
 public static Looper getMainLooper(){return MAIN;}public static Looper myLooper(){return onMain?MAIN:null;}}''',
@@ -82,7 +106,9 @@ public Object proceedWith(Object value,Object[] values)throws Throwable{throw ne
 }''',
         'com/nice/mm/runtime/host/quotexiaowei/QuoteSourceMedia.java': r'''package com.nice.mm.runtime.host.quotexiaowei;
 final class QuoteSourceMedia {record Input(String localImage,String fileId,String aesKey,String md5,String fileType,
-String quotedText,java.lang.ref.WeakReference<android.view.View> origin){boolean text(){return quotedText!=null;}}}''',
+String quotedText){boolean text(){return quotedText!=null;}}
+static final class ImageFailure extends java.io.IOException {private static final long serialVersionUID=1L;
+ImageFailure(String hint){super(hint);}}}''',
         'com/tencent/wechat/zidl2/ZidlBaseCaller.java': r'''package com.tencent.wechat.zidl2;
 public class ZidlBaseCaller {public long nativeHandler;public String zidlIdentity="identity",zidlSvrIdentity="server";
 public void readyForLifeCycle(){}}''',
@@ -179,7 +205,16 @@ if(reason!=1)throw new AssertionError("cancel reason");cancels++;}
 public String g(long round){return sid;}}
 ''',
         'com/tencent/wechat/aff/chatbot/l2.java': r'''package com.tencent.wechat.aff.chatbot;
-public final class l2 {
+public final class l2 extends com.tencent.wechat.zidl2.ZidlBaseCaller {
+public final ZIDL_YYLZF5l5tK a=new ZIDL_YYLZF5l5tK();public l2(){nativeHandler=777;}
+public byte[] k(byte[] input){
+ if(android.os.Looper.onMain)throw new AssertionError("prepare on UI");
+ var fields=Host.parse(input);Host.business=Host.text(fields,2);Host.reuse=Host.text(fields,3);
+ Host.key=Host.business+"_42";String mode=ZIDL_YYLZF5l5tK.mode;
+ if(!mode.equals("missing"))sid="picture-1";
+ if(!mode.equals("late"))Host.action(0,1);
+ return ZIDL_YYLZF5l5tK.receipt(false,Host.key,1,0);}
+
 public static final l2 b=new l2();public static String sid="";public static int destroys,presented;
 public static java.util.function.BiConsumer<String,Long> onPresented=(key,revision)->{};
 public static Runnable onDestroy=()->{};
