@@ -58,7 +58,10 @@ final class QuoteXiaoweiStore implements DeferredCleanup {
     private long firstLocal;
     private String marker, lastAnswer;
     private long completedAnswer;
-    private boolean lastEnded;
+    private boolean lastEnded, picture;
+    // A 3220 edit can finish as Markdown inside the owned type-30 stream, without a type-1 row.
+    private static final java.util.regex.Pattern GENERATED = java.util.regex.Pattern.compile(
+            "(?:!\\[[^\\]\\r\\n]{0,128}\\]|\\[\\])\\((https?://wxapp\\.tc\\.qq\\.com/)");
 
     QuoteXiaoweiStore(FeatureContext context, ClassLoader loader, BooleanSupplier current, Listener listener) throws Exception {
         this.context = context;
@@ -112,6 +115,7 @@ final class QuoteXiaoweiStore implements DeferredCleanup {
             database = file;
             firstLocal = position;
             marker = token;
+            picture = token != null;
             query = queryId;
             trace = traceId;
             observeDirectory(directory);
@@ -208,6 +212,21 @@ final class QuoteXiaoweiStore implements DeferredCleanup {
             return true;
         }
     }
+    // Never fetch arbitrary links from an answer. Pass the unchanged URL to the native image service.
+    private static String generatedUrl(String text, int start, int end) {
+        if (end - start > 4096) return null;
+        String url = text.substring(start, end);
+        try {
+            java.net.URI uri = new java.net.URI(url);
+            if (uri.getRawFragment() != null || !uri.getRawPath().matches("/[0-9]+/[0-9]+/stodownload")
+                    || uri.getRawQuery() == null) return null;
+            String query = "&" + uri.getRawQuery() + "&";
+            int key = query.indexOf("&filekey=");
+            return query.contains("&is_aigc=1&") && key >= 0 && query.charAt(key + 9) != '&' ? url : null;
+        } catch (java.net.URISyntaxException invalid) {
+            return null;
+        }
+    }
     private void read() {
         HostEnvironment.requireWorker();
         synchronized (this) { dirty = false; if (closed || !context.isActive()) return; }
@@ -244,7 +263,19 @@ final class QuoteXiaoweiStore implements DeferredCleanup {
                 }
             } while (cursor.moveToNext());
             if (!current.getAsBoolean()) return;
-            if (text != null) {
+            if (picture && text != null && image == null) {
+                var match = GENERATED.matcher(text);
+                // A preceding non-generated illustration must not hide the edit. Wait for the closing delimiter.
+                while (match.find()) {
+                    int start = match.start(1), end = text.indexOf(')', start);
+                    if (end < 0) return;
+                    String url = generatedUrl(text, start, end);
+                    if (url == null) continue;
+                    image = new QuoteXiaoweiCards.Image(url, "", "", "2", query, textId);
+                    break;
+                }
+            }
+            if (text != null && (!picture || image == null)) {
                 boolean ended, publish;
                 synchronized (this) {
                     if (closed || !context.isActive()) return;

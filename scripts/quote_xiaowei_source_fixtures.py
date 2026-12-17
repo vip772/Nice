@@ -48,8 +48,40 @@ public f9 O3(String talker,long sequence){throw new AssertionError("8080 O3 is s
         'com/tencent/mm/pluginsdk/ui/chat/ChatFooter.java': '''package com.tencent.mm.pluginsdk.ui.chat;public class ChatFooter {
 public android.view.View N=new android.view.View();public f5 A3=()->"fixed@chatroom";
 public boolean Q0(String text,Integer flags,java.util.HashMap<?,?> source){return true;}}''',
+        'g61/a0.java': '''package g61;public class a0 {
+public long a,b,o,q;public String e;public boolean ready;public boolean l(){return ready;}}''',
+        'jv5/e0.java': 'package jv5;public enum e0 {g}',
+        'ep3/u0.java': 'package ep3;public interface u0 extends fi5.m {}',
+        'mc0/b.java': '''package mc0;public class b implements ep3.u0 {
+public String Mj(com.tencent.mm.storage.f9 row,jv5.e0 kind,String name,String a,String b){
+ if(row!=com.tencent.mm.storage.g9.row||kind!=jv5.e0.g||!a.isEmpty()||!b.isEmpty())throw new AssertionError();
+ return name;}}''',
+        'com/tencent/mm/plugin/msg/MsgIdTalker.java': '''package com.tencent.mm.plugin.msg;
+public record MsgIdTalker(long id,String talker){}''',
+        'com/tencent/mm/modelbase/n1.java': 'package com.tencent.mm.modelbase;public class n1 {}',
+        'ma0/y.java': 'package ma0;public interface y extends fi5.m {}',
+        'ma0/x.java': 'package ma0;public interface x {}',
+        'la0/e.java': 'package la0;public class e implements ma0.y {public ma0.x Hj(){return g61.j.queue;}}',
+        'ma0/w.java': '''package ma0;public interface w {
+ void d(long i,long m,String t,int k,int scene,Object tag,int a,int b,String msg,com.tencent.mm.modelbase.n1 task);
+ void l(long i,long m,String t,int k,int scene,Object tag);
+ void o(long i,long m,String t,int k,int scene,Object tag,int a,int b,com.tencent.mm.modelbase.n1 task);}''',
+        'g61/j.java': '''package g61;import com.tencent.mm.plugin.msg.MsgIdTalker;
+public class j implements ma0.x {
+ public static final j queue=new j();public int code,mode,adds,removes;public long id;
+ public MsgIdTalker source;public Object tag;public ma0.w listener;
+ public int b(long i,MsgIdTalker s,int k,Object token,int scene,ma0.w w,int delay,boolean urgent){
+  if(s.id()!=10||!s.talker().equals("fixed@chatroom")||i!=71||urgent||delay!=0)throw new AssertionError();
+  id=i;source=s;mode=k;tag=token;listener=w;adds++;return code;}
+ public boolean g(long i,MsgIdTalker s,int k,ma0.w w){
+  if(w!=listener||i!=id||s!=source||k!=mode)throw new AssertionError("removed another listener");
+  removes++;return true;}
+ public void done(int error){listener.d(id,source.id(),source.talker(),mode,0,tag,0,error,null,null);}}''',
         'g61/a1.java': '''package g61;public class a1 {public static boolean available=true;public static k0 Hj(){return available?new k0():null;}}''',
         'g61/k0.java': '''package g61;public class k0 {public static String path;public static Runnable read=()->{};
+public static a0 normal=new a0(),hd;
+public a0 K3(String talker,long server){if(server!=20||!talker.equals("fixed@chatroom"))throw new AssertionError();return normal;}
+public a0 u3(Long id){if(id!=normal.q)throw new AssertionError();return hd;}
 public String M2(com.tencent.mm.storage.f9 row){read.run();return path;}}''',
         'com/tencent/mm/vfs/z6.java': '''package com.tencent.mm.vfs;public class z6 {
 public static byte[] logical;public static long bytes;public static int opens;public static boolean missing;
@@ -58,6 +90,7 @@ public static java.io.InputStream E(String path)throws Exception {
 com.nice.mm.runtime.host.HostEnvironment.requireWorker();opens++;onOpen.run();
 if(missing)throw new java.io.FileNotFoundException();
 return logical==null?new java.io.FileInputStream(path):new java.io.ByteArrayInputStream(logical);}
+public static boolean j(String path){return new java.io.File(path).isFile();}
 public static long k(String path){return bytes!=0?bytes:new java.io.File(path).length();}}''',
         'com/tencent/mm/graphics/e.java': '''package com.tencent.mm.graphics;public class e {
 public static int width=640;public static Runnable onBounds=()->{};
@@ -66,7 +99,9 @@ public static android.graphics.Bitmap d(String path,android.graphics.BitmapFacto
  o.outWidth=width;o.outHeight=480;onBounds.run();return null;}}''',
         'fi5/m.java': 'package fi5;public interface m {}',
         'fi5/n0.java': '''package fi5;public class n0 {
-public static m c(Class<?> key){if(key!=u72.v.class)throw new AssertionError("service key");return new r72.z();}}''',
+public static m c(Class<?> key){
+if(key==ma0.y.class)return new la0.e();if(key==ep3.u0.class)return new mc0.b();
+if(key!=u72.v.class)throw new AssertionError("service key");return new r72.z();}}''',
         'u72/v.java': 'package u72;public interface v extends fi5.m {}',
         'r72/z.java': '''package r72;public class z implements u72.v {
 public static int calls,code;public static byte[] output={'I','M','G',9};public static Runnable during=()->{};

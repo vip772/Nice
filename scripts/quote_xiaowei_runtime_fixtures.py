@@ -100,18 +100,35 @@ final class QuoteSourceMedia {
 static final class ImageFailure extends java.io.IOException {
  private static final long serialVersionUID=1L;final String hint;
  ImageFailure(String hint){super("private diagnostic");this.hint=hint;}}
-record Input(String localImage,String fileId,String aesKey,String md5,String fileType,String quotedText){
+record Input(String localImage,String fileId,String aesKey,String md5,String fileType,String quotedText,Original download){
+Input(String path,String id,String key,String md5,String type,String text){this(path,id,key,md5,type,text,null);}
 boolean text(){return quotedText!=null;}
 Input(String localImage,String fileId,String aesKey,String md5){this(localImage,fileId,aesKey,md5,"1",null);}}
+static Original pending;
+static final class Original {
+ java.util.function.Consumer<Boolean> callback; boolean attached,immediate,failDetach; int starts,removals,reads;
+ void start(java.util.function.Consumer<Boolean> cb){
+  if(!android.os.Looper.onMain)throw new AssertionError("off-main gallery start");
+  starts++;attached=true;callback=cb;if(immediate)finish(true);}
+ void finish(boolean success){attached=false;callback.accept(success);}
+ boolean attached(){return attached;}
+ void detach()throws java.io.IOException{
+  if(!android.os.Looper.onMain)throw new AssertionError("off-main gallery detach");
+  removals++;if(failDetach)throw new java.io.IOException();attached=false;}
+}
 public static boolean current=true,eligible=true,failPrepare,textSource;public final java.lang.reflect.Method quote;
 QuoteSourceMedia(com.nice.mm.core.feature.FeatureContext c,android.app.Application a,
 com.nice.mm.core.lifecycle.DeferredCleanup o)throws Exception{quote=String.class.getMethod("toString");}
 String account(){return "account-a";}boolean currentIdentity(){return current;}
 void requireCurrent(){if(!current)throw new IllegalStateException();}
 com.nice.mm.core.xiaowei.QuoteXiaoweiOperation.Source capture(Object o){return eligible?new com.nice.mm.core.xiaowei.QuoteXiaoweiOperation.Source("fixed@chatroom",10,20,textSource):null;}
-Input prepare(com.nice.mm.core.xiaowei.QuoteXiaoweiOperation.Source s,java.io.File f,java.util.function.BooleanSupplier g)throws Exception{
+Input prepare(com.nice.mm.core.xiaowei.QuoteXiaoweiOperation.Source s,java.io.File f,java.util.function.BooleanSupplier g,Original completed)throws Exception{
 com.nice.mm.runtime.host.HostEnvironment.requireWorker();if(failPrepare)throw new ImageFailure("无法识别图片格式");
 if(s.text()){if(f!=null)throw new AssertionError("unexpected picture file");return new Input(null,null,null,null,null,"original sentence");}
+if(pending!=null){
+ if(completed==null)return new Input(f.getAbsolutePath(),"id","key","md5","1",null,pending);
+ if(completed!=pending||f.length()!=0||!g.getAsBoolean())throw new AssertionError("wrong gallery resume");
+ completed.reads++;}
 java.nio.file.Files.write(f.toPath(),new byte[]{1,2,3});return new Input(f.getAbsolutePath(),"file-id","aes-key","0123456789abcdef0123456789abcdef");}
 static void validate(java.io.File f){com.nice.mm.runtime.host.HostEnvironment.requireWorker();if(!f.isFile())throw new IllegalStateException();}}''',
     })

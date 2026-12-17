@@ -149,9 +149,64 @@ public final class QuoteRuntimeChecks {
         }
     }
 
+    private static void galleryDownloads() throws Throwable {
+        for (String stage : List.of("success", "immediate", "failed", "beforeStart", "close", "retryDetach", "account")) {
+            var context = new FeatureContext(); var app = new Application(); var bridge = new Bridge(); var sender = new Sender();
+            var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender);
+            runtime.install();
+            var request = QuoteSourceMedia.pending = new QuoteSourceMedia.Original();
+            request.immediate = stage.equals("immediate");
+            context.interceptor.invoke(new Call("#小薇 改色")); Handler.drain(); context.flush();
+            String id = app.launched.extras.getString(QuoteXiaoweiProtocol.OPERATION);
+            ResultReceiver commands = (ResultReceiver) app.launched.extras.getParcelable(QuoteXiaoweiProtocol.EXTRA);
+            Page page = new Page(); Bundle connect = request(id); connect.putParcelable(QuoteXiaoweiProtocol.REPLY, page);
+            commands.send(QuoteXiaoweiProtocol.CONNECT, connect);
+            check(bridge.starts == 0 && request.starts == 0, "Worker never touches the gallery queue or starts upload first");
+            if (stage.equals("beforeStart")) {
+                commands.send(QuoteXiaoweiProtocol.CLOSE, request(id)); controlClose(runtime);
+                check(!runtime.cleanupComplete(), "Posted start remains charged until it exits");
+            }
+            Handler.drain(); context.flush();
+            if (stage.equals("beforeStart")) {
+                check(request.starts == 0 && bridge.starts == 0, "A retired registration cannot start");
+            } else {
+                check(request.starts == 1, "Single gallery registration");
+                if (!request.immediate) check(page.source == 0 && page.last().getString(QuoteXiaoweiProtocol.MESSAGE)
+                        .contains("自动下载原图"), "Panel reports gallery download without exposing an empty file");
+                if (stage.equals("success")) request.finish(true);
+                if (stage.equals("failed")) request.finish(false);
+                if (stage.equals("account")) { QuoteSourceMedia.current = false; request.finish(true); }
+                context.flush();
+                boolean success = request.immediate || stage.equals("success");
+                check(bridge.starts == (success ? 1 : 0) && request.reads == bridge.starts, "Only successful current completion re-reads once");
+                if (success) check(page.source == 1 && new File(bridge.input.localImage()).length() == 3, "Preview and upload share the prepared file");
+                if (stage.equals("failed")) check(page.last().getInt(QuoteXiaoweiProtocol.STATUS, -1) == QuoteXiaoweiProtocol.FAILED,
+                        "A rejected download reports failure without upload");
+                commands.send(QuoteXiaoweiProtocol.CLOSE, request(id));
+                if (request.attached()) {
+                    request.failDetach = stage.equals("retryDetach");
+                    controlClose(runtime); controlClose(runtime);
+                    check(!runtime.cleanupComplete(), "Retain generation until gallery detaches");
+                    Handler.drain();
+                    if (request.failDetach) {
+                        check(!runtime.cleanupComplete() && request.attached(), "Detach failure stays charged");
+                        request.failDetach = false; controlClose(runtime); Handler.drain();
+                    }
+                    check(!request.attached() && request.removals == (stage.equals("retryDetach") ? 2 : 1), "One detach at a time");
+                    request.finish(true); context.flush();
+                    check(bridge.starts == 0 && request.reads == 0, "Late gallery success is inert");
+                }
+            }
+            controlClose(runtime);
+            check(runtime.cleanupComplete() && sender.sends == 0, "Closing always releases gallery ownership without sending");
+            QuoteSourceMedia.pending = null; QuoteSourceMedia.current = true;
+        }
+    }
+
     public static void main(String[] args) throws Throwable {
         Application.root = new File(args[0]); check(Application.root.mkdirs(), "Fixture media directory");
         imageFailures();
+        galleryDownloads();
         for (int cycle = 0; cycle < 20; cycle++) {
             var context = new FeatureContext(); var app = new Application(); var bridge = new Bridge(); var sender = new Sender();
             var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender); runtime.install();
@@ -223,7 +278,9 @@ public final class QuoteRuntimeChecks {
             check(!bridge.shown, "A stopped window hides the presentation without starting or sending work");
             File output = new File(Application.root, "result-" + cycle + ".image");
             java.nio.file.Files.write(output.toPath(), new byte[]{4,5,6,7});
+            bridge.listener.text("early fragment", false); context.flush();
             bridge.listener.result(output.getAbsolutePath()); context.flush();
+            check("".equals(page.last().getString(QuoteXiaoweiProtocol.ANSWER)), "Ready image clears previously streamed prose");
             Bundle ready = page.last(); int revision = ready.getInt(QuoteXiaoweiProtocol.REVISION, -1);
             check(page.source == 1 && page.result == 1 && ready.getInt(QuoteXiaoweiProtocol.STATUS, -1) == QuoteXiaoweiProtocol.READY,
                     "The same connection receives each PFD once");

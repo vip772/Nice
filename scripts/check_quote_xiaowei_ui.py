@@ -33,6 +33,7 @@ assert all(x not in activity + comparison + loader for x in ('rememberSaveable',
 assert 'clipRect(right = x) { fitted(before) }' in comparison and 'fitted(after)' in comparison
 assert '向左拖看改后，向右拖看改前' in comparison and 'setProgress' in comparison
 assert 'Text(state.message,' in comparison
+assert 'if (!state.textSource || state.result != null) Button(onClick = onSend, enabled = state.canSend' in comparison
 assert 'DisposableEffect(original, result)' in comparison and 'original.retain()' in comparison
 assert 'SelectionContainer { Text(state.answer' in comparison and 'state.original != null && state.result != null' in comparison
 assert 'inSampleSize = sample' in loader and 'ArrayBlockingQueue(1)' in loader
@@ -246,7 +247,9 @@ internal object QuoteUiChecks {
   val original=image();host.state(P.PROCESSING,original=original);Handler.runOne();workerExit();Render.render()
   check(Render.state.original!=null&&!Render.state.canSend);val stale=image();host.state(P.READY,result=stale,revision=0);check(stale.closed)
   val foreign=image();host.state(P.READY,result=foreign,op="other");check(foreign.closed)
-  val result=image();host.state(P.READY,result=result);Render.render();check(!Render.state.canSend)
+  host.state(P.PROCESSING,answer="early text");Render.render();check(!Render.state.canSend)
+  val result=image();host.state(P.READY,result=result,answer="");Render.render()
+  check(!Render.state.canSend&&Render.state.answer.isEmpty())
   Handler.runOne();workerExit();Render.render();check(Render.state.canSend&&host.commands==listOf(P.CONNECT))
   val before=Render.state.original!!.bitmap;val after=Render.state.result!!.bitmap
   Render.send();Render.send();Render.render();check(host.commands.count{it==P.SEND}==1&&!Render.state.canSend)

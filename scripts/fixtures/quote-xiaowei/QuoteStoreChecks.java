@@ -19,8 +19,13 @@ public final class QuoteStoreChecks {
     }
     private static byte[] number(int field, int value) { return new byte[]{(byte) (field << 3), (byte) value}; }
     private static byte[] message(int field, byte[] bytes) {
-        if (bytes.length >= 128) throw new AssertionError();
-        return combine(new byte[]{(byte) (field << 3 | 2), (byte) bytes.length}, bytes);
+        var out = new ByteArrayOutputStream();
+        for (int v : new int[]{field << 3 | 2, bytes.length}) {
+            while (v >= 128) { out.write(v | 128); v >>>= 7; }
+            out.write(v);
+        }
+        out.writeBytes(bytes);
+        return out.toByteArray();
     }
     private static byte[] card(int query) {
         byte[] image = message(1, "https://image.invalid/result".getBytes(StandardCharsets.UTF_8));
@@ -29,17 +34,18 @@ public final class QuoteStoreChecks {
     }
     private static byte[] stream(int query, int answer, String text) {
         byte[] item = message(2, text.getBytes(StandardCharsets.UTF_8));
-        return message(1, combine(number(1, 30), new byte[]{(byte) 130, 1, (byte) item.length}, item,
+        return message(1, combine(number(1, 30), message(16, item),
                 message(12, combine(number(5, query), number(6, answer)))));
     }
     private static final class Events implements QuoteXiaoweiStore.Listener {
         int images, errors, exits, bindings, completions;
+        QuoteXiaoweiCards.Image received;
         final java.util.List<String> answers = new java.util.ArrayList<>();
         public void text(String value, boolean ended) { answers.add(value); if (ended) completions++; }
         public void bound() { bindings++; }
         QuoteXiaoweiStore owner;
         public void image(QuoteXiaoweiCards.Image image) {
-            check(image.queryId() == 7 && image.answerId() == 9 && !owner.cleanupComplete()); images++;
+            check(image.queryId() == 7 && image.answerId() == 9 && !owner.cleanupComplete()); received = image; images++;
         }
         public void error(Throwable failure) { errors++; }
         public void exited() { exits++; }
@@ -171,6 +177,50 @@ public final class QuoteStoreChecks {
             check(new File(folder, "chatbot_message.sqlite3").createNewFile());
             FileObserver.last.onEvent(FileObserver.CREATE, "ChatBot"); context.flush();
             check(FileObserver.watching == 1 && events.answers.equals(java.util.List.of("full text")));
+            store.close(); check(store.cleanupComplete());
+        }
+        for (String scheme : java.util.List.of("http", "https")) {
+            var context = new FeatureContext(); var events = new Events();
+            var store = new QuoteXiaoweiStore(context, QuoteStoreChecks.class.getClassLoader(), () -> true, events);
+            String url = scheme + "://wxapp.tc.qq.com/285/20304/stodownload?m=&filekey=" + "a".repeat(180)
+                    + "&storeid=synthetic&is_aigc=1&task_id=example_1";
+            String markdown = "已完成。![](" + url + ")";
+            SQLiteDatabase.uplinks = 1; events.owner = store; SQLiteDatabase.data = stream(7, 8, markdown);
+            store.watchPicture("marker"); context.flush();
+            check(events.images == 0 && events.answers.isEmpty());
+            SQLiteDatabase.data = stream(7, 9, "已完成。![](" + url); event(); context.flush();
+            check(events.images == 0 && events.answers.isEmpty() && FileObserver.watching == 1);
+            SQLiteDatabase.data = stream(7, 9, markdown); event(); context.flush();
+            check(events.images == 1 && events.answers.isEmpty() && events.errors == 0);
+            check(events.received.url().equals(url) && events.received.fileId().isEmpty()
+                    && events.received.aesKey().isEmpty() && events.received.fileType().equals("2"));
+            check(store.cleanupComplete() && FileObserver.watching == 0);
+            var other = new Events();
+            var textStore = open(context, other, new boolean[]{true}); context.flush();
+            check(other.images == 0); textStore.close(); check(textStore.cleanupComplete());
+        }
+        {
+            var context = new FeatureContext(); var events = new Events();
+            var store = new QuoteXiaoweiStore(context, QuoteStoreChecks.class.getClassLoader(), () -> true, events);
+            SQLiteDatabase.uplinks = 1; events.owner = store; SQLiteDatabase.data = null;
+            store.watchPicture("marker"); context.flush();
+            for (String link : java.util.List.of("https://wxapp.tc.qq.com.invalid/1/2/stodownload?filekey=a&is_aigc=1",
+                    "https://wxapp.tc.qq.com@other.invalid/1/2/stodownload?filekey=a&is_aigc=1",
+                    "https://wxapp.tc.qq.com/1/2/notdownload?filekey=a&is_aigc=1",
+                    "https://wxapp.tc.qq.com/1/2/stodownload?is_aigc=1",
+                    "https://wxapp.tc.qq.com/1/2/stodownload?filekey=a&is_aigc=0",
+                    "https://wxapp.tc.qq.com/1/2/stodownload?filekey=&is_aigc=1",
+                    "https://wxapp.tc.qq.com/1/2/stodownload?filekey=" + "a".repeat(4096) + "&is_aigc=1")) {
+                SQLiteDatabase.data = stream(7, 9, "![](" + link + ")"); event(); context.flush();
+                check(events.images == 0 && events.errors == 0);
+            }
+            SQLiteDatabase.data = stream(7, 9, "普通分析"); event(); context.flush();
+            check(events.answers.contains("普通分析"));
+            int count = events.answers.size();
+            String resultUrl = "https://wxapp.tc.qq.com/1/2/stodownload?filekey=synthetic&is_aigc=1";
+            SQLiteDatabase.data = stream(7, 9, "![](https://wxapp.tc.qq.com/1/2/stodownload?filekey=other)"
+                    + "已完成。![改后图片](" + resultUrl + ")"); event(); context.flush();
+            check(events.images == 1 && events.received.url().equals(resultUrl) && events.answers.size() == count);
             store.close(); check(store.cleanupComplete());
         }
         check(FileObserver.watching == 0 && SQLiteDatabase.opens == SQLiteDatabase.closes);

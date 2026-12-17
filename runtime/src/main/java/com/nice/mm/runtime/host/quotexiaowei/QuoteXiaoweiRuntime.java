@@ -67,6 +67,9 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
     private volatile boolean answerComplete;
     private final AutoCloseable generation;
     private final KeyedCallbacks main;
+    private final Handler handler;
+    private volatile QuoteSourceMedia.Original downloading;
+    private boolean originalPostPending;
     private final Binder session = new Binder();
     private QuoteSourceMedia media;
     private volatile QuoteXiaoweiOperation operation;
@@ -94,7 +97,7 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
         this.bridges = bridges;
         this.sender = sender;
         generation = GENERATIONS.reserve(ID, 1);
-        Handler handler = new Handler(Looper.getMainLooper());
+        handler = new Handler(Looper.getMainLooper());
         main = new KeyedCallbacks(new KeyedCallbacks.Dispatcher() {
             public boolean enqueue(Runnable action, long delay) { return handler.postDelayed(action, delay); }
             public void remove(Runnable action) { handler.removeCallbacks(action); }
@@ -180,7 +183,7 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
             return true;
         }
         show(next);
-        if (!submit(() -> prepare(next))) fail(next, "引用内容准备繁忙，请关闭弹窗后重试");
+        if (!submit(() -> prepare(next, null))) fail(next, "引用内容准备繁忙，请关闭弹窗后重试");
         return true;
     }
 
@@ -205,17 +208,26 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
         })) { report(new RejectedExecutionException("Quote page queue unavailable")); retire(); }
     }
 
-    private void prepare(QuoteXiaoweiOperation expected) {
+    private void prepare(QuoteXiaoweiOperation expected, QuoteSourceMedia.Original completed) {
         try {
-            if (!current(expected)) return;
+            if (!current(expected) || expected.snapshot().state() != State.PREPARING) return;
             media.requireCurrent();
-            if (!expected.source().text()) {
+            if (!expected.source().text() && completed == null) {
                 disk = DISK.reserve(ID, QuoteXiaoweiProtocol.MAX_IMAGE_BYTES);
                 File folder = new File(application.getCacheDir(), "Nice_quote_xiaowei");
                 if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("Quote cache unavailable");
                 original = File.createTempFile("quote_", ".image", folder);
             }
-            QuoteSourceMedia.Input input = media.prepare(expected.source(), original, () -> current(expected));
+            QuoteSourceMedia.Input input = media.prepare(expected.source(), original,
+                    () -> current(expected) && expected.snapshot().state() == State.PREPARING, completed);
+            if (input.download() != null) {
+                if (!current(expected) || expected.snapshot().state() != State.PREPARING) return;
+                downloading = input.download();
+                message = "正在通过微信自动下载原图…";
+                deliver(expected, false);
+                if (!postOriginal(input.download(), expected)) fail(expected, "微信图片下载队列暂不可用，请稍后重试");
+                return;
+            }
             if (input.text()) question = input.quotedText();
             else originalBytes = original.length();
             if (!current(expected)) return;
@@ -277,6 +289,44 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
         }
     }
 
+    // The gallery queue is main-thread owned. At most one registration or detach can be pending.
+    // Both share the existing four permits with open/connect/notice and keep cleanup charged.
+    private boolean postOriginal(QuoteSourceMedia.Original request, QuoteXiaoweiOperation expected) {
+        AutoCloseable permit;
+        try { permit = MAIN.reserve(ID, 1); }
+        catch (RejectedExecutionException full) { report(full); return false; }
+        // The gallery may report completion inside add(). Leave the worker slot available for re-read.
+        synchronized (this) { originalPostPending = true; }
+        try {
+            if (handler.post(() -> {
+                try {
+                    if (expected == null) request.detach();
+                    else if (current(expected) && expected.snapshot().state() == State.PREPARING) request.start(success -> {
+                        if (!current(expected) || expected.snapshot().state() != State.PREPARING) {
+                            requestCleanupIfRetired();
+                            return;
+                        }
+                        if (!success) fail(expected, "微信未能下载原图，请检查网络或图片是否过期");
+                        else if (!submit(() -> prepare(expected, request)))
+                            fail(expected, "原图读取队列暂忙，请稍后重试");
+                    });
+                } catch (Exception | LinkageError failure) {
+                    report(failure);
+                    if (expected != null) fail(expected, "无法启动微信原图下载，请稍后重试");
+                } finally {
+                    originalPostExited(permit);
+                    if (expected != null || !request.attached()) requestCleanupIfRetired();
+                }
+            })) return true;
+        } catch (RuntimeException failure) { report(failure); }
+        originalPostExited(permit);
+        return false;
+    }
+    private void originalPostExited(AutoCloseable permit) {
+        try { permit.close(); } catch (Exception failure) { report(failure); }
+        synchronized (this) { originalPostPending = false; }
+    }
+
     private void publishProgress(QuoteXiaoweiOperation expected, String text) {
         if (text == null || text.isBlank() || text.length() > QuoteXiaoweiProtocol.MAX_MESSAGE_CHARS
                 || !current(expected) || expected.snapshot().state() != State.PROCESSING) return;
@@ -301,6 +351,11 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
             QuoteSourceMedia.validate(image);
             synchronized (this) {
                 if (!current(expected) || expected.snapshot().state() != State.PROCESSING) return;
+                // The first streamed fragment may precede the image marker. Explicitly clear it on the page.
+                if (!expected.source().text()) {
+                    answer = "";
+                    answerComplete = false;
+                }
                 result = image;
                 resultBytes = image.length();
                 if (!expected.ready()) return;
@@ -495,8 +550,14 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
 
     private void completeCleanup() {
         synchronized (this) {
-            if (!closed || cleaned || workers != 0) return;
+            if (!closed || cleaned || workers != 0 || originalPostPending) return;
         }
+        QuoteSourceMedia.Original request = downloading;
+        if (request != null && request.attached()) {
+            if (!postOriginal(request, null)) report(new RejectedExecutionException("Quote image detach unavailable"));
+            return;
+        }
+        downloading = null;
         closeBridgeIfUnused();
         Bridge current = bridge;
         if (!sender.cleanupComplete() || current != null && !current.cleanupComplete()) return;

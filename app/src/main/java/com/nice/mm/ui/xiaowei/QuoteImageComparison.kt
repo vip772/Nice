@@ -113,7 +113,7 @@ internal fun QuoteXiaoweiWindow(state: QuoteXiaoweiUiState, onSend: () -> Unit, 
                             color = if (state.status == P.FAILED) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                if (state.result != null || (!state.textSource && state.answer.isBlank())) Button(onClick = onSend, enabled = state.canSend,
+                if (!state.textSource || state.result != null) Button(onClick = onSend, enabled = state.canSend,
                     modifier = Modifier.fillMaxWidth().padding(20.dp).heightIn(min = 48.dp)) {
                     Text(if (state.sendAttempted && state.status != P.FAILED) "已请求发送" else "发送")
                 }

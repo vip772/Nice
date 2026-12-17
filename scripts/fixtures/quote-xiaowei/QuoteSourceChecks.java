@@ -23,6 +23,67 @@ public final class QuoteSourceChecks {
             check(expected.hint.contains(hint), "Wrong failure hint: " + expected.hint);
         }
     }
+    private static void gallery(QuoteSourceMedia media, com.nice.mm.core.xiaowei.QuoteXiaoweiOperation.Source source,
+                                File original, File destination) throws Exception {
+        var normal = g61.k0.normal;
+        normal.a = 71; normal.q = 72; normal.o = 10; normal.b = 20;
+        var hd = g61.k0.hd = new g61.a0();
+        hd.a = 72; hd.e = original.getAbsolutePath();
+        var queue = g61.j.queue;
+        var results = new java.util.ArrayList<Boolean>();
+        g61.k0.path = original.getAbsolutePath();
+        var request = media.prepare(source, destination, () -> true).download();
+        check(request != null && destination.length() == 0, "Incomplete HD record wins over a cached compressed copy");
+        request.start(results::add);
+        check(queue.mode == 1 && queue.adds == 1 && request.attached(), "Gallery takes the NORMAL record ID with HD mode");
+        queue.listener.o(71, 10, source.talker(), 1, 0, request, 1, 2, null);
+        queue.listener.d(71, 10, source.talker(), 1, 0, new Object(), 0, 0, null, null);
+        queue.listener.d(72, 10, source.talker(), 1, 0, request, 0, 0, null, null);
+        queue.listener.l(71, 11, source.talker(), 1, 0, request);
+        queue.listener.l(71, 10, "other", 1, 0, request);
+        queue.listener.l(71, 10, source.talker(), 0, 0, request);
+        check(results.isEmpty() && request.attached(), "Ignore progress and foreign callbacks");
+        queue.done(0); queue.done(0);
+        check(results.equals(java.util.List.of(true)) && !request.attached(), "Only one owned completion");
+        imageFailure(() -> media.prepare(source, destination, () -> true, request), "完整原图");
+        hd.ready = true; normal.o++;
+        imageFailure(() -> media.prepare(source, destination, () -> true, request), "记录不匹配");
+        normal.o--; normal.b++;
+        imageFailure(() -> media.prepare(source, destination, () -> true, request), "记录不匹配");
+        normal.b--; normal.a++;
+        imageFailure(() -> media.prepare(source, destination, () -> true, request), "已变化");
+        normal.a--; normal.q++;
+        imageFailure(() -> media.prepare(source, destination, () -> true, request), "已变化");
+        normal.q--; String digest = y95.a.md5; y95.a.md5 = "a".repeat(32);
+        imageFailure(() -> media.prepare(source, destination, () -> true, request), "已变化");
+        y95.a.md5 = digest; com.tencent.mm.storage.g9.row.F = 4;
+        reject(() -> media.prepare(source, destination, () -> true, request), "Recall during download");
+        com.tencent.mm.storage.g9.row.F = 0;
+        g61.k0.path = null;
+        check(media.prepare(source, destination, () -> true, request).download() == null
+                && Files.mismatch(original.toPath(), destination.toPath()) == -1, "Re-read HD even if M2 cannot read the normal record");
+        check(media.prepare(source, destination, () -> true).download() == null && queue.adds == 1, "Cached HD skips registration");
+        Files.delete(destination.toPath()); normal.q = 0;
+        for (int code : new int[]{-1, -2, -3, -4}) {
+            results.clear(); queue.code = code;
+            var direct = media.prepare(source, destination, () -> true).download();
+            direct.start(results::add);
+            check(queue.mode == 0 && !direct.attached() && results.equals(java.util.List.of(code == -2)),
+                    "Unlinked original uses the primary record, only completed tasks permit a re-read");
+        }
+        queue.code = 0; results.clear();
+        var cancel = media.prepare(source, destination, () -> true).download();
+        cancel.start(results::add); queue.listener.l(71, 10, source.talker(), 0, 0, cancel);
+        check(results.equals(java.util.List.of(false)), "Native cancellation is terminal");
+        var error = media.prepare(source, destination, () -> true).download();
+        error.start(results::add); queue.done(-1);
+        check(results.equals(java.util.List.of(false, false)), "Native error code is terminal");
+        var closing = media.prepare(source, destination, () -> true).download();
+        closing.start(results::add); closing.detach(); closing.detach(); queue.done(0);
+        check(!closing.attached() && queue.removes == 1 && results.size() == 2, "Only own listener removed and late success ignored");
+        g61.k0.normal = new g61.a0(); g61.k0.hd = null;
+    }
+
     public static void main(String[] args) throws Exception {
         File folder = new File(args[0]); check(folder.mkdirs(), "Source fixture folder");
         File nativeImage = new File(folder, "native.image");
@@ -155,6 +216,7 @@ public final class QuoteSourceChecks {
         reject(() -> media.prepare(source, remote, () -> true), "Media storage loss during lookup cannot become a cache miss");
         zp0.j1.mediaReady = true;
         g61.k0.read = () -> {};
+        gallery(media, source, nativeImage, new File(folder, "gallery.image"));
         y95.a.key = "";
         reject(() -> media.prepare(source, remote, () -> true), "Remote fallback must still validate native descriptor");
         y95.a.key = "aes-key";
