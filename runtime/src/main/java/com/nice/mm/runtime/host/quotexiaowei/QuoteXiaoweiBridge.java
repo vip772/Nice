@@ -113,6 +113,15 @@ final class QuoteXiaoweiBridge implements QuoteXiaoweiRuntime.Bridge {
         else changed();
     }
 
+    private void progress(String message) {
+        Listener target;
+        synchronized (this) {
+            if (!available() || listener == null) return;
+            target = listener;
+        }
+        target.progress(message);
+    }
+
     /** A callback never performs file work, opens the database, waits, or starts another native call. */
     private void changed() {
         boolean cleanup;
@@ -166,12 +175,15 @@ final class QuoteXiaoweiBridge implements QuoteXiaoweiRuntime.Bridge {
                 if (target != null) target.originalReady();
                 if (!available()) return;
                 // Set nativeStarted before entry: an exception may follow a native side effect.
+                progress("正在提交图片和要求给微信内置问小薇…");
                 session.start(operation, input, prompt);
+                progress("请求已提交，等待问小薇回执…");
             }
             long qid;
             String traceId;
             synchronized (this) { qid = query; traceId = trace; }
             if (qid != 0 && !watching && available()) {
+                progress("已收到问小薇回执，正在等待图片结果…");
                 watching = true;
                 store.watch(qid, traceId);
             }
@@ -189,6 +201,7 @@ final class QuoteXiaoweiBridge implements QuoteXiaoweiRuntime.Bridge {
                 synchronized (this) { delivered = true; target = listener; }
                 if (target != null) target.result(result.getAbsolutePath());
             } else if (image != null && !resultRequested && available()) {
+                progress("已找到结果图，正在下载并校验…");
                 resultRequested = true;
                 resultDownload.request(image.url(), image.fileId(), image.aesKey(), image.fileType(), 0, value -> {
                     synchronized (QuoteXiaoweiBridge.this) { if (!closed && !failed) resultReply = value; }

@@ -213,10 +213,7 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
                         fail(expected, imageHint(failure, "引用原图不可用，请关闭弹窗后重试"));
                     }
                 }
-                public void progress(String ignored) {
-                    // Processing has one stable state; SDK progress does not enqueue UI refreshes.
-                    requestCleanupIfRetired();
-                }
+                public void progress(String text) { publishProgress(expected, text); }
                 public void result(String path) {
                     if (!current(expected) || expected.snapshot().state() != State.PROCESSING) {
                         requestCleanupIfRetired();
@@ -234,6 +231,16 @@ public final class QuoteXiaoweiRuntime implements DeferredCleanup {
             report(failure);
             fail(expected, imageHint(failure, "图片准备或小薇服务不可用，请关闭弹窗后重试"));
         }
+    }
+
+    private void publishProgress(QuoteXiaoweiOperation expected, String text) {
+        if (text == null || text.isBlank() || text.length() > QuoteXiaoweiProtocol.MAX_MESSAGE_CHARS
+                || !current(expected) || expected.snapshot().state() != State.PROCESSING) return;
+        synchronized (this) {
+            if (operation != expected || closed || message.equals(text)) return;
+            message = text;
+        }
+        deliver(expected, false);
     }
 
     private static String imageHint(Throwable failure, String fallback) {

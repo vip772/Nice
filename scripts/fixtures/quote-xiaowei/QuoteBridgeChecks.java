@@ -40,6 +40,7 @@ public final class QuoteBridgeChecks {
         final FeatureContext context = new FeatureContext();
         final AtomicBoolean current = new AtomicBoolean(true), unused = new AtomicBoolean(false);
         final List<String> events = new ArrayList<>();
+        final List<String> progress = new ArrayList<>();
         final File folder, original, cachedSource, cachedResult;
         final QuoteXiaoweiBridge bridge;
         final QuoteXiaoweiDownload source, output;
@@ -75,7 +76,7 @@ public final class QuoteBridgeChecks {
                             originals++;
                             events.add("original");
                         }
-                        public void progress(String ignored) { throw new AssertionError("Unexpected progress churn"); }
+                        public void progress(String message) { progress.add(message); }
                         public void result(String path) {
                             HostEnvironment.requireWorker();
                             result = new File(path);
@@ -121,11 +122,15 @@ public final class QuoteBridgeChecks {
         f.context.flush();
         check(Arrays.equals(Files.readAllBytes(f.original.toPath()), Files.readAllBytes(f.cachedSource.toPath())), "Worker copied the actual source bytes");
         check(f.originals == 1 && f.session.starts == 1 && f.events.equals(List.of("original")), "Source ready precedes one native start");
+        check(f.progress.equals(List.of("正在提交图片和要求给微信内置问小薇…", "请求已提交，等待问小薇回执…")),
+                "Progress distinguishes native request submission from its later query receipt");
         f.query();
+        check(f.progress.get(2).equals("已收到问小薇回执，正在等待图片结果…"), "Query receipt advances the visible operation stage");
         f.session.report(71, "owned-trace");
         f.context.flush();
         check(f.store.watches == 1 && f.errors == 0, "Identical query signal is idempotent");
         f.resultDescriptor();
+        check(f.progress.get(3).equals("已找到结果图，正在下载并校验…"), "Result image advances to download and validation stage");
         int opens = z6.opens;
         f.output.finish(true, f.cachedResult.getAbsolutePath());
         check(f.result == null && z6.opens == opens, "Result callback only schedules the worker");

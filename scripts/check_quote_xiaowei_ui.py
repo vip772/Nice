@@ -238,6 +238,18 @@ internal object QuoteUiChecks {
   page.onDestroy();Handler.drain();check(before.isRecycled&&after.isRecycled);freeOwner()
   val late=image();host.state(P.READY,result=late);check(late.closed)
   println("PASS production Activity connects, streams real previews, rejects stale/foreign fds, requires one explicit SEND and does not retry uncertain send")
+  val (processing,processingHost)=launch();val waiting=image()
+  processingHost.state(P.PROCESSING,original=waiting,revision=1,message="请求已提交，等待问小薇回执…")
+  Handler.runOne();workerExit();Render.render()
+  check(Render.state.status==P.PROCESSING&&Render.state.message.contains("等待问小薇回执"))
+  processingHost.state(P.PROCESSING,revision=1,message="已收到问小薇回执，正在等待图片结果…")
+  Render.render()
+  check(Render.state.message.contains("等待图片结果"))
+  Handler.expire();Render.render()
+  check(Render.state.status==P.FAILED&&Render.state.message.contains("超过 5 分钟")&&P.SEND !in processingHost.commands
+    && processingHost.commands.count{it==P.CLOSE}==1)
+  Render.dismiss();processing.onDestroy();Handler.drain();freeOwner()
+  println("PASS same-revision stage updates preserve one bounded processing deadline and timeout closes without sending")
   for(turn in 0 until 20){val action=turn%4;val binder=Binder();val (p,h)=launch(binder)
    when(action){0->Render.dismiss();1->Render.back();2->{binder.die();Handler.drain()};else->h.state(P.CLOSED)}
    check(p.isFinishing&&P.SEND !in h.commands);p.onDestroy();check(h.commands.count{it==P.CLOSE}==if(action==3)0 else 1);freeOwner()

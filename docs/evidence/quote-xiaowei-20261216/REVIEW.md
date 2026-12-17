@@ -87,3 +87,21 @@ Nice进程单窗口owner，1 decoder+1等待任务，最多2只读PFD，两预�
 未执行真实图片生成或发送。JNI Hook在微信ART中的实际运行、R8、Binder跨进程、真实解码／Compose绘制与触摸、账户切换、覆盖安装和至少60分钟同条件性能仍待设备验收。
 
 已知保守失败边界：accepted轮次若永不Bind且无真实rollback，有限身份检查耗尽后报告不可用并保持占额；c3构造在ready前异常且无法取得partial native holder时仍为unknown并保持占额。未知不是成功清理，也不会触发自动重发。它们与正常成功／明确拒绝／真实失败C的可观察回收分别记录。
+
+## 2026-12-17 运行错误与挂起修复
+
+用户提供的运行日志为 `feature.lifecycle.quote_xiaowei: IllegalArgumentException @ com.nice.mm.runtime.host.quotexiaowei.QuoteXiaoweiStore.read:88`。结果读取器只会在已绑定本次 query/trace 后启动，因此这条证据把故障缩小到助手结果存储读取阶段；它与“从未发出请求”不符，但不能证明图片行已成功匹配。用户包的行号与当前工作树不同（本地 `read()` 从第 105 行开始），不能按行号直接映射。上一轮曾据此推断 `SQLiteDatabase.setMaxSqlCacheSize(0)` 非法并移除；复核 Android API 合同后，文档只规定上限不超过 100，并未支持该推断，故已恢复原调用。该 `IllegalArgumentException` 的具体来源仍未确定，不能把移除该调用当作根因修复。
+
+此前任一 `PROCESSING` 状态都会取消 Activity 的连接 timeout，之后没有处理 deadline；Session未绑定key、未收到query报告、结果行未命中或下载回调不返回均可无限等待。Activity现对准备／处理阶段只启动一次 5 分钟总等待，超时关闭本次操作且不重发。Runtime/Bridge另把固定阶段文案回传到弹窗：提交请求、等待助手回执、等待结果图片、下载并校验结果；不包含 prompt、图片、账号或会话标识，同状态进度不重置总时限。
+
+阶段提示与处理超时修复基于源码；SQLite异常仍需用更新版本设备日志定位。当前不宣称真实微信设备已成功回图。无新增Hook、线程、任务槽、租约、缓存或预算变化。
+
+### 本轮本地验证
+
+- `python3 -B scripts/check_quote_xiaowei_ui.py`：通过。Activity/Kotlin 与 Android 替身编译运行；同一处理中 revision 的阶段文案可更新，固定 5 分钟 watchdog 到期后转为 FAILED、发送一次 CLOSE，未发送图片。
+- `python3 -B scripts/check_quote_xiaowei_store.py --work /tmp/nice-xiaowei-r4-store-lead-02`：通过，177 项；核对实际 SQLite 查询身份过滤和生产 Store/关闭清理，SQLiteDatabase 行为使用替身。
+- `python3 -B scripts/check_quote_xiaowei_bridge.py --work /tmp/nice-xiaowei-r4-bridge-lead-02`：通过，121 项；Bridge 与 Store/下载/Session 为明确替身，桥接/文件生产代码运行，峰值 Bridge+Store 2、共享交接 4。
+- `python3 -B scripts/check_quote_xiaowei.py --work /tmp/nice-xiaowei-r4-full-lead-02`：通过；命令事务206、卡片193、引用共享322、图片发送165、生产Runtime495、图片来源50，另含项目生命周期／配置回归。JNI、微信服务端、真实数据库和 UI 使用替身。
+- 首次 Bridge 回归因为旧夹具拒绝所有进度事件而失败；随后将其改为记录并断言固定阶段顺序，重跑通过。首次 UI watchdog 回归的主线程队列期望不符合同步状态交付，修正夹具后重跑通过。两个失败均保留为夹具/测试时序修正，没有据此改动生产语义。
+
+以上均不等于 Android/R8 或微信 ART/真实内置助手回图验收。用户日志给出的 Store.read `IllegalArgumentException` 具体来源仍待设备复测；当前补充阶段状态用于区分提交、回执、结果读取和下载阶段。

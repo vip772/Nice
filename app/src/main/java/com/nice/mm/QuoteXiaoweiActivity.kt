@@ -39,9 +39,12 @@ class QuoteXiaoweiActivity : ComponentActivity() {
     private var contentDrawn = false
     private var presentationQueued = false
     private var presented = false
+    private var operationWaitArmed = false
     private var view by mutableStateOf(QuoteXiaoweiUiState())
     private val timeout = Runnable {
         if (view.sendAttempted) view = view.copy(message = "发送结果尚未确认，请查看原聊天；本窗口不会重复发送")
+        else if (view.status == P.PROCESSING) fail("小薇处理超过 5 分钟仍未返回图片结果；本次不会自动重发，请确认后再试")
+        else if (view.status == P.PREPARING) fail("原图准备超过 5 分钟仍未完成；请检查网络和微信图片状态")
         else fail("连接微信超时，请关闭后重新引用图片")
     }
 
@@ -90,17 +93,30 @@ class QuoteXiaoweiActivity : ComponentActivity() {
                 data.getString(P.OPERATION) != operation || data.getInt(P.VERSION_KEY, P.VERSION) != P.VERSION) return
             val nextRevision = data.getInt(P.REVISION, -1)
             val status = data.getInt(P.STATUS, -1)
+            val nextMessage = data.getString(P.MESSAGE).orEmpty().take(P.MAX_MESSAGE_CHARS)
             if (nextRevision < 0 || nextRevision < revision || status !in P.PREPARING..P.CLOSED || status < view.status ||
                 nextRevision == revision && status != view.status ||
                 status in P.SENDING..P.SENT && !view.sendAttempted) return
             if (nextRevision == revision && (original == null || originalRequested) &&
-                (result == null || resultRequested || status != P.READY)) return
+                (result == null || resultRequested || status != P.READY) && nextMessage == view.message) return
             revision = nextRevision
-            main.removeCallbacks(timeout)
+            if (status == P.PREPARING || status == P.PROCESSING) {
+                if (!operationWaitArmed) {
+                    main.removeCallbacks(timeout)
+                    if (!main.postDelayed(timeout, PROCESSING_TIMEOUT_MILLIS)) {
+                        fail("无法等待微信问小薇的处理结果；本次不会自动重发")
+                        return
+                    }
+                    operationWaitArmed = true
+                }
+            } else {
+                main.removeCallbacks(timeout)
+                operationWaitArmed = false
+            }
             if (status == P.CLOSED) { closeSent = true; finish(); return }
             val prompt = data.getString(P.PROMPT) ?: view.prompt
             if (prompt.length > P.MAX_PROMPT_CHARS) { fail("图片处理要求超出容量"); return }
-            val message = data.getString(P.MESSAGE).orEmpty().take(P.MAX_MESSAGE_CHARS).ifBlank { defaultMessage(status) }
+            val message = nextMessage.ifBlank { defaultMessage(status) }
             if (status == P.FAILED) { fail(message); return }
             view = view.copy(status = status, message = message, prompt = prompt)
             if (status == P.SENT) { finish(); return }
@@ -114,7 +130,7 @@ class QuoteXiaoweiActivity : ComponentActivity() {
                 val accepted = result; result = null
                 decode(accepted, data.getLong(P.RESULT_BYTES, -1), false)
             }
-            // Concurrent host publishers may supplement the same READY revision with its one-shot fd.
+            // Same-revision progress text and one-shot media descriptors can arrive independently.
             if (!failed && status == P.READY && (!originalRequested || !resultRequested)) main.postDelayed(timeout, 10_000)
             if (!failed && status == P.SENDING) main.postDelayed(timeout, 20_000)
         } catch (_: RuntimeException) { fail("图片工作会话已失效，请关闭后重试") }
@@ -214,6 +230,7 @@ class QuoteXiaoweiActivity : ComponentActivity() {
     override fun onDestroy() { release(); session.close(); super.onDestroy() }
 
     private companion object {
+        const val PROCESSING_TIMEOUT_MILLIS = 5 * 60 * 1000L
         @Suppress("DEPRECATION")
         fun descriptor(data: Bundle?, key: String): ParcelFileDescriptor? =
             try { data?.getParcelable(key) } catch (_: RuntimeException) { null }

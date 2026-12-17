@@ -12,7 +12,7 @@
 4. 得到结果后左右拖动分界线：左拖显示更多改后，右拖显示更多改前。
 5. 确认后点击一次「发送」，结果交给触发时固定的账号和原会话。关闭弹窗不会触发发送。
 
-每个功能代次只保留一项操作。没有结果、窗口失效、账号变化或已有操作时不会自动重发要求。发送请求一旦进入微信，返回值、异常或超时均不能代替原生 Finish；结果未确认时查看原聊天，不自动重试。
+每个功能代次只保留一项操作。图片处理中最多等待 5 分钟；超时会结束弹窗等待并提示，不自动重发。窗口失效、账号变化或已有操作时也不会重发要求。发送请求一旦进入微信，返回值、异常或超时均不能代替原生 Finish；结果未确认时查看原聊天，不自动重试。
 
 ## 图片与结果身份
 
@@ -64,7 +64,7 @@
 
 ## 图片读取与入口复核
 
-2026-12-17，基于 `main@9db02d72`。旧发布包的 `QuoteSourceMedia.validate:79` 对应宽高无效、单边超限或总像素超限。旧版读取器在模拟 `wxgf` 输入上复现相同的异常分支，退出 1。现有设备记录无法区分原图编码和尺寸问题。
+2026-12-17，基于 `main@9db02d72`。旧发布包的 `QuoteSourceMedia.validate:79` 对应宽高无效、单边超限或总像素超限。旧版读取器在模拟 `wxgf` 输入上复现相同的异常分支，退出 1。后续用户运行日志报 `IllegalArgumentException @ QuoteXiaoweiStore.read`，表明流程进入助手结果读取阶段；异常具体来源尚未确定。详见[运行错误与挂起修复记录](evidence/quote-xiaowei-20261216/REVIEW.md#2026-12-17-运行错误与挂起修复)。真实结果回图仍待设备复验。
 
 微信 3220 的静态调用依据如下。`classes8.dex` 的 `y1.g(String)` 通过 `z6.E(String)` 读流并判断 `wxgf` 前缀。`classes12.dex` 的 `g61.s0.I` 存在直接保留和调用 `fi5.n0.c(u72.v.class)` 取 `r72.z` 转换两条路径。`classes17.dex` 的 `Rj(String,String,int)` 使用参数 1 时与收图调用一致。按 Smali 确认转换返回 0 后仍需检查输出。
 
@@ -77,10 +77,10 @@
 | 检查 | 退出码 | 范围与结果 |
 | --- | --- | --- |
 | `check_quote_xiaowei.py --work <目录>` | 0 | 命令与事务 206、卡片 193、共享引用 322、发送 165、运行时 495、来源 50，共 1,431 个断言。含边界值、超限、脱敏错误、迟到回执（含失败后迟到原图回调）和 20 轮关闭 |
-| `check_quote_xiaowei_bridge.py --work <目录>` | 0 | 生产 Bridge 与生产读取器共同执行 118 个断言。覆盖下载原图、结果转换、非零返回仍写入、转换中关闭、安装回滚和任务拒绝。任务交接峰值为 4 |
+| `check_quote_xiaowei_bridge.py --work <目录>` | 0 | 生产 Bridge 与生产读取器共同执行 121 个断言。覆盖固定阶段提示顺序、下载原图、结果转换、非零返回仍写入、转换中关闭、安装回滚和任务拒绝。任务交接峰值为 4 |
 | `check_quote_xiaowei_session.py`、`check_quote_xiaowei_download.py`、`check_quote_xiaowei_store.py`，分别传 `--work <目录>` | 0 | 会话 93、下载 63、结果读取 177 个断言，另测 SQLite 查询范围与索引 |
 | `check_quote_xiaowei_admission.py --work <目录>`、`check_project.py` | 0 | 283 个准入断言和 7 个安装断言，双版准入保持 66／67 与 67／67。目录共 67 项，聊天功能 25 项，黑科技 11 项 |
-| `check_quote_xiaowei_ui.py`、`check_quote_xiaowei_config.py` | 0 | 唯一入口与返回路径源码检查，实际 Activity 配合平台替身验证失败提示、一次关闭和禁止发送。前版配置与备份 4 组往返通过 |
+| `check_quote_xiaowei_ui.py`、`check_quote_xiaowei_config.py` | 0 | 唯一入口与返回路径源码检查，实际 Activity 配合平台替身验证失败提示、一次关闭、禁止发送、处理中同 revision 阶段更新及 5 分钟总等待超时。前版配置与备份 4 组往返通过 |
 | `check_mention_8080.py --sdk <已有 SDK 依赖目录> --work <目录>` | 0 | 重新编译 196 项 Java 输入，3180 与 3220 的艾特扩展回归通过 |
 | `check_home_bar_ui.py --report-dir <报告目录> --classes-dir <新目录>` | 0 | SDK 37、API 102、Compose 全量定向编译。1,120 项生产输入无变化，80 项依赖，重复类 0 |
 
