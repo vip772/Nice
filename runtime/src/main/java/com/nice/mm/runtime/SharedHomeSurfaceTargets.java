@@ -1,5 +1,6 @@
 package com.nice.mm.runtime;
 
+import com.nice.mm.core.feature.FeatureInterceptor;
 import java.lang.reflect.*;
 import java.util.Arrays;
 
@@ -13,6 +14,16 @@ final class SharedHomeSurfaceTargets {
                             || owner.equals("four_page_immersive") && (colourBinding(method) || conversation8080(method)));
     }
 
+    /** Only the Monet success subscriber consumes visibility transitions. Other owners
+     * and the original setter still run on every call, including repeated VISIBLE. */
+    static FeatureInterceptor visibilityChanges(FeatureInterceptor observer) {
+        return call -> {
+            if (call.receiver() instanceof android.view.View view && call.argument(0) instanceof Integer value
+                    && value == android.view.View.VISIBLE && view.getVisibility() == android.view.View.VISIBLE)
+                return call.proceed();
+            return observer.invoke(call);
+        };
+    }
     private static boolean visibility(Method method) {
         return method.getDeclaringClass().getName().equals("android.view.View")
                 && method.getName().equals("setVisibility")

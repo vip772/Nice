@@ -31,7 +31,8 @@ public final class MonetPerformanceChecks {
         String selected = args.length == 0 ? "all" : args[0];
         if (selected.equals("all")) {
             int failures = 0;
-            for (String suite : new String[]{"cold-window", "neutral", "retire", "queue", "clips", "image", "setter", "attach", "bars", "partial", "hidden-scroll"}) {
+            for (String suite : new String[]{"cold-window", "neutral", "retire", "queue", "clips", "image", "setter", "attach", "bars", "partial", "hidden-scroll",
+                    "mixed-clips", "held-list", "emoji-children", "plus-children", "split-clips", "repeat-reveal"}) {
                 try { main(new String[]{suite}); }
                 catch (AssertionError failure) {
                     failures++;
@@ -52,6 +53,12 @@ public final class MonetPerformanceChecks {
         if (selected.equals("bars")) translucentAndLateBars();
         if (selected.equals("partial")) partialWrites();
         if (selected.equals("hidden-scroll")) hiddenScroll();
+        if (selected.equals("mixed-clips")) mixedClips();
+        if (selected.equals("split-clips")) { splitClips(); sparseClips(); }
+        if (selected.equals("repeat-reveal")) repeatReveal();
+        if (selected.equals("held-list")) heldList();
+        if (selected.equals("emoji-children")) panelChildren(true);
+        if (selected.equals("plus-children")) panelChildren(false);
     }
 
     static void run() {
@@ -275,7 +282,48 @@ public final class MonetPerformanceChecks {
             check(rows.stream().allMatch(MonetPerformanceChecks::themed) && observer.visibilityWatches() == 0,
                     "complete viewport entry releases the aggregate watch without polling");
         }
-        System.out.println("PASS 64 clipped roots retain viewport entry coverage without unrelated full-window scans");
+        System.out.println("PASS 64 clipped siblings retain viewport entry coverage without unrelated full-window scans");
+        clippedParentLimit();
+    }
+
+    private static void clippedParentLimit() {
+        // Siblings fit into a single range. Separate parents exercise the actual record limit.
+        for (int count : new int[]{32, 33}) {
+            try (var c = new MonetRuntimeChecks.Case()) {
+                settings(c);
+                var outside = new ViewGroup(c.activity);
+                var panel = new ViewGroup(c.activity);
+                c.root.addView(outside);
+                c.root.addView(panel);
+                var labels = new ArrayList<TextView>();
+                for (int index = 0; index < count; index++) {
+                    var page = new ViewGroup(c.activity);
+                    var label = new TextView(c.activity);
+                    label.setTextColor(0xff000000);
+                    label.fixtureOffscreen = true;
+                    page.addView(label);
+                    panel.addView(page);
+                    labels.add(label);
+                }
+                c.enable();
+                var observer = c.root.getViewTreeObserver();
+                observer.draw();
+                int reads = outside.fixtureChildCountReads;
+                check(clippedRootCount(c) == (count == 32 ? 32 : 1), "The aggregate replaces the full set");
+                labels.get(count - 1).fixtureOffscreen = false;
+                observer.layout(); observer.draw();
+                check(MonetRuntimeChecks.text(labels.get(count - 1)) == PALETTE.color(Role.ON_SURFACE)
+                        && MonetRuntimeChecks.text(labels.get(0)) == 0xff000000
+                        && observer.visibilityWatches() == 2, "Layout reveals the last page and retains pending pages");
+                labels.forEach(label -> label.fixtureOffscreen = false);
+                observer.scroll(); observer.draw();
+                check(labels.stream().allMatch(label -> MonetRuntimeChecks.text(label) == PALETTE.color(Role.ON_SURFACE))
+                        && outside.fixtureChildCountReads == reads, "Scroll drains only the affected panel");
+                check(clippedRootCount(c) == 0 && observer.visibilityWatches() == 0
+                        && Handler.pending() == 0 && ViewTreeObserver.pending() == 0, "All clip work released");
+            }
+        }
+        System.out.println("PASS 32/33 independent clip parents, scoped fallback, layout/scroll reveals and watch release");
     }
 
     private static void imageOwnership() {
@@ -454,6 +502,268 @@ public final class MonetPerformanceChecks {
         System.out.println("PASS partial Neat/background/title writes preserve rollback and native failure diagnostics");
     }
 
+    private static void sparseClips() {
+        try (var c = new MonetRuntimeChecks.Case()) {
+            settings(c);
+            var chat = new com.tencent.mm.pluginsdk.ui.chat.ChattingUILayout(c.activity);
+            c.root.addView(chat);
+            var pages = new ArrayList<TextView>();
+            var lanes = new ArrayList<ViewGroup>();
+            for (int lane = 0; lane < 2; lane++) {
+                var parent = new ViewGroup(c.activity);
+                lanes.add(parent);
+                c.root.addView(parent);
+                for (int i = 0; i < 36; i++) {
+                    var label = new TextView(c.activity);
+                    label.setTextColor(0xff000000);
+                    label.fixtureOffscreen = true;
+                    pages.add(label);
+                    parent.addView(label);
+                    parent.addView(new View(c.activity));
+                }
+            }
+            c.enable();
+            var observer = c.root.getViewTreeObserver();
+            observer.draw();
+            int visits = chat.fixtureChildCountReads;
+            for (int i = 0; i < 12; i++) {
+                observer.layout(); observer.draw(); observer.scroll(); observer.draw();
+            }
+            System.out.println("interleaved clips: unrelated chat reads=" + (chat.fixtureChildCountReads - visits));
+            check(chat.fixtureChildCountReads == visits, "Visible separators must not force window scans");
+            var first = lanes.get(0);
+            first.removeView(pages.get(0));
+            first.addView(pages.get(0));
+            pages.get(1).fixtureOffscreen = false;
+            observer.layout(); observer.draw();
+            check(MonetRuntimeChecks.text(pages.get(1)) == PALETTE.color(Role.ON_SURFACE)
+                    && chat.fixtureChildCountReads == visits, "Reorder rescans the affected parent only");
+            pages.forEach(value -> value.fixtureOffscreen = false);
+            observer.scroll(); observer.draw();
+            check(pages.stream().allMatch(value -> MonetRuntimeChecks.text(value) == PALETTE.color(Role.ON_SURFACE))
+                    && observer.visibilityWatches() == 0, "Reordered and second-slot pages drain");
+        }
+    }
+    private static void splitClips() {
+        try (var c = new MonetRuntimeChecks.Case()) {
+            settings(c);
+            var left = new ViewGroup(c.activity);
+            var right = new ViewGroup(c.activity);
+            var chat = new com.tencent.mm.pluginsdk.ui.chat.ChattingUILayout(c.activity);
+            c.root.addView(left);
+            c.root.addView(chat);
+            c.root.addView(right);
+            var pages = new ArrayList<TextView>();
+            for (int i = 0; i < 80; i++) {
+                var page = new TextView(c.activity);
+                page.setTextColor(0xff000000);
+                page.fixtureOffscreen = true;
+                (i < 40 ? left : right).addView(page);
+                pages.add(page);
+            }
+            c.enable();
+            var observer = c.root.getViewTreeObserver();
+            observer.draw();
+            int visits = chat.fixtureChildCountReads;
+            for (int i = 0; i < 12; i++) {
+                observer.scroll(); observer.draw();
+                observer.layout(); observer.draw();
+            }
+            System.out.println("split clips: unrelated chat reads=" + (chat.fixtureChildCountReads - visits));
+            check(chat.fixtureChildCountReads == visits, "two clipped containers must not replay their unrelated chat sibling");
+            check(clippedRootCount(c) <= 32, "split clips preserve the weak-root bound");
+            pages.get(79).fixtureOffscreen = false;
+            observer.layout(); observer.draw();
+            check(MonetRuntimeChecks.text(pages.get(79)) == PALETTE.color(Role.ON_SURFACE)
+                    && MonetRuntimeChecks.text(pages.get(38)) == 0xff000000, "layout reveals only the entering page");
+            pages.forEach(view -> view.fixtureOffscreen = false);
+            observer.scroll(); observer.draw();
+            check(pages.stream().allMatch(view -> MonetRuntimeChecks.text(view) == PALETTE.color(Role.ON_SURFACE))
+                    && observer.visibilityWatches() == 0, "both containers drain on scroll");
+        }
+    }
+
+    private static void repeatReveal() {
+        try (var c = new MonetRuntimeChecks.Case()) {
+            settings(c);
+            for (int i = 0; i < 40; i++) {
+                var branch = new View(c.activity);
+                branch.setVisibility(View.GONE);
+                c.root.addView(branch);
+            }
+            var late = new ViewGroup(c.activity);
+            var label = new TextView(c.activity);
+            late.setVisibility(View.INVISIBLE);
+            label.setTextColor(0xff000000);
+            late.addView(label);
+            c.root.addView(late);
+            c.enable();
+            var observer = c.root.getViewTreeObserver();
+            late.setVisibility(View.VISIBLE);
+            observer.layout(); observer.draw();
+            check(MonetRuntimeChecks.text(label) == PALETTE.color(Role.ON_SURFACE), "hidden branch actually paints");
+            int before = late.fixtureChildCountReads;
+            for (int i = 0; i < 12; i++) { late.setVisibility(View.VISIBLE); observer.draw(); }
+            System.out.println("repeated reveal: stable branch reads=" + (late.fixtureChildCountReads - before));
+            check(late.fixtureChildCountReads == before, "the visibility hint must not replay an already revealed subtree");
+            late.setVisibility(View.GONE);
+            label.setTextColor(0xff000000);
+            observer.draw();
+            late.setVisibility(View.VISIBLE);
+            observer.layout(); observer.draw();
+            check(MonetRuntimeChecks.text(label) == PALETTE.color(Role.ON_SURFACE), "a hidden native write must be rechecked");
+            c.app.stop(c.activity);
+            late.setVisibility(View.GONE); late.setVisibility(View.VISIBLE); observer.layout();
+            check(ViewTreeObserver.pending() == 0 && observer.visibilityWatches() == 0, "stop releases watches and ignores stale events");
+            c.app.resume(c.activity); c.pump(); observer.draw();
+            check(MonetRuntimeChecks.text(label) == PALETTE.color(Role.ON_SURFACE), "resume prepares visible descendants");
+        }
+    }
+
+    /** Typing layouts and scrolls in any tab reach the same window observer. */
+    private static void mixedClips() {
+        for (int cycle = 0; cycle < 20; cycle++) try (var c = new MonetRuntimeChecks.Case()) {
+            settings(c);
+            var outside = new ViewGroup(c.activity);
+            c.root.addView(outside);
+            TextView clipped = new TextView(c.activity);
+            clipped.setTextColor(0xff000000);
+            clipped.fixtureOffscreen = true;
+            outside.addView(clipped);
+            var chat = new com.tencent.mm.pluginsdk.ui.chat.ChattingUILayout(c.activity);
+            c.root.addView(chat);
+            var list = new ChattingRecyclerView(c.activity);
+            list.setId(0x7f0a0f67);
+            chat.addView(list);
+            var row = bubble(c.activity);
+            list.addView(row);
+            var hidden = new ArrayList<TextView>();
+            for (int index = 0; index < 64; index++) {
+                var group = new ViewGroup(c.activity);
+                chat.addView(group);
+                var view = new TextView(c.activity);
+                view.setTextColor(0xff000000);
+                view.setVisibility(index % 2 == 0 ? View.GONE : View.INVISIBLE);
+                group.addView(view);
+                hidden.add(view);
+            }
+            c.enable();
+            var observer = c.root.getViewTreeObserver();
+            observer.draw();
+            check(themed(row) && MonetRuntimeChecks.text(clipped) == 0xff000000, "mixed first paint");
+            check(clippedRootCount(c) <= 32, "mixed clipping keeps the original weak root bound");
+            int before = row.fixtureBackgroundReads;
+            int visits = chat.fixtureChildCountReads;
+            int scrolls = 0, layouts = 0;
+            for (int i = 0; i < 12; i++) {
+                observer.scroll();
+                scrolls += ViewTreeObserver.pending();
+                observer.draw();
+                observer.layout();
+                layouts += ViewTreeObserver.pending();
+                observer.draw();
+            }
+            if (cycle == 0) System.out.println("mixed: scroll batches=" + scrolls + " layout batches=" + layouts
+                    + " chat child-count reads=" + (chat.fixtureChildCountReads - visits)
+                    + " stable bubble background reads=" + (row.fixtureBackgroundReads - before));
+            check(scrolls == 0 && layouts == 0 && row.fixtureBackgroundReads == before
+                    && chat.fixtureChildCountReads == visits, "stable mixed clips must not replay the chat window");
+            chat.setVisibility(View.VISIBLE);
+            observer.draw();
+            check(chat.fixtureChildCountReads == visits, "unrelated VISIBLE setter must not rewalk a stable chat");
+            clipped.fixtureOffscreen = false;
+            observer.scroll(); observer.draw();
+            check(MonetRuntimeChecks.text(clipped) == PALETTE.color(Role.ON_SURFACE), "scroll reveals the offscreen sibling");
+            TextView late = hidden.get(63);
+            late.setVisibility(View.VISIBLE);
+            observer.layout(); observer.draw();
+            check(MonetRuntimeChecks.text(late) == PALETTE.color(Role.ON_SURFACE)
+                    && MonetRuntimeChecks.text(hidden.get(62)) == 0xff000000, "late hidden child after the old 32nd slot");
+            check(row.fixtureBackgroundReads == before, "real reveals never repaint unrelated bubbles");
+            row.setBackground(nativeBubble()); observer.draw();
+            check(themed(row), "a real native write still repaints its bubble");
+            c.disable();
+            check(observer.visibilityWatches() == 0 && MonetRuntimeChecks.text(late) == 0xff000000
+                    && MonetRuntimeChecks.text(clipped) == 0xff000000, "mixed visibility cleanup");
+        }
+        System.out.println("PASS mixed hidden and offscreen branches, layout, scroll, native writes and close x20");
+    }
+    private static void heldList() {
+        for (int cycle = 0; cycle < 20; cycle++) try (var c = new MonetRuntimeChecks.Case()) {
+            settings(c);
+            var list = new ChattingRecyclerView(c.activity);
+            list.setId(0x7f0a0f67);
+            list.setBackground(new ColorDrawable(0xffededed));
+            var sibling = new ViewGroup(c.activity);
+            c.root.addView(list);
+            c.root.addView(sibling);
+            boolean heldFirst = (cycle & 1) == 0;
+            if (heldFirst) MonetSurfaceHandoff.suspendBackground(list);
+            c.enable();
+            c.app.resume(c.activity);
+            c.pump();
+            if (!heldFirst) MonetSurfaceHandoff.suspendBackground(list);
+            var observer = c.root.getViewTreeObserver();
+            observer.draw();
+            int reads = sibling.fixtureChildCountReads;
+            for (int index = 0; index < 12; index++) {
+                list.setBackground(new ColorDrawable(0xffededed));
+                observer.draw();
+                check(MonetRuntimeChecks.color(list) == 0xffededed, "the suspended background stays native");
+            }
+            if (cycle == 0) System.out.println("held-list sibling reads=" + (sibling.fixtureChildCountReads - reads));
+            check(sibling.fixtureChildCountReads == reads, "immersive-owned writes must not refresh every active window");
+            if ((cycle & 2) == 0) {
+                MonetSurfaceHandoff.resumeBackground(list);
+                observer.draw();
+                check(MonetRuntimeChecks.color(list) == PALETTE.color(Role.BACKGROUND), "Monet resumes after handoff");
+                c.disable();
+            } else {
+                c.disable();
+                MonetSurfaceHandoff.resumeBackground(list);
+                observer.draw();
+            }
+            check(MonetRuntimeChecks.color(list) == 0xffededed && ViewTreeObserver.pending() == 0,
+                    "both release orders preserve the native background");
+        }
+        System.out.println("PASS immersive chat-list handoff x20, both activation and release orders");
+    }
+    private static void panelChildren(boolean emoji) {
+        try (var c = new MonetRuntimeChecks.Case()) {
+            settings(c);
+            var chat = new com.tencent.mm.pluginsdk.ui.chat.ChattingUILayout(c.activity);
+            c.root.addView(chat);
+            var footer = new com.tencent.mm.pluginsdk.ui.chat.ChatFooter(c.activity);
+            chat.addView(footer);
+            var smiley = new com.tencent.mm.view.SmileyPanelImpl(c.activity);
+            smiley.setVisibility(View.GONE);
+            footer.addView(smiley);
+            ViewGroup panel = emoji ? smiley : footer.h;
+            var fixed = new ViewGroup(c.activity);
+            panel.addView(fixed);
+            var page = new ViewGroup(c.activity);
+            page.setVisibility(View.GONE);
+            page.fixtureOffscreen = true;
+            panel.addView(page);
+            TextView label = new TextView(c.activity);
+            label.setTextColor(0xff000000);
+            page.addView(label);
+            c.enable();
+            if (emoji) smiley.setVisibility(View.VISIBLE); else footer.setAppPanelVisible(View.VISIBLE);
+            var observer = c.root.getViewTreeObserver();
+            observer.draw();
+            check(MonetRuntimeChecks.text(label) == 0xff000000, "panel page remains hidden");
+            int before = fixed.fixtureChildCountReads;
+            page.setVisibility(View.VISIBLE);
+            observer.draw();
+            check(MonetRuntimeChecks.text(label) == PALETTE.color(Role.ON_SURFACE), "late page prepared before entry");
+            for (int i = 0; i < 12; i++) { label.setVisibility(View.VISIBLE); observer.draw(); }
+            System.out.println((emoji ? "emoji" : "plus") + " unrelated branch reads=" + (fixed.fixtureChildCountReads - before));
+            check(fixed.fixtureChildCountReads == before, "panel child reveal must not rescan the whole grid");
+            c.disable();
+            check(MonetRuntimeChecks.text(label) == 0xff000000, "panel child cleanup");
+        }
+    }
     private static void hiddenScroll() {
         try (var c = new MonetRuntimeChecks.Case()) {
             settings(c);

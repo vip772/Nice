@@ -1,0 +1,237 @@
+{
+  "base": "dfd4c263ad56f447c6a7d0e4a074c06ea9d6d24f",
+  "branch": "main",
+  "scope": "Local production-source checks with SDK and JVM doubles. No ART, Android/R8 build or device timing results.",
+  "paths": {
+    "$D": "local output directory",
+    "$BASE": "isolated baseline source tree with working-tree Monet fixtures and driver",
+    "$ANNOTATIONS": "JetBrains annotations-13.0.jar",
+    "$INV3220": "verified 3220 declarations inventory"
+  },
+  "sdk_inputs": 1120,
+  "sdk_changed_inputs": [],
+  "checks": [
+    {
+      "command": "env \"NICE_SDK_OUTPUT=$D/sdk\" python3 -B scripts/check_payment_page_sdk.py",
+      "exit": 0,
+      "log": "sdk.log",
+      "excerpt": "PASS complete production SDK/API102/Compose check; compatibility receipt: $D/sdk/validation.json"
+    },
+    {
+      "command": "python3 -B scripts/feature_guardrails.py",
+      "exit": 0,
+      "log": "guardrails.log",
+      "excerpt": "PASS: business feature resource guardrails and prohibited-code fixtures"
+    },
+    {
+      "command": "python3 -B scripts/check_host_admission.py --rows",
+      "exit": 0,
+      "log": "admission.log",
+      "excerpt": "PASS: 67 definitions and bindings, required sets and capability matrix; installer doubles only, not device acceptance"
+    },
+    {
+      "command": "python3 -B scripts/check_chat_native_contracts.py",
+      "exit": 0,
+      "log": "native.log",
+      "excerpt": "PASS 24 exact native contracts for 3180; declaration checks, not ART or device execution"
+    },
+    {
+      "command": "env _JAVA_OPTIONS=-Xmx1024m \"NICE_MESSAGE_WORK=$D/details\" python3 -B scripts/check_message_details.py",
+      "exit": 0,
+      "log": "details.log",
+      "excerpt": "PASS real message/mention/recall installers, single and combined, both enable/close orders, config reinstall, 240 message reopen cycles and zero managed residue"
+    },
+    {
+      "command": "python3 -B scripts/check_message_details_8080.py --sdk-classes \"$D/sdk\" --message-fixtures \"$D/details/fixtures\" --work \"$D/detailsDual\" --manifest",
+      "exit": 0,
+      "log": "detailsDual.log",
+      "excerpt": "PASS 8080 details and bridge: current production, explicit Android/native doubles"
+    },
+    {
+      "command": "python3 -B scripts/check_chat_display_8080.py --sdk-classes \"$D/sdk\" --message-fixtures \"$D/details/fixtures\" --work \"$D/chatDisplay\" --manifest",
+      "exit": 0,
+      "log": "chatDisplay.log",
+      "excerpt": "PASS 8080 bubble: current production chat display; explicit platform/native doubles"
+    },
+    {
+      "command": "python3 -B scripts/check_message_text_color.py --reuse-message-work \"$D/details\"",
+      "exit": 0,
+      "log": "textColor.log",
+      "excerpt": "PASS production row scan 512/513 and depth 32/33, voice/quote/VoIP/record branches and positive/absent native metadata reuse"
+    },
+    {
+      "command": "python3 -B scripts/check_immersive_profiles.py --sdk \"$D/sdk\" --work \"$D/immersiveFinal\" --inventory-8080 \"$INV3220\"",
+      "exit": 0,
+      "log": "immersiveFinal.log",
+      "excerpt": "PASS 8080 desktop production renderer and cleanup on explicit JVM/native declaration boundaries"
+    },
+    {
+      "command": "python3 -B scripts/check_floating_install.py --sdk \"$D/sdk/runtime\" --work \"$D/floatingInstall\" --suite all",
+      "exit": 0,
+      "log": "floatingInstall.log",
+      "excerpt": "PASS actual floating production installers/restoration; current source SHA256 retained; explicit JVM platform/host/API102 bodies, not ART/pixels/performance"
+    },
+    {
+      "command": "python3 -B scripts/check_floating_8080.py --sdk \"$D/sdk\" --work \"$D/floatingDual\" --manifest",
+      "exit": 0,
+      "log": "floatingDual.log",
+      "excerpt": "PASS floating V8080_3220 real installers/query/store; native/platform doubles, not ART/pixels"
+    },
+    {
+      "command": "python3 -B scripts/check_floating_runtime.py --sdk \"$D/sdk/runtime\"",
+      "exit": 0,
+      "log": "floatingShared.log",
+      "excerpt": "PASS current floating production shared hooks, compare-restore and padding; explicit JVM bodies, not installers/ART/pixels/performance"
+    },
+    {
+      "command": "python3 -B scripts/check_chat_toolbar_runtime.py --sdk \"$D/sdk/runtime\" --work \"$D/toolbar\" --report-dir \"$D/toolbar-report\"",
+      "exit": 0,
+      "log": "toolbar.log",
+      "excerpt": "PASS actual toolbar owner/actions; current target sources compiled, reused dependency scope in $D/toolbar/scope.json"
+    },
+    {
+      "command": "env \"JAVA_TOOL_OPTIONS=-XX:ActiveProcessorCount=2 -Xbootclasspath/a:$ANNOTATIONS\" python3 -B scripts/check_home_profiles.py --sdk \"$D/sdk\" --work \"$D/homeFinal\"",
+      "exit": 0,
+      "log": "homeFinal.log",
+      "excerpt": "PASS dual-profile homepage assertions=4874; fixtures do not prove ART or pixels"
+    },
+    {
+      "command": "python3 -B scripts/check_home_side.py",
+      "exit": 0,
+      "log": "side.log",
+      "excerpt": "PASS repair owner binding, verified settings route and closed full-ring effect"
+    },
+    {
+      "command": "env JAVA_TOOL_OPTIONS=-XX:ActiveProcessorCount=2 python3 -B scripts/check_monet.py --profile 8080",
+      "exit": 0,
+      "log": "review80.log",
+      "excerpt": "PASS Monet JVM checks against production code; Android/ART/rendering/performance remain unverified"
+    },
+    {
+      "command": "env JAVA_TOOL_OPTIONS=-XX:ActiveProcessorCount=2 python3 -B scripts/check_project.py",
+      "exit": 0,
+      "log": "reviewProject.log",
+      "excerpt": "PASS: XML, application identity and initial source boundary guardrails"
+    },
+    {
+      "command": "env JAVA_TOOL_OPTIONS=-XX:ActiveProcessorCount=2 python3 -B scripts/check_message_bubble_monet.py --message-work \"$D/details\" --work \"$D/reviewBubble\"",
+      "exit": 0,
+      "log": "reviewBubble.log",
+      "excerpt": "PASS actual bubble renderer + actual Monet: 80 dual-enable/close-order cycles, background claim/native baseline, contrast/protection, repaint/rejoin and deferred debt; ART/pixels/performance pending"
+    },
+    {
+      "command": "env JAVA_TOOL_OPTIONS=-XX:ActiveProcessorCount=2 python3 -B scripts/check_home_text_color_monet.py --message-work \"$D/details\" --work \"$D/reviewHome\"",
+      "exit": 0,
+      "log": "reviewHome.log",
+      "excerpt": "PASS real homepage renderer + real Monet: 80 dual-enable/close-order cycles, native baseline handoff, repaint protection, rejoin and deferred state release; native bind/ART/pixels remain separate boundaries"
+    }
+  ],
+  "monet": {
+    "8078": {
+      "control": {
+        "command": "env JAVA_TOOL_OPTIONS=-XX:ActiveProcessorCount=2 python3 -B \"$BASE/scripts/check_monet.py\" --profile 8078 --performance all",
+        "exit": 1,
+        "excerpt": [
+          "mixed: scroll batches=12 layout batches=12 chat child-count reads=1584 stable bubble background reads=192",
+          "FAIL mixed-clips: stable mixed clips must not replay the chat window",
+          "held-list sibling reads=12",
+          "FAIL held-list: immersive-owned writes must not refresh every active window",
+          "emoji unrelated branch reads=13",
+          "FAIL emoji-children: panel child reveal must not rescan the whole grid",
+          "plus unrelated branch reads=13",
+          "FAIL plus-children: panel child reveal must not rescan the whole grid",
+          "split clips: unrelated chat reads=24",
+          "FAIL split-clips: two clipped containers must not replay their unrelated chat sibling",
+          "repeated reveal: stable branch reads=0"
+        ]
+      },
+      "current": {
+        "log": "reviewProject.log",
+        "excerpt": [
+          "PASS 32/33 independent clip parents, scoped fallback, layout/scroll reveals and watch release",
+          "mixed: scroll batches=0 layout batches=0 chat child-count reads=0 stable bubble background reads=0",
+          "held-list sibling reads=0",
+          "emoji unrelated branch reads=0",
+          "plus unrelated branch reads=0",
+          "split clips: unrelated chat reads=0",
+          "interleaved clips: unrelated chat reads=0",
+          "repeated reveal: stable branch reads=0"
+        ]
+      }
+    },
+    "8080": {
+      "control": {
+        "command": "env JAVA_TOOL_OPTIONS=-XX:ActiveProcessorCount=2 python3 -B \"$BASE/scripts/check_monet.py\" --profile 8080 --performance all",
+        "exit": 1,
+        "excerpt": [
+          "mixed: scroll batches=12 layout batches=12 chat child-count reads=1584 stable bubble background reads=192",
+          "FAIL mixed-clips: stable mixed clips must not replay the chat window",
+          "held-list sibling reads=12",
+          "FAIL held-list: immersive-owned writes must not refresh every active window",
+          "emoji unrelated branch reads=13",
+          "FAIL emoji-children: panel child reveal must not rescan the whole grid",
+          "plus unrelated branch reads=13",
+          "FAIL plus-children: panel child reveal must not rescan the whole grid",
+          "split clips: unrelated chat reads=24",
+          "FAIL split-clips: two clipped containers must not replay their unrelated chat sibling",
+          "repeated reveal: stable branch reads=0"
+        ]
+      },
+      "current": {
+        "log": "review80.log",
+        "excerpt": [
+          "PASS 32/33 independent clip parents, scoped fallback, layout/scroll reveals and watch release",
+          "mixed: scroll batches=0 layout batches=0 chat child-count reads=0 stable bubble background reads=0",
+          "held-list sibling reads=0",
+          "emoji unrelated branch reads=0",
+          "plus unrelated branch reads=0",
+          "split clips: unrelated chat reads=0",
+          "interleaved clips: unrelated chat reads=0",
+          "repeated reveal: stable branch reads=0"
+        ]
+      }
+    }
+  },
+  "card_layout": {
+    "test": "MessageDetailsChecks.cardLayoutWork",
+    "control_exit": 1,
+    "current_exit": 0,
+    "excerpt": [
+      "base exit 1 Card layout stable frames=120 post attempts=120",
+      "current exit 0 Card layout stable frames=120 post attempts=0",
+      "PASS direct control on identical test class and SDK dependencies"
+    ]
+  },
+  "intermediate_failures": {
+    "candidate80.log": {
+      "exit": 1,
+      "excerpt": "repeated reveal: stable branch reads=24"
+    },
+    "sparseBefore.log": {
+      "exit": 1,
+      "excerpt": "interleaved clips: unrelated chat reads=24"
+    },
+    "monet78.log": {
+      "exit": 1,
+      "excerpt": "FAIL panels: non-chat panel stays outside visibility admission"
+    },
+    "monet80.log": {
+      "exit": 1,
+      "excerpt": "FAIL panels: non-chat panel stays outside visibility admission"
+    },
+    "cardPostsBefore.log": {
+      "exit": 1,
+      "excerpt": "Card layout stable frames=120 post attempts=120"
+    }
+  },
+  "budget": {
+    "source": "FeatureResourcePlan(FeatureDefinitions.all())",
+    "exit": 0,
+    "unchanged": true,
+    "excerpt": [
+      "all=937567368 cap=937600136 available=32768",
+      "message=6291456 monet=4194304"
+    ]
+  },
+  "device_scenarios_verified": 0
+}

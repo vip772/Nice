@@ -56,6 +56,7 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -219,6 +220,29 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         WeakReference<View> view;
         int child = -1;
     }
+    /** One weak parent per block of 64 child positions. Visible separators do not cost
+     * additional roots. If a pending child moves, recheck only the affected parent. */
+    private static final class ClippedRun extends WeakReference<View> {
+        final int first;
+        private int[] identities = new int[4];
+        private long pending;
+
+        ClippedRun(ViewGroup parent, int index, View child) {
+            super(parent);
+            first = index;
+            remember(child, index);
+        }
+
+        boolean remember(View child, int index) {
+            int slot = index - first;
+            if (slot < 0 || slot >= Long.SIZE) return false;
+            if (slot >= identities.length)
+                identities = Arrays.copyOf(identities, Integer.highestOneBit(slot) * 2);
+            identities[slot] = System.identityHashCode(child);
+            pending |= 1L << slot;
+            return true;
+        }
+    }
     private static final class Bars {
         final WeakReference<Activity> activity;
         final WeakReference<View> decor;
@@ -235,6 +259,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         WeakReference<View> clippedRoot;
         final Rect clipBounds = new Rect();
         boolean clippedOverflow;
+        boolean hiddenBranches;
         boolean clipRootScan, clipRootSeen, clippedForScroll, clipScrollSeen;
         WeakReference<ViewGroup> chatList;
         final ArrayList<WeakReference<View>> chatChildren = new ArrayList<>();
@@ -1270,8 +1295,19 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private void walletDescendantVisibilityChanged(com.nice.mm.core.feature.FeatureInvocation call) {
         if (!active() || writing != 0 || !onMain()
                 || !(call.receiver() instanceof View changed) || !(call.argument(0) instanceof Integer visibility)) return;
-        emojiDescendantVisibilityChanged(changed, visibility);
-        appPanelDescendantVisibilityChanged(changed, visibility);
+        // These two panel roots have stricter, chat-only admission in their own hooks.
+        if (visibility == View.VISIBLE && !chatEmojiPanelType.isInstance(changed)
+                && !chatAppPanelType.isInstance(changed) && changed.isAttachedToWindow() && changed.isShown()) {
+            // The shared visibility adapter excludes redundant VISIBLE setters. A true reveal
+            // under a still-hidden ancestor is covered when that ancestor is shown.
+            Bars owner = windowFor(changed);
+            if (owner != null && !owner.stopped && !foreign(changed)
+                    && (owner.hiddenBranches || insidePendingPanel(pendingEmojiVisibility, changed)
+                            || insidePendingPanel(pendingAppPanelVisibility, changed))) enqueue(changed, owner);
+        } else if (visibility != View.VISIBLE) {
+            forgetPanel(pendingEmojiVisibility, changed);
+            forgetPanel(pendingAppPanelVisibility, changed);
+        }
         if (pendingWalletVisibility.isEmpty()) return;
         for (var iterator = pendingWalletVisibility.iterator(); iterator.hasNext();) {
             View keyboard = iterator.next().get();
@@ -1304,48 +1340,22 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         pendingAppPanelVisibility.add(new WeakReference<>(panel));
     }
 
-    /** The plus-panel shell can become visible before its native page children; requeue on their real reveal. */
-    private void appPanelDescendantVisibilityChanged(View changed, int visibility) {
-        if (pendingAppPanelVisibility.isEmpty()) return;
-        for (var iterator = pendingAppPanelVisibility.iterator(); iterator.hasNext();) {
-            View panel = iterator.next().get();
-            if (panel == null || !panel.isAttachedToWindow() || !panel.isShown()
-                    || panel.getId() != ids.appPanel || !chatAppPanelType.isInstance(panel)
-                    || !inChat(panel) || foreign(panel)) {
-                iterator.remove();
-                continue;
-            }
-            if (changed == panel) {
-                if (visibility != View.VISIBLE) iterator.remove();
-                continue;
-            }
-            if (visibility != View.VISIBLE || !changed.isShown() || foreign(changed)
-                    || !withinWindow(changed, panel)) continue;
-            Bars owner = windowFor(panel);
-            if (owner != null && !owner.stopped) enqueue(panel, owner);
+    private static void forgetPanel(ArrayList<WeakReference<View>> panels, View changed) {
+        for (int i = panels.size() - 1; i >= 0; i--) {
+            View panel = panels.get(i).get();
+            if (panel == null || panel == changed) panels.remove(i);
         }
     }
-
-    private void emojiDescendantVisibilityChanged(View changed, int visibility) {
-        if (pendingEmojiVisibility.isEmpty()) return;
-        for (var iterator = pendingEmojiVisibility.iterator(); iterator.hasNext();) {
-            View panel = iterator.next().get();
-            if (panel == null || !panel.isAttachedToWindow() || !panel.isShown()
-                    || !chatEmojiPanelType.isInstance(panel) || !inChat(panel) || foreign(panel)) {
-                iterator.remove();
-                continue;
-            }
-            if (changed == panel) {
-                if (visibility != View.VISIBLE) iterator.remove();
-                continue;
-            }
-            if (visibility != View.VISIBLE || !changed.isShown() || foreign(changed)
-                    || !withinWindow(changed, panel)) continue;
-            Bars owner = windowFor(panel);
-            if (owner != null && !owner.stopped) enqueue(panel, owner);
+    private boolean insidePendingPanel(ArrayList<WeakReference<View>> panels, View changed) {
+        for (int i = panels.size() - 1; i >= 0; i--) {
+            View panel = panels.get(i).get();
+            if (panel == null || !panel.isAttachedToWindow() || !panel.isShown()) panels.remove(i);
+            else if (changed != panel && withinWindow(changed, panel) && inChat(panel)
+                    && (chatEmojiPanelType.isInstance(panel)
+                        || panel.getId() == ids.appPanel && chatAppPanelType.isInstance(panel))) return true;
         }
+        return false;
     }
-
     private void observeActivityWindow(String name, String callback, Class<?> parameter) throws Exception {
         Class<?> type = Class.forName(name, false, application.getClassLoader());
         Method method = type.getDeclaredMethod(callback, parameter);
@@ -2657,6 +2667,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
     private void unregisterWindow(Bars owner) {
         owner.stopped = true;
         owner.removed = true;
+        owner.hiddenBranches = false;
         owner.waitingViewSlots = 0;
         clearAdapterParents(owner);
         unwatchWindowSize(owner);
@@ -2697,10 +2708,11 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         if (writing != 0 || !onMain() || !active()) return;
         traceView(MonetTrace.NATIVE, "background_write", view, null);
         traceSurfaceColor("native_background_write", view, 1);
-        if (view instanceof ViewGroup list && list.isAttachedToWindow()
-                && isChatListType(list) && !foreign(list)) refreshActiveWindows();
-        if (!view.isAttachedToWindow() || !text || (!surfaces && !accents && !bubbles)
-                || MonetSurfaceHandoff.backgroundSuspended(view)) return;
+        // Immersive writes the marker through this same setter. Its explicit handoff
+        // refreshes the list on release. Native chat entry outside a claim is unchanged.
+        if (!view.isAttachedToWindow() || MonetSurfaceHandoff.backgroundSuspended(view)) return;
+        if (view instanceof ViewGroup list && isChatListType(list) && !foreign(list)) refreshActiveWindows();
+        if (!text || (!surfaces && !accents && !bubbles)) return;
         Drawable background = view.getBackground();
         if (ownedState(view) == null && !backgroundChanges(view, background, palette(view))) return;
         refresh(view);
@@ -2908,12 +2920,26 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             return;
         }
         Rect bounds = owner.clipBounds;
-        for (var iterator = owner.clipped.iterator(); iterator.hasNext();) {
-            View view = iterator.next().get();
-            if (view == null || !withinWindow(view, decor)) iterator.remove();
-            else if (view.isShown() && view.getGlobalVisibleRect(bounds)) {
-                iterator.remove();
-                enqueue(view, owner);
+        for (int i = owner.clipped.size() - 1; i >= 0; i--) {
+            WeakReference<View> reference = owner.clipped.get(i);
+            View view = reference.get();
+            if (view == null || !withinWindow(view, decor)) owner.clipped.remove(i);
+            else if (reference instanceof ClippedRun run && view instanceof ViewGroup parent) {
+                int count = parent.getChildCount();
+                for (long bits = run.pending; bits != 0; bits &= bits - 1) {
+                    int slot = Long.numberOfTrailingZeros(bits);
+                    int index = run.first + slot;
+                    View child = index < count ? parent.getChildAt(index) : null;
+                    if (child == null || System.identityHashCode(child) != run.identities[slot]) {
+                        if (enqueue(parent, owner)) run.pending = 0;
+                        break;
+                    }
+                    if (child.isShown() && child.getGlobalVisibleRect(bounds) && enqueue(child, owner))
+                        run.pending &= ~(1L << slot);
+                }
+                if (run.pending == 0) owner.clipped.remove(i);
+            } else if (view.isShown() && view.getGlobalVisibleRect(bounds) && enqueue(view, owner)) {
+                owner.clipped.remove(i);
             }
         }
         if (owner.clipped.isEmpty() && !owner.clippedOverflow) removeVisibilityWatch(owner);
@@ -2961,6 +2987,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             }
             removeDraw(owner);
             removeVisibilityWatch(owner);
+            owner.hiddenBranches = false;
             owner.chatChildren.clear();
             owner.chatList = null;
             owner.chatChildCount = -1;
@@ -3142,6 +3169,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                 if (first == null || !withinWindow(first, decor) || foreign(first) || overflow) continue;
                 if (first == decor) {
                     owner.clipped.clear();
+                    owner.hiddenBranches = false;
                     owner.clippedOverflow = false;
                     owner.clippedRoot = null;
                     owner.clippedForScroll = false;
@@ -3183,7 +3211,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                         boolean panelPath = shown && !visible && batchPanelPath.containsKey(node.view);
                         if (!shown || !visible && !node.chat && !chatPath && !panelPath) {
                             traceView(MonetTrace.BATCH, shown ? "target_clipped" : "target_hidden", node.view, null);
-                            rememberClipped(owner, node.view, shown);
+                            rememberClipped(owner, node.view, shown, depth > 1 ? traversal[depth - 2].child - 1 : -1);
                             node.view = null; depth--; continue;
                         }
                         if (visible && node.view instanceof ViewGroup group && adapterParent(group))
@@ -3463,7 +3491,13 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
         return false;
     }
 
-    private static void rememberClipped(Bars owner, View view, boolean shown) {
+    private void rememberClipped(Bars owner, View view, boolean shown, int index) {
+        // The existing native success callback covers hidden branches, including nested
+        // reveals. Never add them to the scroll queue when that callback is installed.
+        if (!shown && (surfaces || accents || text || bubbles)) {
+            owner.hiddenBranches = true;
+            return;
+        }
         owner.clippedForScroll |= shown;
         owner.clipScrollSeen |= shown;
         View decor = owner.decor.get();
@@ -3474,13 +3508,18 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             if (merged != previous) owner.clippedRoot = new WeakReference<>(merged);
             return;
         }
-        for (var iterator = owner.clipped.iterator(); iterator.hasNext();) {
-            View previous = iterator.next().get();
-            if (previous == view) return;
-            if (previous == null) iterator.remove();
+        for (int i = owner.clipped.size() - 1; i >= 0; i--) {
+            WeakReference<View> reference = owner.clipped.get(i);
+            View previous = reference.get();
+            if (previous == null) { owner.clipped.remove(i); continue; }
+            if (reference instanceof ClippedRun run) {
+                if (index >= 0 && previous == view.getParent() && run.remember(view, index)) return;
+            } else if (previous == view) return;
         }
-        if (owner.clipped.size() < MAX_ROOTS) owner.clipped.add(new WeakReference<>(view));
-        else {
+        if (owner.clipped.size() < MAX_ROOTS) {
+            owner.clipped.add(index >= 0 && view.getParent() instanceof ViewGroup parent
+                    ? new ClippedRun(parent, index, view) : new WeakReference<>(view));
+        } else {
             View affected = view;
             for (WeakReference<View> reference : owner.clipped) {
                 View previous = reference.get();
@@ -5349,6 +5388,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
             unwatchWindowSize(bars);
             removeDraw(bars);
             removeVisibilityWatch(bars);
+            bars.hiddenBranches = false;
         }
         int remaining = NODES_PER_FRAME;
         while (cleanupIndex < journal.size() && remaining-- > 0) {

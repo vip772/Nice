@@ -14,17 +14,18 @@ def run(work, base):
     assert sdk.is_dir(), 'Run check_home_text_color.py with --work first'
     spec = importlib.util.spec_from_file_location('monet_platform',ROOT/'scripts/fixtures/monet/platform.py')
     platform = importlib.util.module_from_spec(spec);spec.loader.exec_module(platform)
+    # The Monet doubles already own unkeyed tags and text. Add only the missing drawing APIs.
     sources = dict(platform.SOURCES)
     sources["android/text/TextPaint.java"] = "package android.text;public class TextPaint extends android.graphics.Paint {public int linkColor;}"
     # Native colour parsing is supplied by the same precise six/eight-digit home double below.
     sources['android/graphics/Paint.java'] = sources['android/graphics/Paint.java'].replace('private int color=',
         'private Shader shader;public Shader getShader(){return shader;}public Shader setShader(Shader value){Shader old=shader;shader=value;return old;}public float measureText(String text){return text.length()*8f;}private int color=')
     sources['android/widget/TextView.java'] = sources['android/widget/TextView.java'].replace('private ColorStateList text=',
-        'private CharSequence label="";private final android.text.TextPaint paint=new android.text.TextPaint();public void setText(CharSequence value){label=value;}public CharSequence getText(){return label;}public float getTextSize(){return 16;}public android.text.TextPaint getPaint(){return paint;}public android.text.Layout getLayout(){return null;}private ColorStateList text=')
+        'private final android.text.TextPaint paint=new android.text.TextPaint();public float getTextSize(){return 16;}public android.text.TextPaint getPaint(){return paint;}public android.text.Layout getLayout(){return null;}private ColorStateList text=')
     for name in ('android/graphics/Shader.java','android/graphics/LinearGradient.java'):
         sources[name]=(ROOT/'scripts/fixtures/textcolor/platform'/name).read_text()
     sources['android/view/View.java'] = sources['android/view/View.java'].replace('public Object getTag(int key)',
-        'private Object sourceTag;public int getLeft(){return 0;}public int getTop(){return 0;}public Object getTag(){return sourceTag;}public void setTag(Object value){sourceTag=value;}public Object getTag(int key)')
+        'public int getLeft(){return 0;}public int getTop(){return 0;}public Object getTag(int key)')
     # Reuse only the source LruCache double, not the home graph's widget or production implementations.
     from home_text_color_fixtures import build
     home_platform = build(base)

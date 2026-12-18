@@ -376,5 +376,110 @@ public final class MessageDetailsChecks {
         }
         System.out.println("PASS real content bridge pull chunks, raw preservation, old windows, native worker send, cross-window duplicate refusal, account replacement and timeout release; Binder transport is a JVM boundary");
     }
-    public static void main(String[] args) throws Exception { finderCleanup();lifecycle();rollback();bindings();positionAdapterFallbacks();plainRowRecycling();bridgeCases();}
+    private static void cardLayoutWork() {
+        class Row extends FrameLayout {
+            Runnable pending;
+            boolean reject;
+            int posts;
+            Row() { super(APP); }
+            @Override public boolean post(Runnable task) {
+                posts++;
+                if (reject) return false;
+                check(pending == null, "One pending card check");
+                pending = task;
+                return true;
+            }
+            @Override public boolean removeCallbacks(Runnable task) {
+                if (task == pending) pending = null;
+                return true;
+            }
+            void request() { getViewTreeObserver().global.forEach(listener -> listener.onGlobalLayout()); }
+            void draw() {
+                new java.util.ArrayList<>(getViewTreeObserver().pre).forEach(listener ->
+                        check(listener.onPreDraw(), "Card must never block drawing"));
+            }
+            void layoutFrame() { request(); draw(); }
+            void deliver() { Runnable task = pending; pending = null; task.run(); }
+        }
+        var observer = new com.nice.mm.runtime.host.message.MessageDetailsLayoutObserver();
+        Row row = new Row();
+        var inner = new FrameLayout(APP);
+        var label = new TextView(APP);
+        row.addView(inner); inner.addView(label);
+        int[] callbacks = {0};
+        observer.observe(row, label, (view, text) -> {
+            check(view == row && text == label, "Current row and label");
+            callbacks[0]++; return kotlin.Unit.INSTANCE;
+        });
+        Runnable first = row.pending;
+        row.deliver();
+        int initial = row.posts;
+        for (int i = 0; i < 120; i++) {
+            row.request(); row.request(); row.draw();
+            if (row.pending != null) row.deliver();
+        }
+        System.out.println("Card layout stable frames=120 post attempts=" + (row.posts - initial));
+        check(callbacks[0] == 1 && initial == 1 && row.posts == initial, "Stable layouts must not post card work");
+        inner.layout(5, 0, 100, 90); row.layoutFrame();
+        check(row.pending == first, "Reuse task within one attachment");
+        row.deliver();
+        row.request(); label.setAlpha(0.25f); row.draw(); row.deliver();
+        check(callbacks[0] == 3, "Nested change and late label alpha despite stable row bounds");
+        label.setVisibility(View.GONE);
+        row.reject = true; row.layoutFrame(); row.reject = false;
+        check(row.pending == null, "Rejected post keeps geometry uncommitted");
+        row.layoutFrame(); row.deliver();
+        check(callbacks[0] == 4, "Rejected card post recovers on the next real layout");
+        label.setVisibility(View.VISIBLE); row.layoutFrame();
+        label.setVisibility(View.GONE); row.layoutFrame(); row.deliver();
+        check(callbacks[0] == 4, "Reverted geometry must not rebind");
+        label.setVisibility(View.VISIBLE); row.layoutFrame();
+        row.attaches.forEach(listener -> listener.onViewDetachedFromWindow(row));
+        check(row.pending == null && row.getViewTreeObserver().global.isEmpty()
+                && row.getViewTreeObserver().pre.isEmpty(), "Detach cancels card work");
+        row.attaches.forEach(listener -> listener.onViewAttachedToWindow(row));
+        first.run();
+        check(callbacks[0] == 4 && row.pending != null, "Stale callback cannot drain a new attachment");
+        row.deliver();
+        check(callbacks[0] == 5, "Reattached card revalidated");
+        // Reach the 256-node walk boundary with the label beyond the last recorded node.
+        row.removeView(inner);
+        for (int i = 0; i < 256; i++) row.addView(new FrameLayout(APP));
+        row.addView(inner); row.layoutFrame(); row.deliver();
+        row.getChildAt(254).layout(0, 0, 11, 10); row.layoutFrame(); row.deliver();
+        row.getChildAt(255).layout(0, 0, 22, 20); row.layoutFrame();
+        check(callbacks[0] == 7 && row.pending == null, "Geometry stops at 256 nodes");
+        label.setAlpha(0.75f); row.layoutFrame(); row.deliver();
+        check(callbacks[0] == 8, "Label beyond the bounded subtree remains observed");
+        row.removeViewAt(0); row.layoutFrame();
+        Runnable retired = row.pending;
+        observer.clear(); retired.run();
+        check(row.pending == null && row.attaches.isEmpty() && row.getViewTreeObserver().global.isEmpty()
+                && row.getViewTreeObserver().pre.isEmpty() && callbacks[0] == 8, "Close releases pending card work");
+        var rows = new java.util.ArrayList<Row>();
+        for (int index = 0; index < 256; index++) {
+            var next = new Row();
+            var nextLabel = new TextView(APP);
+            next.addView(nextLabel);
+            rows.add(next);
+            observer.observe(next, nextLabel, (view, text) -> kotlin.Unit.INSTANCE);
+            next.deliver();
+        }
+        try {
+            observer.observe(row, label, (view, text) -> kotlin.Unit.INSTANCE);
+            throw new AssertionError("257th card admitted");
+        } catch (java.util.concurrent.RejectedExecutionException expected) {
+            check(row.attaches.isEmpty() && row.getViewTreeObserver().pre.isEmpty()
+                    && row.getViewTreeObserver().global.isEmpty() && row.pending == null, "No rejected card residue");
+        }
+        observer.cancel(rows.get(0));
+        observer.observe(row, label, (view, text) -> kotlin.Unit.INSTANCE);
+        check(row.pending != null, "Card slot reusable after cancel");
+        rows.add(row);
+        observer.clear();
+        for (var next : rows) check(next.attaches.isEmpty() && next.getViewTreeObserver().pre.isEmpty()
+                && next.getViewTreeObserver().global.isEmpty() && next.pending == null, "Card capacity fully released");
+        System.out.println("PASS stable card, nested geometry, rejected post, late callback, 256-node edge and close");
+    }
+    public static void main(String[] args) throws Exception { cardLayoutWork();finderCleanup();lifecycle();rollback();bindings();positionAdapterFallbacks();plainRowRecycling();bridgeCases();}
 }

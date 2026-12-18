@@ -2,7 +2,9 @@ package com.nice.mm.runtime;
 
 import com.nice.mm.core.config.ConfigSchema;
 import com.nice.mm.core.feature.*;
+import com.nice.mm.core.host.HostProfile;
 import com.nice.mm.core.lifecycle.ResourceBudget;
+import com.nice.mm.runtime.host.versions.HostCapabilityManifest;
 import io.github.libxposed.api.XposedInterface;
 import java.lang.reflect.*;
 import java.util.*;
@@ -10,6 +12,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /** Real managers/registry and API102 dispatch; native Chain and renderer bodies are JVM doubles. */
 public final class HomeVisibilitySharingChecks {
+    private static final HostProfile PROFILE = HostProfile.valueOf(
+            System.getProperty("nice.profile", HostProfile.V8078_3180.name()));
+    private static final FeatureEnvironment ENVIRONMENT = HostCapabilityManifest.environment(PROFILE);
     private static final String MONET = MonetSettings.ID;
     private static final String SIDE = HomeSidePanelSettings.ID;
     private static final String IMMERSIVE = ImmersiveSettings.ID;
@@ -61,8 +66,11 @@ public final class HomeVisibilitySharingChecks {
 
     private static void invoke(XposedInterface.Hooker hook, AtomicInteger calls,
                                AtomicInteger argument, RuntimeException failure) throws Throwable {
+        invoke(hook, calls, argument, failure, new android.view.View(new android.content.Context()));
+    }
+    private static void invoke(XposedInterface.Hooker hook, AtomicInteger calls, AtomicInteger argument,
+                               RuntimeException failure, android.view.View receiver) throws Throwable {
         List<Object> args = new ArrayList<>(List.of(0));
-        Object receiver = new Object();
         var chain = (XposedInterface.Chain) proxy(XposedInterface.Chain.class, (self, method, values) -> {
             switch (method.getName()) {
                 case "getThisObject": return receiver;
@@ -79,6 +87,7 @@ public final class HomeVisibilitySharingChecks {
                     calls.incrementAndGet();
                     argument.set((Integer) args.get(0));
                     if (failure != null) throw failure;
+                    receiver.setVisibility(argument.get());
                     return null;
                 default: throw new AssertionError(method);
             }
@@ -120,7 +129,7 @@ public final class HomeVisibilitySharingChecks {
 
         void set(String id, boolean enabled) {
             values.put(definition(id).enabled().id(), enabled);
-            registry.apply(values, 3180L);
+            registry.apply(values, ENVIRONMENT);
         }
 
         void enabled(String id) {
@@ -189,6 +198,29 @@ public final class HomeVisibilitySharingChecks {
         System.out.println("PASS View.setVisibility: six enable orders, both close orders x20 (240 cycles), one native target, independent quotas, modifier order, read-only success observation, original host failure and zero residue");
     }
 
+    private static void redundantVisible() throws Throwable {
+        try (Case c = new Case()) {
+            c.set(MONET, true);
+            c.enabled(MONET);
+            var calls = new AtomicInteger();
+            var argument = new AtomicInteger();
+            invoke(NATIVE.get(target), calls, argument, null);
+            check(calls.get() == 1 && argument.get() == 0 && c.observed == 0,
+                    "Repeated VISIBLE still calls the host exactly once without a Monet reveal");
+            var failure = new IllegalStateException("redundant native failure");
+            try { invoke(NATIVE.get(target), calls, argument, failure); throw new AssertionError("host error swallowed"); }
+            catch (RuntimeException caught) { check(caught == failure, "redundant call propagates original failure"); }
+            check(calls.get() == 2 && c.observed == 0, "failed repeated VISIBLE stays silent");
+            var hidden = new android.view.View(new android.content.Context());
+            hidden.setVisibility(android.view.View.GONE);
+            invoke(NATIVE.get(target), calls, argument, null, hidden);
+            check(calls.get() == 3 && c.observed == 1 && hidden.getVisibility() == android.view.View.VISIBLE,
+                    "GONE to VISIBLE reaches the successful observer");
+            invoke(NATIVE.get(target), calls, argument, null, hidden);
+            check(calls.get() == 4 && c.observed == 1 && c.errors.isEmpty(), "Only the genuine reveal is observed");
+        }
+        System.out.println("PASS " + PROFILE + " visibility transitions, repeated VISIBLE, native execution and failure identity");
+    }
     private static void failuresAndExclusion() throws Throwable {
         for (String id : List.of(MONET, SIDE, IMMERSIVE)) try (Case c = new Case()) {
             failInstall = true; c.set(id, true);
@@ -243,7 +275,7 @@ public final class HomeVisibilitySharingChecks {
         target = android.view.View.class.getDeclaredMethod("setVisibility", int.class);
         check(target.getReturnType() == void.class && !Modifier.isStatic(target.getModifiers()),
                 "exact AOSP instance View.setVisibility(int):void contract");
-        try { permutations(); failuresAndExclusion(); }
+        try { permutations(); redundantVisible(); failuresAndExclusion(); }
         catch (Exception | Error failure) { throw failure; }
         catch (Throwable failure) { throw new AssertionError(failure); }
         System.out.println("Boundary: real RuntimeServices/FeatureRegistry, explicit JVM native bodies; not full renderers, ART/pixels or device performance acceptance.");

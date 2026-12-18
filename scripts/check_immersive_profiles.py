@@ -187,7 +187,7 @@ for profile in a.profiles:
     install_cp=':'.join(map(str,[native,platform,tests,current,sdk,*dependencies]))
     run([*jvm,
          '-Dnice.install.files='+str(work/'install-files'),'-cp',install_cp,'com.nice.mm.runtime.ImmersiveInstallRegressionChecks'])
-    checks = ['ViewGroupTouchSharingChecks', 'ImmersiveFirstChatChecks']
+    checks = ['HomeVisibilitySharingChecks', 'ViewGroupTouchSharingChecks', 'ImmersiveFirstChatChecks']
     if profile == '8080':
         checks.append('ImmersiveDisplay8080Checks')
     chat_checks = ('ImmersiveRuntimeRegressionChecks', 'ImmersiveBackgroundResumeChecks')

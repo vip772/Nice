@@ -70,7 +70,7 @@ public final class MonetRuntimeChecks {
                 this::installObservation, errors::add);
 
         private AutoCloseable installObservation(Executable method, Consumer<FeatureInvocation> dispatch) {
-            return installPhysical(method, call -> {
+            FeatureInterceptor observer = call -> {
                 Object result = call.proceed();
                 dispatch.accept(new FeatureInvocation() {
                     @Override public Object receiver() { return call.receiver(); }
@@ -83,9 +83,20 @@ public final class MonetRuntimeChecks {
                     private UnsupportedOperationException readOnly() { return new UnsupportedOperationException("read-only observation"); }
                 });
                 return result;
-            });
+            };
+            if (method.getDeclaringClass() == View.class && method.getName().equals("setVisibility")) {
+                try {
+                    // Run the actual shared visibility adapter, including in archived-source comparisons.
+                    var wrap = Class.forName("com.nice.mm.runtime.SharedHomeSurfaceTargets")
+                            .getDeclaredMethod("visibilityChanges", FeatureInterceptor.class);
+                    wrap.setAccessible(true);
+                    observer = (FeatureInterceptor) wrap.invoke(null, observer);
+                } catch (ClassNotFoundException | NoSuchMethodException previousRevision) {
+                    // Older production revisions dispatched every successful setter.
+                } catch (ReflectiveOperationException failure) { throw new AssertionError(failure); }
+            }
+            return installPhysical(method, observer);
         }
-
         private AutoCloseable installPhysical(Executable method, FeatureInterceptor callback) {
             if (++installs == failedHookAt) throw new IllegalStateException("native install injection");
             if (Hooks.installed.putIfAbsent(method, callback) != null)

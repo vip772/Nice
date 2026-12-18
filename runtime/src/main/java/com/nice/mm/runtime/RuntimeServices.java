@@ -546,7 +546,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         if (registry != null) {
             AutoCloseable quota = afterSubscriptions.reserve(feature, 1);
             try {
-                AutoCloseable handle = registry.subscribe(method, feature, call -> {
+                com.nice.mm.core.feature.FeatureInterceptor observation = call -> {
                     Object result = call.proceed();
                     callback.accept(new com.nice.mm.core.feature.FeatureInvocation() {
                         public Object receiver() { return call.receiver(); }
@@ -558,7 +558,10 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
                         public Object proceedWith(Object receiver, Object[] args) { throw new UnsupportedOperationException("Observation only"); }
                     });
                     return result;
-                });
+                };
+                if (registry == homeSurfaceTargets && feature.equals("monet_color"))
+                    observation = SharedHomeSurfaceTargets.visibilityChanges(observation);
+                AutoCloseable handle = registry.subscribe(method, feature, observation);
                 return () -> { handle.close(); quota.close(); };
             } catch (Exception | Error failure) { quota.close(); throw failure; }
         }

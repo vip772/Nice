@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "scripts/fixtures/monet"
 CORE = Path("core/src/main/java")
 RUNTIME = Path("runtime/src/main/java/com/nice/mm/runtime")
-PRODUCTION = (CORE, RUNTIME / "host/monet", RUNTIME / "features/monet/MonetFeature.java")
+PRODUCTION = (CORE, RUNTIME / "host/monet", RUNTIME / "features/monet/MonetFeature.java",
+              RUNTIME / "SharedHomeSurfaceTargets.java")
 spec = importlib.util.spec_from_file_location("nice_monet_platform", FIXTURE / "platform.py")
 platform = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(platform)
@@ -62,7 +63,8 @@ def main():
     suites.add_argument("--stability", choices=("all", "first-draw", "rebind", "retire", "clipped"), help="run timing and recycling regressions independently")
     suites.add_argument("--missed-surface", choices=("me", "chat"), help="run a single verified host surface regression")
     suites.add_argument("--chat-presentation", choices=("me", "layout", "cards", "layout-batch", "layout-offscreen", "layout-quota"), help="run a single chat presentation regression")
-    suites.add_argument("--performance", choices=("all", "cold-window", "neutral", "retire", "queue", "clips", "image", "setter", "attach", "bars", "partial", "hidden-scroll"), help="run bounded-work and cold-window regressions; not device frame measurements")
+    suites.add_argument("--performance", choices=("all", "cold-window", "neutral", "retire", "queue", "clips", "image", "setter", "attach", "bars", "partial", "hidden-scroll",
+        "mixed-clips", "held-list", "emoji-children", "plus-children", "split-clips", "repeat-reveal"), help="run bounded-work and cold-window regressions; not device frame measurements")
     suites.add_argument("--first-visible", choices=("all", "late", "hidden", "quota", "boundaries", "panels", "plus-panel", "emoji-panel", "panel-boundaries"), help="sample draw colors after the entire native pre-draw dispatch")
     suites.add_argument("--translated-entry", choices=("all", "animation", "reuse", "quota"), help="record attached chat rows before native off-window translation reveal")
     suites.add_argument("--profile-bands", action="store_true", help="verify exact ContactInfoUI two-band backgrounds and paired foregrounds")
@@ -93,6 +95,9 @@ def main():
         else:
             sources += sorted((production / PRODUCTION[1]).glob("*.java"))
             sources += [production / PRODUCTION[2]]
+            shared = production / PRODUCTION[3]
+            if shared.is_file():
+                sources.append(shared)
             checks = sorted(path for path in FIXTURE.glob("*.java")
                             if path.name != "MonetProfileChecks.java"
                             and (path.name != "MonetUiThemeChecks.java" or module_theme))
