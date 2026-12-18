@@ -436,8 +436,17 @@ internal object ImmersiveLog {
 }
 
 internal object ImmersiveProtectedSurfaces {
-    fun contains(view: android.view.View) =
-        com.nice.mm.runtime.host.groupbar.GroupBarSurface.contains(view) ||
-            com.nice.mm.runtime.host.home.HomeExtensionSurface.contains(view) ||
-            com.nice.mm.runtime.host.sidepanel.PanelSurface.contains(view)
+    fun isRoot(view: android.view.View) =
+        view is com.nice.mm.runtime.host.groupbar.GroupBarSurface.Root ||
+            view is com.nice.mm.runtime.host.home.HomeExtensionSurface.Root ||
+            view is com.nice.mm.runtime.host.sidepanel.PanelSurface.Root
+
+    fun contains(view: android.view.View): Boolean {
+        var node: android.view.View? = view
+        while (node != null) {
+            if (isRoot(node)) return true
+            node = node.parent as? android.view.View
+        }
+        return false
+    }
 }

@@ -5,6 +5,7 @@ import json
 import re
 import subprocess
 from check_immersive_desktop import platform_fixtures
+from immersive_footer_fixtures import footer_fixtures
 
 ROOT = Path(__file__).resolve().parents[1]
 p = argparse.ArgumentParser(description=__doc__)
@@ -25,6 +26,18 @@ dependencies = [Path('/tmp/join-json-20240303.jar'), *map(Path, meta['dependenci
 cp = ':'.join(map(str, [current, sdk, *dependencies]))
 def run(cmd):
     subprocess.run(list(map(str, cmd)), cwd=ROOT, check=True)
+
+def check_footer_layout(work, sources, classpath, jvm, driver):
+    out = work/'footer-layout'
+    paths = [driver/'ImmersiveFooterLayoutChecks.java']
+    for name, text in footer_fixtures(sources).items():
+        path = out/'sources'/name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+        paths.append(path)
+    run(['javac', '--release', '17', '-cp', classpath, '-d', out, *paths])
+    run([*jvm, '-Dnice.install.files='+str(out/'files'), '-cp', str(out)+':'+classpath,
+         'com.nice.mm.runtime.ImmersiveFooterLayoutChecks'])
 
 def chat_runtime_classpath(work, sources, classpath):
     # The shared display fixtures retain legacy source dependencies. Both chat suites
@@ -106,7 +119,8 @@ for profile in a.profiles:
         sources['checks/'+name] = (ROOT/'runtime/src/test/java/com/nice/mm/runtime'/name).read_text()
     for name in ('AppearanceEnvironment.java', 'ImmersiveDesktopChecks.java','ImmersiveInstallRegressionChecks.java',
                  'ImmersiveRuntimeRegressionChecks.java','ImmersiveWindowOwnershipChecks.java',
-                 'ImmersiveBackgroundResumeChecks.java','ViewGroupTouchSharingChecks.java'):
+                 'ImmersiveBackgroundResumeChecks.java','ImmersiveFirstChatChecks.java',
+                 'ViewGroupTouchSharingChecks.java'):
         sources['checks/'+name] = (driver/name).read_text()
     if profile == '8080':
         from immersive_8080_fixtures import add_display_host
@@ -173,7 +187,7 @@ for profile in a.profiles:
     install_cp=':'.join(map(str,[native,platform,tests,current,sdk,*dependencies]))
     run([*jvm,
          '-Dnice.install.files='+str(work/'install-files'),'-cp',install_cp,'com.nice.mm.runtime.ImmersiveInstallRegressionChecks'])
-    checks = ['ViewGroupTouchSharingChecks']
+    checks = ['ViewGroupTouchSharingChecks', 'ImmersiveFirstChatChecks']
     if profile == '8080':
         checks.append('ImmersiveDisplay8080Checks')
     chat_checks = ('ImmersiveRuntimeRegressionChecks', 'ImmersiveBackgroundResumeChecks')
@@ -187,4 +201,5 @@ for profile in a.profiles:
     for check in checks:
         runtime_cp = chat_cp if check in chat_checks else cpath
         run([*jvm, '-Dnice.install.files='+str(work/check),'-cp',runtime_cp,'com.nice.mm.runtime.'+check])
+    check_footer_layout(work, sources, cpath, jvm, driver)
     print('PASS',profile,'desktop production renderer and cleanup on explicit JVM/native declaration boundaries',flush=True)

@@ -266,6 +266,15 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         const val BOUNCE_VIEW = "com.tencent.mm.ui.widget.pulldown.WeUIBounceViewV2"
         const val APP_BRAND_DESKTOP_CONTAINER =
             "com.tencent.mm.plugin.appbrand.widget.desktop.AppBrandDesktopContainerView"
+        const val CHAT_LAYOUT = "com.tencent.mm.pluginsdk.ui.chat.ChattingUILayout"
+        const val CHAT_FOOTER = "com.tencent.mm.pluginsdk.ui.chat.ChatFooter"
+        const val APP_PANEL = "com.tencent.mm.pluginsdk.ui.chat.AppPanel"
+        const val SPEECH_INPUT = "com.tencent.mm.pluginsdk.ui.SpeechInputLayout"
+        const val MAX_FOOTER_NODES = 240
+        const val IN_APP = 1
+        const val IN_SPEECH = 2
+        const val IN_VOICE_OVERLAY = 4
+        const val FOOTER_PANEL = "com.tencent.mm.pluginsdk.ui.chat.ChatFooterBottom"
         const val CHAT_FOOTER_CUSTOM = "com.tencent.mm.ui.chatting.ChatFooterCustom"
         const val MAIN_FRAGMENT = "com.tencent.mm.ui.conversation.MainUI"
         const val CONTACTS_FRAGMENT = "com.tencent.mm.ui.contact.address.MvvmAddressUIFragment"
@@ -3429,7 +3438,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
     private fun applySpeechSurfaces(state: HostState, footer: View) {
         // SpeechInputLayout constructor and ew_.xml verified in 8.0.78.
         val speech =
-            findDescendant(footer, "com.tencent.mm.pluginsdk.ui.SpeechInputLayout") ?: return
+            findDescendant(footer, SPEECH_INPUT) ?: return
         val queue = ArrayDeque<View>()
         queue.add(speech)
         var count = 0
@@ -3539,28 +3548,27 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         }
     }
 
+    private fun chatBackgroundEnabled(): Boolean =
+        !destroyed && hasBackgroundImage(BackgroundBeautySettings.Slot.CHAT) &&
+            prefs.getBoolean(BackgroundBeautySettings.KEY_ENABLE, BackgroundBeautySettings.DEFAULT_ENABLE)
+
     private fun applyEmojiPanelSurfaces(panel: View) {
+        if (!chatBackgroundEnabled()) return
         val activity = findActivity(panel) ?: return
-        if (
-            destroyed ||
-                resolveTarget(activity) != BackgroundBeautySettings.Slot.CHAT ||
-                !hasConfiguredBackground(activity)
-        )
-            return
         val state = states[activity] ?: return
-        val manager = KavaReflector.readField(panel, "f") ?: return
-        // a77.xml tab background (m), nested panel (p), tab wrapper (l).
-        listOf("m", "p", "l").forEach { field ->
-            (KavaReflector.readField(manager, field) as? View)?.let { view ->
-                setTransparentSurface(
-                    state,
-                    view,
-                    BackgroundBeautySettings.Slot.CHAT,
-                    clearForeground = true,
-                    preserveFeedback = true,
-                )
-            }
-        }
+        if (!hasMountedChatImage(state, panel) && resolveTarget(activity) != BackgroundBeautySettings.Slot.CHAT) return
+        // The manager can replace any one of these views without resizing the panel.
+        // Cache only reflection metadata. Always read the live tab, body and wrapper.
+        val manager = readNativeField(panel, "f") ?: return
+        applyEmojiSurface(state, readNativeField(manager, "m"))
+        applyEmojiSurface(state, readNativeField(manager, "p"))
+        applyEmojiSurface(state, readNativeField(manager, "l"))
+    }
+
+    private fun applyEmojiSurface(state: HostState, candidate: Any?) {
+        val view = candidate as? View ?: return
+        val feedback = view !is ViewGroup || findAncestor(view, CHAT_FOOTER) == null
+        applyFooterSurface(state, view, feedback = feedback)
     }
 
     private val appGridItems = WeakHashMap<View, Boolean>()
@@ -3587,11 +3595,9 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                         val row = param.result as? View ?: return@hookOnce
                         val activity = findActivity(grid) ?: return@hookOnce
                         val state = states[activity] ?: return@hookOnce
-                        if (
-                            !hasConfiguredBackground(activity) ||
-                                resolveTarget(activity) != BackgroundBeautySettings.Slot.CHAT
-                        )
-                            return@hookOnce
+                        if (!chatBackgroundEnabled() ||
+                            (!hasMountedChatImage(state, grid) && resolveTarget(activity) != BackgroundBeautySettings.Slot.CHAT)
+                        ) return@hookOnce
                         appGridItems[row] = true
                         val holder = row.tag
                         val key = holder?.let { KavaReflector.readField(it, "p") as? String }
@@ -3635,13 +3641,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                                     view is ImageView ||
                                     view.javaClass == View::class.java
                             ) {
-                                setTransparentSurface(
-                                    state,
-                                    view,
-                                    BackgroundBeautySettings.Slot.CHAT,
-                                    clearForeground = true,
-                                    preserveFeedback = true,
-                                )
+                                applyFooterSurface(state, view, feedback = view === row)
                             }
                             if (view is ViewGroup)
                                 for (i in 0 until view.childCount) queue.add(view.getChildAt(i))
@@ -3879,71 +3879,59 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                     },
                 )
             }
-        listOf(
-                "com.tencent.mm.pluginsdk.ui.chat.ChattingUILayout",
-                "com.tencent.mm.pluginsdk.ui.chat.ChatFooter",
-            )
-            .forEach { className ->
-                val clazz =
-                    KavaReflector.loadClass(className, context.hostClassLoader()) ?: return@forEach
-                val apply: (ImmersiveCall) -> Unit = { param ->
-                    val view = param.thisObject as? View
-                    if (view != null && hasClassName(view, className)) {
-                        val activity = findActivity(view)
-                        val state = activity?.let { states[it] ?: ensureState(it) }
-                        if (activity != null && state != null) {
-                            val revision = prefs.getInt(BackgroundBeautySettings.KEY_REVISION, 0)
-                            val loaded = state.loadedBitmaps[BackgroundBeautySettings.Slot.CHAT]
-                            var ancestor: View? = view
-                            var mounted = false
-                            if (loaded?.revision == revision && !loaded.bitmap.isRecycled) {
-                                repeat(32) {
-                                    val node = ancestor ?: return@repeat
-                                    val snapshot = state.surfaces[node]
-                                    if (
-                                        snapshot?.appliedBitmap === loaded.bitmap &&
-                                            node.background === snapshot.appliedBackground
-                                    )
-                                        mounted = true
-                                    ancestor = if (mounted) null else node.parent as? View
-                                }
-                            }
-                            if (!mounted) applyReadyChat(activity)
-                        }
-
-                        if (
-                            activity != null &&
-                                (state == null ||
-                                    state.lastLoggedSlot != BackgroundBeautySettings.Slot.CHAT)
-                        )
-                            scheduleRefresh(activity)
-                        if (
-                            activity != null &&
-                                state != null &&
-                                !destroyed &&
-                                resolveTarget(activity) == BackgroundBeautySettings.Slot.CHAT &&
-                                hasConfiguredBackground(activity)
-                        ) {
-                            // Prepare the editor outline synchronously after native layout,
-                            // before its first draw. Full root transparency remains in refresh.
-                            applyChatFooterTransparency(state, view)
-                        }
-                    }
+        listOf(CHAT_LAYOUT, CHAT_FOOTER).forEach { className ->
+            val clazz =
+                KavaReflector.loadClass(className, context.hostClassLoader()) ?: return@forEach
+            val apply: (ImmersiveCall) -> Unit = { param ->
+                val view = param.thisObject as? View
+                if (view != null && hasClassName(view, className)) {
+                    prepareChatLayout(view, className == CHAT_FOOTER)
                 }
-                KavaReflector.findMethodRecursive(clazz, "onAttachedToWindow")?.let { method ->
-                    hookOnce("source-45", method, after = apply)
-                }
-                KavaReflector.findMethodRecursive(
-                        clazz,
-                        "onLayout",
-                        Boolean::class.javaPrimitiveType!!,
-                        Int::class.javaPrimitiveType!!,
-                        Int::class.javaPrimitiveType!!,
-                        Int::class.javaPrimitiveType!!,
-                        Int::class.javaPrimitiveType!!,
-                    )
-                    ?.let { method -> hookOnce("source-46", method, after = apply) }
             }
+            KavaReflector.findMethodRecursive(clazz, "onAttachedToWindow")?.let { method ->
+                hookOnce("source-45", method, after = apply)
+            }
+            KavaReflector.findMethodRecursive(
+                    clazz,
+                    "onLayout",
+                    Boolean::class.javaPrimitiveType!!,
+                    Int::class.javaPrimitiveType!!,
+                    Int::class.javaPrimitiveType!!,
+                    Int::class.javaPrimitiveType!!,
+                    Int::class.javaPrimitiveType!!,
+                )
+                ?.let { method -> hookOnce("source-46", method, after = apply) }
+        }
+    }
+
+    // Both layout callbacks can mount a ready image. Only the footer owns the input subtree.
+    // A new bitmap already prepares the visible footer synchronously in applyChatChromeRoot.
+    private fun prepareChatLayout(view: View, footer: Boolean) {
+        val chat = BackgroundBeautySettings.Slot.CHAT
+        if (!chatBackgroundEnabled()) return
+        val activity = findActivity(view) ?: return
+        val state = states[activity] ?: ensureState(activity)
+        val mounted = hasMountedChatImage(state, view)
+        if (!mounted && applyReadyChat(activity) && state.surfaces[view]?.transparentChrome() == true) return
+        if (state.lastLoggedSlot != chat) scheduleRefresh(activity)
+        if (footer && view is ViewGroup && (mounted || resolveTarget(activity) == chat)) {
+            applyChatFooterTransparency(state, view)
+        }
+    }
+
+    private fun hasMountedChatImage(state: HostState, view: View): Boolean {
+        val chat = BackgroundBeautySettings.Slot.CHAT
+        val loaded = state.loadedBitmaps[chat] ?: return false
+        if (loaded.revision != prefs.getInt(BackgroundBeautySettings.KEY_REVISION, 0) ||
+            loaded.bitmap.isRecycled) return false
+        var node = view
+        repeat(32) {
+            val surface = state.surfaces[node]
+            if (surface?.slot == chat && surface.appliedBitmap === loaded.bitmap &&
+                node.background === surface.appliedBackground) return true
+            node = node.parent as? View ?: return false
+        }
+        return false
     }
 
     private fun findAncestor(start: View, className: String): View? {
@@ -4009,6 +3997,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             }
         }
         applyChatNoticeSurfaces(state, layout ?: root)
+        // Initial mount also covers legacy voice controls outside the active footer.
         applySpeechSurfaces(state, layout ?: root)
         applyChatVoiceSurfaces(state, layout ?: root)
         applyChatFooterTransparency(state, layout ?: root)
@@ -4024,70 +4013,98 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         }
     }
 
-    private fun applyChatFooterTransparency(state: HostState, root: View) {
-        val footer =
-            when {
-                root.javaClass.name == "com.tencent.mm.pluginsdk.ui.chat.ChatFooter" -> root
-                else -> findVisibleDescendant(root, "com.tencent.mm.pluginsdk.ui.chat.ChatFooter")
+    // A live marker is the proof of ownership. A replacement (including only the foreground)
+    // or a change of feedback mode goes through the normal capture and restoration path.
+    private fun applyFooterSurface(
+        state: HostState,
+        view: View,
+        clearForeground: Boolean = true,
+        feedback: Boolean = false,
+    ) {
+        val saved = state.surfaces[view]
+        if (saved != null && saved.transparentChrome() &&
+            (saved.appliedBackground is BackgroundBeautyFeedbackDrawable) == feedback &&
+            view.background === saved.appliedBackground &&
+            (!clearForeground || view.foreground === saved.appliedForeground) &&
+            com.nice.mm.runtime.host.monet.MonetSurfaceHandoff.transparentChrome(view)) return
+        setTransparentSurface(state, view, BackgroundBeautySettings.Slot.CHAT, clearForeground, feedback)
+    }
+
+    // Preserve the original breadth-first limit, including the queue itself. Nodes never
+    // escape the synchronous walk, even on a setter failure or a nested layout.
+    private class FooterWalk {
+        val nodes = arrayOfNulls<View>(MAX_FOOTER_NODES)
+        val roles = IntArray(MAX_FOOTER_NODES)
+        var size = 0
+
+        fun children(parent: ViewGroup, role: Int) {
+            val count = minOf(parent.childCount, MAX_FOOTER_NODES - size)
+            for (index in 0 until count) {
+                nodes[size] = parent.getChildAt(index)
+                roles[size++] = role
             }
-                as? ViewGroup
-        if (footer == null) {
-            return
         }
+    }
 
-        // The complete ChatFooter contains both the input surface and the sibling plus-menu
-        // panel. Both are intended to reveal the chat background, so process the whole footer.
-        applySpeechSurfaces(state, footer)
-        applyChatVoiceSurfaces(state, footer)
-        val queue = ArrayDeque<View>()
-        queue.add(footer)
-        var visited = 0
-        while (queue.isNotEmpty() && visited++ < 240) {
-            val view = queue.removeFirst()
-            // Keep the bkc/AppPanel branch in this traversal: its surface is intentionally
-            // transparent.
+    private var availableFooterWalk: FooterWalk? = null
 
-            if (view is android.widget.EditText) {
-                // Native editors retain the transparent, borderless surface.
-                setTransparentSurface(
-                    state,
-                    view,
-                    BackgroundBeautySettings.Slot.CHAT,
-                    clearForeground = true,
-                )
-            } else if (view is ViewGroup) {
-                setTransparentSurface(
-                    state,
-                    view,
-                    BackgroundBeautySettings.Slot.CHAT,
-                    clearForeground = true,
-                    preserveFeedback = appGridItems[view] == true,
-                )
-                for (i in 0 until view.childCount) queue.add(view.getChildAt(i))
-            } else if (
-                view.javaClass == View::class.java &&
-                    findAncestor(view, "com.tencent.mm.pluginsdk.ui.SpeechInputLayout") != null
-            ) {
-                // ew_.xml: SpeechInputLayout.m and .o are independent solid View backgrounds.
-                setTransparentSurface(
-                    state,
-                    view,
-                    BackgroundBeautySettings.Slot.CHAT,
-                    clearForeground = true,
-                )
-            } else if (view is ImageView) {
-                // Footer icons retain their image drawable. Only their independent button surface
-                // is cleared.
-                val inSpeech =
-                    findAncestor(view, "com.tencent.mm.pluginsdk.ui.SpeechInputLayout") != null
-                setTransparentSurface(
-                    state,
-                    view,
-                    BackgroundBeautySettings.Slot.CHAT,
-                    clearForeground = inSpeech,
-                    preserveFeedback = !inSpeech,
-                )
+    private fun applyChatFooterTransparency(state: HostState, root: View) {
+        val footer = if (hasClassName(root, CHAT_FOOTER)) root
+            else findVisibleDescendant(root, CHAT_FOOTER) ?: return
+        if (footer !is ViewGroup || ImmersiveProtectedSurfaces.contains(footer)) return
+        val talkId = resourceId("p6x")
+        val overlayId = resourceId("sub")
+        val walk = availableFooterWalk ?: FooterWalk()
+        availableFooterWalk = null
+        walk.size = 1
+        walk.nodes[0] = footer
+        walk.roles[0] = 0
+        var index = 0
+        var panel: ViewGroup? = null
+        try {
+            while (index < walk.size || panel != null) {
+                // An expanded grid appears before the editor in above-panel mode. Finish
+                // the input branch first so a large panel cannot crowd out the microphone.
+                if (index == walk.size) {
+                    walk.children(checkNotNull(panel), 0)
+                    panel = null
+                    continue
+                }
+                val view = checkNotNull(walk.nodes[index])
+                var role = walk.roles[index++]
+                if (ImmersiveProtectedSurfaces.isRoot(view)) continue
+                when (view) {
+                    is ViewGroup -> {
+                        val item = appGridItems[view] == true
+                        if (item || view.javaClass.name == APP_PANEL) role = role or IN_APP
+                        if (view.javaClass.name == SPEECH_INPUT) role = role or IN_SPEECH
+                        if (overlayId != 0 && view.id == overlayId) role = role or IN_VOICE_OVERLAY
+                        applyFooterSurface(state, view, feedback = item)
+                        // GONE -> visible requests layout. INVISIBLE panels may instead fade in
+                        // without layout, so their descendants still need preparation.
+                        if (view.visibility == View.GONE) continue
+                        if (panel == null && view.javaClass.name == FOOTER_PANEL) panel = view
+                        else walk.children(view, role)
+                    }
+                    is android.widget.EditText -> applyFooterSurface(state, view)
+                    is ImageView -> {
+                        val speech = role and IN_SPEECH != 0
+                        applyFooterSurface(state, view, clearForeground = speech,
+                            feedback = !speech && role and IN_APP == 0)
+                    }
+                    is android.widget.Button -> if (talkId != 0 && view.id == talkId) {
+                        applyFooterSurface(state, view, feedback = true)
+                    }
+                    else -> if (view.javaClass == View::class.java &&
+                        role and (IN_SPEECH or IN_VOICE_OVERLAY) != 0) {
+                        applyFooterSurface(state, view)
+                    }
+                }
             }
+        } finally {
+            walk.nodes.fill(null, 0, walk.size)
+            walk.size = 0
+            availableFooterWalk = walk
         }
     }
 
@@ -4486,8 +4503,6 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         clearForeground: Boolean = false,
         preserveFeedback: Boolean = false,
     ) {
-        if (ImmersiveProtectedSurfaces.contains(view)) return
-        // The floating card owns its translucent surface; still clear native descendants.
         if (ImmersiveForeignSurfaces.contains(view)) return
         if (slot == BackgroundBeautySettings.Slot.CONTACTS && isContactIconSurface(view)) {
             // A pre-layout pass may have treated an unmeasured icon as a surface.
@@ -4533,15 +4548,15 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             }
             inAppPanel =
                 itemAncestor != null ||
-                    findAncestor(view, "com.tencent.mm.pluginsdk.ui.chat.AppPanel") != null
+                    findAncestor(view, APP_PANEL) != null
         }
         // Footer hosts span input + offscreen panel. A propagated pressed state must
         // never paint a full-width rectangle; actual app-grid items keep feedback.
         val footerHost =
-            slot == BackgroundBeautySettings.Slot.CHAT &&
+            preserveFeedback && slot == BackgroundBeautySettings.Slot.CHAT &&
                 view is ViewGroup &&
                 appGridItems[view] != true &&
-                findAncestor(view, "com.tencent.mm.pluginsdk.ui.chat.ChatFooter") != null
+                findAncestor(view, CHAT_FOOTER) != null
         val conversationFeedback =
             slot != BackgroundBeautySettings.Slot.WECHAT ||
                 (homeLists[view.parent as? View] == BackgroundBeautySettings.Slot.WECHAT &&
