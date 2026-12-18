@@ -130,7 +130,6 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
                 if (!state.observing || state.scroll.get() !== footer.parent) attached(state)
                 discoverLazyApp(state)
                 geometry(state)
-                if (panelAbove) panelHeight(state)
             } }
             result
         }
@@ -163,18 +162,19 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
             }
         }
         context.modify(targets.switchPanel) { call ->
-            val state = if (panelAbove && activeOnMain()) (call.receiver() as? View)?.let(::findState) else null
-            val requested = call.argument(0) as Int
-            if (state != null) safely {
-                discoverLazyApp(state)
-                val panel = state.panel.get()
-                if (!isPanel(requested)) {
-                    if (panel != null && panel.visibility != View.GONE) mutations.mutate(panel) { panel.visibility = View.GONE }
-                } else panelHeight(state)
-            }
-            val result = call.proceed()
-            if (state != null && activeOnMain()) safely {
-                if (isPanel(requested)) panelHeight(state)
+            val footer = call.receiver() as? View
+            val state = if (panelAbove && activeOnMain() && footer != null) findState(footer) else null
+            if (state == null || footer == null) return@modify call.proceed()
+            val opening = isPanel(call.argument(0) as Int)
+            safely { discoverLazyApp(state) }
+            // Only a switch to smileys/tools asks the scroll host to lift a bottom panel.
+            // A keyboard-height notification can issue its own scroll while the panel stays open.
+            val previous = state.switchingAbove
+            state.switchingAbove = opening
+            val result = try { call.proceed() } finally { state.switchingAbove = previous }
+            if (activeOnMain()) safely {
+                // The host can reject a switch without throwing or changing the active panel.
+                if (!opening) state.panel.get()?.let { hideInactivePanel(footer, it) }
                 geometry(state)
             }
             result
@@ -183,13 +183,15 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
             if (panelAbove && activeOnMain()) (call.receiver() as? View)?.let { scroll ->
                 val state = stateForScroll(scroll)
                 if (state != null) {
-                    val panel = state.panel.get()
                     val ime = imeHeight(scroll)
-                    if (panel?.visibility == View.VISIBLE) {
-                        call.argument(0, if (ime > 0) state.keyboardScroll.takeIf { it > 0 } ?: ime else 0)
+                    val amount = call.argument(0) as Int
+                    if (state.switchingAbove) {
+                        val offset = if (ime > 0 && ime == state.keyboardInset && state.keyboardScroll > 0)
+                            state.keyboardScroll else ime
+                        if (offset != amount) call.argument(0, offset)
                     } else {
-                        val amount = call.argument(0) as Int
-                        if (amount > 0 && ime > 0) state.keyboardScroll = amount
+                        state.keyboardInset = ime
+                        state.keyboardScroll = amount
                     }
                 }
             }
@@ -320,7 +322,10 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         var observer = WeakReference<ViewTreeObserver>(null)
         var reparent: Reparent? = null
         var naturalHeight = 0
+        var switchingAbove = false
+        var keyboardInset = 0
         var keyboardScroll = 0
+        var panelExtent = 0
         var inputHeight = 0
         var rootLayoutPending = false
         var listOverlap = -1
@@ -362,7 +367,9 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
                 safely { recycler.get()?.let { FloatingListPadding.release(this@FloatingChatFooter, it) } }
                 recycler.clear(); listHost.clear(); bubble.clear(); layout.clear(); scroll.clear()
                 listOverlap = -1; listPadding = -1
+                keyboardInset = 0
                 keyboardScroll = 0
+                panelExtent = 0
             }
         }
         val layoutListener = View.OnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
@@ -413,7 +420,6 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         discoverListAndBubble(state)
         applyNavigation(state)
         geometry(state)
-        if (panelAbove) panelHeight(state)
         state.geometryRoot = WeakReference(state.panel.get()?.parent as? View)
         footer.addOnLayoutChangeListener(state.layoutListener)
         state.geometryRoot.get()?.takeIf { it !== footer }?.addOnLayoutChangeListener(state.layoutListener)
@@ -659,9 +665,9 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         val nav = insets?.getInsets(WindowInsets.Type.navigationBars())?.bottom ?: 0
         val ime = insets?.getInsets(WindowInsets.Type.ime())?.bottom ?: 0
         val insetsChanged = state.lastNav != nav || state.lastIme != ime
-        // Native sizing may rewrite an above-panel margin without changing the bounds.
-        if (panelAbove || insetsChanged) margins(state, footer, nav)
         if (panelAbove && (layoutChanged || insetsChanged)) panelHeight(state, ime)
+        // The margin and panel must use the same height, even before the next native measure.
+        if (panelAbove || insetsChanged) margins(state, footer, nav)
         state.lastNav = nav
         state.lastIme = ime
         state.rootLayoutPending = false
@@ -671,6 +677,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         val footer = state.footer.get() ?: return
         style(state)
         measureInput(state, footer)
+        if (panelAbove) panelHeight(state)
         margins(state, footer)
         liftBubble(state)
     }
@@ -693,7 +700,13 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         val lp = footer.layoutParams as? ViewGroup.MarginLayoutParams ?: return
         val bottomGap = (gap * footer.resources.displayMetrics.density).toInt() + nav
         if (panelAbove) {
-            applyAboveMargins(footer, lp, (side * footer.resources.displayMetrics.density).toInt(), bottomGap, state.inputHeight)
+            // ss.xml gives the list the remaining height. Float the visible panel with
+            // its row so rewrapping text cannot resize that list. Without a managed
+            // list (e.g. mass send) keep native space for the panel.
+            val panel = if (state.recycler.get() != null && state.panel.get()?.visibility == View.VISIBLE)
+                state.panelExtent else 0
+            applyAboveMargins(footer, lp, (side * footer.resources.displayMetrics.density).toInt(),
+                bottomGap, state.inputHeight + panel)
         } else {
             val panelHeight = state.panel.get()?.layoutParams?.height ?: return
             if (panelHeight <= 0) return
@@ -736,9 +749,9 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         return (layoutOverlap + fullListTranslation.roundToInt()).coerceAtLeast(0)
     }
 
-    private fun applyAboveMargins(footer: View, lp: ViewGroup.MarginLayoutParams?, sidePx: Int, bottom: Int, inputHeight: Int) {
+    private fun applyAboveMargins(footer: View, lp: ViewGroup.MarginLayoutParams?, sidePx: Int, bottom: Int, overlap: Int) {
         if (lp == null) return
-        val top = -(inputHeight + bottom)
+        val top = -(overlap + bottom)
         if (lp.leftMargin == sidePx && lp.rightMargin == sidePx && lp.bottomMargin == bottom && lp.topMargin == top) return
         mutations.mutate(footer) {
             lp.leftMargin = sidePx; lp.rightMargin = sidePx
@@ -762,6 +775,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
             (hostHeight - ime - state.inputHeight - (120 * density).toInt()).coerceAtLeast((160 * density).toInt())
         val target = minOf(natural, cap)
         if (lp.height != target) mutations.mutate(panel) { lp.height = target; panel.layoutParams = lp }
+        state.panelExtent = target
         if (app != null) {
             if (targets.portHeight.getInt(app) != target) {
                 state.resizing = true
@@ -812,6 +826,13 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         var added = false
     }
 
+    // The native shell can be visible even while inactive. On adoption or a rejected
+    // close, leave a live smiley/tools panel and its input handling alone.
+    private fun hideInactivePanel(footer: View, panel: View) {
+        if (panel.visibility != View.GONE && !isPanel(invoke(targets.panelType, footer) as Int)) {
+            mutations.mutate(panel) { panel.visibility = View.GONE }
+        }
+    }
     private fun reparent(state: FooterState) {
         val panel = state.panel.get() ?: return
         state.reparent?.let { if (it.panel.get() === panel && it.added) return }
@@ -827,7 +848,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         val params = RelativeLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, panel.layoutParams?.height ?: ViewGroup.LayoutParams.WRAP_CONTENT)
         change.appliedParams = params
         input.removeView(panel); change.removed = true
-        mutations.mutate(panel) { panel.visibility = View.GONE }
+        hideInactivePanel(footer, panel)
         root.addView(panel, 0, params); change.added = true
         for (index in 0 until root.childCount) {
             val peer = root.getChildAt(index)
@@ -1170,6 +1191,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         val setPortHeight = named(app, "setPortHeighPx", Void.TYPE, Integer.TYPE)
         val keyboardHeight = named(footer, "getKeyBordHeightPX", Integer.TYPE)
         val yFromBottom = named(footer, "getYFromBottom", Integer.TYPE)
+        val panelType = named(footer, "getPanelType", Integer.TYPE)
         // Pure read of the independent native offset. A zero interpolation target is the common path.
         val listInterTranslation = named(scroll, "getInterTranslationY", Integer.TYPE)
         val listOffsetTarget = field(scroll, "m", Integer.TYPE)

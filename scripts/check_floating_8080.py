@@ -65,6 +65,7 @@ for modern in (False, True):
         replacements=[('C1','r1'),('s2','f2'),('n2','a2'),('chat.b9','chat.t8'),('chat/b9','chat/t8'),
           ('class b9 ','class t8 '),('lv5','gw5'),('n;->F()I','n;->E()I'),('int F()','int E()'),
           ('"F"','"E"'),('ScrollLayout;->b(','ScrollLayout;->c('),
+          ('ChattingScrollLayout.class.getDeclaredMethod("b"', 'ChattingScrollLayout.class.getDeclaredMethod("c"'),
           ('void b(int y,boolean','void c(int y,boolean'),('tree.scroll.b(', 'tree.scroll.c('),('void a1()','void Z0()'),('"a1"','"Z0"'),
           (' o7()',' M7()'),('gp0','zp0'),('b41.y1','w41.z1'),('b41/y1','w41/z1'),
           ('package b41;public class y1','package w41;public class z1'),

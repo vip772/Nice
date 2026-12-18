@@ -19,6 +19,7 @@ import com.nice.mm.core.feature.MonetPalette;
 import com.nice.mm.core.feature.MonetSettings;
 import com.nice.mm.core.lifecycle.DeferredCleanup;
 import com.nice.mm.runtime.host.monet.MonetUiTheme;
+import com.nice.mm.runtime.host.immersive.ChatInputMessageUnderlay;
 import com.tencent.mm.pluginsdk.ui.ChatFooterPanel;
 import com.tencent.mm.pluginsdk.ui.chat.AppPanel;
 import com.tencent.mm.pluginsdk.ui.chat.ChatFooter;
@@ -541,7 +542,8 @@ public final class FloatingFooterRenderingChecks {
     private static final class Viewport {
         final com.tencent.mm.ui.chatting.view.MMChattingListView wrapper;
         final androidx.recyclerview.widget.RecyclerView recycler;
-        int paddingWrites, scrolls;
+        final ViewGroup content;
+        int paddingWrites, scrolls, measures, layouts;
         boolean atBottom = true;
 
         Viewport(Tree tree) {
@@ -556,14 +558,225 @@ public final class FloatingFooterRenderingChecks {
                 @Override public boolean canScrollVertically(int direction) { return direction > 0 && !atBottom; }
                 @Override public void scrollBy(int x, int y) { scrolls++; }
             };
-            var content = new com.tencent.mm.pluginsdk.ui.chat.ChattingContent(tree.activity);
-            tree.scroll.addView(content, new FrameLayout.LayoutParams(300, 800));
+            content = new com.tencent.mm.pluginsdk.ui.chat.ChattingContent(tree.activity) {
+                @Override public void measure(int w, int h) { measures++; super.measure(w, h); }
+                @Override public void layout(int l, int t, int r, int b) { Viewport.this.layouts++; super.layout(l, t, r, b); }
+            };
+            tree.scroll.addView(content, 0, new LinearLayout.LayoutParams(300, 0, 1f));
             content.addView(wrapper, new FrameLayout.LayoutParams(300, 800));
             wrapper.addView(recycler, new FrameLayout.LayoutParams(300, 800));
             recycler.height = 800; recycler.setPadding(0, 0, 0, 7); tree.footer.top = 700;
         }
     }
 
+    // Inject only the resource lookup result. Run the real cached underlay, padding and
+    // footer callbacks against the same ss.xml siblings, including both release orders.
+    @SuppressWarnings("unchecked")
+    private static ChatInputMessageUnderlay underlay(Tree tree, Viewport viewport) throws Exception {
+        var owner = new ChatInputMessageUnderlay();
+        Class<?> state = Class.forName(ChatInputMessageUnderlay.class.getName() + "$State");
+        var constructor = state.getDeclaredConstructor(View.class, ViewGroup.class, int.class, boolean.class);
+        constructor.setAccessible(true);
+        Object value = constructor.newInstance(viewport.content, viewport.recycler, 0, true);
+        Class<?> targets = Class.forName(ChatInputMessageUnderlay.class.getName() + "$Targets");
+        var cached = targets.getDeclaredConstructor(View.class, ViewGroup.class, View.class, View.class, ViewGroup.class);
+        cached.setAccessible(true);
+        Field field = state.getDeclaredField("targets"); field.setAccessible(true);
+        field.set(value, cached.newInstance(viewport.content, tree.footer, tree.inputBody, viewport.wrapper, viewport.recycler));
+        ((Map<ViewGroup, Object>) field(owner, "states")).put(tree.scroll, value);
+        return owner;
+    }
+    private static void coveredChatContent() throws Exception {
+        int measures = 0, layouts = 0;
+        for (boolean footerFirst : new boolean[]{true, false}) try (Session session = new Session(true)) {
+            Tree tree = new Tree(false); Viewport viewport = new Viewport(tree);
+            ChatInputMessageUnderlay owner = underlay(tree, viewport);
+            tree.attach();
+            tree.panel.setVisibility(View.VISIBLE); tree.lazyEmoji().setAlpha(1f);
+            tree.footer.rootInsets(new android.view.WindowInsets(24, 0, 200));
+            tree.footer.setTranslationY(-200); viewport.wrapper.setTranslationY(-200);
+            main(() -> {
+                for (int i = 0; i < 20; i++) {
+                    tree.input.height = tree.inputBody.height = (i % 2 == 0 ? 100 : 140);
+                    dispatchLayout(tree.root); dispatchLayout(tree.footer);
+                    tree.input.top = tree.panel.getLayoutParams().height;
+                    tree.footer.height = tree.input.top + tree.input.height;
+                    tree.footer.top = 800 - tree.footer.height - 8;
+                    // The input and panel already float over the viewport. Native layout
+                    // may still run for each edit, without any change to content bounds.
+                    owner.beforeLayout(tree.scroll);
+                    viewport.content.height = 800;
+                    owner.apply(tree.scroll);
+                    for (var listener : List.copyOf(tree.footer.getViewTreeObserver().pre)) listener.onPreDraw();
+                    check(viewport.recycler.getPaddingBottom() == 7 + 800 - tree.footer.top,
+                        "Input, panel and gap are reserved only once");
+                }
+            });
+            measures += viewport.measures; layouts += viewport.layouts;
+            if (footerFirst) call(session.delegate, "disableAll");
+            main(() -> owner.restore(tree.scroll));
+            if (!footerFirst) {
+                check(viewport.recycler.getPaddingBottom() > 7, "Closing background retains the active footer claim");
+                call(session.delegate, "disableAll");
+            }
+            check(viewport.recycler.getPaddingBottom() == 7 && viewport.content.height == 800,
+                "Both close orders return the list and content bounds");
+        }
+        System.out.printf("40 covered layouts: extra ChattingContent measure=%d layout=%d%n", measures, layouts);
+        check(measures == 0 && layouts == 0, "Never remeasure an already covered viewport");
+        try (Session session = new Session(false)) {
+            Tree tree = new Tree(false); Viewport viewport = new Viewport(tree); tree.attach();
+            ChatInputMessageUnderlay owner = underlay(tree, viewport);
+            main(() -> {
+                tree.footer.height = 100; tree.footer.top = 700; viewport.content.height = 700;
+                owner.apply(tree.scroll);
+                check(viewport.content.height == 800, "Uncovered native row still expands the background");
+                owner.restore(tree.scroll);
+                check(viewport.content.height == 700, "Return the original native viewport");
+            });
+        }
+    }
+    // Both native keyboard-height notifications and panel switches end at scrollContentTo.
+    // Observe the actual argument passed to the host after the production API102 callback.
+    private static int scrollTarget(Tree tree, int pixels) throws Exception {
+        Method scroll = ChattingScrollLayout.class.getDeclaredMethod("b", int.class, boolean.class, int.class, int.class);
+        int[] received = {-1};
+        try {
+            FloatingInstallerChecks.invokeWithArguments(scroll, tree.scroll, new Object[]{pixels, true, 1, 13}, args -> {
+                check(args[1].equals(true) && args[2].equals(1) && args[3].equals(13), "Keep animation and list offset");
+                received[0] = (int) args[0];
+                return null;
+            });
+        } catch (Error | Exception failure) { throw failure; }
+        catch (Throwable failure) { throw new AssertionError(failure); }
+        return received[0];
+    }
+    private static void backgroundBeforeFooter() throws Exception {
+        for (boolean closeFooterFirst : new boolean[]{true, false}) {
+            Tree tree = new Tree(false); Viewport viewport = new Viewport(tree);
+            var owner = underlay(tree, viewport);
+            main(() -> {
+                tree.footer.height = 100; tree.footer.top = 700; viewport.content.height = 700;
+                owner.apply(tree.scroll);
+                check(viewport.content.height == 800 && viewport.recycler.getPaddingBottom() == 107,
+                    "Background alone covers the native input area");
+            });
+            try (Session session = new Session(true)) {
+                tree.attach();
+                main(() -> {
+                    tree.panel.setVisibility(View.VISIBLE); tree.app.setVisibility(View.VISIBLE);
+                    dispatchLayout(tree.root); dispatchLayout(tree.footer);
+                    tree.input.top = tree.panel.getLayoutParams().height;
+                    tree.footer.height = tree.input.top + tree.input.height;
+                    tree.footer.top = 800 - tree.footer.height - 8;
+                    // A fresh native measurement can equal the previous background expansion.
+                    owner.onContentMeasured(viewport.content); owner.beforeLayout(tree.scroll);
+                    viewport.content.height = 800;
+                    owner.apply(tree.scroll);
+                });
+                tree.frame();
+                check(viewport.content.height == 800 && viewport.recycler.getPaddingBottom() == 7 + tree.scroll.height - tree.footer.top,
+                    "Opening the panel after the background must share the same viewport");
+                if (closeFooterFirst) call(session.delegate, "disableAll");
+                main(() -> owner.restore(tree.scroll));
+                if (!closeFooterFirst) call(session.delegate, "disableAll");
+                check(viewport.content.height == 800 && viewport.recycler.getPaddingBottom() == 7,
+                    "Restore the new native measurement after either release order");
+            }
+        }
+        System.out.println("PASS background before floating input, native remeasure and both release orders");
+    }
+    private static void adoptOpenPanel() throws Exception {
+        for (int type : new int[]{2, 3}) try (Session session = new Session(true)) {
+            Tree tree = new Tree(false);
+            Viewport viewport = new Viewport(tree);
+            tree.footer.s2(type, false, -1);
+            tree.panel.setVisibility(View.VISIBLE);
+            View child = type == 2 ? tree.lazyEmoji() : tree.app;
+            child.setVisibility(View.VISIBLE); child.setAlpha(1f);
+            tree.attach(); tree.frame();
+            check(tree.panel.getParent() == tree.root && tree.panel.getVisibility() == View.VISIBLE &&
+                child.isShown() && tree.footer.getPanelType() == type && tree.footer.switches == 1,
+                "Adopting an open panel must preserve its native selection and visible content");
+            call(session.delegate, "disableAll");
+            check(tree.panel.getParent() == tree.input && tree.panel.getVisibility() == View.VISIBLE &&
+                viewport.recycler.getPaddingBottom() == 7, "Return the live native panel and release the list");
+        }
+        System.out.println("PASS adoption and release of an already open smiley or tools panel");
+    }
+    private static void aboveKeyboardAndSwitches() throws Exception {
+        Method switcher = ChatFooter.class.getDeclaredMethod("s2", int.class, boolean.class, int.class);
+        int stale = 0, hidden = 0, shifted = 0;
+        for (int type : new int[]{2, 3}) try (Session session = new Session(true)) {
+            Tree tree = new Tree(false);
+            Viewport viewport = new Viewport(tree);
+            tree.attach();
+            int[] errors = new int[3];
+            main(() -> {
+                for (int pass = 0; pass < 20; pass++) {
+                    tree.scroll.rootInsets(new android.view.WindowInsets(24, 16, 200));
+                    tree.footer.rootInsets(tree.scroll.getRootWindowInsets());
+                    check(scrollTarget(tree, 184) == 184, "Native keyboard target excludes its own navigation offset");
+                    nativeCall(switcher, tree.footer, new Object[]{type, true, -1}, () -> {
+                        tree.footer.s2(type, true, -1);
+                        tree.panel.setVisibility(View.VISIBLE);
+                        check(scrollTarget(tree, 900) == 184, "Only the panel's own scroll uses the keyboard offset");
+                        return null;
+                    });
+                    tree.scroll.rootInsets(new android.view.WindowInsets(24, 16, 280));
+                    tree.footer.rootInsets(tree.scroll.getRootWindowInsets());
+                    if (scrollTarget(tree, 264) != 264) errors[0]++;
+                    tree.input.height = pass % 2 == 0 ? 140 : 100;
+                    dispatchLayout(tree.root); dispatchLayout(tree.footer);
+                    int panel = tree.panel.getLayoutParams().height;
+                    var lp = (ViewGroup.MarginLayoutParams) tree.footer.getLayoutParams();
+                    int extent = tree.input.height + panel + lp.topMargin + lp.bottomMargin;
+                    if (extent != 0) errors[1]++;
+                    // ss.xml: ChattingContent gets the remaining height before the wrap-content Footer.
+                    viewport.recycler.height = tree.scroll.height - extent;
+                    tree.footer.top = viewport.recycler.height + lp.topMargin;
+                    tree.footer.setTranslationY(-264); viewport.wrapper.setTranslationY(-264);
+                    for (var listener : List.copyOf(tree.footer.getViewTreeObserver().pre)) listener.onPreDraw();
+                    check(tree.footer.top + panel + tree.input.height + lp.bottomMargin == tree.scroll.height,
+                        "Floating the panel must keep input and tap coordinates anchored");
+                    check(viewport.recycler.height - viewport.recycler.getPaddingBottom() == tree.footer.top - 7,
+                        "Last message still clears the panel, including native padding");
+                    // The native switch guard returns without changing getPanelType().
+                    nativeCall(switcher, tree.footer, new Object[]{1, true, -1}, () -> null);
+                    if (tree.panel.getVisibility() != View.VISIBLE) errors[2]++;
+                    nativeCall(switcher, tree.footer, new Object[]{0, true, -1}, () -> {
+                        tree.footer.s2(0, true, -1); return null;
+                    });
+                    check(tree.panel.getVisibility() == View.GONE, "Accepted close hides the shell");
+                    check(((ViewGroup.MarginLayoutParams) tree.footer.getLayoutParams()).topMargin == -tree.input.height - 24,
+                        "Closed panels no longer reserve stale dimensions");
+                }
+                var error = new IllegalStateException("native switch failure");
+                try {
+                    nativeCall(switcher, tree.footer, new Object[]{type, false, -1}, () -> { throw error; });
+                    throw new AssertionError("Missing native failure");
+                } catch (IllegalStateException expected) {
+                    check(expected == error, "Propagate the original failure");
+                }
+                check(scrollTarget(tree, 210) == 210, "A failed switch cannot rewrite later keyboard events");
+                tree.scroll.rootInsets(new android.view.WindowInsets(24, 16, 0));
+                tree.footer.rootInsets(tree.scroll.getRootWindowInsets());
+                nativeCall(switcher, tree.footer, new Object[]{type, true, -1}, () -> {
+                    tree.footer.s2(type, true, -1);
+                    tree.panel.setVisibility(View.VISIBLE);
+                    check(scrollTarget(tree, 900) == 0, "An above panel alone must not lift the footer");
+                    return null;
+                });
+            });
+            stale += errors[0]; shifted += errors[1]; hidden += errors[2];
+            call(session.delegate, "disableAll");
+            check(viewport.recycler.getPaddingBottom() == 7 && tree.panel.getParent() == tree.input,
+                "Actual panel and list claims returned on disable");
+        }
+        System.out.printf("40 above switches: stale keyboard=%d, changed list extent=%d, hidden after native rejection=%d%n",
+            stale, shifted, hidden);
+        check(stale == 0 && shifted == 0 && hidden == 0, "Keep current IME, stable list viewport and native panel decisions");
+    }
     private static void actualListClearance() throws Exception {
         Object immersive = new Object();
         for (boolean above : new boolean[]{false, true}) {
@@ -668,7 +881,11 @@ public final class FloatingFooterRenderingChecks {
         System.out.println("PASS actual floating input d9e fill: 40 cycles, late native writes, stable marker and restoration");
     }
 
-    public static void main(String[] args) throws Exception {
-        abovePanelInputLayouts(); editorFillFollowsOuterCard(); listPaddingDoesNotChaseNativeOffset(); actualListClearance(); inputAndFade(); aboveMarginNativeRewrite(); firstCardColor(); followPublishedHeader(); nativeInPlace(); replacedPanelOwnership(); restoredCardReturnsAfterFailure(); shadowRetirementReturnsAfterFailure(); shadowCleanupDebt(); Handler.drain();
+        public static void main(String[] args) throws Exception {
+        adoptOpenPanel(); coveredChatContent(); backgroundBeforeFooter(); aboveKeyboardAndSwitches();
+        abovePanelInputLayouts(); editorFillFollowsOuterCard(); listPaddingDoesNotChaseNativeOffset();
+        actualListClearance(); inputAndFade(); aboveMarginNativeRewrite(); firstCardColor();
+        followPublishedHeader(); nativeInPlace(); replacedPanelOwnership(); restoredCardReturnsAfterFailure();
+        shadowRetirementReturnsAfterFailure(); shadowCleanupDebt(); Handler.drain();
     }
 }

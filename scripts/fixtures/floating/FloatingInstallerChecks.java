@@ -100,6 +100,10 @@ public final class FloatingInstallerChecks {
         throw new AssertionError("Actual installed owner not held in FeatureContext: " + suffix);
     }
     static Object invoke(Method method, Object receiver, Object[] args, Callable<Object> body) throws Throwable {
+        return invokeWithArguments(method, receiver, args, ignored -> body.call());
+    }
+    @FunctionalInterface interface HostBody { Object apply(Object[] arguments) throws Throwable; }
+    static Object invokeWithArguments(Method method, Object receiver, Object[] args, HostBody body) throws Throwable {
         XposedInterface.Hooker hook = hooks.get(method);
         check(hook != null, "Exact native target installed " + method);
         int[] calls = {0};
@@ -108,7 +112,8 @@ public final class FloatingInstallerChecks {
             case "getArgs" -> Arrays.asList(args);
             case "proceed", "proceedWith" -> {
                 check(++calls[0] == 1, "Host executes at most once");
-                yield body.call();
+                Object[] actual = values == null || values.length == 0 ? args : (Object[]) values[values.length - 1];
+                yield body.apply(actual);
             }
             default -> throw new AssertionError(event);
         });

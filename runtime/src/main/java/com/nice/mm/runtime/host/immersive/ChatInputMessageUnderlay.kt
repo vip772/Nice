@@ -118,7 +118,11 @@ internal class ChatInputMessageUnderlay(private val resourceName: (String) -> St
             state.nativeLeft = content.left
             state.nativeTop = content.top
         }
-        val height = state.nativeHeight + overlap
+        // ss.xml places these siblings in one vertical layout. A floating input may
+        // already overlap ChattingContent. Count that part once, in layout coordinates,
+        // so the keyboard's separate translation cannot trigger another measure.
+        val covered = (state.nativeTop + state.nativeHeight - footer.top).coerceIn(0, overlap)
+        val height = state.nativeHeight + (overlap - covered)
         if (content.height != height) {
             resizeContent(state, height)
         }
@@ -220,7 +224,7 @@ internal class ChatInputMessageUnderlay(private val resourceName: (String) -> St
         // including a new native size identical to our previous expansion.
         if (
             state.expandedMeasurement &&
-                state.expandedHeight >= 0 &&
+                state.expandedHeight > state.nativeHeight &&
                 state.content.measuredHeight == state.expandedHeight &&
                 state.content.measuredWidth == state.nativeWidth
         ) {
@@ -294,7 +298,7 @@ internal class ChatInputMessageUnderlay(private val resourceName: (String) -> St
 
     fun restore(scroll: ViewGroup) {
         val state = states[scroll] ?: return
-        if (state.expandedHeight >= 0 && state.content.height == state.expandedHeight) {
+        if (state.expandedHeight > state.nativeHeight && state.content.height == state.expandedHeight) {
             resizeContent(state, state.nativeHeight)
         }
         val lp = state.content.layoutParams as? LinearLayout.LayoutParams

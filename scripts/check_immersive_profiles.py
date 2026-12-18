@@ -25,6 +25,46 @@ dependencies = [Path('/tmp/join-json-20240303.jar'), *map(Path, meta['dependenci
 cp = ':'.join(map(str, [current, sdk, *dependencies]))
 def run(cmd):
     subprocess.run(list(map(str, cmd)), cwd=ROOT, check=True)
+
+def chat_runtime_classpath(work, sources, classpath):
+    # The shared display fixtures retain legacy source dependencies. Both chat suites
+    # need one 3220 Footer, message type and storage provider for all active owners.
+    from check_swipe_8080 import host as swipe_host
+    from check_anti_recall_profiles import support as recall_host, modernize
+    selected = {name: text for name, text in swipe_host(True).items()
+                if name.startswith(('gp3/', 'eq0/', 'q71/', 'ep3/', 'fi5/', 'mc0/',
+                                    'vv/', 'uv/', 'jv5/', 'g61/', 'ga5/')) or name in (
+                    'com/tencent/mm/storage/f9.java', 'com/tencent/mm/storage/g9.java',
+                    'com/tencent/mm/plugin/messenger/foundation/h2.java', 'w41/z1.java',
+                    'com/tencent/mm/pluginsdk/ui/chat/ChatFooter.java')}
+    selected.update({name: text for name, text in recall_host(True).items()
+                     if name.startswith(('ao5/', 'com/tencent/mm/ui/chatting/viewitems/',
+                                         'w41/', 'zp0/', 'gg5/'))})
+    # Preserve the display queue signature alongside the 3220 database and service getters.
+    kernel = 'zp0/j1.java'
+    selected[kernel] = selected[kernel].rstrip()[:-1] + sources[kernel].split('{', 1)[1]
+    store = 'com/tencent/mm/storage/g9.java'
+    selected[store] = selected[store].replace('long yb(', 'long Zb(').replace('int Qc(', 'int Sd(')
+    for key in ('xw3/l.java', 'xw3/n.java'):
+        selected[modernize(key)] = modernize(sources[key])
+    retransmit = 'com/tencent/mm/ui/transmit/MsgRetransmitUI.java'
+    selected[retransmit] = sources[retransmit].replace('void i7(', 'void D7(')
+    test = 'checks/ImmersiveRuntimeRegressionChecks.java'
+    driver = sources[test]
+    for old, new in [('vv5.s0', 'qw5.s0'), ('storage.e9', 'storage.f9'), ('am5.d', 'qm5.d'),
+                     ('hn5.a', 'xn5.a'), ('"E0"', '"C0"')]:
+        driver = driver.replace(old, new)
+    selected[test] = driver
+    out = work/'chat-3220'
+    paths = []
+    for name, text in selected.items():
+        path = out/'sources'/name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+        paths.append(path)
+    run(['javac', '--release', '17', '-cp', classpath, '-d', out, *paths])
+    return str(out) + ':' + classpath
+
 host = ROOT/'runtime/src/main/java/com/nice/mm/runtime'
 java = [*(ROOT/'core/src/main/java').rglob('*.java'), host/'RuntimeServices.java',
         *host.glob('Shared*.java'), host/'host/versions/HostCapabilityManifest.java',
@@ -136,10 +176,15 @@ for profile in a.profiles:
     checks = ['ViewGroupTouchSharingChecks']
     if profile == '8080':
         checks.append('ImmersiveDisplay8080Checks')
+    chat_checks = ('ImmersiveRuntimeRegressionChecks', 'ImmersiveBackgroundResumeChecks')
+    chat_cp = cpath
     if profile == '8078' or not a.display_only_8080:
-        checks.extend(('ImmersiveRuntimeRegressionChecks','ImmersiveBackgroundResumeChecks'))
+        if profile == '8080':
+            chat_cp = chat_runtime_classpath(work, sources, cpath)
+        checks.extend(chat_checks)
     else:
         print('8080 display-only: full swipe/mention/recall graph NOT RUN', flush=True)
     for check in checks:
-        run([*jvm, '-Dnice.install.files='+str(work/check),'-cp',cpath,'com.nice.mm.runtime.'+check])
+        runtime_cp = chat_cp if check in chat_checks else cpath
+        run([*jvm, '-Dnice.install.files='+str(work/check),'-cp',runtime_cp,'com.nice.mm.runtime.'+check])
     print('PASS',profile,'desktop production renderer and cleanup on explicit JVM/native declaration boundaries',flush=True)
