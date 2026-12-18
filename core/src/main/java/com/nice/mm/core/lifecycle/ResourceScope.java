@@ -11,7 +11,8 @@ public final class ResourceScope implements AutoCloseable {
     private final Consumer<Throwable> reportFailure;
     private final int capacity;
     private final boolean retryFailures;
-    private boolean closed;
+    // One-way generation flag. The resource deque and in-flight accounting stay under the scope lock.
+    private volatile boolean closed;
     private boolean releasing;
     private int inFlight;
 
@@ -118,7 +119,7 @@ public final class ResourceScope implements AutoCloseable {
         @Override public synchronized boolean cleanupComplete() { return complete; }
     }
 
-    public synchronized boolean isClosed() { return closed; }
+    public boolean isClosed() { return closed; }
     public synchronized int size() { return resources.size() + inFlight; }
 
     @Override public void close() {

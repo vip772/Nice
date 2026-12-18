@@ -5,6 +5,7 @@ import android.os.Looper
 import android.view.View
 import android.widget.TextView
 import com.nice.mm.core.feature.FeatureContext
+import com.nice.mm.core.feature.FeatureInvocation
 import com.nice.mm.core.feature.ChatTimeStyleSettings as S
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.core.lifecycle.KeyedCallbacks
@@ -60,30 +61,42 @@ class ChatTimeStyleRuntime private constructor(private val context: FeatureConte
         val method = MessageTargets(context, application.classLoader).item()
         context.after(method) { call ->
             if (isActive()) runCatching {
-                bindTime(Array(call.argumentCount()) { call.argument(it) })
+                bindTime(call)
             }.onFailure(context::report)
         }
     }
-    private fun bindTime(args: Array<Any?>?) {
+    private fun bindTime(call: FeatureInvocation) {
         // Native binding is a UI operation; never queue host message objects from worker callbacks.
         if (!isActive() || Looper.myLooper() != Looper.getMainLooper()) return
         val selected = style
         if (selected.mode == S.MODE_ORIGINAL) return
+        // Inspect the synchronous call in native argument order. A normal bind needs only the first holder.
+        for (index in 0 until call.argumentCount()) {
+            val holder = call.argument(index) ?: continue
+            val found = findRootView(holder) ?: continue
+            bindHolder(call, selected, holder, found)
+            return
+        }
+    }
+    private fun bindHolder(call: FeatureInvocation, selected: Style, holder: Any, found: View) {
         val contract = bindingContract
-        val holder = messageHolder(args) ?: return
-        val root = if (contract != null) contract.itemView.get(holder) as? View ?: return
-            else findRootView(holder) ?: return
+        val root = if (contract != null) contract.itemView.get(holder) as? View ?: return else found
         val taggedHolder = root.tag ?: holder
         val timeView = if (contract != null) {
             if (!contract.nativeHolder.isInstance(taggedHolder)) return
             contract.time.get(taggedHolder) as? TextView ?: return
         } else findTimeView(taggedHolder) ?: findTimeView(holder) ?: return
+        val source = if (call.argumentCount() > 1) call.argument(1) else null
         val createTime = if (contract != null) {
-            val message = contract.message(args?.getOrNull(1)) ?: return
+            val message = contract.message(source) ?: return
             if (contract.messageId.getLong(message) <= 0L) return
             contract.createTime.getLong(message)
-        } else (resolveMessageCreateTime(args?.getOrNull(1))
-            ?: resolveMessageCreateTime(args?.filterIndexed { index, _ -> index != 1 })) ?: 0L
+        } else resolveMessageCreateTime(source) ?: run {
+            // Preserve the legacy collection depth, order, nulls and shared visited set on fallback.
+            val rest = ArrayList<Any?>(call.argumentCount())
+            for (index in 0 until call.argumentCount()) if (index != 1) rest.add(call.argument(index))
+            resolveMessageCreateTime(rest) ?: 0L
+        }
         val currentText = timeView.text?.toString().orEmpty()
         // Capacity rejection leaves native rows untouched, so every changed live view remains recoverable.
         if (currentText.length > MAX_NATIVE_TEXT) return
@@ -179,12 +192,6 @@ class ChatTimeStyleRuntime private constructor(private val context: FeatureConte
             runCatching { owner.applyConfiguration(values) }.onFailure(owner.context::report)
         }
     }
-    private fun messageHolder(args: Array<Any?>?): Any? {
-        args ?: return null
-        return args.getOrNull(0)?.takeIf { findRootView(it) != null }
-            ?: args.firstOrNull { it != null && findRootView(it) != null }
-    }
-
     private fun findRootView(holder: Any): View? {
         (KavaReflector.readField(holder, "itemView") as? View)?.let { return it }
         return KavaReflector.readField(findRootField(holder.javaClass), holder) as? View

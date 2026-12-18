@@ -10,6 +10,7 @@ import java.util.function.Consumer;
 
 /** One budget domain per host runtime. Business resources must be owned by feature sessions. */
 public final class RuntimeServices implements com.nice.mm.core.feature.FeatureResources, AutoCloseable {
+    private static final Object[] NO_ARGUMENTS = {};
     private final FeatureResourcePlan plan;
     private final com.nice.mm.core.host.HostCapabilities capabilities;
     private final ResourceBudget capabilityLeases, scopedSubscriptions;
@@ -459,9 +460,11 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         try {
             XposedInterface.HookHandle handle = api.hook(method)
                     .setExceptionMode(XposedInterface.ExceptionMode.PASSTHROUGH).intercept(chain -> {
-                        Object[] original = chain.getArgs().toArray();
-                        Object[] arguments = original.clone();
+                        // Keep the entry snapshot isolated from the chain. Only a writer needs a rollback copy.
+                        var source = chain.getArgs();
+                        Object[] original = source.isEmpty() ? NO_ARGUMENTS : source.toArray();
                         final class Invocation implements com.nice.mm.core.feature.FeatureInvocation {
+                            private Object[] arguments = original;
                             private boolean proceeded;
                             private Object result;
                             private Throwable hostFailure;
@@ -472,7 +475,10 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
                             public Object receiver() { return chain.getThisObject(); }
                             public Object argument(int index) { return arguments[index]; }
                             public int argumentCount() { return arguments.length; }
-                            public void argument(int index, Object value) { arguments[index] = value; }
+                            public void argument(int index, Object value) {
+                                if (arguments == original) arguments = original.clone();
+                                arguments[index] = value;
+                            }
                             public Object proceed() throws Throwable { return proceedWith(receiver(), arguments); }
                             public Object proceedWith(Object receiver, Object[] args) throws Throwable {
                                 if (proceeded) throw new IllegalStateException("Invocation already proceeded");

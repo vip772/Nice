@@ -2678,7 +2678,8 @@ internal class FloatingChatHeader(
         val listener = ViewTreeObserver.OnPreDrawListener {
             if (activeOnMain() && layout.isAttachedToWindow) safely {
                 val offset = currentStatusBarOffset(layout)
-                val previous = statusBarOffsets.put(layout, offset)
+                val previous = statusBarOffsets[layout]
+                if (previous != offset) statusBarOffsets[layout] = offset
                 layoutWindows[layout]?.let { window ->
                     if (window.statusBarColor != Color.TRANSPARENT) mutations.transparentStatusBar(window)
                 }
@@ -2715,18 +2716,25 @@ internal class FloatingChatHeader(
         if (background != change.appliedBackground) change.originalBackground = background
         if (foreground != change.appliedForeground) change.originalForeground = foreground
         if (overlay != change.appliedOverlay) change.originalOverlay = overlay
-        try {
-            // Native K(height) then keeps zero top padding instead of fighting a per-frame reset.
-            if (!overlay) targets.setStatusOverlay.invoke(wrapper, true)
-            // T(IZZ) derives a foreground contrast scrim even for a transparent background.
-            if (targets.statusBackground.getInt(wrapper) != Color.TRANSPARENT)
-                targets.statusBackground.setInt(wrapper, Color.TRANSPARENT)
-            if (targets.statusForeground.getInt(wrapper) != Color.TRANSPARENT)
-                targets.statusForeground.setInt(wrapper, Color.TRANSPARENT)
-        } finally {
-            change.appliedBackground = targets.statusBackground.getInt(wrapper)
-            change.appliedForeground = targets.statusForeground.getInt(wrapper)
-            change.appliedOverlay = targets.statusOverlay.getBoolean(wrapper)
+        // A stable wrapper needs no setter or reflection readback. Always track late host writes above.
+        if (overlay && background == Color.TRANSPARENT && foreground == Color.TRANSPARENT) {
+            change.appliedBackground = background
+            change.appliedForeground = foreground
+            change.appliedOverlay = overlay
+        } else {
+            try {
+                // Native K(height) then keeps zero top padding instead of fighting a per-frame reset.
+                if (!overlay) targets.setStatusOverlay.invoke(wrapper, true)
+                // T(IZZ) derives a foreground contrast scrim even for a transparent background.
+                if (targets.statusBackground.getInt(wrapper) != Color.TRANSPARENT)
+                    targets.statusBackground.setInt(wrapper, Color.TRANSPARENT)
+                if (targets.statusForeground.getInt(wrapper) != Color.TRANSPARENT)
+                    targets.statusForeground.setInt(wrapper, Color.TRANSPARENT)
+            } finally {
+                change.appliedBackground = targets.statusBackground.getInt(wrapper)
+                change.appliedForeground = targets.statusForeground.getInt(wrapper)
+                change.appliedOverlay = targets.statusOverlay.getBoolean(wrapper)
+            }
         }
         if (policyChanged) wrapper.requestApplyInsets()
         setTopPadding(wrapper, 0)

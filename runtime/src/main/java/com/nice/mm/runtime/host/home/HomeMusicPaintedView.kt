@@ -212,11 +212,18 @@ internal open class HomeMusicPaintedView(c:Context,private val style:Int,private
         }
         if(decoration?.width!=width||decoration?.height!=height||decorationStyle!=style){decoration=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888).also{val bg=Canvas(it);if(style==2)graffiti(bg,w,h)else vinylBackground(bg,w,h)};decorationStyle=style};bitmapPaint.alpha=alpha;decoration?.let{canvas.drawBitmap(it,0f,0f,bitmapPaint)};bitmapPaint.alpha=255
         if(full){
-            if(style==2){drawPortrait(canvas,112*sx,187*sy,51*sx);text(canvas,s.title,50*sx,524*sy,23*sx,83*sx,label(Color.BLACK, inControls = true));text(canvas,"${time(s.position)} / ${time(s.duration)}",50*sx,546*sy,12*sx,105*sx,label(Color.BLACK, muted = true, inControls = true));spectrum(canvas,s,RectF(159*sx,501*sy,289*sx,546*sy));tools(canvas,s,384*sy,label(Color.BLACK))}
-            else{drawPortrait(canvas,180*sx,204*sy,vinylPortraitRadius());text(canvas,s.title,180*sx,408*sy,29*sx,290*sx,label(Color.WHITE, inControls = true),true);text(canvas,"${time(s.position)} / ${time(s.duration)}",180*sx,438*sy,15*sx,290*sx,label(Color.WHITE, muted = true, inControls = true),true);lyrics(canvas,s);tools(canvas,s,682*sy,label(Color.WHITE))}
+            val positionText = time(s.position)
+            val durationText = time(s.duration)
+            if(style==2){drawPortrait(canvas,112*sx,187*sy,51*sx);text(canvas,s.title,50*sx,524*sy,23*sx,83*sx,label(Color.BLACK, inControls = true));text(canvas,"$positionText / $durationText",50*sx,546*sy,12*sx,105*sx,label(Color.BLACK, muted = true, inControls = true));spectrum(canvas,s,RectF(159*sx,501*sy,289*sx,546*sy));tools(canvas,s,384*sy,label(Color.BLACK))}
+            else{drawPortrait(canvas,180*sx,204*sy,vinylPortraitRadius());text(canvas,s.title,180*sx,408*sy,29*sx,290*sx,label(Color.WHITE, inControls = true),true);text(canvas,"$positionText / $durationText",180*sx,438*sy,15*sx,290*sx,label(Color.WHITE, muted = true, inControls = true),true);lyrics(canvas,s);tools(canvas,s,682*sy,label(Color.WHITE))}
             icon(canvas,"⌕","search",326*sx,if(style==3)57*sy else 35*sy,23*sx,label(Color.WHITE))
             if(style==3)spectrum(canvas,s,RectF(18*sx,9*sy,342*sx,29*sy))
-            val py=if(style==2)568*sy else 582*sy;drawProgress(canvas,s,43*sx,317*sx,py,style==2)
+            val py = if (style == 2) 568 * sy else 582 * sy
+            val left = 43 * sx
+            val right = 317 * sx
+            drawProgress(canvas, s, left, right, py, style == 2)
+            text(canvas, positionText, left, py + 16*sx, 9*sx, 70*sx, label(Color.LTGRAY, muted = true, inControls = style == 2))
+            text(canvas, durationText, right - 35*sx, py + 16*sx, 9*sx, 45*sx, label(Color.LTGRAY, muted = true, inControls = style == 2))
             val cy=if(style==2)605*sy else 634*sy;controls(canvas,s,cy,style==2)
         }else{
             drawPortrait(canvas,if(style==2)89*sx else 93*sx,if(style==2)105*sy else 116*sy,if(style==2)32*sx else vinylPortraitRadius())
@@ -244,7 +251,9 @@ internal open class HomeMusicPaintedView(c:Context,private val style:Int,private
         drawCoverOrbit(canvas,coverCx,coverCy,radius)
         val infoLeft=108*sx;val infoRight=width-112*sx
         text(canvas,s.title,infoLeft,coverCy-14*sy,15*sx,(infoRight-infoLeft).coerceAtLeast(20f),label(Color.WHITE))
-        text(canvas,s.artist.ifBlank{"${time(s.position)} / ${time(s.duration)}"},infoLeft,coverCy+17*sy,11*sx,(infoRight-infoLeft).coerceAtLeast(20f),label(0xFFE2E6E4.toInt(), muted = true))
+        val positionText = time(s.position)
+        val total = time(s.duration)
+        text(canvas,s.artist.ifBlank{"$positionText / $total"},infoLeft,coverCy+17*sy,11*sx,(infoRight-infoLeft).coerceAtLeast(20f),label(0xFFE2E6E4.toInt(), muted = true))
         val controlX=width-82*sx+15*resources.displayMetrics.density;val gap=25*sx;val controlY=coverCy
         icon(canvas,"|◀","previous",controlX-gap,controlY,15*sx,label(Color.WHITE))
         playIcon(canvas,s,controlX,controlY,15*sx,false)
@@ -256,10 +265,10 @@ internal open class HomeMusicPaintedView(c:Context,private val style:Int,private
         drawMirroredSpectrum(canvas,s,infoLeft,controlX,spectrumTop,spectrumBottom)
         val left=65*sx;val right=width-65*sx
         drawProgress(canvas,s,left,right,py,true)
-        text(canvas,time(s.position),15*sx,py+3*sx,9*sx,42*sx,label(Color.WHITE))
+        text(canvas,positionText,15*sx,py+3*sx,9*sx,42*sx,label(Color.WHITE))
         p.textSize=9*sx;p.typeface=boldTypeface
-        val total=time(s.duration)
-        text(canvas,total,width-15*sx-p.measureText(total),py+3*sx,9*sx,p.measureText(total)+sx,label(Color.WHITE))
+        val totalWidth = p.measureText(total)
+        text(canvas, total, width - 15*sx - totalWidth, py + 3*sx, 9*sx, totalWidth + sx, label(Color.WHITE))
         if(s.playing){
             val x=left+(right-left)*(if(s.duration>0)s.position.toFloat()/s.duration else 0f).coerceIn(0f,1f)
             val tail=(18+6*sin(animationPhase*2*PI).toFloat())*sx
@@ -382,7 +391,6 @@ internal open class HomeMusicPaintedView(c:Context,private val style:Int,private
         val x=left+(right-left)*(if(s.duration>0)s.position.toFloat()/s.duration else 0f).coerceIn(0f,1f)
         p.color=role(Role.PRIMARY, if(style==2&&!full)0xffffa12a.toInt() else if(lime)0xffabff00.toInt() else Color.WHITE)
         progressTrack.set(left,y-sx,x,y+sx);c.drawRoundRect(progressTrack,sx,sx,p);if(style!=2||full)c.drawCircle(x,y,2.5f*sx,p)
-        if(full){text(c,time(s.position),left,y+16*sx,9*sx,70*sx,label(Color.LTGRAY, muted = true, inControls = style == 2));text(c,time(s.duration),right-35*sx,y+16*sx,9*sx,45*sx,label(Color.LTGRAY, muted = true, inControls = style == 2))}
     }
 
     private fun icon(c:Canvas,key:String,act:String,x:Float,y:Float,size:Float,color:Int){val bounds=size/0.52f;val v=icons.getOrPut(key){MusicIcon(context,key)};v.exposedForeground=!opaqueChrome;v.setTextColor(color);if(v.width!=bounds.toInt()||v.height!=bounds.toInt())v.layout(0,0,bounds.toInt(),bounds.toInt());val save=c.save();c.translate(x-bounds/2,y-bounds/2);v.draw(c);c.restoreToCount(save);val hit=max(18*sx,size*0.7f);val index=hits.size;val entry=hitPool.getOrNull(index)?.takeIf{it.second==act}?: (RectF() to act).also{if(index<hitPool.size)hitPool[index]=it else hitPool.add(it)};entry.first.set(x-hit,y-hit,x+hit,y+hit);hits.add(entry)}

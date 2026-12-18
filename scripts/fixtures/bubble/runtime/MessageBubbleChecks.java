@@ -161,6 +161,25 @@ public final class MessageBubbleChecks {
         for(int type:new int[]{1,34,50,1000052,1000053,10000,64,570425393,603979825,889192497,922746929,-1879048191,1077936177})try(var run=new Run()){
             run.apply(true);Row row=new Row();row.message.field_type=type;run.bind(row);run.healthy();check(row.text.getBackground()!=row.background,"source type "+type);
         }
+        try (var run = new Run()) {
+            run.apply(true);
+            Row row = new Row();
+            row.message.field_type = 3;
+            row.message.field_content = "hongbao solitaire".repeat(1024);
+            run.bind(row);
+            check(row.text.getBackground() == row.background, "non-app plain body cannot enable image bubbles");
+            for (String body : List.of("<APPMSG><TYPE>2001</TYPE></APPMSG>",
+                    "<WCPAYINFO><transferid>x</transferid></WCPAYINFO>")) {
+                row.message.field_content = body;
+                run.bind(row);
+                check(row.text.getBackground() != row.background, "mixed-case XML fallback on non-app type");
+            }
+            row.message.field_type = 49;
+            row.message.field_content = "receivehongbao";
+            run.bind(row);
+            check(row.text.getBackground() != row.background, "app payload without markup still classified");
+            run.healthy();
+        }
         for(String appType:new String[]{"57","53","2001","2000","2011"})try(var run=new Run()){
             run.apply(true);Row row=new Row();row.message.field_type=49;row.message.field_content="<appmsg><type>"+appType+"</type><title>hello body</title></appmsg>";run.bind(row);run.healthy();check(row.text.getBackground()!=row.background,"source app kind "+appType);
         }

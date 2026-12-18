@@ -440,7 +440,15 @@ internal class MusicIcon(c:Context,private val symbol:String):TextView(c){
             "×"->{line(6f,6f,18f,18f);line(18f,6f,6f,18f)}
             "remove"->{line(4f,6f,20f,6f);path(9f,6f,9f,3f,15f,3f,15f,6f);path(6f,6f,7f,21f,17f,21f,18f,6f);line(10f,10f,10f,17f);line(14f,10f,14f,17f)}
             "◷"->{canvas.drawCircle(12f,13f,8f,pen);line(12f,13f,12f,8f);line(12f,13f,16f,15f);line(9f,2f,15f,2f)}
-            "♫"->{for(i in 0..4){val x=4f+i*4;val h=floatArrayOf(5f,10f,16f,10f,5f)[i];line(x,12-h/2,x,12+h/2)}}
+            "♫" -> for (i in 0..4) {
+                val x = 4f + i * 4
+                val h = when (i) {
+                    0, 4 -> 5f
+                    1, 3 -> 10f
+                    else -> 16f
+                }
+                line(x, 12 - h / 2, x, 12 + h / 2)
+            }
             "☷"->{for(i in 0..2){val y=6f+i*6;canvas.drawCircle(4f,y,0.8f,pen);line(8f,y,21f,y)}}
             "▤"->{canvas.drawRoundRect(2f,4f,22f,19f,3f,3f,pen);line(6f,9f,18f,9f);line(6f,14f,14f,14f);line(8f,22f,16f,22f)}
             "☰"->{path(3f,7f,3f,20f,21f,20f,21f,6f,12f,6f,10f,3f,3f,3f,3f,7f);line(8f,12f,16f,12f);line(12f,9f,12f,15f)}

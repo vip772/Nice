@@ -167,11 +167,13 @@ internal class MessageBubbleRuntime private constructor(
         val messageType = message?.let { parseInt(readMessageValue(it, "getType", "field_type", "type")) } ?: return
         val messageContent = message?.let { readMessageValue(it, "getContent", "field_content", "content")?.toString() }.orEmpty()
         check(messageContent.length <= 1048576) { "Bubble message capacity" }
-        val quote = isQuoteMessage(messageType, messageContent)
-        val solitaire = isGroupSolitaireMessage(messageType, messageContent)
+        // Non-app messages enter the quote, solitaire or payment parsers only through an XML tag.
+        val inspectPayload = WeChatMessageTypes.isApp(messageType) || '<' in messageContent
+        val quote = inspectPayload && isQuoteMessage(messageType, messageContent)
+        val solitaire = inspectPayload && isGroupSolitaireMessage(messageType, messageContent)
         val system = isSystemBubbleMessageType(messageType)
         val pat = messageType in PAT_MESSAGE_TYPES
-        val kind = resolveBubbleKind(messageType, messageContent)
+        val kind = if (system || inspectPayload) resolveBubbleKind(messageType, messageContent) else S.Kind.GENERAL
         if (!isSupportedBubbleMessage(messageType, messageContent, quote, solitaire, system, kind)) return
         val targets = resolveBubbleTargets(root, state.nativeHolder, messageType, quote, solitaire, system, pat, messageContent)
         if (targets.isEmpty()) return

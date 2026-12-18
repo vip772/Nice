@@ -338,7 +338,65 @@ public class RuntimeHookChecks {
         }
         System.out.println("PASS observe/after shared read-only physical Hook, host-once/failure propagation, both close orders, 20 cycles, bidirectional modify/scoped conflicts and failed after/scoped unhook retry");
     }
+    public static int noArguments() { return 1; }
+    private static void argumentSnapshotChecks() throws Throwable {
+        class Arguments extends AbstractList<Object> {
+            final Object[] input;
+            Object[] snapshot;
+            int copies;
+            Arguments(Object... input) { this.input = input; }
+            public int size() { return input.length; }
+            public Object get(int index) { return input[index]; }
+            @Override public Object[] toArray() { copies++; return snapshot = input.clone(); }
+        }
+        var failures = new ArrayList<Throwable>();
+        try (var services = new RuntimeServices(api(), failures::add)) {
+            var empty = RuntimeHookChecks.class.getMethod("noArguments");
+            var target = RuntimeHookChecks.class.getMethod("target", int.class);
+            for (String mode : List.of("empty", "read", "write", "fallback", "replace", "skip")) {
+                Method method = mode.equals("empty") ? empty : target;
+                var handle = services.modify(method, "mention_extension", call -> {
+                    check(call.argumentCount() == method.getParameterCount());
+                    if (method == empty) return call.proceed();
+                    check(call.argument(0).equals(2));
+                    if (mode.equals("skip")) return 42;
+                    if (mode.equals("replace")) return call.proceedWith(null, new Object[]{12});
+                    if (!mode.equals("read")) {
+                        call.argument(0, 7);
+                        call.argument(0, 9);
+                        check(call.argument(0).equals(9));
+                        if (mode.equals("fallback")) throw new IllegalStateException("pre");
+                    }
+                    return call.proceed();
+                });
+                try {
+                    for (int iteration = 0; iteration < 20; iteration++) {
+                        var input = method == empty ? new Arguments() : new Arguments(2);
+                        var delivered = new ArrayList<Object[]>();
+                        var chain = (XposedInterface.Chain) proxy(XposedInterface.Chain.class, (self, operation, args) -> switch (operation.getName()) {
+                            case "getThisObject" -> null;
+                            case "getArgs" -> input;
+                            case "proceed" -> { delivered.add((Object[]) args[0]); yield 42; }
+                            default -> throw new AssertionError(operation);
+                        });
+                        check(hooks.get(method).intercept(chain).equals(42));
+                        check(input.copies == (method == empty ? 0 : 1));
+                        check(delivered.size() == (mode.equals("skip") ? 0 : 1));
+                        if (method == empty) { check(delivered.get(0).length == 0); continue; }
+                        check(input.snapshot[0].equals(2) && input.get(0).equals(2));
+                        if (mode.equals("skip")) continue;
+                        Object[] passed = delivered.get(0);
+                        check((passed == input.snapshot) == (mode.equals("read") || mode.equals("fallback")));
+                        check(passed[0].equals(mode.equals("write") ? 9 : mode.equals("replace") ? 12 : 2));
+                    }
+                } finally { handle.close(); }
+            }
+        }
+        check(failures.size() == 20 && failures.stream().allMatch(e -> "pre".equals(e.getMessage())) && hooks.isEmpty());
+        System.out.println("PASS argument snapshots x20 each: empty, read, repeated write, rollback, replace, skip");
+    }
     public static void main(String[] args) throws Throwable {
+        argumentSnapshotChecks();
         com.nice.mm.runtime.host.payment.PaymentReflectionChecks.run();
         com.nice.mm.runtime.PaymentDatabaseCoexistenceChecks.run();
         PaymentMessageCoexistenceChecks.run();

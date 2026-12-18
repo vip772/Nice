@@ -18,7 +18,7 @@ public class pm implements Runnable {
 ''',
         'tn3/f4.java': 'package tn3;public class f4 {}',
         'com/tencent/mm/ui/chatting/component/a.java': "package com.tencent.mm.ui.chatting.component;public class a {public gk5.d d=new gk5.d();}",
-        'com/tencent/mm/storage/ba.java': "package com.tencent.mm.storage;public class ba {public e9 a;}",
+        'com/tencent/mm/storage/ba.java': "package com.tencent.mm.storage;public class ba {public com.tencent.mm.storage.e9 a;}",
         'com/tencent/mm/pluginsdk/ui/chat/n5.java': "package com.tencent.mm.pluginsdk.ui.chat;public interface n5 {String c();}",
     }
 

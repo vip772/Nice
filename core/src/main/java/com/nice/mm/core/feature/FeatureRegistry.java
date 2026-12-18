@@ -78,10 +78,9 @@ public final class FeatureRegistry implements AutoCloseable {
         for (FeatureDefinition definition : definitions.values()) {
             FeatureController controller = controllers.get(definition.id());
             boolean requested = definition.requiresInstallation(config);
-            FeatureStatus admission = admission(definition, environment, legacyVersion);
+            FeatureStatus admission = admission(definition, environment, legacyVersion, requested);
             boolean supported = admission.availability() != FeatureStatus.Availability.UNSUPPORTED;
-            availability.put(definition.id(), new FeatureStatus(admission.availability(), controller.state(),
-                    admission.missingRequired(), admission.missingOptional(), requested));
+            availability.put(definition.id(), admission);
             if (!supported || !requested) {
                 controller.close();
                 applied.remove(definition.id());
@@ -89,11 +88,10 @@ public final class FeatureRegistry implements AutoCloseable {
                 failed |= controller.state() == FeatureController.State.FAILED;
                 continue;
             }
-            Map<String, Object> settings = new LinkedHashMap<>();
-            for (SettingKey<?> key : definition.settings()) settings.put(key.id(), config.get(key.id()));
-            Map<String, Object> snapshot = Map.copyOf(settings);
+            Map<String, Object> previous = applied.get(definition.id());
+            Map<String, Object> snapshot = settingsSnapshot(definition, config, previous);
             FeatureEnvironment relevant = relevantEnvironment(definition, environment);
-            if (!sameInstallation(definition, snapshot, applied.get(definition.id()))
+            if ((snapshot != previous && !sameInstallation(definition, snapshot, previous))
                     || !relevant.equals(appliedEnvironments.get(definition.id()))) controller.close();
             if (controller.enable(session -> installers.get(definition.id()).install(
                     new FeatureContext(definition, snapshot, session, resources,
@@ -111,7 +109,25 @@ public final class FeatureRegistry implements AutoCloseable {
         recoveryNeeded = failed;
         appliedInvalidation = observedInvalidation;
     }
-    private FeatureStatus admission(FeatureDefinition definition, FeatureEnvironment environment, Long legacyVersion) {
+    // Reuse only an exact per-owner match. Hot settings still update the snapshot even without a reinstall.
+    private static Map<String, Object> settingsSnapshot(FeatureDefinition definition, Map<String, Object> config,
+                                                         Map<String, Object> previous) {
+        if (previous != null) {
+            boolean unchanged = true;
+            for (SettingKey<?> key : definition.settings()) {
+                if (!Objects.equals(config.get(key.id()), previous.get(key.id()))) {
+                    unchanged = false;
+                    break;
+                }
+            }
+            if (unchanged) return previous;
+        }
+        Map<String, Object> settings = new LinkedHashMap<>();
+        for (SettingKey<?> key : definition.settings()) settings.put(key.id(), config.get(key.id()));
+        return Map.copyOf(settings);
+    }
+    private FeatureStatus admission(FeatureDefinition definition, FeatureEnvironment environment, Long legacyVersion,
+                                    boolean requested) {
         var missingRequired = new java.util.LinkedHashSet<com.nice.mm.core.host.HostCapability>();
         var missingOptional = new LinkedHashMap<com.nice.mm.core.host.HostCapability, String>();
         boolean supported = definition.supportsProcess(process);
@@ -127,7 +143,7 @@ public final class FeatureRegistry implements AutoCloseable {
         }
         FeatureStatus.Availability state = !supported ? FeatureStatus.Availability.UNSUPPORTED
                 : missingOptional.isEmpty() ? FeatureStatus.Availability.AVAILABLE : FeatureStatus.Availability.PARTIAL;
-        return new FeatureStatus(state, FeatureController.State.DISABLED, missingRequired, missingOptional);
+        return new FeatureStatus(state, FeatureController.State.DISABLED, missingRequired, missingOptional, requested);
     }
     private static FeatureEnvironment relevantEnvironment(FeatureDefinition definition, FeatureEnvironment environment) {
         var capabilities = new java.util.HashSet<com.nice.mm.core.host.HostCapability>();
@@ -138,8 +154,9 @@ public final class FeatureRegistry implements AutoCloseable {
     public synchronized Map<String, FeatureStatus> featureStatuses() {
         Map<String, FeatureStatus> result = new LinkedHashMap<>();
         for (var entry : controllers.entrySet()) {
-            FeatureStatus admission = availability.getOrDefault(entry.getKey(), new FeatureStatus(
-                    FeatureStatus.Availability.AVAILABLE, FeatureController.State.DISABLED, java.util.Set.of(), Map.of()));
+            FeatureStatus admission = availability.get(entry.getKey());
+            if (admission == null) admission = new FeatureStatus(FeatureStatus.Availability.AVAILABLE,
+                    FeatureController.State.DISABLED, java.util.Set.of(), Map.of());
             FeatureController.State state = entry.getValue().state();
             result.put(entry.getKey(), new FeatureStatus(state == FeatureController.State.FAILED
                     ? FeatureStatus.Availability.INSTALL_FAILED : admission.availability(), state,

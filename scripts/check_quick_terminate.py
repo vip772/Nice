@@ -57,9 +57,12 @@ advanced = screens.split('category == Categories.ADVANCED', 1)[1].split('categor
 assert 'QuickTerminateSettings.ROUTE' in advanced and 'QuickTerminateSettings.TITLE' in advanced
 assert 'QuickTerminatePage(model)' in screens
 assert 'QuickTerminateSettings.ROUTE ||' in app and 'QuickSettingsSettings.ROUTE -> Categories.ADVANCED.route' in app
-assert 'FeatureSwitchCard(S.TITLE, model.value(S.ENABLED)' in page and 'model.update(S.ENABLED, it)' in page
+compact_page = ''.join(page.split())
+for key in ('S', 'Q'):
+    switch = (f'FeatureSwitchCard(title={key}.TITLE,checked=model.value({key}.ENABLED),'
+              f'enabled=!model.busy,){{model.update({key}.ENABLED,it)}}')
+    assert compact_page.count(switch) == 1, f'Expected one independently bound {key} switch'
 assert 'QuickTerminateSettings.ID' in (root / 'runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java').read_text()
-assert 'FeatureSwitchCard(Q.TITLE, model.value(Q.ENABLED)' in page and 'model.update(Q.ENABLED, it)' in page
 assert 'bodyMedium' not in page and 'navigate' not in page
 assert 'QuickSettingsSettings.ROUTE' in screens and 'QuickSettingsSettings.ROUTE' in app
 assert 'QuickSettingsFeature.install' in (root / 'runtime/src/main/java/com/nice/mm/runtime/RuntimeFeatures.java').read_text()

@@ -29,6 +29,34 @@ public final class HostAdmissionChecks implements FeatureResources {
     public AutoCloseable own(String id, AutoCloseable handle) { throw new AssertionError(); }
     public AutoCloseable observe(Executable target, String id, Consumer<Executable> observer) { throw new AssertionError(); }
 
+    private static void checkRefreshes(FeatureRegistry registry, FeatureEnvironment env, Map<String,Object> requested) {
+        var all = new HashMap<>(requested);
+        for (var d : FeatureDefinitions.all()) for (var key : d.activationSwitches()) all.put(key.id(), true);
+        registry.apply(all, env);
+        var steady = registry.featureStatuses();
+        int count = StubCalls.count();
+        for (int i = 0; i < 20; i++) registry.apply(new HashMap<>(all), env);
+        if (StubCalls.count() != count || !steady.equals(registry.featureStatuses()))
+            throw new AssertionError("Unchanged refresh reinstalled an owner or changed admission");
+        for (var d : FeatureDefinitions.all()) {
+            if (steady.get(d.id()).availability() == FeatureStatus.Availability.UNSUPPORTED) continue;
+            var off = new HashMap<>(all);
+            for (var key : d.activationSwitches()) off.put(key.id(), false);
+            registry.apply(off, env);
+            var states = registry.featureStatuses();
+            boolean retained = d.requiresInstallation(off);
+            if (states.get(d.id()).installationRequested() != retained ||
+                    !states.get(d.id()).runtimeState().equals(retained ? "ENABLED" : "DISABLED"))
+                throw new AssertionError("Unexpected close state for " + d.id());
+            for (var entry : steady.entrySet())
+                if (!d.id().equals(entry.getKey()) && !entry.getValue().equals(states.get(entry.getKey())))
+                    throw new AssertionError(d.id() + " affected " + entry.getKey());
+            registry.apply(all, env);
+            if (!retained) count++;
+            if (StubCalls.count() != count || !steady.equals(registry.featureStatuses()))
+                throw new AssertionError("Unexpected reinstall after toggling " + d.id());
+        }
+    }
     public static void main(String[] args) {
         var schema = ConfigSchema.standard();
         var requested = new HashMap<String,Object>(schema.defaults());
@@ -62,6 +90,7 @@ public final class HostAdmissionChecks implements FeatureResources {
                             + "|" + d.category() + "|" + d.title());
                 }
                 if (StubCalls.count() - before != allowed) throw new AssertionError("unexpected installer calls");
+                if (profile.recognized()) checkRefreshes(registry, env, requested);
             }
         }
     }

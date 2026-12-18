@@ -25,10 +25,17 @@ public final class FeatureResourcePlan {
         if (definitions.isEmpty() || definitions.size() > MAX_FEATURES)
             throw new IllegalArgumentException("Feature declaration capacity exceeded");
         Map<String, FeatureBudget> next = new HashMap<>();
+        var reservedOwners = java.util.Set.of(
+                "database_write_sharing", "database_transaction_sharing", "group_notice_link_sharing",
+                "plus_menu_sharing", "database_query_sharing", "payment_message_sharing",
+                "chat_binding_observers", "native_system_notice", "chat_message_binding",
+                "chat_name_sharing", "before_transfer_sharing", "red_packet_scene_sharing",
+                "forward_menu_sharing", "sns_fake_shared", "game_emoji_send_sharing",
+                "home_surface_sharing", "view_group_touch_sharing", "event_dispatch_sharing",
+                "floating_surface_sharing", "home_bar_sharing", "avatar_shape_sharing",
+                "entry_lifecycle_sharing", "message_insert_sharing", "quote_send_sharing");
         for (FeatureDefinition definition : definitions) {
-            if (java.util.Set.of("database_write_sharing", "database_transaction_sharing", "group_notice_link_sharing", "plus_menu_sharing", "database_query_sharing", "payment_message_sharing", "chat_binding_observers", "native_system_notice", "chat_message_binding", "chat_name_sharing", "before_transfer_sharing", "red_packet_scene_sharing", "forward_menu_sharing", "sns_fake_shared", "game_emoji_send_sharing", "home_surface_sharing", "view_group_touch_sharing", "event_dispatch_sharing", "floating_surface_sharing", "home_bar_sharing", "avatar_shape_sharing", "entry_lifecycle_sharing")
-                    .contains(definition.id()) || definition.id().equals("message_insert_sharing")
-                    || definition.id().equals("quote_send_sharing")) throw new IllegalArgumentException("Reserved adapter owner");
+            if (reservedOwners.contains(definition.id())) throw new IllegalArgumentException("Reserved adapter owner");
             if (!definition.budget().declared() || next.putIfAbsent(definition.id(), definition.budget()) != null)
                 throw new IllegalArgumentException("Missing or duplicate feature resource declaration");
         }
