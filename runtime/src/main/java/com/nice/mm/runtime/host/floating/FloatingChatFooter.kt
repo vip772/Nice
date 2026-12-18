@@ -322,6 +322,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         var naturalHeight = 0
         var keyboardScroll = 0
         var inputHeight = 0
+        var rootLayoutPending = false
         var listOverlap = -1
         var listPadding = -1
         var resizing = false
@@ -364,10 +365,19 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
                 keyboardScroll = 0
             }
         }
-        val layoutListener = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+        val layoutListener = View.OnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
             if (activeOnMain()) safely {
-                geometry(this@FooterState)
-                if (panelAbove) panelHeight(this@FooterState)
+                if (!panelAbove) {
+                    geometry(this@FooterState)
+                } else if (view !== this@FooterState.footer.get()) {
+                    // The inner root lays out first. Consume a root-only pass at pre-draw.
+                    rootLayoutPending = true
+                } else {
+                    // Keep sizing synchronous for a growing editor. Card and bubble positions
+                    // are only final once the whole chat layout has completed.
+                    syncApp(this@FooterState, view)
+                    updatePanelSize(this@FooterState, view, layoutChanged = true)
+                }
             }
         }
         val preDraw = ViewTreeObserver.OnPreDrawListener {
@@ -426,6 +436,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         try { state.geometryRoot.get()?.takeIf { it !== state.footer.get() }?.removeOnLayoutChangeListener(state.layoutListener) } catch (next: Throwable) { failure = failure ?: next }
         if (failure != null) throw failure
         state.observing = false
+        state.rootLayoutPending = false
         state.observer.clear(); state.geometryRoot.clear()
     }
 
@@ -443,12 +454,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         }
     }
 
-    /** Two pre-resolved native field reads also discover panels created by a fade end action. */
-    private fun refreshCards(state: FooterState) {
-        val footer = state.footer.get() ?: return
-        val input = state.input.get()
-        ensureCard(state, CARD_INPUT, if (panelAbove) input else footer)
-        if (!panelAbove) ensureCard(state, CARD_FILL, input)
+    private fun syncApp(state: FooterState, footer: View): View? {
         val app = targets.footerApp.get(footer) as? View
         if (app !== state.app.get()) {
             state.app = WeakReference(app)
@@ -456,6 +462,16 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
             state.naturalBodySearched = 0
             state.naturalHeight = if (app == null) 0 else targets.portHeight.getInt(app).coerceAtLeast(0)
         }
+        return app
+    }
+
+    /** Two pre-resolved native field reads also discover panels created by a fade end action. */
+    private fun refreshCards(state: FooterState) {
+        val footer = state.footer.get() ?: return
+        val input = state.input.get()
+        ensureCard(state, CARD_INPUT, if (panelAbove) input else footer)
+        if (!panelAbove) ensureCard(state, CARD_FILL, input)
+        val app = syncApp(state, footer)
         if (panelAbove) {
             ensureCard(state, CARD_APP, app)
             val emoji = targets.footerEmoji.get(footer) as? View
@@ -545,10 +561,15 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
     private fun preserveNativeCardWrite(card: FooterCard) {
         if (!card.captured) return
         val view = card.view.get() ?: return
-        val current = MonetSurfaceHandoff.logicalBackground(view) ?: return
-        if (current !== card.applied.get()) return
-        if (scalarFill(current) == NO_FILL || (scalarFill(current).toInt() and 0x00ffffff) != (card.appliedColor and 0x00ffffff) ||
-            current.colorFilter != null || view.backgroundTintList != null) {
+        sampleCardFill(card, view, MonetSurfaceHandoff.logicalBackground(view))
+    }
+
+    /** Sample once per refresh. Only a background handoff below requires a new read. */
+    private fun sampleCardFill(card: FooterCard, view: View, current: Drawable?): Long {
+        if (current == null) return NO_FILL
+        val fill = if (view.backgroundTintList != null || current.colorFilter != null) NO_FILL else scalarFill(current)
+        if (!card.captured || current !== card.applied.get()) return fill
+        if (fill == NO_FILL || (fill.toInt() and 0x00ffffff) != (card.appliedColor and 0x00ffffff)) {
             mutations.rebaseNativeBackground(view, current)
             card.captured = false
         } else if (current.alpha != card.appliedAlpha) {
@@ -557,17 +578,16 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
                 native.color = (card.nativeColor and 0x00ffffff) or (current.alpha shl 24)
                 card.nativeColor = native.color
             }
-            card.appliedColor = scalarFill(current).toInt()
+            card.appliedColor = fill.toInt()
             card.appliedAlpha = current.alpha
         }
+        return fill
     }
 
     private fun refreshCardColor(card: FooterCard, colors: MonetUiTheme.Colors?, headerFill: Int?) {
         val view = card.view.get() ?: return
-        preserveNativeCardWrite(card)
         var current = MonetSurfaceHandoff.logicalBackground(view)
-        if (view.backgroundTintList != null || current?.colorFilter != null) return
-        var fill = scalarFill(current)
+        var fill = sampleCardFill(card, view, current)
         if (fill == NO_FILL) return
         if (!card.captured || current !== card.applied.get() || fill.toInt() != card.appliedColor) {
             // Hand back an already-applied Monet color BEFORE retaining a native baseline.
@@ -620,33 +640,42 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         // No discovery, reflection lookup, posts or logging. Cached native fields
         // recognize native fade-end lazy panels before this frame records their contents.
         refreshCards(state)
-        val nav = navigationInset(footer)
-        val ime = imeHeight(footer)
-        if (state.lastNav != nav || state.lastIme != ime) {
-            state.lastNav = nav; state.lastIme = ime
-            margins(state)
-            if (panelAbove) panelHeight(state)
-        }
-        val visibleHeight = if (!panelAbove) visibleCardHeight(state, footer) else -1
-        if (state.lastVisibleHeight != visibleHeight) {
-            state.lastVisibleHeight = visibleHeight
-            footer.invalidateOutline()
-        }
-        if (panelAbove) {
-            // Native sizing may rewrite a margin without changing the current bounds.
-            val lp = footer.layoutParams as? ViewGroup.MarginLayoutParams
-            val density = footer.resources.displayMetrics.density
-            val bottom = (gap * density).toInt() + nav
-            applyAboveMargins(footer, lp, (side * density).toInt(), bottom, state.inputHeight)
+        updatePanelSize(state, footer, layoutChanged = state.rootLayoutPending)
+        if (!panelAbove) {
+            val visibleHeight = visibleCardHeight(state, footer)
+            if (state.lastVisibleHeight != visibleHeight) {
+                state.lastVisibleHeight = visibleHeight
+                footer.invalidateOutline()
+            }
         }
         // Footer and list can still have different layout epochs inside a child layout callback.
         reserveListSpace(state)
         if (panelAbove) liftBubble(state)
     }
 
+    private fun updatePanelSize(state: FooterState, footer: View, layoutChanged: Boolean) {
+        if (layoutChanged) measureInput(state, footer)
+        val insets = if (Build.VERSION.SDK_INT >= 30) footer.rootWindowInsets else null
+        val nav = insets?.getInsets(WindowInsets.Type.navigationBars())?.bottom ?: 0
+        val ime = insets?.getInsets(WindowInsets.Type.ime())?.bottom ?: 0
+        val insetsChanged = state.lastNav != nav || state.lastIme != ime
+        // Native sizing may rewrite an above-panel margin without changing the bounds.
+        if (panelAbove || insetsChanged) margins(state, footer, nav)
+        if (panelAbove && (layoutChanged || insetsChanged)) panelHeight(state, ime)
+        state.lastNav = nav
+        state.lastIme = ime
+        state.rootLayoutPending = false
+    }
+
     private fun geometry(state: FooterState) {
         val footer = state.footer.get() ?: return
         style(state)
+        measureInput(state, footer)
+        margins(state, footer)
+        liftBubble(state)
+    }
+
+    private fun measureInput(state: FooterState, footer: View) {
         val panel = state.panel.get()
         val root = panel?.parent as? ViewGroup
         var input = 0
@@ -658,14 +687,11 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
             }
         } else input = footer.height
         state.inputHeight = input
-        margins(state)
-        liftBubble(state)
     }
 
-    private fun margins(state: FooterState) {
-        val footer = state.footer.get() ?: return
+    private fun margins(state: FooterState, footer: View, nav: Int = navigationInset(footer)) {
         val lp = footer.layoutParams as? ViewGroup.MarginLayoutParams ?: return
-        val bottomGap = (gap * footer.resources.displayMetrics.density).toInt() + navigationInset(footer)
+        val bottomGap = (gap * footer.resources.displayMetrics.density).toInt() + nav
         if (panelAbove) {
             applyAboveMargins(footer, lp, (side * footer.resources.displayMetrics.density).toInt(), bottomGap, state.inputHeight)
         } else {
@@ -721,7 +747,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         }
     }
 
-    private fun panelHeight(state: FooterState) {
+    private fun panelHeight(state: FooterState, ime: Int = state.footer.get()?.let { imeHeight(it) } ?: 0) {
         val footer = state.footer.get() ?: return
         val panel = state.panel.get() ?: return
         val lp = panel.layoutParams ?: return
@@ -733,7 +759,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         val hostHeight = state.scroll.get()?.height ?: 0
         val density = footer.resources.displayMetrics.density
         val cap = if (hostHeight <= 0 || state.inputHeight <= 0) Int.MAX_VALUE else
-            (hostHeight - imeHeight(footer) - state.inputHeight - (120 * density).toInt()).coerceAtLeast((160 * density).toInt())
+            (hostHeight - ime - state.inputHeight - (120 * density).toInt()).coerceAtLeast((160 * density).toInt())
         val target = minOf(natural, cap)
         if (lp.height != target) mutations.mutate(panel) { lp.height = target; panel.layoutParams = lp }
         if (app != null) {

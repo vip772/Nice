@@ -105,9 +105,33 @@ public final class FloatingFooterRenderingChecks {
             }
         };
         final RelativeLayout root = new RelativeLayout(activity);
-        final LinearLayout input = new LinearLayout(activity), inputBody = new LinearLayout(activity);
-        final ChatFooterBottom panel = new ChatFooterBottom(activity);
-        final AppPanel app = new AppPanel(activity);
+        int inputClips, panelClips, panelReads, panelWrites;
+        int inputBackgrounds, appBackgrounds, emojiBackgrounds;
+        final LinearLayout input = new LinearLayout(activity) {
+            @Override public Drawable getBackground() { inputBackgrounds++; return super.getBackground(); }
+            @Override public boolean getClipBounds(Rect out) {
+                inputClips++;
+                return super.getClipBounds(out);
+            }
+        };
+        final LinearLayout inputBody = new LinearLayout(activity);
+        final ChatFooterBottom panel = new ChatFooterBottom(activity) {
+            @Override public boolean getClipBounds(Rect out) {
+                panelClips++;
+                return super.getClipBounds(out);
+            }
+            @Override public ViewGroup.LayoutParams getLayoutParams() {
+                panelReads++;
+                return super.getLayoutParams();
+            }
+            @Override public void setLayoutParams(ViewGroup.LayoutParams value) {
+                panelWrites++;
+                super.setLayoutParams(value);
+            }
+        };
+        final AppPanel app = new AppPanel(activity) {
+            @Override public Drawable getBackground() { appBackgrounds++; return super.getBackground(); }
+        };
         final ColorDrawable inputNative, appNative;
         boolean above;
         final float footerElevation = footer.getElevation(), panelElevation = panel.getElevation();
@@ -136,7 +160,9 @@ public final class FloatingFooterRenderingChecks {
             });
         }
         ChatFooterPanel lazyEmoji() {
-            ChatFooterPanel emoji = new ChatFooterPanel(activity);
+            ChatFooterPanel emoji = new ChatFooterPanel(activity) {
+                @Override public Drawable getBackground() { emojiBackgrounds++; return super.getBackground(); }
+            };
             emoji.setBackground(new ColorDrawable(inputNative.getColor()));
             emoji.setVisibility(View.VISIBLE); emoji.setAlpha(0f);
             panel.addView(emoji, new FrameLayout.LayoutParams(300, 580)); footer.f = emoji;
@@ -397,6 +423,74 @@ public final class FloatingFooterRenderingChecks {
                 }
         System.out.println("PASS4 actual Footer registry shadow cleanup failures: before/after removal, retained generation/budget and explicit zero-residue retry");
     }
+    private static void dispatchLayout(View view) {
+        for (var listener : view.layouts) {
+            listener.onLayoutChange(view, view.getLeft(), view.getTop(), view.getRight(), view.getBottom(),
+                view.getLeft(), view.getTop(), view.getRight(), view.getBottom());
+        }
+    }
+    // Android dispatches child layout before its parent. Each visible shadow samples
+    // its own clip and its ancestor clips once per walk of the native card chain.
+    private static void abovePanelInputLayouts() throws Exception {
+        boolean singlePass = true;
+        for (int type : new int[]{2, 3}) try (Session session = new Session(true)) {
+            Tree tree = new Tree(false);
+            tree.footer.rootInsets(new android.view.WindowInsets(24, 0, 200));
+            tree.attach();
+            Method switcher = ChatFooter.class.getDeclaredMethod("s2", int.class, boolean.class, int.class);
+            main(() -> nativeCall(switcher, tree.footer, new Object[]{type, true, -1}, () -> {
+                tree.footer.s2(type, true, -1);
+                tree.panel.setVisibility(View.VISIBLE);
+                if (type == 2) tree.lazyEmoji().setAlpha(1f);
+                else tree.app.setVisibility(View.VISIBLE);
+                return null;
+            }));
+            tree.frame();
+            check(tree.panel.getLayoutParams().height == 380, "Open panel respects the IME and input row");
+            tree.inputClips = tree.panelClips = tree.panelReads = tree.panelWrites = 0;
+            for (int pass = 0; pass < 20; pass++) {
+                main(() -> { dispatchLayout(tree.root); dispatchLayout(tree.footer); });
+                tree.frame();
+            }
+            System.out.printf("Above type=%d, 20 layout pairs + pre-draws, input/panel clip reads=%d/%d, panel params reads/writes=%d/%d%n",
+                type, tree.inputClips, tree.panelClips, tree.panelReads, tree.panelWrites);
+            singlePass &= tree.inputClips == 20 && tree.panelClips == 20 && tree.panelReads <= 20 && tree.panelWrites == 0;
+            tree.inputBackgrounds = tree.emojiBackgrounds = tree.appBackgrounds = tree.panelReads = 0;
+            for (int pass = 0; pass < 20; pass++) tree.frame();
+            int panelBackgrounds = type == 2 ? tree.emojiBackgrounds : tree.appBackgrounds;
+            System.out.printf("Above type=%d, 20 pre-draws without layout, input/panel background reads=%d/%d%n",
+                type, tree.inputBackgrounds, panelBackgrounds);
+            singlePass &= tree.inputBackgrounds == 20 && panelBackgrounds == 20 && tree.panelReads == 0;
+            main(() -> {
+                tree.input.height = 140;
+                tree.footer.rootInsets(new android.view.WindowInsets(24, 0, 180));
+                dispatchLayout(tree.root);
+                dispatchLayout(tree.footer);
+            });
+            var margins = (ViewGroup.MarginLayoutParams) tree.footer.getLayoutParams();
+            check(margins.topMargin == -148 && tree.panel.getLayoutParams().height == 360 && tree.app.p0 == 360,
+                "Wrapped input and IME resize synchronously even with unchanged outer bounds");
+            tree.panelReads = 0;
+            tree.frame();
+            singlePass &= tree.panelReads == 0 && tree.panelWrites == 1;
+            main(() -> {
+                tree.input.height = 100;
+                tree.footer.rootInsets(new android.view.WindowInsets(24, 16, 160));
+                dispatchLayout(tree.root);
+            });
+            tree.frame();
+            check(margins.topMargin == -124 && margins.bottomMargin == 24 && tree.panel.getLayoutParams().height == 420,
+                "Root-only layout, navigation and IME changes use the same final geometry");
+            tree.footer.rootInsets(new android.view.WindowInsets(24, 16, 0));
+            tree.frame();
+            check(tree.panel.getLayoutParams().height == 580 && tree.app.p0 == 580,
+                "IME-only change reuses the uncapped native height");
+            call(session.delegate, "disableAll");
+            check(tree.panel.getParent() == tree.input && tree.app.p0 == 900 && tree.scroll.getOverlay().drawables.isEmpty(),
+                "Disabling restores native panel ownership, dimensions and overlays");
+        }
+        check(singlePass, "Input must not repeat card walks, stable background reads or panel sizing in a single traversal");
+    }
     private static void aboveMarginNativeRewrite() throws Exception {
         try (Session session = new Session(true)) {
             Tree tree = new Tree(false); tree.attach(); tree.frame();
@@ -575,6 +669,6 @@ public final class FloatingFooterRenderingChecks {
     }
 
     public static void main(String[] args) throws Exception {
-        editorFillFollowsOuterCard(); listPaddingDoesNotChaseNativeOffset(); actualListClearance(); inputAndFade(); aboveMarginNativeRewrite(); firstCardColor(); followPublishedHeader(); nativeInPlace(); replacedPanelOwnership(); restoredCardReturnsAfterFailure(); shadowRetirementReturnsAfterFailure(); shadowCleanupDebt(); Handler.drain();
+        abovePanelInputLayouts(); editorFillFollowsOuterCard(); listPaddingDoesNotChaseNativeOffset(); actualListClearance(); inputAndFade(); aboveMarginNativeRewrite(); firstCardColor(); followPublishedHeader(); nativeInPlace(); replacedPanelOwnership(); restoredCardReturnsAfterFailure(); shadowRetirementReturnsAfterFailure(); shadowCleanupDebt(); Handler.drain();
     }
 }
