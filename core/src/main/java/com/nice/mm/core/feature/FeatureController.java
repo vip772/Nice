@@ -1,5 +1,6 @@
 package com.nice.mm.core.feature;
 
+import com.nice.mm.core.lifecycle.DeferredCleanup;
 import com.nice.mm.core.lifecycle.ResourceScope;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
@@ -14,17 +15,55 @@ public final class FeatureController implements AutoCloseable {
         private final AtomicLong generation;
         private final long ticket;
         private final Runnable invalidated;
-        private Session(ResourceScope resources, AtomicLong generation, long ticket, Runnable invalidated) {
+        private Runnable refreshTurn;
+        private final boolean turn;
+        private Session(ResourceScope resources, AtomicLong generation, long ticket, Runnable invalidated, boolean turn) {
+            this.turn = turn;
             this.resources = resources; this.generation = generation; this.ticket = ticket;
             this.invalidated = invalidated;
         }
         public boolean isActive() { return generation.get() == ticket && !resources.isClosed(); }
         /** Installation failure invalidates callbacks before best-effort resource rollback. */
         boolean abortInstallation() {
+            if (turn) {
+                if (!isActive()) return false;
+                resources.close();
+                invalidated.run();
+                return true;
+            }
             boolean changed = generation.compareAndSet(ticket, ticket + 1);
             if (changed) invalidated.run();
             resources.close();
             return changed;
+        }
+        // A single replaceable child keeps the command subscription in its parent generation.
+        // Both share the parent ticket. Retiring a turn closes only its own acquisition scope.
+        void installTurns(int limit, Installer installer, Consumer<Throwable> errors) throws Exception {
+            if (turn || refreshTurn != null) throw new IllegalStateException("Turn owner already installed");
+            final class Turns implements DeferredCleanup {
+                private volatile ResourceScope current;
+                void open() throws Exception {
+                    if (!isActive() || current != null && !current.isClosed()) return;
+                    if (current != null) {
+                        current.close();
+                        if (current.size() != 0) { invalidated.run(); return; }
+                    }
+                    current = new ResourceScope(limit, errors, true);
+                    if (!isActive()) { current.close(); return; }
+                    Session next = new Session(current, generation, ticket, invalidated, true);
+                    try { installer.install(next); }
+                    catch (Exception | Error failure) { current.close(); throw failure; }
+                }
+                @Override public void close() { if (current != null) current.close(); }
+                @Override public boolean cleanupComplete() { return current == null || current.isClosed() && current.size() == 0; }
+            }
+            Turns turns = new Turns();
+            own(turns);
+            turns.open();
+            refreshTurn = () -> {
+                try { turns.open(); }
+                catch (Exception | LinkageError failure) { invalidated.run(); errors.accept(failure); }
+            };
         }
         public <T extends AutoCloseable> T acquire(ResourceScope.Acquisition<T> acquisition) throws Exception {
             return resources.acquire(acquisition);
@@ -62,7 +101,15 @@ public final class FeatureController implements AutoCloseable {
     public synchronized boolean enable(Installer installer) {
         Objects.requireNonNull(installer);
         if (transitioning) throw new IllegalStateException("Reentrant lifecycle transition");
-        if (state() == State.ENABLED) return true;
+        if (state() == State.ENABLED) {
+            Runnable refresh = activeSession.refreshTurn;
+            if (refresh != null) {
+                transitioning = true;
+                try { refresh.run(); }
+                finally { transitioning = false; }
+            }
+            return true;
+        }
         if (scope != null) {
             scope.close();
             if (scope.size() != 0) { state = State.FAILED; return false; }
@@ -73,7 +120,7 @@ public final class FeatureController implements AutoCloseable {
         scope=next;
         long ticket=generation.incrementAndGet();
         try {
-            Session session = new Session(next,generation,ticket,invalidated);
+            Session session = new Session(next, generation, ticket, invalidated, false);
             activeSession = session;
             installer.install(session);
             if (!session.isActive()) throw new IllegalStateException("Feature installation aborted");

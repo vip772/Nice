@@ -42,6 +42,8 @@ class QuoteXiaoweiActivity : ComponentActivity() {
     private var resumed = false
     private var contentDrawn = false
     private var presentationQueued = false
+    private var acknowledgedAnswer = -1
+    private var drawnRevision = -1
     private var presented = false
     private var operationWaitArmed = false
     private var view by mutableStateOf(QuoteXiaoweiUiState())
@@ -50,7 +52,7 @@ class QuoteXiaoweiActivity : ComponentActivity() {
         else if (view.status == P.PROCESSING && view.answer.isNotBlank()) {
             // Stop observing without losing a delivered answer or requesting another turn.
             closeRemote()
-            view = view.copy(message = "已停止接收本次后续结果")
+            view = view.copy(status = P.FAILED, textReply = false, message = "已停止接收本次后续结果")
         }
         else if (view.status == P.PROCESSING) fail("问小薇超过 5 分钟仍未返回结果，请查看微信助手，本次不会自动重发")
         else if (view.status == P.PREPARING) fail("引用内容准备超过 5 分钟仍未完成，请检查微信状态")
@@ -72,7 +74,8 @@ class QuoteXiaoweiActivity : ComponentActivity() {
         setContent {
             NiceTheme(theme) {
                 BackHandler { finish() }
-                QuoteXiaoweiWindow(view, ::send, ::finish, ::drawn)
+                val state = view
+                QuoteXiaoweiWindow(state, { send(state) }, ::finish, { drawn(state.revision) }, { checkImage(state) })
             }
         }
         val weak = WeakReference(this)
@@ -107,17 +110,31 @@ class QuoteXiaoweiActivity : ComponentActivity() {
             val textSource = data.getInt(P.TEXT_SOURCE, if (view.textSource) 1 else 0) == 1
             val question = data.getString(P.QUESTION) ?: view.question
             val answer = data.getString(P.ANSWER) ?: view.answer
+            // A one-shot original can arrive behind a newer text or result revision. Its identity
+            // belongs to the operation. Never roll back the displayed answer or accept a stale result.
+            if (nextRevision in 1 until revision && status == P.PROCESSING && view.status in P.PROCESSING..P.READY &&
+                !view.textSource && !textSource && original != null && !originalRequested) {
+                originalRequested = true
+                val accepted = original; original = null
+                if (view.status == P.READY && resultRequested) main.removeCallbacks(timeout)
+                decode(accepted, data.getLong(P.ORIGINAL_BYTES, -1), true)
+                return
+            }
             if (nextRevision < 0 || nextRevision < revision || status !in P.PREPARING..P.CLOSED || status < view.status ||
                 nextRevision == revision && status != view.status ||
                 status in P.SENDING..P.SENT && !view.sendAttempted) return
             val ended = data.getInt(P.ANSWER_COMPLETE, 0) == 1
-            if (ended == answerComplete && nextRevision == revision && (original == null || originalRequested) &&
+            val textReply = data.getInt(P.TEXT_REPLY, 0) == 1 && status == P.PROCESSING && (!textSource || ended)
+            if (textReply == view.textReply && ended == answerComplete && nextRevision == revision && (original == null || originalRequested) &&
                 (result == null || resultRequested || status != P.READY) && nextMessage == view.message &&
                 textSource == view.textSource && question == view.question && answer == view.answer) return
             if (ended != answerComplete || nextRevision != revision || answer != view.answer) resultDrawn = false
             answerComplete = ended
+            // A newer unsent revision proves the older request lost the host's atomic check.
+            val superseded = view.sendAttempted && nextRevision > revision && status <= P.READY
             revision = nextRevision
-            if (status == P.PREPARING || status == P.PROCESSING) {
+            if (superseded) operationWaitArmed = false
+            if (status == P.PREPARING || status == P.PROCESSING && !ended) {
                 if (!operationWaitArmed) {
                     main.removeCallbacks(timeout)
                     if (!main.postDelayed(timeout, P.PROCESSING_TIMEOUT_MS)) {
@@ -136,7 +153,8 @@ class QuoteXiaoweiActivity : ComponentActivity() {
                 answer.length > P.MAX_ANSWER_CHARS) { fail("引用内容或回答过长"); return }
             val message = nextMessage.ifBlank { defaultMessage(status) }
             if (status == P.FAILED) { fail(message); return }
-            view = view.copy(status = status, message = message, prompt = prompt,
+            view = view.copy(status = status, revision = revision, textReply = textReply,
+                sendAttempted = view.sendAttempted && !superseded, message = message, prompt = prompt,
                 textSource = textSource, question = question, answer = answer)
             if (status == P.SENT) { finish(); return }
             if (!textSource && original != null && !originalRequested) {
@@ -177,11 +195,15 @@ class QuoteXiaoweiActivity : ComponentActivity() {
     }
 
     /** The sole SEND call site. A timeout or a host failure never rearms this button. */
-    private fun send() {
-        if (released || failed || isFinishing || isDestroyed || !view.canSend || !session.check()) return
+    private fun send(displayed: QuoteXiaoweiUiState) {
+        if (released || failed || closeSent || isFinishing || isDestroyed || !view.canSend || !session.check() ||
+            !displayed.canSend || displayed.revision != revision || displayed.textReply != view.textReply) return
         view = view.copy(sendAttempted = true, message = "正在请求微信发送…")
         try {
-            remote?.send(P.SEND, identity().apply { putInt(P.REVISION, revision) })
+            remote?.send(P.SEND, identity().apply {
+                putInt(P.REVISION, displayed.revision)
+                putInt(P.TEXT_REPLY, if (displayed.textReply) 1 else 0)
+            })
             main.removeCallbacks(timeout)
             main.postDelayed(timeout, 20_000)
         } catch (_: RuntimeException) { fail("发送结果未确认，请查看原聊天；本窗口不会重复发送") }
@@ -190,19 +212,39 @@ class QuoteXiaoweiActivity : ComponentActivity() {
     private fun identity() = Bundle().apply { putInt(P.VERSION_KEY, P.VERSION); putString(P.OPERATION, operation) }
 
     /** Draw callbacks only enqueue one receipt; the receipt runs after the drawing stack returned. */
-    private fun drawn() {
+    private fun drawn(displayed: Int) {
+        if (displayed != revision) return
+        drawnRevision = displayed
         contentDrawn = true
-        if (resumed && (view.canSend || view.status == P.PROCESSING && answerComplete && view.answer.isNotBlank())) {
+        if (resumed && (view.status == P.READY && view.canSend || view.status == P.PROCESSING && answerComplete && view.answer.isNotBlank())) {
             resultDrawn = true
         }
         queuePresentation()
     }
+    private fun checkImage(displayed: QuoteXiaoweiUiState) {
+        if (released || failed || closeSent || !view.canCheckImage || displayed.revision != revision || !session.check()) return
+        try {
+            remote?.send(P.CHECK_IMAGE, identity().apply { putInt(P.REVISION, revision) })
+            view = view.copy(message = "已请求检查本轮结果，收到图片后会自动显示")
+        }
+        catch (_: RuntimeException) { fail("问小薇窗口连接已失效，请关闭后重试") }
+    }
+    private fun needsAnswerReceipt() = drawnRevision == revision && acknowledgedAnswer != drawnRevision &&
+        !view.textSource && !answerComplete && view.canCheckImage
+
     private fun queuePresentation() {
-        if (released || failed || !resumed || presented || presentationQueued) return
+        if (released || failed || !resumed || (presented && !needsAnswerReceipt()) || presentationQueued) return
         presentationQueued = true
         if (!main.post {
                 presentationQueued = false
-                if (!released && !failed && resumed && contentDrawn && session.check()) presentation(true)
+                if (!released && !failed && resumed && contentDrawn && session.check()) {
+                    presentation(true)
+                    if (!closeSent && needsAnswerReceipt()) {
+                        acknowledgedAnswer = drawnRevision
+                        try { remote?.send(P.ANSWER_DRAWN, identity().apply { putInt(P.REVISION, drawnRevision) }) }
+                        catch (_: RuntimeException) { fail("问小薇窗口连接已失效，请关闭后重试") }
+                    }
+                }
             }) presentationQueued = false
     }
 

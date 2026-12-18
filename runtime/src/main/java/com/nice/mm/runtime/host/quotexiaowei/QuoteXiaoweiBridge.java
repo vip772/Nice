@@ -65,8 +65,15 @@ final class QuoteXiaoweiBridge implements QuoteXiaoweiRuntime.Bridge {
             resultDownload = new QuoteXiaoweiDownload(context, application, this::changed);
             store = new QuoteXiaoweiStore(context, loader, this::available, new QuoteXiaoweiStore.Listener() {
                 public void image(QuoteXiaoweiCards.Image image) {
+                    Listener target;
                     synchronized (QuoteXiaoweiBridge.this) {
-                        if (closed || failed || delivered || resultImage != null) return;
+                        if (!available() || delivered || resultImage != null) return;
+                        target = listener;
+                    }
+                    // Retire the displayed text on the reader worker, before handing off the download.
+                    if (target != null) target.imagePending();
+                    synchronized (QuoteXiaoweiBridge.this) {
+                        if (!available() || delivered || resultImage != null) return;
                         resultImage = image;
                     }
                     changed();
@@ -227,7 +234,6 @@ final class QuoteXiaoweiBridge implements QuoteXiaoweiRuntime.Bridge {
                 synchronized (this) { delivered = true; target = listener; }
                 if (target != null) target.result(result.getAbsolutePath());
             } else if (image != null && !resultRequested && available()) {
-                progress("已找到结果图，正在下载并校验…");
                 resultRequested = true;
                 resultDownload.request(image.url(), image.fileId(), image.aesKey(), image.fileType(), 0, value -> {
                     synchronized (QuoteXiaoweiBridge.this) { if (!closed && !failed) resultReply = value; }
@@ -267,6 +273,10 @@ final class QuoteXiaoweiBridge implements QuoteXiaoweiRuntime.Bridge {
         if (target != null) target.error(failure);
     }
 
+    @Override public void checkImage(String value, boolean manual) {
+        QuoteXiaoweiStore reader = store;
+        if (reader != null && available()) reader.checkImage(value, manual);
+    }
     @Override public void presentationChanged(boolean shown) {
         QuoteXiaoweiSession target = session;
         if (target != null) target.presentationChanged(shown);

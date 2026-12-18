@@ -33,7 +33,7 @@ assert all(x not in activity + comparison + loader for x in ('rememberSaveable',
 assert 'clipRect(right = x) { fitted(before) }' in comparison and 'fitted(after)' in comparison
 assert '向左拖看改后，向右拖看改前' in comparison and 'setProgress' in comparison
 assert 'Text(state.message,' in comparison
-assert 'if (!state.textSource || state.result != null) Button(onClick = onSend, enabled = state.canSend' in comparison
+assert 'if (!state.textSource || state.result != null || state.textReply || state.sendAttempted) Button(onClick = onSend, enabled = state.canSend' in comparison
 assert 'DisposableEffect(original, result)' in comparison and 'original.retain()' in comparison
 assert 'SelectionContainer { Text(state.answer' in comparison and 'state.original != null && state.result != null' in comparison
 assert 'inSampleSize = sample' in loader and 'ArrayBlockingQueue(1)' in loader
@@ -136,14 +136,14 @@ fun BackHandler(onBack:()->Unit){com.nice.mm.ui.xiaowei.Render.back=onBack}
 import com.nice.mm.runtime.config.QuoteXiaoweiProtocol as P
 ''' + comparison[comparison.index('internal data class QuoteXiaoweiUiState('):comparison.index('/** A Nice image work window')] + '''
 internal object Render {
-  var state=QuoteXiaoweiUiState();var render:()->Unit={};var send:()->Unit={};var back:()->Unit={};var dismiss:()->Unit={};var draw:()->Unit={}
+  var state=QuoteXiaoweiUiState();var render:()->Unit={};var send:()->Unit={};var inspect:()->Unit={};var back:()->Unit={};var dismiss:()->Unit={};var draw:()->Unit={}
  var original:QuotePreview?=null;var result:QuotePreview?=null
  fun dispose(){original?.close();result?.close();original=null;result=null}
 }
-internal fun QuoteXiaoweiWindow(state:QuoteXiaoweiUiState,onSend:()->Unit,onClose:()->Unit,onDrawn:()->Unit){
+internal fun QuoteXiaoweiWindow(state:QuoteXiaoweiUiState,onSend:()->Unit,onClose:()->Unit,onDrawn:()->Unit,onCheckImage:()->Unit){
  if(Render.original!==state.original){state.original?.retain();Render.original?.close();Render.original=state.original}
  if(Render.result!==state.result){state.result?.retain();Render.result?.close();Render.result=state.result}
-  Render.state=state;Render.send=onSend;Render.dismiss=onClose;Render.draw=onDrawn
+  Render.state=state;Render.send=onSend;Render.dismiss=onClose;Render.draw=onDrawn;Render.inspect=onCheckImage
 }
 ''',
 }
@@ -166,9 +166,10 @@ internal object QuoteUiChecks {
  fun freeOwner(){val l=QuoteImageLoader.open();check(l!=null){"owner leaked"};l.close()}
  class Host:ResultReceiver(null){val commands=mutableListOf<Int>();var reply:ResultReceiver?=null;var rev=0
   override fun onReceiveResult(c:Int,b:Bundle?){commands+=c;if(c==P.CONNECT){check(b!!.getInt(P.VERSION_KEY,-1)==P.VERSION&&b.getString(P.OPERATION)=="one");reply=b.getParcelable(P.REPLY)}}
-  fun state(status:Int,original:ParcelFileDescriptor?=null,result:ParcelFileDescriptor?=null,revision:Int=++rev,op:String="one",message:String?=null,question:String?=null,answer:String?=null,ended:Boolean=false){
+  fun state(status:Int,original:ParcelFileDescriptor?=null,result:ParcelFileDescriptor?=null,revision:Int=++rev,op:String="one",message:String?=null,question:String?=null,answer:String?=null,ended:Boolean=false,offer:Boolean=false){
    reply!!.send(P.STATE,Bundle().apply{putString(P.OPERATION,op);putInt(P.VERSION_KEY,P.VERSION);putInt(P.REVISION,revision);putInt(P.STATUS,status);putString(P.PROMPT,"修改背景")
     if(ended)putInt(P.ANSWER_COMPLETE,1)
+    if(offer)putInt(P.TEXT_REPLY,1)
     if(message!=null)putString(P.MESSAGE,message)
     if(question!=null){putInt(P.TEXT_SOURCE,1);putString(P.QUESTION,question)}
     if(answer!=null)putString(P.ANSWER,answer)
@@ -222,6 +223,27 @@ internal object QuoteUiChecks {
    check(drawHost.commands.count{it==P.PRESENTATION}==2);drawing.onResume();Handler.drain()
    check(drawHost.commands.count{it==P.PRESENTATION}==3);drawing.finish();drawing.onDestroy();Handler.drain();freeOwner()
    println("PASS presentation waits real draw callback and resumed window; repeats are coalesced and stop hides")
+  val (pict,pictHost)=launch();pict.onResume();Render.draw();Handler.drain()
+  pictHost.state(P.PROCESSING,answer="改好了");Render.render();Render.draw();Render.draw();Handler.drain()
+  Render.draw();Handler.drain();check(pictHost.commands.count{it==P.ANSWER_DRAWN}==1 && !Render.state.canSend)
+  pictHost.state(P.PROCESSING,answer="new");Render.render();Render.draw()
+  pictHost.state(P.PROCESSING,answer="newest");Render.render();Render.draw();Handler.drain()
+  check(pictHost.commands.count{it==P.ANSWER_DRAWN}==2)
+  Render.inspect();check(pictHost.commands.count{it==P.CHECK_IMAGE}==1 && P.SEND !in pictHost.commands)
+  pict.finish();pict.onDestroy();Handler.drain();freeOwner()
+  for (text in listOf(false,true)) {
+   val (panel,h)=launch();val q=if(text) "original" else null
+   h.state(P.PROCESSING,question=q,answer="one",ended=text,offer=true);Render.render();check(Render.state.canSend)
+   val old=Render.send
+   h.state(P.PROCESSING,question=q,answer="two",ended=text,offer=true);Render.render();old();check(P.SEND !in h.commands)
+   Render.send();Render.send();Render.render();check(!Render.state.canSend&&h.commands.count{it==P.SEND}==1)
+   h.state(P.SENDING);h.state(P.SENT);check(panel.isFinishing);panel.onDestroy();Handler.drain();freeOwner()
+  }
+  val (delayed,dh)=launch()
+  dh.state(P.READY,result=image(),revision=4);Handler.runOne();workerExit();Render.render();check(!Render.state.canSend)
+  dh.state(P.PROCESSING,original=image(),revision=2,answer="old");Handler.runOne();workerExit();Render.render()
+  check(Render.state.answer.isEmpty() && Render.state.status==P.READY && Render.state.canSend)
+  delayed.finish();delayed.onDestroy();Handler.drain();freeOwner()
   for (kind in listOf("image","text","stream","sending")) {
    val (turn,ownerHost)=launch();turn.onResume();Render.draw();Handler.drain()
    if (kind=="image" || kind=="sending") {

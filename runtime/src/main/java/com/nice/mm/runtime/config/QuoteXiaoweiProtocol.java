@@ -9,6 +9,9 @@ public final class QuoteXiaoweiProtocol {
     public static final int STATE = 2;
     public static final int SEND = 3;
     public static final int PRESENTATION = 4;
+    public static final int ANSWER_DRAWN = 5;
+    public static final int CHECK_IMAGE = 6;
+    public static final String TEXT_REPLY = "textReply";
 
     public static final String VERSION_KEY = "version";
     public static final String OPERATION = "operationId";

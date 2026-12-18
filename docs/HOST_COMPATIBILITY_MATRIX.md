@@ -64,7 +64,7 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 | CONVERSATION_ANALYSIS | 有 | 有 | `conversation_analysis` |
 | MESSAGE_FORWARD | 有 | 有 | `message_forward` 四个来源共用一个 ID |
 | SWIPE_QUOTE | 有 | 有 | `swipe_quote` |
-| QUOTE_XIAOWEI | 无 | 有 | `quote_xiaowei`，仅 3220，引用文字或图片，Nice 显示回答、对比图片并单次手动发图 |
+| QUOTE_XIAOWEI | 无 | 有 | `quote_xiaowei`，仅 3220，引用文字或图片，Nice 展示回答、对比图片，按用户选择单次发送文字或结果图 |
 | MENTION_EXTENSION | 有 | 有 | `mention_extension` |
 | ANTI_RECALL | 有 | 有 | `anti_recall`，仅聊天消息 |
 | SCRIPT_PLUGINS | 有 | 有 | `script_plugins` 及设置请求 22 |
@@ -186,7 +186,7 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 | chat_toolbar | DEX, DIRECTORY, CHAT_TOOLBAR | ALLOW | ALLOW | 按新版聊天进退信号、输入区及面板重入接管，关闭可见工具后保留基础提示避让。 |
 | message_forward | DIRECTORY, MESSAGE_FORWARD | ALLOW | ALLOW | 聊天单条、多选、收藏、朋友圈四入口，按档案选择媒体、群发、编辑器及回执。 |
 | swipe_quote | DEX, DIRECTORY, SWIPE_QUOTE | ALLOW | ALLOW | 新版行绑定、引用和复读分开校验，切号或行复用时拒绝旧动作。 |
-| quote_xiaowei | DIRECTORY, QUOTE_XIAOWEI | BLOCK | ALLOW | 仅 3220。未缓存图片可请求微信图库下载，后台会话由微信分配。按指令或同轮唯一图片追踪号接收回答。聊天显示完整指令，改图由用户确认后单次发送。[新版连续引用待实测](evidence/quote-xiaowei-replies-20261218/REVIEW.md)。 |
+| quote_xiaowei | DIRECTORY, QUOTE_XIAOWEI | BLOCK | ALLOW | 仅 3220。保留原图下载、后台处理和双追踪号匹配。清理单轮时保留 Q0 订阅。文字复用 3220 `q61.s0` 和 `s1.h`，不依赖收款功能。图片保留微信原生发送。[连续引用与发送待实测](evidence/quote-xiaowei-send-20261218/REVIEW.md)。 |
 | mention_extension | DEX, DIRECTORY, GAME_EMOJI_SEND, MENTION_EXTENSION | ALLOW | ALLOW | 区分指定成员、文本、引用与表情，写入和游戏表情分别受控共享。 |
 | anti_recall | ANTI_RECALL | ALLOW | ALLOW | 接收与本人撤回、分表、标记、提示及启动恢复独立接入。 |
 | auto_redpacket | DIRECTORY, PAYMENT_AUTO_REDPACKET | ALLOW | ALLOW | 双版离线安装、共享观察及回滚通过；非实际业务验收。 |

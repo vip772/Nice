@@ -1,6 +1,7 @@
 package com.nice.mm.runtime.host.quotexiaowei;
 
 import android.app.Application;
+import com.tencent.mm.modelbase.s1;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.ParcelFileDescriptor;
@@ -101,7 +102,7 @@ public final class QuoteRuntimeChecks {
         for (String stage : List.of("prepare", "conversion", "host", "originalReady", "lateOriginalReady")) {
             var context = new FeatureContext(); var app = new Application(); var bridge = new Bridge(); var sender = new Sender();
             var runtime = new QuoteXiaoweiRuntime(context, app, current -> { bridge.current = current; return bridge; }, sender);
-            runtime.install();
+            runtime.install(new QuoteXiaoweiRuntime.Entry(context, app));
             QuoteSourceMedia.failPrepare = stage.equals("prepare");
             context.interceptor.invoke(new Call("小薇 改色")); Handler.drain(); context.flush();
             QuoteSourceMedia.failPrepare = false;
@@ -153,7 +154,7 @@ public final class QuoteRuntimeChecks {
         for (String stage : List.of("success", "immediate", "failed", "beforeStart", "close", "retryDetach", "account")) {
             var context = new FeatureContext(); var app = new Application(); var bridge = new Bridge(); var sender = new Sender();
             var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender);
-            runtime.install();
+            runtime.install(new QuoteXiaoweiRuntime.Entry(context, app));
             var request = QuoteSourceMedia.pending = new QuoteSourceMedia.Original();
             request.immediate = stage.equals("immediate");
             context.interceptor.invoke(new Call("小薇 改色")); Handler.drain(); context.flush();
@@ -209,7 +210,7 @@ public final class QuoteRuntimeChecks {
         var rejected = new FeatureContext();
         rejected.refuseListener = true;
         var partial = new QuoteXiaoweiRuntime(rejected, app, ignored -> new Bridge(), new Sender());
-        try { partial.install(); throw new AssertionError("Expected registration refusal"); }
+        try { partial.install(new QuoteXiaoweiRuntime.Entry(rejected, app)); throw new AssertionError("Expected registration refusal"); }
         catch (java.util.concurrent.RejectedExecutionException expected) {
             check(app.lifecycle == null && rejected.interceptor == null, "Refused owner leaves no registration or hook");
         }
@@ -217,7 +218,7 @@ public final class QuoteRuntimeChecks {
         for (int cycle = 0; cycle < 20; cycle++) {
             var context = new FeatureContext(); var bridge = new Bridge(); var sender = new Sender();
             var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender);
-            runtime.install();
+            runtime.install(new QuoteXiaoweiRuntime.Entry(context, app));
             var lifecycle = app.lifecycle;
             Call command = new Call("小薇 把背景去掉");
             context.interceptor.invoke(command); Handler.drain(); context.flush();
@@ -252,7 +253,7 @@ public final class QuoteRuntimeChecks {
                     commands.send(QuoteXiaoweiProtocol.PRESENTATION, hidden);
                     commands.send(QuoteXiaoweiProtocol.PRESENTATION, visible);
                     lifecycle.onActivityResumed(host); lifecycle.onActivityPaused(host);
-                    bridge.listener.text("reply", false); bridge.listener.progress("stale"); Handler.expire();
+                    bridge.listener.text("reply", true); bridge.listener.progress("stale"); Handler.expire();
                     check(context.active && !"stale".equals(page.last().getString(QuoteXiaoweiProtocol.MESSAGE)),
                             "Returning to Nice preserves the reply over timeout and late progress");
                     commands.send(QuoteXiaoweiProtocol.CLOSE, request(bridge.operation));
@@ -276,7 +277,7 @@ public final class QuoteRuntimeChecks {
         for (String outcome : List.of("preflight", "rejected", "sent")) {
             var context = new FeatureContext(); var app = new Application(); var bridge = new Bridge(); var sender = new Sender();
             var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender);
-            runtime.install();
+            runtime.install(new QuoteXiaoweiRuntime.Entry(context, app));
             context.interceptor.invoke(new Call("小薇 把背景去掉")); Handler.drain(); context.flush();
             ResultReceiver commands = (ResultReceiver) app.launched.extras.getParcelable(QuoteXiaoweiProtocol.EXTRA);
             Page page = new Page(); Bundle connect = request(bridge.operation);
@@ -309,15 +310,63 @@ public final class QuoteRuntimeChecks {
             check(runtime.cleanupComplete() && bridge.closed && app.lifecycle == null, "Send releases its generation");
         }
     }
+    private static void sendAnswers() throws Throwable {
+        for (boolean quotedText : new boolean[]{true, false}) {
+            for (String mode : List.of("ok", "closed", "account", "rejected", "unknown", "attachment")) {
+                var app = new Application(); var context = new FeatureContext(); var bridge = new Bridge(); var sender = new Sender();
+                var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender); runtime.install(new QuoteXiaoweiRuntime.Entry(context, app));
+                QuoteSourceMedia.textSource = quotedText;
+                Call call = new Call("小薇 分析");
+                Object at = call.arguments[2] = new java.util.HashMap<>();
+                context.interceptor.invoke(call); Handler.drain(); context.flush();
+                check(call.calls == 1 && call.arguments[2] == at && call.argument(0).equals("小薇分析"), "Original quote keeps its arguments");
+                var commands = (ResultReceiver) app.launched.extras.getParcelable(QuoteXiaoweiProtocol.EXTRA);
+                Page page = new Page(); Bundle connect = request(bridge.operation); connect.putParcelable(QuoteXiaoweiProtocol.REPLY, page);
+                commands.send(QuoteXiaoweiProtocol.CONNECT, connect); context.flush();
+                int before = s1.count;
+                bridge.listener.text("first", false);
+                Bundle stale = request(bridge.operation); stale.putInt(QuoteXiaoweiProtocol.TEXT_REPLY, 1);
+                stale.putInt(QuoteXiaoweiProtocol.REVISION, page.last().getInt(QuoteXiaoweiProtocol.REVISION, -1));
+                if (quotedText) commands.send(QuoteXiaoweiProtocol.SEND, stale);
+                bridge.listener.text("https://wxapp.tc.qq.com/example", quotedText);
+                check(page.last().getInt(QuoteXiaoweiProtocol.TEXT_REPLY,0)==0, "No internal link offered");
+                bridge.listener.text("answer @visible", quotedText);
+                commands.send(QuoteXiaoweiProtocol.SEND, stale); context.flush();
+                check(page.last().getInt(QuoteXiaoweiProtocol.TEXT_REPLY,0)==1 && s1.count == before, "Offer only the displayed revision");
+                Bundle send = request(bridge.operation); send.putInt(QuoteXiaoweiProtocol.REVISION, page.last().getInt(QuoteXiaoweiProtocol.REVISION, -1));
+                commands.send(QuoteXiaoweiProtocol.SEND, send); context.flush();
+                check(s1.count == before && sender.sends == 0, "Wrong result kind cannot be substituted");
+                send.putInt(QuoteXiaoweiProtocol.TEXT_REPLY, 1); send.putString(QuoteXiaoweiProtocol.ANSWER, "forged");
+                if (mode.equals("attachment")) bridge.listener.imagePending();
+                if (mode.equals("account")) zp0.j1.before = () -> QuoteSourceMedia.current = false;
+                s1.reject = mode.equals("rejected"); s1.uncertain = mode.equals("unknown");
+                commands.send(QuoteXiaoweiProtocol.SEND, send); commands.send(QuoteXiaoweiProtocol.SEND, send);
+                if (mode.equals("closed")) commands.send(QuoteXiaoweiProtocol.CLOSE, request(bridge.operation));
+                bridge.listener.text("late", true); context.flush();
+                commands.send(QuoteXiaoweiProtocol.SEND, send); context.flush();
+                boolean dispatch = mode.equals("ok") || s1.reject || s1.uncertain;
+                check(sender.sends == 0 && s1.count == before + (dispatch ? 1 : 0), "Exactly one plain request or none: " + mode);
+                if (dispatch) {
+                    check("fixed@chatroom".equals(s1.last.talker) && "answer @visible".equals(s1.last.text), "Host-owned payload and talker");
+                    check(page.last().getInt(QuoteXiaoweiProtocol.STATUS,-1) == (mode.equals("ok") ? QuoteXiaoweiProtocol.SENT : QuoteXiaoweiProtocol.FAILED), "Queue outcome");
+                }
+                commands.send(QuoteXiaoweiProtocol.CLOSE, request(bridge.operation)); controlClose(runtime);
+                check(runtime.cleanupComplete(), "Text releases after worker exit");
+                zp0.j1.before = null; QuoteSourceMedia.current = true; QuoteSourceMedia.textSource = false;
+                s1.reject = false; s1.uncertain = false; s1.last = null;
+            }
+        }
+    }
     public static void main(String[] args) throws Throwable {
         Application.root = new File(args[0]); check(Application.root.mkdirs(), "Fixture media directory");
+        sendAnswers();
         imageFailures();
         galleryDownloads();
         returnToChat();
         hiddenSendCompletion();
         for (int cycle = 0; cycle < 20; cycle++) {
             var context = new FeatureContext(); var app = new Application(); var bridge = new Bridge(); var sender = new Sender();
-            var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender); runtime.install();
+            var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender); runtime.install(new QuoteXiaoweiRuntime.Entry(context, app));
             Call command = new Call("小薇 第二次引用");
             context.interceptor.invoke(command); Handler.drain(); context.flush();
             check(command.calls == 1 && bridge.starts == 1 && app.launches == 1, "Previous retirement permits next turn");
@@ -338,7 +387,7 @@ public final class QuoteRuntimeChecks {
         }
         {
             var context = new FeatureContext(); var app = new Application(); var bridge = new Bridge(); var sender = new Sender();
-            var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender); runtime.install();
+            var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender); runtime.install(new QuoteXiaoweiRuntime.Entry(context, app));
             QuoteSourceMedia.textSource = true;
             Call command = new Call("小薇 翻译");
             context.interceptor.invoke(command); Handler.drain(); context.flush();
@@ -362,7 +411,7 @@ public final class QuoteRuntimeChecks {
         }
         for (int cycle = 0; cycle < 20; cycle++) {
             var context = new FeatureContext(); var app = new Application(); var bridge = new Bridge(); var sender = new Sender();
-            var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender); runtime.install();
+            var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender); runtime.install(new QuoteXiaoweiRuntime.Entry(context, app));
             Call ordinary = new Call("普通引用");
             check(Boolean.TRUE.equals(context.interceptor.invoke(ordinary)) && ordinary.calls == 1, "Ordinary quote goes through once");
             Call command = new Call("小薇 保留人物\n改成蓝色");
@@ -387,6 +436,11 @@ public final class QuoteRuntimeChecks {
             File output = new File(Application.root, "result-" + cycle + ".image");
             java.nio.file.Files.write(output.toPath(), new byte[]{4,5,6,7});
             bridge.listener.text("early fragment", false); context.flush();
+            int partial = page.last().getInt(QuoteXiaoweiProtocol.REVISION, -1);
+            bridge.listener.imagePending(); bridge.listener.text("late", true);
+            check(page.last().getInt(QuoteXiaoweiProtocol.REVISION, -1) > partial
+                    && page.last().getString(QuoteXiaoweiProtocol.MESSAGE).contains("下载")
+                    && page.last().getString(QuoteXiaoweiProtocol.ANSWER).isEmpty(), "Image invalidates stale prose before download");
             bridge.listener.result(output.getAbsolutePath()); context.flush();
             check("".equals(page.last().getString(QuoteXiaoweiProtocol.ANSWER)), "Ready image clears previously streamed prose");
             Bundle ready = page.last(); int revision = ready.getInt(QuoteXiaoweiProtocol.REVISION, -1);
@@ -419,7 +473,7 @@ public final class QuoteRuntimeChecks {
         }
         {
             var context = new FeatureContext(); var app = new Application(); var bridge = new Bridge(); var sender = new Sender();
-            var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender); runtime.install();
+            var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender); runtime.install(new QuoteXiaoweiRuntime.Entry(context, app));
             context.interceptor.invoke(new Call("小薇 改色")); Handler.drain(); context.flush();
             QuoteSourceMedia.current = false;
             bridge.listener.result("old-account.image");
@@ -429,7 +483,7 @@ public final class QuoteRuntimeChecks {
         }
         {
             var context = new FeatureContext(); var app = new Application(); var bridge = new Bridge(); var sender = new Sender();
-            var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender); runtime.install();
+            var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender); runtime.install(new QuoteXiaoweiRuntime.Entry(context, app));
             for (String plain : List.of("#小薇 修改", "小薇把背景去掉", "小薇", "普通引用")) {
                 Call ordinary = new Call(plain); context.interceptor.invoke(ordinary);
                 check(ordinary.calls == 1 && ordinary.argument(0).equals(plain), "Non-command keeps native text");
@@ -453,7 +507,7 @@ public final class QuoteRuntimeChecks {
         }
         {
             var context = new FeatureContext(); var app = new Application(); var bridge = new Bridge(); var sender = new Sender();
-            var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender); runtime.install();
+            var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender); runtime.install(new QuoteXiaoweiRuntime.Entry(context, app));
             context.active = false;
             Call disabled = new Call("小薇 入场前已停用");
             disabled.firstArgument = () -> { throw new AssertionError("Disabled generation must bypass the callback"); };
@@ -463,7 +517,7 @@ public final class QuoteRuntimeChecks {
         }
         {
             var context = new FeatureContext(); var app = new Application(); var bridge = new Bridge(); var sender = new Sender();
-            var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender); runtime.install();
+            var runtime = new QuoteXiaoweiRuntime(context, app, ignored -> bridge, sender); runtime.install(new QuoteXiaoweiRuntime.Entry(context, app));
             CountDownLatch entered = new CountDownLatch(1), closed = new CountDownLatch(1);
             try (ControlScheduler control = new ControlScheduler(1, () -> { }, context::reportCleanup)) {
                 control.submit(null, () -> {

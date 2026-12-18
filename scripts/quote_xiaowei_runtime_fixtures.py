@@ -2,7 +2,7 @@
 from quote_xiaowei_fixtures import FIXTURES
 
 
-def fixtures():
+def fixtures(*, include_queue=True):
     values = {name: text for name, text in FIXTURES.items() if not name.startswith(
         ('fi5/', 'pt/', 'ep3/', 'w41/', 'ta0/', 'xa0/', 'lt5/',
          'com/nice/mm/runtime/host/quotexiaowei/QuoteXiaoweiRuntime.java'))}
@@ -77,6 +77,8 @@ public com.nice.mm.core.host.HostProfile hostProfile(){return com.nice.mm.core.h
 public void requireHostCapability(com.nice.mm.core.host.HostCapability ignored){}
 public boolean isActive(){return active;}public String id(){return "quote_xiaowei";}
 public void report(Throwable e){if(active)errors.add(e);}public void reportCleanup(Throwable e){errors.add(e);}
+public interface Installer {void install(FeatureContext context)throws Exception;}
+public void quoteXiaoweiTurns(Installer installer)throws Exception{installer.install(this);}
 public void requestCleanup(){recoveries++;}public void requestReinstallation(){active=false;recoveries++;}
 public interface Registration{AutoCloseable register()throws Exception;}
 public AutoCloseable lifecycle;public boolean refuseListener;
@@ -153,5 +155,25 @@ if(pending!=null){
  completed.reads++;}
 java.nio.file.Files.write(f.toPath(),new byte[]{1,2,3});return new Input(f.getAbsolutePath(),"file-id","aes-key","0123456789abcdef0123456789abcdef");}
 static void validate(java.io.File f){com.nice.mm.runtime.host.HostEnvironment.requireWorker();if(!f.isFile())throw new IllegalStateException();}}''',
+    })
+    if not include_queue:
+        return values
+    owner = 'com/nice/mm/core/feature/FeatureContext.java'
+    values[owner] = values[owner].replace('public void releaseListener()',
+        'public <K,V> com.nice.mm.core.lifecycle.BudgetCache<K,V> cache(){throw new AssertionError("Unowned cache");}' + 'public void releaseListener()')
+    values.update({
+        'com/tencent/mm/modelbase/n1.java': 'package com.tencent.mm.modelbase; public class n1 {}',
+        'q61/s0.java': '''package q61; public final class s0 extends com.tencent.mm.modelbase.n1 {
+public final String talker, text;
+public s0(String who,String what,int type,int flags,long id,String source){
+ if(type!=1 || flags!=0 || id!=0 || !source.isEmpty())throw new AssertionError();
+ talker=who;text=what;}
+public s0(String who,String what,int type,int flags,Object at,String source){throw new AssertionError("Copied mentions");}}''',
+        'com/tencent/mm/modelbase/s1.java': '''package com.tencent.mm.modelbase; public class s1 {
+public static int count; public static q61.s0 last; public static boolean reject,uncertain;
+public boolean h(n1 request,int delay){if(delay!=0)throw new AssertionError();count++;last=(q61.s0)request;
+ if(uncertain)throw new IllegalStateException(); return !reject;}}''',
+        'zp0/j1.java': '''package zp0; public class j1 { public static Runnable before;
+public static com.tencent.mm.modelbase.s1 e(){if(before!=null)before.run();return new com.tencent.mm.modelbase.s1();}}''',
     })
     return values

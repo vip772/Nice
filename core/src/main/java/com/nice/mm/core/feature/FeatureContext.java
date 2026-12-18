@@ -262,6 +262,13 @@ public final class FeatureContext {
         requireActive();
         return session.acquire(() -> resources.scoped(method, id()));
     }
+    /** One Q0 subscription and one child scope in the parent. The child owns all per-turn resources. */
+    public void quoteXiaoweiTurns(FeatureRegistry.Installer installer) throws Exception {
+        requireActive();
+        if (!QuoteXiaoweiSettings.ID.equals(id())) throw new IllegalArgumentException("Wrong quote turn owner");
+        session.installTurns(definition.resourceLimit() - 2, child -> installer.install(
+                new FeatureContext(definition, configuration, child, resources, errors, environment)), this::reportCleanup);
+    }
     /** Abort a partially installed generation even if a component catches the original failure. */
     public void abortInstallation() { session.abortInstallation(); }
     /** Account replacement closes the old generation before asking the control worker to refresh. */

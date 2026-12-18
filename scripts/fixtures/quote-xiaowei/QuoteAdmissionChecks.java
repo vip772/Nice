@@ -126,7 +126,7 @@ public final class QuoteAdmissionChecks implements FeatureResources {
         var definition = FeatureDefinitions.all().stream()
                 .filter(value -> value.id().equals(QuoteXiaoweiSettings.ID)).findFirst().orElseThrow();
         var budget = definition.budget();
-        check(definition.resourceLimit() == 15 && budget.equals(new FeatureBudget(
+        check(definition.resourceLimit() == 16 && budget.equals(new FeatureBudget(
                 6, 12, 5, 0, 4, 2, 6_029_312L, 1, 0, 0)), "Final quote ownership envelope");
         check(!QuoteXiaoweiSettings.ENABLED.defaultValue() && definition.category() == FeatureCategory.ADVANCED,
                 "Independent opt-in advanced feature");
@@ -136,7 +136,7 @@ public final class QuoteAdmissionChecks implements FeatureResources {
         check(plan.budget(MentionExtensionSettings.ID).modifyingTargets() == 17,
                 "Mention's migrated quote target is not also charged as exclusive");
         System.out.println("RESOURCE quote exclusive=6 handles=12 owned=5 tasks=4 cacheEntries=2 cacheBytes="
-                + budget.cacheBytes() + " capability=1 scope=15; totalHandles=" + plan.total(FeatureBudget::handles)
+                + budget.cacheBytes() + " capability=1 scope=16; totalHandles=" + plan.total(FeatureBudget::handles)
                 + " totalOwned=" + plan.total(FeatureBudget::ownedHandles) + " totalCache=" + plan.total(FeatureBudget::cacheBytes)
                 + "; maximum=" + FeatureResourcePlan.MAX_CACHE_BYTES);
     }

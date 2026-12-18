@@ -36,6 +36,8 @@ import kotlin.math.roundToInt
 
 internal data class QuoteXiaoweiUiState(
     val status: Int = P.PREPARING,
+    val revision: Int = -1,
+    val textReply: Boolean = false,
     val message: String = "正在连接微信…",
     val prompt: String = "",
     val textSource: Boolean = false,
@@ -46,13 +48,18 @@ internal data class QuoteXiaoweiUiState(
     val decoding: Boolean = false,
     val sendAttempted: Boolean = false,
 ) {
-    val canSend: Boolean get() = status == P.READY && (textSource || original != null) && result != null && !decoding && !sendAttempted
+    val canCheckImage: Boolean get() = !textSource && status == P.PROCESSING && answer.isNotBlank() && !sendAttempted
+    val canSend: Boolean get() = !sendAttempted && when (status) {
+        P.PROCESSING -> textReply && answer.isNotBlank() && result == null
+        P.READY -> (textSource || original != null) && result != null && !decoding
+        else -> false
+    }
 }
 
 /** A Nice image work window, owned by its Activity; all actions are explicit callbacks. */
 @Composable
 internal fun QuoteXiaoweiWindow(state: QuoteXiaoweiUiState, onSend: () -> Unit, onClose: () -> Unit,
-                               onDrawn: () -> Unit = {}) {
+                               onDrawn: () -> Unit, onCheckImage: () -> Unit) {
     BoxWithConstraints(
         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim.copy(alpha = .32f))
             .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onClose)
@@ -113,9 +120,16 @@ internal fun QuoteXiaoweiWindow(state: QuoteXiaoweiUiState, onSend: () -> Unit, 
                             color = if (state.status == P.FAILED) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                if (!state.textSource || state.result != null) Button(onClick = onSend, enabled = state.canSend,
+                if (state.canCheckImage) TextButton(onClick = onCheckImage, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                    Text("检查结果图")
+                }
+                if (!state.textSource || state.result != null || state.textReply || state.sendAttempted) Button(onClick = onSend, enabled = state.canSend,
                     modifier = Modifier.fillMaxWidth().padding(20.dp).heightIn(min = 48.dp)) {
-                    Text(if (state.sendAttempted && state.status != P.FAILED) "已请求发送" else "发送")
+                    Text(when {
+                        state.sendAttempted && state.status != P.FAILED -> "已请求发送"
+                        state.textReply && !state.textSource -> "发送当前文字"
+                        else -> "发送"
+                    })
                 }
             }
         }

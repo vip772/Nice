@@ -106,6 +106,8 @@ def run(work: Path):
                                                         'QuoteXiaoweiSettings.java')),
                   *(core / 'lifecycle' / name for name in ('DeferredCleanup.java', 'ResourceBudget.java',
                                                          'BudgetCache.java', 'ControlScheduler.java', 'KeyedCallbacks.java')),
+                  core / 'host/HostReflection.java', core / 'host/versions/HostVersions.java',
+                  runtime.parent / 'host/payment/PaymentNetwork.java', runtime.parent / 'host/payment/PaymentTextSender.java',
                   runtime.parent / 'config/QuoteXiaoweiProtocol.java',
                   runtime.parent / 'host/quotexiaowei/QuoteXiaoweiRuntime.java',
                   runtime.parent / 'features/quotexiaowei/QuoteXiaoweiFeature.java']

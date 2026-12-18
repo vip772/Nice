@@ -1,0 +1,96 @@
+{
+  "baseline": "42cf89613f7839f09c7ef673eeda9391d96bb32d",
+  "version": "1.0.139 (148)",
+  "feature": "quote_xiaowei",
+  "host": "8.0.80 (3220) com.tencent.mm main process",
+  "jdk": 17,
+  "sdk_inputs": 1120,
+  "changed_during_compile": [],
+  "verified_code_and_test_paths": 22,
+  "checks": [
+    {
+      "name": "sdk",
+      "command": "NICE_SDK_OUTPUT=$out/sdk python3 -B scripts/check_payment_page_sdk.py",
+      "exit": 0
+    },
+    {
+      "name": "base",
+      "command": "python3 -B scripts/check_quote_xiaowei.py --work $out/base --sdk $out/sdk",
+      "exit": 0
+    },
+    {
+      "name": "mention",
+      "command": "python3 -B scripts/check_mention_8080.py --sdk $out/sdk --work $out/mention",
+      "exit": 0
+    },
+    {
+      "name": "store",
+      "command": "python3 -B scripts/check_quote_xiaowei_store.py --work $out/store",
+      "exit": 0
+    },
+    {
+      "name": "bridge",
+      "command": "python3 -B scripts/check_quote_xiaowei_bridge.py --work $out/bridge",
+      "exit": 0
+    },
+    {
+      "name": "download",
+      "command": "python3 -B scripts/check_quote_xiaowei_download.py --work $out/download",
+      "exit": 0
+    },
+    {
+      "name": "session",
+      "command": "python3 -B scripts/check_quote_xiaowei_session.py --work $out/session",
+      "exit": 0
+    },
+    {
+      "name": "admission",
+      "command": "python3 -B scripts/check_quote_xiaowei_admission.py --work $out/admission",
+      "exit": 0
+    },
+    {
+      "name": "ui",
+      "command": "python3 -B scripts/check_quote_xiaowei_ui.py",
+      "exit": 0
+    },
+    {
+      "name": "config",
+      "command": "python3 -B scripts/check_quote_xiaowei_config.py",
+      "exit": 0
+    },
+    {
+      "name": "project",
+      "command": "python3 -B scripts/check_project.py",
+      "exit": 0
+    }
+  ],
+  "bridge_regression": {
+    "test": "QuoteBridgeChecks.Fixture.resultDescriptor",
+    "pre_fix_exit": 1,
+    "post_fix_exit": 0,
+    "assertions": 139
+  },
+  "turns": {
+    "text": 20,
+    "analysis": 20,
+    "edit": 20,
+    "subscriptions": 1
+  },
+  "supplemental": {
+    "command": "python3 -B check-shared-turns.py $out $out/combined",
+    "script_location": "local final-checks.zip",
+    "exit": 0,
+    "orders": [
+      "mention first",
+      "quote first"
+    ],
+    "turns_per_order": 60,
+    "scope": "production shared dispatcher and quote runtime, stand-in mention subscriber, Android and WeChat doubles"
+  },
+  "device_acceptance": "pending",
+  "gradle": false,
+  "apk": false,
+  "r8": false,
+  "ci_followed": false,
+  "real_messages_sent": 0
+}

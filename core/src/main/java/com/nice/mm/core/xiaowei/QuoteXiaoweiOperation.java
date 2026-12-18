@@ -2,7 +2,7 @@ package com.nice.mm.core.xiaowei;
 
 import java.util.Objects;
 
-/** One fixed-recipient assistant request. Native image dispatch is an irreversible single attempt. */
+/** One fixed-recipient assistant request. Native dispatch is an irreversible single attempt. */
 public final class QuoteXiaoweiOperation {
     public enum State { PREPARING, PROCESSING, READY, SENDING, SENT, FAILED, CLOSED }
     public record Source(String talker, long localId, long serverId, boolean text) {
@@ -37,10 +37,23 @@ public final class QuoteXiaoweiOperation {
     public String prompt() { return prompt; }
     public synchronized Snapshot snapshot() { return new Snapshot(id, state, revision, attempted); }
     public synchronized boolean processing() { return change(State.PREPARING, State.PROCESSING); }
+    /** A displayed answer and a later attachment must never share a send revision. */
+    public synchronized boolean reviseAnswer() {
+        if (state != State.PROCESSING) return false;
+        revision++;
+        return true;
+    }
     public synchronized boolean ready() { return change(State.PROCESSING, State.READY); }
     public synchronized boolean beginSend(String operation, int expectedRevision, String currentAccount) {
+        return beginSend(operation, expectedRevision, currentAccount, State.READY);
+    }
+    /** Only the owner of the displayed answer can authorize this transition. */
+    public synchronized boolean beginTextSend(String operation, int expectedRevision, String currentAccount) {
+        return beginSend(operation, expectedRevision, currentAccount, State.PROCESSING);
+    }
+    private boolean beginSend(String operation, int expectedRevision, String currentAccount, State required) {
         if (!id.equals(operation) || !account.equals(currentAccount) || revision != expectedRevision
-                || state != State.READY || attempted) return false;
+                || state != required || attempted) return false;
         state = State.SENDING;
         revision++;
         return true;

@@ -146,13 +146,59 @@ public final class FeatureContextChecks {
             var otherOn = new HashMap<String, Object>(otherSchema.defaults());
             otherOn.put(ENABLED.id(), true);
             var otherRegistry = new FeatureRegistry(otherSchema, services, "com.tencent.mm", failures::add);
-            otherRegistry.register(other, context -> reject(() -> context.quoteXiaoweiCleanupModification(
-                    method, call -> call.proceed(), () -> true)));
+            otherRegistry.register(other, context -> {
+                reject(() -> context.quoteXiaoweiCleanupModification(method, call -> call.proceed(), () -> true));
+                reject(() -> context.quoteXiaoweiTurns(child -> {}));
+            });
             otherRegistry.apply(otherOn, 3180L);
             check(services.modifying.isEmpty());
             otherRegistry.close();
         }
         System.out.println("PASS quote cleanup hooks: owned receipts after invalidation, foreign passthrough, charged tail and blocked reinstall");
+    }
+    private static void quoteTurnOwnership() throws Exception {
+        var definition = FeatureDefinitions.all().stream().filter(d -> d.id().equals(QuoteXiaoweiSettings.ID))
+                .findFirst().orElseThrow();
+        var schema = FeatureDefinitions.schema(List.of(definition));
+        var config = new HashMap<String, Object>(schema.defaults());
+        config.put(QuoteXiaoweiSettings.ENABLED.id(), true);
+        var method = FeatureContextChecks.class.getMethod("observed");
+        var failures = new ArrayList<Throwable>();
+        var turns = new ArrayList<FeatureContext>();
+        boolean[] release = {false};
+        try (Services services = new Services();
+             var registry = new FeatureRegistry(schema, services, "com.tencent.mm", failures::add)) {
+            registry.register(definition, parent -> {
+                parent.modify(method, FeatureInvocation::proceed);
+                parent.quoteXiaoweiTurns(child -> {
+                    reject(() -> child.quoteXiaoweiTurns(nested -> {}));
+                    turns.add(child);
+                    child.own(new DeferredCleanup() {
+                        public void close() { }
+                        public boolean cleanupComplete() { return release[0]; }
+                    });
+                    for (int i = 1; i < definition.resourceLimit() - 2; i++) child.cache();
+                    reject(() -> child.listen(() -> { throw new AssertionError("Exceeded child capacity"); }));
+                    if (turns.size() == 2) throw new IOException("Partial turn installation");
+                });
+                reject(() -> parent.quoteXiaoweiTurns(child -> {}));
+            });
+            registry.apply(config, 3220L);
+            var hook = services.modifying.get(method);
+            check(hook != null && turns.size() == 1 && services.handles.used() == 1);
+            turns.get(0).requestReinstallation();
+            registry.apply(config, 3220L);
+            check(!turns.get(0).isActive() && turns.size() == 1 && services.handles.used() == 1);
+            check(services.modifying.get(method) == hook && registry.needsRecovery());
+            release[0] = true; registry.apply(config, 3220L);
+            check(turns.size() == 2 && !turns.get(1).isActive() && services.handles.used() == 0);
+            check(failures.size() == 1 && failures.get(0) instanceof IOException && registry.needsRecovery());
+            registry.apply(config, 3220L); turns.get(0).requestReinstallation();
+            check(turns.size() == 3 && turns.get(2).isActive() && services.modifying.get(method) == hook);
+            config.put(QuoteXiaoweiSettings.ENABLED.id(), false); registry.apply(config, 3220L);
+            check(!turns.get(2).isActive() && services.modifying.isEmpty() && services.handles.used() == 0);
+        }
+        System.out.println("PASS quote turn capacity, pending cleanup, partial installation rollback, stale invalidation and independent disable");
     }
     private static void exitNotificationSurvivesClose() throws Exception {
         FeatureDefinition definition = definition(8);
@@ -269,6 +315,7 @@ public final class FeatureContextChecks {
     }
     public static void main(String[] args) throws Exception {
         quoteCleanupHooksSurviveInvalidation();
+        quoteTurnOwnership();
         deferredCapabilityExit();
         FeatureDefinition definition = definition(8);
         ConfigSchema schema = FeatureDefinitions.schema(List.of(definition));

@@ -3,7 +3,7 @@ from quote_xiaowei_runtime_fixtures import fixtures
 
 
 def source_fixtures():
-    values = fixtures()
+    values = fixtures(include_queue=False)
     values.pop('com/nice/mm/runtime/host/quotexiaowei/QuoteSourceMedia.java')
     values.pop('com/nice/mm/runtime/host/quotexiaowei/QuoteImageSender.java')
     values.pop('com/nice/mm/runtime/host/quotexiaowei/QuoteXiaoweiBridge.java')

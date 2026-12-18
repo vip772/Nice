@@ -192,6 +192,28 @@ public final class QuoteStoreChecks {
             check(FileObserver.watching == 1 && events.answers.equals(java.util.List.of("full text")));
             store.close(); check(store.cleanupComplete());
         }
+        {
+            var context = new FeatureContext(); var events = new Events();
+            var store = new QuoteXiaoweiStore(context, QuoteStoreChecks.class.getClassLoader(), () -> true, events);
+            SQLiteDatabase.uplinks = 1; events.owner = store; SQLiteDatabase.data = stream(7, 9, "改好了");
+            store.watchPicture("marker"); context.flush();
+            check(events.answers.size() == 1 && events.completions == 0);
+            String url = "https://wxapp.tc.qq.com/1/2/stodownload?filekey=synthetic&is_aigc=1";
+            SQLiteDatabase.data = stream(7, 9, "改好了![](" + url + ")");
+            store.checkImage("stale", false); check(context.queue.isEmpty());
+            store.checkImage("改好了", false); store.checkImage("改好了", false);
+            check(context.queue.size() == 1); context.flush();
+            check(events.images == 1 && events.received.url().equals(url) && events.completions == 0);
+            store.checkImage("改好了", false); check(context.queue.isEmpty() && store.cleanupComplete());
+            var later = new Events();
+            var reader = new QuoteXiaoweiStore(context, QuoteStoreChecks.class.getClassLoader(), () -> true, later);
+            later.owner = reader; SQLiteDatabase.data = stream(7, 9, "正在处理"); reader.watchPicture("marker"); context.flush();
+            reader.checkImage("正在处理", false); context.flush();
+            SQLiteDatabase.data = stream(7, 9, "![](" + url + ")");
+            reader.checkImage("正在处理", false); reader.checkImage("旧内容", true); check(context.queue.isEmpty());
+            reader.checkImage("正在处理", true); reader.checkImage("正在处理", true); check(context.queue.size() == 1);
+            context.flush(); check(later.images == 1 && reader.cleanupComplete());
+        }
         for (String scheme : java.util.List.of("http", "https")) {
             var context = new FeatureContext(); var events = new Events();
             var store = new QuoteXiaoweiStore(context, QuoteStoreChecks.class.getClassLoader(), () -> true, events);

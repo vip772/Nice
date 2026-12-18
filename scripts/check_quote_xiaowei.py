@@ -70,11 +70,22 @@ public boolean isActive()'''))
                       *(core / 'lifecycle' / name for name in ('DeferredCleanup.java', 'ResourceBudget.java',
                           'BudgetCache.java', 'ControlScheduler.java', 'KeyedCallbacks.java')),
                       runtime / 'config/QuoteXiaoweiProtocol.java', runtime / 'host/quotexiaowei/QuoteXiaoweiRuntime.java',
+                      core / 'host/HostReflection.java', core / 'host/versions/HostVersions.java',
+                      runtime / 'host/payment/PaymentNetwork.java', runtime / 'host/payment/PaymentTextSender.java',
                       ROOT / 'scripts/fixtures/quote-xiaowei/QuoteRuntimeChecks.java']
     owner_classes = work / 'owner'
     subprocess.run(['javac', '--release', '17', '-d', str(owner_classes), *map(str, owner_sources)], check=True)
     subprocess.run(['java', '-ea', '-cp', str(owner_classes),
                     'com.nice.mm.runtime.host.quotexiaowei.QuoteRuntimeChecks', str(work / 'owner-files')], check=True)
+    # Compile the actual controller and runtime together. Only the host, SDK and Android are doubles.
+    integration = [path for path in owner_sources if not str(path).endswith(
+        ('/QuoteRuntimeChecks.java', '/com/nice/mm/core/feature/FeatureContext.java'))]
+    integration += [*sorted(core.rglob('*.java')), runtime / 'host/versions/HostCapabilityManifest.java',
+                    ROOT / 'scripts/fixtures/quote-xiaowei/QuoteTurnChecks.java']
+    subprocess.run(['javac', '--release', '17', '-d', str(work / 'turns'),
+                    *dict.fromkeys(map(str, integration))], check=True)
+    subprocess.run(['java', '-ea', '-cp', str(work / 'turns'),
+                    'com.nice.mm.runtime.host.quotexiaowei.QuoteTurnChecks', str(work / 'turn-files')], check=True)
     media_sources = []
     for name, text in source_fixtures().items():
         path = work / 'media-src' / name

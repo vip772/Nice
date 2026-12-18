@@ -53,9 +53,9 @@ for(int i=owned.size()-1;i>=0;i--){try{owned.get(i).close();}catch(Exception err
 }''',
     'com/nice/mm/runtime/host/quotexiaowei/QuoteXiaoweiRuntime.java': '''package com.nice.mm.runtime.host.quotexiaowei;
 final class QuoteXiaoweiRuntime {@SuppressWarnings("try") interface Bridge extends com.nice.mm.core.lifecycle.DeferredCleanup {
-interface Listener {default void originalReady(){}void progress(String text);void text(String answer,boolean ended);void result(String path);void error(Throwable failure);}
+interface Listener {default void originalReady(){}default void imagePending(){}void progress(String text);void text(String answer,boolean ended);void result(String path);void error(Throwable failure);}
 void start(String op,QuoteSourceMedia.Input image,String prompt,Listener listener)throws Exception;
-default void presentationChanged(boolean shown){}}}''',
+default void presentationChanged(boolean shown){}default void checkImage(String value,boolean manual){}}}''',
     'com/nice/mm/runtime/host/quotexiaowei/QuoteXiaoweiDownload.java': '''package com.nice.mm.runtime.host.quotexiaowei;
 import com.nice.mm.core.feature.FeatureContext;import com.nice.mm.runtime.host.HostEnvironment;
 final class QuoteXiaoweiDownload implements com.nice.mm.core.lifecycle.DeferredCleanup {
@@ -101,6 +101,7 @@ boolean closed;int reads,watches,pending,closes;long query;String trace;
 QuoteXiaoweiStore(FeatureContext c,ClassLoader l,java.util.function.BooleanSupplier live,Listener result){
 context=c;current=live;listener=result;last=this;}
 String marker;long ended;void answerComplete(long answer){ended=answer;}
+void checkImage(String value,boolean manual){enqueue(null); }
 void watchPicture(String token){HostEnvironment.requireWorker();marker=token;watches++;enqueue(null);onWatch.run();}
 void bind(long id,String key){if(marker==null||query!=0)throw new AssertionError();query=id;trace=key;listener.bound();}
 void watch(long id,String key){HostEnvironment.requireWorker();watches++;query=id;trace=key;enqueue(null);onWatch.run();}

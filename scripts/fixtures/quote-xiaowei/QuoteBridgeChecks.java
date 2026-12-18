@@ -47,7 +47,7 @@ public final class QuoteBridgeChecks {
         final QuoteXiaoweiSession session;
         final QuoteXiaoweiStore store;
         File result;
-        int errors, originals;
+        int errors, originals, pendingImages;
         Fixture(String name, boolean cached) throws Exception {
             reset();
             folder = new File(root, name);
@@ -79,6 +79,7 @@ public final class QuoteBridgeChecks {
                             originals++;
                             events.add("original");
                         }
+                        public void imagePending() { pendingImages++; answer = null; }
                         public void text(String value, boolean ended) { answer = value; }
                         public void progress(String message) { progress.add(message); }
                         public void result(String path) {
@@ -104,6 +105,9 @@ public final class QuoteBridgeChecks {
         }
         void resultDescriptor() {
             store.emit(new QuoteXiaoweiCards.Image("https://example.invalid/result", "result-file", "result-key", "2", 71, 91));
+            context.one(); // Only the store read has returned. The download worker is still queued.
+            check(pendingImages == 1 && answer == null && output.calls == 0,
+                    "Revoke the old text as soon as the store reports an image, before the next worker");
             context.flush();
             check(output.calls == 1, "One result download after the worker image signal");
         }
@@ -140,7 +144,7 @@ public final class QuoteBridgeChecks {
         f.context.flush();
         check(f.store.watches == 1 && f.errors == 0, "Identical query signal is idempotent");
         f.resultDescriptor();
-        check(f.progress.get(3).equals("已找到结果图，正在下载并校验…"), "Result image advances to download and validation stage");
+        check(f.pendingImages == 1 && f.answer == null, "The image stage supersedes the partial text before download");
         int opens = z6.opens;
         f.output.finish(true, f.cachedResult.getAbsolutePath());
         check(f.result == null && z6.opens == opens, "Result callback only schedules the worker");

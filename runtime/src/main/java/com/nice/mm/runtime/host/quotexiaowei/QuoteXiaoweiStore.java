@@ -67,7 +67,8 @@ final class QuoteXiaoweiStore implements DeferredCleanup {
     private Cursor pending;
     private long firstLocal, pictureSequence;
     private String marker, lastAnswer;
-    private long completedAnswer;
+    private long completedAnswer, lastTextId;
+    private boolean rendered;
     private boolean lastEnded, picture;
     // A 3220 edit can finish as Markdown inside the owned type-30 stream, without a type-1 row.
     private static final java.util.regex.Pattern GENERATED = java.util.regex.Pattern.compile(
@@ -178,6 +179,15 @@ final class QuoteXiaoweiStore implements DeferredCleanup {
         changed();
     }
 
+    // The last WAL notification may precede the commit. One real presentation can
+    // recheck the displayed snapshot, including a newer image, without resubmitting.
+    void checkImage(String value, boolean manual) {
+        synchronized (this) {
+            if (closed || !picture || (rendered && !manual) || value == null || !value.equals(lastAnswer)) return;
+            rendered = true;
+        }
+        changed();
+    }
     private void changed() {
         synchronized (this) {
             if (closed || !context.isActive()) return;
@@ -298,7 +308,10 @@ final class QuoteXiaoweiStore implements DeferredCleanup {
                 synchronized (this) {
                     if (closed || !context.isActive()) return;
                     ended = completedAnswer == textId;
-                    publish = !text.equals(lastAnswer) || lastEnded != ended;
+                    boolean changedAnswer = lastTextId != textId || !text.equals(lastAnswer);
+                    if (changedAnswer) rendered = false;
+                    lastTextId = textId;
+                    publish = changedAnswer || lastEnded != ended;
                     lastAnswer = text;
                     lastEnded = ended;
                 }
