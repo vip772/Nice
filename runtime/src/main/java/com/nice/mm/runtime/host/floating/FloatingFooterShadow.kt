@@ -68,10 +68,34 @@ internal class FloatingFooterShadow : Drawable(), DeferredCleanup {
     private var nextClipRight = Float.POSITIVE_INFINITY
     private var nextClipBottom = Float.POSITIVE_INFINITY
 
+    /** A fresh projection for one refresh of the input and panel cards. No View is retained. */
+    class Parents {
+        private val clip = Rect()
+        var x = 0f
+            private set
+        var y = 0f
+            private set
+        var alpha = 1f
+            private set
+
+        fun sample(root: View, footer: View): Boolean {
+            // Explicit clips and uncommon transforms keep the full per-card walk.
+            if (!simple(root) || !simple(footer)) return false
+            x = root.left + root.translationX - footer.scrollX + footer.left + footer.translationX
+            y = root.top + root.translationY - footer.scrollY + footer.top + footer.translationY
+            alpha = root.alpha.coerceIn(0f, 1f) * footer.alpha.coerceIn(0f, 1f)
+            return x.isFinite() && y.isFinite() && alpha.isFinite()
+        }
+
+        private fun simple(view: View) = view.isAttachedToWindow && view.visibility == View.VISIBLE &&
+            view.hasOnlyTranslation() && !view.clipToOutline && !view.getClipBounds(clip)
+    }
+
     @JvmOverloads
     fun update(
         view: View, overlayHost: ViewGroup, cornerPx: Float, elevationPx: Float,
         visibleHeightPx: Int = view.height, outerCard: View? = null,
+        sharedRoot: View? = null, parents: Parents? = null,
     ) {
         requireMain()
         check(!closed) { "Floating footer shadow closed" }
@@ -80,7 +104,7 @@ internal class FloatingFooterShadow : Drawable(), DeferredCleanup {
         }
         val height = min(visibleHeightPx, view.height).coerceAtLeast(0)
         val valid = try {
-            locate(view, overlayHost, height, outerCard)
+            locate(view, overlayHost, height, outerCard, sharedRoot, parents)
         } catch (failure: Throwable) {
             hide()
             throw failure
@@ -162,7 +186,9 @@ internal class FloatingFooterShadow : Drawable(), DeferredCleanup {
     }
 
     /** All positions are host CONTENT coordinates, as is the overlay's Canvas. */
-    private fun locate(view: View, overlayHost: ViewGroup, height: Int, outerCard: View?): Boolean {
+    private fun locate(
+        view: View, overlayHost: ViewGroup, height: Int, outerCard: View?, sharedRoot: View?, parents: Parents?,
+    ): Boolean {
         // Internal linear/relative wrappers clip their native children, not the separately
         // owned outer shadow. Explicit clips and the ChattingScrollLayout still apply.
         val external = outerCard?.parent === overlayHost
@@ -178,9 +204,17 @@ internal class FloatingFooterShadow : Drawable(), DeferredCleanup {
         var top = 0f
         var alpha = 1f
         for (depth in 0 until MAX_ANCESTORS) {
-            if (!current.isAttachedToWindow || current.visibility != View.VISIBLE || current.animation != null ||
-                current.scaleX != 1f || current.scaleY != 1f || current.rotation != 0f ||
-                current.rotationX != 0f || current.rotationY != 0f) return false
+            if (parents != null && current === sharedRoot && current !== view && external &&
+                current.parent === outerCard && depth <= MAX_ANCESTORS - 2) {
+                // The previous step already subtracted the root's scroll. Preserve all
+                // clips and opacity from the individual panel branch below the root.
+                left += parents.x
+                top += parents.y
+                alpha *= parents.alpha
+                offsetClip(parents.x, parents.y)
+                break
+            }
+            if (!current.isAttachedToWindow || current.visibility != View.VISIBLE || !current.hasOnlyTranslation()) return false
             val ownAlpha = current.alpha
             if (!ownAlpha.isFinite()) return false
             alpha *= ownAlpha.coerceIn(0f, 1f)
@@ -204,14 +238,9 @@ internal class FloatingFooterShadow : Drawable(), DeferredCleanup {
             val parent = current.parent
             if (parent === overlayHost) {
                 if (external && current !== outerCard) return false
-                // Host scroll is already applied to the overlay canvas. Its dispatchDraw
-                // clips do not wrap the overlay, so reproduce only those rectangular clips.
-                clipChildren(overlayHost, overlayHost.scrollX.toFloat(), overlayHost.scrollY.toFloat())
-                nextLeft = left
-                nextTop = top
-                nextAlpha = (alpha * 255f).roundToInt().coerceIn(0, 255)
-                return true
+                break
             }
+            if (depth == MAX_ANCESTORS - 1) return false
             current = parent as? View ?: return false
             val scrollX = -current.scrollX.toFloat()
             val scrollY = -current.scrollY.toFloat()
@@ -219,7 +248,13 @@ internal class FloatingFooterShadow : Drawable(), DeferredCleanup {
             top += scrollY
             offsetClip(scrollX, scrollY)
         }
-        return false
+        if (!left.isFinite() || !top.isFinite()) return false
+        // The host scroll is already applied to the overlay canvas.
+        clipChildren(overlayHost, overlayHost.scrollX.toFloat(), overlayHost.scrollY.toFloat())
+        nextLeft = left
+        nextTop = top
+        nextAlpha = (alpha * 255f).roundToInt().coerceIn(0, 255)
+        return true
     }
 
     private fun clipChildren(parent: ViewGroup, x: Float, y: Float) {
@@ -231,6 +266,16 @@ internal class FloatingFooterShadow : Drawable(), DeferredCleanup {
 
     override fun draw(canvas: Canvas) {
         if (!renderVisible || closed || drawableAlpha == 0) return
+        // The canvas clip can be much smaller than the overlay. Only reject a clip
+        // outside the entire shadow or wholly inside one of the two solid rectangles
+        // inscribed in the rounded card. Corners and full display lists keep all layers.
+        val clip = clipScratch
+        if (!canvas.getClipBounds(clip) || clip.right <= clipRect.left || clip.left >= clipRect.right ||
+            clip.bottom <= clipRect.top || clip.top >= clipRect.bottom) return
+        if (clip.left >= cardRect.left && clip.right <= cardRect.right &&
+            clip.top >= cardRect.top && clip.bottom <= cardRect.bottom &&
+            ((clip.left >= cardRect.left + corner && clip.right <= cardRect.right - corner) ||
+                (clip.top >= cardRect.top + corner && clip.bottom <= cardRect.bottom - corner))) return
         val saved = canvas.save()
         try {
             if (!canvas.clipRect(clipRect.left, clipRect.top, clipRect.right, clipRect.bottom)) return
@@ -308,3 +353,6 @@ internal class FloatingFooterShadow : Drawable(), DeferredCleanup {
         fun requireMain() = check(Looper.myLooper() == Looper.getMainLooper()) { "Floating footer shadow requires main thread" }
     }
 }
+
+internal fun View.hasOnlyTranslation(): Boolean = animation == null && scaleX == 1f && scaleY == 1f &&
+    rotation == 0f && rotationX == 0f && rotationY == 0f

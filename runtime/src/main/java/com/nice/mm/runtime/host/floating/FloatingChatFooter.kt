@@ -348,6 +348,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
         var emoji = WeakReference<View>(null)
         // Above: input/app/emoji. Below: Footer outline and the actual bl8 fill.
         val cards = ArrayList<FooterCard>(3)
+        val sharedShadow = if (panelAbove && elevation > 0) FloatingFooterShadow.Parents() else null
         val outline = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) {
                 outline.setRoundRect(0, 0, view.width, visibleCardHeight(this@FooterState, view), corner * view.resources.displayMetrics.density)
@@ -496,9 +497,13 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
                 mutations.setBackground(editor, clear)
             }
         }
-        for (card in state.cards) {
+        val root = if (state.sharedShadow != null) state.geometryRoot.get() else null
+        val shared = if (root != null && root.parent === footer && state.panel.get()?.visibility == View.VISIBLE)
+            state.sharedShadow?.takeIf { it.sample(root, footer) } else null
+        for (index in state.cards.indices) {
+            val card = state.cards[index]
             if (panelAbove || card.kind != CARD_INPUT || input == null) refreshCardColor(card, colors, headerFill)
-            if (card.kind != CARD_FILL) refreshCardShadow(state, card)
+            if (elevation > 0 && card.kind != CARD_FILL) refreshCardShadow(state, card, root, shared)
         }
     }
 
@@ -513,21 +518,28 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
     }
 
     /** Existing layout/pre-draw events update only the three known native card chains. */
-    private fun refreshCardShadow(state: FooterState, card: FooterCard) {
+    private fun refreshCardShadow(
+        state: FooterState, card: FooterCard, root: View?, shared: FloatingFooterShadow.Parents?,
+    ) {
         val view = card.view.get()
         val host = state.scroll.get() as? ViewGroup
-        if (view == null || host == null || !targets.scroll.isInstance(host)) {
+        if (view == null || host == null || !targets.scroll.isInstance(host) || view.visibility != View.VISIBLE ||
+            !view.isAttachedToWindow || view.alpha <= 0f) {
             card.shadow?.hide()
             return
         }
         val shadow = card.shadow ?: FloatingFooterShadow().also { card.shadow = it }
         val density = view.resources.displayMetrics.density
         shadow.update(view, host, corner * density, elevation * density, visibleCardHeight(state, view),
-            if (panelAbove) state.footer.get() else null)
+            if (panelAbove) state.footer.get() else null, root, shared)
     }
 
     private fun ensureCard(state: FooterState, kind: Int, view: View?) {
-        val index = state.cards.indexOfFirst { it.kind == kind }
+        var index = -1
+        for (i in state.cards.indices) if (state.cards[i].kind == kind) {
+            index = i
+            break
+        }
         val existing = if (index >= 0) state.cards[index] else null
         if (existing != null && (existing.retiring || existing.view.get() !== view)) {
             // Native can replace or clear a lazy panel while retaining its former View.
@@ -543,7 +555,7 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
             state.cards.removeAt(index)
         }
         if (view == null) return
-        if (state.cards.none { it.kind == kind }) {
+        if (existing == null || existing.retiring) {
             check(state.cards.size < 3) { "Floating footer card budget exceeded" }
             state.cards.add(FooterCard(kind, view))
         }
@@ -592,6 +604,11 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
 
     private fun refreshCardColor(card: FooterCard, colors: MonetUiTheme.Colors?, headerFill: Int?) {
         val view = card.view.get() ?: return
+        // Only the composer uses header/default color normalization. Once a panel is
+        // back on its original drawable, a missing palette leaves all native writes alone.
+        // Palette publication and retirement each sample the live drawable again.
+        if (colors == null && (card.kind == CARD_EMOJI || card.kind == CARD_APP) &&
+            card.captured && card.applied.get() === card.native.get()) return
         var current = MonetSurfaceHandoff.logicalBackground(view)
         var fill = sampleCardFill(card, view, current)
         if (fill == NO_FILL) return
@@ -736,12 +753,23 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
     }
 
     private fun listOverlap(footer: View, recycler: View, wrapper: View, scroll: View): Int {
-        recycler.getLocationInWindow(listLocation)
-        footer.getLocationInWindow(footerLocation)
+        // In the standard chat tree both branches share the scroll layout. Its own
+        // position and scroll cancel, and the wrapper's native Y must never feed back.
+        val content = wrapper.parent as? View
+        val layoutOverlap = if (panelAbove && footer.parent === scroll && recycler.parent === wrapper &&
+            content != null && content.parent === scroll && footer.hasOnlyTranslation() && wrapper.hasOnlyTranslation() &&
+            content.hasOnlyTranslation() && recycler.hasOnlyTranslation()) {
+            val listTop = content.top - content.scrollY + wrapper.top - wrapper.scrollY + recycler.top
+            listTop + (content.translationY + recycler.translationY).roundToInt() + recycler.height -
+                footer.top - footer.translationY.roundToInt()
+        } else {
+            recycler.getLocationInWindow(listLocation)
+            footer.getLocationInWindow(footerLocation)
+            listLocation[1] - wrapper.translationY.roundToInt() + recycler.height - footerLocation[1]
+        }
         // 3180 ChattingScrollLayout.c() sets the wrapper's Y from footer Y + inter-offset
         // + unused list space. That space already subtracts this RecyclerView's padding.
         // Reserve against the full-list viewport (no unused space), not that feedback.
-        val layoutOverlap = listLocation[1] - wrapper.translationY.roundToInt() + recycler.height - footerLocation[1]
         if (layoutOverlap <= 0) return 0
         val inter = if (targets.listOffsetTarget.getInt(scroll) == 0) 0
             else invoke(targets.listInterTranslation, scroll) as Int

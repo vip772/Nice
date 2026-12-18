@@ -67,6 +67,12 @@ public final class FloatingFooterShadowChecks {
     private static final class Commands extends Canvas {
         int saves, restores, clips, rectClips, throwAt = -1;
         float left, top, right, bottom, outerLeft, outerTop, outerRight, outerBottom;
+        Rect damage;
+        @Override public boolean getClipBounds(Rect out) {
+            if (damage == null) return super.getClipBounds(out);
+            out.left = damage.left; out.top = damage.top; out.right = damage.right; out.bottom = damage.bottom;
+            return out.left < out.right && out.top < out.bottom;
+        }
         Ring fill;
         final List<Ring> rings = new ArrayList<>();
         @Override public int save() { saves++; return saves; }
@@ -115,6 +121,28 @@ public final class FloatingFooterShadowChecks {
     private static Commands draw(FloatingFooterShadow shadow) {
         Commands commands = new Commands(); shadow.draw(commands); return commands;
     }
+    private static void clippedInputRedraw() {
+        Tree tree = new Tree();
+        var shadow = new FloatingFooterShadow();
+        shadow.update(tree.card, tree.host, 24f, 8f);
+        Commands text = new Commands();
+        text.damage = new Rect(53, 59, 185, 118);
+        shadow.draw(text);
+        Commands outside = new Commands();
+        outside.damage = new Rect(5, 180, 200, 195);
+        shadow.draw(outside);
+        Commands corner = new Commands();
+        corner.damage = new Rect(20, 40, 36, 58);
+        shadow.draw(corner);
+        System.out.printf("Shadow commands for text, outside, rounded edge = %d/%d/%d%n",
+            text.rings.size(), outside.rings.size(), corner.rings.size());
+        check(text.rings.isEmpty() && outside.rings.isEmpty() && text.saves == 0 && outside.saves == 0,
+            "Interior text and disjoint clips require no shadow work");
+        check(corner.rings.size() == 8 && corner.clips == 1 && corner.restores == 1,
+            "The transparent corners still receive the exterior gradient");
+        shadow.close();
+    }
+
     private static void drawingAndSlider() throws Exception {
         for (int api : new int[]{26, 36}) {
             Build.VERSION.SDK_INT = api;
@@ -336,7 +364,7 @@ public final class FloatingFooterShadowChecks {
     public static void main(String[] args) throws Exception {
         check(Looper.myLooper() == null, "Driver starts off main");
         rejected(() -> new FloatingFooterShadow().update(new Tree().card, new Tree().host, 24f, 8f), IllegalStateException.class, "Main-thread-only update");
-        main(() -> { drawingAndSlider(); alphaVisibilityAndGeometry(); nestedBoundaries(); externalAboveCard(); scrollClipsTransformsAndHeight(); overlayFailures(); capacityAndMisuse(); });
+        main(() -> { clippedInputRedraw(); drawingAndSlider(); alphaVisibilityAndGeometry(); nestedBoundaries(); externalAboveCard(); scrollClipsTransformsAndHeight(); overlayFailures(); capacityAndMisuse(); });
         System.out.println("PASS actual FloatingFooterShadow ownership/drawing-command regressions; explicit JVM Canvas/View/overlay bodies, not Android rasterization/ART/performance acceptance");
     }
 }

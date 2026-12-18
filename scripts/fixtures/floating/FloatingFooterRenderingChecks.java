@@ -61,11 +61,13 @@ public final class FloatingFooterRenderingChecks {
     private static final class Session implements AutoCloseable {
         final Object delegate;
         final Object owner;
-        Session(boolean above) throws Exception {
+        Session(boolean above) throws Exception { this(above, 4); }
+        Session(boolean above, int elevation) throws Exception {
             Class<?> type = Class.forName("com.nice.mm.runtime.FloatingInstallerChecks$Session");
             Constructor<?> constructor = type.getDeclaredConstructor(); constructor.setAccessible(true);
             delegate = constructor.newInstance();
             values().put(FloatingChatFooterSettings.PANEL_ABOVE.id(), above);
+            values().put(FloatingChatFooterSettings.ELEVATION.id(), elevation);
             call(delegate, "set", FOOTER, true); call(delegate, "enabled", FOOTER);
             Method get = FloatingInstallerChecks.class.getDeclaredMethod("owner", FeatureContext.class, String.class);
             get.setAccessible(true);
@@ -101,11 +103,18 @@ public final class FloatingFooterRenderingChecks {
         final ChattingScrollLayout scroll = new ChattingScrollLayout(activity);
         final ChatFooter footer = new ChatFooter(activity, null) {
             @Override public void getLocationInWindow(int[] out) {
+                windowQueries++;
                 super.getLocationInWindow(out);
                 out[1] += Math.round(getTranslationY());
             }
         };
-        final RelativeLayout root = new RelativeLayout(activity);
+        int rootClips, windowQueries;
+        final RelativeLayout root = new RelativeLayout(activity) {
+            @Override public boolean getClipBounds(Rect out) {
+                rootClips++;
+                return super.getClipBounds(out);
+            }
+        };
         int inputClips, panelClips, panelReads, panelWrites;
         int inputBackgrounds, appBackgrounds, emojiBackgrounds;
         final LinearLayout input = new LinearLayout(activity) {
@@ -430,22 +439,115 @@ public final class FloatingFooterRenderingChecks {
                 view.getLeft(), view.getTop(), view.getRight(), view.getBottom());
         }
     }
-    // Android dispatches child layout before its parent. Each visible shadow samples
-    // its own clip and its ancestor clips once per walk of the native card chain.
+    private static void openAbove(Tree tree, int type) throws Exception {
+        tree.footer.rootInsets(new android.view.WindowInsets(24, 0, 200));
+        tree.attach();
+        Method switcher = ChatFooter.class.getDeclaredMethod("s2", int.class, boolean.class, int.class);
+        main(() -> nativeCall(switcher, tree.footer, new Object[]{type, true, -1}, () -> {
+            tree.footer.s2(type, true, -1);
+            tree.panel.setVisibility(View.VISIBLE);
+            if (type == 2) tree.lazyEmoji().setAlpha(1f);
+            else tree.app.setVisibility(View.VISIBLE);
+            return null;
+        }));
+    }
+
+    private static void steadyPanelWork() throws Exception {
+        boolean bounded = true;
+        for (int type : new int[]{2, 3}) for (int elevation : new int[]{4, 0}) {
+            try (Session session = new Session(true, elevation)) {
+                Tree tree = new Tree(false);
+                Viewport viewport = new Viewport(tree);
+                openAbove(tree, type);
+                tree.footer.top = 296;
+                tree.footer.setTranslationY(-184f);
+                viewport.wrapper.setTranslationY(-144f);
+                tree.frame();
+                int writes = viewport.paddingWrites, scrolls = viewport.scrolls;
+                tree.rootClips = tree.windowQueries = tree.emojiBackgrounds = tree.appBackgrounds = 0;
+                for (int i = 0; i < 40; i++) tree.frame();
+                int reads = type == 2 ? tree.emojiBackgrounds : tree.appBackgrounds;
+                System.out.printf("Steady panel=%d elevation=%d root clips=%d window queries=%d native panel reads=%d%n",
+                    type, elevation, tree.rootClips, tree.windowQueries, reads);
+                bounded &= tree.rootClips == (elevation == 0 ? 0 : 40) && tree.windowQueries == 0 && reads == 0;
+                check(viewport.recycler.getPaddingBottom() == 511 && viewport.paddingWrites == writes && viewport.scrolls == scrolls,
+                    "Typing in a stable viewport must preserve the visible panel and the list anchor");
+                check(tree.scroll.getOverlay().drawables.size() == (elevation == 0 ? 0 : 2),
+                    "Only visible decorated cards own shadows");
+                tree.footer.setTranslationY(-184.25f);
+                viewport.wrapper.setTranslationY(-130.25f);
+                viewport.wrapper.top = 5;
+                viewport.recycler.top = 6;
+                tree.frame();
+                check(viewport.recycler.getPaddingBottom() == 522, "Local layout retains both list offsets");
+                viewport.wrapper.top = viewport.recycler.top = 0;
+                tree.windowQueries = 0;
+                viewport.wrapper.setScaleY(.9f);
+                tree.frame();
+                check(tree.windowQueries == 2 && viewport.recycler.getPaddingBottom() == 511,
+                    "A scaled wrapper requires window geometry");
+                viewport.wrapper.setScaleY(1f);
+                View active = type == 2 ? tree.footer.f : tree.app;
+                ColorDrawable nativeFill = new ColorDrawable(0xfff7f7f7);
+                active.setBackground(nativeFill);
+                tree.frame();
+                check(active.getBackground() == nativeFill, "The native fill remains live when no palette is active");
+                session.palette(true, true);
+                tree.frame();
+                check(active.getBackground() != nativeFill, "A palette change immediately picks up late native panel artwork");
+                session.palette(false, false);
+                tree.frame();
+                check(active.getBackground() == nativeFill, "Turning color off restores the latest native panel identity");
+            }
+        }
+        check(bounded, "Steady panels must share their common shadow ancestors and use local list geometry");
+    }
+
+    private static void sharedShadowGeometry() throws Exception {
+        try (Session session = new Session(true)) {
+            Tree tree = new Tree(false);
+            openAbove(tree, 3);
+            tree.footer.top = 180; tree.footer.setTranslationY(-17.25f); tree.footer.scrollTo(0, 4);
+            tree.root.top = 12; tree.root.setTranslationY(.5f); tree.root.scrollTo(0, 3);
+            tree.footer.setAlpha(.75f); tree.root.setAlpha(.5f);
+            tree.input.top = 112; tree.panel.top = 8; tree.panel.setAlpha(.5f); tree.app.top = 2;
+            tree.frame();
+            // Compare the actual common path to a complete walk with the same native state.
+            Object state = ((List<?>) field(session.owner, "states")).get(0);
+            for (Object card : (List<?>) field(state, "cards")) {
+                View view = (View) ((java.lang.ref.WeakReference<?>) field(card, "view")).get();
+                Object actual = field(card, "shadow");
+                var full = new com.nice.mm.runtime.host.floating.FloatingFooterShadow();
+                main(() -> full.update(view, tree.scroll, 24f, 4f, view.getHeight(), tree.footer));
+                try {
+                    for (String key : List.of("cardRect", "clipRect")) {
+                        var a = (android.graphics.RectF) field(actual, key);
+                        var b = (android.graphics.RectF) field(full, key);
+                        check(a.left == b.left && a.right == b.right && a.top == b.top && a.bottom == b.bottom,
+                            "Shared geometry preserves scroll and fractional translation for " + key);
+                    }
+                    check(field(actual, "descendantAlpha").equals(field(full, "descendantAlpha")),
+                        "Multiply shared and branch fade opacity once");
+                } finally { main(full::close); }
+            }
+            tree.root.setClipBounds(new Rect(0, 900, 300, 950)); tree.frame();
+            for (Drawable shadow : tree.scroll.getOverlay().drawables)
+                check(!(Boolean) field(shadow, "renderVisible"), "A changed ancestor clip suppresses both shadows immediately");
+            tree.root.setClipBounds(null); tree.frame();
+            check(tree.scroll.getOverlay().drawables.size() == 2, "Both decorations remain owned");
+            for (Drawable shadow : tree.scroll.getOverlay().drawables)
+                check((Boolean) field(shadow, "renderVisible"), "Removing the clip restores both shadows");
+        }
+        System.out.println("PASS shared shadow offsets, nested opacity, ancestor clip and same-frame recovery");
+    }
+
+    // Android dispatches the inner layout first. Each visible branch still samples its own clip.
     private static void abovePanelInputLayouts() throws Exception {
         boolean singlePass = true;
         for (int type : new int[]{2, 3}) try (Session session = new Session(true)) {
+            session.palette(true, true); // Recheck both live mapped colors on each pass.
             Tree tree = new Tree(false);
-            tree.footer.rootInsets(new android.view.WindowInsets(24, 0, 200));
-            tree.attach();
-            Method switcher = ChatFooter.class.getDeclaredMethod("s2", int.class, boolean.class, int.class);
-            main(() -> nativeCall(switcher, tree.footer, new Object[]{type, true, -1}, () -> {
-                tree.footer.s2(type, true, -1);
-                tree.panel.setVisibility(View.VISIBLE);
-                if (type == 2) tree.lazyEmoji().setAlpha(1f);
-                else tree.app.setVisibility(View.VISIBLE);
-                return null;
-            }));
+            openAbove(tree, type);
             tree.frame();
             check(tree.panel.getLayoutParams().height == 380, "Open panel respects the IME and input row");
             tree.inputClips = tree.panelClips = tree.panelReads = tree.panelWrites = 0;
@@ -550,7 +652,9 @@ public final class FloatingFooterRenderingChecks {
             wrapper = new com.tencent.mm.ui.chatting.view.MMChattingListView(tree.activity);
             recycler = new androidx.recyclerview.widget.RecyclerView(tree.activity) {
                 @Override public void getLocationInWindow(int[] out) {
-                    out[0] = 0; out[1] = Math.round(wrapper.getTranslationY());
+                    tree.windowQueries++;
+                    out[0] = 0;
+                    out[1] = wrapper.getTop() + getTop() + Math.round(wrapper.getTranslationY());
                 }
                 @Override public void setPadding(int l, int t, int r, int b) {
                     super.setPadding(l, t, r, b); paddingWrites++;
@@ -883,7 +987,7 @@ public final class FloatingFooterRenderingChecks {
 
         public static void main(String[] args) throws Exception {
         adoptOpenPanel(); coveredChatContent(); backgroundBeforeFooter(); aboveKeyboardAndSwitches();
-        abovePanelInputLayouts(); editorFillFollowsOuterCard(); listPaddingDoesNotChaseNativeOffset();
+        steadyPanelWork(); sharedShadowGeometry(); abovePanelInputLayouts(); editorFillFollowsOuterCard(); listPaddingDoesNotChaseNativeOffset();
         actualListClearance(); inputAndFade(); aboveMarginNativeRewrite(); firstCardColor();
         followPublishedHeader(); nativeInPlace(); replacedPanelOwnership(); restoredCardReturnsAfterFailure();
         shadowRetirementReturnsAfterFailure(); shadowCleanupDebt(); Handler.drain();
