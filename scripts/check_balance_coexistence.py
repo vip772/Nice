@@ -28,6 +28,10 @@ namespace = {'__file__': str(source)}
 exec(compile(ast.Module(body=nodes, type_ignores=[]), str(source), 'exec'), namespace)
 fixtures = extend(namespace['fixtures'], root)
 complete = swipe_extend(message_extend(profile_extend(fixtures), worker_sender=False))
+# The native composer signature needs storage.y3, and HostEnvironment reads PackageInfo.versionName.
+# Share only those declarations: the payment graph must keep synchronous delivery.
+for name in ('com/tencent/mm/storage/y3.java', 'android/content/pm/PackageInfo.java'):
+    fixtures[name] = complete[name]
 # Preserve both payment guards. No network or business send is allowed on installation.
 for name in ('gp0/j1.java', 'com/tencent/mm/modelbase/r1.java'):
     complete[name] = fixtures[name]

@@ -125,7 +125,7 @@ public final class FeatureCapabilityChecks {
         check(rejected, "same contract cannot be both required and optional");
     }
     private static void productionDeclarations() {
-        check(FeatureDefinitions.all().size() == 67, "current inventory count");
+        check(FeatureDefinitions.all().size() == 68, "current inventory count");
         for (var feature : FeatureDefinitions.all()) {
             check(feature.requirements().declared(), "explicit requirement: " + feature.id());
             boolean migrated = Set.of("home_capsule_list", "disable_hot_update", "fake_voice_duration",
@@ -139,7 +139,7 @@ public final class FeatureCapabilityChecks {
                     "auto_original_image", "monet_color", "voice_to_text", "four_page_immersive",
                     "floating_home_bar", "home_side_panel", "home_extension", "round_avatar",
                     "custom_friend_avatar", "half_screen_album", "auto_merge", "auto_view_original",
-                    "custom_notification", "pinned_groups", "chat_toolbar", "voice_preview",
+                    "custom_notification", "pinned_groups", "chat_toolbar", "voice_preview", "voice_panel",
                     "voice_playback_takeover", "multi_voice_forward", "multi_voice_merge",
                     "friend_direct", "member_title", "sns_fake_like", "sns_fake_comment", "sns_fake_forward",
                     "real_name_tail", "conversation_analysis", "message_forward", "swipe_quote", "quote_xiaowei",
@@ -193,7 +193,7 @@ public final class FeatureCapabilityChecks {
             definitions.forEach(feature -> registry.register(feature, context -> installs.merge(context.id(), 1, Integer::sum)));
             registry.apply(config, all);
             // This is a synthetic all-capabilities environment, not the 3180 production manifest.
-            check(installs.size() == 67, "all supplied contracts admit every declaration");
+            check(installs.size() == 68, "all supplied contracts admit every declaration");
             var v8080 = new FeatureEnvironment(HostProfile.V8080_3220, Set.of(HostCapability.DEX,
                     HostCapability.AUTO_ORIGINAL_IMAGE, HostCapability.FAKE_VOICE_DURATION,
                     HostCapability.DISABLE_HOT_UPDATE,
@@ -238,6 +238,6 @@ public final class FeatureCapabilityChecks {
     }
     public static void main(String[] args) {
         admissionAndIsolation(); optionalAndFailure(); readinessAndCompatibility(); productionDeclarations(); productionAdmissionMatrix();
-        System.out.println("PASS verified/unknown capability admission; required owner isolation; optional semantics and generation changes; readiness and install/cleanup failure; legacy fixture compatibility; 67 declarations including independent quote contract. JVM fixture only, no ART/device acceptance");
+        System.out.println("PASS verified/unknown capability admission; required owner isolation; optional semantics and generation changes; readiness and install/cleanup failure; legacy fixture compatibility; 68 declarations including independent quote contract. JVM fixture only, no ART/device acceptance");
     }
 }

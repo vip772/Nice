@@ -21,6 +21,7 @@ import com.nice.mm.core.feature.TextMentionSettings
 import com.nice.mm.core.feature.MonetSettings
 import com.nice.mm.core.feature.PinnedGroupSettings
 import com.nice.mm.core.feature.QuickReadSettings
+import com.nice.mm.core.feature.VoicePanelSettings
 import com.nice.mm.core.feature.QuoteXiaoweiSettings
 import com.nice.mm.core.feature.RemoveRestrictionsSettings
 import com.nice.mm.core.feature.SnsAntiRecallSettings
@@ -134,6 +135,13 @@ internal object FeatureScreens {
         }
         if (ChatToolbarNavigation.owns(route)) {
             ChatToolbarPage(model, route, navigate)
+            return
+        }
+        if (route == VoicePanelSettings.ROUTE) {
+            Text(VoicePanelSettings.TITLE, style = MaterialTheme.typography.headlineSmall)
+            FeatureSwitchCard(VoicePanelSettings.TITLE, model.value(VoicePanelSettings.ENABLED), !model.busy) {
+                model.update(VoicePanelSettings.ENABLED, it)
+            }
             return
         }
         if (route == com.nice.mm.core.feature.DpiSettings.ROUTE) {
@@ -261,6 +269,12 @@ internal object FeatureScreens {
                     Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp),
                         contentAlignment = androidx.compose.ui.Alignment.CenterStart) {
                         Text(com.nice.mm.core.feature.ChatToolbarSettings.TITLE, style = MaterialTheme.typography.titleMedium)
+                    }
+                }
+                FeatureNavigationCard(onClick = { navigate(VoicePanelSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {
+                    Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 16.dp),
+                        contentAlignment = androidx.compose.ui.Alignment.CenterStart) {
+                        Text(VoicePanelSettings.TITLE, style = MaterialTheme.typography.titleMedium)
                     }
                 }
                 FeatureNavigationCard(onClick = { navigate(com.nice.mm.core.feature.DpiSettings.ROUTE) }, modifier = Modifier.fillMaxWidth()) {

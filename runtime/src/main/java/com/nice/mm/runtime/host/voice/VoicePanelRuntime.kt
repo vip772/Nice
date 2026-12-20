@@ -1,0 +1,294 @@
+package com.nice.mm.runtime.host.voice
+
+import android.app.Activity
+import android.app.Application
+import android.content.Intent
+import android.os.Binder
+import android.os.Bundle
+import android.os.Looper
+import android.os.ResultReceiver
+import android.view.View
+import android.widget.Toast
+import com.nice.mm.core.feature.FeatureContext
+import com.nice.mm.core.feature.VoicePanelSettings as S
+import com.nice.mm.core.lifecycle.DeferredCleanup
+import com.nice.mm.runtime.config.ReceiverTransport
+import com.nice.mm.runtime.config.VoicePanelProtocol as P
+import com.nice.mm.runtime.host.monet.MonetUiTheme
+import com.nice.mm.runtime.platform.HostRecoverySignals
+import java.lang.ref.WeakReference
+import java.util.concurrent.atomic.AtomicBoolean
+
+internal class VoicePanelRuntime private constructor(
+    private val feature: FeatureContext,
+    private val app: Application,
+) : DeferredCleanup, Application.ActivityLifecycleCallbacks {
+    private class Window(activity: Activity, footer: View?, val talker: String, val record: Any?, val id: Long) {
+        val activity = WeakReference(activity)
+        val footer = WeakReference(footer)
+        val picking get() = record != null
+        var client: ResultReceiver? = null
+        var page: VoicePanelPage? = null
+        var revision = 0
+        var pending = false
+        @Volatile var cancelled = false
+    }
+
+    private val profile = voiceProfile(feature)
+    private val account = VoiceAccount.capture(app.classLoader, profile)
+    private val source = VoicePreviewSource(app.classLoader, profile)
+    private val hooks = VoicePanelHooks(feature, app.classLoader, profile, source, this)
+    private val main = VoiceMainQueue(feature, ::active, ::retryCleanup)
+    private val busy = AtomicBoolean()
+    private val retry = AtomicBoolean()
+    private val hostSession = Binder()
+    @Volatile private var token: WeakReference<HostRecoverySignals>? = null
+    @Volatile private var closed = false
+    @Volatile private var restored = false
+    @Volatile private var window: Window? = null
+    // A single worker owns the window until actual exit. Block reads after cancel without
+    // reflecting the account getter for every directory entry or decoder block.
+    private val work = VoicePanelWork(feature, app, source, { active() && window?.cancelled == false }, ::sameAccount)
+
+    private fun start() {
+        val cache = feature.cache<String, Any>(this)
+        feature.own(this)
+        cache.put("state", this, S.STATE_BYTES)
+        feature.listen {
+            app.registerActivityLifecycleCallbacks(this)
+            AutoCloseable { app.unregisterActivityLifecycleCallbacks(this) }
+        }
+        hooks.install()
+        check(main.post("recover") { HostRecoverySignals.resumedActivity()?.let(hooks::recover) })
+        token = HostRecoverySignals.uiCleanupToken()
+    }
+
+    fun active() = !closed && feature.isActive
+    private fun sameAccount(): Boolean {
+        if (!active()) return false
+        if (account.isCurrent()) return true
+        feature.requestReinstallation()
+        return false
+    }
+
+    fun open(activity: Activity, footer: View, name: String) = launch(activity, Window(activity, footer, name, null, 0))
+    fun collect(activity: Activity, voice: Any, id: Long) {
+        if (source.voice(voice) && source.messageId(voice) == id) launch(activity, Window(activity, null, "", voice, id))
+    }
+    fun changed(view: View, talker: String?) {
+        val w = window ?: return
+        if (w.footer.get() === view && w.talker != talker) dismiss(w)
+    }
+
+    private fun launch(activity: Activity, w: Window): Boolean {
+        if (activity.isFinishing || activity.isDestroyed || !sameAccount()) return false
+        if (busy.get() || window != null) { notifyUser("语音面板正在处理，请稍后再试"); return true }
+        window = w
+        try {
+            check(main.post("ready", 15_000) { if (w.client == null) dismiss(w) })
+            val extras = Bundle().apply { putBinder("com.nice.mm.HOST_SESSION", hostSession) }
+            activity.startActivity(MonetUiTheme.attach(Intent()
+                .setClassName("com.nice.mm", "com.nice.mm.VoicePanelActivity")
+                .putExtras(extras)
+                .putExtra(P.RECEIVER, ReceiverTransport.remote(Reply(this, w)))
+                .addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)))
+            return true
+        } catch (e: Exception) {
+            dismiss(w)
+            feature.report(e)
+            notifyUser("无法打开语音面板")
+            return false
+        }
+    }
+
+    /** No Handler retaining a closed runtime. Only one in-flight action per displayed revision. */
+    private class Reply(runtime: VoicePanelRuntime, w: Window) : ResultReceiver(null) {
+        private val owner = WeakReference(runtime)
+        private val target = WeakReference(w)
+        override fun onReceiveResult(code: Int, data: Bundle?) {
+            val runtime = owner.get()
+            val w = target.get()
+            if (runtime == null || w == null || runtime.window !== w || !runtime.active()) {
+                if (code == P.READY) client(data)?.send(P.CLOSE, null)
+                return
+            }
+            if (code == P.CANCEL) w.cancelled = true
+            runtime.main.post("input") {
+                try { runtime.receive(w, code, data) }
+                catch (e: Exception) { runtime.feature.report(e); runtime.dismiss(w) }
+            }
+        }
+    }
+
+    private fun live(w: Window): Boolean {
+        if (w.cancelled || window !== w || !sameAccount()) return false
+        val activity = w.activity.get() ?: return false
+        if (activity.isFinishing || activity.isDestroyed) return false
+        if (w.picking) return true
+        val footer = w.footer.get() ?: return false
+        return footer.isAttachedToWindow && footer.isShown && hooks.talker(footer) == w.talker
+    }
+
+    private fun receive(w: Window, action: Int, data: Bundle?) {
+        if (action == P.CANCEL) { dismiss(w); return }
+        if (action == P.READY) {
+            val reply = client(data) ?: return dismiss(w)
+            if (w.client != null || window !== w) { reply.send(P.CLOSE, null); return }
+            w.client = reply
+            main.cancel("ready")
+            if (!live(w)) return dismiss(w)
+            return perform(w, "语音目录读取失败") {
+                val initial = work.open()
+                if (w.picking) Result(initial) else try { Result(work.select(initial, 0)) }
+                catch (e: VoiceLibrary.Problem) { Result(initial, e.note) }
+            }
+        }
+        if (!live(w)) return dismiss(w)
+        val page = w.page ?: return
+        if (w.pending || data == null || data.getInt(P.REVISION, -1) != w.revision) return
+        val index = data.getInt(P.INDEX, -1)
+        if (!page.accepts(w.picking, action, index)) return dismiss(w)
+        when (action) {
+            P.SELECT_GROUP -> perform(w, "无法打开分组") { Result(work.select(page, index)) }
+            P.RENAME -> {
+                val name = data.getString(P.NAME)?.takeIf { it.length <= 255 } ?: return dismiss(w)
+                perform(w, "无法重命名，请检查文件名和目录权限") { Result(work.rename(page, index, name)) }
+            }
+            P.COLLECT -> save(w, page.groups[index], 0)
+            P.SEND -> perform(w, "语音发送失败，请检查文件格式或聊天状态") {
+                val accepted = work.send(page, index, w.talker) {
+                    if (Looper.myLooper() == Looper.getMainLooper()) live(w) else !w.cancelled && window === w && sameAccount()
+                }
+                if (accepted) Result(null, "已交给微信发送") else Result(page, "微信未接受发送请求")
+            }
+        }
+    }
+
+    private fun save(w: Window, group: VoiceLibrary.Group, attempt: Int) {
+        perform(w, "语音收藏失败，请检查语音和存储空间") {
+            if (work.collect(checkNotNull(w.record), w.id, group)) Result(null, "已收藏到${group.title}")
+            else if (attempt < 2) Result(null, retry = { save(w, group, attempt + 1) })
+            else Result(null, "未取得完整语音，请先在微信播放下载后重试")
+        }
+    }
+
+    private class Result(val page: VoicePanelPage?, val note: String = "", val retry: (() -> Unit)? = null)
+
+    private fun perform(w: Window, failure: String, action: () -> Result) {
+        if (!busy.compareAndSet(false, true)) return dismiss(w)
+        w.pending = true
+        val previous = w.page
+        var result = Result(previous, failure)
+        try {
+            feature.submit({
+                try {
+                    if (!w.cancelled && window === w && sameAccount()) {
+                        work.releaseFiles()
+                        result = action()
+                    }
+                } catch (problem: VoiceLibrary.Problem) {
+                    result = Result(previous, problem.note)
+                } catch (e: Exception) {
+                    if (active() && window === w && !w.cancelled) feature.report(e)
+                } catch (e: LinkageError) {
+                    feature.report(e)
+                } finally {
+                    try { work.releaseFiles() } catch (e: Exception) { feature.reportCleanup(e) }
+                }
+            }, {
+                // Only after actual task exit can the next action borrow this feature's one worker.
+                busy.set(false)
+                if (active() && window === w) main.post("result") {
+                    try { publish(w, result) }
+                    catch (e: Exception) { feature.report(e); dismiss(w) }
+                }
+                retryCleanup()
+            })
+        } catch (e: RuntimeException) {
+            busy.set(false)
+            feature.report(e)
+            dismiss(w, "语音处理暂不可用")
+        }
+    }
+
+    private fun publish(w: Window, result: Result) {
+        if (!live(w)) return dismiss(w)
+        result.retry?.let { retry ->
+            if (!main.post("file", 750) { if (live(w)) retry() else dismiss(w) }) dismiss(w, "语音未就绪")
+            return
+        }
+        val page = result.page ?: return dismiss(w, result.note)
+        w.page = page
+        w.revision++
+        w.pending = false
+        w.client?.send(P.CONTENT, Bundle().apply {
+            putInt(P.REVISION, w.revision)
+            putBoolean(P.PICK, w.picking)
+            putInt(P.GROUP, page.group)
+            putStringArrayList(P.GROUPS, page.groups.mapTo(ArrayList()) { it.title })
+            putStringArrayList(P.ROWS, page.rows.mapTo(ArrayList()) { it.name })
+            putString(P.NOTE, result.note)
+        })
+    }
+
+    private fun notifyUser(text: String) {
+        try { Toast.makeText(app, text, Toast.LENGTH_SHORT).show() }
+        catch (e: RuntimeException) { feature.report(e) }
+    }
+
+    private fun dismiss(w: Window, note: String = "") {
+        if (window !== w) return
+        w.cancelled = true
+        window = null
+        main.cancel("ready")
+        main.cancel("file")
+        val client = w.client
+        w.client = null
+        w.page = null
+        try { client?.send(P.CLOSE, null) } catch (e: RuntimeException) { feature.reportCleanup(e) }
+        if (note.isNotEmpty() && active()) notifyUser(note)
+    }
+
+    override fun onActivityResumed(activity: Activity) {
+        if (!active()) return
+        // A translucent Nice window pauses its source. A return to WeChat also releases
+        // the session if the remote process died without sending CANCEL.
+        window?.let { dismiss(it) }
+        hooks.recover(activity)
+    }
+    override fun onActivityStopped(activity: Activity) {
+        window?.let { if (it.activity.get() === activity) dismiss(it) }
+    }
+    override fun onActivityDestroyed(activity: Activity) = onActivityStopped(activity)
+    override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit
+    override fun onActivityStarted(activity: Activity) = Unit
+    override fun onActivityPaused(activity: Activity) = Unit
+    override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit
+
+    override fun close() {
+        closed = true
+        try { main.stop() } finally {
+            try {
+                if (!busy.get() && Looper.myLooper() != Looper.getMainLooper()) work.close()
+            } finally {
+                if (!restored) main.cleanup {
+                    try { window?.let { dismiss(it) } } finally { restored = hooks.release() }
+                }
+                retryCleanup()
+            }
+        }
+    }
+
+    private fun retryCleanup() {
+        val captured = token ?: return
+        if (closed && restored && !busy.get() && main.idle() && retry.compareAndSet(false, true))
+            HostRecoverySignals.uiCleanupCompleted(captured)
+    }
+    override fun cleanupComplete() = restored && main.idle() && !busy.get() && work.clean()
+
+    companion object {
+        fun install(context: FeatureContext, application: Application) = VoicePanelRuntime(context, application).start()
+        @Suppress("DEPRECATION")
+        private fun client(data: Bundle?): ResultReceiver? = data?.getParcelable(P.RECEIVER)
+    }
+}

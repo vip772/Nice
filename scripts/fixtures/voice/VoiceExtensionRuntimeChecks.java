@@ -153,7 +153,7 @@ public final class VoiceExtensionRuntimeChecks {
         System.out.println("PASS preview real menu/installers/MP3 preparation/preview-only action/20 generations/late window/failed FD close retains budget then retry");
     }
     static void sharingAndRollback() throws Throwable {
-        var owners = List.of("message_forward", "script_plugins", "conversation_analysis", "edit_message", "message_menu_grid", PREVIEW);
+        var owners = List.of("message_forward", "script_plugins", "conversation_analysis", "edit_message", "message_menu_grid", PREVIEW, "voice_panel");
         for (Method target : List.of(CREATE, CLICK)) for (boolean reversed : new boolean[]{false,true}) {
             var order = new ArrayList<>(owners);
             if (SharedForwardTargets.accepts(target, "mention_extension")) order.add("mention_extension");

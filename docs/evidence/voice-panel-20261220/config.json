@@ -1,0 +1,129 @@
+{
+  "direct_store": {
+    "previous": "cfb853b9c3fb2897869470007e0b62e3782381c9",
+    "current": "worktree",
+    "feature": "voice_panel.enabled",
+    "parent_feature": null,
+    "integer_feature": null,
+    "integer_value": null,
+    "formats": [
+      3,
+      3
+    ],
+    "minimum_published_compatible_baseline": null,
+    "string_feature": null,
+    "cases": [
+      {
+        "enabled": false,
+        "path": "previous storage -> current defaults",
+        "result": "PASS"
+      },
+      {
+        "enabled": false,
+        "path": "previous backup -> current defaults",
+        "result": "PASS"
+      },
+      {
+        "enabled": false,
+        "path": "retained storage -> previous edit -> current",
+        "result": "PASS"
+      },
+      {
+        "enabled": false,
+        "path": "backup -> previous import/edit/export -> current import",
+        "result": "PASS"
+      },
+      {
+        "enabled": true,
+        "path": "previous storage -> current defaults",
+        "result": "PASS"
+      },
+      {
+        "enabled": true,
+        "path": "previous backup -> current defaults",
+        "result": "PASS"
+      },
+      {
+        "enabled": true,
+        "path": "retained storage -> previous edit -> current",
+        "result": "PASS"
+      },
+      {
+        "enabled": true,
+        "path": "backup -> previous import/edit/export -> current import",
+        "result": "PASS"
+      }
+    ],
+    "attachments_per_case": 4,
+    "boundary": "Real historical/current core, store/archive/media; Android/SQLite/AtomicFile/PNG/IPC doubles. Not coverage-install or device acceptance."
+  },
+  "legacy_conversion": {
+    "historical_target": "f1cc2623b3c3e22e573d0099d09bf25bac7b0081",
+    "current": "worktree",
+    "feature": "voice_panel.enabled",
+    "cases": [
+      {
+        "new_feature_enabled": false,
+        "result": "PASS",
+        "attachments": 4
+      },
+      {
+        "new_feature_enabled": true,
+        "result": "PASS",
+        "attachments": 4
+      }
+    ],
+    "result": "PASS_LOCAL_ONLY",
+    "boundary": "Real historical/current ConfigStore, codecs, archive and media owners; explicit AtomicFile/SQLite/PNG/IPC doubles; not Android storage, real PNG codec, covering install or device acceptance"
+  },
+  "direct_codec": {
+    "previous": "cfb853b9c3fb2897869470007e0b62e3782381c9",
+    "current": "worktree",
+    "formats": [
+      3,
+      3
+    ],
+    "feature": "voice_panel.enabled",
+    "registered_panel_fields": [
+      "voice_panel.enabled"
+    ],
+    "default": false,
+    "backup_policy": "INCLUDE",
+    "cases": [
+      {
+        "enabled": false,
+        "backup": false,
+        "old_to_new_default_off": "PASS",
+        "old_known_projection": "PASS",
+        "old_edit_then_reupgrade": "PASS",
+        "all_supported_fields_equal": true
+      },
+      {
+        "enabled": true,
+        "backup": false,
+        "old_to_new_default_off": "PASS",
+        "old_known_projection": "PASS",
+        "old_edit_then_reupgrade": "PASS",
+        "all_supported_fields_equal": true
+      },
+      {
+        "enabled": false,
+        "backup": true,
+        "old_to_new_default_off": "PASS",
+        "old_known_projection": "PASS",
+        "old_edit_then_reupgrade": "PASS",
+        "all_supported_fields_equal": true
+      },
+      {
+        "enabled": true,
+        "backup": true,
+        "old_to_new_default_off": "PASS",
+        "old_known_projection": "PASS",
+        "old_edit_then_reupgrade": "PASS",
+        "all_supported_fields_equal": true
+      }
+    ],
+    "minimum_published_compatible_baseline": null,
+    "boundary": "Real unmodified historical/current core, Schema and Codec. No Android storage, ConfigStore, ZIP attachments, Binder, ART or coverage-install/device acceptance."
+  }
+}

@@ -22,6 +22,9 @@
         <activity android:name=".EmojiChoiceActivity" android:exported="true"
             android:excludeFromRecents="true" android:configChanges="orientation|screenSize|keyboardHidden"
             android:windowSoftInputMode="adjustResize" android:theme="@style/Theme.Nice.Choice" />
+        <activity android:name=".VoicePanelActivity" android:exported="true"
+            android:excludeFromRecents="true" android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize" android:theme="@style/Theme.Nice.Choice" />
         <activity android:name=".ChatToolbarChoiceActivity" android:exported="true"
             android:excludeFromRecents="true" android:configChanges="orientation|screenSize|keyboardHidden"
             android:theme="@style/Theme.Nice.Choice" />

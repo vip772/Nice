@@ -58,8 +58,11 @@ with tempfile.TemporaryDirectory(prefix='nice-restore-') as tmp:
     libs = Path('/tmp/pl-kotlin-libs')
     stdlib = libs/'kotlin-stdlib-2.4.0.jar'
     core = list((root/'core/src/main/java').rglob('*.java'))
+    host = root / 'runtime/src/main/java/com/nice/mm/runtime/host'
+    host_sources = [host / 'HostEnvironment.java', host / 'versions/HostBuildProfiles.java',
+                    *sorted((host / 'versions').glob('*/HostBuildEvidence.java'))]
     subprocess.run(['javac','--release','17','-cp',str(android),'-d',tmp,*map(str,core),
-        str(root/'runtime/src/main/java/com/nice/mm/runtime/host/HostEnvironment.java')],check=True)
+                    *map(str,host_sources)],check=True)
     cp = ':'.join(map(str,[work,android,stdlib]))
     subprocess.run(['java','-Xmx384m','-cp',':'.join(map(str,libs.glob('*.jar'))),
         'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler','-no-stdlib','-no-reflect','-jvm-target','17',
@@ -167,3 +170,9 @@ with tempfile.TemporaryDirectory(prefix='nice-restore-') as tmp:
                                     retired_voice_report,
                                     baseline='e33bc3980cb8823ce25acb281bf8125ab53c60bd',
                                     feature='chat_voice_save.enabled', check_upgrade=True, retained_key=True)
+    panel_report = os.environ.get('NICE_VOICE_PANEL_COMPAT_REPORT')
+    if panel_report:
+        check_direct_store_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android),
+                                    panel_report,
+                                    baseline='cfb853b9c3fb2897869470007e0b62e3782381c9',
+                                    feature='voice_panel.enabled', check_upgrade=True)

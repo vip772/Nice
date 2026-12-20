@@ -14,6 +14,7 @@ import java.lang.reflect.Modifier
 
 /** Every media consumer must hold its own feature contract. */
 internal fun voiceProfile(context: FeatureContext): HostProfile = context.requireHostCapability(when (context.id()) {
+    com.nice.mm.core.feature.VoicePanelSettings.ID -> HostCapability.VOICE_PANEL
     VoicePreviewSettings.ID -> HostCapability.VOICE_PREVIEW
     VoicePlaybackTakeoverSettings.ID -> HostCapability.VOICE_PLAYBACK_TAKEOVER
     MultiVoiceForwardSettings.ID -> HostCapability.MULTI_VOICE_FORWARD

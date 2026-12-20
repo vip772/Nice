@@ -191,6 +191,18 @@ public class SilkCodec {
    private final int code; PcmDecodeResult(int code){this.code=code;}
    public int getCode(){return code;} public int getSampleRate(){return 8000;}
  }
+ public static final class OwnedMonoDecoder implements AutoCloseable {
+   public static volatile Runnable afterPcm;
+   public static volatile int closed;
+   public PcmDecodeResult decode(String input,String pcm,long limit,java.util.function.BooleanSupplier active){
+     if(!active.getAsBoolean())return new PcmDecodeResult(-804);
+     var result=decodeVoiceToMonoPcm(input,pcm,limit);
+     var hook=afterPcm;
+     if(hook!=null)hook.run();
+     return active.getAsBoolean()?result:new PcmDecodeResult(-804);
+   }
+   public void close(){closed++;}
+ }
  public static PcmDecodeResult decodeVoiceToMonoPcm(String input,String pcm,long limit){
    if(limit<320)return new PcmDecodeResult(-803);
    try{java.nio.file.Files.write(java.nio.file.Path.of(pcm),new byte[320]);return new PcmDecodeResult(0);}

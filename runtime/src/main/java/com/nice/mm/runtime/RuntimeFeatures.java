@@ -126,6 +126,8 @@ final class RuntimeFeatures {
                         context -> com.nice.mm.runtime.features.voice.VoiceTransferFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.MultiVoiceMergeSettings.ID,
                         context -> com.nice.mm.runtime.features.voice.VoiceTransferFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.VoicePanelSettings.ID,
+                        context -> com.nice.mm.runtime.features.voice.VoicePanelFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.VoicePreviewSettings.ID,
                         context -> com.nice.mm.runtime.features.voice.VoicePreviewFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.VoicePlaybackTakeoverSettings.ID,

@@ -15,7 +15,7 @@ public final class MenuGridSharingChecks {
     private static final String GRID = "message_menu_grid";
     private static final String SPECIFIED = "mention_extension";
     private static final List<String> MENU_OWNERS = List.of("message_forward", "script_plugins",
-            "conversation_analysis", "edit_message", "voice_preview", SPECIFIED);
+            "conversation_analysis", "edit_message", "voice_preview", "voice_panel", SPECIFIED);
     private static int assertions;
     private MenuGridSharingChecks() { }
     private static void check(boolean value, String message) {
@@ -182,12 +182,12 @@ public final class MenuGridSharingChecks {
                 }
                 var physicalCreate = nativeHooks.hooks.get(create);
                 var physicalClick = nativeHooks.hooks.get(click);
-                check(nativeHooks.hooks.size() == 2 && budget.used() == 13 && budget.used(SPECIFIED) == 2,
-                        "Seven create and six click subscribers retain two physical hooks");
+                check(nativeHooks.hooks.size() == 2 && budget.used() == 15 && budget.used(SPECIFIED) == 2,
+                        "Eight create and seven click subscribers retain two physical hooks");
                 reject(() -> bindings.subscribe(create, SPECIFIED, FeatureInvocation::proceed), "Specified quota is exhausted");
-                check(budget.used() == 13, "Refused lease adds no charge");
+                check(budget.used() == 15, "Refused lease adds no charge");
                 trace.clear(); nativeHooks.invoke(create, builder, trace, null);
-                check(trace.size() == 8 && trace.get(0).equals("native") && trace.get(7).equals(GRID)
+                check(trace.size() == 9 && trace.get(0).equals("native") && trace.get(8).equals(GRID)
                         && trace.containsAll(MENU_OWNERS), "Grid runs after every contribution; native runs once");
                 clickDispatch(nativeHooks, click, dispatch, item, clickOwners, trace);
                 for (String owner : order) if (owner.equals(SPECIFIED) == closesFirst) {
@@ -196,7 +196,7 @@ public final class MenuGridSharingChecks {
                     if (lease != null) lease.close();
                 }
                 check(nativeHooks.hooks.get(create) == physicalCreate && nativeHooks.hooks.get(click) == physicalClick
-                        && budget.used() == (closesFirst ? 11 : 2), "Remaining owners retain the same hooks and exact charges");
+                        && budget.used() == (closesFirst ? 13 : 2), "Remaining owners retain the same hooks and exact charges");
                 trace.clear(); nativeHooks.invoke(create, builder, trace, null);
                 check(trace.size() == createOwners.size() + 1 && trace.get(0).equals("native")
                         && trace.containsAll(createOwners.keySet()), "Retired owners no longer contribute");
@@ -224,6 +224,6 @@ public final class MenuGridSharingChecks {
                 "3220 accepts only reviewed creators: " + owner);
         check(!SharedForwardTargets.accepts(modern, "unreviewed_feature"), "3220 unrelated owner refused");
         coexistence(modern, MENU_OWNERS); failuresAndCycles(modern); allMenuOwners(modern);
-        System.out.println("PASS message-menu-grid sharing: " + assertions + " assertions; seven create/six click owners, 80 combined cycles per profile, both orders, admission and retry; consumer/native doubles");
+        System.out.println("PASS message-menu-grid sharing: " + assertions + " assertions; eight create/seven click owners, 80 combined cycles per profile, both orders, admission and retry; consumer/native doubles");
     }
 }

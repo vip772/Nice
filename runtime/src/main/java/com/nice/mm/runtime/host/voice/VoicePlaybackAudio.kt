@@ -157,6 +157,7 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
         // A v3 payload can contain up to five 20 ms frames. Our 24 kHz MP3 is MPEG-2
         // Layer III (at most 160 kb/s); reserve 64 KiB beyond frame data for encoder overhead.
         internal fun silkFitsMp3(file: File, maximum: Long) = silkFits(file, (maximum - 64 * 1024) / 2_000)
+        internal fun validSilk(file: File) = silkFits(file, LIMIT / 2)
         private fun silkFitsPcm(file: File, maximum: Long) =
             silkFits(file, (maximum - WAV_HEADER_BYTES) / (PCM_BYTES_PER_SECOND / 10))
         private fun silkFits(file: File, packetLimit: Long): Boolean = DataInputStream(file.inputStream().buffered()).use { input ->

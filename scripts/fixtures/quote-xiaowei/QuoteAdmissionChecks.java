@@ -64,8 +64,8 @@ public final class QuoteAdmissionChecks implements FeatureResources {
                     if (expected) allowed++;
                 }
                 int expected = switch (profile) {
-                    case V8078_3180 -> 66;
-                    case V8080_3220 -> 67;
+                    case V8078_3180 -> 67;
+                    case V8080_3220 -> 68;
                     case UNKNOWN -> 0;
                 };
                 check(allowed == expected && StubCalls.count() - before == expected,
@@ -146,6 +146,6 @@ public final class QuoteAdmissionChecks implements FeatureResources {
         publishedProfiles();
         independentChanges();
         System.out.println("PASS quote published admission: " + assertions
-                + " assertions; 8078=66, 8080=67, unknown=0; real registry/bindings, installer doubles");
+                + " assertions; 8078=67, 8080=68, unknown=0; real registry/bindings, installer doubles");
     }
 }

@@ -340,7 +340,7 @@ internal class ForwardDisk @JvmOverloads constructor(private val context: Featur
             "multi_voice_forward" to 10L * 1024 * 1024, "multi_voice_merge" to 64L * 1024 * 1024))
         val LISTENERS = ResourceBudget(mapOf("message_forward" to 2L, "multi_voice_forward" to 2L, "multi_voice_merge" to 2L))
         val CLEANUP = SharedTasks(1, mapOf("message_forward" to 2L, "multi_voice_forward" to 2L, "multi_voice_merge" to 2L,
-            "voice_preview" to 2L, "voice_playback_takeover" to 2L))
+            "voice_panel" to 2L, "voice_preview" to 2L, "voice_playback_takeover" to 2L))
         val STARTUP = AtomicInteger()
     }
 }

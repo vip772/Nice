@@ -19,7 +19,8 @@ public final class FeatureResourcePlan {
             + (long) ScriptPluginSettings.MAX_RUNNING * ScriptPluginSettings.STORED_MESSAGE_RECENT_BYTES
             + ScriptPluginSettings.PLUS_MENU_STATE_BYTES + ScriptPluginSettings.MESSAGE_MENU_STATE_BYTES
             + ScriptPluginSettings.PCM_M4A_STATE_BYTES + ScriptPluginSettings.PL_ROOM_JOURNAL_BYTES
-            + ScriptPluginSettings.PL_ROOM_HISTORY_BYTES + QuoteXiaoweiSettings.STATE_BYTES;
+            + ScriptPluginSettings.PL_ROOM_HISTORY_BYTES + QuoteXiaoweiSettings.STATE_BYTES
+            + VoicePanelSettings.STATE_BYTES;
     private final Map<String, FeatureBudget> budgets;
     public FeatureResourcePlan(Collection<FeatureDefinition> definitions) {
         if (definitions.isEmpty() || definitions.size() > MAX_FEATURES)

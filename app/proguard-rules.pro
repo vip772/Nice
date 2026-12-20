@@ -1,4 +1,5 @@
 -keep class com.nice.mm.runtime.NiceEntry { *; }
+-keep class com.nice.mm.VoicePanelActivity { *; }
 -keep class com.nice.mm.GameEmojiActivity { *; }
 -keep class com.nice.mm.QuoteXiaoweiActivity { *; }
 -adaptresourcefilecontents META-INF/xposed/java_init.list

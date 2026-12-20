@@ -12,6 +12,7 @@ public final class VoiceTransferSettingChecks {
     }
     public static void main(String[] args) throws Exception {
         var schema = ConfigSchema.standard();
+        panel(schema);
         var keys = List.of(MultiVoiceForwardSettings.ENABLED, MultiVoiceMergeSettings.ENABLED);
         var ids = keys.stream().map(SettingKey::featureId).collect(java.util.stream.Collectors.toSet());
         for (var key : keys) {
@@ -44,7 +45,7 @@ public final class VoiceTransferSettingChecks {
             }
         }
         var plan = new FeatureResourcePlan(FeatureDefinitions.all());
-        check(plan.features() == 67 && FeatureCatalog.count(FeatureCategory.CHAT) == 25, "Catalog membership");
+        check(plan.features() == 68 && FeatureCatalog.count(FeatureCategory.CHAT) == 25, "Catalog membership");
         for (var d : FeatureDefinitions.all()) if (ids.contains(d.id())) {
             check(d.category() == FeatureCategory.CHAT && d.processes().equals(Set.of("com.tencent.mm")), "Host scope");
             check(d.versions().equals(Set.of(3180L)), "Host version");
@@ -55,5 +56,36 @@ public final class VoiceTransferSettingChecks {
         check(plan.modifyingPartitions().get("forward_menu_sharing") == 11, "Three reviewed native targets added");
         check(plan.total(FeatureBudget::cacheBytes) <= FeatureResourcePlan.MAX_CACHE_BYTES, "Global admission");
         System.out.println("PASS two voice transfers and retired flag: all eight stored combinations, no retired route/search/activation/partition, persistence and backup");
+    }
+    private static void panel(ConfigSchema schema) throws Exception {
+        var key = VoicePanelSettings.ENABLED;
+        var defs = FeatureDefinitions.all();
+        var plan = new FeatureResourcePlan(defs);
+        var previous = defs.stream().filter(d -> !d.id().equals(VoicePanelSettings.ID)).toList();
+        var old = FeatureDefinitions.schema(previous);
+        check(key.backupPolicy() == BackupPolicy.INCLUDE && Boolean.FALSE.equals(schema.defaults().get(key.id())),
+                "Panel independently off and restorable");
+        check(FeatureCatalog.search("Nice收藏").stream().anyMatch(entry -> entry.id().equals(key.featureId()) &&
+                entry.category() == FeatureCategory.ADVANCED && entry.route().equals(VoicePanelSettings.ROUTE)), "Panel catalog");
+        check(plan.budget(key.featureId()).equals(new FeatureBudget(2, 9, 5, 0, 1, 1, 4L * 1024 * 1024, 1, 2, 0)),
+                "Exact panel admission");
+        check(plan.total(FeatureBudget::cacheBytes) - new FeatureResourcePlan(previous).total(FeatureBudget::cacheBytes)
+                == VoicePanelSettings.STATE_BYTES, "No peer partition reused by panel");
+        for (boolean backup : new boolean[]{false, true}) {
+            var upgraded = ConfigCodec.decode(schema, ConfigCodec.encode(old, old.defaults(), backup), backup);
+            check(Boolean.FALSE.equals(upgraded.get(key.id())), "Old schema upgrade");
+            for (boolean on : new boolean[]{false, true}) {
+                var values = new HashMap<String,Object>(schema.defaults());
+                values.put(key.id(), on);
+                var downgraded = new HashMap<>(ConfigCodec.decode(old, ConfigCodec.encode(schema, values, backup), backup));
+                downgraded.put(VoicePreviewSettings.ENABLED.id(), true);
+                var restored = ConfigCodec.decode(schema, ConfigCodec.encode(old, downgraded, backup), backup);
+                check(restored.get(key.id()).equals(on) && Boolean.TRUE.equals(restored.get(VoicePreviewSettings.ENABLED.id())),
+                        "Old edit preserves panel on and off");
+                check(FeatureCatalog.enabled(schema, restored).stream().anyMatch(e -> e.id().equals(key.featureId())) == on,
+                        "Player cannot enable panel");
+            }
+        }
+        System.out.println("PASS voice panel search, independent switch, exact state and local/backup upgrade-edit-reupgrade");
     }
 }

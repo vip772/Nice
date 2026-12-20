@@ -43,7 +43,8 @@ final class SharedForwardTargets {
                 && Arrays.equals(args, new String[]{"android.view.MenuItem", "int"});
         return (multiCreate || multiClick) && (voiceMulti || owner.equals("message_forward"))
             || (snsCreate || snsClick) && (owner.equals("message_forward") || com.nice.mm.core.feature.SnsFakeSettings.owns(owner))
-            || (menuCreate || menuClick) && (owner.equals("message_forward") || owner.equals("script_plugins") || owner.equals("conversation_analysis") || owner.equals("edit_message") || owner.equals("voice_preview") || owner.equals("mention_extension"))
+            || (menuCreate || menuClick) && (owner.equals("message_forward") || owner.equals("script_plugins") || owner.equals("conversation_analysis") || owner.equals("edit_message") || owner.equals("voice_preview")
+                    || owner.equals("voice_panel") || owner.equals("mention_extension"))
             || menuCreate && owner.equals("message_menu_grid")
             || done && (owner.equals("message_forward") || owner.equals("swipe_quote"));
     }

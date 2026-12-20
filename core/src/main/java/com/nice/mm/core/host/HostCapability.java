@@ -34,6 +34,7 @@ public enum HostCapability {
     SNS_FAKE_LIKE("host.sns.local_like.v1"),
     SNS_FAKE_COMMENT("host.sns.local_comment.v1"),
     SNS_FAKE_FORWARD("host.sns.local_forward.v1"),
+    VOICE_PANEL("host.voice.panel.v1"),
     VOICE_PREVIEW("host.voice.preview.v1"),
     VOICE_PLAYBACK_TAKEOVER("host.voice.playback_takeover.v1"),
     MULTI_VOICE_FORWARD("host.voice.multi_forward.v1"),

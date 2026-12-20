@@ -200,6 +200,11 @@ public final class FeatureDefinitions {
             HomeExtensionSettings.ROUTE, HomeExtensionSettings.ENABLED, HomeExtensionSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), com.nice.mm.core.host.versions.HostVersions.LEGACY_VERSIONS, 24,
             new FeatureBudget(2, 24, 10, 0, 0, 64, 8 * 1024 * 1024, 1, 3, 0)), new FeatureDefinition(FeatureCategory.ADVANCED,
+            VoicePanelSettings.ID, VoicePanelSettings.TITLE, "黑科技 语音面板 Nice收藏 分组 语音发送 重命名",
+            VoicePanelSettings.ROUTE, VoicePanelSettings.ENABLED, VoicePanelSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), com.nice.mm.core.host.versions.HostVersions.LEGACY_VERSIONS, 11,
+            // Two menu contributors, two success observers; runtime, lifecycle, borrow, sender and rollback.
+            new FeatureBudget(2, 9, 5, 0, 1, 1, VoicePanelSettings.STATE_BYTES, 1, 2, 0)), new FeatureDefinition(FeatureCategory.ADVANCED,
             QuickTerminateSettings.ID, QuickTerminateSettings.TITLE, "黑科技 一键强停 快捷终止 结束微信 加号菜单",
             QuickTerminateSettings.ROUTE, QuickTerminateSettings.ENABLED, QuickTerminateSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), com.nice.mm.core.host.versions.HostVersions.LEGACY_VERSIONS, 4,
@@ -382,6 +387,7 @@ public final class FeatureDefinitions {
                     HostCapability.CUSTOM_NOTIFICATION);
             case "chat_toolbar" -> contract(id, HostCapability.DEX, HostCapability.DIRECTORY, HostCapability.CHAT_TOOLBAR);
             case "pinned_groups" -> contract(id, HostCapability.DIRECTORY, HostCapability.PINNED_GROUPS);
+            case "voice_panel" -> contract(id, HostCapability.DIRECTORY, HostCapability.VOICE_PANEL);
             case "voice_preview" -> contract(id, HostCapability.DIRECTORY, HostCapability.VOICE_PREVIEW);
             case "voice_playback_takeover" -> contract(id, HostCapability.DIRECTORY, HostCapability.VOICE_PLAYBACK_TAKEOVER);
             case "multi_voice_forward" -> contract(id, HostCapability.DIRECTORY, HostCapability.MULTI_VOICE_FORWARD);

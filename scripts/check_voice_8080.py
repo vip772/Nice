@@ -15,7 +15,7 @@ RUNTIME = ROOT / 'runtime/src/main/java/com/nice/mm/runtime'
 TESTS = ROOT / 'scripts/fixtures'
 PACKAGE = 'com/nice/mm/runtime/'
 SUITES = ('VoiceExtensionRuntimeChecks', 'VoicePlaybackChecks', 'VoicePlaybackActionChecks',
-          'VoiceTransferRuntimeChecks', 'VoiceProfileChecks', 'ForwardVoicePlayerChecks')
+          'VoiceTransferRuntimeChecks', 'VoiceProfileChecks', 'VoicePanelChecks', 'ForwardVoicePlayerChecks')
 
 
 def compile_current(work, sdk):
@@ -31,7 +31,8 @@ def compile_current(work, sdk):
             'host/versions/HostCapabilityManifest.java', 'host/chat/ChatBindingContract.java',
             'config/ForwardPickerProtocol.java', 'platform/HostRecoverySignals.java', 'host/payment/PaymentNetwork.java')]
     kotlin = [*(RUNTIME / 'host/voice').glob('*.kt'), *(RUNTIME / 'features/voice').glob('*.kt'),
-              *(RUNTIME / 'host/forward').glob('Voice*.kt'), RUNTIME / 'config/VoicePlaybackInfo.kt']
+              *(RUNTIME / 'host/forward').glob('Voice*.kt'), RUNTIME / 'config/VoicePlaybackInfo.kt',
+              RUNTIME / 'config/VoicePanelProtocol.kt']
     kotlin += [RUNTIME / 'host/forward' / (name + '.kt') for name in (
         'ForwardVoices', 'ForwardHost', 'ForwardResources', 'ForwardReflection', 'ForwardTargets',
         'ForwardDisk', 'ForwardContacts', 'ForwardSendPolicy', 'ForwardUi', 'MultiSelectMessageMenuLocator',
@@ -101,7 +102,8 @@ def host_sources(modern):
     files = extend(forward.fixtures)
     for suite in ('ForwardChecks', 'ForwardSharedChecks', 'ForwardPickerChecks'):
         files[PACKAGE + suite + '.java'] = (TESTS / 'forward' / (suite + '.java')).read_text()
-    files[PACKAGE + 'VoiceProfileChecks.java'] = (TESTS / 'voice/VoiceProfileChecks.java').read_text()
+    for name in ('VoiceProfileChecks.java', 'VoicePanelChecks.java'):
+        files[PACKAGE + name] = (TESTS / 'voice' / name).read_text()
     key = PACKAGE + 'ForwardChecks.java'
     assert files[key].count('registry.apply(values,3180);') == 1
     files[key] = files[key].replace('registry.apply(values,3180);', 'registry.apply(values,VoiceProfileChecks.environment());')
@@ -123,8 +125,39 @@ def host_sources(modern):
     return files
 
 
+def panel_views(sources, modern):
+    # Android widgets and ChatFooter only; listener, protocol and ownership code is production.
+    key = 'android/view/View.java'
+    sources[key] = sources[key].replace('public boolean isShown()',
+        'public boolean isEnabled(){return true;} public boolean isShown()').replace(
+        'mListenerInfo.mOnLongClickListener = value;', 'longClickable = true; mListenerInfo.mOnLongClickListener = value;')
+    key = 'android/app/Activity.java'
+    sources[key] = sources[key].replace('public void onResume()',
+        'public android.view.View findViewById(int id){return null;} public void onResume()')
+    key = 'android/graphics/Paint.java'
+    sources[key] = sources[key].replace('public enum Style',
+        'public enum Join {ROUND} public void setStrokeJoin(Join j){} public enum Style')
+    key = 'android/graphics/Path.java'
+    sources[key] = sources[key].replace('public Path()', 'public void lineTo(float x,float y){} public void close(){} public Path()')
+    sources['com/tencent/mm/ui/LauncherUI.java'] = (
+        'package com.tencent.mm.ui; public class LauncherUI extends android.app.Activity {}')
+    sources['com/tencent/mm/ui/widget/imageview/WeImageButton.java'] = (
+        'package com.tencent.mm.ui.widget.imageview; public class WeImageButton extends android.view.View {'
+        'public WeImageButton(android.content.Context c){super(c);}}')
+    key = 'com/tencent/mm/pluginsdk/ui/chat/ChatFooter.java'
+    if modern:
+        sources[key] = ('package com.tencent.mm.pluginsdk.ui.chat; public class ChatFooter extends android.view.View {'
+                        'public ChatFooter(android.content.Context c){super(c);} public void onAttachedToWindow(){} }')
+    sources[key] = sources[key].replace('super(c);',
+        'super(c); q=new com.tencent.mm.ui.widget.imageview.WeImageButton(c);q.parent(this);').replace(
+        'public void onAttachedToWindow()',
+        'public com.tencent.mm.ui.widget.imageview.WeImageButton q; public String d;public int mode=1;'
+        'public void setUserName(String value){d=value;} public int getMode(){return mode;}'
+        'public void onAttachedToWindow()')
+
 def run_profile(out, deps, modern):
     sources = host_sources(modern)
+    panel_views(sources, modern)
     xml = next(Path('/root/.gradle/caches/modules-2/files-2.1/net.sf.kxml/kxml2/2.3.0').glob('*/*.jar'))
     json_jar = Path(os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar'))
     cp = os.pathsep.join(map(str, [out, xml, json_jar, *deps]))

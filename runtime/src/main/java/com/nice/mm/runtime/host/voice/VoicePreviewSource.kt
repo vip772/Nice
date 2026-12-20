@@ -28,6 +28,13 @@ internal class VoicePreviewSource(loader: ClassLoader, profile: HostProfile) {
     fun messageId(message: Any) = (id.get(message) as? Number)?.toLong() ?: 0L
     fun voice(message: Any) = native.isInstance(message) &&
         WeChatMessageTypes.isVoice((kind.get(message) as? Number)?.toInt() ?: 0) && messageId(message) > 0
+    /** Native chat IDs are not WeChat Favorites IDs. Resolve only this exact chat record. */
+    fun panelFile(record: Any, expectedId: Long): File? {
+        HostEnvironment.requireWorker()
+        if (!voice(record) || messageId(record) != expectedId) return null
+        val file = locate(record, message(record).fileName) ?: return null
+        return file.takeIf { it.length() in 1..VoicePreviewSettings.MAX_AUDIO_BYTES && messageId(record) == expectedId }
+    }
     fun resolve(message: Any): Source? {
         HostEnvironment.requireWorker()
         // Only one preview is prepared at a time; keep duration metadata scoped to that operation.
