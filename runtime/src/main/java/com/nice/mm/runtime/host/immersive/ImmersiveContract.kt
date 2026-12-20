@@ -24,6 +24,11 @@ internal class ImmersiveContract(profile: HostProfile) {
     val desktopChrome = if (v8080) listOf("X1", "W1") else listOf("U1", "T1")
     val desktopDynamic = if (v8080) "s" else "q"
     val desktopList = if (v8080) "c" else "a"
+    // SmileyPanelImpl.setTabBackground*, setPanelBackgroundColor and the inflated tab wrapper.
+    // In 3220 p is the tab RecyclerView and l is the drag controller.
+    val emojiTabBackground = if (v8080) "n" else "m"
+    val emojiPanelBackground = if (v8080) "q" else "p"
+    val emojiTabWrapper = if (v8080) "m" else "l"
     val chatReturn = if (v8080) "v" else "u"
     val chatVisibility = if (v8080) "t" else "s"
     val popEndClass = if (v8080) "wf" else "uf"

@@ -268,6 +268,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             "com.tencent.mm.plugin.appbrand.widget.desktop.AppBrandDesktopContainerView"
         const val CHAT_LAYOUT = "com.tencent.mm.pluginsdk.ui.chat.ChattingUILayout"
         const val CHAT_FOOTER = "com.tencent.mm.pluginsdk.ui.chat.ChatFooter"
+        const val SMILEY_PANEL = "com.tencent.mm.view.SmileyPanelImpl"
         const val APP_PANEL = "com.tencent.mm.pluginsdk.ui.chat.AppPanel"
         const val SPEECH_INPUT = "com.tencent.mm.pluginsdk.ui.SpeechInputLayout"
         const val MAX_FOOTER_NODES = 240
@@ -345,6 +346,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         val originalScaleType: ImageView.ScaleType = view.scaleType
         var originalTintList: ColorStateList? = view.imageTintList
         var appliedDrawable: Drawable? = null
+        var appliedIconResource = 0
         var appliedAlpha: Float? = null
         var appliedScaleType: ImageView.ScaleType? = null
         var appliedBitmap: Bitmap? = null
@@ -3421,7 +3423,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         chatHost.let { root ->
             applyWhitelistedSurfaces(state, root, BackgroundBeautySettings.Slot.CHAT)
             applyChatChromeRoot(state, root)
-            findDescendant(root, "com.tencent.mm.view.SmileyPanelImpl")
+            findDescendant(root, SMILEY_PANEL)
                 ?.let(::applyEmojiPanelSurfaces)
         }
     }
@@ -3557,20 +3559,20 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         val activity = findActivity(panel) ?: return
         val state = states[activity] ?: return
         if (!hasMountedChatImage(state, panel) && resolveTarget(activity) != BackgroundBeautySettings.Slot.CHAT) return
-        // The manager can replace any one of these views without resizing the panel.
-        // Cache only reflection metadata. Always read the live tab, body and wrapper.
+        applyEmojiChrome(state, panel, inFooter = findAncestor(panel, CHAT_FOOTER) != null)
+    }
+    private fun applyEmojiChrome(state: HostState, panel: View, inFooter: Boolean) {
+        // Re-read the actual views after a theme change or a same-size replacement.
         val manager = readNativeField(panel, "f") ?: return
-        applyEmojiSurface(state, readNativeField(manager, "m"))
-        applyEmojiSurface(state, readNativeField(manager, "p"))
-        applyEmojiSurface(state, readNativeField(manager, "l"))
+        val contract = context.contract
+        fun apply(field: String) {
+            val view = readNativeField(manager, field) as? View ?: return
+            applyFooterSurface(state, view, feedback = !inFooter || view !is ViewGroup)
+        }
+        apply(contract.emojiTabBackground)
+        apply(contract.emojiPanelBackground)
+        apply(contract.emojiTabWrapper)
     }
-
-    private fun applyEmojiSurface(state: HostState, candidate: Any?) {
-        val view = candidate as? View ?: return
-        val feedback = view !is ViewGroup || findAncestor(view, CHAT_FOOTER) == null
-        applyFooterSurface(state, view, feedback = feedback)
-    }
-
     private val appGridItems = WeakHashMap<View, Boolean>()
 
     private fun installChatChromeLifecycle() {
@@ -3625,10 +3627,14 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                                         ?: NativeImageSnapshot(icon).also {
                                             state.nativeImages[icon] = it
                                         }
-                                if (icon.drawable !== snapshot.appliedDrawable)
-                                    snapshot.originalDrawable = icon.drawable
-                                icon.setImageResource(id)
-                                snapshot.appliedDrawable = icon.drawable
+                                val current = icon.drawable
+                                if (current !== snapshot.appliedDrawable) snapshot.originalDrawable = current
+                                if (current == null || current !== snapshot.appliedDrawable ||
+                                    snapshot.appliedIconResource != id) {
+                                    icon.setImageResource(id)
+                                    snapshot.appliedDrawable = icon.drawable
+                                    snapshot.appliedIconResource = id
+                                }
                                 snapshot.slot = BackgroundBeautySettings.Slot.CHAT
                             }
                         }
@@ -3690,7 +3696,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
 
         val emojiClass =
             KavaReflector.loadClass(
-                "com.tencent.mm.view.SmileyPanelImpl",
+                SMILEY_PANEL,
                 context.hostClassLoader(),
             )
         listOf(
@@ -3716,7 +3722,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                         method,
                         after = { param ->
                             val panel = param.thisObject as? View ?: return@hookOnce
-                            if (!hasClassName(panel, "com.tencent.mm.view.SmileyPanelImpl"))
+                            if (!hasClassName(panel, SMILEY_PANEL))
                                 return@hookOnce
                             applyEmojiPanelSurfaces(panel)
                         },
@@ -4083,6 +4089,12 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                         // GONE -> visible requests layout. INVISIBLE panels may instead fade in
                         // without layout, so their descendants still need preparation.
                         if (view.visibility == View.GONE) continue
+                        // The native adapter owns the scrollable pages, tab items and pressed cells.
+                        // They are not footer backgrounds, even when the panel precedes the editor.
+                        if (view.javaClass.name == SMILEY_PANEL) {
+                            applyEmojiChrome(state, view, inFooter = true)
+                            continue
+                        }
                         if (panel == null && view.javaClass.name == FOOTER_PANEL) panel = view
                         else walk.children(view, role)
                     }

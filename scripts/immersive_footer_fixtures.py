@@ -34,9 +34,10 @@ public class {simple} extends {parent} {{
     for name in ('ChatFooterBottom', 'AppPanel', 'AppGrid'):
         widget_type(chat + name, 'android.widget.LinearLayout')
     widget_type('com.tencent.mm.pluginsdk.ui.SpeechInputLayout', 'android.widget.FrameLayout')
+    widget_type('com.tencent.mm.emoji.panel.EmojiPanelGroupView', 'androidx.recyclerview.widget.RecyclerView')
+    widget_type('com.tencent.mm.emoji.panel.EmojiPanelRecyclerView', 'androidx.recyclerview.widget.RecyclerView')
     widget_type('com.tencent.mm.view.SmileyPanelImpl', 'android.widget.LinearLayout', '''
-    public static class Manager { public android.view.View m, p, l; }
-    public Manager f = new Manager();
+    public Object f;
     public void setPanelBackgroundColor(int color) {}''')
     result['com/tencent/mm/pluginsdk/ui/chat/c.java'] = '''package com.tencent.mm.pluginsdk.ui.chat;
 public class c {
