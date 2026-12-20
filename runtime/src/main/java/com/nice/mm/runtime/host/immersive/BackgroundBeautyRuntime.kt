@@ -3713,6 +3713,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                 "setTabBackgroundResource" to arrayOf(Int::class.javaPrimitiveType!!),
                 "setPanelBackgroundColor" to arrayOf(Int::class.javaPrimitiveType!!),
                 "setEmojiPanelBackground" to arrayOf(Int::class.javaPrimitiveType!!),
+                "setPanelForeground" to arrayOf(Drawable::class.java),
                 "setShowClose" to arrayOf(Boolean::class.javaPrimitiveType!!),
             )
             .forEach { (name, types) ->
