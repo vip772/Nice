@@ -16,5 +16,6 @@ public final class VoicePanelSettings {
     public static final long STATE_BYTES = 4L * 1024 * 1024;
     public static final int MAX_GROUPS = 64;
     public static final int MAX_ROWS = 512;
+    public static final int MAX_SONGS = 20;
     private VoicePanelSettings() { }
 }

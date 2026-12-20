@@ -32,7 +32,7 @@ def compile_current(work, sdk):
             'config/ForwardPickerProtocol.java', 'platform/HostRecoverySignals.java', 'host/payment/PaymentNetwork.java')]
     kotlin = [*(RUNTIME / 'host/voice').glob('*.kt'), *(RUNTIME / 'features/voice').glob('*.kt'),
               *(RUNTIME / 'host/forward').glob('Voice*.kt'), RUNTIME / 'config/VoicePlaybackInfo.kt',
-              RUNTIME / 'config/VoicePanelProtocol.kt']
+              RUNTIME / 'config/VoicePanelProtocol.kt', RUNTIME / 'host/home/QQMusicClient.kt']
     kotlin += [RUNTIME / 'host/forward' / (name + '.kt') for name in (
         'ForwardVoices', 'ForwardHost', 'ForwardResources', 'ForwardReflection', 'ForwardTargets',
         'ForwardDisk', 'ForwardContacts', 'ForwardSendPolicy', 'ForwardUi', 'MultiSelectMessageMenuLocator',
@@ -126,7 +126,8 @@ def host_sources(modern):
 
 
 def panel_views(sources, modern):
-    # Android widgets and ChatFooter only; listener, protocol and ownership code is production.
+    # HTTP, media, widgets and ChatFooter are doubles. The panel controller and transport are production.
+    sources['fixture/PanelMusicFixture.java'] = (TESTS / 'voice/PanelMusicFixture.java').read_text()
     key = 'android/view/View.java'
     sources[key] = sources[key].replace('public boolean isShown()',
         'public boolean isEnabled(){return true;} public boolean isShown()').replace(

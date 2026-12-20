@@ -11,7 +11,7 @@ internal class VoiceLibrary(private val media: File, private val current: () -> 
     data class Group(val folder: String, val key: Any?) {
         val title get() = when (folder) {
             "" -> "默认"
-            "默认" -> "默认/"
+            "默认", "歌单" -> "$folder/"
             else -> folder
         }
     }
@@ -57,6 +57,35 @@ internal class VoiceLibrary(private val media: File, private val current: () -> 
         return dir
     }
 
+    fun addGroup(name: String): Group {
+        val folder = name.trim()
+        if (folder == "歌单" || folder == "默认") throw Problem("该名称已由固定分组使用")
+        if (!valid(folder)) throw Problem("分组名为空、过长或包含非法字符")
+        val root = root()
+        if (groups().size >= S.MAX_GROUPS) throw Problem("分组已达到上限")
+        val target = root.toPath().resolve(folder)
+        if (Files.exists(target, NOFOLLOW_LINKS)) throw Problem("同名分组已存在")
+        check(current() && !Thread.currentThread().isInterrupted)
+        try { Files.createDirectory(target) }
+        catch (_: java.nio.file.FileAlreadyExistsException) { throw Problem("同名分组已存在") }
+        return Group(folder, attributes(target.toFile()).fileKey())
+    }
+
+    fun renameGroup(group: Group, name: String): Group {
+        if (group.folder.isEmpty()) throw Problem("默认分组不可重命名")
+        val folder = name.trim()
+        if (folder == "歌单" || folder == "默认") throw Problem("该名称已由固定分组使用")
+        if (!valid(folder)) throw Problem("分组名为空、过长或包含非法字符")
+        val source = directory(group)
+        if (folder == group.folder) return group
+        val target = source.toPath().resolveSibling(folder)
+        if (Files.exists(target, NOFOLLOW_LINKS)) throw Problem("同名分组已存在")
+        check(current() && !Thread.currentThread().isInterrupted)
+        try { Files.move(source.toPath(), target) }
+        catch (_: java.nio.file.FileAlreadyExistsException) { throw Problem("同名分组已存在") }
+        return Group(folder, attributes(target.toFile()).fileKey())
+    }
+
     private fun snapshot(file: File): Row? {
         val attrs = attributes(file)
         if (!attrs.isRegularFile) return null
@@ -96,6 +125,13 @@ internal class VoiceLibrary(private val media: File, private val current: () -> 
         check(current() && !Thread.currentThread().isInterrupted)
         Files.move(file.toPath(), target) // no REPLACE_EXISTING; never remove the old file on failure
         return row.copy(name = name)
+    }
+
+    fun delete(group: Group, row: Row) {
+        val file = selected(group, row)
+        check(current() && !Thread.currentThread().isInterrupted)
+        try { Files.delete(file.toPath()) }
+        catch (_: java.nio.file.NoSuchFileException) { throw Problem("语音文件已不存在") }
     }
 
     private companion object {

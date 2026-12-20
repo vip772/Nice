@@ -3,9 +3,10 @@ package com.nice.mm.runtime.host.home
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URLEncoder
-import java.util.concurrent.TimeUnit
 
-internal class QQMusicClient {
+internal typealias QQMusicRequest = (String, String?, Map<String, String>) -> String?
+
+internal class QQMusicClient(private val requester: QQMusicRequest) {
     fun search(keyword: String): QQMusicSearchResult {
         val detail = searchDetail(keyword) ?: return QQMusicSearchResult.NotFound
         val albumMid = detail.optJSONObject("album")?.optString("pmid").orEmpty()
@@ -35,16 +36,56 @@ internal class QQMusicClient {
         )
     }
 
+    /** A missing response is distinct from a valid search with no hits. */
+    fun searchMany(keyword: String, limit: Int): List<QQMusicSong>? {
+        val primary = desktopSongs(keyword, limit)
+        val songs = if (primary == null || primary.length() == 0) smartSongs(keyword) ?: primary ?: return null
+            else primary
+        val result = ArrayList<QQMusicSong>(minOf(songs.length(), limit))
+        for (index in 0 until songs.length()) {
+            val song = songs.optJSONObject(index) ?: continue
+            val mid = song.optString("mid")
+            val title = song.optString("name").trim()
+            if (mid.isBlank() || mid.length > 255 || title.isBlank() || result.any { it.mid == mid }) continue
+            val singers = song.optJSONArray("singer")
+            val artist = if (singers == null) song.optString("singer") else buildString {
+                for (i in 0 until singers.length()) {
+                    val name = singers.optJSONObject(i)?.optString("name") ?: continue
+                    if (name.isBlank()) continue
+                    if (isNotEmpty()) append(" / ")
+                    append(name)
+                    if (length >= 255) break
+                }
+            }
+            val media = song.optJSONObject("file")?.optString("media_mid").orEmpty()
+            result += QQMusicSong(title.take(255), artist.take(255), mid, song.optLong("id"), media.takeIf { it.length <= 255 }.orEmpty())
+            if (result.size == limit) break
+        }
+        return result
+    }
+
+    fun resolve(song: QQMusicSong): String? {
+        val detail = if (song.songId <= 0L || song.mediaMid.isBlank()) searchDetailByMid(song.mid) else null
+        val id = song.songId.takeIf { it > 0L } ?: detail?.optLong("id") ?: 0L
+        val media = song.mediaMid.ifBlank { detail?.optJSONObject("file")?.optString("media_mid").orEmpty() }
+        return requestPlayUrl(id, media, song.mid)
+    }
+
     private fun searchDetail(keyword: String): JSONObject? {
-        val headers = qqHeaders()
-        runCatching {
+        desktopSongs(keyword, 10)?.optJSONObject(0)?.let { return it }
+        val mid = smartSongs(keyword)?.optJSONObject(0)?.optString("mid") ?: return null
+        return searchDetailByMid(mid)
+    }
+
+    private fun desktopSongs(keyword: String, count: Int): JSONArray? {
+        return runCatching {
             val request = JSONObject().apply {
                 put("comm", JSONObject().put("ct", "19").put("cv", "1882"))
                 put("req", JSONObject().apply {
                     put("method", "DoSearchForQQMusicDesktop")
                     put("module", "music.search.SearchCgiService")
                     put("param", JSONObject().apply {
-                        put("num_per_page", 10)
+                        put("num_per_page", count)
                         put("page_num", 1)
                         put("query", keyword)
                         put("search_type", 0)
@@ -52,38 +93,16 @@ internal class QQMusicClient {
                 })
             }
             val encoded = URLEncoder.encode(request.toString(), Charsets.UTF_8.name())
-            parseSearchFirstSong(get("$MUSICU_URL?data=$encoded", headers))
-        }.getOrNull()?.let { return it }
-        return searchBySmartbox(keyword, headers)
+            val root = get("$MUSICU_URL?data=$encoded", qqHeaders())?.let(::JSONObject) ?: return null
+            val search = root.optJSONObject("req") ?: root.optJSONObject("searchMusic")
+            search?.optJSONObject("data")?.optJSONObject("body")?.optJSONObject("song")?.optJSONArray("list")
+        }.getOrNull()
     }
 
-    private fun parseSearchFirstSong(response: String?): JSONObject? {
-        if (response.isNullOrBlank()) return null
-        val root = JSONObject(response)
-        val search = root.optJSONObject("req") ?: root.optJSONObject("searchMusic") ?: return null
-        return search.optJSONObject("data")
-            ?.optJSONObject("body")
-            ?.optJSONObject("song")
-            ?.optJSONArray("list")
-            ?.optJSONObject(0)
-    }
-
-    private fun searchBySmartbox(keyword: String, headers: Map<String, String>): JSONObject? {
+    private fun searchDetailByMid(mid: String): JSONObject? {
+        if (mid.isBlank()) return null
         return runCatching {
-            val encoded = URLEncoder.encode(keyword, Charsets.UTF_8.name())
-            val response = get(
-                "https://c.y.qq.com/splcloud/fcgi-bin/smartbox_new.fcg?format=json&inCharset=utf8&outCharset=utf-8&key=$encoded",
-                headers
-            ) ?: return@runCatching null
-            val mid = JSONObject(response)
-                .optJSONObject("data")
-                ?.optJSONObject("song")
-                ?.optJSONArray("itemlist")
-                ?.optJSONObject(0)
-                ?.optString("mid")
-                .orEmpty()
-            if (mid.isBlank()) return@runCatching null
-            val detailRequest = JSONObject().apply {
+            val request = JSONObject().apply {
                 put("comm", JSONObject().put("ct", "19").put("cv", "1882"))
                 put("req", JSONObject().apply {
                     put("module", "music.pf_song_detail_svr")
@@ -91,12 +110,23 @@ internal class QQMusicClient {
                     put("param", JSONObject().put("song_mid", mid))
                 })
             }
-            val detailEncoded = URLEncoder.encode(detailRequest.toString(), Charsets.UTF_8.name())
-            get("$MUSICU_URL?data=$detailEncoded", headers)
+            val encoded = URLEncoder.encode(request.toString(), Charsets.UTF_8.name())
+            get("$MUSICU_URL?data=$encoded", qqHeaders())
                 ?.let(::JSONObject)
                 ?.optJSONObject("req")
                 ?.optJSONObject("data")
                 ?.optJSONObject("track_info")
+        }.getOrNull()
+    }
+
+    private fun smartSongs(keyword: String): JSONArray? {
+        return runCatching {
+            val encoded = URLEncoder.encode(keyword, Charsets.UTF_8.name())
+            val response = get(
+                "https://c.y.qq.com/splcloud/fcgi-bin/smartbox_new.fcg?format=json&inCharset=utf8&outCharset=utf-8&key=$encoded",
+                qqHeaders(),
+            ) ?: return null
+            JSONObject(response).optJSONObject("data")?.optJSONObject("song")?.optJSONArray("itemlist")
         }.getOrNull()
     }
 
@@ -197,21 +227,8 @@ internal class QQMusicClient {
         "Accept" to "application/json, text/plain, */*"
     )
 
-    private fun get(url: String, headers: Map<String, String>): String? = request(url, null, headers)
-    private fun post(url: String, body: String): String? = request(url, body, emptyMap())
-    private fun request(url: String, body: String?, headers: Map<String,String>): String? {
-        val connection = HomeServices.require().track(java.net.URL(url).openConnection() as java.net.HttpURLConnection)
-        return try {
-            connection.connectTimeout = 30000; connection.readTimeout = 30000
-            headers.forEach { (key,value) -> connection.setRequestProperty(key,value) }
-            if (body != null) {
-                connection.requestMethod = "POST"; connection.doOutput = true
-                connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
-                connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
-            }
-            if (connection.responseCode !in 200..299) null else connection.inputStream.use { HomeHttp.readText(it) }
-        } finally { connection.disconnect(); HomeServices.require().untrack(connection) }
-    }
+    private fun get(url: String, headers: Map<String, String>): String? = requester(url, null, headers)
+    private fun post(url: String, body: String): String? = requester(url, body, emptyMap())
     companion object { private const val MUSICU_URL = "https://u.y.qq.com/cgi-bin/musicu.fcg" }
 }
 internal data class QQMusicTrack(
@@ -221,7 +238,15 @@ internal data class QQMusicTrack(
     val playUrl: String,
     val lyric: String,
     val coverUrl: String,
-    val landingUrl: String
+    val landingUrl: String,
+)
+
+internal data class QQMusicSong(
+    val title: String,
+    val singer: String,
+    val mid: String,
+    val songId: Long,
+    val mediaMid: String,
 )
 
 internal sealed interface QQMusicSearchResult {

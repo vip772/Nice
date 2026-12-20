@@ -1,6 +1,7 @@
 package com.nice.mm.runtime.host.forward
 
 import android.app.Application
+import android.os.ParcelFileDescriptor
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.VoicePanelSettings
 import com.nice.mm.core.feature.VoicePreviewSettings
@@ -30,6 +31,7 @@ internal class VoiceTransferFiles(
     @Volatile private var work: File? = null
     @Volatile private var saved: File? = null
     @Volatile private var permit: AutoCloseable? = null
+    @Volatile private var previewDescriptor: ParcelFileDescriptor? = null
     @Volatile private var panelDecoder: AacCodec.OwnedMonoDecoder? = null
     private val panel = context.id() == VoicePanelSettings.ID
     private val playback = panel || context.id() == VoicePreviewSettings.ID || context.id() == VoicePlaybackTakeoverSettings.ID
@@ -39,17 +41,48 @@ internal class VoiceTransferFiles(
         check(current() && !Thread.currentThread().isInterrupted) { "Voice operation ended" }
     }
 
-    private fun begin(): File {
+    private fun begin(bytes: Long = if (playback) PLAYBACK_WORK_BYTES else MERGE_WORK_BYTES): File {
         HostEnvironment.requireWorker()
         close()
         requireCurrent()
-        val lease = DISK.reserve(context.id(), if (playback) PLAYBACK_WORK_BYTES else MERGE_WORK_BYTES)
+        val lease = DISK.reserve(context.id(), bytes)
         permit = lease
         val directory = File(application.cacheDir, "Nice_voice_tools/${context.id()}")
         work = directory
         check(!directory.exists() || directory.deleteRecursively()) { "Voice stale files cleanup failed" }
         check(directory.mkdirs()) { "Voice work directory unavailable" }
         return directory
+    }
+
+    class PanelAudio(val descriptor: ParcelFileDescriptor, private val lease: AutoCloseable) : AutoCloseable {
+        override fun close() {
+            descriptor.close()
+            lease.close()
+        }
+    }
+
+    /** Unlink the temporary files on the worker. The player owns their charge until release. */
+    fun preparePanelPreview(source: File): PanelAudio {
+        check(panel && source.isFile && source.length() in 1..limit)
+        val preview = VoicePlaybackAudio(File(begin(), "preview")) { SilkCodec.open() }
+        val descriptor = preview.prepare(source, current) { }
+        previewDescriptor = descriptor
+        cleanupWork()
+        requireCurrent()
+        val audio = PanelAudio(descriptor, checkNotNull(permit))
+        previewDescriptor = null
+        permit = null
+        return audio
+    }
+
+    /** One lease from the first downloaded byte through deletion of all conversion files. */
+    fun preparePanelSong(download: (File) -> Unit): Merged {
+        check(panel)
+        val directory = begin(SONG_WORK_BYTES)
+        val source = File(directory, "song.audio")
+        download(source)
+        checkOutput(source)
+        return preparePanel(source, directory, song = true)
     }
 
     /** Produces a real MP3; only a confirmed MP3 audio track follows the byte-copy path. */
@@ -79,7 +112,10 @@ internal class VoiceTransferFiles(
     /** Stable private SILK input for the panel. Never give an externally mutable path to submitVoice. */
     fun preparePanel(source: File): Merged {
         check(panel && source.isFile && source.length() in 1..limit)
-        val directory = begin()
+        return preparePanel(source, begin(), song = false)
+    }
+
+    private fun preparePanel(source: File, directory: File, song: Boolean): Merged {
         val codec = SilkCodec.open()
         val rate = VoicePlaybackAudio.silkSampleRate(source)
         check(rate != 0) { "Invalid voice header" }
@@ -87,7 +123,7 @@ internal class VoiceTransferFiles(
             val compatible = VoicePlaybackAudio.silkInput(source, directory) { requireCurrent(); true }
             if (compatible != source) compatible
             else File(directory, "original.silk").also { copy(source, it) }
-        } else normalizePlayback(source, directory, codec)
+        } else normalizePlayback(source, directory, codec, song)
         checkOutput(silk)
         check(VoicePlaybackAudio.validSilk(silk)) { "Invalid voice stream" }
         val duration = codec.getDuration(silk.path)
@@ -111,19 +147,24 @@ internal class VoiceTransferFiles(
         saved = null
     }
 
-    private fun normalizePlayback(source: File, directory: File, codec: SilkCodec): File {
+    private fun normalizePlayback(source: File, directory: File, codec: SilkCodec, song: Boolean = false): File {
+        val pcmLimit = if (song) SONG_PCM_BYTES else limit
         val pcm = File(directory, "voice.pcm")
         val decoded = if (panel) {
             val decoder = AacCodec.OwnedMonoDecoder()
             panelDecoder = decoder
-            try { decoder.decode(source.path, pcm.path, limit) { current() } }
+            try { decoder.decode(source.path, pcm.path, pcmLimit) { current() } }
             finally { releaseDecoder() }
         } else AacCodec.decodeVoiceToMonoPcm(source.path, pcm.path, limit)
         check(decoded.code == 0 && decoded.sampleRate > 0 && pcm.length() % 2L == 0L) { "Voice PCM decoding failed" }
-        checkOutput(pcm)
+        requireCurrent()
+        check(pcm.isFile && pcm.length() in 1..pcmLimit) { "Voice PCM capacity" }
+        // Only the private song belongs to this operation. User media is always read-only.
+        if (song) check(source.delete()) { "Song input cleanup failed" }
         val duration = pcm.length() * 1000 / (decoded.sampleRate * 2L)
         // The native encoder emits one <=1024-byte payload per 20 ms, plus length/framing bytes.
-        check((duration / 20 + 2) * 1026 + 12 <= limit) { "Voice normalization capacity" }
+        val remaining = if (song) SONG_WORK_BYTES - pcm.length() else limit
+        check((duration / 20 + 2) * 1026 + 12 <= remaining) { "Voice normalization capacity" }
         val silk = File(directory, "normalized.silk")
         requireCurrent()
         check(codec.pcmToSilk(pcm.path, silk.path, SAMPLE_RATE, decoded.sampleRate, 1) == 0) { "Voice normalization failed" }
@@ -259,7 +300,7 @@ internal class VoiceTransferFiles(
     }
 
     fun releaseCleanPermit() {
-        if (work == null && saved == null) {
+        if (work == null && saved == null && previewDescriptor == null && panelDecoder == null) {
             permit?.close()
             permit = null
         }
@@ -270,10 +311,15 @@ internal class VoiceTransferFiles(
         panelDecoder = null
     }
     override fun close() {
-        try { releaseDecoder() } finally { cleanupWork() }
+        try {
+            previewDescriptor?.close()
+            previewDescriptor = null
+        } finally {
+            try { releaseDecoder() } finally { cleanupWork() }
+        }
         releaseCleanPermit()
     }
-    fun clean() = work == null && saved == null && permit == null && panelDecoder == null
+    fun clean() = work == null && saved == null && permit == null && panelDecoder == null && previewDescriptor == null
 
     companion object {
         const val MAX_MESSAGES = 256
@@ -284,8 +330,11 @@ internal class VoiceTransferFiles(
         private const val MERGE_WORK_BYTES = 2L * 1024 * 1024 * 1024
         // PCM+SILK, SILK+MP3, or MP3+external staging; source is read-only.
         private const val PLAYBACK_WORK_BYTES = 2 * VoicePreviewSettings.MAX_AUDIO_BYTES
+        // OwnedMonoDecoder caps mono PCM at 64 MiB. Retire the download before writing SILK.
+        private const val SONG_PCM_BYTES = 64L * 1024 * 1024
+        private const val SONG_WORK_BYTES = SONG_PCM_BYTES + VoicePreviewSettings.MAX_AUDIO_BYTES
         private val DISK = ResourceBudget(mapOf(
             "multi_voice_merge" to MERGE_WORK_BYTES, VoicePreviewSettings.ID to PLAYBACK_WORK_BYTES,
-            VoicePlaybackTakeoverSettings.ID to PLAYBACK_WORK_BYTES, VoicePanelSettings.ID to PLAYBACK_WORK_BYTES))
+            VoicePlaybackTakeoverSettings.ID to PLAYBACK_WORK_BYTES, VoicePanelSettings.ID to SONG_WORK_BYTES))
     }
 }

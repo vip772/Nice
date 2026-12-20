@@ -122,9 +122,12 @@ public final class VoiceTransferRuntimeChecks {
         return (com.nice.mm.core.lifecycle.SharedTasks)field(null,disk,"CLEANUP");
     }
     static boolean idle(com.nice.mm.core.lifecycle.SharedTasks tasks) throws Exception {
+        // TaskOwner removes a finished task before afterExit posts its UI result.
+        // The executor still counts that worker until the callback returns.
+        var executor = (java.util.concurrent.ThreadPoolExecutor) field(tasks, tasks.getClass(), "executor");
         synchronized(tasks) {
             return ((Map<?,?>)field(tasks,tasks.getClass(),"owners")).values().stream()
-                .allMatch(o->((com.nice.mm.core.lifecycle.TaskOwner)o).size()==0);
+                .allMatch(o->((com.nice.mm.core.lifecycle.TaskOwner)o).size()==0) && executor.getActiveCount()==0;
         }
     }
     static void settle(Session s) throws Exception {

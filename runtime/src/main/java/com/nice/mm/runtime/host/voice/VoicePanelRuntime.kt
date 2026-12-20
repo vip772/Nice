@@ -39,6 +39,7 @@ internal class VoicePanelRuntime private constructor(
     private val source = VoicePreviewSource(app.classLoader, profile)
     private val hooks = VoicePanelHooks(feature, app.classLoader, profile, source, this)
     private val main = VoiceMainQueue(feature, ::active, ::retryCleanup)
+    private val player = VoicePanelPlayer(feature)
     private val busy = AtomicBoolean()
     private val retry = AtomicBoolean()
     private val hostSession = Binder()
@@ -139,8 +140,7 @@ internal class VoicePanelRuntime private constructor(
             if (!live(w)) return dismiss(w)
             return perform(w, "语音目录读取失败") {
                 val initial = work.open()
-                if (w.picking) Result(initial) else try { Result(work.select(initial, 0)) }
-                catch (e: VoiceLibrary.Problem) { Result(initial, e.note) }
+                if (w.picking) Result(initial) else Result(work.selectPlaylist(initial))
             }
         }
         if (!live(w)) return dismiss(w)
@@ -148,18 +148,46 @@ internal class VoicePanelRuntime private constructor(
         if (w.pending || data == null || data.getInt(P.REVISION, -1) != w.revision) return
         val index = data.getInt(P.INDEX, -1)
         if (!page.accepts(w.picking, action, index)) return dismiss(w)
+        val valid = {
+            if (Looper.myLooper() == Looper.getMainLooper()) live(w)
+            else !w.cancelled && window === w && sameAccount()
+        }
         when (action) {
+            P.SELECT_PLAYLIST -> perform(w, "无法打开歌单") { Result(work.selectPlaylist(page)) }
             P.SELECT_GROUP -> perform(w, "无法打开分组") { Result(work.select(page, index)) }
+            P.SEARCH -> {
+                val query = data.getString(P.QUERY)?.takeIf { it.length <= 255 } ?: return dismiss(w)
+                perform(w, "歌曲搜索失败，请检查网络") { Result(work.search(page, query)) }
+            }
             P.RENAME -> {
                 val name = data.getString(P.NAME)?.takeIf { it.length <= 255 } ?: return dismiss(w)
                 perform(w, "无法重命名，请检查文件名和目录权限") { Result(work.rename(page, index, name)) }
             }
+            P.DELETE -> perform(w, "无法删除语音，请检查文件和目录权限") {
+                Result(work.delete(page, index), "已删除")
+            }
+            P.ADD_GROUP -> {
+                val name = data.getString(P.NAME)?.takeIf { it.length <= 255 } ?: return dismiss(w)
+                perform(w, "无法添加分组，请检查分组名和目录权限") { Result(work.addGroup(name)) }
+            }
+            P.RENAME_GROUP -> {
+                val name = data.getString(P.NAME)?.takeIf { it.length <= 255 } ?: return dismiss(w)
+                perform(w, "无法重命名分组，请检查分组名和目录权限") { Result(work.renameGroup(page, name)) }
+            }
+            P.PREVIEW_AUDIO -> perform(w, "试听失败，请检查音频或网络") {
+                val url = work.preview(page, index, player)
+                Result(page, preview = {
+                    player.play(url, { live(w) }) { notifyUser("试听失败，请检查音频或网络") }
+                })
+            }
             P.COLLECT -> save(w, page.groups[index], 0)
             P.SEND -> perform(w, "语音发送失败，请检查文件格式或聊天状态") {
-                val accepted = work.send(page, index, w.talker) {
-                    if (Looper.myLooper() == Looper.getMainLooper()) live(w) else !w.cancelled && window === w && sameAccount()
-                }
+                val accepted = work.send(page, index, w.talker, valid)
                 if (accepted) Result(null, "已交给微信发送") else Result(page, "微信未接受发送请求")
+            }
+            P.SEND_SONG -> perform(w, "歌曲发送失败，请检查网络或聊天状态") {
+                val accepted = work.sendSong(page, index, w.talker, valid)
+                if (accepted) Result(null, "已转换为语音并交给微信发送") else Result(page, "微信未接受歌曲语音发送")
             }
         }
     }
@@ -172,9 +200,15 @@ internal class VoicePanelRuntime private constructor(
         }
     }
 
-    private class Result(val page: VoicePanelPage?, val note: String = "", val retry: (() -> Unit)? = null)
+    private class Result(
+        val page: VoicePanelPage?,
+        val note: String = "",
+        val retry: (() -> Unit)? = null,
+        val preview: (() -> Unit)? = null,
+    )
 
     private fun perform(w: Window, failure: String, action: () -> Result) {
+        if (!player.stop()) return dismiss(w, "试听资源释放失败，请重试")
         if (!busy.compareAndSet(false, true)) return dismiss(w)
         w.pending = true
         val previous = w.page
@@ -183,7 +217,7 @@ internal class VoicePanelRuntime private constructor(
             feature.submit({
                 try {
                     if (!w.cancelled && window === w && sameAccount()) {
-                        work.releaseFiles()
+                        work.releaseOperation()
                         result = action()
                     }
                 } catch (problem: VoiceLibrary.Problem) {
@@ -193,7 +227,7 @@ internal class VoicePanelRuntime private constructor(
                 } catch (e: LinkageError) {
                     feature.report(e)
                 } finally {
-                    try { work.releaseFiles() } catch (e: Exception) { feature.reportCleanup(e) }
+                    try { work.releaseOperation() } catch (e: Exception) { feature.reportCleanup(e) }
                 }
             }, {
                 // Only after actual task exit can the next action borrow this feature's one worker.
@@ -218,15 +252,24 @@ internal class VoicePanelRuntime private constructor(
             return
         }
         val page = result.page ?: return dismiss(w, result.note)
+        result.preview?.invoke()
         w.page = page
         w.revision++
         w.pending = false
         w.client?.send(P.CONTENT, Bundle().apply {
             putInt(P.REVISION, w.revision)
             putBoolean(P.PICK, w.picking)
-            putInt(P.GROUP, page.group)
-            putStringArrayList(P.GROUPS, page.groups.mapTo(ArrayList()) { it.title })
+            val playlist = !w.picking && page.playlist
+            putBoolean(P.PLAYLIST, playlist)
+            putInt(P.GROUP, if (w.picking) page.group else if (playlist) 0 else page.group + 1)
+            val labels = if (w.picking) page.groups.map { it.title }
+            else listOf("歌单") + page.groups.map { it.title }
+            putStringArrayList(P.GROUPS, ArrayList(labels))
+            putBoolean(P.RENAMEABLE, !w.picking && !playlist && page.groups[page.group].folder.isNotEmpty())
             putStringArrayList(P.ROWS, page.rows.mapTo(ArrayList()) { it.name })
+            putStringArrayList(P.SONGS, page.songs.mapTo(ArrayList()) { it.title })
+            putStringArrayList(P.ARTISTS, page.songs.mapTo(ArrayList()) { it.singer })
+            putString(P.QUERY, page.query)
             putString(P.NOTE, result.note)
         })
     }
@@ -240,6 +283,8 @@ internal class VoicePanelRuntime private constructor(
         if (window !== w) return
         w.cancelled = true
         window = null
+        player.stop()
+        try { work.stopWindow() } catch (e: RuntimeException) { feature.reportCleanup(e) }
         main.cancel("ready")
         main.cancel("file")
         val client = w.client
@@ -271,8 +316,9 @@ internal class VoicePanelRuntime private constructor(
             try {
                 if (!busy.get() && Looper.myLooper() != Looper.getMainLooper()) work.close()
             } finally {
-                if (!restored) main.cleanup {
-                    try { window?.let { dismiss(it) } } finally { restored = hooks.release() }
+                if (!restored || !player.clean()) main.cleanup {
+                    try { window?.let { dismiss(it) } ?: player.stop() }
+                    finally { if (!restored) restored = hooks.release() }
                 }
                 retryCleanup()
             }
@@ -284,7 +330,7 @@ internal class VoicePanelRuntime private constructor(
         if (closed && restored && !busy.get() && main.idle() && retry.compareAndSet(false, true))
             HostRecoverySignals.uiCleanupCompleted(captured)
     }
-    override fun cleanupComplete() = restored && main.idle() && !busy.get() && work.clean()
+    override fun cleanupComplete() = restored && main.idle() && !busy.get() && player.clean() && work.clean()
 
     companion object {
         fun install(context: FeatureContext, application: Application) = VoicePanelRuntime(context, application).start()

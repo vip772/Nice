@@ -115,13 +115,26 @@ public class PlaybackParams {
  public PlaybackParams setSpeed(float speed){this.speed=speed;return this;}
  public float getSpeed(){return speed;}
 }"""
+    fixtures['android/media/AudioAttributes.java'] = """package android.media;
+public class AudioAttributes {
+ public static class Builder {
+  public Builder setUsage(int value){return this;}
+  public Builder setContentType(int value){return this;}
+  public AudioAttributes build(){return new AudioAttributes();}
+ }
+}"""
     fixtures['android/media/MediaPlayer.java'] = """package android.media;
 public class MediaPlayer {
  public static volatile MediaPlayer last;
  public int prepareCalls,starts,speedStarts,pauses,position,positionReads; public boolean released,rejectSpeed; public float speed=1f;
  public MediaPlayer(){last=this;}
+ public String url; public byte[] header; public java.io.FileDescriptor descriptor;
+ public void setAudioAttributes(AudioAttributes value){}
+ public void setDataSource(String value){url=value;}
  public void setDataSource(java.io.FileDescriptor descriptor)throws java.io.IOException {
   if(!descriptor.valid())throw new java.io.IOException("closed descriptor");
+  this.descriptor=descriptor;
+  header=new java.io.FileInputStream(descriptor).readNBytes(3);
  }
  public interface OnPreparedListener{void onPrepared(MediaPlayer p);}
  public interface OnCompletionListener{void onCompletion(MediaPlayer p);}
@@ -130,11 +143,14 @@ public class MediaPlayer {
  public void setOnPreparedListener(OnPreparedListener listener){prepared=listener;}
  public void setOnCompletionListener(OnCompletionListener listener){completed=listener;}
  public void completePlayback(){completed.onCompletion(this);}
- public void setOnErrorListener(OnErrorListener listener){}
+ private OnErrorListener error;
+ public void setOnErrorListener(OnErrorListener listener){error=listener;}
+ public boolean failPlayback(){return error.onError(this,1,0);}
  public void prepareAsync(){prepareCalls++;} public void completePreparation(){prepared.onPrepared(this);}
  public int getDuration(){return 2320;} public int getCurrentPosition(){positionReads++;return position;}
  public void start(){starts++;} public void pause(){pauses++;} public void seekTo(int value){position=value;}
- public void release(){released=true;}
+ public boolean failRelease;
+ public void release(){if(failRelease)throw new IllegalStateException("release fixture");released=true;}
  public PlaybackParams getPlaybackParams(){return new PlaybackParams().setSpeed(speed);}
  public void setPlaybackParams(PlaybackParams params){if(rejectSpeed)throw new IllegalArgumentException();speed=params.getSpeed();speedStarts++;}
 }"""
@@ -160,11 +176,12 @@ public class MediaPlayer {
     fixtures['me/yun/silk/SilkCodec.java'] = '''package me.yun.silk;
 public class SilkCodec {
  public static volatile boolean unavailable;
+ public static long duration=2000;
  public static SilkCodec open(){if(unavailable)throw new UnsatisfiedLinkError("codec fixture");return new SilkCodec();}
  public int getFileType(String path){return path.endsWith(".mp3")?2:path.endsWith(".silk")?1:0;}
  // The legacy native type gate misses 03; conversions search for magic independently.
  public long getDuration(String path){
-    try(var input=new java.io.FileInputStream(path)){return input.read()==3?0:2000;}
+    try(var input=new java.io.FileInputStream(path)){return input.read()==3?0:duration;}
     catch(Exception e){return 0;}
  }
  public int silkToMp3(String input,String output,int rate){
@@ -189,9 +206,11 @@ public class SilkCodec {
  public static int autoToSilkCompat(String input,String output,SilkCodec codec,int rate){return SilkCodec.copy(input,output);}
  public static class PcmDecodeResult {
    private final int code; PcmDecodeResult(int code){this.code=code;}
-   public int getCode(){return code;} public int getSampleRate(){return 8000;}
+   public int getCode(){return code;} public int getSampleRate(){return OwnedMonoDecoder.sampleRate;}
  }
  public static final class OwnedMonoDecoder implements AutoCloseable {
+   public static int sampleRate=8000;
+   public static volatile boolean failClose;
    public static volatile Runnable afterPcm;
    public static volatile int closed;
    public PcmDecodeResult decode(String input,String pcm,long limit,java.util.function.BooleanSupplier active){
@@ -201,7 +220,7 @@ public class SilkCodec {
      if(hook!=null)hook.run();
      return active.getAsBoolean()?result:new PcmDecodeResult(-804);
    }
-   public void close(){closed++;}
+   public void close(){if(failClose)throw new IllegalStateException("decoder close fixture");closed++;}
  }
  public static PcmDecodeResult decodeVoiceToMonoPcm(String input,String pcm,long limit){
    if(limit<320)return new PcmDecodeResult(-803);

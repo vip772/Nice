@@ -11,12 +11,24 @@ object VoicePanelProtocol {
     const val CANCEL = 6
     const val CONTENT = 7
     const val CLOSE = 8
+    const val SELECT_PLAYLIST = 9
+    const val DELETE = 10
+    const val ADD_GROUP = 11
+    const val RENAME_GROUP = 12
+    const val SEARCH = 13
+    const val PREVIEW_AUDIO = 14
+    const val SEND_SONG = 15
     const val REVISION = "revision"
     const val INDEX = "index"
     const val NAME = "name"
+    const val QUERY = "query"
     const val GROUPS = "groups"
     const val GROUP = "group"
     const val ROWS = "rows"
+    const val SONGS = "songs"
+    const val ARTISTS = "artists"
+    const val PLAYLIST = "playlist"
+    const val RENAMEABLE = "renameable"
     const val PICK = "pick"
     const val NOTE = "note"
 }

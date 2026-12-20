@@ -21,13 +21,36 @@ import android.view.View
 import android.view.Window
 import android.view.WindowManager
 import android.widget.*
+import java.net.HttpURLConnection
 import java.net.URL
 
 internal data class HomeMusicSong(val title:String,val artist:String,val playUrl:String,val coverUrl:String,val lyric:String,val source:String="QQ音乐",val sourceId:String="")
 
 internal class HomeMusic(private val services: HomeServices) {
     private val worker = services.worker
-    private val main=services.main; private val qq=QQMusicClient()
+    private val main = services.main
+    private val qq = QQMusicClient(::requestQQMusic)
+
+    private fun requestQQMusic(url: String, body: String?, headers: Map<String, String>): String? {
+        val connection = services.track(URL(url).openConnection() as HttpURLConnection)
+        return try {
+            connection.connectTimeout = 30_000
+            connection.readTimeout = 30_000
+            headers.forEach { (key, value) -> connection.setRequestProperty(key, value) }
+            if (body != null) {
+                connection.requestMethod = "POST"
+                connection.doOutput = true
+                connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+            }
+            if (connection.responseCode !in 200..299) null else connection.inputStream.use { HomeHttp.readText(it) }
+        } finally {
+            // Keep a failed disconnect in the owning HomeServices cleanup set.
+            connection.disconnect()
+            services.untrack(connection)
+        }
+    }
+
     private var player:MediaPlayer?=null; private var current:HomeMusicSong?=null;
     private var shuffle=false;private var visualizer:android.media.audiofx.Visualizer?=null;@Volatile private var spectrum=FloatArray(64);private var spectrumWarned=false;private var selection=0; private var preparing=false; private var playing=false; private var liked=false; private var timerTask:Runnable?=null; private var lyricWindow:android.view.WindowManager?=null; private var lyricView:TextView?=null
     private val listeners=mutableSetOf<()->Unit>()
