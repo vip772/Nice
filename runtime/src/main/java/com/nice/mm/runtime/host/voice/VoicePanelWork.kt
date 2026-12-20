@@ -26,9 +26,10 @@ internal data class VoicePanelPage(
         action == P.SELECT_PLAYLIST -> index == 0
         action == P.SELECT_GROUP -> index in groups.indices
         action == P.ADD_GROUP -> index == -1
-        action == P.RENAME_GROUP -> index == -1 && !playlist && groups[group].folder.isNotEmpty()
+        action == P.RENAME_GROUP -> index == -1 && !playlist
+        action == P.DELETE_GROUP -> index == -1 && !playlist && !groups[group].isDefault
         action == P.SEARCH -> playlist && index == -1
-        action == P.PREVIEW_AUDIO -> if (playlist) index in songs.indices else index in rows.indices
+        action == P.PREVIEW_AUDIO || action == P.TOGGLE_AUDIO -> if (playlist) index in songs.indices else index in rows.indices
         action == P.DELETE || action == P.RENAME || action == P.SEND -> !playlist && index in rows.indices
         action == P.SEND_SONG -> playlist && index in songs.indices
         else -> false
@@ -110,6 +111,12 @@ internal class VoicePanelWork(
         return VoicePanelPage(groups, index, library.rows(renamed))
     }
 
+    fun deleteGroup(page: VoicePanelPage): VoicePanelPage {
+        check(current() && sameAccount() && !page.playlist)
+        library.deleteGroup(page.groups[page.group], page.rows, page.groups.first())
+        val groups = library.groups()
+        return VoicePanelPage(groups, 0, library.rows(groups.first()))
+    }
     fun preview(page: VoicePanelPage, index: Int, player: VoicePanelPlayer): String? {
         check(current() && sameAccount())
         if (page.playlist) return music.resolve(page.songs[index])

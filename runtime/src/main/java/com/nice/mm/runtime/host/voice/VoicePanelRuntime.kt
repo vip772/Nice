@@ -30,6 +30,7 @@ internal class VoicePanelRuntime private constructor(
         var client: ResultReceiver? = null
         var page: VoicePanelPage? = null
         var revision = 0
+        var controls = false
         var pending = false
         @Volatile var cancelled = false
     }
@@ -136,6 +137,7 @@ internal class VoicePanelRuntime private constructor(
             val reply = client(data) ?: return dismiss(w)
             if (w.client != null || window !== w) { reply.send(P.CLOSE, null); return }
             w.client = reply
+            w.controls = data?.getBoolean(P.CONTROLS) == true
             main.cancel("ready")
             if (!live(w)) return dismiss(w)
             return perform(w, "语音目录读取失败") {
@@ -174,10 +176,18 @@ internal class VoicePanelRuntime private constructor(
                 val name = data.getString(P.NAME)?.takeIf { it.length <= 255 } ?: return dismiss(w)
                 perform(w, "无法重命名分组，请检查分组名和目录权限") { Result(work.renameGroup(page, name)) }
             }
+            P.DELETE_GROUP -> perform(w, "无法删除分组，请检查目录和权限") {
+                Result(work.deleteGroup(page), "已删除分组")
+            }
+            P.TOGGLE_AUDIO -> {
+                if (!w.controls) return dismiss(w)
+                w.revision++
+                playback(w, !player.toggle(index))
+            }
             P.PREVIEW_AUDIO -> perform(w, "试听失败，请检查音频或网络") {
                 val url = work.preview(page, index, player)
                 Result(page, preview = {
-                    player.play(url, { live(w) }) { notifyUser("试听失败，请检查音频或网络") }
+                    player.play(index, url, { live(w) }) { failed -> playback(w, failed) }
                 })
             }
             P.COLLECT -> save(w, page.groups[index], 0)
@@ -252,10 +262,11 @@ internal class VoicePanelRuntime private constructor(
             return
         }
         val page = result.page ?: return dismiss(w, result.note)
-        result.preview?.invoke()
         w.page = page
         w.revision++
         w.pending = false
+        // The page is unchanged during preview. A state reply acknowledges this revision.
+        if (w.controls && result.preview != null) return result.preview.invoke()
         w.client?.send(P.CONTENT, Bundle().apply {
             putInt(P.REVISION, w.revision)
             putBoolean(P.PICK, w.picking)
@@ -265,13 +276,31 @@ internal class VoicePanelRuntime private constructor(
             val labels = if (w.picking) page.groups.map { it.title }
             else listOf("歌单") + page.groups.map { it.title }
             putStringArrayList(P.GROUPS, ArrayList(labels))
-            putBoolean(P.RENAMEABLE, !w.picking && !playlist && page.groups[page.group].folder.isNotEmpty())
+            putBoolean(P.RENAMEABLE, !w.picking && !playlist)
+            putBoolean(P.DELETABLE, !w.picking && !playlist && !page.groups[page.group].isDefault)
             putStringArrayList(P.ROWS, page.rows.mapTo(ArrayList()) { it.name })
             putStringArrayList(P.SONGS, page.songs.mapTo(ArrayList()) { it.title })
             putStringArrayList(P.ARTISTS, page.songs.mapTo(ArrayList()) { it.singer })
             putString(P.QUERY, page.query)
             putString(P.NOTE, result.note)
         })
+        result.preview?.invoke()
+    }
+
+    private fun playback(w: Window, failed: Boolean) {
+        if (window !== w || w.cancelled || !active()) return
+        if (failed) notifyUser("试听失败，请检查音频或网络")
+        if (!w.controls) return
+        try {
+            w.client?.send(P.PLAYBACK, Bundle().apply {
+                putInt(P.REVISION, w.revision)
+                putInt(P.INDEX, player.index)
+                putInt(P.STATE, player.state)
+            })
+        } catch (e: RuntimeException) {
+            feature.report(e)
+            dismiss(w)
+        }
     }
 
     private fun notifyUser(text: String) {

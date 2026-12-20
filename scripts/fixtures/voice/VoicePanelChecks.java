@@ -43,19 +43,36 @@ public final class VoicePanelChecks {
         final ResultReceiver host;
         Bundle page;
         int closed;
-        Client(Session s) throws Exception {
+        int state = IDLE, index = -1;
+        final boolean controls;
+        Client(Session s) throws Exception { this(s, true); }
+        Client(Session s, boolean controls) throws Exception {
             super(null);
+            this.controls = controls;
             var intent = Context.launched;
             check(intent != null && "com.nice.mm.VoicePanelActivity".equals(intent.className), "Explicit panel");
             Context.launched = null;
             host = intent.getParcelableExtra(RECEIVER);
             var data = new Bundle(); data.putParcelable(RECEIVER, this);
+            if (controls) data.putBoolean(CONTROLS, true);
             host.send(READY, data); settle(s);
             check(page != null, "First response closed=" + closed + " errors=" + s.errors);
         }
         @Override protected void onReceiveResult(int code, Bundle data) {
             if (code == CLOSE) closed++;
-            else { check(code == CONTENT && data != null, "Bounded content response"); page = data; }
+            else if (code == PLAYBACK) {
+                check(controls && page != null && data.getStringArrayList(ROWS) == null, "State-only playback reply");
+                int revision = data.getInt(REVISION);
+                check(revision >= page.getInt(REVISION) && revision <= page.getInt(REVISION) + 1, "Playback revision");
+                page.putInt(REVISION, revision);
+                index = data.getInt(INDEX);
+                state = data.getInt(STATE);
+            } else {
+                check(code == CONTENT && data != null, "Bounded content response");
+                page = data;
+                state = IDLE;
+                index = -1;
+            }
         }
         void act(int code, int index, String name) {
             var data = new Bundle(); data.putInt(REVISION, page.getInt(REVISION)); data.putInt(INDEX, index);
@@ -300,9 +317,9 @@ public final class VoicePanelChecks {
             var work = s.app.getCacheDir().toPath().resolve("Nice_voice_tools/voice_panel");
             int sent = com.tencent.mm.modelbase.r1.sent.size();
             var panel = open(s, f);
-            check(panel.page.getInt(GROUP) == 0 && !panel.page.getBoolean(RENAMEABLE), "Playlist protected");
+            check(panel.page.getInt(GROUP) == 0 && !panel.page.getBoolean(RENAMEABLE) && !panel.page.getBoolean(DELETABLE), "Playlist protected");
             panel.act(ADD_GROUP, -1, "试音"); settle(s);
-            check(panel.page.getBoolean(RENAMEABLE) && !panel.page.getBoolean(PLAYLIST) &&
+            check(panel.page.getBoolean(RENAMEABLE) && panel.page.getBoolean(DELETABLE) && !panel.page.getBoolean(PLAYLIST) &&
                     Files.isDirectory(folder.resolve("试音")), "New local group selected");
             Files.write(folder.resolve("试音/本地.silk"), SILK);
             panel.act(RENAME_GROUP, -1, "试听组"); settle(s);
@@ -314,20 +331,63 @@ public final class VoicePanelChecks {
             check(first != null && first.descriptor != null && first.descriptor.valid() && first.prepareCalls == 1 &&
                     disk.used(PANEL) == 20L * 1024 * 1024 && !Files.exists(work), "SILK prepared under preview lease: " + s.errors);
             check(Arrays.equals(first.header, new byte[]{'I','D','3'}), "SILK reaches player through MP3 adapter");
+            check(panel.state == PREPARING && panel.index == 0, "Wait for the real start");
             onUi(first::completePreparation);
-            check(first.starts == 1 && Arrays.equals(Files.readAllBytes(local), SILK), "Preview leaves original intact");
+            check(panel.state == PLAYING && first.starts == 1 && Arrays.equals(Files.readAllBytes(local), SILK),
+                    "Preview leaves original intact");
+            first.position = 847;
+            int beforePause = panel.page.getInt(REVISION);
+            panel.act(TOGGLE_AUDIO, 0, null); settle(s);
+            check(panel.state == PAUSED && panel.index == 0 && first.pauses == 1 && !first.released &&
+                    first.descriptor.valid() && disk.used(PANEL) == 20L * 1024 * 1024, "Pause keeps descriptor and lease");
+            var duplicate = new Bundle(); duplicate.putInt(REVISION, beforePause); duplicate.putInt(INDEX, 0);
+            panel.host.send(TOGGLE_AUDIO, duplicate); settle(s);
+            check(panel.state == PAUSED && first.starts == 1, "Ignore stale duplicate pause");
+            panel.act(TOGGLE_AUDIO, 0, null); settle(s);
+            check(panel.state == PLAYING && MediaPlayer.last == first && first.starts == 2 &&
+                    first.position == 847 && first.prepareCalls == 1, "Resume same player without seek or reprepare");
             panel.act(PREVIEW_AUDIO, 0, null); settle(s);
             var second = MediaPlayer.last;
             check(first.released && second != first && !first.descriptor.valid(), "Replaced preview released");
             onUi(first::completePreparation);
-            check(first.starts == 1 && !second.released, "Late prepared callback does not replace new player");
+            onUi(first::completePlayback);
+            check(first.starts == 2 && !second.released && panel.state == PREPARING, "Ignore old prepared and completion");
             onUi(second::completePreparation); onUi(second::completePlayback);
-            check(second.released && disk.used(PANEL) == 0, "Preview completion releases charge");
+            check(second.released && disk.used(PANEL) == 0 && panel.state == IDLE && panel.index == -1,
+                    "Preview completion releases charge and resets controls");
+            panel.act(TOGGLE_AUDIO, 0, null); settle(s);
+            check(panel.state == IDLE && MediaPlayer.last == second, "Completion racing pause cannot restart playback");
             panel.act(DELETE, 0, null); settle(s);
             check(panel.rows().isEmpty() && !Files.exists(local), "Delete and refresh");
             panel.act(SELECT_GROUP, 0, null); settle(s);
-            check(!panel.page.getBoolean(RENAMEABLE) && !panel.page.getBoolean(PLAYLIST), "Default group protected");
+            check(panel.page.getBoolean(RENAMEABLE) && !panel.page.getBoolean(DELETABLE) &&
+                    !panel.page.getBoolean(PLAYLIST), "Default group only permits rename");
+            panel.act(RENAME_GROUP, -1, "我的收藏"); settle(s);
+            check(panel.page.getInt(GROUP) == 1 && panel.page.getStringArrayList(GROUPS).get(1).equals("我的收藏") &&
+                    panel.page.getBoolean(RENAMEABLE) && !panel.page.getBoolean(DELETABLE), "Renamed root still protected");
+            Files.write(folder.resolve("切换.silk"), SILK);
+            Files.write(local, SILK);
+            panel.act(SELECT_GROUP, panel.page.getStringArrayList(GROUPS).indexOf("试听组") - 1, null); settle(s);
+            check(panel.rows().equals(List.of("本地.silk")) && panel.page.getBoolean(DELETABLE), "Delete confirmed group only");
+            panel.act(DELETE_GROUP, -1, null); settle(s);
+            check(panel.page.getInt(GROUP) == 1 && panel.rows().contains("本地.silk") &&
+                    panel.page.getStringArrayList(GROUPS).get(1).equals("我的收藏") && !Files.exists(local.getParent()) &&
+                    Arrays.equals(Files.readAllBytes(folder.resolve("本地.silk")), SILK), "Move into renamed root and select it");
+            int originalRow = panel.rows().indexOf("本地.silk"), otherRow = panel.rows().indexOf("切换.silk");
+            panel.act(PREVIEW_AUDIO, originalRow, null); settle(s);
+            var original = MediaPlayer.last; onUi(original::completePreparation);
+            panel.act(TOGGLE_AUDIO, originalRow, null); settle(s);
+            check(panel.state == PAUSED && panel.index == originalRow, "Pause before switching rows");
+            panel.act(PREVIEW_AUDIO, otherRow, null); settle(s);
+            var other = MediaPlayer.last; onUi(other::completePreparation);
+            onUi(original::completePlayback);
+            check(original.released && !original.descriptor.valid() && panel.index == otherRow &&
+                    panel.state == PLAYING && other.starts == 1 && !other.released, "Only the new row is playing");
+            panel.act(TOGGLE_AUDIO, otherRow, null); settle(s);
+            check(panel.state == PAUSED && other.descriptor.valid(), "Second row paused");
             panel.act(SELECT_PLAYLIST, 0, null); settle(s);
+            check(other.released && !other.descriptor.valid() && panel.state == IDLE && disk.used(PANEL) == 0,
+                    "Switching groups releases paused player and disk lease");
             check(panel.page.getBoolean(PLAYLIST) && panel.rows().isEmpty(), "Local to playlist");
             qq.mode = Mode.MISSING; panel.act(SEARCH, -1, "断网"); settle(s);
             check(panel.page.getString(NOTE).contains("搜索失败"), "Failure distinct from empty search");
@@ -339,7 +399,7 @@ public final class VoicePanelChecks {
             var fallback = MediaPlayer.last;
             check(PanelMusicFixture.AUDIO.equals(fallback.url) && "smart".equals(qq.requestedMid), "Resolve selected fallback");
             onUi(fallback::failPlayback);
-            check(fallback.released, "Async media error releases player");
+            check(fallback.released && panel.state == IDLE && panel.index == -1, "Async error releases player and resets controls");
             qq.mode = Mode.NORMAL; panel.act(SEARCH, -1, "  歌曲 & +  "); settle(s);
             var names = panel.page.getStringArrayList(SONGS);
             check("歌曲 & +".equals(qq.keyword) && qq.keyword.equals(panel.page.getString(QUERY)) &&
@@ -348,6 +408,11 @@ public final class VoicePanelChecks {
             panel.act(PREVIEW_AUDIO, 1, null); settle(s);
             var stream = MediaPlayer.last; onUi(stream::completePreparation);
             check(stream.starts == 1 && qq.downloads.get() == 0 && "track1".equals(qq.requestedMid), "Preview uses selected stream");
+            panel.act(TOGGLE_AUDIO, 1, null); settle(s);
+            check(panel.state == PAUSED && stream.pauses == 1, "Stream pause");
+            panel.act(TOGGLE_AUDIO, 1, null); settle(s);
+            check(panel.state == PLAYING && stream.starts == 2 && stream.prepareCalls == 1 &&
+                    stream == MediaPlayer.last && qq.downloads.get() == 0, "Resume original stream");
             try (var held = disk.reserve(PANEL, 1)) {
                 panel.act(SEND_SONG, 1, null); settle(s);
                 check(stream.released && panel.page.getString(NOTE).contains("空间") && disk.used(PANEL) == 1 &&
@@ -409,9 +474,34 @@ public final class VoicePanelChecks {
             var pending = MediaPlayer.last;
             last.host.send(CANCEL, null); settle(s); onUi(pending::completePreparation);
             check(last.closed == 1 && pending.released && pending.starts == 0 && s.errors.isEmpty(), "Dismiss blocks late start " + s.errors);
+            var protectedRoot = openLocal(s, f);
+            check(protectedRoot.page.getStringArrayList(GROUPS).get(1).equals("我的收藏"), "Alias survives reopening");
+            int saved = protectedRoot.rows().indexOf("本地.silk");
+            protectedRoot.act(PREVIEW_AUDIO, saved, null); settle(s);
+            var paused = MediaPlayer.last; onUi(paused::completePreparation);
+            protectedRoot.act(TOGGLE_AUDIO, saved, null); settle(s);
+            protectedRoot.host.send(CANCEL, null); settle(s);
+            onUi(paused::completePlayback);
+            check(protectedRoot.closed == 1 && paused.released && !paused.descriptor.valid() && disk.used(PANEL) == 0,
+                    "Dismiss while paused releases player, descriptor and lease");
+            protectedRoot = openLocal(s, f);
+            protectedRoot.act(DELETE_GROUP, -1, null); settle(s);
+            check(protectedRoot.closed == 1 && Files.exists(folder.resolve("本地.silk")), "Reject forged root deletion");
+            var protectedList = open(s, f);
+            protectedList.act(DELETE_GROUP, -1, null); settle(s);
+            check(protectedList.closed == 1 && Files.isDirectory(folder), "Reject forged playlist deletion");
+            onUi(() -> check(f.q.mListenerInfo.mOnLongClickListener.onLongClick(f.q), "Legacy window"));
+            var legacy = new Client(s, false);
+            legacy.act(SELECT_GROUP, 0, null); settle(s);
+            legacy.act(PREVIEW_AUDIO, legacy.rows().indexOf("本地.silk"), null); settle(s);
+            var oldClientPlayer = MediaPlayer.last;
+            onUi(oldClientPlayer::completePreparation);
+            check(oldClientPlayer.starts == 1 && legacy.closed == 0, "No state messages to prior UI");
+            legacy.host.send(CANCEL, null); settle(s);
             switchTo(s, PANEL, false); settle(s);
             check(disk.used(PANEL) == 0 && charged(s,"cacheBytes",PANEL) == 0, "Panel clean after music");
         }
+        System.out.println("PASS voice panel preview state, pause/resume, row switch, cancel, late events and legacy reply");
         playlistCleanup(root, qq, disk);
         qq.checkHomeSearch();
         System.out.println("PASS playlist, group actions, SILK preview, QQ fallback/stream, download bounds, cancellation, stale chat, normalized voice and disk leases (JVM doubles)");
@@ -487,13 +577,29 @@ public final class VoicePanelChecks {
         var active = new java.util.concurrent.atomic.AtomicBoolean(true);
         var library = new VoiceLibrary(root.resolve("group-operations").toFile(), active::get);
         var base = library.groups().get(0);
-        try { library.renameGroup(base, "不可改"); throw new AssertionError("Default group renamed"); }
-        catch (Exception e) { check(e instanceof VoiceLibrary.Problem, "Default group protected"); }
-        for (String fixed : List.of("默认", " 歌单 ")) {
+        Path directory = library.directory(base).toPath();
+        Path oldFile = Files.write(directory.resolve("原文件.silk"), SILK);
+        var alias = library.renameGroup(base, " 我的收藏 ");
+        var reopened = new VoiceLibrary(root.resolve("group-operations").toFile(), active::get);
+        check(alias.equals(reopened.groups().get(0)) && alias.isDefault() && alias.getTitle().equals("我的收藏") &&
+                directory.equals(reopened.directory(alias).toPath()) && reopened.rows(alias).size() == 1 &&
+                Arrays.equals(Files.readAllBytes(oldFile), SILK), "Persistent label with unchanged root and voice");
+        try { library.deleteGroup(alias, library.rows(alias), alias); throw new AssertionError("Deleted root"); }
+        catch (Exception e) { check(e instanceof VoiceLibrary.Problem && Files.exists(oldFile), "Protect root by identity"); }
+        for (String fixed : List.of("默认", " 歌单 ", "我的收藏")) {
             try { library.addGroup(fixed); throw new AssertionError("Reserved group accepted"); }
             catch (Exception e) { check(e instanceof VoiceLibrary.Problem, "Reserved group protected"); }
         }
         var created = library.addGroup("收藏");
+        for (String invalid : List.of("收藏", "歌单", ".hidden", "bad/name", "名".repeat(86))) {
+            try { library.renameGroup(alias, invalid); throw new AssertionError("Invalid alias accepted"); }
+            catch (Exception e) { check(e instanceof VoiceLibrary.Problem && alias.equals(library.groups().get(0)),
+                    "Reject duplicate, reserved, invalid or oversized alias"); }
+        }
+        try { library.renameGroup(created, alias.getTitle()); throw new AssertionError("Alias collision"); }
+        catch (Exception e) { check(e instanceof VoiceLibrary.Problem, "Alias reserved across rename"); }
+        var restored = library.renameGroup(library.renameGroup(alias, "再次改名"), "默认");
+        check(restored.equals(base) && reopened.groups().get(0).equals(base), "Rename root again and restore");
         try { library.renameGroup(created, "歌单"); throw new AssertionError("Reserved rename accepted"); }
         catch (Exception e) { check(e instanceof VoiceLibrary.Problem, "Rename to playlist rejected"); }
         check(library.groups().size() == 2 && library.directory(created).isDirectory(), "Group created");
@@ -505,6 +611,56 @@ public final class VoicePanelChecks {
         var row = library.rows(renamed).get(0);
         library.delete(renamed, row);
         check(!Files.exists(file), "Group file deleted");
+        library.deleteGroup(renamed, List.of(), restored);
+        check(library.groups().size() == 1 && Files.exists(oldFile), "Delete empty group");
+        var label = directory.resolve(".nice-default-name");
+        Files.writeString(label, "x".repeat(256));
+        check(reopened.groups().get(0).equals(base), "Ignore oversized label");
+        try { library.renameGroup(base, "替换"); throw new AssertionError("Overwrote damaged metadata"); }
+        catch (Exception e) { check(e instanceof VoiceLibrary.Problem && Files.size(label) == 256, "Keep damaged metadata"); }
+    }
+
+    private static void deleteGroups(Path root) throws Exception {
+        var media = root.resolve("group-delete").toFile();
+        var library = new VoiceLibrary(media, () -> true);
+        var base = library.groups().get(0);
+        var custom = library.addGroup("旅行");
+        Path target = library.directory(base).toPath(), source = library.directory(custom).toPath();
+        Path one = Files.writeString(source.resolve("a.amr"), "first");
+        Path two = Files.writeString(source.resolve("b.amr"), "second");
+        var before = library.rows(custom);
+        Path duplicate = Files.writeString(target.resolve("a.amr"), "existing");
+        try { library.deleteGroup(custom, before, base); throw new AssertionError("Duplicate overwritten"); }
+        catch (Exception e) { check(e instanceof VoiceLibrary.Problem && Files.readString(duplicate).equals("existing") &&
+                Files.exists(one) && Files.exists(two), "Preflight conflict before moving any file"); }
+        Files.delete(duplicate);
+        Path extra = Files.writeString(source.resolve(".part"), "leave alone");
+        try { library.deleteGroup(custom, before, base); throw new AssertionError("Hidden file removed"); }
+        catch (Exception e) { check(e instanceof VoiceLibrary.Problem && Files.exists(extra) && Files.exists(one) &&
+                Files.exists(two), "Never recursively delete unknown files"); }
+        Files.delete(extra);
+        Files.writeString(two, "changed after confirmation");
+        try { library.deleteGroup(custom, before, base); throw new AssertionError("Stale selection moved"); }
+        catch (Exception e) { check(e instanceof VoiceLibrary.Problem && Files.exists(one) && Files.exists(two),
+                "Reject changed group snapshot"); }
+        var rows = library.rows(custom);
+        Path firstTarget = target.resolve(rows.get(0).getName());
+        var cancelled = new VoiceLibrary(media, () -> !Files.exists(firstTarget));
+        try { cancelled.deleteGroup(custom, rows, base); throw new AssertionError("Cancellation ignored"); }
+        catch (IllegalStateException expected) {
+            check(!Files.exists(firstTarget) && Files.readString(one).equals("first") &&
+                    Files.readString(two).equals("changed after confirmation"), "Cancel after first move rolls it back");
+        }
+        for (int n = 1; n < VoicePanelSettings.MAX_ROWS; n++) Files.createFile(target.resolve(n + ".amr"));
+        try { library.deleteGroup(custom, rows, base); throw new AssertionError("Overflow merged"); }
+        catch (Exception e) { check(e instanceof VoiceLibrary.Problem && Files.exists(one) && Files.exists(two),
+                "Refuse overflow without moving files"); }
+        Files.delete(target.resolve("1.amr"));
+        library.deleteGroup(custom, rows, base);
+        check(!Files.exists(source) && library.rows(base).size() == VoicePanelSettings.MAX_ROWS &&
+                Files.readString(target.resolve("a.amr")).equals("first") &&
+                Files.readString(target.resolve("b.amr")).equals("changed after confirmation"), "Exact fit migration");
+        System.out.println("PASS voice group alias, deletion protection, stale rows, conflict, cancellation rollback and exact capacity");
     }
 
     private static void library(Path root) throws Exception {
@@ -570,7 +726,7 @@ public final class VoicePanelChecks {
         VoiceTransferRuntimeChecks.directory();
         try {
             var root = Path.of(System.getProperty("nice.install.files"));
-            actions(root); playlist(root); isolation(); sharedFooter(); groupOperations(root); library(root); cleanupRetry();
+            actions(root); playlist(root); isolation(); sharedFooter(); groupOperations(root); deleteGroups(root); library(root); cleanupRetry();
         }
         finally { kh5.z.reader = null; }
         System.out.println("PASS voice panel menu, original listener, failed publish/retry, folders/rename, panel-only send, stale and duplicate actions, recipient, rollback, 20 generations, nine footer owners, file sizes, decoder cancellation, library bounds, cleanup retry, capacity and four install failures; JVM boundaries");

@@ -8,6 +8,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
@@ -15,12 +16,20 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -48,9 +57,12 @@ class VoicePanelActivity : ComponentActivity() {
         val playlist: Boolean,
         val query: String,
         val renameable: Boolean,
+        val deletable: Boolean,
         val songs: List<Song>,
     )
 
+    private data class Playback(val index: Int = -1, val state: Int = P.IDLE)
+    private var playback by mutableStateOf(Playback())
     private var page by mutableStateOf<Page?>(null)
     private var pending by mutableStateOf(true)
     private var receiver: ResultReceiver? = null
@@ -66,6 +78,7 @@ class VoicePanelActivity : ComponentActivity() {
             if (activity.ended) return
             try {
                 if (code == P.CONTENT && data != null) activity.update(data)
+                else if (code == P.PLAYBACK && data != null) activity.updatePlayback(data)
                 else activity.close(false)
             } catch (_: RuntimeException) { activity.close(true) }
         }
@@ -100,6 +113,7 @@ class VoicePanelActivity : ComponentActivity() {
             }
             main.postDelayed(timeout, 20_000)
             host.send(P.READY, Bundle().apply {
+                putBoolean(P.CONTROLS, true)
                 putParcelable(P.RECEIVER, ReceiverTransport.remote(Updates(this@VoicePanelActivity)))
             })
         } catch (_: RuntimeException) { close(true) }
@@ -127,6 +141,7 @@ class VoicePanelActivity : ComponentActivity() {
         ) return close(true)
         main.removeCallbacks(timeout)
         val songs = songNames.mapIndexed { index, title -> Song(title, artists[index]) }
+        playback = Playback()
         page = Page(
             revision = revision,
             pick = pick,
@@ -136,6 +151,7 @@ class VoicePanelActivity : ComponentActivity() {
             playlist = playlist,
             query = query,
             renameable = data.getBoolean(P.RENAMEABLE),
+            deletable = group > 1 && data.getBoolean(P.DELETABLE),
             songs = songs,
         )
         pending = false
@@ -144,9 +160,29 @@ class VoicePanelActivity : ComponentActivity() {
         }
     }
 
+    private fun updatePlayback(data: Bundle) {
+        val current = page ?: return
+        if (current.pick || !session.check()) return
+        val revision = data.getInt(P.REVISION)
+        if (revision < current.revision || pending && revision == current.revision) return
+        val index = data.getInt(P.INDEX, -1)
+        val state = data.getInt(P.STATE, -1)
+        val count = if (current.playlist) current.songs.size else current.rows.size
+        if (state !in P.IDLE..P.PAUSED || (if (state == P.IDLE) index != -1 else index !in 0 until count))
+            return close(true)
+        if (revision > current.revision) {
+            if (!pending || revision != current.revision + 1) return close(true)
+            main.removeCallbacks(timeout)
+            page = current.copy(revision = revision)
+            pending = false
+        }
+        playback = Playback(index, state)
+    }
+
     private fun request(current: Page, action: Int, index: Int, name: String? = null, query: String? = null) {
         if (ended || pending || page !== current || !session.check()) return
         pending = true
+        if (action != P.TOGGLE_AUDIO) playback = Playback()
         main.postDelayed(timeout, 60_000)
         receiver?.send(action, Bundle().apply {
             putInt(P.REVISION, current.revision)
@@ -174,7 +210,7 @@ class VoicePanelActivity : ComponentActivity() {
 
         fun openGroupDialog(kind: Int) {
             menuExpanded = false
-            groupName = if (kind == 2 && current.group > 0) current.groups[current.group].removeSuffix("/") else ""
+            groupName = if (kind == P.RENAME_GROUP && current.group > 0) current.groups[current.group].removeSuffix("/") else ""
             groupDialog = kind
         }
 
@@ -237,12 +273,17 @@ class VoicePanelActivity : ComponentActivity() {
                             ) {
                                 DropdownMenuItem(
                                     text = { Text("添加分组") },
-                                    onClick = { openGroupDialog(1) },
+                                    onClick = { openGroupDialog(P.ADD_GROUP) },
                                 )
                                 DropdownMenuItem(
                                     text = { Text("重命名分组") },
                                     enabled = current.renameable && !pending,
-                                    onClick = { openGroupDialog(2) },
+                                    onClick = { openGroupDialog(P.RENAME_GROUP) },
+                                )
+                                if (current.deletable) DropdownMenuItem(
+                                    text = { Text("删除分组", color = MaterialTheme.colorScheme.error) },
+                                    enabled = !pending,
+                                    onClick = { openGroupDialog(P.DELETE_GROUP) },
                                 )
                             }
                         }
@@ -256,22 +297,7 @@ class VoicePanelActivity : ComponentActivity() {
                                 request(current, P.SEARCH, -1, query = query)
                             }
                         }
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            OutlinedTextField(
-                                enabled = !pending,
-                                value = query,
-                                onValueChange = { if (it.length <= 255) query = it },
-                                modifier = Modifier.weight(1f),
-                                singleLine = true,
-                                label = { Text("搜索 QQ 音乐") },
-                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                                keyboardActions = KeyboardActions(onSearch = { submitSearch() }),
-                            )
-                            TextButton(enabled = !pending, onClick = submitSearch) { Text("搜索") }
-                        }
+                        SearchBar(query, { if (it.length <= 255) query = it }, submitSearch)
                     }
                     if (pending) LinearProgressIndicator(Modifier.fillMaxWidth())
                     if (current.playlist) {
@@ -303,14 +329,7 @@ class VoicePanelActivity : ComponentActivity() {
                                             style = MaterialTheme.typography.bodySmall,
                                         )
                                     }
-                                    TextButton(enabled = !pending, onClick = { request(current, P.PREVIEW_AUDIO, index) }) {
-                                        Text("试听")
-                                    }
-                                    FilledTonalButton(
-                                        enabled = !pending,
-                                        onClick = { request(current, P.SEND_SONG, index) },
-                                        contentPadding = PaddingValues(horizontal = 12.dp),
-                                    ) { Text("发送") }
+                                    AudioActions(current, index)
                                 }
                             }
                         }
@@ -332,15 +351,12 @@ class VoicePanelActivity : ComponentActivity() {
                                     overflow = TextOverflow.Ellipsis,
                                     style = MaterialTheme.typography.bodyLarge,
                                 )
-                                TextButton(enabled = !pending, onClick = { deleting = index }) { Text("删除") }
-                                TextButton(enabled = !pending, onClick = { request(current, P.PREVIEW_AUDIO, index) }) {
-                                    Text("试听")
-                                }
-                                FilledTonalButton(
+                                IconButton(
                                     enabled = !pending,
-                                    onClick = { request(current, P.SEND, index) },
-                                    contentPadding = PaddingValues(horizontal = 12.dp),
-                                ) { Text("发送") }
+                                    onClick = { deleting = index },
+                                    colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                                ) { Icon(VoiceIcons.Delete, contentDescription = "删除") }
+                                AudioActions(current, index)
                             }
                         }
                     }
@@ -388,11 +404,26 @@ class VoicePanelActivity : ComponentActivity() {
                 dismissButton = { TextButton(onClick = { deleting = -1 }) { Text("取消") } },
             )
         }
-        if (groupDialog != 0) {
-            val action = if (groupDialog == 1) P.ADD_GROUP else P.RENAME_GROUP
+        if (groupDialog == P.DELETE_GROUP && current.deletable) {
             AlertDialog(
                 onDismissRequest = { groupDialog = 0 },
-                title = { Text(if (groupDialog == 1) "添加分组" else "重命名分组") },
+                title = { Text("删除分组") },
+                text = {
+                    Text("确定删除“${current.groups[current.group]}”吗？组内 ${current.rows.size} 条语音将移入“${current.groups[1]}”。")
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        groupDialog = 0
+                        request(current, P.DELETE_GROUP, -1)
+                    }) { Text("删除分组", color = MaterialTheme.colorScheme.error) }
+                },
+                dismissButton = { TextButton(onClick = { groupDialog = 0 }) { Text("取消") } },
+            )
+        } else if (groupDialog == P.ADD_GROUP || groupDialog == P.RENAME_GROUP) {
+            val action = groupDialog
+            AlertDialog(
+                onDismissRequest = { groupDialog = 0 },
+                title = { Text(if (action == P.ADD_GROUP) "添加分组" else "重命名分组") },
                 text = {
                     OutlinedTextField(
                         value = groupName,
@@ -412,6 +443,74 @@ class VoicePanelActivity : ComponentActivity() {
         }
     }
 
+    @Composable
+    private fun SearchBar(query: String, onChange: (String) -> Unit, submit: () -> Unit) {
+        var focused by remember { mutableStateOf(false) }
+        val colors = MaterialTheme.colorScheme
+        val label = MaterialTheme.typography.labelLarge
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            BasicTextField(
+                value = query,
+                onValueChange = onChange,
+                enabled = !pending,
+                modifier = Modifier.weight(1f).onFocusChanged { focused = it.isFocused }
+                    .semantics { contentDescription = "搜索 QQ 音乐" },
+                singleLine = true,
+                textStyle = label.copy(color = colors.onSurface),
+                cursorBrush = SolidColor(colors.primary),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { submit() }),
+                decorationBox = { field ->
+                    // Match the visible FilterChip while keeping the full row touchable.
+                    Box(Modifier.fillMaxWidth().heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
+                        Box(
+                            Modifier.fillMaxWidth().heightIn(min = FilterChipDefaults.Height)
+                                .border(1.dp, if (focused) colors.primary else colors.outline, FilterChipDefaults.shape)
+                                .padding(horizontal = 16.dp),
+                            contentAlignment = Alignment.CenterStart,
+                        ) {
+                            if (query.isEmpty()) Text(
+                                "搜索 QQ 音乐", style = label, color = colors.onSurfaceVariant,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            )
+                            field()
+                        }
+                    }
+                },
+            )
+            AssistChip(enabled = !pending, onClick = submit, label = { Text("搜索") })
+        }
+    }
+
+    @Composable
+    private fun AudioActions(current: Page, index: Int) {
+        val state = if (playback.index == index) playback.state else P.IDLE
+        val playing = state == P.PLAYING
+        val colors = IconButtonDefaults.iconButtonColors(contentColor = MaterialTheme.colorScheme.primary)
+        IconButton(
+            enabled = !pending && state != P.PREPARING,
+            colors = colors,
+            onClick = { request(current, if (state == P.IDLE) P.PREVIEW_AUDIO else P.TOGGLE_AUDIO, index) },
+        ) {
+            val label = when (state) {
+                P.PLAYING -> "暂停"
+                P.PAUSED -> "继续播放"
+                P.PREPARING -> "正在准备试听"
+                else -> "播放"
+            }
+            Icon(if (playing) VoiceIcons.Pause else VoiceIcons.Play, contentDescription = label)
+        }
+        IconButton(
+            enabled = !pending,
+            colors = colors,
+            onClick = { request(current, if (current.playlist) P.SEND_SONG else P.SEND, index) },
+        ) { Icon(VoiceIcons.Send, contentDescription = "发送") }
+    }
+
     private fun close(cancel: Boolean) {
         if (ended) return
         ended = true
@@ -427,4 +526,63 @@ class VoicePanelActivity : ComponentActivity() {
     override fun onResume() { super.onResume(); session.check() }
     override fun onStop() { close(true); super.onStop() }
     override fun onDestroy() { close(true); session.close(); super.onDestroy() }
+}
+
+private object VoiceIcons {
+    private fun vector(name: String) = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)
+    private val ink = SolidColor(Color.Black)
+
+    val Delete = vector("Delete").apply {
+        path(stroke = ink, strokeLineWidth = 1.8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+            moveTo(3.5f, 6f)
+            lineTo(20.5f, 6f)
+            moveTo(9f, 6f)
+            lineTo(9f, 3f)
+            lineTo(15f, 3f)
+            lineTo(15f, 6f)
+            moveTo(5.5f, 6f)
+            lineTo(6.5f, 19f)
+            quadTo(6.6f, 21f, 8.5f, 21f)
+            lineTo(15.5f, 21f)
+            quadTo(17.4f, 21f, 17.5f, 19f)
+            lineTo(18.5f, 6f)
+            moveTo(10f, 10f)
+            lineTo(10f, 17f)
+            moveTo(14f, 10f)
+            lineTo(14f, 17f)
+        }
+    }.build()
+
+    val Play = vector("Play").apply {
+        path(fill = ink) {
+            moveTo(6.5f, 4.8f)
+            quadTo(6.5f, 3.1f, 8f, 4f)
+            lineTo(20f, 11.1f)
+            quadTo(21.5f, 12f, 20f, 12.9f)
+            lineTo(8f, 20f)
+            quadTo(6.5f, 20.9f, 6.5f, 19.2f)
+            close()
+        }
+    }.build()
+
+    val Pause = vector("Pause").apply {
+        path(stroke = ink, strokeLineWidth = 4f, strokeLineCap = StrokeCap.Round) {
+            moveTo(8f, 6f)
+            lineTo(8f, 18f)
+            moveTo(16f, 6f)
+            lineTo(16f, 18f)
+        }
+    }.build()
+
+    val Send = vector("Send").apply {
+        path(stroke = ink, strokeLineWidth = 1.8f, strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round) {
+            moveTo(3f, 10.5f)
+            lineTo(21f, 3f)
+            lineTo(14f, 21f)
+            lineTo(10.5f, 13.5f)
+            close()
+            moveTo(10.5f, 13.5f)
+            lineTo(21f, 3f)
+        }
+    }.build()
 }

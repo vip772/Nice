@@ -18,6 +18,16 @@ object VoicePanelProtocol {
     const val SEARCH = 13
     const val PREVIEW_AUDIO = 14
     const val SEND_SONG = 15
+    const val DELETE_GROUP = 16
+    const val TOGGLE_AUDIO = 17
+    const val PLAYBACK = 18
+    const val CONTROLS = "controls"
+    const val STATE = "state"
+    const val IDLE = 0
+    const val PREPARING = 1
+    const val PLAYING = 2
+    const val PAUSED = 3
+    const val DELETABLE = "deletable"
     const val REVISION = "revision"
     const val INDEX = "index"
     const val NAME = "name"
