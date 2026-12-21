@@ -31,6 +31,7 @@ internal class VoiceTransferFiles(
     @Volatile private var work: File? = null
     @Volatile private var saved: File? = null
     @Volatile private var permit: AutoCloseable? = null
+    @Volatile private var previewScratch: AutoCloseable? = null
     @Volatile private var previewDescriptor: ParcelFileDescriptor? = null
     @Volatile private var panelDecoder: AacCodec.OwnedMonoDecoder? = null
     private val panel = context.id() == VoicePanelSettings.ID
@@ -65,7 +66,11 @@ internal class VoiceTransferFiles(
     fun preparePanelPreview(source: File): PanelAudio {
         check(panel && source.isFile && source.length() in 1..limit)
         val preview = VoicePlaybackAudio(File(begin(), "preview")) { SilkCodec.open() }
-        val descriptor = preview.prepare(source, current) { }
+        val descriptor = preview.prepare(source, current, reserveScratch = { extra ->
+            // MP3 or fallback PCM may temporarily need more than the output slot.
+            check(previewScratch == null)
+            previewScratch = DISK.reserve(context.id(), extra)
+        }) { }
         previewDescriptor = descriptor
         cleanupWork()
         requireCurrent()
@@ -296,11 +301,13 @@ internal class VoiceTransferFiles(
             saved?.let { check(!it.exists() || it.delete()) { "Voice uncommitted output cleanup failed" }; saved = null }
         } finally {
             work?.let { check(!it.exists() || it.deleteRecursively()) { "Voice work cleanup failed" }; work = null }
+            previewScratch?.close()
+            previewScratch = null
         }
     }
 
     fun releaseCleanPermit() {
-        if (work == null && saved == null && previewDescriptor == null && panelDecoder == null) {
+        if (work == null && saved == null && previewScratch == null && previewDescriptor == null && panelDecoder == null) {
             permit?.close()
             permit = null
         }
@@ -319,7 +326,8 @@ internal class VoiceTransferFiles(
         }
         releaseCleanPermit()
     }
-    fun clean() = work == null && saved == null && permit == null && panelDecoder == null && previewDescriptor == null
+    fun clean() = work == null && saved == null && permit == null && previewScratch == null &&
+        panelDecoder == null && previewDescriptor == null
 
     companion object {
         const val MAX_MESSAGES = 256

@@ -29,6 +29,7 @@ fixtures.update({
  'com/nice/mm/runtime/host/entryvisibility/EntryVisibilityRuntime.java': 'package com.nice.mm.runtime.host.entryvisibility;public final class EntryVisibilityRuntime {public static void configure(java.util.Map<String,Object> configuration){}}',
  'com/nice/mm/runtime/host/homebar/HomeBarOwner.java': 'package com.nice.mm.runtime.host.homebar;public final class HomeBarOwner {public static void configure(java.util.Map<String,Object> configuration){}}',
  'com/nice/mm/runtime/host/monet/MonetServices.java': 'package com.nice.mm.runtime.host.monet;public final class MonetServices {public static void configurePalette(android.content.Context context,java.util.Map<String,Object> configuration){}}',
+ 'com/nice/mm/runtime/host/voice/VoicePanelRuntime.java': 'package com.nice.mm.runtime.host.voice;public final class VoicePanelRuntime {public static volatile java.util.Map<String,Object> last=java.util.Map.of();public static void configure(java.util.Map<String,Object> values){last=java.util.Map.copyOf(values);}}',
  'com/nice/mm/runtime/host/inputhint/InputHintRuntime.java': 'package com.nice.mm.runtime.host.inputhint;public final class InputHintRuntime {public static void configure(java.util.Map<String,Object> configuration){}}',
  'com/nice/mm/runtime/host/chattime/ChatTimeStyleRuntime.java': 'package com.nice.mm.runtime.host.chattime;public final class ChatTimeStyleRuntime {public static void configure(java.util.Map<String,Object> configuration){}}',
  'com/nice/mm/runtime/host/monet/MonetUiTheme.java': 'package com.nice.mm.runtime.host.monet;public final class MonetUiTheme {public static volatile boolean fail;public static volatile java.util.Map<String,Object> configuration=java.util.Map.of();public static void configure(android.app.Application app,java.util.Map<String,Object> values){if(fail)throw new IllegalStateException("fixture palette unavailable");configuration=java.util.Map.copyOf(values);}public static void clear(){configuration=java.util.Map.of();}}',
@@ -257,7 +258,13 @@ public class HostStatusChecks {
   check(status().getString("framework").equals("fixture") && status().getString("hostCode").equals("3180"));
   check("DISABLED".equals(status().getString("feature.member_title")));
    check(Boolean.FALSE.equals(com.nice.mm.runtime.host.membertitle.MemberTitleServices.lastConfiguration.get(MemberTitleSettings.ENABLED.id())));
+   check(Boolean.FALSE.equals(com.nice.mm.runtime.host.voice.VoicePanelRuntime.last.get(FakeVoiceDurationSettings.ENABLED.id())));
+   config.put(FakeVoiceDurationSettings.ENABLED.id(),true);
+   config.put(FakeVoiceDurationSettings.SECONDS.id(),37);
    RuntimeFeatures.unavailable=false;refresh(runtime);
+   check(Boolean.TRUE.equals(com.nice.mm.runtime.host.voice.VoicePanelRuntime.last.get(FakeVoiceDurationSettings.ENABLED.id())));
+   check(Integer.valueOf(37).equals(com.nice.mm.runtime.host.voice.VoicePanelRuntime.last.get(FakeVoiceDurationSettings.SECONDS.id())));
+   config.put(FakeVoiceDurationSettings.ENABLED.id(),false);
   check(RuntimeFeatures.attempts==2&&status().getString("state").equals("已加载"));
   check(status().getString("feature.auto_transfer").equals("ENABLED"));
   check(status().getString("framework").equals("fixture") && status().getString("hostVersion").equals("8.0.78"));

@@ -8,11 +8,14 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.ResultReceiver;
 import android.view.View;
+import com.nice.mm.core.feature.FakeVoiceDurationSettings;
 import com.nice.mm.core.feature.FeatureDefinitions;
 import com.nice.mm.core.feature.VoicePanelSettings;
 import com.nice.mm.core.lifecycle.ResourceBudget;
 import com.nice.mm.runtime.features.voice.VoicePanelFeature;
+import com.nice.mm.runtime.host.forward.VoiceTransferFiles;
 import com.nice.mm.runtime.host.voice.VoiceLibrary;
+import com.nice.mm.runtime.host.voice.VoicePanelRuntime;
 import com.tencent.mm.pluginsdk.ui.chat.ChatFooter;
 import com.tencent.mm.ui.LauncherUI;
 import com.tencent.mm.ui.chatting.viewitems.ps;
@@ -235,6 +238,126 @@ public final class VoicePanelChecks {
             check(f.q.mListenerInfo.mOnLongClickListener == old && f.q.attaches.isEmpty(), "Restore original listener");
             check(nativeHooks.size() == 2 && s.errors.isEmpty(), "Preview survives " + s.errors);
         } finally { wb0.b.voicePath = ""; }
+    }
+
+    private static void previewBudget(Path root, ResourceBudget disk) throws Throwable {
+        long mib = 1024L * 1024, base = 20 * mib;
+        int count = 20000;
+        long peak = base + (count * 800L + 65536 - 10 * mib);
+        byte[] bytes = VoicePlaybackChecks.framedSilk(2, count);
+        var source = Files.write(root.resolve("long-panel.silk"), bytes);
+        try (var s = new Session(false)) {
+            var owner = new java.util.concurrent.atomic.AtomicReference<com.nice.mm.core.feature.FeatureContext>();
+            var definition = FeatureDefinitions.all().stream().filter(d -> d.id().equals(PANEL)).findFirst().orElseThrow();
+            s.registry.register(definition, owner::set); switchTo(s, PANEL, true);
+            var work = s.app.getCacheDir().toPath().resolve("Nice_voice_tools/voice_panel");
+            try (var files = new VoiceTransferFiles(owner.get(), s.app, () -> true)) {
+                try (var held = disk.reserve(PANEL, 74 * mib - peak + 1)) {
+                    try { files.preparePanelPreview(source.toFile()); throw new AssertionError("Scratch overbooking"); }
+                    catch (java.util.concurrent.RejectedExecutionException expected) {
+                        check(!Files.exists(work.resolve("preview/audio.mp3")), "No encoder writes without capacity");
+                    } finally { files.close(); }
+                    check(files.clean() && disk.used(PANEL) == 74 * mib - peak + 1, "Reject without releasing another lease");
+                }
+                try (var held = disk.reserve(PANEL, 74 * mib - peak); var audio = files.preparePanelPreview(source.toFile())) {
+                    check(!Files.exists(work) && audio.getDescriptor().getFileDescriptor().valid() &&
+                            disk.used(PANEL) == 74 * mib - peak + base, "Exact peak accepted, only player charge remains");
+                }
+            }
+            try (var files = new VoiceTransferFiles(owner.get(), s.app, () -> disk.used(PANEL) < peak)) {
+                try { files.preparePanelPreview(source.toFile()); throw new AssertionError("Late cancellation"); }
+                catch (IllegalStateException expected) {
+                    check(disk.used(PANEL) == peak && Files.exists(work.resolve("preview/audio.mp3")), "Cancel after encoding");
+                }
+                var path = VoiceTransferFiles.class.getDeclaredField("work"); path.setAccessible(true);
+                path.set(files, new java.io.File(work.toString()) { @Override public boolean delete() { return false; } });
+                try { files.close(); throw new AssertionError("Expected directory cleanup failure"); }
+                catch (IllegalStateException expected) {
+                    files.releaseCleanPermit();
+                    check(!files.clean() && disk.used(PANEL) == peak, "Failed cleanup retains both charges");
+                } finally { path.set(files, work.toFile()); }
+                files.close();
+                check(files.clean() && disk.used(PANEL) == 0 && !Files.exists(work), "Retry releases all temporary storage");
+            }
+            check(Arrays.equals(bytes, Files.readAllBytes(source)), "Playback never changes the favorite");
+        }
+        System.out.println("PASS panel preview scratch exact capacity, one byte over, descriptor transfer, cancellation and cleanup retry");
+    }
+
+    private static void durationSettings(Session s, boolean enabled, int seconds) {
+        s.values.put(FakeVoiceDurationSettings.ENABLED.id(), enabled);
+        s.values.put(FakeVoiceDurationSettings.SECONDS.id(), seconds);
+        s.apply();
+        VoicePanelRuntime.configure(s.values);
+    }
+
+    private static void durationSends(Path root, PanelMusicFixture qq) throws Throwable {
+        var profile = VoiceProfileChecks.environment().profile();
+        boolean modern = profile == com.nice.mm.core.host.HostProfile.V8080_3220;
+        var anchors = modern ? FakeVoiceDurationRuntimeChecks.v8080Anchors() : FakeVoiceDurationRuntimeChecks.anchors();
+        var recorder = modern ? new bm.y0() : new FakeVoiceDurationRuntimeChecks.Recorder();
+        var getter = recorder.getClass().getDeclaredMethod("c");
+        var local = root.resolve("Android/media/com.tencent.mm/Nice/Voice/duration.silk");
+        try (var s = new Session(false)) {
+            setup(s);
+            var caps = (com.nice.mm.core.host.HostCapabilities)field(s.services, RuntimeServices.class, "capabilities");
+            caps.register(com.nice.mm.runtime.host.HostDomains.DEX, () ->
+                    FakeVoiceDurationRuntimeChecks.locator(anchors, () -> { }, profile));
+            s.registry.register(FakeVoiceDurationRuntimeChecks.definition(),
+                    com.nice.mm.runtime.features.voice.FakeVoiceDurationFeature::install);
+            var footer = new ChatFooter(new LauncherUI()); footer.setUserName("friend-b");
+            for (int i = 0; i < 20; i++) {
+                if ((i & 1) == 0) durationSettings(s, true, 5);
+                switchTo(s, PANEL, true); durationSettings(s, true, 5);
+                enabled(s, PANEL); enabled(s, FakeVoiceDurationSettings.ID);
+                check(dispatch(getter, recorder, new Object[0], a -> 17L).equals(5000L), "Recorder coexists with panel");
+                if ((i & 2) == 0) {
+                    durationSettings(s, false, 5); enabled(s, PANEL);
+                    switchTo(s, PANEL, false);
+                } else {
+                    switchTo(s, PANEL, false); enabled(s, FakeVoiceDurationSettings.ID);
+                    check(dispatch(getter, recorder, new Object[0], a -> 17L).equals(5000L), "Recorder survives panel close");
+                    durationSettings(s, false, 5);
+                }
+                check(nativeHooks.isEmpty() && charged(s, "cacheBytes", PANEL) == 0, "Independent teardown " + i);
+            }
+            switchTo(s, PANEL, true); attach(footer);
+            // Actual milliseconds, configured seconds (zero means off), message milliseconds, file bytes.
+            int[][] cases = {{2000,0,2000,16}, {2000,60,60000,16}, {60000,5,5000,16},
+                    {60001,1,1000,16}, {163960,5,5000,16}, {163960,0,60000,16},
+                    {2000,1,1000,459999}, {2000,1,1000,460000}};
+            qq.mode = Mode.NORMAL;
+            for (boolean song : new boolean[]{false,true}) for (var entry : cases) {
+                int actual = entry[0], seconds = entry[1], bytes = entry[3];
+                if (song && bytes != SILK.length) continue;
+                byte[] original = SILK;
+                if (bytes != SILK.length) {
+                    original = java.util.Arrays.copyOf(VoicePlaybackChecks.framedSilk(2, (bytes - 10) / 6), bytes);
+                    int tail = (bytes - 10) % 6;
+                    original[bytes - tail - 6] += (byte)tail;
+                }
+                Files.write(local, original);
+                var panel = song ? open(s, footer) : openLocal(s, footer);
+                if (song) { panel.act(SEARCH, -1, "测试"); settle(s); }
+                // Refresh an already open window. No panel restart or replacement of its listener.
+                var listener = footer.q.mListenerInfo.mOnLongClickListener;
+                durationSettings(s, seconds != 0, seconds == 0 ? 37 : seconds);
+                check(listener == footer.q.mListenerInfo.mOnLongClickListener && panel.closed == 0, "Live panel survives refresh");
+                me.yun.silk.SilkCodec.duration = actual;
+                int sent = com.tencent.mm.modelbase.r1.sent.size();
+                panel.act(song ? SEND_SONG : SEND, song ? 0 : panel.rows().indexOf("duration.silk"), null); settle(s);
+                check(panel.closed == 1 && com.tencent.mm.modelbase.r1.sent.size() == sent + 1 &&
+                        v61.d1.duration == entry[2] && v61.o.cdn == (actual > 60000 || bytes >= 460000),
+                        "Panel display and upload song=" + song + Arrays.toString(entry) + s.errors);
+                check(Arrays.equals(original, Files.readAllBytes(root.resolve(v61.d1.lastName))) &&
+                        Arrays.equals(original, Files.readAllBytes(local)), "Message metadata leaves audio intact");
+            }
+            durationSettings(s, false, 37); switchTo(s, PANEL, false);
+            check(nativeHooks.isEmpty() && s.errors.isEmpty(), "No duration/panel residue " + s.errors);
+        } finally {
+            me.yun.silk.SilkCodec.duration = 2000; Files.deleteIfExists(local);
+        }
+        System.out.println("PASS panel local/song labels, live settings, 1/5/60 s, CDN 60000/60001 ms and 459999/460000 B, 20 recorder cycles");
     }
 
     private static void playlistCleanup(Path root, PanelMusicFixture qq, ResourceBudget disk) throws Throwable {
@@ -503,6 +626,8 @@ public final class VoicePanelChecks {
         }
         System.out.println("PASS voice panel preview state, pause/resume, row switch, cancel, late events and legacy reply");
         playlistCleanup(root, qq, disk);
+        durationSends(root, qq);
+        previewBudget(root, disk);
         qq.checkHomeSearch();
         System.out.println("PASS playlist, group actions, SILK preview, QQ fallback/stream, download bounds, cancellation, stale chat, normalized voice and disk leases (JVM doubles)");
     }

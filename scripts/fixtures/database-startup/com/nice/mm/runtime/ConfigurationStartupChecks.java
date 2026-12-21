@@ -5,7 +5,11 @@ import android.app.Application;
 import android.content.ContentResolver;
 import android.os.Handler;
 import android.os.Looper;
+import com.nice.mm.core.feature.FakeVoiceDurationSettings;
 import com.nice.mm.core.feature.QuickSettingsSettings;
+import com.nice.mm.core.feature.VoicePanelSettings;
+import com.nice.mm.core.host.HostCapability;
+import com.nice.mm.runtime.host.voice.VoicePanelRuntime;
 import com.nice.mm.core.host.HostProfile;
 import java.util.List;
 import static com.nice.mm.runtime.DatabaseStartupChecks.check;
@@ -183,11 +187,17 @@ public final class ConfigurationStartupChecks {
         }
     }
 
-    private static void settingsRecovery8080(int uid, boolean shortcut) throws Exception {
+    private static void settingsRecovery8080(int uid, boolean shortcut, boolean missingToolbar) throws Exception {
         try (var c = new Case(uid)) {
             c.app.profile = HostProfile.V8080_3220;
+            // Both published profiles now support the toolbar. Keep an explicit missing-capability control.
+            if (missingToolbar) ((RuntimeServices)DatabaseStartupChecks.field(c.runtime, "services")).missingCapability =
+                    HostCapability.CHAT_TOOLBAR;
             c.resolver.configuration = DatabaseStartupChecks.config(false, false);
             if (!shortcut) c.resolver.configuration.put(QuickSettingsSettings.ENABLED.id(), false);
+            c.resolver.configuration.put(VoicePanelSettings.ENABLED.id(), true);
+            c.resolver.configuration.put(FakeVoiceDurationSettings.ENABLED.id(), true);
+            c.resolver.configuration.put(FakeVoiceDurationSettings.SECONDS.id(), 17);
             c.resolver.granted = true;
             c.resolver.configFail = true;
             c.start();
@@ -204,8 +214,14 @@ public final class ConfigurationStartupChecks {
                     "native reconnect loads configuration once without reinstalling the entry");
             check((shortcut ? "ENABLED" : "DISABLED").equals(report.getString("feature.quick_settings"))
                     && RuntimeFeatures.successes(QuickSettingsSettings.ID) == (shortcut ? 1 : 0), "saved shortcut independent of root");
-            check("UNSUPPORTED".equals(report.getString("feature.chat_toolbar")) && "部分功能未适配".equals(report.getString("state")),
-                    "legacy-only base request stays unsupported alongside a working settings bridge");
+            check((missingToolbar ? "UNSUPPORTED" : "ENABLED").equals(report.getString("feature.chat_toolbar")) &&
+                    (missingToolbar ? "部分功能未适配" : "已加载").equals(report.getString("state")),
+                    "toolbar status follows the supplied capabilities alongside a working settings bridge");
+            check(RuntimeFeatures.successes(VoicePanelSettings.ID) == 1 &&
+                    RuntimeFeatures.successes(FakeVoiceDurationSettings.ID) == 1 &&
+                    Boolean.TRUE.equals(VoicePanelRuntime.last.get(FakeVoiceDurationSettings.ENABLED.id())) &&
+                    Integer.valueOf(17).equals(VoicePanelRuntime.last.get(FakeVoiceDurationSettings.SECONDS.id())),
+                    "reconnected panel receives the saved duration even with an unrelated capability missing");
             int snapshots = c.resolver.snapshots;
             c.resume(); c.tick(100_000);
             check(c.resolver.snapshots == snapshots && c.app.settingsInstalls == 1, "no idle reload or duplicate entry");
@@ -218,11 +234,13 @@ public final class ConfigurationStartupChecks {
             int uid = round % 2 == 0 ? 10123 : 9910123;
             coldProvider(uid);
             transientGrant(uid);
-            settingsRecovery8080(uid, true);
-            settingsRecovery8080(uid, false);
+            for (boolean missing : new boolean[]{false, true}) {
+                settingsRecovery8080(uid, true, missing);
+                settingsRecovery8080(uid, false, missing);
+            }
         }
         System.out.println("PASS " + (rounds * 2) + " cold provider/grant rounds across distinct profile fixtures without a settings callback");
-        System.out.println("PASS " + (rounds * 2) + " 8080 cold settings reconnects with shortcut default-on and explicitly disabled");
+        System.out.println("PASS " + (rounds * 4) + " 8080 cold settings reconnects with panel duration and toolbar capability isolation");
         lateReplyAndClose(); hardDenialStops(); existingGrantFastPath(); permissionCheckFailure(); orderedCompletion();
         independentDependencyWindow();
         System.out.println("PASS bounded cold configuration recovery, one-shot grant/late disposal, ordered fallback and independent database wait window");

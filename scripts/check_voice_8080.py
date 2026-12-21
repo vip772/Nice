@@ -60,7 +60,7 @@ def modern_sources(files):
              'wb0/b', 'rn3/u0', 'ou5/x', 'pv/p0', 'qv/h1', 'v61/c1', 'v61/d1', 'v61/o']
     hosts += [chat + 'viewitems/' + name for name in ('o0', 'r0', 'ps', 'h0', 'bq', 'iq', 'nq')]
     hosts += [chat + 'component/' + name for name in ('b5', 'l5', 'm5', 'n5', 'vo')]
-    hosts.append(chat + 'manager/c')
+    hosts += [chat + 'manager/c', 'bm/y0', PACKAGE + 'FakeVoiceDurationRuntimeChecks']
     names = {'gk5': 'wk5', 'am5': 'qm5', 'hn5': 'xn5', 'b41': 'w41', 'y1': 'z1', 'im': 'lm',
              'c8': 'd8', 'e9': 'f9', 'bq': 'gq', 'iq': 'nq', 'nq': 'sq', 'ps': 'ws', 'vo': 'gp',
              'ak5': 'qk5', 'l2': 'n2', 'kj5': 'ak5', 'i4': 'h4', 'ck5': 'sk5', 'm5': 'u5',

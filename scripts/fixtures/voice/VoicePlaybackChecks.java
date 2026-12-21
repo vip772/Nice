@@ -309,6 +309,74 @@ public final class VoicePlaybackChecks {
                 Files.getLastModifiedTime(clip).equals(timestamp), "Success and failure preserve source bytes and timestamp");
         System.out.println("PASS 03 adapter: unchanged payload/source, decoded duration, MP3/PCM, native-duration zero, two-file peak, failure cleanup");
     }
+    static void longSilk(Path root) throws Exception {
+        long limit = com.nice.mm.core.feature.VoicePreviewSettings.MAX_AUDIO_BYTES;
+        int regular = (int)((limit - 65536) / 800), longest = (int)(limit / 160);
+        var directory = root.resolve("long-work");
+        var source = root.resolve("long.silk");
+        for (int count : new int[]{8198, regular, regular + 1, longest, longest + 1}) {
+            byte[] original = framedSilk(2, count); Files.write(source, original);
+            var calls = new AtomicInteger();
+            var audio = new VoicePlaybackAudio(directory.toFile(), () -> new SilkCodec() {
+                public long getDuration(String path) { return 1000; } // A short label cannot bound the output.
+                public int silkToMp3(String input, String output, int rate) {
+                    calls.incrementAndGet();
+                    return super.silkToMp3(input, output, rate);
+                }
+                public int silkToPcm(String input, String output, int rate) { throw new AssertionError("Unexpected PCM"); }
+            });
+            for (boolean panel : new boolean[]{false, true}) {
+                calls.set(0);
+                var scratch = new java.util.concurrent.atomic.AtomicLong();
+                boolean accepted = count <= (panel ? longest : regular);
+                try (var fd = audio.prepare(source.toFile(), () -> true, panel ? extra -> {
+                    check(scratch.compareAndSet(0, extra), "Single MP3 scratch lease"); return Unit.INSTANCE;
+                } : null, value -> Unit.INSTANCE)) {
+                    check(accepted && calls.get() == 1, "MP3 capacity or decoder count " + count);
+                    check(scratch.get() == Math.max(0, count * 800L + 65536 - limit), "Exact CBR peak minus existing slot");
+                } catch (Exception expected) {
+                    check(!accepted && expected instanceof VoicePlaybackAudio.Unavailable && calls.get() == 0 &&
+                            scratch.get() == 0, "Reject before JNI when output cannot fit " + count);
+                } finally { audio.cleanup(); }
+                check(audio.clean() && !Files.exists(directory) && java.util.Arrays.equals(original,Files.readAllBytes(source)),
+                        "Long audio cleanup and unchanged source");
+            }
+        }
+        for (int count : new int[]{8198, (int)((limit - 44) / 960) + 1, regular + 1}) {
+            Files.write(source, framedSilk(3, count));
+            var pcmCalls = new AtomicInteger();
+            var scratch = new java.util.concurrent.atomic.AtomicLong();
+            var audio = new VoicePlaybackAudio(directory.toFile(), () -> new SilkCodec() {
+                public int silkToMp3(String input, String output, int rate) {
+                    try (var file = new java.io.RandomAccessFile(output, "rw")) {
+                        file.writeBytes("ID3");
+                        if (count > regular) { file.setLength(limit + 1); return 0; }
+                        return -1;
+                    } catch (Exception e) { throw new AssertionError(e); }
+                }
+                public int silkToPcm(String input, String output, int rate) {
+                    check(scratch.get() == count * 4800L - limit && !Files.exists(directory.resolve("audio.mp3")),
+                            "Remove failed MP3 and charge the PCM peak before JNI");
+                    pcmCalls.incrementAndGet();
+                    try (var file = new java.io.RandomAccessFile(output, "rw")) {
+                        file.setLength(count * 960L); return 0;
+                    } catch (Exception e) { throw new AssertionError(e); }
+                }
+            });
+            try (var fd = audio.prepare(source.toFile(), () -> true, extra -> {
+                check(scratch.compareAndSet(0, extra), "No overlapping scratch leases"); return Unit.INSTANCE;
+            }, value -> Unit.INSTANCE)) {
+                check(count == 8198 && pcmCalls.get() == 1 && Files.size(directory.resolve("audio.wav")) == 7870080 + 44,
+                        "163.96 s PCM fallback fits with the header");
+                twoFiles(directory);
+            } catch (Exception expected) {
+                check(count != 8198 && expected instanceof VoicePlaybackAudio.Unavailable && pcmCalls.get() == 0,
+                        "Oversized result or impossible WAV refused before PCM");
+            } finally { audio.cleanup(); }
+            check(audio.clean() && !Files.exists(directory), "Retire partial outputs");
+        }
+        System.out.println("PASS long SILK 8198 packets, 64 kb/s MP3 bounds, temporary peak, PCM fallback and oversized result");
+    }
     static void pcmCapacity(Path root) throws Exception {
         long limit = com.nice.mm.core.feature.VoicePreviewSettings.MAX_AUDIO_BYTES;
         int atLimit = (int)((limit - 44) / 4800);
@@ -420,7 +488,7 @@ public final class VoicePlaybackChecks {
     }
     public static void main(String[] args) throws Throwable {
         var root = Files.createDirectories(Path.of(System.getProperty("nice.install.files")));
-        runtime(root); admissionAndRetirement(root); codecFailureRecovery(root); pcmFallback(root); sourceRate(root); silk03(root); pcmCapacity(root);
+        runtime(root); admissionAndRetirement(root); codecFailureRecovery(root); pcmFallback(root); sourceRate(root); silk03(root); pcmCapacity(root); longSilk(root);
         System.out.println("PASS real takeover/playback byte preparation: 20 dual-owner cycles, rollback/capacity/Activity/account/late-result boundaries, native fallback, AMR and SILK/WAV, codec-failure recovery");
     }
 }

@@ -33,7 +33,14 @@ public final class RuntimeServices implements FeatureResources, AutoCloseable {
     }
     private HostProfile profile = HostProfile.UNKNOWN;
     public void initializeHost(android.app.Application application) { profile = application.profile; }
-    public FeatureEnvironment hostEnvironment() { return HostCapabilityManifest.environment(profile); }
+    HostCapability missingCapability;
+    public FeatureEnvironment hostEnvironment() {
+        var published = HostCapabilityManifest.environment(profile);
+        if (missingCapability == null) return published;
+        var available = new java.util.HashSet<>(published.capabilities());
+        available.remove(missingCapability);
+        return new FeatureEnvironment(profile, available);
+    }
     public boolean hostCurrent() { return profile.recognized(); }
     public long hostVersion() { return profile.versionCode(); }
     public void setRecovery(Runnable action) { recovery = action; }

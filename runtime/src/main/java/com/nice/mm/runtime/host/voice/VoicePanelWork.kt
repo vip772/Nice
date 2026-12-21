@@ -53,6 +53,7 @@ internal class VoicePanelWork(
     private val files = VoiceTransferFiles(feature, app, current)
     private val music = VoicePanelMusic(current)
     @Volatile private var sender: ForwardHost? = null
+    @Volatile var displayMillis = 0
 
     fun open(): VoicePanelPage {
         HostEnvironment.requireWorker()
@@ -149,8 +150,7 @@ internal class VoicePanelWork(
         if (row.size !in 1..MAX_AUDIO_BYTES)
             throw VoiceLibrary.Problem("语音文件为空或超过 10 MiB")
         val clip = files.preparePanel(original)
-        if (!valid()) return false
-        return sender(valid).voices.sendPlayback(talker, clip.file, true, clip.duration) { valid() }
+        return submit(clip, talker, valid)
     }
 
     /** Download the QQ track, then reuse ForwardVoices so the chat receives a WeChat voice message. */
@@ -166,8 +166,14 @@ internal class VoicePanelWork(
         } catch (_: IllegalStateException) {
             throw VoiceLibrary.Problem("歌曲转换失败，请检查格式、时长或临时空间")
         }
+        return submit(clip, talker, valid)
+    }
+
+    private fun submit(clip: VoiceTransferFiles.Merged, talker: String, valid: () -> Boolean): Boolean {
         if (!valid()) return false
-        return sender(valid).voices.sendPlayback(talker, clip.file, true, clip.duration) { valid() }
+        val voices = sender(valid).voices
+        return voices.sendPlayback(talker, clip.file, true, clip.duration, { valid() },
+            displayMillis = displayMillis.takeIf { it > 0 } ?: clip.duration)
     }
 
     private fun sender(valid: () -> Boolean): ForwardHost {

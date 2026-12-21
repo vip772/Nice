@@ -95,15 +95,15 @@ internal class ForwardVoices(private val host: ForwardHost) {
 
     /** The player supplies the original SILK/AMR or one bounded normalization for the entire selection. */
     fun sendPlayback(talker: String, source: File, silk: Boolean, durationMillis: Int,
-        currentOperation: java.util.function.BooleanSupplier): Boolean {
+        currentOperation: java.util.function.BooleanSupplier, displayMillis: Int = durationMillis): Boolean {
         HostEnvironment.requireWorker()
         if (!valid(talker) || !currentOperation.asBoolean || source.path.length > 4096 ||
             !source.isFile || !source.canRead() || source.length() !in 1..MAX_BYTES) return false
-        return submitVoice(talker, source, if (silk) "silk_" else "amr_", durationMillis, currentOperation)
+        return submitVoice(talker, source, if (silk) "silk_" else "amr_", durationMillis, currentOperation, displayMillis)
     }
 
     private fun submitVoice(talker: String, source: File, prefix: String, durationMillis: Int,
-        currentOperation: java.util.function.BooleanSupplier): Boolean {
+        currentOperation: java.util.function.BooleanSupplier, displayMillis: Int = durationMillis): Boolean {
         var name = ""
         val rollback = host.disk.rollback {
             if (name.isNotBlank()) {
@@ -119,9 +119,9 @@ internal class ForwardVoices(private val host: ForwardHost) {
             val destination = path(name, true).takeIf { it.isNotBlank() } ?: return false
             Files.copy(source.toPath(), File(destination).toPath(), StandardCopyOption.REPLACE_EXISTING)
             if ((!valid(talker) || !currentOperation.asBoolean)) return false
-            val actual = durationMillis.coerceAtLeast(1)
-            if (HostReflection.invoke(finish, null, name, actual.coerceAtMost(60_000), 0, null, null) != true) return false
-            val request = uploadRequest(talker, name, actual > 60_000 || source.length() >= 460_000L, currentOperation)
+            // The message label may be overridden. Upload selection always uses the original media.
+            if (HostReflection.invoke(finish, null, name, displayMillis.coerceIn(1, 60_000), 0, null, null) != true) return false
+            val request = uploadRequest(talker, name, durationMillis > 60_000 || source.length() >= 460_000L, currentOperation)
                 ?: return false
             handedOff = valid(talker) && network.send(request, currentOperation)
             return handedOff

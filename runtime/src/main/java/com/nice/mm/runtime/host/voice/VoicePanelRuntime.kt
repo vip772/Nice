@@ -9,6 +9,7 @@ import android.os.Looper
 import android.os.ResultReceiver
 import android.view.View
 import android.widget.Toast
+import com.nice.mm.core.feature.FakeVoiceDurationSettings as Duration
 import com.nice.mm.core.feature.FeatureContext
 import com.nice.mm.core.feature.VoicePanelSettings as S
 import com.nice.mm.core.lifecycle.DeferredCleanup
@@ -362,7 +363,22 @@ internal class VoicePanelRuntime private constructor(
     override fun cleanupComplete() = restored && main.idle() && !busy.get() && player.clean() && work.clean()
 
     companion object {
-        fun install(context: FeatureContext, application: Application) = VoicePanelRuntime(context, application).start()
+        @Volatile private var current = WeakReference<VoicePanelRuntime>(null)
+
+        fun install(context: FeatureContext, application: Application) {
+            val runtime = VoicePanelRuntime(context, application)
+            runtime.start()
+            current = WeakReference(runtime)
+        }
+
+        // The recorder owns these keys. Refresh the live panel without reinstalling its hooks.
+        @JvmStatic fun configure(values: Map<String, Any>) {
+            val panel = current.get()?.takeIf { it.active() } ?: return
+            panel.work.displayMillis = if (values[Duration.ENABLED.id()] == true)
+                Duration.durationMillis(values[Duration.SECONDS.id()] as? Int ?: Duration.DEFAULT_SECONDS).toInt()
+            else 0
+        }
+
         @Suppress("DEPRECATION")
         private fun client(data: Bundle?): ResultReceiver? = data?.getParcelable(P.RECEIVER)
     }
