@@ -32,6 +32,7 @@ public final class SettingsEntry implements AutoCloseable {
     private volatile android.os.ResultReceiver settingsTransport;
     private volatile boolean closed;
     private volatile boolean nativeReady;
+    private volatile boolean nativeInstallRetryable = true;
     private volatile Location location;
     private record Location(Class<?> parent, Class<?> front) { }
     private final com.nice.mm.runtime.host.HostTransferAccounts transferAccounts;
@@ -124,17 +125,24 @@ public final class SettingsEntry implements AutoCloseable {
 
     // A failed native installation must leave the direct launch bridge usable. A failed
     // release stays charged in the same retryable scope until retirement.
-    public void installNativeItem(XposedInterface api, ClassLoader loader, ResourceScope scope,
-                                  Consumer<Throwable> errors) throws Exception {
+    public synchronized void installNativeItem(XposedInterface api, ClassLoader loader, ResourceScope scope,
+                                               Consumer<Throwable> errors) throws Exception {
+        if (closed) throw new IllegalStateException("Settings entry owner is closed");
+        if (nativeReady) return; // Recovery never installs a successful generation twice.
         var leases = new ArrayDeque<AutoCloseable>(4);
         try {
             bind(api, loader, scope, errors, leases);
             nativeReady = true;
         } catch (Exception | Error failure) {
+            boolean rollbackComplete = true;
             for (var lease : leases) {
                 try { lease.close(); }
-                catch (Throwable cleanup) { errors.accept(cleanup); }
+                catch (Throwable cleanup) {
+                    rollbackComplete = false;
+                    try { errors.accept(cleanup); } catch (RuntimeException ignored) { }
+                }
             }
+            nativeInstallRetryable = rollbackComplete;
             throw failure;
         }
     }
@@ -269,6 +277,9 @@ public final class SettingsEntry implements AutoCloseable {
                 || Modifier.isFinal(method.getModifiers())) throw new NoSuchMethodException(name);
         return method;
     }
+    public boolean isNativeReady() { return nativeReady && !closed; }
+    public boolean isBridgeReady() { return !closed && settingsTransport != null; }
+    public boolean canRetryNativeInstall() { return nativeInstallRetryable && !closed; }
     public static boolean isReady() {
         SettingsEntry owner = active;
         return owner != null && !owner.closed && owner.settingsTransport != null;

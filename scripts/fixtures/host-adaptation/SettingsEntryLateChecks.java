@@ -203,6 +203,31 @@ public final class SettingsEntryLateChecks {
             }
         }
     }
+    private static void retryAfterCompleteNativeRollback(Application app, ClassLoader loader) throws Throwable {
+        var full = HostCapabilityManifest.environment(HostProfile.V8078_3180);
+        var errors = new ArrayList<Throwable>();
+        try (var scope = new ResourceScope(7, errors::add, true)) {
+            var owner = SettingsEntry.prepare(app, loader, full, scope, errors::add, ignored -> {});
+            var api = new FakeApi();
+            api.failUnhook = false;
+            api.failAt = 2;
+            try {
+                owner.installNativeItem(api, loader, scope, errors::add);
+                throw new AssertionError("first native generation should fail");
+            } catch (IllegalStateException expected) {
+                check("fixture install failure".equals(expected.getMessage()), "preserve first native failure");
+            }
+            check(owner.isBridgeReady() && owner.canRetryNativeInstall() && !owner.isNativeReady()
+                    && api.callbacks.isEmpty(), "complete rollback keeps direct bridge and permits bounded retry");
+            api.failAt = 0;
+            owner.installNativeItem(api, loader, scope, errors::add);
+            int attempts = api.attempts;
+            owner.installNativeItem(api, loader, scope, errors::add);
+            check(owner.isNativeReady() && api.callbacks.size() == 4 && api.attempts == attempts,
+                    "recovery installs one complete native generation and never duplicates it");
+            check(errors.isEmpty(), "complete rollback has no cleanup errors");
+        }
+    }
     private static void refusalAndRollback(Application app, ClassLoader loader) throws Throwable {
         for (var profile : HostProfile.values()) {
             var full = HostCapabilityManifest.environment(profile);
@@ -365,6 +390,7 @@ public final class SettingsEntryLateChecks {
         currentEntry(app, loader);
         independentPickers(app, loader);
         refusalAndRollback(app, loader);
+        retryAfterCompleteNativeRollback(app, loader);
         System.out.println("PASS " + assertions + " settings-entry checks: 8078/8080, placement and root launch, 20 reopen cycles, capability refusal, 4 installation failures per profile, capacity and rollback, failed unhook retry, concrete super, abstract neutral, constructor-close race; Android/dex/interception doubles");
     }
 }

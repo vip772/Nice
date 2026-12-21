@@ -103,6 +103,7 @@ public final class ContentResolver {
  public static com.nice.mm.core.feature.FeatureEnvironment supplied;
  public static SettingsEntry prepare(android.app.Application app,ClassLoader loader,com.nice.mm.core.feature.FeatureEnvironment environment,com.nice.mm.core.lifecycle.ResourceScope resources,java.util.function.Consumer<Throwable> errors,java.util.function.Consumer<android.os.ResultReceiver> ready){supplied=environment;prepared++;return new SettingsEntry();}
  public void installNativeItem(io.github.libxposed.api.XposedInterface api,ClassLoader loader,com.nice.mm.core.lifecycle.ResourceScope resources,java.util.function.Consumer<Throwable> errors){installed++;}
+ public boolean isNativeReady(){return true;}public boolean isBridgeReady(){return true;}public boolean canRetryNativeInstall(){return true;}
  public void close(){closed++;}
 }''',
  'com/nice/mm/runtime/platform/HostRecoverySignals.java': '''package com.nice.mm.runtime.platform;public class HostRecoverySignals implements AutoCloseable {
@@ -206,7 +207,8 @@ public class HostStatusChecks {
   flush(runtime);flush(runtime);
   check(RuntimeServices.currentChecks>before&&"UNSUPPORTED".equals(status().getString("feature.auto_transfer")));
   check(com.nice.mm.runtime.entry.SettingsEntry.closed>entryClosed);
-  check(((com.nice.mm.core.lifecycle.ResourceScope)field(runtime,"settingsResources")).isClosed());
+  Object retiredEntryScope=field(runtime,"settingsResources");
+  check(retiredEntryScope==null||((com.nice.mm.core.lifecycle.ResourceScope)retiredEntryScope).isClosed());
   runtime.close();check(((com.nice.mm.core.lifecycle.ControlScheduler)field(runtime,"control")).awaitTermination(4,TimeUnit.SECONDS));
   RuntimeServices.current=true;RuntimeServices.environment=RuntimeServices.knownEnvironment();RuntimeFeatures.optionalFixture=false;
  }

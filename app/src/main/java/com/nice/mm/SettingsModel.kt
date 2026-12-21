@@ -144,6 +144,10 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         private set
     var message by mutableStateOf("")
         private set
+    var hostConnectionUnavailable by mutableStateOf(false)
+        private set
+    var hostConnectionRetrying by mutableStateOf(false)
+        private set
     var busy by mutableStateOf(false)
         private set
     var pluginSnapshot by mutableStateOf(Bundle())
@@ -326,8 +330,13 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         releasePluginShare(); pluginDeletePending = null; pluginDeleted = null
     }
     private var host: android.os.ResultReceiver? = null
+    private var hostGeneration = 0L
+    fun isAttachedHost(receiver: android.os.ResultReceiver): Boolean = host === receiver
     fun attachHost(receiver: android.os.ResultReceiver) {
+        hostGeneration++
         cancelPluginRequest()
+        hostConnectionRetrying = false
+        hostConnectionUnavailable = false
         host = receiver
         contactDirectory.attach(ReceiverContactDirectoryTransport(receiver))
         notificationContactDirectory.attach(ReceiverContactDirectoryTransport(receiver, "custom_notification"))
@@ -343,7 +352,34 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         return try { receiver.send(24, data); true } catch (_: RuntimeException) { false }
     }
     fun preparePaymentContacts() { contactDirectory.prepare() }
-    fun detachHost() { cancelPluginRequest(); host = null; clearPaymentContacts(); clearNotificationContacts(); cancelTransferAccounts(); transferAccountChoices = emptyList() }
+    fun detachHost() { hostGeneration++; cancelPluginRequest(); hostConnectionRetrying = false; host = null; clearPaymentContacts(); clearNotificationContacts(); cancelTransferAccounts(); transferAccountChoices = emptyList() }
+    fun connectionRestored() {
+        hostConnectionRetrying = false
+        hostConnectionUnavailable = false
+        message = ""
+    }
+    fun dismissConnectionWarning() { hostConnectionUnavailable = false }
+    fun retryHostConnection() {
+        if (cleared || hostConnectionRetrying) return
+        val receiver = host ?: run { connectionFailed(); return }
+        val generation = hostGeneration
+        hostConnectionRetrying = true
+        val reply = object : android.os.ResultReceiver(main) {
+            override fun onReceiveResult(code: Int, data: Bundle?) {
+                if (cleared || generation != hostGeneration || host !== receiver) return
+                hostConnectionRetrying = false
+                if (code == 0) { connectionRestored(); reload() } else connectionFailed()
+            }
+        }
+        try {
+            receiver.send(0, Bundle().apply {
+                putParcelable("reply", com.nice.mm.runtime.config.ReceiverTransport.remote(reply))
+            })
+        } catch (_: RuntimeException) {
+            hostConnectionRetrying = false
+            connectionFailed()
+        }
+    }
     private val main = Handler(Looper.getMainLooper())
     private var observing = false
     private val storageChanged = Runnable { reload() }
@@ -488,7 +524,11 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun connectionFailed() { message = "宿主连接授权失败，请检查微信安装状态后重新从微信入口打开。" }
+    fun connectionFailed() {
+        hostConnectionRetrying = false
+        hostConnectionUnavailable = true
+        message = "Nice 尚未连上微信配置；设置不会被清除，可重试连接或返回微信后重新打开。"
+    }
     private fun drainReload() {
         if (reloadPending && !operating) { reloadPending = false; reload() }
     }

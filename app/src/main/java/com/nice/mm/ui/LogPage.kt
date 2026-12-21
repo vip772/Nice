@@ -63,6 +63,10 @@ internal fun LogPage(model: SettingsModel, modifier: Modifier) {
                 modifier = Modifier.fillMaxWidth()
             ) { Text("导出日志") }
         }
+        DetailCard("入口状态") {
+            Text("微信设置入口：${model.diagnostics.getString("settingsEntry", "未读取")}",
+                style = MaterialTheme.typography.bodyMedium)
+        }
         if (featureStates.isNotEmpty()) {
             DetailCard("功能运行状态") {
                 featureStates.forEach { line -> Text(line, style = MaterialTheme.typography.bodyMedium) }

@@ -39,6 +39,7 @@ class MainActivity : ComponentActivity() {
     private fun connectHost(source: Intent?) {
         val ready = source?.getParcelableExtra<ResultReceiver>("com.nice.mm.CONNECT") ?: return
         source.removeExtra("com.nice.mm.CONNECT")
+        model.attachHost(ready)
         // Grant only the configuration URI to the supported host; provider still checks calling UID.
         try {
             grantUriPermission("com.tencent.mm", ConfigStore.URI, Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -50,12 +51,12 @@ class MainActivity : ComponentActivity() {
         val reply = object : ResultReceiver(Handler(Looper.getMainLooper())) {
             override fun onReceiveResult(resultCode: Int, resultData: Bundle?) {
                 val current = page.get() ?: return
-                if (!current.isFinishing && !current.isDestroyed && current.session.check()) {
-                    if (resultCode == 0) current.model.reload() else current.model.connectionFailed()
+                if (!current.isFinishing && !current.isDestroyed && current.session.check() && current.model.isAttachedHost(ready)) {
+                    if (resultCode == 0) { current.model.connectionRestored(); current.model.reload() }
+                    else current.model.connectionFailed()
                 }
             }
         }
-        model.attachHost(ready)
         ready.send(0, Bundle().apply { putParcelable("reply", ReceiverTransport.remote(reply)) })
     }
     override fun onNewIntent(intent: Intent) {

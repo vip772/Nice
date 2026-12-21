@@ -1,0 +1,20 @@
+{
+  "baseline": "d5523bb0addfa4a469bfac18bab8c3a57c3fea9c",
+  "branch": "main",
+  "checks": {
+    "check_host_database_startup_configuration": 0,
+    "check_host_runtime_status": 0,
+    "check_config_connection": 0,
+    "check_host_recovery_signals": 0,
+    "check_settings_entry_late": 0,
+    "check_host_session": 0,
+    "check_feature_bindings": 0,
+    "check_project_jdk17": 0,
+    "check_payment_page_sdk": 0,
+    "git_diff_check": 0
+  },
+  "sdk_production_inputs": 1130,
+  "sdk_changed_inputs": [],
+  "android_r8_gradle": "not_run",
+  "device_acceptance": "pending"
+}

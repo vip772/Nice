@@ -19,7 +19,7 @@ public final class RuntimeDiagnostics {
     private static final int MAX_BYTES = 64 * 1024;
     private static final String[] FIELDS = {"framework", "frameworkVersion", "frameworkCode", "api",
             "properties", "hostName", "hostPackage", "hostVersion", "hostCode", "process",
-            "targetSdk", "minSdk", "uid", "source", "abi", "android", "sdk", "startupMillis", "configMillis", "featureMillis"};
+            "targetSdk", "minSdk", "uid", "source", "abi", "android", "sdk", "startupMillis", "configMillis", "featureMillis", "settingsEntry"};
     private static final java.util.List<String> FEATURE_FIELDS = com.nice.mm.core.feature.FeatureDefinitions.all().stream()
             .map(definition -> "feature." + definition.id()).toList();
     private static final java.util.Set<String> FEATURE_STATES = java.util.Set.of(

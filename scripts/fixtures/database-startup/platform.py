@@ -137,6 +137,7 @@ public class Context {
  }
  private final android.app.Application app;private SettingsEntry(android.app.Application app){this.app=app;}
  public void installNativeItem(io.github.libxposed.api.XposedInterface api,ClassLoader loader,com.nice.mm.core.lifecycle.ResourceScope resources,java.util.function.Consumer<Throwable> errors){app.settingsInstalls++;}
+ public boolean isNativeReady(){return app.settingsInstalls>0;}public boolean isBridgeReady(){return app.reconnect!=null;}public boolean canRetryNativeInstall(){return true;}
  public void close(){app.reconnect=null;}
 }''',
 'android/content/ContentResolver.java':'''package android.content;

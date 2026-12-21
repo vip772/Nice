@@ -28,6 +28,8 @@ public final class HostRuntime implements AutoCloseable {
     private final AtomicBoolean started = new AtomicBoolean();
     private final AtomicBoolean cleanupClaimed = new AtomicBoolean();
     private final AtomicBoolean grantInFlight = new AtomicBoolean();
+    private final Object grantCompletionLock = new Object();
+    private android.os.ResultReceiver pendingGrantCompletion;
     private final AtomicBoolean hostCheckPending = new AtomicBoolean();
     private final com.nice.mm.core.lifecycle.ErrorBudget errorBudget =
             new com.nice.mm.core.lifecycle.ErrorBudget(TimeUnit.SECONDS.toNanos(5));
@@ -39,7 +41,8 @@ public final class HostRuntime implements AutoCloseable {
     private volatile boolean awaitingInitialConfiguration;
     private SettingsEntry settingsEntry;
     private ResourceScope settingsResources;
-    private boolean settingsEntryAttempted;
+    private AutoCloseable settingsScopeLease;
+    private boolean settingsEntryRetired;
     private boolean loadedReported;
     private volatile boolean reportPending = true;
     private android.content.pm.PackageInfo hostInfo;
@@ -52,6 +55,7 @@ public final class HostRuntime implements AutoCloseable {
     private long reportSequence;
     private java.util.Map<String, String> reportedStates = java.util.Map.of();
     private String reportedHealth = "";
+    private String reportedSettingsEntry = "";
     private final ContentObserver observer = new ContentObserver(null) {
         @Override public void onChange(boolean selfChange) { requestRefresh(); }
     };
@@ -72,8 +76,10 @@ public final class HostRuntime implements AutoCloseable {
     /** Runtime-owned recovery survives a failed feature generation and has no idle wakeups. */
     private void installRecoverySignals() throws Exception {
         recoverySignals = resources.acquire(() -> com.nice.mm.runtime.platform.HostRecoverySignals.open(
-                context, () -> !closed.get() && (configurationUnavailable || features.needsRecovery() || reportPending),
-                () -> !closed.get() && (awaitingInitialConfiguration || features.waitingForHost()),
+                context, () -> !closed.get() && (configurationUnavailable || features.needsRecovery()
+                        || settingsEntryPending() || reportPending),
+                () -> !closed.get() && (awaitingInitialConfiguration || features.waitingForHost()
+                        || settingsEntryPending()),
                 this::requestRefresh, this::requestHostCheck));
     }
     private void requestHostCheck() {
@@ -94,11 +100,12 @@ public final class HostRuntime implements AutoCloseable {
         }
     }
     private void retireSettingsEntry() {
-        settingsEntryAttempted = true;
+        settingsEntryRetired = true;
         try {
             if (settingsEntry != null) settingsEntry.close(); // Disable transports before unhooking.
         } finally {
             if (settingsResources != null) settingsResources.close();
+            releaseSettingsScopeLease();
         }
     }
     public void start() {
@@ -116,7 +123,8 @@ public final class HostRuntime implements AutoCloseable {
                 services.initializeHost(context);
                 version = services.hostVersion();
                 RuntimeFeatures.register(features, context);
-                prepareSettingsEntry();
+                // Prepare and install the native root before any optional config URI grant.
+                installSettingsEntry();
                 // Business hooks must not wait for the optional settings proxy (especially
                 // after an APK update). A cold provider can become visible after first resume.
                 awaitingInitialConfiguration = true;
@@ -124,71 +132,133 @@ public final class HostRuntime implements AutoCloseable {
             } catch (Exception failure) { reportError("runtime.start", failure); close(); }
         }); } catch (RejectedExecutionException ignored) { close(); }
     }
-    private void connectConfiguration() {
-        if (closed.get()) return;
+    private void connectConfiguration() { connectConfiguration(null); }
+    private void connectConfiguration(android.os.ResultReceiver completion) {
+        if (closed.get()) { sendCompletion(completion, 1); return; }
         boolean granted = false;
         try { granted = ConfigConnectionReceiver.hasReadGrant(context); }
         catch (RuntimeException unavailable) { reportError("config.grant_check", unavailable); }
         if (granted) {
             // An unavailable snapshot with an existing grant is a read failure, not a reason
             // to send another broadcast and read the provider twice on each retry.
-            refresh();
+            boolean connected = refresh();
             installSettingsEntry();
+            sendCompletion(completion, connected && !configurationUnavailable ? 0 : 1);
             return;
         }
         recoverySignals.dependenciesChanged();
-        if (!grantInFlight.compareAndSet(false, true)) return;
+        if (!grantInFlight.compareAndSet(false, true)) {
+            queuePendingGrantCompletion(completion);
+            return;
+        }
         ConfigConnectionReceiver.requestReadGrant(context, result -> {
-            if (closed.get()) return;
             try { control.submit(null, () -> {
                 grantInFlight.set(false);
-                if (closed.get()) return;
-                if (configurationUnavailable) {
-                    if (result == 0) refresh();
-                    else reportError("config.grant", new IllegalStateException());
+                if (closed.get()) {
+                    sendCompletion(completion, 1);
+                    sendCompletion(takePendingGrantCompletion(), 1);
+                    return;
                 }
+                boolean connected = !configurationUnavailable;
+                if (result == 0 && configurationUnavailable) connected = refresh();
+                else if (result != 0 && configurationUnavailable) reportError("config.grant", new IllegalStateException());
                 installSettingsEntry();
+                int connectionResult = connected && !configurationUnavailable ? 0 : 1;
+                android.os.ResultReceiver waiting = takePendingGrantCompletion();
+                sendCompletion(completion, connectionResult);
+                if (waiting != completion) sendCompletion(waiting, connectionResult);
             }); } catch (RejectedExecutionException ignored) {
                 grantInFlight.set(false);
+                sendCompletion(completion, 1);
+                sendCompletion(takePendingGrantCompletion(), 1);
             }
         });
     }
+    private void queuePendingGrantCompletion(android.os.ResultReceiver completion) {
+        if (completion == null) return;
+        boolean reject;
+        synchronized (grantCompletionLock) {
+            reject = closed.get() || pendingGrantCompletion != null;
+            if (!reject) pendingGrantCompletion = completion;
+        }
+        if (reject) sendCompletion(completion, 1);
+    }
+    private android.os.ResultReceiver takePendingGrantCompletion() {
+        synchronized (grantCompletionLock) {
+            android.os.ResultReceiver completion = pendingGrantCompletion;
+            pendingGrantCompletion = null;
+            return completion;
+        }
+    }
+    private static void sendCompletion(android.os.ResultReceiver completion, int result) {
+        if (completion == null) return;
+        try { completion.send(result, null); }
+        catch (RuntimeException ignored) { /* A dead Nice Activity must not break host recovery. */ }
+    }
     private void prepareSettingsEntry() {
+        if (closed.get() || settingsEntryRetired || settingsEntry != null && settingsEntry.isNativeReady()) return;
         var environment = services.hostEnvironment();
         if (!environment.supports(com.nice.mm.core.host.HostCapability.SETTINGS_ENTRY)) return;
+        if (settingsResources != null) {
+            // Keep a usable bridge and its successfully rolled-back scope for a native retry.
+            if (settingsEntry != null && settingsEntry.isBridgeReady() && settingsEntry.canRetryNativeInstall()) return;
+            settingsResources.close();
+            if (settingsResources.size() != 0) return; // Failed child cleanup remains charged.
+            releaseSettingsScopeLease();
+            if (settingsScopeLease != null) return;
+            settingsEntry = null;
+        }
+        ResourceScope entryScope = new ResourceScope(7, error -> enqueueError("settings.cleanup", error), true);
         try {
-            ResourceScope entryScope = new ResourceScope(7, error -> enqueueError("settings.cleanup", error), true);
-            settingsResources = entryScope;
-            resources.acquire(() -> new com.nice.mm.core.lifecycle.DeferredCleanup() {
+            AutoCloseable lease = resources.lease(() -> new com.nice.mm.core.lifecycle.DeferredCleanup() {
                 @Override public void close() { entryScope.close(); }
                 @Override public boolean cleanupComplete() { return entryScope.isClosed() && entryScope.size() == 0; }
             });
+            settingsResources = entryScope;
+            settingsScopeLease = lease;
             settingsEntry = SettingsEntry.prepare(context, context.getClassLoader(), environment, entryScope,
                     error -> enqueueError("settings.entry", error), this::connectFromSettings);
         } catch (Exception | LinkageError failure) {
-            if (settingsResources != null) settingsResources.close();
-            reportError("settings.entry", failure);
+            settingsResources = entryScope;
+            entryScope.close();
+            if (entryScope.size() == 0) releaseSettingsScopeLease();
+            reportError("settings.entry.prepare", failure);
         }
     }
-    private void installSettingsEntry() {
-        if (closed.get() || settingsEntryAttempted) return;
-        if (!services.hostCurrent()) { retireSettingsEntry(); return; }
-        settingsEntryAttempted = true;
-        try {
-            if (settingsEntry != null) settingsEntry.installNativeItem(api, context.getClassLoader(), settingsResources,
-                    error -> enqueueError("settings.entry", error));
-            else if (!services.hostEnvironment().profile().recognized())
-                reportError("settings.unsupported_build", new IllegalStateException());
-        } catch (Exception | LinkageError failure) { reportError("settings.entry", failure); }
+    private void releaseSettingsScopeLease() {
+        AutoCloseable lease = settingsScopeLease;
+        if (lease == null || settingsResources == null || settingsResources.size() != 0) return;
+        try { lease.close(); }
+        catch (Exception | LinkageError failure) { reportError("settings.cleanup", failure); }
+        if (lease instanceof com.nice.mm.core.lifecycle.DeferredCleanup deferred && deferred.cleanupComplete()) {
+            settingsScopeLease = null;
+            settingsResources = null;
+        }
     }
-    private void requestRefresh() {
-        if (closed.get()) return;
-        try { control.submit("refresh", () -> {
-            if (configurationUnavailable) connectConfiguration();
-            else refresh();
-        }); }
-        catch (RejectedExecutionException rejected) {
-            if (!closed.get()) close();
+    private boolean settingsEntryPending() {
+        if (closed.get() || settingsEntryRetired) return false;
+        if (!services.hostEnvironment().supports(com.nice.mm.core.host.HostCapability.SETTINGS_ENTRY)) return false;
+        return settingsEntry == null || !settingsEntry.isNativeReady();
+    }
+    private String settingsEntryState() {
+        if (closed.get() || settingsEntryRetired) return "retired";
+        if (!services.hostEnvironment().supports(com.nice.mm.core.host.HostCapability.SETTINGS_ENTRY)) return "unsupported";
+        if (settingsEntry != null && settingsEntry.isNativeReady()) return "ready";
+        return settingsEntry == null ? "waiting" : "failed";
+    }
+    private void installSettingsEntry() {
+        if (closed.get() || settingsEntryRetired || !settingsEntryPending()) return;
+        if (!services.hostCurrent()) { retireSettingsEntry(); return; }
+        try {
+            prepareSettingsEntry();
+            if (settingsEntry == null || settingsResources == null) return;
+            settingsEntry.installNativeItem(api, context.getClassLoader(), settingsResources,
+                    error -> enqueueError("settings.entry", error));
+            if (settingsEntry.isNativeReady()) publishStatus();
+        } catch (Exception | LinkageError failure) {
+            reportError("settings.entry.install", failure);
+        } finally {
+            if (recoverySignals != null) recoverySignals.dependenciesChanged();
         }
     }
     private void connectFromSettings(android.os.ResultReceiver reply) {
@@ -198,9 +268,29 @@ public final class HostRuntime implements AutoCloseable {
             return;
         }
         try {
-            control.submit(null, () -> reply.send(!closed.get() && refresh() ? 0 : 1, null));
+            control.submit(null, () -> {
+                if (closed.get()) { sendCompletion(reply, 1); return; }
+                if (configurationUnavailable) connectConfiguration(reply);
+                else {
+                    boolean connected = refresh();
+                    installSettingsEntry();
+                    sendCompletion(reply, connected && !configurationUnavailable ? 0 : 1);
+                }
+            });
+        } catch (RejectedExecutionException rejected) { sendCompletion(reply, 1); }
+    }
+    private void requestRefresh() {
+        if (closed.get()) return;
+        try {
+            control.submit("refresh", () -> {
+                if (configurationUnavailable) connectConfiguration();
+                else {
+                    refresh();
+                    installSettingsEntry();
+                }
+            });
         } catch (RejectedExecutionException rejected) {
-            reply.send(1, null);
+            if (!closed.get()) close();
         }
     }
     private boolean refresh() {
@@ -299,16 +389,20 @@ public final class HostRuntime implements AutoCloseable {
         var states = new java.util.TreeMap<String, String>();
         features.featureStatuses().forEach((id, featureStatus) -> states.put(id, featureStatus.runtimeState()));
         String health = currentHealth(states);
+        String entry = settingsEntryState();
         boolean initialLoad = !loadedReported && !configurationUnavailable;
-        if (!initialLoad && !reportPending && health.equals(reportedHealth) && states.equals(reportedStates)) return;
+        if (!initialLoad && !reportPending && health.equals(reportedHealth) && states.equals(reportedStates)
+                && entry.equals(reportedSettingsEntry)) return;
         try {
             Bundle status = initialLoad && hostInfo != null ? loadStatus(hostInfo) : new Bundle();
             status.putString("event", initialLoad ? "loaded" : "state");
             putHealth(status, states, health);
+            status.putString("settingsEntry", entry);
             if (send(status)) {
                 loadedReported |= initialLoad;
                 reportedStates = states;
                 reportedHealth = health;
+                reportedSettingsEntry = entry;
                 reportPending = false;
             }
         } catch (RuntimeException failure) {
@@ -375,9 +469,11 @@ public final class HostRuntime implements AutoCloseable {
         features.featureStatuses().forEach((id, featureStatus) -> states.put(id, featureStatus.runtimeState()));
         String health = currentHealth(states);
         putHealth(status, states, health);
+        status.putString("settingsEntry", settingsEntryState());
         if (send(status)) {
             reportedStates = states;
             reportedHealth = health;
+            reportedSettingsEntry = settingsEntryState();
             if (loadedReported) reportPending = false;
         }
     }
@@ -403,6 +499,7 @@ public final class HostRuntime implements AutoCloseable {
     }
     @Override public void close() {
         if (!closed.compareAndSet(false, true)) return;
+        sendCompletion(takePendingGrantCompletion(), 1);
         com.nice.mm.runtime.host.monet.MonetUiTheme.clear();
         control.close();
     }

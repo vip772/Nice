@@ -49,6 +49,7 @@ public final class ConfigurationStartupChecks {
             check(loaded.size() == 1 && Integer.toString(app.uid).equals(loaded.get(0).getString("uid")),
                     "initial load report keeps the current profile's UID");
             check(app.settingsInstalls == 1 && Handler.pending() == 0, "entry installed once, no idle timer");
+            check("ready".equals(state.getString("settingsEntry")), "entry readiness is reported independently of feature state");
         }
         @Override public void close() throws Exception {
             if (closed) return;
@@ -105,8 +106,20 @@ public final class ConfigurationStartupChecks {
             c.app.deferGrant = true;
             c.start(); c.resume(); c.tick(250);
             check(c.app.broadcasts == 1 && c.app.pendingGrant != null, "outstanding ordered grant is not duplicated");
+            var reply = new java.util.concurrent.atomic.AtomicInteger(-1);
+            var replies = new java.util.concurrent.atomic.AtomicInteger();
+            Looper.onMain(() -> c.app.reconnect.accept(new android.os.ResultReceiver(null) {
+                @Override protected void onReceiveResult(int code, android.os.Bundle data) {
+                    reply.set(code); replies.incrementAndGet();
+                }
+            }));
+            c.flush();
+            check(reply.get() == -1, "a concurrent settings retry waits for its in-flight grant result");
             c.resolver.granted = true; // Android grant becomes visible before the result reaches the host.
-            c.tick(500); c.loaded();
+            c.app.pendingGrant.run(); c.flush();
+            c.loaded();
+            check(reply.get() == 0 && replies.get() == 1,
+                    "coalesced settings retry completes successfully exactly once after the grant");
             int snapshots = c.resolver.snapshots;
             c.app.pendingGrant.run(); c.flush();
             check(c.resolver.snapshots == snapshots && c.app.settingsInstalls == 1,
@@ -114,12 +127,31 @@ public final class ConfigurationStartupChecks {
         }
         try (var c = new Case(10123)) {
             c.app.deferGrant = true;
+            c.start(); c.resume(); c.tick(250);
+            var reply = new java.util.concurrent.atomic.AtomicInteger(-1);
+            var replies = new java.util.concurrent.atomic.AtomicInteger();
+            Looper.onMain(() -> c.app.reconnect.accept(new android.os.ResultReceiver(null) {
+                @Override protected void onReceiveResult(int code, android.os.Bundle data) {
+                    reply.set(code); replies.incrementAndGet();
+                }
+            }));
+            c.flush();
+            c.close();
+            check(reply.get() == 1 && replies.get() == 1,
+                    "close fails a waiting settings callback exactly once without waiting for the broadcast");
+            c.app.pendingGrant.run();
+            check(reply.get() == 1 && replies.get() == 1,
+                    "late grant callbacks cannot complete a retired settings session twice");
+        }
+        try (var c = new Case(10123)) {
+            c.app.deferGrant = true;
             c.start();
             var granted = c.app.pendingGrant;
             var retry = Handler.captured();
             c.close(); granted.run(); Looper.onMain(retry); Handler.advance(100_000);
-            check(c.app.settingsInstalls == 0 && c.resolver.snapshots == 0 && Handler.pending() == 0,
-                    "late grant and retry after close cannot reopen runtime");
+            check(c.app.settingsInstalls == 1 && c.resolver.snapshots == 0 && Handler.pending() == 0
+                            && c.app.reconnect == null,
+                    "native entry is available before grant, and late grant after close cannot reopen runtime");
         }
     }
 
