@@ -91,15 +91,23 @@ public final class ContentResolver {
   throw new AssertionError(method);
  }
 }''',
+ 'com/nice/mm/runtime/BuildConfig.java': 'package com.nice.mm.runtime;public class BuildConfig {public static boolean NICE_ENTRY_DIAGNOSTICS;}',
  'io/github/libxposed/api/XposedInterface.java': '''package io.github.libxposed.api;public class XposedInterface {
  public String getFrameworkName(){return "fixture";}public String getFrameworkVersion(){return "test";}public long getFrameworkVersionCode(){return 1;}
- public int getApiVersion(){return 102;}public long getFrameworkProperties(){return 0;}public void log(int level,String tag,String text){}
+ public int getApiVersion(){return 102;}public long getFrameworkProperties(){return 0;}
+ public final java.util.List<String> observed=new java.util.concurrent.CopyOnWriteArrayList<>();
+ public boolean throwOnLog;
+ public void log(int level,String tag,String text){
+  if(throwOnLog)throw new IllegalStateException("logger unavailable");
+  if(text.startsWith("NiceEntryDiag "))observed.add(text);
+ }
 }''',
  'com/nice/mm/runtime/config/ConfigStore.java': 'package com.nice.mm.runtime.config;public class ConfigStore {public static final Object URI=new Object();public static final com.nice.mm.core.config.ConfigSchema SCHEMA=com.nice.mm.core.config.ConfigSchema.standard();}',
  'com/nice/mm/runtime/config/ConfigConnectionReceiver.java': 'package com.nice.mm.runtime.config;public class ConfigConnectionReceiver {public static final String REPLY="reply";public static boolean hasReadGrant(android.content.Context context){return false;}public static void requestReadGrant(android.content.Context context,java.util.function.IntConsumer onComplete){onComplete.accept(0);}}',
  'com/nice/mm/runtime/config/ReceiverTransport.java': 'package com.nice.mm.runtime.config;public class ReceiverTransport {public static android.os.ResultReceiver remote(android.os.ResultReceiver receiver){return receiver;}}',
  'com/nice/mm/runtime/entry/SettingsEntry.java': '''package com.nice.mm.runtime.entry;public class SettingsEntry {
  public static int prepared,installed,closed;
+ public static boolean isReady(){return installed>closed;}
  public static com.nice.mm.core.feature.FeatureEnvironment supplied;
  public static SettingsEntry prepare(android.app.Application app,ClassLoader loader,com.nice.mm.core.feature.FeatureEnvironment environment,com.nice.mm.core.lifecycle.ResourceScope resources,java.util.function.Consumer<Throwable> errors,java.util.function.Consumer<android.os.ResultReceiver> ready){supplied=environment;prepared++;return new SettingsEntry();}
  public void installNativeItem(io.github.libxposed.api.XposedInterface api,ClassLoader loader,com.nice.mm.core.lifecycle.ResourceScope resources,java.util.function.Consumer<Throwable> errors){installed++;}
@@ -118,9 +126,9 @@ public class RuntimeServices implements com.nice.mm.core.feature.FeatureResource
  public static com.nice.mm.core.feature.FeatureEnvironment knownEnvironment(){return new com.nice.mm.core.feature.FeatureEnvironment(com.nice.mm.core.host.HostProfile.V8078_3180,java.util.EnumSet.allOf(com.nice.mm.core.host.HostCapability.class));}
  public com.nice.mm.core.feature.FeatureEnvironment hostEnvironment(){return environment;}
  public long hostVersion(){return 3180;}
- public boolean hostCurrent(){currentChecks++;if(!current)environment=new com.nice.mm.core.feature.FeatureEnvironment(com.nice.mm.core.host.HostProfile.UNKNOWN,java.util.Set.of());return current;}
+ public boolean hostCurrent(java.util.function.Consumer<String> diagnostic){currentChecks++;if(!current)environment=new com.nice.mm.core.feature.FeatureEnvironment(com.nice.mm.core.host.HostProfile.UNKNOWN,java.util.Set.of());return current;}
  public RuntimeServices(io.github.libxposed.api.XposedInterface api,java.util.function.Consumer<Throwable> errors){}
- public void initializeHost(android.app.Application app){}public void setRecovery(Runnable action){}
+ public void initializeHost(android.app.Application app,java.util.function.Consumer<String> diagnostic){}public void setRecovery(Runnable action){}
  public com.nice.mm.core.lifecycle.TaskOwner tasks(String id,java.util.function.Consumer<Throwable> errors){throw new AssertionError("No business tasks in status fixture");}
  public <K,V> com.nice.mm.core.lifecycle.BudgetCache<K,V> cache(String id){throw new AssertionError();}
  public AutoCloseable own(String id,AutoCloseable resource){return resource;}
@@ -211,6 +219,42 @@ public class HostStatusChecks {
   check(retiredEntryScope==null||((com.nice.mm.core.lifecycle.ResourceScope)retiredEntryScope).isClosed());
   runtime.close();check(((com.nice.mm.core.lifecycle.ControlScheduler)field(runtime,"control")).awaitTermination(4,TimeUnit.SECONDS));
   RuntimeServices.current=true;RuntimeServices.environment=RuntimeServices.knownEnvironment();RuntimeFeatures.optionalFixture=false;
+ }
+ static void checkEntryDiagnostics()throws Exception {
+  for(int mode=0;mode<3;mode++){
+   BuildConfig.NICE_ENTRY_DIAGNOSTICS=mode!=0;
+   var api=new io.github.libxposed.api.XposedInterface();api.throwOnLog=mode==2;
+   var app=new android.app.Application();var resolver=new android.content.ContentResolver();app.resolver=resolver;
+   resolver.configuration=new HashMap<String,Object>(ConfigSchema.standard().defaults());
+   resolver.configFail=true;resolver.reportFail=true;
+   RuntimeServices.environment=RuntimeServices.knownEnvironment();RuntimeServices.current=true;
+   var runtime=new HostRuntime(app,api);
+   try {
+    runtime.start();flush(runtime);flush(runtime);flush(runtime);
+    check((boolean)field(runtime,"configurationUnavailable"));
+    if(mode==1)check(api.observed.stream().anyMatch(x->x.contains("event=SNAPSHOT_FAILED ")));
+    resolver.configFail=false;resolver.reportFail=false;refresh(runtime);
+    check(!(boolean)field(runtime,"configurationUnavailable"));
+    resolver.configFail=true;refresh(runtime);resolver.configFail=false;refresh(runtime);
+    for(int i=0;i<20;i++)refresh(runtime);
+    RuntimeServices.current=false;HostRecoverySignals.hostCheck.run();flush(runtime);
+    check((boolean)field(runtime,"settingsEntryRetired"));
+    check("UNSUPPORTED".equals(((FeatureRegistry)field(runtime,"features")).featureStatuses().get(QuickSettingsSettings.ID).runtimeState()));
+    if(mode==1){
+     for(String event:List.of("START","SETTINGS_READY","GRANT_OK","SNAPSHOT_FAILED","REPORT_FAILED","SNAPSHOT_OK","CONFIG_READY","CONFIG_RECOVERED","REPORT_OK","REPORT_RECOVERED","QUICK_ENABLED","RETIRED","QUICK_UNSUPPORTED"))
+      if(api.observed.stream().filter(x->x.contains(" event="+event+" ")).count()!=1) throw new AssertionError(event+" "+api.observed);
+     check(api.observed.stream().anyMatch(x->x.contains("site=resume")));
+     check(api.observed.stream().anyMatch(x->x.contains("missing_entry=true missing_menu=true")));
+     check(api.observed.size()<=HostEntryProbe.Event.values().length);
+     check(api.observed.stream().allMatch(x->x.contains("start_ns=")&&x.contains("at_ns=")&&x.length()<=1024&&!x.contains("fixture config")));
+    }else check(api.observed.isEmpty());
+   } finally {
+    runtime.close();check(((com.nice.mm.core.lifecycle.ControlScheduler)field(runtime,"control")).awaitTermination(4,TimeUnit.SECONDS));
+    RuntimeServices.current=true;RuntimeServices.environment=RuntimeServices.knownEnvironment();
+    BuildConfig.NICE_ENTRY_DIAGNOSTICS=false;
+   }
+  }
+  System.out.println("PASS entry diagnostic: opt-out, provider failure and recovery, retired + quick unsupported, bounded output, broken logger");
  }
  static void checkSettingsEntry()throws Exception {
   for(var profile:HostProfile.values()) {
@@ -366,6 +410,7 @@ public class HostStatusChecks {
   runtime2.close();check(((com.nice.mm.core.lifecycle.ControlScheduler)field(runtime2,"control")).awaitTermination(4,TimeUnit.SECONDS));
   capabilityStatusChecks(config);
   checkSettingsEntry();
+  checkEntryDiagnostics();
   System.out.println("PASS production HostRuntime + real control/registry + RuntimeDiagnostics: UNKNOWN build, required capability isolation/recovery, optional PARTIAL (custom fixture), invalidated identity, install_failed truth, startup failure, event recovery, delayed error after recovery, unchanged-state suppression, config loss/reconnect, reset isolation, close, report failure/retry, persisted current error, out-of-order/session rejection; explicit platform/API/services/installers doubles, not device acceptance");
  }
 }'''
@@ -374,6 +419,7 @@ with tempfile.TemporaryDirectory(prefix='nice-host-status-') as temporary:
     work = Path(temporary)
     sources = list((root / 'core/src/main/java').rglob('*.java'))
     sources += [root / 'runtime/src/main/java/com/nice/mm/runtime/HostRuntime.java',
+                root / 'runtime/src/main/java/com/nice/mm/runtime/HostEntryProbe.java',
                 root / 'runtime/src/main/java/com/nice/mm/runtime/host/versions/HostCapabilityManifest.java',
                 root / 'runtime/src/main/java/com/nice/mm/runtime/config/RuntimeDiagnostics.java']
     for name, text in fixtures.items():

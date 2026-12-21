@@ -24,19 +24,27 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
                 identity == null || hostInvalidated ? com.nice.mm.core.host.HostProfile.UNKNOWN : identity.profile());
     }
     /** Called only on the event-driven control worker, never from native/UI callbacks. */
-    public boolean hostCurrent() {
-        if (hostInvalidated || hostIdentity == null || hostApplication == null) return false;
+    public boolean hostCurrent() { return hostCurrent(null); }
+    boolean hostCurrent(Consumer<String> diagnostic) {
+        if (hostInvalidated || hostIdentity == null || hostApplication == null) {
+            if (diagnostic != null) diagnostic.accept("phase=recheck reject=" + (hostInvalidated
+                    ? "already_invalidated" : hostIdentity == null ? "identity_absent" : "application_absent"));
+            return false;
+        }
         try {
-            com.nice.mm.runtime.host.HostEnvironment.requireCurrent(hostApplication, hostIdentity);
+            com.nice.mm.runtime.host.HostEnvironment.requireCurrent(hostApplication, hostIdentity, diagnostic);
             return true;
         } catch (IllegalStateException changed) { hostInvalidated = true; return false; }
     }
     public long hostVersion() { return hostIdentity == null ? 0L : hostIdentity.version(); }
-    public synchronized void initializeHost(android.app.Application application) throws Exception {
+    public void initializeHost(android.app.Application application) throws Exception {
+        initializeHost(application, null);
+    }
+    synchronized void initializeHost(android.app.Application application, Consumer<String> diagnostic) throws Exception {
         java.util.Objects.requireNonNull(application);
         if (hostInitializationAttempted) throw new IllegalStateException("Host identity initialization is one-shot");
         hostInitializationAttempted = true;
-        var identity = com.nice.mm.runtime.host.HostEnvironment.capture(application);
+        var identity = com.nice.mm.runtime.host.HostEnvironment.capture(application, diagnostic);
         try {
             capabilities.register(com.nice.mm.runtime.host.HostDomains.DIRECTORY,
                     () -> {

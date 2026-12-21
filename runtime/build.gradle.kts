@@ -10,10 +10,16 @@ val extractXposedApi by tasks.registering(Sync::class) {
     include("classes.jar")
     into(layout.buildDirectory.dir("api102"))
 }
+// Build-time opt-in works before either settings entry or the config provider is available.
+val entryDiagnostics = providers.gradleProperty("niceEntryDiagnostics").orNull == "true"
 android {
     namespace = "com.nice.mm.runtime"
     compileSdk = 36
-    defaultConfig { minSdk = 27 }
+    buildFeatures { buildConfig = true }
+    defaultConfig {
+        minSdk = 27
+        buildConfigField("boolean", "NICE_ENTRY_DIAGNOSTICS", entryDiagnostics.toString())
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

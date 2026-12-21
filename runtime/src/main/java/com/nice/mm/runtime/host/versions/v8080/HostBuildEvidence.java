@@ -16,18 +16,27 @@ public final class HostBuildEvidence {
     };
 
     public static HostProfile select(HostBuildInfo build) {
-        if (!build.loaderSourcesVerified() || !"com.tencent.mm".equals(build.packageName())
-                || build.versionCode() != 3220 || !"8.0.80".equals(build.versionName())
-                || build.sources().size() != 1) return HostProfile.UNKNOWN;
+        if (!build.loaderSourcesVerified() || inventoryMismatch(build) != null) return HostProfile.UNKNOWN;
+        return HostProfile.V8080_3220;
+    }
+
+    /** Also used by the entry diagnostic to distinguish an unreadable build from a rejected loader. */
+    public static String inventoryMismatch(HostBuildInfo build) {
+        if (!"com.tencent.mm".equals(build.packageName())) return "package";
+        if (build.versionCode() != 3220) return "version_code";
+        if (!"8.0.80".equals(build.versionName())) return "version_name";
+        if (build.sources().size() != 1) return "source_count";
         var base = build.sources().get(0);
-        if (base.source().size() != 286320088L || base.archiveEntries() != 15664
-                || base.dexEntries().size() != DEX.length) return HostProfile.UNKNOWN;
+        if (base.source().size() != 286320088L) return "apk_size";
+        if (base.archiveEntries() != 15664) return "zip_count";
+        if (base.dexEntries().size() != DEX.length) return "dex_count";
         for (int i = 0; i < DEX.length; i++) {
             var entry = base.dexEntries().get(i);
             String name = i == 0 ? "classes.dex" : "classes" + (i + 1) + ".dex";
-            if (!name.equals(entry.name()) || entry.size() != DEX[i][0] || entry.crc() != DEX[i][1])
-                return HostProfile.UNKNOWN;
+            if (!name.equals(entry.name())) return "dex_name_" + (i + 1);
+            if (entry.size() != DEX[i][0]) return "dex_size_" + (i + 1);
+            if (entry.crc() != DEX[i][1]) return "dex_crc_" + (i + 1);
         }
-        return HostProfile.V8080_3220;
+        return null;
     }
 }

@@ -11,6 +11,7 @@ import com.nice.mm.core.lifecycle.ControlScheduler;
 import com.nice.mm.runtime.config.ConfigConnectionReceiver;
 import com.nice.mm.runtime.config.ConfigStore;
 import com.nice.mm.runtime.entry.SettingsEntry;
+import com.nice.mm.runtime.HostEntryProbe.Event;
 import io.github.libxposed.api.XposedInterface;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -52,6 +53,7 @@ public final class HostRuntime implements AutoCloseable {
     private final String reportSession = java.util.UUID.randomUUID().toString();
     private final long reportStartedAt = System.currentTimeMillis();
     private final long reportStartedElapsed = android.os.SystemClock.elapsedRealtimeNanos();
+    private final HostEntryProbe probe;
     private long reportSequence;
     private java.util.Map<String, String> reportedStates = java.util.Map.of();
     private String reportedHealth = "";
@@ -63,6 +65,7 @@ public final class HostRuntime implements AutoCloseable {
     public HostRuntime(Application context, XposedInterface api) {
         this.context = java.util.Objects.requireNonNull(context);
         this.api = api;
+        probe = new HostEntryProbe(reportStartedElapsed, BuildConfig.NICE_ENTRY_DIAGNOSTICS ? this::logDiagnostic : null);
         control = new ControlScheduler(8, this::cleanup,
                 error -> reportError("control.operation", error));
         // Services + recovery + settings owner/directory/pinned picker + four entry hooks.
@@ -89,8 +92,8 @@ public final class HostRuntime implements AutoCloseable {
             control.submit(null, () -> {
                 hostCheckPending.set(false);
                 if (closed.get()) return;
-                if (!services.hostCurrent()) {
-                    retireSettingsEntry();
+                if (!services.hostCurrent(probe.identity)) {
+                    retireSettingsEntry("resume");
                     refresh();
                 }
             });
@@ -99,7 +102,8 @@ public final class HostRuntime implements AutoCloseable {
             if (!closed.get()) close();
         }
     }
-    private void retireSettingsEntry() {
+    private void retireSettingsEntry(String site) {
+        if (!settingsEntryRetired) probe.once(Event.RETIRED, "host_current=false site=" + site);
         settingsEntryRetired = true;
         try {
             if (settingsEntry != null) settingsEntry.close(); // Disable transports before unhooking.
@@ -114,13 +118,17 @@ public final class HostRuntime implements AutoCloseable {
         // lifecycle source before dispatching bootstrap work so the first resumed
         // Activity cannot be missed while the control worker initializes config.
         try { installRecoverySignals(); }
-        catch (Exception failure) { reportError("runtime.start", failure); close(); return; }
+        catch (Exception failure) {
+            probe.failure(Event.SIGNALS_FAILED, failure);
+            reportError("runtime.start", failure); close(); return;
+        }
         try { control.submit(null, () -> {
             if (closed.get()) return;
             try {
+                probe.once(Event.START, "process=main");
                 android.content.pm.PackageInfo info = context.getPackageManager().getPackageInfo("com.tencent.mm", 0);
                 hostInfo = info;
-                services.initializeHost(context);
+                services.initializeHost(context, probe.identity);
                 version = services.hostVersion();
                 RuntimeFeatures.register(features, context);
                 // Prepare and install the native root before any optional config URI grant.
@@ -129,7 +137,10 @@ public final class HostRuntime implements AutoCloseable {
                 // after an APK update). A cold provider can become visible after first resume.
                 awaitingInitialConfiguration = true;
                 connectConfiguration();
-            } catch (Exception failure) { reportError("runtime.start", failure); close(); }
+            } catch (Exception failure) {
+                probe.failure(Event.START_FAILED, failure);
+                reportError("runtime.start", failure); close();
+            }
         }); } catch (RejectedExecutionException ignored) { close(); }
     }
     private void connectConfiguration() { connectConfiguration(null); }
@@ -137,8 +148,12 @@ public final class HostRuntime implements AutoCloseable {
         if (closed.get()) { sendCompletion(completion, 1); return; }
         boolean granted = false;
         try { granted = ConfigConnectionReceiver.hasReadGrant(context); }
-        catch (RuntimeException unavailable) { reportError("config.grant_check", unavailable); }
+        catch (RuntimeException unavailable) {
+            probe.failure(Event.GRANT_CHECK_FAILED, unavailable);
+            reportError("config.grant_check", unavailable);
+        }
         if (granted) {
+            probe.once(Event.GRANT_PRESENT, "read=true");
             // An unavailable snapshot with an existing grant is a read failure, not a reason
             // to send another broadcast and read the provider twice on each retry.
             boolean connected = refresh();
@@ -151,6 +166,7 @@ public final class HostRuntime implements AutoCloseable {
             queuePendingGrantCompletion(completion);
             return;
         }
+        probe.once(Event.GRANT_REQUEST, "read=requested");
         ConfigConnectionReceiver.requestReadGrant(context, result -> {
             try { control.submit(null, () -> {
                 grantInFlight.set(false);
@@ -159,6 +175,7 @@ public final class HostRuntime implements AutoCloseable {
                     sendCompletion(takePendingGrantCompletion(), 1);
                     return;
                 }
+                probe.once(result == 0 ? Event.GRANT_OK : Event.GRANT_FAILED, "source=callback");
                 boolean connected = !configurationUnavailable;
                 if (result == 0 && configurationUnavailable) connected = refresh();
                 else if (result != 0 && configurationUnavailable) reportError("config.grant", new IllegalStateException());
@@ -222,6 +239,7 @@ public final class HostRuntime implements AutoCloseable {
             settingsResources = entryScope;
             entryScope.close();
             if (entryScope.size() == 0) releaseSettingsScopeLease();
+            probe.failure(Event.PREPARE_FAILED, failure);
             reportError("settings.entry.prepare", failure);
         }
     }
@@ -247,8 +265,13 @@ public final class HostRuntime implements AutoCloseable {
         return settingsEntry == null ? "waiting" : "failed";
     }
     private void installSettingsEntry() {
-        if (closed.get() || settingsEntryRetired || !settingsEntryPending()) return;
-        if (!services.hostCurrent()) { retireSettingsEntry(); return; }
+        if (closed.get() || settingsEntryRetired) return;
+        if (!settingsEntryPending()) {
+            if (BuildConfig.NICE_ENTRY_DIAGNOSTICS) probe.state(settingsEntryState(), SettingsEntry.isReady(), null);
+            return;
+        }
+        if (!services.hostCurrent(probe.identity)) { retireSettingsEntry("install"); return; }
+        probe.once(Event.FIRST_CURRENT, "site=install");
         try {
             prepareSettingsEntry();
             if (settingsEntry == null || settingsResources == null) return;
@@ -256,8 +279,10 @@ public final class HostRuntime implements AutoCloseable {
                     error -> enqueueError("settings.entry", error));
             if (settingsEntry.isNativeReady()) publishStatus();
         } catch (Exception | LinkageError failure) {
+            probe.failure(Event.INSTALL_FAILED, failure);
             reportError("settings.entry.install", failure);
         } finally {
+            if (BuildConfig.NICE_ENTRY_DIAGNOSTICS) probe.state(settingsEntryState(), SettingsEntry.isReady(), null);
             if (recoverySignals != null) recoverySignals.dependenciesChanged();
         }
     }
@@ -295,16 +320,20 @@ public final class HostRuntime implements AutoCloseable {
     }
     private boolean refresh() {
         if (closed.get()) return false;
+        Event failureStage = Event.OBSERVER_FAILED;
         try {
             long configStart = System.nanoTime();
             if (!observing) {
                 context.getContentResolver().registerContentObserver(ConfigStore.URI, false, observer);
                 observing = true;
             }
+            failureStage = Event.SNAPSHOT_FAILED;
             Bundle reply = context.getContentResolver().call(ConfigStore.URI, "snapshot", null, null);
             if (reply == null || !reply.getBoolean("ok")) throw new IllegalStateException("Configuration unavailable");
             byte[] bytes = reply.getByteArray("config");
             if (bytes == null) throw new IllegalStateException("Configuration absent");
+            probe.once(Event.SNAPSHOT_OK, "config=present");
+            failureStage = Event.DECODE_FAILED;
             boolean groupLeaveCleanupPending = reply.getBoolean("groupLeaveCleanupPending", false);
             if (closed.get()) return false;
             var configuration = new java.util.TreeMap<String, Object>(ConfigStore.SCHEMA.knownValues(ConfigCodec.decode(ConfigStore.SCHEMA, bytes, true)));
@@ -314,12 +343,13 @@ public final class HostRuntime implements AutoCloseable {
             if (!inviteEpoch.accepts(nextInviteEpoch)) throw new IllegalStateException("Invalid invitation epoch");
             configuration.put(inviteEpoch.id(), nextInviteEpoch);
             configMillis = elapsedMillis(configStart);
+            failureStage = Event.APPLY_FAILED;
             long featureStart = System.nanoTime();
             String nextPaymentEpoch = reply.getString("paymentEpoch", "");
             if (paymentEpoch != null && !paymentEpoch.equals(nextPaymentEpoch))
                 features.invalidate(com.nice.mm.core.feature.AutoRedPacketSettings.ID);
             com.nice.mm.runtime.host.conversationanalysis.ConversationAnalysisRuntimeConfig.configure(reply.getBundle("conversationAnalysis"));
-            if (!services.hostCurrent()) retireSettingsEntry(); // Permanently invalidate this runtime's profile.
+            if (!services.hostCurrent(probe.identity)) retireSettingsEntry("refresh"); // Permanently invalidate this runtime's profile.
             var environment = services.hostEnvironment();
             boolean monetSupported = environment.supports(com.nice.mm.core.host.HostCapability.MONET_COLORS);
             try {
@@ -349,7 +379,10 @@ public final class HostRuntime implements AutoCloseable {
             com.nice.mm.runtime.host.immersive.ImmersiveServices.configure(configuration);
             com.nice.mm.runtime.plugin.HostPluginRuntime.configure(configuration);
             paymentEpoch = nextPaymentEpoch;
+            if (!awaitingInitialConfiguration && configurationUnavailable)
+                probe.once(Event.CONFIG_RECOVERED, "apply=restored");
             configurationUnavailable = false;
+            probe.once(Event.CONFIG_READY, "apply=complete");
             if (awaitingInitialConfiguration) {
                 awaitingInitialConfiguration = false;
                 // A newly WAITING feature gets its own existing dependency window, even if
@@ -362,6 +395,7 @@ public final class HostRuntime implements AutoCloseable {
             if (!closed.get()) publishStatus();
             return !configurationUnavailable;
         } catch (Exception failure) {
+            probe.failure(failureStage, failure);
             configurationUnavailable = true;
             // Configuration failure disables features; host resume can retry without polling.
             com.nice.mm.runtime.host.monet.MonetUiTheme.clear();
@@ -387,9 +421,13 @@ public final class HostRuntime implements AutoCloseable {
     private void publishStatus() {
         if (closed.get()) return;
         var states = new java.util.TreeMap<String, String>();
-        features.featureStatuses().forEach((id, featureStatus) -> states.put(id, featureStatus.runtimeState()));
+        var statuses = features.featureStatuses();
+        statuses.forEach((id, featureStatus) -> states.put(id, featureStatus.runtimeState()));
         String health = currentHealth(states);
         String entry = settingsEntryState();
+        if (BuildConfig.NICE_ENTRY_DIAGNOSTICS)
+            probe.state(entry, SettingsEntry.isReady(), configurationUnavailable ? null
+                    : statuses.get(com.nice.mm.core.feature.QuickSettingsSettings.ID));
         boolean initialLoad = !loadedReported && !configurationUnavailable;
         if (!initialLoad && !reportPending && health.equals(reportedHealth) && states.equals(reportedStates)
                 && entry.equals(reportedSettingsEntry)) return;
@@ -487,9 +525,12 @@ public final class HostRuntime implements AutoCloseable {
             Bundle reply = context.getContentResolver().call(ConfigStore.URI, "report", null, status);
             if (reply == null || !reply.getBoolean("ok"))
                 throw new IllegalStateException("Status report rejected");
+            probe.reportAccepted();
             return true;
         }
-        catch (RuntimeException unavailable) { reportPending = true; logDiagnostic("Module status reporting unavailable: "
+        catch (RuntimeException unavailable) {
+            probe.failure(Event.REPORT_FAILED, unavailable);
+            reportPending = true; logDiagnostic("Module status reporting unavailable: "
                     + status.getString("event") + " / " + status.getString("reason", "")
                     + " / " + unavailable.getClass().getSimpleName()); return false; }
     }
