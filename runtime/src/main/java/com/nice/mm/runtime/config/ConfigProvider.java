@@ -20,6 +20,18 @@ public final class ConfigProvider extends ContentProvider {
             if (packages == null || packages.length != 1 || !"com.tencent.mm".equals(packages[0]))
                 throw new SecurityException("Caller not allowed");
         }
+        if ("license-status".equals(method) || "license-install".equals(method)) {
+            try {
+                return com.nice.mm.runtime.license.OfflineLicenseProtocol.call(context, method, arg, extras, self);
+            } catch (IOException | java.util.concurrent.RejectedExecutionException failure) {
+                Bundle result = new Bundle();
+                result.putBoolean("ok", false);
+                result.putInt("licenseProtocol", 1);
+                result.putString("error", failure instanceof java.util.concurrent.RejectedExecutionException
+                        ? "WORKER_REQUIRED" : "AUTHORITY_UNAVAILABLE");
+                return result;
+            }
+        }
         try {
             switch (method) {
                 case "report":

@@ -47,6 +47,8 @@ def main():
         del platform[name]
     platform.update(literal_fixtures(fixture_root / 'platform.py'))
     extra = ['runtime/src/main/java/com/nice/mm/runtime/HostRuntime.java',
+             'runtime/src/main/java/com/nice/mm/runtime/license/OfflineLicenseClient.java',
+             'runtime/src/main/java/com/nice/mm/runtime/license/OfflineLicenseExpiry.java',
              'runtime/src/main/java/com/nice/mm/runtime/platform/HostRecoverySignals.java',
              'runtime/src/main/java/com/nice/mm/runtime/host/versions/HostCapabilityManifest.java',
              'runtime/src/main/java/com/nice/mm/runtime/host/HostDirectory.java',

@@ -14,6 +14,7 @@ import com.nice.mm.core.lifecycle.ErrorBudget;
 import com.nice.mm.core.lifecycle.ResourceScope;
 import com.nice.mm.runtime.config.ConfigConnectionReceiver;
 import com.nice.mm.runtime.config.ConfigStore;
+import com.nice.mm.runtime.license.OfflineLicenseExpiry;
 import com.nice.mm.runtime.features.dpi.DpiFeature;
 import com.nice.mm.runtime.platform.HostRecoverySignals;
 import io.github.libxposed.api.XposedInterface;
@@ -24,7 +25,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Minimal private-process controller: only applicable DPI and hot-update definitions.
  * One coalesced control lane (2 ordinary/2 keyed slots, idle timeout 15 s); no main UI/status.
- * Disabled startup exits. Active hot-update blocking observes configuration for managed cleanup;
+ * Disabled startup exits. Live or unlicensed children share one configuration/license observer;
  * enabling in a previously exited child requires the full restart stated on the settings page.
  */
 final class HostChildRuntime implements AutoCloseable {
@@ -44,6 +45,7 @@ final class HostChildRuntime implements AutoCloseable {
     private final AtomicBoolean closed = new AtomicBoolean(), started = new AtomicBoolean(), connecting = new AtomicBoolean();
     private final ErrorBudget errors = new ErrorBudget(TimeUnit.SECONDS.toNanos(5));
     private volatile boolean unavailable = true, awaitingInitialConfiguration = true, logging;
+    private final OfflineLicenseExpiry expiry = new OfflineLicenseExpiry(this::request);
 
     HostChildRuntime(Application application, XposedInterface api, String process) {
         if (!DisableHotUpdateSettings.childProcess(process)) throw new IllegalArgumentException("Unsupported host child process");
@@ -58,6 +60,7 @@ final class HostChildRuntime implements AutoCloseable {
         services.setRecovery(this::request);
         resources.own(services);
         features = new FeatureRegistry(ConfigStore.SCHEMA, services, process, this::error);
+        features.setAuthorization(this::licenseActive);
         for (var definition : definitions) {
             if (definition.id().equals(DpiSettings.ID)) features.register(definition, context -> DpiFeature.install(context, application));
             else features.register(definition, context ->
@@ -71,7 +74,7 @@ final class HostChildRuntime implements AutoCloseable {
                 services.initializeHost(application);
                 if (!services.hostEnvironment().profile().recognized()) { close(); return; }
                 recoverySignals = resources.acquire(() -> HostRecoverySignals.open(application,
-                        () -> !closed.get() && (unavailable || features.needsRecovery()),
+                        () -> !closed.get() && (unavailable || expiry.expired() || features.needsRecovery()),
                         () -> !closed.get() && awaitingInitialConfiguration, this::request, this::checkHost));
                 connect();
             } catch (Exception failure) { error(failure); close(); }
@@ -84,7 +87,9 @@ final class HostChildRuntime implements AutoCloseable {
         try {
             control.submit(null, () -> {
                 hostCheckPending.set(false);
-                if (!closed.get() && !services.hostCurrent()) { features.close(); close(); }
+                if (closed.get()) return;
+                if (!services.hostCurrent()) { features.close(); close(); }
+                else if (!expiry.rearmAfterResume()) connect();
             });
         } catch (RejectedExecutionException rejected) {
             hostCheckPending.set(false);
@@ -101,8 +106,8 @@ final class HostChildRuntime implements AutoCloseable {
         try { granted = ConfigConnectionReceiver.hasReadGrant(application); }
         catch (RuntimeException failure) { error(failure); }
         if (granted) { refresh(); return; }
-        // A live hot-update child can also lose its grant before a configuration edit.
         unavailable = true;
+        deactivateBusinessRuntime();
         // These processes can be started by services and may never resume an Activity.
         recoverySignals.dependenciesChanged();
         if (!connecting.compareAndSet(false, true)) return;
@@ -116,39 +121,61 @@ final class HostChildRuntime implements AutoCloseable {
     private void refresh() {
         if (closed.get()) return;
         try {
-            Bundle reply = application.getContentResolver().call(ConfigStore.URI, "snapshot", null, null);
-            if (reply == null || !reply.getBoolean("ok") || reply.getByteArray("config") == null)
-                throw new IllegalStateException("Child configuration unavailable");
-            var values = new TreeMap<String, Object>(ConfigStore.SCHEMA.knownValues(ConfigCodec.decode(ConfigStore.SCHEMA, reply.getByteArray("config"), true)));
-            logging = (Boolean) values.get(ConfigSchema.LOGGING_ENABLED.id());
-            configuration.latch(values);
-            if (closed.get()) return;
-            boolean hotUpdate = Boolean.TRUE.equals(values.get(DisableHotUpdateSettings.ENABLED.id()));
-            if (hotUpdate && observerLease == null) {
+            // Subscribe before reading, so activation between the two calls cannot be lost.
+            if (observerLease == null) {
                 observerLease = resources.lease(() -> {
                     application.getContentResolver().registerContentObserver(ConfigStore.URI, false, observer);
                     return () -> application.getContentResolver().unregisterContentObserver(observer);
                 });
             }
+            var license = com.nice.mm.runtime.license.OfflineLicenseClient.read(application);
+            if (!license.authorized()) {
+                deactivateBusinessRuntime();
+                unavailable = false;
+                awaitingInitialConfiguration = false;
+                return;
+            }
+            if (expiry.expired()) deactivateBusinessRuntime();
+            expiry.arm(license.deadlineElapsedMillis());
+            if (!licenseActive()) { deactivateBusinessRuntime(); return; }
+            Bundle reply = application.getContentResolver().call(ConfigStore.URI, "snapshot", null, null);
+            if (reply == null || !reply.getBoolean("ok") || reply.getByteArray("config") == null)
+                throw new IllegalStateException("Child configuration unavailable");
+            var values = new TreeMap<String, Object>(ConfigStore.SCHEMA.knownValues(ConfigCodec.decode(ConfigStore.SCHEMA, reply.getByteArray("config"), true)));
+            logging = (Boolean) values.get(ConfigSchema.LOGGING_ENABLED.id());
             services.hostCurrent();
+            if (!licenseActive()) { deactivateBusinessRuntime(); return; }
+            configuration.latch(values);
+            boolean hotUpdate = Boolean.TRUE.equals(values.get(DisableHotUpdateSettings.ENABLED.id()));
             features.apply(values, services.hostEnvironment());
+            if (!licenseActive()) { deactivateBusinessRuntime(); return; }
             unavailable = false;
             awaitingInitialConfiguration = false;
-            if (!hotUpdate && !features.needsRecovery() && observerLease != null) {
-                observerLease.close();
-                observerLease = null;
-            }
             if (!hotUpdate && !(supportsDpi && Boolean.TRUE.equals(values.get(DpiSettings.ENABLED.id())))
                     && !features.needsRecovery()) close();
-        } catch (Exception failure) { unavailable = true; error(failure); }
+        } catch (Exception failure) {
+            unavailable = true;
+            deactivateBusinessRuntime();
+            error(failure);
+        }
         finally { recoverySignals.dependenciesChanged(); }
     }
+    private void deactivateBusinessRuntime() {
+        expiry.clear();
+        features.close();
+    }
+    private boolean licenseActive() { return !closed.get() && expiry.active(); }
     private void error(Throwable failure) {
         // Never overwrite the main runtime's state/session; no arbitrary exception message/user data.
         if (!logging || !errors.acquire(System.nanoTime())) return;
         try { api.log(android.util.Log.ERROR, "Nice", "host.child: " + failure.getClass().getSimpleName()); }
         catch (RuntimeException | LinkageError ignored) { }
     }
-    @Override public void close() { if (closed.compareAndSet(false, true)) control.close(); }
+    @Override public void close() {
+        if (closed.compareAndSet(false, true)) {
+            expiry.close();
+            control.close();
+        }
+    }
     private void cleanup() { try { features.close(); } finally { resources.close(); } }
 }

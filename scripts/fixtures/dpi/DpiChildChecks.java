@@ -33,8 +33,52 @@ public final class DpiChildChecks {
     private static void close(HostChildRuntime runtime) throws Exception {
         runtime.close();check(((ControlScheduler)field(runtime,"control")).awaitTermination(5,TimeUnit.SECONDS),"child worker stops");
         check(DensityHooks.hooks.isEmpty(),"child cleanup returns hooks");
+        check(android.os.Handler.pending() == 0, "child cancels expiry and retry callbacks");
+    }
+    private static void licenseRecovery() throws Exception {
+        Application app = new Application();
+        app.resolver.snapshot = snapshot(false);
+        var license = app.resolver.license;
+        license.expires = 0;
+        HostChildRuntime runtime = new HostChildRuntime(app, DensityHooks.api(), "com.tencent.mm:tools");
+        runtime.start(); drain(runtime);
+        FeatureRegistry registry = (FeatureRegistry) field(runtime, "features");
+        check(!registry.authorized() && app.resolver.calls == 0 && app.resolver.observers.size() == 1,
+                "denied child waits on observer without reading defaults");
+        check(android.os.Handler.pending() == 0 && DensityHooks.hooks.isEmpty(), "denied child does not poll");
+        app.resolver.snapshot = snapshot(true);
+        for (int cycle = 0; cycle < 20; cycle++) {
+            license.expires = android.os.SystemClock.elapsedRealtime() + 200;
+            app.resolver.notifyConfig(); drain(runtime);
+            check(registry.authorized() && DensityHooks.hooks.size() == 22 && app.resources.impl.config.densityDpi == 320,
+                    "valid grant restores the first authorized DPI configuration");
+            check(android.os.Handler.onlyExpiry(license.expires) && app.resolver.observers.size() == 1, "one expiry and observer");
+            app.resolver.snapshot = snapshot(false);
+            Runnable late = android.os.Handler.captured();
+            license.expires += 100;
+            app.resolver.notifyConfig(); drain(runtime);
+            int reads = license.reads;
+            late.run(); drain(runtime);
+            check(registry.authorized() && license.reads == reads && android.os.Handler.onlyExpiry(license.expires),
+                    "renewal discards the old expiry and does not read again");
+            android.os.Handler.advance(300); drain(runtime);
+            check(!registry.authorized() && DensityHooks.hooks.isEmpty(), "expiry releases child hooks");
+            check(app.resources.impl.config.densityDpi == 320, "previous resource changes remain restart-bound");
+            var nativeConfig = new android.content.res.Configuration();
+            var nativeMetrics = new android.util.DisplayMetrics();
+            nativeConfig.densityDpi = nativeMetrics.densityDpi = 480;
+            nativeMetrics.density = 3f;
+            app.resources.updateConfiguration(nativeConfig, nativeMetrics);
+            check(app.resources.impl.config.densityDpi == 480 && app.resources.impl.metrics.densityDpi == 480,
+                    "expired child does not intercept native resource updates");
+            check(android.os.Handler.pending() == 0 && app.resolver.observers.size() == 1, "expiry retains just the observer");
+        }
+        close(runtime);
+        check(app.resolver.observers.isEmpty() && app.callbacks.isEmpty(), "close removes observers");
+        System.out.println("PASS child grant, expiry and recovery, 20 cycles, stale callback, subsequent native DPI updates and release");
     }
     public static void main(String[] args) throws Exception {
+        licenseRecovery();
         for(boolean granted:new boolean[]{true,false}) {
             Application app=new Application();app.granted=granted;app.resolver.snapshot=snapshot(true);
             HostChildRuntime runtime=new HostChildRuntime(app,DensityHooks.api(),"com.tencent.mm:appbrand0");runtime.start();runtime.start();drain(runtime);
@@ -42,11 +86,11 @@ public final class DpiChildChecks {
             check(app.broadcasts==(granted?0:1),"existing grant avoids handshake; fallback one fixed-host request");
             FeatureRegistry registry=(FeatureRegistry)field(runtime,"features");
             check(registry.states().keySet().equals(Set.of(DpiSettings.ID, DisableHotUpdateSettings.ID)),"child registers only DPI/hot-update definitions");
-            check(app.callbacks.size()==1,"one lifecycle signal, no config observer");
+            check(app.callbacks.size()==1 && app.resolver.observers.size()==1,"one lifecycle signal and one shared observer");
             int calls=app.resolver.calls, identityChecks=app.currentChecks;app.resolver.snapshot=snapshot(false);
             for(int cycle=0;cycle<20;cycle++){app.callbacks.get(0).onActivityResumed(null);drain(runtime);}
             check(app.currentChecks==identityChecks+20 && app.captures==1,"healthy resume checks current identity once, startup captures once");
-            check(app.resolver.calls==calls && DensityHooks.hooks.size()==22 && android.os.Handler.pending()==0,
+            check(app.resolver.calls==calls && DensityHooks.hooks.size()==22 && android.os.Handler.onlyExpiry(app.resolver.license.expires),
                     "editing config is restart-bound; healthy resume does not read config or poll");
             close(runtime);check(app.callbacks.isEmpty(),"child unregisters recovery");
             Application next=new Application();next.resolver.snapshot=snapshot(false);
@@ -59,8 +103,8 @@ public final class DpiChildChecks {
         unavailable.resolver.snapshot=snapshot(true);
         android.os.Handler.advance(250);drain(recovering);
         check(DensityHooks.hooks.size()==22,"headless child recovers configuration on bounded retry without Activity resume");
-        check(unavailable.broadcasts==0 && unavailable.resolver.calls==2 && android.os.Handler.pending()==0,
-                "existing grant: one read per attempt, no broadcasts or idle callbacks");
+        check(unavailable.broadcasts==0 && unavailable.resolver.calls==2 && android.os.Handler.onlyExpiry(unavailable.resolver.license.expires),
+                "existing grant: one read per attempt, no broadcasts or polling");
         close(recovering);
         Application denied=new Application();denied.granted=false;denied.grantFailure=true;denied.resolver.snapshot=snapshot(true);
         HostChildRuntime waiting=new HostChildRuntime(denied,DensityHooks.api(),"com.tencent.mm:tools");waiting.start();drain(waiting);

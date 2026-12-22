@@ -77,6 +77,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         if (session.check()) {
+            model.refreshLicense()
             model.reload()
             model.preparePaymentContacts()
             model.pluginsResumed()

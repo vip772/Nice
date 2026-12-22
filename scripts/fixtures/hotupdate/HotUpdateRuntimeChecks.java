@@ -181,16 +181,29 @@ public final class HotUpdateRuntimeChecks {
             boolean dpi=process.endsWith(":tools");selection(true,dpi,"private process installs applicable definitions only");
             check(app.resolver.observers.size()==1,"one managed configuration observer");
             app.resolver.snapshot=null;app.resolver.notifyConfig();drain(r);
-            selection(true,dpi,"unavailable configuration preserves installed generation");
+            selection(false,false,"unavailable snapshot retires business hooks without latching defaults");
+            check(app.resolver.observers.size()==1 && android.os.Handler.pending()==0,
+                    "snapshot failure retains the observer but cancels expiry");
             app.resolver.snapshot=snapshot(true,dpi);app.resolver.notifyConfig();drain(r);
+            selection(true,dpi,"valid snapshot recovers both eligible owners");
+            app.resolver.license.expires=0;app.resolver.notifyConfig();drain(r);
+            selection(false,false,"license denial releases hot-update and DPI together");
+            check(app.resolver.observers.size()==1 && android.os.Handler.pending()==0,
+                    "one observer remains for license recovery without polling");
+            app.resolver.license.expires=android.os.SystemClock.elapsedRealtime()+60_000;
+            app.resolver.notifyConfig();drain(r);
+            selection(true,dpi,"renewal reinstalls exactly the applicable owners");
             app.granted=false;
             app.resolver.snapshot=snapshot(false,dpi);app.resolver.notifyConfig();drain(r);
-            check(app.broadcasts==1 && app.granted && android.os.Handler.pending()==0,
+            check(app.broadcasts==1 && app.granted && (dpi
+                    ? android.os.Handler.onlyExpiry(app.resolver.license.expires) : android.os.Handler.pending()==0),
                     "live child reconnects on grant loss without returning to startup timers");
             selection(false,dpi,"disabling hot-update preserves only DPI targets");
-            check(app.resolver.observers.isEmpty(),"disabling hot-update removes its observer");
+            check(app.resolver.observers.size()==(dpi?1:0),
+                    "only a surviving DPI generation needs the shared license observer");
             r.close();check(((ControlScheduler)field(r,"control")).awaitTermination(5,TimeUnit.SECONDS),"child closes");
-            check(DensityHooks.hooks.isEmpty()&&app.callbacks.isEmpty(),"child releases hooks/recovery");
+            check(DensityHooks.hooks.isEmpty() && app.callbacks.isEmpty() && app.resolver.observers.isEmpty()
+                    && android.os.Handler.pending()==0, "child releases hooks, recovery, observer and expiry");
         }
         HostDex.reset();var app=new Application();app.resolver.snapshot=snapshot(false,false);
         var r=new HostChildRuntime(app,DensityHooks.api(),"com.tencent.mm:push");r.start();drain(r);

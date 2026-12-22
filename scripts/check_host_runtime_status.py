@@ -18,7 +18,9 @@ def literal(name):
                 and any(isinstance(target, ast.Name) and target.id == 'fixtures' for target in node.targets))
 base = literal('check_logging.py')
 fixtures = {name: text for name, text in base.items() if name in ('android/os/Bundle.java', 'android/util/AtomicFile.java')}
-fixtures['android/os/Bundle.java'] = fixtures['android/os/Bundle.java'].replace('    public void putBoolean', '''    public boolean getBoolean(String key) {return Boolean.TRUE.equals(values.get(key));}
+fixtures['android/os/Bundle.java'] = fixtures['android/os/Bundle.java'].replace('    public void putBoolean', '''    public int getInt(String key,int fallback) {return values.get(key) instanceof Integer i?i:fallback;}
+    public long getLong(String key,long fallback) {return values.get(key) instanceof Long l?l:fallback;}
+    public boolean getBoolean(String key) {return Boolean.TRUE.equals(values.get(key));}
     public boolean getBoolean(String key, boolean fallback) {Object value=values.get(key);return value instanceof Boolean ? (Boolean)value : fallback;}
     public byte[] getByteArray(String key) {return (byte[])values.get(key);}
     public void putBoolean''')
@@ -68,6 +70,7 @@ public class Context {
  'android/content/ContentResolver.java': '''package android.content;
 import android.os.Bundle;import com.nice.mm.core.config.*;import com.nice.mm.runtime.config.RuntimeDiagnostics;
 public final class ContentResolver {
+ public final LicenseAuthority license=new LicenseAuthority();
  public volatile java.util.Map<String,Object> configuration=ConfigSchema.standard().defaults();
  public volatile String epoch="first";public volatile boolean configFail,reportFail;
  public final java.util.List<Bundle> reports=new java.util.concurrent.CopyOnWriteArrayList<>();
@@ -77,6 +80,7 @@ public final class ContentResolver {
  public void unregisterContentObserver(android.database.ContentObserver observer){if(this.observer==observer)this.observer=null;}
  public Bundle call(Object uri,String method,String arg,Bundle data){
   Bundle reply=new Bundle();
+  if(method.equals("license-status"))return license.read();
   if(method.equals("snapshot")){
    snapshots.incrementAndGet();
    if(configFail)throw new IllegalStateException("fixture config unavailable");
@@ -370,11 +374,16 @@ public class HostStatusChecks {
  }
 }'''
 })
+clock = literal('fixtures/database-startup/platform.py')
+for name in ('android/os/Handler.java', 'android/os/Looper.java', 'android/os/SystemClock.java', 'android/content/LicenseAuthority.java'):
+    fixtures[name] = clock[name]
 with tempfile.TemporaryDirectory(prefix='nice-host-status-') as temporary:
     work = Path(temporary)
     sources = list((root / 'core/src/main/java').rglob('*.java'))
     sources += [root / 'runtime/src/main/java/com/nice/mm/runtime/HostRuntime.java',
                 root / 'runtime/src/main/java/com/nice/mm/runtime/host/versions/HostCapabilityManifest.java',
+                root / 'runtime/src/main/java/com/nice/mm/runtime/license/OfflineLicenseClient.java',
+                root / 'runtime/src/main/java/com/nice/mm/runtime/license/OfflineLicenseExpiry.java',
                 root / 'runtime/src/main/java/com/nice/mm/runtime/config/RuntimeDiagnostics.java']
     for name, text in fixtures.items():
         path = work / name
