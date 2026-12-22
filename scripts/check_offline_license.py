@@ -48,4 +48,15 @@ assert "licenseExpiryRefresh = if (licenseAuthorized)" not in model
 assert "val licenseRequired = !model.licenseChecked || !model.licenseIsActive" in app
 assert "LicenseRequiredPage(model" in app
 
-print("PASS offline-license source gates: child latch/recovery, runtime authorization, UI monotonic expiry")
+# The copy action is the only way to retrieve the device ID on the license page.
+ui = root / "app/src/main/java/com/nice/mm/ui"
+page = (ui / "LicenseRequiredPage.kt").read_text()
+header = (ui / "LicenseHeader.kt").read_text()
+controls = (ui / "LicenseControls.kt").read_text()
+assert "deviceid" not in (header + controls).lower(), "Keep the ID out of the header and device labels"
+assert not any(text in page for text in ("SelectionContainer", "Text(deviceId", "长按机器码", "机器码尾号"))
+assert 'ClipData.newPlainText("Nice 机器码", deviceId)' in page and "ClipDescription.EXTRA_IS_SENSITIVE" in page
+assert "PasswordVisualTransformation()" in page and "model.activateLicense(code)" in page, \
+    "The license contains the device ID: hide the input without altering the submitted code"
+
+print("PASS offline-license source gates: child latch/recovery, runtime authorization, UI monotonic expiry, device ID privacy")

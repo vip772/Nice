@@ -3,7 +3,6 @@ package com.nice.mm.ui
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
-import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -22,7 +21,7 @@ internal val LicenseNavy = Color(0xFF20234F)
 internal val LicensePaper = Color(0xFFF6F7FC)
 
 @Composable
-internal fun LicenseHeader(title: String, subtitle: String, deviceId: String) {
+internal fun LicenseHeader(title: String, subtitle: String) {
     var helpOpen by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().licenseBackdrop(), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = 18.dp)) {
@@ -39,14 +38,6 @@ internal fun LicenseHeader(title: String, subtitle: String, deviceId: String) {
                 verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Text(title, color = Color.White, style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold)
-                if (deviceId.isNotBlank()) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Outlined.PhoneAndroid, null, Modifier.size(16.dp), tint = Color.White)
-                        Spacer(Modifier.width(6.dp))
-                        Text("机器码尾号：${deviceId.takeLast(6)}", color = Color.White,
-                            style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
                 Text(subtitle, color = Color.White, style = MaterialTheme.typography.bodyMedium)
             }
         }
@@ -56,7 +47,7 @@ internal fun LicenseHeader(title: String, subtitle: String, deviceId: String) {
             onDismissRequest = { helpOpen = false },
             title = { Text("如何激活 Nice？") },
             text = {
-                Text("1. 核对设备信息，复制完整的本机机器码。\n\n" +
+                Text("1. 核对设备信息，点击「复制本机机器码」。\n\n" +
                     "2. 将机器码发给作者 $NICE_AUTHOR，获取本机授权码。\n\n" +
                     "3. 粘贴授权码，点击「立即激活」。激活后可在设置中查看有效期。")
             },
