@@ -257,6 +257,7 @@
 
 面向微信功能模块的独立 Android 项目。应用名 **Nice**，包名 **com.nice.mm**。
 Material 3 设置界面支持系统浅色、深色和 Android 12+ 动态取色。
+[离线授权](docs/evidence/offline-license-ui.md)页可复制本机机器码、粘贴授权码。激活后可在「设置」查看激活时间与有效期。
 应用图标采用固定橙色背景与黑色 Nice 字样，提供自适应、传统及单色图标。
 
 当前开发版本 **1.0.40（49）**：插件开关自动运行与重启恢复，页面事件驱动更新，新增持久显示排序、确认停用清理后删除真实目录、完整插件ZIP微信好友分享；首末排序按钮按位置隐藏。源码及本地验证见[管理说明](docs/PLUGIN_MANAGEMENT.md)和[交付证据](docs/evidence/plugin-management/REVIEW.md)。本轮不暂存、不提交、不推送，新版实机与Android/R8、长期性能待验收。

@@ -1,6 +1,8 @@
 package com.nice.mm.core;
 
 import com.nice.mm.core.license.OfflineLicenseDeadline;
+import com.nice.mm.core.license.OfflineLicenseReceipt;
+import java.util.Arrays;
 
 public final class OfflineLicenseDeadlineChecks {
     private static int assertions;
@@ -30,5 +32,30 @@ public final class OfflineLicenseDeadlineChecks {
         check(OfflineLicenseDeadline.effectiveTime(1, 1, Long.MAX_VALUE - 1, start, start + 4) == Long.MAX_VALUE,
                 "clock progression saturates");
         System.out.println("PASS monotonic offline-license deadline: " + assertions + " assertions");
+        checkActivationReceipt(verified);
+    }
+
+    private static void checkActivationReceipt(long activated) {
+        int before = assertions;
+        String current = "fixture-one";
+        String renewal = "fixture-two";
+        byte[] receipt = OfflineLicenseReceipt.encode(current, activated);
+        long later = activated + 60_000L;
+        check(receipt.length == OfflineLicenseReceipt.SIZE, "fixed-length receipt");
+        check(OfflineLicenseReceipt.activatedAt(receipt, current, activated) == activated, "first activation");
+        check(OfflineLicenseReceipt.activatedAt(receipt, current, later) == activated, "refresh preserves time");
+        check(OfflineLicenseReceipt.activatedAt(receipt, renewal, later) == 0L, "no stale time on renewal");
+        check(OfflineLicenseReceipt.activatedAt(OfflineLicenseReceipt.encode(renewal, later), renewal, later)
+                == later, "renewal records its own time");
+        check(OfflineLicenseReceipt.activatedAt(receipt, current, activated - 1) == 0L, "future timestamp");
+        check(OfflineLicenseReceipt.activatedAt(OfflineLicenseReceipt.encode(current, -1L), current, later)
+                == 0L, "invalid timestamp");
+        for (int length : new int[] {0, receipt.length - 1, receipt.length + 1}) {
+            check(OfflineLicenseReceipt.activatedAt(Arrays.copyOf(receipt, length), current, later) == 0L,
+                    "missing or malformed receipt");
+        }
+        receipt[Long.BYTES - 1] ^= 1;
+        check(OfflineLicenseReceipt.activatedAt(receipt, current, later) == 0L, "corrupt activation time");
+        System.out.println("PASS offline-license activation receipt: " + (assertions - before) + " assertions");
     }
 }

@@ -8,9 +8,10 @@ import com.nice.mm.runtime.config.ConfigStore;
 
 /** Worker-only restricted IPC helper; malformed replies and transport failures deny access. */
 public final class OfflineLicenseClient {
+    public static final int MAX_CODE_CHARS = 1400;
     private OfflineLicenseClient() { }
     public record Status(boolean authorized, long expiresAtMillis, long deadlineElapsedMillis,
-                         String deviceId, String failure) { }
+                         String deviceId, String failure, long activatedAtMillis) { }
 
     public static Status read(Context context) {
         long started = SystemClock.elapsedRealtime();
@@ -18,7 +19,7 @@ public final class OfflineLicenseClient {
         return parse(reply, false, started);
     }
     public static Status install(Context context, String code) {
-        if (code == null || code.isBlank() || code.length() > 1400) throw new IllegalArgumentException("Invalid license");
+        if (code == null || code.isBlank() || code.length() > MAX_CODE_CHARS) throw new IllegalArgumentException("Invalid license");
         Bundle request = new Bundle(); request.putString("code", code);
         long started = SystemClock.elapsedRealtime();
         Bundle reply = context.getContentResolver().call(ConfigStore.URI, "license-install", null, request);
@@ -40,6 +41,8 @@ public final class OfflineLicenseClient {
             throw new IllegalStateException("Malformed license authority response");
         // A delayed IPC reply or UI dispatch must not extend the remaining lifetime.
         long deadline = OfflineLicenseDeadline.elapsedDeadline(authorized, expires, verified, started);
-        return new Status(authorized, expires, deadline, device, failure);
+        long activatedAt = reply.getLong("activatedAt", 0L);
+        if (!authorized || activatedAt < 0 || activatedAt > verified) activatedAt = 0L;
+        return new Status(authorized, expires, deadline, device, failure, activatedAt);
     }
 }

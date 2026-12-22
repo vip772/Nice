@@ -43,6 +43,7 @@ public final class OfflineLicenseProtocol {
         reply.putLong("expiresAt", snapshot.result().expiresAtMillis());
         reply.putLong("verifiedAt", snapshot.effectiveNowMillis());
         if (self) {
+            reply.putLong("activatedAt", store.activatedAtMillis(snapshot));
             reply.putString("deviceId", snapshot.deviceId());
             reply.putString("failure", snapshot.result().failure().name());
         }

@@ -32,6 +32,10 @@ for source in (host, child):
 assert provider.index("getPackagesForUid") < provider.index("OfflineLicenseProtocol.call")
 assert protocol.index("if (install && !self)") < protocol.index("store.save(") < protocol.index("notifyChange(")
 assert protocol.index("if (self)") < protocol.index('reply.putString("deviceId"')
+private_reply = protocol[protocol.index("if (self) {"):].split("}", 1)[0]
+assert 'reply.putLong("activatedAt", store.activatedAtMillis(snapshot))' in private_reply
+assert protocol.count('"activatedAt"') == 1, "Activation metadata must stay local to Nice"
+assert 'reply.getLong("activatedAt", 0L)' in client, "Older replies have no activation timestamp"
 assert client.count("long started = SystemClock.elapsedRealtime();") == 2
 assert "elapsedDeadline(authorized, expires, verified, started)" in client
 assert "model.refreshLicense()" in activity[activity.index("override fun onResume()"):]

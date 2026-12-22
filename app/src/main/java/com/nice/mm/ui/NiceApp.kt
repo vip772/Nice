@@ -17,6 +17,8 @@ import com.nice.mm.core.feature.MeEntryVisibilitySettings
 import com.nice.mm.core.feature.QuickReadSettings
 import com.nice.mm.core.feature.RemoveRestrictionsSettings
 
+internal const val NICE_AUTHOR = "Have"
+
 private enum class Destination(val label: String, val icon: ImageVector) {
     HOME("首页", Icons.Outlined.Home), FEATURES("功能", Icons.Outlined.Widgets),
     PLUGINS("插件", Icons.Outlined.Extension), SETTINGS("设置", Icons.Outlined.Settings)
@@ -126,7 +128,7 @@ fun NiceApp(model: SettingsModel, initialRoute: String? = null) {
         }
     }) { padding ->
         if (licenseRequired) {
-            LicenseRequiredPage(model, Modifier.padding(padding))
+            LicenseRequiredPage(model, Modifier.padding(padding).consumeWindowInsets(padding))
         } else when (selected) {
             Destination.HOME -> HomePage(model, Modifier.padding(padding))
             Destination.FEATURES -> when {

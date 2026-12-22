@@ -2,6 +2,7 @@ package com.nice.mm.runtime.license;
 
 import android.content.Context;
 import android.util.AtomicFile;
+import com.nice.mm.core.license.OfflineLicenseReceipt;
 import com.nice.mm.core.license.OfflineLicenseVerifier;
 import java.io.File;
 import java.io.FileInputStream;
@@ -25,6 +26,7 @@ public final class OfflineLicenseStore {
     private final AtomicFile file;
     private final AtomicFile identityFile;
     private final AtomicFile clockFile;
+    private final AtomicFile receiptFile;
     private final String deviceId;
 
     public OfflineLicenseStore(Context context) {
@@ -33,6 +35,7 @@ public final class OfflineLicenseStore {
         file = new AtomicFile(new File(directory, "nice-license-v1.txt"));
         identityFile = new AtomicFile(new File(directory, "nice-license-device-v1.bin"));
         clockFile = new AtomicFile(new File(directory, "nice-license-clock-v1.txt"));
+        receiptFile = new AtomicFile(new File(directory, "nice-license-activation-v1.bin"));
         try { deviceId = deviceId(app); }
         catch (IOException failure) { throw new IllegalStateException("Nice license identity unavailable", failure); }
     }
@@ -90,6 +93,31 @@ public final class OfflineLicenseStore {
             byte[] bytes = normalized.getBytes(StandardCharsets.US_ASCII);
             if (bytes.length < 1 || bytes.length > MAX_CODE_CHARS) throw new IOException("License too large");
             writeAtomic(file, bytes, "License write failed");
+            if (readActivation(normalized, nowMillis) == 0L) {
+                try {
+                    writeAtomic(receiptFile, OfflineLicenseReceipt.encode(normalized, nowMillis),
+                            "Activation receipt write failed");
+                } catch (IOException unavailable) {
+                    // The license is already committed. Missing display metadata must not undo it.
+                }
+            }
+        }
+    }
+
+    long activatedAtMillis(Snapshot snapshot) {
+        if (!snapshot.result().authorized()) return 0L;
+        synchronized (STORE_LOCK) {
+            return readActivation(snapshot.code(), snapshot.effectiveNowMillis());
+        }
+    }
+
+    private long readActivation(String verifiedCode, long verifiedAtMillis) {
+        try (FileInputStream input = receiptFile.openRead()) {
+            byte[] record = readBounded(input, OfflineLicenseReceipt.SIZE + 1);
+            return OfflineLicenseReceipt.activatedAt(record, verifiedCode, verifiedAtMillis);
+        } catch (IOException | RuntimeException unavailable) {
+            // Old versions stored no activation time; never substitute issue or verification time.
+            return 0L;
         }
     }
 

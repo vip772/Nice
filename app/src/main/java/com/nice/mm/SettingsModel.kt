@@ -40,6 +40,10 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         private set
     var licenseDeviceId by mutableStateOf("")
         private set
+    var licenseHostVersion by mutableStateOf("")
+        private set
+    var licenseActivatedAt by mutableLongStateOf(0L)
+        private set
     var licenseExpiresAt by mutableLongStateOf(0L)
         private set
     var licenseFailure by mutableStateOf("UNAVAILABLE")
@@ -486,8 +490,20 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun activateLicense(code: String) {
-        if (cleared || licenseBusy || licenseIsActive || code.isBlank() || code.length > 1400) return
+        if (cleared || licenseBusy || licenseIsActive) return
+        if (code.isBlank() || code.length > OfflineLicenseClient.MAX_CODE_CHARS) return
         requestLicense(code.trim())
+    }
+
+    // The host may not have published diagnostics yet on the first unlicensed launch.
+    @Suppress("DEPRECATION")
+    private fun installedHostVersion(): String = try {
+        getApplication<Application>().packageManager.getPackageInfo("com.tencent.mm", 0).versionName.orEmpty()
+    } catch (_: android.content.pm.PackageManager.NameNotFoundException) {
+        ""
+    } catch (_: RuntimeException) {
+        // A failed package lookup must not leave the authorization request busy.
+        ""
     }
 
     private fun requestLicense(code: String?) {
@@ -499,16 +515,17 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
                     if (code == null) OfflineLicenseClient.read(getApplication())
                     else OfflineLicenseClient.install(getApplication(), code)
                 } catch (_: Exception) { null }
+                val hostVersion = if (code == null && result?.authorized != true) installedHostVersion() else null
                 if (!cleared) main.post {
                     if (cleared) return@post
                     licenseBusy = false
                     licenseChecked = true
+                    if (hostVersion != null) licenseHostVersion = hostVersion
                     licenseDeadlineElapsed = result?.deadlineElapsedMillis ?: 0L
                     licenseAuthorized = result?.authorized == true
-                    if (result != null) {
-                        licenseDeviceId = result.deviceId
-                        licenseExpiresAt = result.expiresAtMillis
-                    }
+                    if (result != null) licenseDeviceId = result.deviceId
+                    licenseActivatedAt = result?.activatedAtMillis ?: 0L
+                    licenseExpiresAt = result?.expiresAtMillis ?: 0L
                     licenseFailure = result?.failure ?: "UNAVAILABLE"
                     scheduleLicenseExpiry()
                     if (code != null) {
