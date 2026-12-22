@@ -38,6 +38,14 @@ for variant in ['release']:
             assert b'Lcom/nice/mm/runtime/NiceEntry;' in dex
             assert b'Lde/robv/android/xposed/' not in dex
             assert b'Lio/github/libxposed/api/XposedModule;' in dex
+            diagnostic_value = os.environ.get('NICE_ENTRY_DIAGNOSTICS', 'false').lower()
+            assert diagnostic_value in ('true', 'false'), 'Invalid NICE_ENTRY_DIAGNOSTICS value'
+            diagnostic_enabled = diagnostic_value == 'true'
+            diagnostic_marker = b'NiceEntryDiag v=1'
+            if diagnostic_enabled:
+                assert diagnostic_marker in dex, 'Enabled diagnostic build is missing NiceEntryDiag marker'
+            print('PASS: entry diagnostics packaging:', 'enabled' if diagnostic_enabled else 'disabled',
+                  '(marker present)' if diagnostic_marker in dex else '(marker absent)')
         print('PASS: final API102 entry, scope and dex packaging:',apk.name)
 
 release_apks = list((root/'app/build/outputs/apk/release').glob('*.apk'))

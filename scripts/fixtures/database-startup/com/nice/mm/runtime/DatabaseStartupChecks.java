@@ -259,23 +259,23 @@ public final class DatabaseStartupChecks {
             check(status(app).getString("feature."+DB).equals("WAITING")&&status(app).getString("feature."+OK).equals("ENABLED"),"runtime reports partial waiting/healthy truth");
             check(RuntimeFeatures.successes(DB)==0&&RuntimeFeatures.attempts(OK)==1,"waiting is not reported as installed; companion installed once");
             check(app.resolver.reports.stream().noneMatch(b->"error".equals(b.getString("event"))),"ordinary lifecycle error suppressed during expected startup wait");
-            check(waiting(registry)&&Handler.pending()==1,"runtime calls dependenciesChanged after initial refresh");
+            check(waiting(registry)&&Handler.pending()==2,"runtime calls dependenciesChanged after initial refresh");
             var healthy=RuntimeFeatures.directoryLeases.get(OK);var directory=healthy.get();gp0.j1.ready();
             Handler.advance(250);flush(runtime);
             check("ENABLED".equals(registry.states().get(DB))&&"已加载".equals(status(app).getString("state")),"real runtime timer resumes installer without Activity event");
             check(RuntimeFeatures.attempts(OK)==1&&healthy.get()==directory&&services.openedDirectories==1,"runtime recovery preserves shared directory and healthy installation");
             int snapshots=app.resolver.snapshots;Handler.advance(100_000);flush(runtime);
-            check(app.resolver.snapshots==snapshots&&Handler.pending()==0,"runtime idle after ready");
+            check(app.resolver.snapshots==snapshots&&Handler.onlyExpiry(app.resolver.license.expires),"runtime idle after ready");
         }finally{close(runtime);check(app.listener==null&&app.resolver.observer==null,"runtime listeners/observer removed");}
         for(String mode:List.of("feature","config","close")){
             reset();app=new Application();runtime=runtime(app);boolean ended=false;
             try{
-                Runnable late=Handler.captured();int attempts=RuntimeFeatures.attempts(DB);
+                Runnable late=Handler.recoveryWithExpiry(app.resolver.license.expires);int attempts=RuntimeFeatures.attempts(DB);
                 if(mode.equals("feature")){app.resolver.configuration=config(false,true);app.resolver.observer.onChange(false);flush(runtime);check("已加载".equals(status(app).getString("state")),"feature disable health recovers");}
                 if(mode.equals("config")){app.resolver.configFail=true;app.resolver.observer.onChange(false);flush(runtime);check("加载或功能异常".equals(status(app).getString("state")),"configuration loss preserves existing failure health");}
                 if(mode.equals("close")){close(runtime);ended=true;}
-                check(Handler.pending()==0,"real runtime cancels pending after "+mode);Looper.onMain(late);Handler.advance(100_000);
-                if(!ended)flush(runtime);check(RuntimeFeatures.attempts(DB)==attempts&&Handler.pending()==0,"real runtime ignores late callback after "+mode);
+                check(mode.equals("feature")?Handler.onlyExpiry(app.resolver.license.expires):Handler.pending()==0,"real runtime cancels pending after "+mode);Looper.onMain(late);Handler.advance(100_000);
+                if(!ended)flush(runtime);check(RuntimeFeatures.attempts(DB)==attempts&&(mode.equals("feature")?Handler.onlyExpiry(app.resolver.license.expires):Handler.pending()==0),"real runtime ignores late callback after "+mode);
                 if(mode.equals("config")){
                     app.resolver.configFail=false;gp0.j1.ready();app.listener.onActivityResumed(null);flush(runtime);
                     check("已加载".equals(status(app).getString("state")),"config loss still recovers on lifecycle event");

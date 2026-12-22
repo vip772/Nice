@@ -18,17 +18,24 @@ public final class FeatureContext {
     private final FeatureResources resources;
     private final Consumer<Throwable> errors;
     private final FeatureEnvironment environment;
+    private final java.util.function.BooleanSupplier authorized;
     private TaskOwner tasks;
 
     FeatureContext(FeatureDefinition definition, Map<String, Object> configuration,
                    FeatureController.Session session, FeatureResources resources, Consumer<Throwable> errors) {
-        this(definition, configuration, session, resources, errors, FeatureEnvironment.legacyCompatibility());
+        this(definition, configuration, session, resources, errors, FeatureEnvironment.legacyCompatibility(), () -> true);
     }
     FeatureContext(FeatureDefinition definition, Map<String, Object> configuration,
                    FeatureController.Session session, FeatureResources resources, Consumer<Throwable> errors,
                    FeatureEnvironment environment) {
+        this(definition, configuration, session, resources, errors, environment, () -> true);
+    }
+    FeatureContext(FeatureDefinition definition, Map<String, Object> configuration,
+                   FeatureController.Session session, FeatureResources resources, Consumer<Throwable> errors,
+                   FeatureEnvironment environment, java.util.function.BooleanSupplier authorized) {
         this.definition = definition;
         this.environment = Objects.requireNonNull(environment);
+        this.authorized = Objects.requireNonNull(authorized);
         this.configuration = Map.copyOf(configuration);
         this.session = session;
         this.resources = resources;
@@ -111,7 +118,7 @@ public final class FeatureContext {
     }
     public String moduleApkPath() { requireActive(); return resources.moduleApkPath(); }
     public String id() { return definition.id(); }
-    public boolean isActive() { return session.isActive(); }
+    public boolean isActive() { return session.isActive() && authorized.getAsBoolean(); }
     public <T> T setting(SettingKey<T> key) {
         if (!definition.settings().contains(key)) throw new IllegalArgumentException("Foreign setting");
         return key.type().cast(configuration.get(key.id()));
@@ -267,7 +274,7 @@ public final class FeatureContext {
         requireActive();
         if (!QuoteXiaoweiSettings.ID.equals(id())) throw new IllegalArgumentException("Wrong quote turn owner");
         session.installTurns(definition.resourceLimit() - 2, child -> installer.install(
-                new FeatureContext(definition, configuration, child, resources, errors, environment)), this::reportCleanup);
+                new FeatureContext(definition, configuration, child, resources, errors, environment, authorized)), this::reportCleanup);
     }
     /** Abort a partially installed generation even if a component catches the original failure. */
     public void abortInstallation() { session.abortInstallation(); }

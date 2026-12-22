@@ -8,6 +8,7 @@ import com.nice.mm.core.config.ConfigCodec;
 import com.nice.mm.core.feature.FeatureRegistry;
 import com.nice.mm.core.lifecycle.ResourceScope;
 import com.nice.mm.core.lifecycle.ControlScheduler;
+import com.nice.mm.runtime.license.OfflineLicenseExpiry;
 import com.nice.mm.runtime.config.ConfigConnectionReceiver;
 import com.nice.mm.runtime.config.ConfigStore;
 import com.nice.mm.runtime.entry.SettingsEntry;
@@ -39,6 +40,7 @@ public final class HostRuntime implements AutoCloseable {
     private long version;
     private volatile boolean observing;
     private volatile boolean configurationUnavailable = true;
+    private final OfflineLicenseExpiry expiry = new OfflineLicenseExpiry(this::requestRefresh);
     private volatile boolean awaitingInitialConfiguration;
     private SettingsEntry settingsEntry;
     private ResourceScope settingsResources;
@@ -75,11 +77,12 @@ public final class HostRuntime implements AutoCloseable {
         resources.own(services);
         features = FeatureRegistry.withFeatureErrors(ConfigStore.SCHEMA, services, "com.tencent.mm",
                 (feature, error) -> enqueueError("feature.lifecycle." + feature, error));
+        features.setAuthorization(this::licenseActive);
     }
     /** Runtime-owned recovery survives a failed feature generation and has no idle wakeups. */
     private void installRecoverySignals() throws Exception {
         recoverySignals = resources.acquire(() -> com.nice.mm.runtime.platform.HostRecoverySignals.open(
-                context, () -> !closed.get() && (configurationUnavailable || features.needsRecovery()
+                context, () -> !closed.get() && (configurationUnavailable || expiry.expired() || features.needsRecovery()
                         || settingsEntryPending() || reportPending),
                 () -> !closed.get() && (awaitingInitialConfiguration || features.waitingForHost()
                         || settingsEntryPending()),
@@ -95,7 +98,7 @@ public final class HostRuntime implements AutoCloseable {
                 if (!services.hostCurrent(probe.identity)) {
                     retireSettingsEntry("resume");
                     refresh();
-                }
+                } else if (!expiry.rearmAfterResume()) refresh();
             });
         } catch (RejectedExecutionException rejected) {
             hostCheckPending.set(false);
@@ -151,6 +154,10 @@ public final class HostRuntime implements AutoCloseable {
         catch (RuntimeException unavailable) {
             probe.failure(Event.GRANT_CHECK_FAILED, unavailable);
             reportError("config.grant_check", unavailable);
+        }
+        if (!granted) {
+            deactivateBusinessRuntime();
+            configurationUnavailable = true;
         }
         if (granted) {
             probe.once(Event.GRANT_PRESENT, "read=true");
@@ -328,6 +335,18 @@ public final class HostRuntime implements AutoCloseable {
                 observing = true;
             }
             failureStage = Event.SNAPSHOT_FAILED;
+            com.nice.mm.runtime.license.OfflineLicenseClient.Status license =
+                    com.nice.mm.runtime.license.OfflineLicenseClient.read(context);
+            if (!license.authorized()) {
+                deactivateBusinessRuntime();
+                // The authority answered. Keep the settings entry and observer without retrying a denial.
+                configurationUnavailable = false;
+                awaitingInitialConfiguration = false;
+                return true;
+            }
+            if (expiry.expired()) deactivateBusinessRuntime();
+            expiry.arm(license.deadlineElapsedMillis());
+            if (!licenseActive()) return expireBusinessRuntime();
             Bundle reply = context.getContentResolver().call(ConfigStore.URI, "snapshot", null, null);
             if (reply == null || !reply.getBoolean("ok")) throw new IllegalStateException("Configuration unavailable");
             byte[] bytes = reply.getByteArray("config");
@@ -336,6 +355,7 @@ public final class HostRuntime implements AutoCloseable {
             failureStage = Event.DECODE_FAILED;
             boolean groupLeaveCleanupPending = reply.getBoolean("groupLeaveCleanupPending", false);
             if (closed.get()) return false;
+            if (!licenseActive()) return expireBusinessRuntime();
             var configuration = new java.util.TreeMap<String, Object>(ConfigStore.SCHEMA.knownValues(ConfigCodec.decode(ConfigStore.SCHEMA, bytes, true)));
             // Bind callbacks to this exact snapshot; never fetch a fresh epoch inside a late callback.
             var inviteEpoch = com.nice.mm.core.feature.GroupLeaveMonitorSettings.COUNT_EPOCH;
@@ -361,8 +381,10 @@ public final class HostRuntime implements AutoCloseable {
                 reportError("monet.ui", failure);
             }
             if (closed.get()) { com.nice.mm.runtime.host.monet.MonetUiTheme.clear(); return false; }
+            if (!licenseActive()) return expireBusinessRuntime();
             dpiConfiguration.latch(configuration);
             features.apply(configuration, environment);
+            if (!licenseActive()) return expireBusinessRuntime();
             com.nice.mm.runtime.host.voice.VoicePanelRuntime.configure(configuration);
             com.nice.mm.runtime.host.menugrid.MessageMenuGridRuntime.configure(configuration);
             com.nice.mm.runtime.host.entryvisibility.EntryVisibilityRuntime.configure(configuration);
@@ -378,6 +400,7 @@ public final class HostRuntime implements AutoCloseable {
             com.nice.mm.runtime.host.sidepanel.PanelServices.configure(configuration);
             com.nice.mm.runtime.host.immersive.ImmersiveServices.configure(configuration);
             com.nice.mm.runtime.plugin.HostPluginRuntime.configure(configuration);
+            if (!licenseActive()) return expireBusinessRuntime();
             paymentEpoch = nextPaymentEpoch;
             if (!awaitingInitialConfiguration && configurationUnavailable)
                 probe.once(Event.CONFIG_RECOVERED, "apply=restored");
@@ -397,16 +420,41 @@ public final class HostRuntime implements AutoCloseable {
         } catch (Exception failure) {
             probe.failure(failureStage, failure);
             configurationUnavailable = true;
-            // Configuration failure disables features; host resume can retry without polling.
-            com.nice.mm.runtime.host.monet.MonetUiTheme.clear();
-            com.nice.mm.runtime.host.conversationanalysis.ConversationAnalysisRuntimeConfig.configure(null);
-            features.close();
+            // Configuration or license IPC failure is fail-closed; a later resume can retry.
+            deactivateBusinessRuntime();
             reportError("config.connect", failure);
             return false;
         } finally {
             if (recoverySignals != null) recoverySignals.dependenciesChanged();
         }
     }
+    private boolean expireBusinessRuntime() {
+        configurationUnavailable = true;
+        deactivateBusinessRuntime();
+        return false;
+    }
+    private void deactivateBusinessRuntime() {
+        expiry.clear();
+        features.close();
+        com.nice.mm.runtime.host.monet.MonetUiTheme.clear();
+        try { com.nice.mm.runtime.host.conversationanalysis.ConversationAnalysisRuntimeConfig.configure(null); }
+        catch (Throwable ignored) { }
+        var defaults = ConfigStore.SCHEMA.defaults();
+        try { com.nice.mm.runtime.host.voice.VoicePanelRuntime.configure(defaults); } catch (Throwable ignored) { }
+        try { com.nice.mm.runtime.host.menugrid.MessageMenuGridRuntime.configure(defaults); } catch (Throwable ignored) { }
+        try { com.nice.mm.runtime.host.entryvisibility.EntryVisibilityRuntime.configure(defaults); } catch (Throwable ignored) { }
+        try { com.nice.mm.runtime.host.homebar.HomeBarOwner.configure(defaults); } catch (Throwable ignored) { }
+        try { com.nice.mm.runtime.host.chattime.ChatTimeStyleRuntime.configure(defaults); } catch (Throwable ignored) { }
+        try { com.nice.mm.runtime.host.chattoolbar.ChatToolbarRuntime.configure(defaults); } catch (Throwable ignored) { }
+        try { com.nice.mm.runtime.host.inputhint.InputHintRuntime.configure(defaults); } catch (Throwable ignored) { }
+        try { com.nice.mm.runtime.host.membertitle.MemberTitleServices.configure(defaults); } catch (Throwable ignored) { }
+        try { com.nice.mm.runtime.host.groupbar.GroupBarServices.configure(defaults); } catch (Throwable ignored) { }
+        try { com.nice.mm.runtime.host.home.HomeServices.configure(defaults); } catch (Throwable ignored) { }
+        try { com.nice.mm.runtime.host.sidepanel.PanelServices.configure(defaults); } catch (Throwable ignored) { }
+        try { com.nice.mm.runtime.host.immersive.ImmersiveServices.configure(defaults); } catch (Throwable ignored) { }
+        try { com.nice.mm.runtime.plugin.HostPluginRuntime.configure(defaults); } catch (Throwable ignored) { }
+    }
+    private boolean licenseActive() { return !closed.get() && expiry.active(); }
     private static long elapsedMillis(long start) {
         return TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
     }
@@ -541,12 +589,13 @@ public final class HostRuntime implements AutoCloseable {
     @Override public void close() {
         if (!closed.compareAndSet(false, true)) return;
         sendCompletion(takePendingGrantCompletion(), 1);
+        expiry.close();
         com.nice.mm.runtime.host.monet.MonetUiTheme.clear();
         control.close();
     }
     private void cleanup() {
         if (!cleanupClaimed.compareAndSet(false, true)) return;
-        com.nice.mm.runtime.host.conversationanalysis.ConversationAnalysisRuntimeConfig.configure(null);
+        deactivateBusinessRuntime();
         try {
             if (observing) {
                 observing = false;

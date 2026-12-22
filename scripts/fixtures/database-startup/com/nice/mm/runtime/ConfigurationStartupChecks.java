@@ -48,7 +48,7 @@ public final class ConfigurationStartupChecks {
             var loaded = resolver.reports.stream().filter(report -> "loaded".equals(report.getString("event"))).toList();
             check(loaded.size() == 1 && Integer.toString(app.uid).equals(loaded.get(0).getString("uid")),
                     "initial load report keeps the current profile's UID");
-            check(app.settingsInstalls == 1 && Handler.pending() == 0, "entry installed once, no idle timer");
+            check(app.settingsInstalls == 1 && Handler.onlyExpiry(resolver.license.expires), "one entry, only the license deadline");
             check("ready".equals(state.getString("settingsEntry")), "entry readiness is reported independently of feature state");
         }
         @Override public void close() throws Exception {
@@ -201,11 +201,11 @@ public final class ConfigurationStartupChecks {
             check(RuntimeFeatures.successes(RuntimeFeatures.HEALTHY) == 1 &&
                     "WAITING".equals(DatabaseStartupChecks.status(c.app).getString("feature." + RuntimeFeatures.DATABASE)),
                     "last configuration retry loads independent feature and reports cold database WAITING");
-            check(Handler.pending() == 1 && Handler.nextDelay() == 250,
+            check(Handler.pending() == 2 && Handler.nextDelay() == 250,
                     "configuration exhaustion must not consume the database's wait window");
             gp0.j1.ready();
             c.tick(250);
-            check(RuntimeFeatures.successes(RuntimeFeatures.DATABASE) == 1 && Handler.pending() == 0,
+            check(RuntimeFeatures.successes(RuntimeFeatures.DATABASE) == 1 && Handler.onlyExpiry(c.resolver.license.expires),
                     "database becomes usable on its own retry without user interaction");
             c.loaded();
         }
@@ -242,7 +242,7 @@ public final class ConfigurationStartupChecks {
             }));
             c.flush();
             var report = DatabaseStartupChecks.status(c.app);
-            check(result.get() == 0 && c.app.settingsInstalls == 1 && Handler.pending() == 0,
+            check(result.get() == 0 && c.app.settingsInstalls == 1 && Handler.onlyExpiry(c.resolver.license.expires),
                     "native reconnect loads configuration once without reinstalling the entry");
             check((shortcut ? "ENABLED" : "DISABLED").equals(report.getString("feature.quick_settings"))
                     && RuntimeFeatures.successes(QuickSettingsSettings.ID) == (shortcut ? 1 : 0), "saved shortcut independent of root");
@@ -260,7 +260,55 @@ public final class ConfigurationStartupChecks {
         }
     }
 
+    private static void licenseLifecycle() throws Exception {
+        try (Case c = new Case(10123)) {
+            c.resolver.granted = true;
+            var license = c.resolver.license;
+            license.expires = 0;
+            c.start();
+            var features = (com.nice.mm.core.feature.FeatureRegistry) DatabaseStartupChecks.field(c.runtime, "features");
+            String id = RuntimeFeatures.HEALTHY;
+            check(!features.authorized() && c.resolver.snapshots == 0 && c.app.settingsInstalls == 1,
+                    "unlicensed host still exposes the settings entrance only");
+            c.tick(10_000);
+            check(license.reads == 1 && Handler.pending() == 0 && c.resolver.observer != null, "wait on observer without polling");
+            license.expires = Handler.now + 100;
+            c.resolver.observer.onChange(false); c.flush();
+            check("ENABLED".equals(features.states().get(id)) && Handler.onlyExpiry(license.expires), "activation installs");
+            Runnable old = Handler.captured();
+            license.expires += 200;
+            c.resolver.observer.onChange(false); c.flush();
+            int reads = license.reads;
+            Looper.onMain(old); c.flush();
+            check(features.authorized() && license.reads == reads && Handler.onlyExpiry(license.expires), "late expiry ignores renewal");
+            android.os.SystemClock.sleep += 120;
+            c.resume();
+            check(license.reads == reads && Handler.onlyExpiry(license.expires) && Handler.nextDelay() == 180,
+                    "partial sleep adjusts the delay without IPC");
+            c.tick(180);
+            check(!features.authorized() && "DISABLED".equals(features.states().get(id)) && Handler.pending() == 0,
+                    "exact expiry closes registered generation");
+            license.expires += 100;
+            c.resolver.observer.onChange(false); c.flush();
+            check(features.authorized() && RuntimeFeatures.successes(id) == 2, "reissue after expiry reinstalls once");
+            android.os.SystemClock.sleep += 150;
+            check(!features.authorized(), "elapsed time closes gate while handler uptime is paused");
+            c.resume();
+            check("DISABLED".equals(features.states().get(id)) && Handler.pending() == 0, "resume cleans up after deep sleep");
+            license.expires = android.os.SystemClock.elapsedRealtime() + 1000;
+            c.resolver.observer.onChange(false); c.flush();
+            license.unavailable = true;
+            c.resolver.observer.onChange(false); c.flush();
+            check(!features.authorized() && Handler.pending() == 0, "provider failure cancels expiry and denies");
+            license.unavailable = false; c.resume();
+            check(features.authorized() && "ENABLED".equals(features.states().get(id)) && c.app.settingsInstalls == 1,
+                    "IPC recovers without reinstalling the settings entrance");
+        }
+        System.out.println("PASS HostRuntime license denial, activation, renewal, late callback, expiry, deep sleep, IPC recovery");
+    }
+
     public static void main(String[] args) throws Exception {
+        licenseLifecycle();
         int rounds = Integer.parseInt(args[0]);
         for (int round = 0; round < rounds; round++) {
             int uid = round % 2 == 0 ? 10123 : 9910123;

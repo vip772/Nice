@@ -10,11 +10,7 @@ FIXTURES = {
 'android/net/Uri.java': 'package android.net; public class Uri {public final String text; private Uri(String s){text=s;} public static Uri parse(String s){return new Uri(s);} }',
 'android/os/Build.java': 'package android.os;public class Build {public static class VERSION {public static final int SDK_INT=36;} }',
 'android/os/Process.java': 'package android.os;public class Process {public static int myPid(){return 1;}public static int myUid(){return 10001;} }',
-'android/os/Bundle.java': '''package android.os;import java.util.*;public class Bundle {
- private final Map<String,Object> data=new HashMap<>();
- public boolean getBoolean(String key){return Boolean.TRUE.equals(data.get(key));}public void putBoolean(String key,boolean v){data.put(key,v);}
- public byte[] getByteArray(String key){return (byte[])data.get(key);}public void putByteArray(String key,byte[] v){data.put(key,v);}
-}''',
+**{name: _clock[name] for name in ('android/os/Bundle.java', 'android/os/SystemClock.java', 'android/content/LicenseAuthority.java')},
 'android/os/ResultReceiver.java': '''package android.os;public class ResultReceiver {
  public ResultReceiver(Handler h){} protected void onReceiveResult(int code,Bundle data){}public void send(int code,Bundle data){onReceiveResult(code,data);} }''',
 'android/content/ComponentName.java': '''package android.content;public class ComponentName {
@@ -34,12 +30,12 @@ FIXTURES = {
  public final PackageInfo info=new PackageInfo();public PackageInfo getPackageInfo(String name,int flags){if(!name.equals("com.tencent.mm"))throw new AssertionError();return info;} }''',
 'android/database/ContentObserver.java': '''package android.database; public abstract class ContentObserver {public ContentObserver(android.os.Handler h){} public void onChange(boolean selfChange){} }''',
 'android/content/ContentResolver.java': '''package android.content;import android.net.Uri;import android.os.Bundle;
-public class ContentResolver {public volatile Bundle snapshot;public int calls;
+public class ContentResolver {public final LicenseAuthority license=new LicenseAuthority();public volatile Bundle snapshot;public int calls;
  public final java.util.List<android.database.ContentObserver> observers=new java.util.ArrayList<>();
  public void registerContentObserver(Uri uri,boolean descendants,android.database.ContentObserver observer){if(!observers.add(observer))throw new AssertionError();}
  public void unregisterContentObserver(android.database.ContentObserver observer){observers.remove(observer);}
  public void notifyConfig(){for(var observer:java.util.List.copyOf(observers))observer.onChange(false);}
- public Bundle call(Uri uri,String method,String arg,Bundle extras){calls++;if(!method.equals("snapshot"))throw new AssertionError("child must not publish main-process status");return snapshot;}
+ public Bundle call(Uri uri,String method,String arg,Bundle extras){if(method.equals("license-status"))return license.read();calls++;if(!method.equals("snapshot"))throw new AssertionError("child must not publish main-process status");return snapshot;}
 }''',
 'android/content/Context.java': '''package android.content;
 public class Context {

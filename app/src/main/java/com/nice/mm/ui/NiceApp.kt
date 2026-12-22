@@ -29,7 +29,14 @@ fun NiceApp(model: SettingsModel, initialRoute: String? = null) {
     var featureRoute by rememberSaveable { mutableStateOf<String?>(initialRoute) }
     LaunchedEffect(initialRoute) { if(initialRoute!=null){ selected=Destination.FEATURES;featureRoute=initialRoute } }
     var showEnabledFeatures by rememberSaveable { mutableStateOf(false) }
-    if (model.hostConnectionUnavailable) {
+    val licenseRequired = !model.licenseChecked || !model.licenseIsActive
+    if (model.licenseChecked && licenseRequired) SideEffect {
+        selected = Destination.SETTINGS
+        featureRoute = null
+        showLogs = false
+        showEnabledFeatures = false
+    }
+    if (model.hostConnectionUnavailable && !licenseRequired) {
         AlertDialog(
             onDismissRequest = model::dismissConnectionWarning,
             title = { Text("微信连接暂不可用") },
@@ -42,7 +49,7 @@ fun NiceApp(model: SettingsModel, initialRoute: String? = null) {
             dismissButton = { TextButton(onClick = model::dismissConnectionWarning) { Text("稍后") } }
         )
     }
-    BackHandler(showLogs || featureRoute != null || showEnabledFeatures) {
+    BackHandler(!licenseRequired && (showLogs || featureRoute != null || showEnabledFeatures)) {
         showLogs = false
         val voiceParent = VoiceExtensionNavigation.parent(featureRoute)
         val mediaParent = MediaFeatureNavigation.parent(featureRoute)
@@ -103,10 +110,11 @@ fun NiceApp(model: SettingsModel, initialRoute: String? = null) {
         showEnabledFeatures = false
     }
     Scaffold(bottomBar = {
-        NavigationBar {
+        if (!licenseRequired) NavigationBar {
             Destination.entries.forEach { destination ->
                 NavigationBarItem(selected = selected == destination,
                     onClick = {
+                        if (licenseRequired) return@NavigationBarItem
                         selected = destination
                         showLogs = false
                         featureRoute = null
@@ -117,7 +125,9 @@ fun NiceApp(model: SettingsModel, initialRoute: String? = null) {
             }
         }
     }) { padding ->
-        when (selected) {
+        if (licenseRequired) {
+            LicenseRequiredPage(model, Modifier.padding(padding))
+        } else when (selected) {
             Destination.HOME -> HomePage(model, Modifier.padding(padding))
             Destination.FEATURES -> when {
                 showEnabledFeatures -> EnabledFeaturesPage(model.enabledFeatures, Modifier.padding(padding)) {

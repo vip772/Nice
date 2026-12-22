@@ -23,11 +23,17 @@ public final class FeatureRegistry implements AutoCloseable {
     private final Map<String, FeatureEnvironment> appliedEnvironments = new LinkedHashMap<>();
     private volatile boolean recoveryNeeded;
     private volatile boolean hostWaiting;
+    private volatile java.util.function.BooleanSupplier authorization = () -> true;
     private final java.util.concurrent.atomic.AtomicLong invalidationRevision = new java.util.concurrent.atomic.AtomicLong();
     private volatile long appliedInvalidation;
     /** Constant-time event gate; also observes asynchronous generation invalidation. */
     public boolean needsRecovery() { return recoveryNeeded || invalidationRevision.get() != appliedInvalidation; }
     public boolean waitingForHost() { return hostWaiting; }
+    /** Runtime-only gate. The supplier must be a non-blocking in-memory license status check. */
+    public void setAuthorization(java.util.function.BooleanSupplier next) {
+        authorization = Objects.requireNonNull(next);
+    }
+    public boolean authorized() { return authorization.getAsBoolean(); }
 
     public FeatureRegistry(ConfigSchema schema, FeatureResources resources, String process, Consumer<Throwable> errors) {
         this(adapt(errors), schema, resources, process);
@@ -70,12 +76,17 @@ public final class FeatureRegistry implements AutoCloseable {
         apply(input, Objects.requireNonNull(environment), null);
     }
     private void apply(Map<String, ?> input, FeatureEnvironment environment, Long legacyVersion) {
+        if (!authorized()) {
+            close();
+            return;
+        }
         Map<String, Object> config = schema.validate(input);
         started = true;
         long observedInvalidation = invalidationRevision.get();
         boolean failed = false;
         boolean waiting = false;
         for (FeatureDefinition definition : definitions.values()) {
+            if (!authorized()) { close(); return; }
             FeatureController controller = controllers.get(definition.id());
             boolean requested = definition.requiresInstallation(config);
             FeatureStatus admission = admission(definition, environment, legacyVersion, requested);
@@ -93,9 +104,11 @@ public final class FeatureRegistry implements AutoCloseable {
             FeatureEnvironment relevant = relevantEnvironment(definition, environment);
             if ((snapshot != previous && !sameInstallation(definition, snapshot, previous))
                     || !relevant.equals(appliedEnvironments.get(definition.id()))) controller.close();
-            if (controller.enable(session -> installers.get(definition.id()).install(
+            boolean enabled = controller.enable(session -> installers.get(definition.id()).install(
                     new FeatureContext(definition, snapshot, session, resources,
-                            failure -> errors.accept(definition.id(), failure), environment)))) {
+                            failure -> errors.accept(definition.id(), failure), environment, this::authorized)));
+            if (!authorized()) { close(); return; }
+            if (enabled) {
                 applied.put(definition.id(), snapshot);
                 appliedEnvironments.put(definition.id(), relevant);
             } else {

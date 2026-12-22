@@ -13,6 +13,7 @@ import androidx.compose.runtime.referentialEqualityPolicy
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import com.nice.mm.runtime.config.ConfigStore
+import com.nice.mm.runtime.license.OfflineLicenseClient
 import com.nice.mm.runtime.host.monet.MonetUiTheme
 import com.nice.mm.core.config.ConfigSchema
 import com.nice.mm.core.feature.ScriptPluginSettings
@@ -33,6 +34,25 @@ import java.util.concurrent.TimeUnit
 
 /** Application-only background owner. No Activity, view or document stream is retained. */
 class SettingsModel(application: Application) : AndroidViewModel(application) {
+    var licenseChecked by mutableStateOf(false)
+        private set
+    var licenseAuthorized by mutableStateOf(false)
+        private set
+    var licenseDeviceId by mutableStateOf("")
+        private set
+    var licenseExpiresAt by mutableLongStateOf(0L)
+        private set
+    var licenseFailure by mutableStateOf("UNAVAILABLE")
+        private set
+    var licenseBusy by mutableStateOf(false)
+        private set
+    var licenseMessage by mutableStateOf("")
+        private set
+    private var licenseExpiryRefresh: Runnable? = null
+    private var licenseDeadlineElapsed by mutableLongStateOf(0L)
+    val licenseIsActive: Boolean
+        get() = com.nice.mm.core.license.OfflineLicenseDeadline.active(
+            licenseAuthorized, licenseDeadlineElapsed, android.os.SystemClock.elapsedRealtime())
     var configuration by mutableStateOf<Map<String, Any>>(ConfigStore.SCHEMA.defaults())
         private set
     var monetTheme by mutableStateOf<MonetUiTheme.Snapshot?>(null)
@@ -420,7 +440,96 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         allowCoreThreadTimeOut(true)
     }
 
-    init { reload() }
+    init { reload(); refreshLicense() }
+
+    /** Revoke the UI gate at the monotonic deadline before scheduling worker-side authority I/O. */
+    private fun scheduleLicenseExpiry() {
+        licenseExpiryRefresh?.let(main::removeCallbacks)
+        licenseExpiryRefresh = null
+        if (!licenseAuthorized) return
+        val deadline = licenseDeadlineElapsed
+        val remaining = com.nice.mm.core.license.OfflineLicenseDeadline.remaining(
+            licenseAuthorized, deadline, android.os.SystemClock.elapsedRealtime())
+        val callback = Runnable {
+            if (cleared || licenseDeadlineElapsed != deadline) return@Runnable
+            licenseAuthorized = false
+            licenseDeadlineElapsed = 0L
+            licenseExpiryRefresh = null
+            licenseFailure = "EXPIRED"
+            refreshLicense()
+        }
+        if (remaining > 0L && main.postDelayed(callback, remaining)) {
+            licenseExpiryRefresh = callback
+        } else {
+            licenseAuthorized = false
+            licenseDeadlineElapsed = 0L
+            licenseFailure = if (remaining == 0L) "EXPIRED" else "UNAVAILABLE"
+        }
+    }
+
+    /** Authorization I/O is restricted to the existing bounded settings worker. */
+    fun refreshLicense() {
+        if (cleared) return
+        // Handler time pauses in deep sleep. Revoke synchronously when returning to the screen.
+        if (licenseIsActive) {
+            // Partial sleep also changes the uptime delay until the same elapsed deadline.
+            scheduleLicenseExpiry()
+            return
+        }
+        if (licenseAuthorized) {
+            licenseAuthorized = false
+            licenseDeadlineElapsed = 0L
+            licenseFailure = "EXPIRED"
+            scheduleLicenseExpiry()
+        }
+        if (!licenseBusy) requestLicense(null)
+    }
+
+    fun activateLicense(code: String) {
+        if (cleared || licenseBusy || licenseIsActive || code.isBlank() || code.length > 1400) return
+        requestLicense(code.trim())
+    }
+
+    private fun requestLicense(code: String?) {
+        licenseBusy = true
+        licenseMessage = ""
+        try {
+            worker.execute {
+                val result = try {
+                    if (code == null) OfflineLicenseClient.read(getApplication())
+                    else OfflineLicenseClient.install(getApplication(), code)
+                } catch (_: Exception) { null }
+                if (!cleared) main.post {
+                    if (cleared) return@post
+                    licenseBusy = false
+                    licenseChecked = true
+                    licenseDeadlineElapsed = result?.deadlineElapsedMillis ?: 0L
+                    licenseAuthorized = result?.authorized == true
+                    if (result != null) {
+                        licenseDeviceId = result.deviceId
+                        licenseExpiresAt = result.expiresAtMillis
+                    }
+                    licenseFailure = result?.failure ?: "UNAVAILABLE"
+                    scheduleLicenseExpiry()
+                    if (code != null) {
+                        if (licenseIsActive) {
+                            if (hostConnectionUnavailable) retryHostConnection() else reload()
+                        } else {
+                            licenseMessage = "授权码无效、已过期或授权服务不可用，请检查后重试。"
+                        }
+                    }
+                }
+            }
+        } catch (_: RejectedExecutionException) {
+            licenseBusy = false
+            licenseChecked = true
+            licenseAuthorized = false
+            licenseDeadlineElapsed = 0L
+            licenseFailure = "UNAVAILABLE"
+            licenseMessage = "操作队列繁忙，请稍后重试。"
+            scheduleLicenseExpiry()
+        }
+    }
 
     // Independent of configuration loading; never includes exception messages or setting values.
     private fun readDiagnostics(): Bundle? = try {
@@ -917,6 +1026,8 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
             ?: error("无法打开文件")
     }
     override fun onCleared() {
+        licenseExpiryRefresh?.let(main::removeCallbacks)
+        licenseExpiryRefresh = null
         cancelPluginRequest()
         stopObserving()
         contactDirectory.close()

@@ -9,7 +9,33 @@ public class Bundle {
  public boolean getBoolean(String k,boolean fallback){Object value=values.get(k);return value instanceof Boolean flag?flag:fallback;}
  public void putByteArray(String k,byte[] v){values.put(k,v);}public byte[] getByteArray(String k){return (byte[])values.get(k);}
  public void putBundle(String k,Bundle v){values.put(k,v);}public Bundle getBundle(String k){return (Bundle)values.get(k);}
+ public void putInt(String k,int v){values.put(k,v);}
+ public int getInt(String k,int fallback){return values.get(k) instanceof Integer i?i:fallback;}
+ public long getLong(String k,long fallback){return values.get(k) instanceof Long l?l:fallback;}
  public void putLong(String k,long v){values.put(k,v);}public long getLong(String k){Object v=values.get(k);return v instanceof Number n?n.longValue():0L;}
+}''',
+'android/os/SystemClock.java': '''package android.os;
+public final class SystemClock {
+ public static long sleep;
+ public static long elapsedRealtime(){return Handler.now+sleep;}
+ public static long elapsedRealtimeNanos(){return System.nanoTime();}
+}''',
+'android/content/LicenseAuthority.java': '''package android.content;
+import android.os.Bundle;
+import android.os.SystemClock;
+public final class LicenseAuthority {
+ public long expires=86_400_000L;
+ public boolean unavailable;
+ public int reads;
+ public Bundle read(){
+  if(android.os.Looper.myLooper()==android.os.Looper.getMainLooper())throw new AssertionError("license IPC on main");
+  reads++;
+  if(unavailable)return null;
+  long now=SystemClock.elapsedRealtime();
+  Bundle reply=new Bundle();reply.putBoolean("ok",true);reply.putInt("licenseProtocol",1);
+  reply.putBoolean("authorized",expires>now);reply.putLong("verifiedAt",1+now);
+  reply.putLong("expiresAt",expires>now?1+expires:0);return reply;
+ }
 }''',
 'android/os/Looper.java': '''package android.os;
 public final class Looper {
@@ -29,6 +55,13 @@ public final class Handler {
  public void removeCallbacks(Runnable action){synchronized(Handler.class){tasks.removeIf(t->t.owner==this&&t.action==action);}}
  public void removeCallbacksAndMessages(Object token){synchronized(Handler.class){tasks.removeIf(t->t.owner==this);}}
  public static synchronized int pending(){return tasks.size();}
+ public static synchronized boolean onlyExpiry(long deadline){
+  return tasks.size()==1 && tasks.get(0).at+SystemClock.sleep==deadline;
+ }
+ public static synchronized Runnable recoveryWithExpiry(long deadline){
+  if(tasks.size()!=2 || tasks.stream().filter(t->t.at+SystemClock.sleep==deadline).count()!=1)throw new AssertionError("expected one retry and one expiry");
+  return tasks.stream().filter(t->t.at+SystemClock.sleep!=deadline).findFirst().orElseThrow().action;
+ }
  public static synchronized long nextDelay(){return tasks.stream().mapToLong(t->t.at-now).min().orElse(-1);}
  public static synchronized Runnable captured(){if(tasks.size()!=1)throw new AssertionError("regression: exactly one callback to capture");return tasks.get(0).action;}
  public static void drain(){advance(0);}
@@ -38,7 +71,7 @@ public final class Handler {
    Looper.onMain(next.action);
   }throw new AssertionError("regression: unbounded virtual callbacks");
  }
- public static synchronized void reset(){if(!tasks.isEmpty())throw new AssertionError("regression: previous test leaked callbacks");now=0;sequence=0;instances=0;maximum=0;rejecting=false;delays.clear();}
+ public static synchronized void reset(){if(!tasks.isEmpty())throw new AssertionError("regression: previous test leaked callbacks");now=0;SystemClock.sleep=0;sequence=0;instances=0;maximum=0;rejecting=false;delays.clear();}
 }''',
 'android/app/Activity.java':'package android.app;public class Activity {}',
 'android/app/Application.java':'''package android.app;
@@ -142,6 +175,7 @@ public class Context {
 }''',
 'android/content/ContentResolver.java':'''package android.content;
 public final class ContentResolver {
+ public final LicenseAuthority license=new LicenseAuthority();
  public volatile java.util.Map<String,Object> configuration=com.nice.mm.core.config.ConfigSchema.standard().defaults();
  public volatile boolean configFail,granted,requireGrant;public volatile int snapshots;public android.database.ContentObserver observer;
  public final java.util.List<android.os.Bundle> reports=new java.util.concurrent.CopyOnWriteArrayList<>();
@@ -153,6 +187,7 @@ public final class ContentResolver {
  public android.os.Bundle call(Object uri,String method,String arg,android.os.Bundle request){
   if(android.os.Looper.myLooper()==android.os.Looper.getMainLooper())throw new AssertionError("provider called on main");
   if(requireGrant&&!granted)throw new SecurityException("no same-profile read grant");
+  if(method.equals("license-status"))return license.read();
   var reply=new android.os.Bundle();if(method.equals("report")){reports.add(request);reply.putBoolean("ok",true);return reply;}
   if(!method.equals("snapshot"))throw new AssertionError(method);snapshots++;if(configFail)throw new IllegalStateException("config fixture");
   try{reply.putByteArray("config",com.nice.mm.core.config.ConfigCodec.encode(com.nice.mm.core.config.ConfigSchema.standard(),configuration,true));}catch(java.io.IOException e){throw new IllegalStateException(e);}
