@@ -30,6 +30,8 @@
 | V8080_3220 | versionCode=3220 且 versionName=8.0.80；APK 286320088 B；ZIP 15664 项；18 个 DEX | 70 | 68 / 0 |
 | UNKNOWN | 未登记包或构建、清单不符、多 split、加载器来源未核实，或运行时身份失效 | 0 | 0 / 68 |
 
+**3220 的 Tinker 加载来源**  仅在原 APK 精确命中后，额外支持一层 `DelegateLastClassLoader`，父级 `PathClassLoader` 只加载原 APK。补丁必须是微信私有目录内唯一的 `tinker/patch-xxxxxxxx/dex/tinker_classN.apk`，其中 `xxxxxxxx` 为八位小写十六进制。检查归档内的 DEX 清单，随后按加载器、元素及文件身份复验。3180 保持原准入条件。补丁来源识别不增加能力，业务目标仍须逐项解析。详见[双入口修复证据及实机边界](evidence/tinker-entry-20261222/REVIEW.md)。
+
 ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`requireCurrent` 复验包、进程、版本、更新时间、文件路径/大小/mtime 及加载器与元素身份；缓存复用不重读 ZIP。同大小和 mtime 的原地替换、同一 DexFile 内重定义、任意补丁组合及真实 ART 隐藏接口行为不在此证明范围。`RuntimeServices.hostEnvironment()` 在身份缺失或失效时返回 UNKNOWN 环境。
 
 本表只算主进程 `com.tencent.mm`。`HostChildRuntime` 仅登记私有进程允许的 `disable_hot_update`，以及 `DpiSettings` 指定子进程的 `dpi_adjust`，仍须单独核验宿主和进程。不能把主进程的全部能力或设置入口推及子进程。

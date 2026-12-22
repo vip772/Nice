@@ -34,6 +34,18 @@ public final class ConfigProvider extends ContentProvider {
         }
         try {
             switch (method) {
+                case "connect": {
+                    if (self || arg != null || extras != null) throw new SecurityException("Host handshake required");
+                    // The caller was checked above. Issue only Nice's fixed read grant as the owner.
+                    long token = Binder.clearCallingIdentity();
+                    try {
+                        Bundle connected = new Bundle();
+                        connected.putBoolean("ok", ConfigConnectionReceiver.grantHostRead(context));
+                        return connected;
+                    } finally {
+                        Binder.restoreCallingIdentity(token);
+                    }
+                }
                 case "report":
                     if (self || extras == null) throw new SecurityException("Host report required");
                     new ConfigStore(context).report(extras);

@@ -44,10 +44,38 @@ fixtures['ConfigProviderIsolationChecks.java'] = (root / 'scripts/fixtures/resto
 fixtures['ForwardConfigStoreChecks.java'] = (root / 'scripts/fixtures/restore/ForwardConfigStoreChecks.java').read_text()
 fixtures['RestoreValidationChecks.java'] = (root / 'scripts/fixtures/restore/RestoreValidationChecks.java').read_text()
 fixtures['SpecifiedMentionStoreChecks.java'] = (root / 'scripts/fixtures/restore/SpecifiedMentionStoreChecks.java').read_text()
-fixtures['android/os/Binder.java'] = fixtures['android/os/Binder.java'].replace('public static int getCallingUid(){return 100;}',
-    'public static int fixtureUid=100;public static int getCallingUid(){return fixtureUid;}')
-fixtures['android/content/pm/PackageManager.java'] = fixtures['android/content/pm/PackageManager.java'].replace(
-    'return new String[]{"com.tencent.mm"};', 'return new String[]{uid==101?"com.tencent.mm":"other.package"};')
+fixtures['android/os/Binder.java'] = """package android.os; public final class Binder {
+    public static int fixtureUid = Process.myUid();
+    public static int getCallingUid(){return fixtureUid;}
+    public static long clearCallingIdentity(){int old=fixtureUid;fixtureUid=Process.myUid();return old;}
+    public static void restoreCallingIdentity(long token){fixtureUid=(int)token;}
+}"""
+fixtures['android/content/pm/PackageManager.java'] = """package android.content.pm;public final class PackageManager {
+    public static final int PERMISSION_GRANTED=0;
+    public String[] getPackagesForUid(int uid){
+        if(uid==103)return null;
+        if(uid==104)return new String[]{"com.tencent.mm","other.package"};
+        return new String[]{uid==101?"com.tencent.mm":"other.package"};
+    }
+}"""
+fixtures['android/os/Process.java'] = fixtures['android/os/Process.java'].replace('public static int myUid()', 'public static int myPid(){return 11;}public static int myUid()')
+fixtures['android/content/Context.java'] = fixtures['android/content/Context.java'].replace(
+    'public class Context {', """public class Context {
+    public String getPackageName(){return "com.nice.mm";}
+    public boolean denyGrant; public int grants;
+    public void grantUriPermission(String pkg,android.net.Uri uri,int flags){
+        if(android.os.Binder.getCallingUid()!=android.os.Process.myUid() || !"com.tencent.mm".equals(pkg)
+                || uri!=com.nice.mm.runtime.config.ConfigStore.URI || flags!=1)throw new AssertionError();
+        grants++; if(denyGrant)throw new SecurityException();
+    }
+    public int checkUriPermission(android.net.Uri uri,int pid,int uid,int flags){throw new AssertionError();}
+    public void sendOrderedBroadcast(Intent intent,String p,BroadcastReceiver r,android.os.Handler h,
+            int code,String data,android.os.Bundle extras){throw new AssertionError("unexpected fallback");}
+    """)
+fixtures['android/util/AtomicFile.java'] = fixtures['android/util/AtomicFile.java'].replace(
+    'InputStream openRead()', 'FileInputStream openRead()')
+fixtures['android/os/Bundle.java'] = fixtures['android/os/Bundle.java'].replace('public void putBoolean(',
+    'public boolean getBoolean(String k,boolean d){return containsKey(k)?getBoolean(k):d;}public void putBoolean(')
 fixtures['android/os/Bundle.java'] = fixtures['android/os/Bundle.java'].replace('public void putString(',
     'public void putStringArray(String k,String[] v){values.put(k,v);}public void putString(')
 fixtures['android/content/ContentResolver.java'] = fixtures['android/content/ContentResolver.java'].replace('public class ContentResolver {',
@@ -72,13 +100,13 @@ with tempfile.TemporaryDirectory(prefix='nice-restore-') as tmp:
         str(root/'runtime/src/main/java/com/nice/mm/runtime/config/HomeBarIconMedia.java'),
         str(root/'runtime/src/main/java/com/nice/mm/runtime/config/PaymentMediaStore.java'),
         str(root/'runtime/src/main/java/com/nice/mm/runtime/config/ConfigStore.java')],check=True)
-    sources = []
+    sources = [host.parent / 'license' / name for name in ('OfflineLicenseProtocol.java', 'OfflineLicenseStore.java')]
     for name, text in fixtures.items():
         path = work / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
         sources.append(path)
-    for name in ['ConfigStore', 'CustomAvatarMedia', 'HomeBarIconMedia', 'PaymentMediaStore', 'PaymentBackupArchive', 'MemberTitleConfigProtocol', 'GroupLeaveMonitorConfig', 'ConfigProvider', 'SpecifiedMentionConfig', 'PaymentConfigProtocol', 'AnalysisConfigProtocol', 'SnsFakeConfigProtocol']:
+    for name in ['ConfigStore', 'CustomAvatarMedia', 'HomeBarIconMedia', 'PaymentMediaStore', 'PaymentBackupArchive', 'MemberTitleConfigProtocol', 'GroupLeaveMonitorConfig', 'ConfigConnectionReceiver', 'ReceiverTransport', 'ConfigProvider', 'SpecifiedMentionConfig', 'PaymentConfigProtocol', 'AnalysisConfigProtocol', 'SnsFakeConfigProtocol']:
         relative = 'runtime/src/main/java/com/nice/mm/runtime/config/' + name + '.java'
         if name == 'ConfigStore' and os.environ.get('NICE_RESTORE_REVISION'):
             archived = work / 'production' / (name + '.java')

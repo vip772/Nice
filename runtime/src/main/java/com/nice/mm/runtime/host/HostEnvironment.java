@@ -6,6 +6,7 @@ import com.nice.mm.core.host.HostBuildInfo;
 import com.nice.mm.core.host.HostIdentity;
 import com.nice.mm.core.host.HostProfile;
 import com.nice.mm.runtime.host.versions.HostBuildProfiles;
+import com.nice.mm.runtime.host.versions.v8080.HostBuildEvidence;
 import java.io.File;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
@@ -35,8 +36,17 @@ public final class HostEnvironment {
         for (var source : snapshot.sources()) inventory.add(inventory(source));
         var build = new HostBuildInfo(snapshot.packageName(), snapshot.version(), snapshot.versionName(),
                 snapshot.update(), inventory, snapshot.verified());
-        var identity = new HostIdentity(build, snapshot.process(), snapshot.loader(), snapshot.elements(),
-                HostBuildProfiles.select(build));
+        HostProfile profile = HostBuildProfiles.select(build);
+        if (profile.recognized() && !snapshot.sources().contains(snapshot.elements().get(0).source())) {
+            // Only read the archive directory during initial capture. Rechecks compare loader,
+            // element and source identity without reopening either ZIP.
+            var patch = inventory(snapshot.elements().get(0).source());
+            if (patch.dexEntries().isEmpty() || !"classes.dex".equals(patch.dexEntries().get(0).name())
+                    || patch.dexEntries().stream().anyMatch(entry -> entry.size() == 0)
+                    || patch.dexEntries().stream().map(HostBuildInfo.DexEntry::name).distinct().count()
+                            != patch.dexEntries().size()) profile = HostProfile.UNKNOWN;
+        }
+        var identity = new HostIdentity(build, snapshot.process(), snapshot.loader(), snapshot.elements(), profile);
         if (!matches(snapshot(app), identity)) throw new IllegalStateException("Host changed during capture");
         synchronized (HostEnvironment.class) { recent = new WeakReference<>(identity); }
         return identity;
@@ -66,26 +76,31 @@ public final class HostEnvironment {
     private static Snapshot snapshot(Application app) throws Exception {
         String packageName = app.getPackageName();
         PackageInfo info = app.getPackageManager().getPackageInfo(packageName, 0);
+        var application = app.getApplicationInfo();
         var sources = new ArrayList<HostIdentity.Source>();
-        sources.add(source(app.getApplicationInfo().sourceDir));
-        String[] splits = app.getApplicationInfo().splitSourceDirs;
+        sources.add(source(application.sourceDir));
+        String[] splits = application.splitSourceDirs;
         if (splits != null && splits.length > 31) throw new IllegalArgumentException("DEX source budget");
         if (splits != null) for (String split : splits) sources.add(source(split));
         ClassLoader loader = app.getClassLoader();
         var elements = new ArrayList<HostIdentity.LoaderSource>();
-        boolean verified = loaderSources(loader, sources, elements);
+        long code = versionCode(info);
+        String version = info.versionName == null ? "" : info.versionName;
+        String dataDir = sources.size() == 1 && HostBuildEvidence.matchesMetadata(packageName, code, version)
+                ? application.dataDir : null;
+        boolean verified = loaderSources(loader, sources, elements, dataDir);
         return new Snapshot(packageName, Build.VERSION.SDK_INT >= 28 ? Application.getProcessName() : packageName,
-                versionCode(info), info.versionName == null ? "" : info.versionName, info.lastUpdateTime,
-                loader, List.copyOf(sources), List.copyOf(elements), verified);
+                code, version, info.lastUpdateTime, loader, List.copyOf(sources), List.copyOf(elements), verified);
     }
-    /** Only standard delegation is accounted for; custom/Tinker loader implementations stay unknown. */
+    /** Keep declared APKs separate from the loaded ART patch. Both participate in revalidation. */
     private static boolean loaderSources(ClassLoader loader, List<HostIdentity.Source> sources,
-                                         ArrayList<HostIdentity.LoaderSource> elements) {
+                                         ArrayList<HostIdentity.LoaderSource> elements, String dataDir) {
         try {
             Class<?> base = Class.forName("dalvik.system.BaseDexClassLoader");
             Class<?> dexFile = Class.forName("dalvik.system.DexFile");
             ClassLoader current = loader;
             int depth = 0;
+            boolean patched = false;
             for (; current != null; current = current.getParent()) {
                 if (++depth > 8) return false;
                 String name = current.getClass().getName();
@@ -101,14 +116,43 @@ public final class HostEnvironment {
                     if (dex == null) return false;
                     String path = (String)dexFile.getMethod("getName").invoke(dex);
                     HostIdentity.Source actual = source(path);
-                    if (!sources.contains(actual)) return false; // Extra patch, plugin or in-memory source is not base evidence.
+                    if (!sources.contains(actual)) {
+                        if (current != loader || entries.length != 1 || !tinkerSource(loader, dataDir, actual))
+                            return false;
+                        patched = true;
+                    }
                     elements.add(new HostIdentity.LoaderSource(current, element, actual));
                 }
+            }
+            if (patched) {
+                return elements.size() == 2 && elements.get(1).loader() == loader.getParent()
+                        && elements.get(1).source().equals(sources.get(0));
             }
             return !elements.isEmpty() && elements.stream().map(HostIdentity.LoaderSource::source).distinct().count() == sources.size();
         } catch (ReflectiveOperationException | java.io.IOException | RuntimeException | LinkageError unavailable) {
             return false;
         }
+    }
+    private static final java.util.regex.Pattern PATCH_GENERATION = java.util.regex.Pattern.compile("patch-[0-9a-f]{8}");
+    /** TinkerDexLoader merges ART class and test DEXes into one archive in the app's private data. */
+    private static boolean tinkerSource(ClassLoader loader, String dataDir, HostIdentity.Source actual)
+            throws java.io.IOException {
+        if (dataDir == null || !new File(dataDir).isAbsolute() || actual.size() == 0
+                || !"dalvik.system.DelegateLastClassLoader".equals(loader.getClass().getName())) return false;
+        ClassLoader parent = loader.getParent();
+        if (parent == null || !"dalvik.system.PathClassLoader".equals(parent.getClass().getName())) return false;
+        ClassLoader boot = parent.getParent();
+        if (boot != null && !"java.lang.BootClassLoader".equals(boot.getClass().getName())) return false;
+        File file = new File(actual.path()); // source() already resolved symlinks.
+        File dex = file.getParentFile();
+        File patch = dex == null ? null : dex.getParentFile();
+        File root = patch == null ? null : patch.getParentFile();
+        if (root == null || !"tinker_classN.apk".equals(file.getName()) || !"dex".equals(dex.getName())
+                || !PATCH_GENERATION.matcher(patch.getName()).matches() || !"tinker".equals(root.getName())
+                || root.getParentFile() == null || !file.canRead()) return false;
+        // /data/data and /data/user/0 may name the same app directory. Compare the directory,
+        // not a canonicalized tinker root that could itself point outside private storage.
+        return java.nio.file.Files.isSameFile(root.getParentFile().toPath(), new File(dataDir).toPath());
     }
     private static Field field(Class<?> type, String name) throws NoSuchFieldException {
         Field field = type.getDeclaredField(name); field.setAccessible(true); return field;

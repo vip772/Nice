@@ -15,10 +15,13 @@ public final class HostBuildEvidence {
             {8604944L, 0x3c81e117L}, {8440912L, 0x9921f3afL}, {3989212L, 0x99aa8c67L}
     };
 
+    public static boolean matchesMetadata(String packageName, long code, String versionName) {
+        return "com.tencent.mm".equals(packageName) && code == 3220 && "8.0.80".equals(versionName);
+    }
     public static HostProfile select(HostBuildInfo build) {
-        if (!build.loaderSourcesVerified() || !"com.tencent.mm".equals(build.packageName())
-                || build.versionCode() != 3220 || !"8.0.80".equals(build.versionName())
-                || build.sources().size() != 1) return HostProfile.UNKNOWN;
+        if (!build.loaderSourcesVerified() || build.sources().size() != 1
+                || !matchesMetadata(build.packageName(), build.versionCode(), build.versionName()))
+            return HostProfile.UNKNOWN;
         var base = build.sources().get(0);
         if (base.source().size() != 286320088L || base.archiveEntries() != 15664
                 || base.dexEntries().size() != DEX.length) return HostProfile.UNKNOWN;

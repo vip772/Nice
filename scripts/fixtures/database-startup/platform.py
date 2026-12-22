@@ -177,6 +177,7 @@ public class Context {
 public final class ContentResolver {
  public final LicenseAuthority license=new LicenseAuthority();
  public volatile java.util.Map<String,Object> configuration=com.nice.mm.core.config.ConfigSchema.standard().defaults();
+ public boolean providerVisible; public int connectionCalls;
  public volatile boolean configFail,granted,requireGrant;public volatile int snapshots;public android.database.ContentObserver observer;
  public final java.util.List<android.os.Bundle> reports=new java.util.concurrent.CopyOnWriteArrayList<>();
  public void registerContentObserver(Object uri,boolean descendants,android.database.ContentObserver next){
@@ -186,6 +187,11 @@ public final class ContentResolver {
  public void unregisterContentObserver(android.database.ContentObserver previous){if(observer==previous)observer=null;}
  public android.os.Bundle call(Object uri,String method,String arg,android.os.Bundle request){
   if(android.os.Looper.myLooper()==android.os.Looper.getMainLooper())throw new AssertionError("provider called on main");
+  if(method.equals("connect")){
+   connectionCalls++;
+   if(!providerVisible)throw new IllegalArgumentException("unavailable provider");
+   granted=true;var response=new android.os.Bundle();response.putBoolean("ok",true);return response;
+  }
   if(requireGrant&&!granted)throw new SecurityException("no same-profile read grant");
   if(method.equals("license-status"))return license.read();
   var reply=new android.os.Bundle();if(method.equals("report")){reports.add(request);reply.putBoolean("ok",true);return reply;}

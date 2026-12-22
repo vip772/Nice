@@ -17,6 +17,7 @@ public final class DexLocator implements AutoCloseable {
     @FunctionalInterface public interface Factory { Backend open(HostIdentity.Source source) throws Exception; }
     private final HostIdentity identity;
     private final Factory factory;
+    private final boolean overlay;
     private final Runnable checkWorker;
     private final int capacity;
     private final Map<DexQuery, List<String>> descriptors = new HashMap<>();
@@ -32,6 +33,7 @@ public final class DexLocator implements AutoCloseable {
         if (capacity < 1 || capacity > 256) throw new IllegalArgumentException();
         this.identity = java.util.Objects.requireNonNull(identity);
         this.factory = java.util.Objects.requireNonNull(factory);
+        overlay = identity.hasCodeOverlay();
         this.checkCurrent = java.util.Objects.requireNonNull(checkCurrent);
         this.checkWorker = java.util.Objects.requireNonNull(checkWorker); this.capacity = capacity;
     }
@@ -50,7 +52,9 @@ public final class DexLocator implements AutoCloseable {
         if (verifiedFastPath != null) {
             try {
                 Method method = MethodDescriptor.resolve(verifiedFastPath, identity.loader());
-                if (MethodDescriptor.matches(method, query)) { requireCurrent(); return method; }
+                // A descriptor verified on the APK is not evidence for a patched implementation.
+                if ((!overlay || method.getDeclaringClass().getClassLoader() == identity.loader().getParent())
+                        && MethodDescriptor.matches(method, query)) { requireCurrent(); return method; }
             } catch (ReflectiveOperationException | IllegalArgumentException ignored) { /* Fall back once. */ }
         }
         return locateCandidates(query, false).get(0);
@@ -102,7 +106,7 @@ public final class DexLocator implements AutoCloseable {
                     throw new RejectedExecutionException("DEX cache full");
             }
             LinkedHashSet<String> candidates = new LinkedHashSet<>();
-            for (HostIdentity.Source source : identity.sources()) {
+            for (HostIdentity.Source source : identity.dexSources()) {
                 if (closed || Thread.currentThread().isInterrupted()) throw new InterruptedException("DEX scan cancelled");
                 try (Backend backend = factory.open(source)) {
                     List<String> found = backend.methods(query);
@@ -111,6 +115,8 @@ public final class DexLocator implements AutoCloseable {
                         if (candidate == null || candidate.length() > 4096) throw new IllegalArgumentException("Candidate budget");
                         try {
                             Method method = MethodDescriptor.resolve(candidate, identity.loader());
+                            // A shadowed base method may have the same signature but different anchors.
+                            if (overlay && !definedBy(source, method.getDeclaringClass().getClassLoader())) continue;
                             if (MethodDescriptor.matches(method, query)) candidates.add(candidate);
                         } catch (ReflectiveOperationException ignored) { /* Stale APK candidate absent from patched loader. */ }
                         if (!multiple && candidates.size() > 1) throw new IllegalStateException("Ambiguous DEX query");
@@ -142,6 +148,11 @@ public final class DexLocator implements AutoCloseable {
             synchronized (this) { if (!closed && descriptorCount + failures.size() < capacity) failures.putIfAbsent(query, Boolean.TRUE); }
             throw failure;
         } finally { scanning.set(false); }
+    }
+    private boolean definedBy(HostIdentity.Source source, ClassLoader owner) {
+        for (var element : identity.loaderSources())
+            if (element.loader() == owner && element.source().equals(source)) return true;
+        return false;
     }
     @Override public synchronized void close() { closed = true; descriptors.clear(); descriptorCount = 0; failures.clear(); }
 }

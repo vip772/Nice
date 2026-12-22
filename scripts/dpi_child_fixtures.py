@@ -35,7 +35,7 @@ public class ContentResolver {public final LicenseAuthority license=new LicenseA
  public void registerContentObserver(Uri uri,boolean descendants,android.database.ContentObserver observer){if(!observers.add(observer))throw new AssertionError();}
  public void unregisterContentObserver(android.database.ContentObserver observer){observers.remove(observer);}
  public void notifyConfig(){for(var observer:java.util.List.copyOf(observers))observer.onChange(false);}
- public Bundle call(Uri uri,String method,String arg,Bundle extras){if(method.equals("license-status"))return license.read();calls++;if(!method.equals("snapshot"))throw new AssertionError("child must not publish main-process status");return snapshot;}
+ public Bundle call(Uri uri,String method,String arg,Bundle extras){if(method.equals("connect"))return null;if(method.equals("license-status"))return license.read();calls++;if(!method.equals("snapshot"))throw new AssertionError("child must not publish main-process status");return snapshot;}
 }''',
 'android/content/Context.java': '''package android.content;
 public class Context {

@@ -260,6 +260,33 @@ public final class ConfigurationStartupChecks {
         }
     }
 
+    private static void providerRecovery(int uid, boolean initiallyVisible, boolean shortcut) throws Exception {
+        try (var c = new Case(uid)) {
+            c.app.profile = HostProfile.V8080_3220;
+            c.app.allowGrant = false;
+            c.resolver.providerVisible = initiallyVisible;
+            c.resolver.configuration = DatabaseStartupChecks.config(false, false);
+            c.resolver.configuration.put(QuickSettingsSettings.ENABLED.id(), shortcut);
+            c.start();
+            if (!initiallyVisible) {
+                check(c.app.settingsInstalls == 1 && c.resolver.snapshots == 0 && c.app.broadcasts == 1,
+                        "both transports unavailable leave only the ordinary settings entrance");
+                check(RuntimeFeatures.attempts(QuickSettingsSettings.ID) == 0, "do not assume a saved shortcut preference");
+                c.resolver.providerVisible = true;
+                c.tick(250);
+            }
+            check(c.app.broadcasts == (initiallyVisible ? 0 : 1) && c.resolver.granted,
+                    "visible provider connects without another broadcast");
+            var state = DatabaseStartupChecks.status(c.app);
+            check(c.app.settingsInstalls == 1 && c.resolver.snapshots == 1 && "ready".equals(state.getString("settingsEntry")),
+                    "one snapshot and one native installation");
+            check((shortcut ? "ENABLED" : "DISABLED").equals(state.getString("feature.quick_settings"))
+                    && RuntimeFeatures.successes(QuickSettingsSettings.ID) == (shortcut ? 1 : 0), "shortcut follows snapshot");
+            c.resume(); c.tick(100_000);
+            check(c.resolver.connectionCalls == (initiallyVisible ? 1 : 2) && c.resolver.snapshots == 1,
+                    "no polling or duplicates after recovery");
+        }
+    }
     private static void licenseLifecycle() throws Exception {
         try (Case c = new Case(10123)) {
             c.resolver.granted = true;
@@ -314,6 +341,10 @@ public final class ConfigurationStartupChecks {
             int uid = round % 2 == 0 ? 10123 : 9910123;
             coldProvider(uid);
             transientGrant(uid);
+            for (boolean shortcut : new boolean[]{false, true}) {
+                providerRecovery(uid, true, shortcut);
+                providerRecovery(uid, false, shortcut);
+            }
             for (boolean missing : new boolean[]{false, true}) {
                 settingsRecovery8080(uid, true, missing);
                 settingsRecovery8080(uid, false, missing);
@@ -321,6 +352,7 @@ public final class ConfigurationStartupChecks {
         }
         System.out.println("PASS " + (rounds * 2) + " cold provider/grant rounds across distinct profile fixtures without a settings callback");
         System.out.println("PASS " + (rounds * 4) + " 8080 cold settings reconnects with panel duration and toolbar capability isolation");
+        System.out.println("PASS " + (rounds * 4) + " visible and recovering provider cases with broadcast denied and saved shortcut on/off");
         lateReplyAndClose(); hardDenialStops(); existingGrantFastPath(); permissionCheckFailure(); orderedCompletion();
         independentDependencyWindow();
         System.out.println("PASS bounded cold configuration recovery, one-shot grant/late disposal, ordered fallback and independent database wait window");

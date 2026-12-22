@@ -17,6 +17,12 @@ public final class ConfigConnectionReceiver extends BroadcastReceiver {
     }
     /** The ordered completion also covers an unavailable receiver or a missing explicit reply. */
     public static void requestReadGrant(Context context, IntConsumer onComplete) {
+        // Called only on the runtime control worker. A visible provider can grant access even
+        // when another app cannot start the broadcast receiver on this device.
+        if (connectProvider(context)) {
+            onComplete.accept(0);
+            return;
+        }
         AtomicBoolean delivered = new AtomicBoolean();
         IntConsumer complete = result -> {
             if (delivered.compareAndSet(false, true)) onComplete.accept(result);
@@ -34,14 +40,26 @@ public final class ConfigConnectionReceiver extends BroadcastReceiver {
             }, null, 1, null, null);
         } catch (RuntimeException failure) { complete.accept(1); }
     }
+    private static boolean connectProvider(Context context) {
+        try {
+            Bundle reply = context.getContentResolver().call(ConfigStore.URI, "connect", null, null);
+            return reply != null && reply.getBoolean("ok", false);
+        } catch (RuntimeException unavailable) {
+            return false; // Includes older Nice versions and providers hidden before the grant.
+        }
+    }
+    static boolean grantHostRead(Context context) {
+        try {
+            context.grantUriPermission("com.tencent.mm", ConfigStore.URI, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            return true;
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
+    }
     @Override @SuppressWarnings("deprecation") public void onReceive(Context context, Intent intent) {
         if (intent == null) return;
         ResultReceiver reply = intent.getParcelableExtra(REPLY);
-        int result = 1;
-        try {
-            context.grantUriPermission("com.tencent.mm", ConfigStore.URI, Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            result = 0;
-        } catch (RuntimeException ignored) { /* Host reports a bounded connection error. */ }
+        int result = grantHostRead(context) ? 0 : 1;
         if (isOrderedBroadcast()) setResultCode(result);
         if (reply != null) reply.send(result, null);
     }

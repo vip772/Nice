@@ -30,6 +30,17 @@ public record HostIdentity(HostBuildInfo buildInfo, String process, ClassLoader 
     public long version() { return buildInfo.versionCode(); }
     public long updateTime() { return buildInfo.updateTime(); }
     public List<Source> sources() { return buildInfo.sources().stream().map(HostBuildInfo.SourceInventory::source).toList(); }
+    /** Actual, ordered code sources include a supported runtime overlay without changing APK evidence. */
+    public List<Source> dexSources() {
+        if (!hasCodeOverlay()) return sources();
+        return loaderSources.stream().map(LoaderSource::source).distinct().toList();
+    }
+    public boolean hasCodeOverlay() {
+        for (var element : loaderSources) {
+            if (buildInfo.sources().stream().noneMatch(apk -> apk.source().equals(element.source()))) return true;
+        }
+        return false;
+    }
     public boolean sameRuntime(HostIdentity other) {
         if (other == null || loader != other.loader || !process.equals(other.process)
                 || !buildInfo.equals(other.buildInfo) || profile != other.profile

@@ -12,6 +12,11 @@
             android:grantUriPermissions="false">
             <grant-uri-permission android:path="/settings" />
         </provider>
+        <receiver android:name="com.nice.mm.runtime.config.ConfigUpdateReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
         <receiver android:name="com.nice.mm.runtime.config.ConfigConnectionReceiver"
             android:exported="true" />
         <service android:name="com.nice.mm.runtime.plugin.PluginBrokerService" android:exported="true" android:process=":plugin_broker" />

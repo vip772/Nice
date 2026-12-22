@@ -30,8 +30,8 @@ def fixtures(root: Path):
  public String i(){return talker;}
  }''',
         'android/os/Build.java': 'package android.os;public class Build {public static class VERSION {public static final int SDK_INT=36;}}',
-        'android/content/pm/PackageInfo.java': 'package android.content.pm;public class PackageInfo {public long lastUpdateTime;public int versionCode=3180;public long getLongVersionCode(){return versionCode;}}',
-        'android/content/pm/ApplicationInfo.java': 'package android.content.pm;public class ApplicationInfo {public String sourceDir=System.getProperty("nice.install.source");public String[] splitSourceDirs;}',
+        'android/content/pm/PackageInfo.java': 'package android.content.pm;public class PackageInfo {public long lastUpdateTime;public int versionCode=3180;public String versionName="8.0.78";public long getLongVersionCode(){return versionCode;}}',
+        'android/content/pm/ApplicationInfo.java': 'package android.content.pm;public class ApplicationInfo {public String dataDir;public String sourceDir=System.getProperty("nice.install.source");public String[] splitSourceDirs;}',
         'android/content/pm/PackageManager.java': 'package android.content.pm;public class PackageManager {public PackageInfo getPackageInfo(String name,int flags){return new PackageInfo();}}',
         'android/content/Context.java': '''package android.content;public class Context {
  public Context getApplicationContext(){return this;}
