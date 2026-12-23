@@ -193,9 +193,34 @@ public class SilkCodec {
       return copy(input,output);
     } catch(Exception e) {return -1;}
   }
- public int silkToPcm(String input,String output,int rate){return copy(input,output);}
+ public static boolean observe, failDecode;
+ public static int reads, writes, inputHz;
+ public static byte[] encodedPcm;
+ public static byte[] signal(int size){
+   var bytes=java.nio.ByteBuffer.allocate(size).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+   while(bytes.hasRemaining())bytes.putShort((short)(10000*Math.sin(.13*bytes.position())));
+   return bytes.array();
+ }
+ public int silkToPcm(String input,String output,int rate){
+   if(!observe)return copy(input,output);
+   reads++;
+   if(failDecode || rate!=24000)return -1;
+   try {
+     byte[] data=java.nio.file.Files.readAllBytes(java.nio.file.Path.of(input));
+     if(data[0]!=2)return -1;
+     int packets=(data.length-10)/6;
+     java.nio.file.Files.write(java.nio.file.Path.of(output),signal(packets*960));
+     return 0;
+   } catch(Exception e){return -1;}
+ }
  public int pcmToSilk(String input,String output,int a,int b,int channels){
    if(!output.endsWith("normalized.silk"))return copy(input,output);
+   if(observe){
+     if(a!=24000 || channels!=1)return -1;
+     try {encodedPcm=java.nio.file.Files.readAllBytes(java.nio.file.Path.of(input));}
+     catch(Exception e){return -1;}
+     writes++; inputHz=b;
+   }
    try { java.nio.file.Files.write(java.nio.file.Path.of(output),
        new byte[]{2,'#','!','S','I','L','K','_','V','3',4,0,(byte)0x88,0,0,0});return 0; }
    catch(Exception e){return -1;}
@@ -224,7 +249,7 @@ public class SilkCodec {
  }
  public static PcmDecodeResult decodeVoiceToMonoPcm(String input,String pcm,long limit){
    if(limit<320)return new PcmDecodeResult(-803);
-   try{java.nio.file.Files.write(java.nio.file.Path.of(pcm),new byte[320]);return new PcmDecodeResult(0);}
+   try{java.nio.file.Files.write(java.nio.file.Path.of(pcm),SilkCodec.observe ? SilkCodec.signal(320) : new byte[320]);return new PcmDecodeResult(0);}
    catch(Exception e){return new PcmDecodeResult(-804);}
  }}
 '''

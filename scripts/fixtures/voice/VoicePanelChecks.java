@@ -22,6 +22,7 @@ import com.tencent.mm.ui.chatting.viewitems.ps;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import me.yun.silk.SilkCodec;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import static com.nice.mm.runtime.ForwardChecks.*;
@@ -79,7 +80,8 @@ public final class VoicePanelChecks {
         }
         void act(int code, int index, String name) {
             var data = new Bundle(); data.putInt(REVISION, page.getInt(REVISION)); data.putInt(INDEX, index);
-            if (name != null) data.putString(code == SEARCH ? QUERY : NAME, name);
+            if (name != null) data.putString(code == SEARCH ? QUERY :
+                    code == COMPARE || code == SEND || code == SEND_SONG ? TONE : NAME, name);
             host.send(code, data);
         }
         List<String> rows() { return page.getStringArrayList(ROWS); }
@@ -182,7 +184,13 @@ public final class VoicePanelChecks {
                     "Only the failed publish was reported: " + s.errors);
             s.errors.clear();
             Files.write(original, SILK);
-            picker.act(COLLECT, 1, null); settle(s);
+            s.values.put(VoicePanelSettings.HIFI.id(), true); s.apply(); VoicePanelRuntime.configure(s.values);
+            SilkCodec.observe = true;
+            try {
+                picker.act(COLLECT, 1, null); settle(s);
+                check(SilkCodec.reads == 0 && SilkCodec.writes == 0, "Collection never applies HiFi");
+            } finally { SilkCodec.observe = false; }
+            s.values.put(VoicePanelSettings.HIFI.id(), false); s.apply(); VoicePanelRuntime.configure(s.values);
             try (var files = Files.list(group)) {
                 var saved = files.toList();
                 check(picker.closed == 1 && saved.size() == 1 && saved.get(0).toString().endsWith(".silk") &&
@@ -627,11 +635,89 @@ public final class VoicePanelChecks {
         System.out.println("PASS voice panel preview state, pause/resume, row switch, cancel, late events and legacy reply");
         playlistCleanup(root, qq, disk);
         durationSends(root, qq);
+        hifi(root, qq, disk);
         previewBudget(root, disk);
         qq.checkHomeSearch();
         System.out.println("PASS playlist, group actions, SILK preview, QQ fallback/stream, download bounds, cancellation, stale chat, normalized voice and disk leases (JVM doubles)");
     }
 
+    private static void hifi(Path root, PanelMusicFixture qq, ResourceBudget disk) throws Throwable {
+        qq.mode = Mode.NORMAL;
+        var base = root.resolve("Android/media/com.tencent.mm/Nice/Voice");
+        var file = base.resolve("hi.silk");
+        String manual = "5,90,40,7,19,44,1";
+        SilkCodec.observe = true;
+        try (var s = new Session(false)) {
+            setup(s); switchTo(s, PANEL, true);
+            var f = new ChatFooter(new LauncherUI()); f.setUserName("friend-b"); attach(f);
+            int sent = com.tencent.mm.modelbase.r1.sent.size();
+            var listener = f.q.mListenerInfo.mOnLongClickListener;
+            for (int kind = 0; kind < 4; kind++) {
+                boolean song = kind == 3, silk = kind < 2;
+                byte[] source = silk ? VoicePlaybackChecks.framedSilk(kind+2, 1) : new byte[]{'I','D','3',1};
+                Files.write(file, source);
+                var client = song ? open(s, f) : openLocal(s, f);
+                if (song) { client.act(SEARCH, -1, "测试"); settle(s); }
+                int index = song ? 0 : client.rows().indexOf("hi.silk");
+                s.values.put(VoicePanelSettings.HIFI.id(), true);
+                s.values.put(VoicePanelSettings.LOCAL_TONE.id(), kind == 1 ? "1" : manual);
+                s.values.put(VoicePanelSettings.MUSIC_TONE.id(), "2");
+                s.apply(); VoicePanelRuntime.configure(s.values);
+                check(client.page.getBoolean(HIFI) && client.closed == 0 && listener == f.q.mListenerInfo.mOnLongClickListener,
+                        "Refresh without replacing active window");
+                String recipe = song ? "2" : manual;
+                int hz = silk ? 24000 : 8000;
+                byte[] raw = SilkCodec.signal(silk ? 960 : 320);
+                byte[] expected = VoiceHiFiChecks.processed(root, raw, hz, recipe);
+                check(!Arrays.equals(raw, expected), "Distinct reference input");
+                SilkCodec.reads = SilkCodec.writes = 0;
+                client.act(COMPARE, index, recipe); settle(s);
+                var preview = MediaPlayer.last;
+                check(client.state == PREPARING && preview.url == null && Arrays.equals(preview.header, new byte[]{'R','I','F'}) &&
+                        SilkCodec.writes == (silk ? 1 : 2) && SilkCodec.reads == 2 && SilkCodec.inputHz == hz &&
+                        Arrays.equals(SilkCodec.encodedPcm, expected) && com.tencent.mm.modelbase.r1.sent.size() == sent,
+                        "A/B uses decoded final streams kind=" + kind + " " + s.errors);
+                onUi(preview::completePreparation);
+                client.act(STOP_COMPARE, -1, null); settle(s);
+                onUi(preview::completePlayback);
+                check(client.state == IDLE && preview.released && !preview.descriptor.valid() && disk.used(PANEL) == 0,
+                        "Stop comparison, late event, descriptor and charge");
+                SilkCodec.reads = SilkCodec.writes = 0;
+                // Explicit recipe covers the save-before-notification race, absent recipe uses live configuration.
+                client.act(song ? SEND_SONG : SEND, index, kind == 1 ? manual : null); settle(s);
+                check(client.closed == 1 && com.tencent.mm.modelbase.r1.sent.size() == ++sent &&
+                        SilkCodec.writes == 1 && SilkCodec.reads == (silk ? 1 : 0) && SilkCodec.inputHz == hz &&
+                        Arrays.equals(SilkCodec.encodedPcm, expected) && Arrays.equals(source, Files.readAllBytes(file)) &&
+                        disk.used(PANEL) == 0, "Send matches audition kind=" + kind + " " + s.errors);
+            }
+            Files.write(file, SILK);
+            var panel = openLocal(s, f);
+            int i = panel.rows().indexOf("hi.silk");
+            SilkCodec.failDecode = true;
+            panel.act(SEND, i, null); settle(s);
+            SilkCodec.failDecode = false;
+            check(panel.closed == 0 && !panel.page.getString(NOTE).isBlank() && disk.used(PANEL) == 0 &&
+                    com.tencent.mm.modelbase.r1.sent.size() == sent, "Conversion failure never sends original");
+            SilkCodec.reads = SilkCodec.writes = 0;
+            try (var lease = disk.reserve(PANEL, 1)) {
+                panel.act(SEND, i, manual); settle(s);
+                check(panel.closed == 0 && disk.used(PANEL) == 1 && com.tencent.mm.modelbase.r1.sent.size() == sent,
+                        "Refuse when full HiFi partition unavailable");
+            }
+            panel.act(SEND, i, "off"); settle(s);
+            check(panel.closed == 1 && com.tencent.mm.modelbase.r1.sent.size() == ++sent && SilkCodec.reads == 0 &&
+                    SilkCodec.writes == 0 && Arrays.equals(SILK, Files.readAllBytes(root.resolve(v61.d1.lastName))), "Off bypasses DSP");
+            var invalid = openLocal(s, f);
+            invalid.act(SEND, invalid.rows().indexOf("hi.silk"), "5,400"); settle(s);
+            check(invalid.closed == 1 && com.tencent.mm.modelbase.r1.sent.size() == sent, "Reject invalid recipe");
+            switchTo(s, PANEL, false); settle(s);
+            check(disk.used(PANEL) == 0 && charged(s, "cacheBytes", PANEL) == 0, "HiFi teardown");
+        } finally {
+            SilkCodec.observe = SilkCodec.failDecode = false;
+            Files.deleteIfExists(file);
+        }
+        System.out.println("PASS panel HiFi: 02/03, platform and playlist, final SILK A/B, live update, failure, stop and bypass");
+    }
     private static void isolation() throws Throwable {
         try (var s = new Session(false)) {
             setup(s); var f = new ChatFooter(new LauncherUI()); f.d = "friend";

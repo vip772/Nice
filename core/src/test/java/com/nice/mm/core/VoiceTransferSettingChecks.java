@@ -13,6 +13,7 @@ public final class VoiceTransferSettingChecks {
     public static void main(String[] args) throws Exception {
         var schema = ConfigSchema.standard();
         panel(schema);
+        hifi(schema);
         var keys = List.of(MultiVoiceForwardSettings.ENABLED, MultiVoiceMergeSettings.ENABLED);
         var ids = keys.stream().map(SettingKey::featureId).collect(java.util.stream.Collectors.toSet());
         for (var key : keys) {
@@ -56,6 +57,39 @@ public final class VoiceTransferSettingChecks {
         check(plan.modifyingPartitions().get("forward_menu_sharing") == 11, "Three reviewed native targets added");
         check(plan.total(FeatureBudget::cacheBytes) <= FeatureResourcePlan.MAX_CACHE_BYTES, "Global admission");
         System.out.println("PASS two voice transfers and retired flag: all eight stored combinations, no retired route/search/activation/partition, persistence and backup");
+    }
+    private static void hifi(ConfigSchema schema) throws Exception {
+        var enabled = VoicePanelSettings.HIFI;
+        var local = VoicePanelSettings.LOCAL_TONE;
+        var music = VoicePanelSettings.MUSIC_TONE;
+        var added = List.of(enabled, local, music);
+        var prior = new ConfigSchema(schema.keys().stream().filter(k -> !added.contains(k)).toList());
+        String manual = "5,100,100,100,100,100,0";
+        check(added.stream().allMatch(k -> k.backupPolicy() == BackupPolicy.INCLUDE), "Back up both voices");
+        for (int i = 0; i < 5; i++) {
+            var fixed = VoiceHiFi.preset(i);
+            check(fixed.equals(VoiceHiFi.parse(fixed.encode())), "Preset round trip");
+        }
+        check(VoiceHiFi.parse(manual).encode().equals(manual), "Canonical manual recipe");
+        for (Object bad : List.of(1, true, "", "-1", "5", "6", "00", "5,0,1,2,3,101,0", "5,0,1,2,3,4,2",
+                "5,00,1,2,3,4,1", "5,1,2,3,-1,4,0", manual + ","))
+            check(!local.accepts(bad) && !music.accepts(bad), "Invalid tone");
+        for (boolean backup : new boolean[]{false, true}) {
+            var upgraded = ConfigCodec.decode(schema, ConfigCodec.encode(prior, prior.defaults(), backup), backup);
+            check(Boolean.FALSE.equals(upgraded.get(enabled.id())) && "0".equals(upgraded.get(local.id())) &&
+                    "2".equals(upgraded.get(music.id())), "Old panel keeps original sound");
+            for (boolean on : new boolean[]{false, true}) {
+                var values = new HashMap<>(schema.defaults());
+                values.put(enabled.id(), on); values.put(local.id(), manual); values.put(music.id(), "3");
+                var old = new HashMap<>(ConfigCodec.decode(prior, ConfigCodec.encode(schema, values, backup), backup));
+                old.put(VoicePanelSettings.ENABLED.id(), true);
+                var restored = ConfigCodec.decode(schema, ConfigCodec.encode(prior, old, backup), backup);
+                check(restored.get(enabled.id()).equals(on) && manual.equals(restored.get(local.id())) &&
+                        "3".equals(restored.get(music.id())) && Boolean.TRUE.equals(restored.get(VoicePanelSettings.ENABLED.id())),
+                        "Older panel edits preserve inactive and active settings");
+            }
+        }
+        System.out.println("PASS HiFi presets, independent tones, defaults, validation, downgrade/edit/upgrade and backup");
     }
     private static void panel(ConfigSchema schema) throws Exception {
         var key = VoicePanelSettings.ENABLED;

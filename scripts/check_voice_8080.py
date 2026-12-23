@@ -15,7 +15,7 @@ RUNTIME = ROOT / 'runtime/src/main/java/com/nice/mm/runtime'
 TESTS = ROOT / 'scripts/fixtures'
 PACKAGE = 'com/nice/mm/runtime/'
 SUITES = ('VoiceExtensionRuntimeChecks', 'VoicePlaybackChecks', 'VoicePlaybackActionChecks',
-          'VoiceTransferRuntimeChecks', 'VoiceProfileChecks', 'VoicePanelChecks', 'ForwardVoicePlayerChecks')
+          'VoiceTransferRuntimeChecks', 'VoiceProfileChecks', 'VoiceHiFiChecks', 'VoicePanelChecks', 'ForwardVoicePlayerChecks')
 
 
 def compile_current(work, sdk):
@@ -102,7 +102,7 @@ def host_sources(modern):
     files = extend(forward.fixtures)
     for suite in ('ForwardChecks', 'ForwardSharedChecks', 'ForwardPickerChecks'):
         files[PACKAGE + suite + '.java'] = (TESTS / 'forward' / (suite + '.java')).read_text()
-    for name in ('VoiceProfileChecks.java', 'VoicePanelChecks.java'):
+    for name in ('VoiceProfileChecks.java', 'VoicePanelChecks.java', 'VoiceHiFiChecks.java'):
         files[PACKAGE + name] = (TESTS / 'voice' / name).read_text()
     key = PACKAGE + 'ForwardChecks.java'
     assert files[key].count('registry.apply(values,3180);') == 1

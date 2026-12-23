@@ -87,6 +87,11 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
         facts(Facts("SILK", (length * 1000 / PCM_BYTES_PER_SECOND).toDuration(), sourceRate))
         // Retire the compatibility input before creating a second PCM-sized file.
         if (input != source && !input.delete()) throw Unavailable("语音临时文件清理失败")
+        return openWave(pcm, current)
+    }
+    internal fun openWave(pcm: File, current: () -> Boolean): ParcelFileDescriptor {
+        val length = pcm.length()
+        check(length in 2..(LIMIT - WAV_HEADER_BYTES) && length % 2 == 0L)
         val wav = File(directory, "audio.wav")
         pcm.inputStream().buffered().use { input ->
             DataOutputStream(wav.outputStream().buffered()).use { out ->
@@ -174,15 +179,17 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
         private const val SILK_MAGIC = "#!SILK_V3"
         // Both packaged silkToMp3 encoders use 64 kb/s CBR at 24 kHz. A SILK frame
         // spans 20 ms. Keep five frames per packet and room for MP3 padding and flush.
-        private const val MAX_FRAMES = 5
+        internal const val MAX_FRAMES = 5
         private const val MP3_FRAME_BYTES = 64_000L / 8 / 50
         private const val MP3_PACKET_BYTES = MP3_FRAME_BYTES * MAX_FRAMES
         private const val MP3_OVERHEAD = 64L * 1024
-        private const val PCM_FRAME_BYTES = PCM_BYTES_PER_SECOND / 50L
+        internal const val PCM_FRAME_BYTES = PCM_BYTES_PER_SECOND / 50L
         private fun mp3PacketLimit(maximum: Long) = (maximum - MP3_OVERHEAD) / MP3_PACKET_BYTES
         internal fun silkFitsMp3(file: File, maximum: Long) = silkPackets(file, mp3PacketLimit(maximum)) > 0
         internal fun validSilk(file: File) = silkPackets(file, LIMIT / 2) > 0
-        private fun silkPackets(file: File, packetLimit: Long): Long = DataInputStream(file.inputStream().buffered()).use { input ->
+        internal fun silkPackets(
+            file: File, packetLimit: Long, boundary: ((Long, Int) -> Unit)? = null,
+        ): Long = DataInputStream(file.inputStream().buffered()).use { input ->
             if (!silkHeader(input)) return 0L
             val payload = ByteArray(MAX_PACKET_BYTES)
             var packets = 0L
@@ -198,6 +205,7 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
                 }
                 if (length > MAX_PACKET_BYTES || ++packets > packetLimit) return 0L
                 try { input.readFully(payload, 0, length) } catch (_: EOFException) { return 0L }
+                boundary?.invoke(packets, length + 2)
             }
             packets
         }

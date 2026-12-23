@@ -2,6 +2,7 @@ package com.nice.mm.runtime.host.voice
 
 import android.app.Application
 import com.nice.mm.core.feature.FeatureContext
+import com.nice.mm.core.feature.VoiceHiFi
 import com.nice.mm.core.feature.VoicePanelSettings as S
 import com.nice.mm.core.feature.VoicePreviewSettings.MAX_AUDIO_BYTES
 import com.nice.mm.runtime.config.VoicePanelProtocol as P
@@ -29,7 +30,9 @@ internal data class VoicePanelPage(
         action == P.RENAME_GROUP -> index == -1 && !playlist
         action == P.DELETE_GROUP -> index == -1 && !playlist && !groups[group].isDefault
         action == P.SEARCH -> playlist && index == -1
-        action == P.PREVIEW_AUDIO || action == P.TOGGLE_AUDIO -> if (playlist) index in songs.indices else index in rows.indices
+        action == P.STOP_COMPARE -> index == -1
+        action == P.PREVIEW_AUDIO || action == P.TOGGLE_AUDIO || action == P.COMPARE ->
+            if (playlist) index in songs.indices else index in rows.indices
         action == P.DELETE || action == P.RENAME || action == P.SEND -> !playlist && index in rows.indices
         action == P.SEND_SONG -> playlist && index in songs.indices
         else -> false
@@ -128,6 +131,12 @@ internal class VoicePanelWork(
         return null
     }
 
+    fun compare(page: VoicePanelPage, index: Int, player: VoicePanelPlayer, tone: VoiceHiFi) {
+        check(current() && sameAccount())
+        val local = if (page.playlist) null else library.selected(page.groups[page.group], page.rows[index])
+        val audio = files.comparePanel(local, tone) { music.download(page.songs[index], it) }
+        player.stage(audio, current)
+    }
     /** A missing chat file may still be materializing in WeChat. Never use a favorite ID here. */
     fun collect(record: Any, id: Long, group: VoiceLibrary.Group): Boolean {
         val original = source.panelFile(record, id) ?: return false
@@ -143,21 +152,21 @@ internal class VoicePanelWork(
         return true
     }
 
-    fun send(page: VoicePanelPage, index: Int, talker: String, valid: () -> Boolean): Boolean {
+    fun send(page: VoicePanelPage, index: Int, talker: String, tone: VoiceHiFi?, valid: () -> Boolean): Boolean {
         val group = page.groups[page.group]
         val row = page.rows[index]
         val original = library.selected(group, row)
         if (row.size !in 1..MAX_AUDIO_BYTES)
             throw VoiceLibrary.Problem("语音文件为空或超过 10 MiB")
-        val clip = files.preparePanel(original)
+        val clip = files.preparePanel(original, tone)
         return submit(clip, talker, valid)
     }
 
     /** Download the QQ track, then reuse ForwardVoices so the chat receives a WeChat voice message. */
-    fun sendSong(page: VoicePanelPage, index: Int, talker: String, valid: () -> Boolean): Boolean {
+    fun sendSong(page: VoicePanelPage, index: Int, talker: String, tone: VoiceHiFi?, valid: () -> Boolean): Boolean {
         check(page.playlist && current() && sameAccount())
         val clip = try {
-            files.preparePanelSong { target ->
+            files.preparePanelSong(tone) { target ->
                 music.download(page.songs[index], target)
                 check(valid())
             }

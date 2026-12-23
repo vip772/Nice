@@ -198,6 +198,15 @@ with tempfile.TemporaryDirectory(prefix='nice-restore-') as tmp:
                                     retired_voice_report,
                                     baseline='e33bc3980cb8823ce25acb281bf8125ab53c60bd',
                                     feature='chat_voice_save.enabled', check_upgrade=True, retained_key=True)
+    hifi_report = os.environ.get('NICE_HIFI_COMPAT_DIR')
+    if hifi_report:
+        for source, initial in [('local', '0'), ('music', '2')]:
+            check_direct_store_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android),
+                                        str(Path(hifi_report) / (source + '.json')),
+                                        baseline='975ede48f497100ccc34a8f35f9516be2b8a2c42',
+                                        feature='voice_panel.hifi', check_upgrade=True,
+                                        string_feature='voice_panel.' + source + '_tone',
+                                        string_value='5,85,43,26,15,10,1', string_default=initial)
     panel_report = os.environ.get('NICE_VOICE_PANEL_COMPAT_REPORT')
     if panel_report:
         check_direct_store_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android),

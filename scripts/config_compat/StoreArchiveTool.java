@@ -49,7 +49,7 @@ public final class StoreArchiveTool { private static final String FEATURE = Syst
                 var values = store.read();
                 check((RETAINED_KEY ? Boolean.valueOf(args[4]) : Boolean.FALSE).equals(values.get(FEATURE)));
                 if (!INTEGER_FEATURE.isEmpty()) check(Integer.valueOf(INTEGER_DEFAULT).equals(values.get(INTEGER_FEATURE)));
-                if (!STRING_FEATURE.isEmpty()) check("".equals(values.get(STRING_FEATURE)));
+                if (!STRING_FEATURE.isEmpty()) check(System.getProperty("nice.compat.text.default", "").equals(values.get(STRING_FEATURE)));
                 if (!PARENT_FEATURE.isEmpty()) check(Boolean.valueOf(args[4]).equals(values.get(PARENT_FEATURE)));
                 check(Boolean.TRUE.equals(values.get(ConfigSchema.LOGGING_ENABLED.id())));
                 check("图标0".equals(values.get(FloatingHomeBarSettings.SLOTS.get(0).label().id())));

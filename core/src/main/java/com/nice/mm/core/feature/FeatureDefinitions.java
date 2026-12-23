@@ -200,7 +200,7 @@ public final class FeatureDefinitions {
             HomeExtensionSettings.ROUTE, HomeExtensionSettings.ENABLED, HomeExtensionSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), com.nice.mm.core.host.versions.HostVersions.LEGACY_VERSIONS, 24,
             new FeatureBudget(2, 24, 10, 0, 0, 64, 8 * 1024 * 1024, 1, 3, 0)), new FeatureDefinition(FeatureCategory.ADVANCED,
-            VoicePanelSettings.ID, VoicePanelSettings.TITLE, "黑科技 语音面板 Nice收藏 分组 语音发送 重命名",
+            VoicePanelSettings.ID, VoicePanelSettings.TITLE, "黑科技 语音面板 Nice收藏 分组 语音发送 重命名 HiFi 音质 降噪",
             VoicePanelSettings.ROUTE, VoicePanelSettings.ENABLED, VoicePanelSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), com.nice.mm.core.host.versions.HostVersions.LEGACY_VERSIONS, 11,
             // Two menu contributors, two success observers; runtime, lifecycle, borrow, sender and rollback.

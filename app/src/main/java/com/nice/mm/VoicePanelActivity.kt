@@ -36,6 +36,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.nice.mm.core.feature.VoiceHiFi
+import com.nice.mm.runtime.config.ConfigStore
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.nice.mm.core.feature.VoicePanelSettings as S
 import com.nice.mm.runtime.config.ReceiverTransport
 import com.nice.mm.runtime.config.VoicePanelProtocol as P
@@ -59,9 +64,11 @@ class VoicePanelActivity : ComponentActivity() {
         val renameable: Boolean,
         val deletable: Boolean,
         val songs: List<Song>,
+        val hifi: Boolean,
     )
 
     private data class Playback(val index: Int = -1, val state: Int = P.IDLE)
+    private var tuning by mutableStateOf<PanelTuning?>(null)
     private var playback by mutableStateOf(Playback())
     private var page by mutableStateOf<Page?>(null)
     private var pending by mutableStateOf(true)
@@ -153,6 +160,7 @@ class VoicePanelActivity : ComponentActivity() {
             renameable = data.getBoolean(P.RENAMEABLE),
             deletable = group > 1 && data.getBoolean(P.DELETABLE),
             songs = songs,
+            hifi = data.getBoolean(P.HIFI),
         )
         pending = false
         data.getString(P.NOTE)?.takeIf { it.isNotBlank() }?.let {
@@ -179,7 +187,8 @@ class VoicePanelActivity : ComponentActivity() {
         playback = Playback(index, state)
     }
 
-    private fun request(current: Page, action: Int, index: Int, name: String? = null, query: String? = null) {
+    private fun request(current: Page, action: Int, index: Int, name: String? = null,
+                        query: String? = null, tone: VoiceHiFi? = null) {
         if (ended || pending || page !== current || !session.check()) return
         pending = true
         if (action != P.TOGGLE_AUDIO) playback = Playback()
@@ -189,6 +198,9 @@ class VoicePanelActivity : ComponentActivity() {
             putInt(P.INDEX, index)
             name?.let { putString(P.NAME, it) }
             query?.let { putString(P.QUERY, it) }
+            if (action == P.COMPARE) putString(P.TONE, checkNotNull(tone).encode())
+            if (current.hifi && (action == P.SEND || action == P.SEND_SONG))
+                tuning?.let { putString(P.TONE, it.sendValue(current.playlist)) }
         })
     }
 
@@ -201,6 +213,33 @@ class VoicePanelActivity : ComponentActivity() {
         var menuExpanded by remember(current.revision) { mutableStateOf(false) }
         var query by remember(current.query, current.playlist) { mutableStateOf(current.query) }
         val focus = LocalFocusManager.current
+        var tuningOpen by remember(current.group, current.playlist) { mutableStateOf(false) }
+        var retryLoad by remember { mutableIntStateOf(0) }
+        LaunchedEffect(current.hifi, retryLoad) {
+            if (!current.hifi) return@LaunchedEffect
+            try {
+                tuning = withContext(Dispatchers.IO) {
+                    val values = ConfigStore(applicationContext).read()
+                    PanelTuning(values[S.HIFI.id()] == true,
+                        checkNotNull(VoiceHiFi.parse(values[S.LOCAL_TONE.id()] as? String ?: "0")),
+                        checkNotNull(VoiceHiFi.parse(values[S.MUSIC_TONE.id()] as? String ?: "2")))
+                }
+            } catch (cancel: CancellationException) { throw cancel }
+            catch (_: Exception) { Toast.makeText(this@VoicePanelActivity, "音质设置读取失败，请点 HiFi 重试", Toast.LENGTH_SHORT).show() }
+        }
+        if (tuningOpen) tuning?.let { saved ->
+            val names = remember(current.songs, current.rows) {
+                if (current.playlist) current.songs.map { "${it.title} · ${it.artist}" } else current.rows
+            }
+            HiFiDialog(saved, current.playlist, names, playback.index, pending, playback.state != P.IDLE,
+                compare = { index, recipe -> request(current, P.COMPARE, index, tone = recipe) },
+                stop = { request(current, P.STOP_COMPARE, -1) },
+                abort = { close(true) },
+                finish = { next ->
+                    if (next != null) tuning = next
+                    tuningOpen = false
+                })
+        }
         val groupScroll = rememberLazyListState()
         LaunchedEffect(current.group, current.groups) {
             val index = current.group - 1
@@ -257,6 +296,14 @@ class VoicePanelActivity : ComponentActivity() {
                                         )
                                     },
                                 )
+                            }
+                        }
+                        HiFiChip(tuning?.enabled == true, !pending) {
+                            focus.clearFocus()
+                            when {
+                                !current.hifi -> Toast.makeText(this@VoicePanelActivity, VOICE_HOST_RESTART_HINT, Toast.LENGTH_LONG).show()
+                                tuning == null -> retryLoad++
+                                else -> tuningOpen = true
                             }
                         }
                         Box {

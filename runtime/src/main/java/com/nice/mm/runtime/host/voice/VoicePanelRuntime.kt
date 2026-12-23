@@ -11,6 +11,7 @@ import android.view.View
 import android.widget.Toast
 import com.nice.mm.core.feature.FakeVoiceDurationSettings as Duration
 import com.nice.mm.core.feature.FeatureContext
+import com.nice.mm.core.feature.VoiceHiFi
 import com.nice.mm.core.feature.VoicePanelSettings as S
 import com.nice.mm.core.lifecycle.DeferredCleanup
 import com.nice.mm.runtime.config.ReceiverTransport
@@ -36,6 +37,8 @@ internal class VoicePanelRuntime private constructor(
         @Volatile var cancelled = false
     }
 
+    private data class Tuning(val local: VoiceHiFi?, val music: VoiceHiFi?)
+    @Volatile private var tuning = Tuning(null, null)
     private val profile = voiceProfile(feature)
     private val account = VoiceAccount.capture(app.classLoader, profile)
     private val source = VoicePreviewSource(app.classLoader, profile)
@@ -155,6 +158,14 @@ internal class VoicePanelRuntime private constructor(
             if (Looper.myLooper() == Looper.getMainLooper()) live(w)
             else !w.cancelled && window === w && sameAccount()
         }
+        // The new client includes the committed value so an immediate send cannot race host refresh.
+        val encoded = data.getString(P.TONE)
+        val tone = when {
+            action != P.SEND && action != P.SEND_SONG && action != P.COMPARE -> null
+            encoded == null && action != P.COMPARE -> if (page.playlist) tuning.music else tuning.local
+            encoded == "off" && action != P.COMPARE -> null
+            else -> VoiceHiFi.parse(encoded) ?: return dismiss(w)
+        }
         when (action) {
             P.SELECT_PLAYLIST -> perform(w, "无法打开歌单") { Result(work.selectPlaylist(page)) }
             P.SELECT_GROUP -> perform(w, "无法打开分组") { Result(work.select(page, index)) }
@@ -185,19 +196,31 @@ internal class VoicePanelRuntime private constructor(
                 w.revision++
                 playback(w, !player.toggle(index))
             }
-            P.PREVIEW_AUDIO -> perform(w, "试听失败，请检查音频或网络") {
-                val url = work.preview(page, index, player)
-                Result(page, preview = {
-                    player.play(index, url, { live(w) }) { failed -> playback(w, failed) }
-                })
+            P.STOP_COMPARE -> {
+                if (!w.controls || !player.stop()) return dismiss(w)
+                w.revision++
+                playback(w, false)
+            }
+            P.PREVIEW_AUDIO, P.COMPARE -> {
+                if (action == P.COMPARE && !w.controls) return dismiss(w)
+                perform(w, "试听失败，请检查音频、临时空间或网络") {
+                    val url = if (action == P.COMPARE) {
+                        work.compare(page, index, player, checkNotNull(tone))
+                        null
+                    } else work.preview(page, index, player)
+                    Result(page, preview = {
+                        player.play(index, url, { live(w) }) { failed -> playback(w, failed) }
+                    })
+                }
             }
             P.COLLECT -> save(w, page.groups[index], 0)
-            P.SEND -> perform(w, "语音发送失败，请检查文件格式或聊天状态") {
-                val accepted = work.send(page, index, w.talker, valid)
+            P.SEND -> perform(w, if (tone == null) "语音发送失败，请检查文件格式或聊天状态"
+                else "HiFi 发送失败，请检查音频格式、临时空间或聊天状态") {
+                val accepted = work.send(page, index, w.talker, tone, valid)
                 if (accepted) Result(null, "已交给微信发送") else Result(page, "微信未接受发送请求")
             }
             P.SEND_SONG -> perform(w, "歌曲发送失败，请检查网络或聊天状态") {
-                val accepted = work.sendSong(page, index, w.talker, valid)
+                val accepted = work.sendSong(page, index, w.talker, tone, valid)
                 if (accepted) Result(null, "已转换为语音并交给微信发送") else Result(page, "微信未接受歌曲语音发送")
             }
         }
@@ -271,6 +294,7 @@ internal class VoicePanelRuntime private constructor(
         w.client?.send(P.CONTENT, Bundle().apply {
             putInt(P.REVISION, w.revision)
             putBoolean(P.PICK, w.picking)
+            putBoolean(P.HIFI, w.controls && !w.picking)
             val playlist = !w.picking && page.playlist
             putBoolean(P.PLAYLIST, playlist)
             putInt(P.GROUP, if (w.picking) page.group else if (playlist) 0 else page.group + 1)
@@ -371,9 +395,13 @@ internal class VoicePanelRuntime private constructor(
             current = WeakReference(runtime)
         }
 
-        // The recorder owns these keys. Refresh the live panel without reinstalling its hooks.
+        // Atomically publish both recipes. Capture the selected one before enqueueing a send.
         @JvmStatic fun configure(values: Map<String, Any>) {
             val panel = current.get()?.takeIf { it.active() } ?: return
+            panel.tuning = if (values[S.HIFI.id()] == true) Tuning(
+                VoiceHiFi.parse(values[S.LOCAL_TONE.id()] as? String ?: "0"),
+                VoiceHiFi.parse(values[S.MUSIC_TONE.id()] as? String ?: "2"),
+            ) else Tuning(null, null)
             panel.work.displayMillis = if (values[Duration.ENABLED.id()] == true)
                 Duration.durationMillis(values[Duration.SECONDS.id()] as? Int ?: Duration.DEFAULT_SECONDS).toInt()
             else 0

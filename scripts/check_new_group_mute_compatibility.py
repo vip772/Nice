@@ -11,7 +11,7 @@ BASELINE = '28f5a6cd20451b54cc1e5d90671c905c92b6ed7c'
 FEATURE = 'new_group_mute.enabled'
 
 
-def check_direct_store_archives(current_classes, classpath, report=None, *, baseline=BASELINE, feature=FEATURE, integer_feature=None, integer_value=4, parent_feature=None, check_upgrade=False, retained_key=False, integer_default=2, string_feature=None, string_value=""):
+def check_direct_store_archives(current_classes, classpath, report=None, *, baseline=BASELINE, feature=FEATURE, integer_feature=None, integer_value=4, parent_feature=None, check_upgrade=False, retained_key=False, integer_default=2, string_feature=None, string_value="", string_default=""):
     helper = ROOT / 'scripts/config_compat/StoreArchiveTool.java'
     names = ['ConfigStore', 'CustomAvatarMedia', 'HomeBarIconMedia', 'PaymentMediaStore',
              'PaymentBackupArchive', 'MemberTitleConfigProtocol', 'GroupLeaveMonitorConfig',
@@ -46,7 +46,8 @@ def check_direct_store_archives(current_classes, classpath, report=None, *, base
                 properties += ['-Dnice.compat.integer=' + integer_feature, '-Dnice.compat.integer.value=' + str(integer_value),
                                '-Dnice.compat.integer.default=' + str(integer_default)]
             if string_feature:
-                properties += ['-Dnice.compat.text=' + string_feature, '-Dnice.compat.text.value=' + string_value]
+                properties += ['-Dnice.compat.text=' + string_feature, '-Dnice.compat.text.value=' + string_value,
+                               '-Dnice.compat.text.default=' + string_default]
             if parent_feature:
                 properties += ['-Dnice.compat.parent=' + parent_feature]
             subprocess.run(['java', *properties, '-cp', cp,

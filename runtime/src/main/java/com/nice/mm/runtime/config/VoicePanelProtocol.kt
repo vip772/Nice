@@ -21,6 +21,10 @@ object VoicePanelProtocol {
     const val DELETE_GROUP = 16
     const val TOGGLE_AUDIO = 17
     const val PLAYBACK = 18
+    const val COMPARE = 19
+    const val STOP_COMPARE = 20
+    const val HIFI = "hifi"
+    const val TONE = "tone"
     const val CONTROLS = "controls"
     const val STATE = "state"
     const val IDLE = 0

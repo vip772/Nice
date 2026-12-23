@@ -219,6 +219,9 @@ public final class FeatureRegistry implements AutoCloseable {
             return Objects.equals(next.get(ImmersiveSettings.ENABLE.id()), previous.get(ImmersiveSettings.ENABLE.id()));
         if (HomeSidePanelSettings.ID.equals(definition.id()))
             return Objects.equals(next.get(HomeSidePanelSettings.ENABLE.id()), previous.get(HomeSidePanelSettings.ENABLE.id()));
+        // Tuning changes are captured per send, not an instruction to tear down the open panel.
+        if (VoicePanelSettings.ID.equals(definition.id()))
+            return Objects.equals(next.get(VoicePanelSettings.ENABLED.id()), previous.get(VoicePanelSettings.ENABLED.id()));
         if (HomeExtensionSettings.ID.equals(definition.id()))
             return Objects.equals(next.get(HomeExtensionSettings.ENABLED.id()), previous.get(HomeExtensionSettings.ENABLED.id()));
         if (ScriptPluginSettings.ID.equals(definition.id()))
