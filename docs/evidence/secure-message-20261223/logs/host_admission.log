@@ -1,0 +1,4 @@
+V8078_3180: 71 capabilities; 68 ALLOW / 1 BLOCK
+V8080_3220: 70 capabilities; 68 ALLOW / 1 BLOCK
+UNKNOWN: 0 capabilities; 0 ALLOW / 69 BLOCK
+PASS: 69 definitions and bindings, required sets and capability matrix; installer doubles only, not device acceptance

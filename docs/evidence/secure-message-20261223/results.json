@@ -1,0 +1,208 @@
+{
+  "scope": "secure_message source/local validation only; Git delivery recorded separately",
+  "recorded_at": "2026-12-23T14:02:04.259423+00:00",
+  "repository": "https://github.com/vip772/Nice.git",
+  "branch": "dev",
+  "baseline": "3ba937ce31e2255ab01508abd23c4b634e87a0fa",
+  "local_result": "PASS_WITH_DEVICE_ACCEPTANCE_PENDING",
+  "environment": {
+    "jdk": "/usr/lib/jvm/java-17-openjdk-arm64",
+    "gradle_run": false,
+    "apk_built": false,
+    "wechat_ui_operated": false,
+    "ci_tracked": false
+  },
+  "checks": [
+    {
+      "id": "production_sdk",
+      "command": "NICE_SDK_OUTPUT=/tmp/nice-secure-final/sdk3 python3 -B scripts/check_payment_page_sdk.py",
+      "exit_code": 0,
+      "log": "logs/production_sdk.log",
+      "provenance": "retained actual execution receipt",
+      "meaning": "1154 production inputs; Android/API102/Compose compilation, not APK/R8"
+    },
+    {
+      "id": "secure_message",
+      "command": "python3 -B scripts/check_secure_message.py --sdk-classes /tmp/nice-secure-final/sdk3",
+      "exit_code": 0,
+      "log": "logs/secure_message.log",
+      "provenance": "retained actual execution receipt",
+      "meaning": "5574 policy/installer/registry/shared-manager + 613 actual RuntimeServices assertions; platform/native doubles"
+    },
+    {
+      "id": "configuration_roundtrip",
+      "command": "python3 -B scripts/check_secure_message_store.py --sdk-classes /tmp/nice-secure-final/sdk3 --work /tmp/nice-secure-final/store-final2",
+      "exit_code": 0,
+      "log": "logs/configuration_roundtrip.log",
+      "provenance": "retained actual execution receipt",
+      "meaning": "4 configuration combinations x 4 previous/current production store/backup paths"
+    },
+    {
+      "id": "mention_coexistence",
+      "command": "python3 -B scripts/check_mention_8080.py --sdk /tmp/nice-secure-final/sdk3 --work /tmp/nice-secure-final/mentions",
+      "exit_code": 0,
+      "log": "logs/mention_coexistence.log",
+      "provenance": "retained actual execution receipt",
+      "meaning": "3180/3220 existing mention regressions; no secure-message admission for 3220"
+    },
+    {
+      "id": "host_admission",
+      "command": "python3 -B scripts/check_host_admission.py",
+      "exit_code": 0,
+      "log": "logs/host_admission.log",
+      "provenance": "retained actual execution receipt",
+      "meaning": "69 definitions: 3180 and 3220 each 68 ALLOW / 1 BLOCK; UNKNOWN 69 BLOCK"
+    },
+    {
+      "id": "project",
+      "command": "python3 -B scripts/check_project.py",
+      "exit_code": 0,
+      "log": "logs/project.log",
+      "provenance": "retained actual execution receipt",
+      "meaning": "JDK17 complete project guards/core suites; before final test-only output-label correction"
+    },
+    {
+      "id": "catalog_compile",
+      "command": [
+        "/usr/lib/jvm/java-17-openjdk-arm64/bin/javac",
+        "--release",
+        "17",
+        "-Xlint:all",
+        "-Werror",
+        "-d",
+        "/tmp/nice-secure-final/catalog-fixed/classes",
+        "@/tmp/nice-secure-final/catalog-fixed/sources.txt"
+      ],
+      "exit_code": 0,
+      "log": "logs/catalog-0.log",
+      "provenance": "current worktree, final execution"
+    },
+    {
+      "id": "FeatureCapabilityChecks",
+      "command": [
+        "/usr/lib/jvm/java-17-openjdk-arm64/bin/java",
+        "-ea",
+        "-cp",
+        "/tmp/nice-secure-final/catalog-fixed/classes",
+        "com.nice.mm.core.FeatureCapabilityChecks"
+      ],
+      "exit_code": 0,
+      "log": "logs/catalog-1.log",
+      "provenance": "current worktree, final execution"
+    },
+    {
+      "id": "HalfAlbumCatalogChecks",
+      "command": [
+        "/usr/lib/jvm/java-17-openjdk-arm64/bin/java",
+        "-ea",
+        "-cp",
+        "/tmp/nice-secure-final/catalog-fixed/classes",
+        "com.nice.mm.core.HalfAlbumCatalogChecks"
+      ],
+      "exit_code": 0,
+      "log": "logs/catalog-2.log",
+      "provenance": "current worktree, final execution"
+    },
+    {
+      "id": "UiFoundationChecks",
+      "command": [
+        "/usr/lib/jvm/java-17-openjdk-arm64/bin/java",
+        "-ea",
+        "-cp",
+        "/tmp/nice-secure-final/catalog-fixed/classes",
+        "com.nice.mm.core.UiFoundationChecks"
+      ],
+      "exit_code": 0,
+      "log": "logs/catalog-3.log",
+      "provenance": "current worktree, final execution"
+    },
+    {
+      "id": "VoiceTransferSettingChecks",
+      "command": [
+        "/usr/lib/jvm/java-17-openjdk-arm64/bin/java",
+        "-ea",
+        "-cp",
+        "/tmp/nice-secure-final/catalog-fixed/classes",
+        "com.nice.mm.core.VoiceTransferSettingChecks"
+      ],
+      "exit_code": 0,
+      "log": "logs/catalog-4.log",
+      "provenance": "current worktree, final execution"
+    },
+    {
+      "id": "final_sdk_identity",
+      "command": [
+        "python3",
+        "-B",
+        "-c",
+        "import sys; sys.path.insert(0,'scripts'); from sdk_validation import load_sdk; load_sdk('/tmp/nice-secure-final/sdk3')"
+      ],
+      "exit_code": 0,
+      "log": "logs/identity-final.log",
+      "meaning": "All 1154 current production sources still match the successful retained SDK compilation"
+    }
+  ],
+  "catalog_core_sources": 243,
+  "sdk": {
+    "production_inputs": 1154,
+    "compiler_exit_code": 0,
+    "changed_inputs": [],
+    "boundary": "All production core/runtime/script-engine/app SDK/API102/Compose compilation only; no Gradle/APK/R8 or device acceptance"
+  },
+  "budget": {
+    "baseline": {
+      "features": 68,
+      "modifying": 547,
+      "handles": 1388,
+      "modifying_partitions": 643,
+      "handle_partitions": 1770,
+      "cache_bytes": 941761672,
+      "cache_limit": 941794440
+    },
+    "current": {
+      "features": 69,
+      "modifying": 558,
+      "handles": 1403,
+      "modifying_partitions": 656,
+      "handle_partitions": 1787,
+      "cache_bytes": 941761672,
+      "cache_limit": 941794440
+    },
+    "new_feature": {
+      "exclusive_modifying_targets": 11,
+      "handles": 15,
+      "shared_subscriptions": 4,
+      "tasks": 0,
+      "cache_entries": 0,
+      "cache_bytes": 0,
+      "threads": 0,
+      "capability_leases": 0
+    },
+    "new_shared_physical_partition": {
+      "message_source_sharing": 2
+    },
+    "note": "Admission ceilings, not process RAM or measured performance. Existing budgets and global maxima unchanged."
+  },
+  "known_failed_check": {
+    "id": "incomplete_catalog_javac",
+    "exit_code": 1,
+    "log": "logs/catalog-incomplete.log",
+    "command_record": "Original isolated javac supplied only four tests and production classpath; full command was not persisted. No reconstructed exact invocation is claimed.",
+    "cause": "Missing FeatureContextChecks and GroupRealNameTailSettingChecks test dependencies",
+    "resolution": "Compile the complete current core source set using JDK17, then run all four suites: every exit code 0, original assertions retained."
+  },
+  "supported_hosts": {
+    "V8078_3180": "main process contract admitted; device pending",
+    "V8080_3220": "secure_message BLOCK; per-target evidence missing",
+    "UNKNOWN": "BLOCK"
+  },
+  "pending": [
+    "Android/R8 build",
+    "ART/native Hook execution",
+    "Five message types: actual send/receive and final transport on both ends",
+    "Ignore mode: actual long-press/copy/forward behavior",
+    "Covering install and actual host configuration notifications",
+    "At least 60-minute same-condition frame/CPU/GC/memory comparison"
+  ],
+  "git_delivery_receipt": "/storage/emulated/0/1-Nice备份/secure-message-20261223/final-delivery/git-delivery.json"
+}

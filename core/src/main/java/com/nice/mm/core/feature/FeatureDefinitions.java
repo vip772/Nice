@@ -356,7 +356,13 @@ public final class FeatureDefinitions {
             AutoViewOriginalSettings.ID, "自动查看原图", "聊天功能 自动类扩展 查看 原图 图片 视频 下载 高清",
             AutoViewOriginalSettings.ROUTE, AutoViewOriginalSettings.ENABLED, AutoViewOriginalSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), com.nice.mm.core.host.versions.HostVersions.LEGACY_VERSIONS, 8,
-            new FeatureBudget(2, 8, 2, 0, 0, 1, 64 * 1024, 0, 0, 0))).stream()
+            new FeatureBudget(2, 8, 2, 0, 0, 1, 64 * 1024, 0, 0, 0)), new FeatureDefinition(FeatureCategory.ADVANCED,
+            SecureMessageSettings.ID, SecureMessageSettings.TITLE, SecureMessageSettings.KEYWORDS,
+            SecureMessageSettings.ROUTE, SecureMessageSettings.ENABLED, SecureMessageSettings.ALL_SETTINGS,
+            Set.of("com.tencent.mm"), com.nice.mm.core.host.versions.HostVersions.LEGACY_VERSIONS, 15,
+            SecureMessageSettings.ACTIVATION_SWITCHES,
+            // Four shared subscriptions + eleven exclusive targets; no retained host objects.
+            new FeatureBudget(11, 15, 0, 0, 0, 0, 0, 0, 0, 0))).stream()
             .map(definition -> definition.withRequirements(requirementsFor(definition.id()))).toList();
     private FeatureDefinitions() { }
     /** Explicit exhaustive admission table, not a fallback that silently accepts new features. */
@@ -459,6 +465,7 @@ public final class FeatureDefinitions {
                     com.nice.mm.core.host.HostCapability.INPUT_HINT);
             case "edit_message" -> contract(id, com.nice.mm.core.host.HostCapability.DIRECTORY,
                     com.nice.mm.core.host.HostCapability.EDIT_MESSAGE);
+            case "secure_message" -> contract(id, HostCapability.SECURE_MESSAGE);
             case "script_plugins" -> contract(id, HostCapability.SCRIPT_PLUGINS);
             default -> throw new IllegalArgumentException("Missing feature capability declaration: " + id);
         };

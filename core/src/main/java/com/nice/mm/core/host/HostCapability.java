@@ -70,6 +70,7 @@ public enum HostCapability {
     MESSAGE_DETAILS("host.chat.message_details.v1"),
     INPUT_HINT("host.chat.input_hint.v1"),
     EDIT_MESSAGE("host.chat.edit_message.v1"),
+    SECURE_MESSAGE("host.chat.secure_message.v1"),
     VOICE_TO_TEXT("host.voice.to_text.v1"),
     PAYMENT_AUTO_REDPACKET("host.payment.auto_redpacket.v1"),
     PAYMENT_AUTO_TRANSFER("host.payment.auto_transfer.v1"),

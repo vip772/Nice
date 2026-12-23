@@ -105,7 +105,11 @@ final class EmojiMentions {
         try {
             source = MentionPolicy.merge(message.source(), send.users());
             access.call(call.argument(0), "r3", String.class, source);
-            if (!source.equals(access.get(call.argument(0), "G"))) throw new IllegalStateException("Emoji source write");
+            // Other reviewed MsgSource owners may add unrelated policy nodes in r3().
+            // Validate our recipients, then retain the actual combined source for the request.
+            String stored = (String) access.get(call.argument(0), "G");
+            if (!MentionPolicy.users(stored).equals(send.users())) throw new IllegalStateException("Emoji source write");
+            source = stored;
         } catch (Exception failure) { context.report(failure); return call.proceed(); }
         Object result = call.proceed();
         if (result instanceof Number id && id.longValue() > 0 && context.isActive()) {

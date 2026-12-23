@@ -1,0 +1,4 @@
+PASS secure message 5574 assertions; production policy/installer/registry/shared manager; explicit Android/host/native doubles
+PASS targeted current production sources; native installation, Android, WeChat and transport are doubles, not device acceptance
+PASS retained SDK input identity: 1154 current production files; reused compilation, not a fresh build
+PASS production RuntimeServices secure-message 613 assertions; API102 attachment double, no ART acceptance

@@ -40,6 +40,7 @@ public final class HostCapabilityManifest {
                     HostCapability.NEW_GROUP_MUTE, HostCapability.FLOATING_CHAT_HEADER,
                     HostCapability.FLOATING_CHAT_FOOTER, HostCapability.FLOATING_GROUP_STATISTICS,
                     HostCapability.INPUT_HINT, HostCapability.EDIT_MESSAGE,
+                    HostCapability.SECURE_MESSAGE,
                     HostCapability.PROFILE_EXTENSION, HostCapability.AUTO_CACHE,
                     HostCapability.VOICE_TO_TEXT, HostCapability.MONET_COLORS,
                     HostCapability.FOUR_PAGE_IMMERSIVE, HostCapability.PAYMENT_AUTO_REDPACKET,

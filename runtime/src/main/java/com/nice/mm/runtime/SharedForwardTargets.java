@@ -46,10 +46,13 @@ final class SharedForwardTargets {
             || (menuCreate || menuClick) && (owner.equals("message_forward") || owner.equals("script_plugins") || owner.equals("conversation_analysis") || owner.equals("edit_message") || owner.equals("voice_preview")
                     || owner.equals("voice_panel") || owner.equals("mention_extension"))
             || menuCreate && owner.equals("message_menu_grid")
+            || menuCreate && owner.equals("secure_message") && args[0].equals("kj5.i4")
             || done && (owner.equals("message_forward") || owner.equals("swipe_quote"));
     }
 
     static int order(Executable executable, String owner) {
+        // Only native construction sees the temporary source; contributors observe the restored message.
+        if (owner.equals("secure_message")) return Integer.MAX_VALUE;
         if (owner.equals("message_menu_grid") && executable instanceof Method method
                 && isMenuCreate(method.getDeclaringClass().getName(), method.getName(),
                     Arrays.stream(method.getParameterTypes()).map(Class::getName).toArray(String[]::new))) {

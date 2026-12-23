@@ -1,0 +1,1 @@
+PASS verified/unknown capability admission; required owner isolation; optional semantics and generation changes; readiness and install/cleanup failure; legacy fixture compatibility; 69 declarations including independent quote and secure-message contracts. JVM fixture only, no ART/device acceptance

@@ -1,0 +1,18 @@
+core/src/test/java/com/nice/mm/core/FeatureCapabilityChecks.java:32: error: package FeatureContextChecks does not exist
+        try (var services = new FeatureContextChecks.Services();
+                                                    ^
+core/src/test/java/com/nice/mm/core/FeatureCapabilityChecks.java:66: error: package FeatureContextChecks does not exist
+        try (var services = new FeatureContextChecks.Services();
+                                                    ^
+core/src/test/java/com/nice/mm/core/FeatureCapabilityChecks.java:97: error: package FeatureContextChecks does not exist
+        try (var services = new FeatureContextChecks.Services();
+                                                    ^
+core/src/test/java/com/nice/mm/core/FeatureCapabilityChecks.java:191: error: package FeatureContextChecks does not exist
+        try (var services = new FeatureContextChecks.Services();
+                                                    ^
+core/src/test/java/com/nice/mm/core/UiFoundationChecks.java:59: error: cannot find symbol
+        GroupRealNameTailSettingChecks.main(args);
+        ^
+  symbol:   variable GroupRealNameTailSettingChecks
+  location: class UiFoundationChecks
+5 errors

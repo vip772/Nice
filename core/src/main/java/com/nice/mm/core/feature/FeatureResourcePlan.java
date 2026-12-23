@@ -34,7 +34,7 @@ public final class FeatureResourcePlan {
                 "forward_menu_sharing", "sns_fake_shared", "game_emoji_send_sharing",
                 "home_surface_sharing", "view_group_touch_sharing", "event_dispatch_sharing",
                 "floating_surface_sharing", "home_bar_sharing", "avatar_shape_sharing",
-                "entry_lifecycle_sharing", "message_insert_sharing", "quote_send_sharing");
+                "entry_lifecycle_sharing", "message_insert_sharing", "message_source_sharing", "quote_send_sharing");
         for (FeatureDefinition definition : definitions) {
             if (reservedOwners.contains(definition.id())) throw new IllegalArgumentException("Reserved adapter owner");
             if (!definition.budget().declared() || next.putIfAbsent(definition.id(), definition.budget()) != null)
@@ -86,6 +86,7 @@ public final class FeatureResourcePlan {
         addAdapter(result, "red_packet_scene_sharing", 1);
         addAdapter(result, "chat_message_binding", 3);
         addAdapter(result, "message_insert_sharing", 1);
+        addAdapter(result, "message_source_sharing", 2);
         addAdapter(result, "forward_menu_sharing", 11);
         addAdapter(result, "sns_fake_shared", 7);
         addAdapter(result, "game_emoji_send_sharing", 1);

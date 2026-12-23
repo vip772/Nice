@@ -1,10 +1,10 @@
 # 宿主档案与能力兼容矩阵
 
-**主进程准入为微信 8.0.78（3180）67/68，8.0.80（3220）68/68，未知档案 0/68。** 这里按注册器允许尝试安装的功能 ID 计数。实际开启、成功安装和实机验收分别统计。3220 从双入口阶段的 32 项，经首批 47 项增至 66 项；保留仅适用于3220的「引用问小薇」，本轮两版均新增「语音面板」。
+**主进程准入为微信 8.0.78（3180）68/69，8.0.80（3220）68/69，未知档案 0/69。** 这里按注册器允许尝试安装的功能 ID 计数。实际开启、成功安装和实机验收分别统计。3220 从双入口阶段的 32 项，经首批 47 项增至 66 项；保留仅适用于3220的「引用问小薇」，语音面板两版保留，本轮新增仅有 3180 合同证据的「安全信息」。
 
 微信设置中的「Nice」是常规入口，不占功能 ID；首页「＋」菜单中的「Nice」是独立的 `quick_settings`，计入上述功能项。两版都声明这两个入口所需的能力。入口可准入不代表每个设置页对应的业务都能运行。
 
-本表对应 `main@cfb853b9` 之后的语音面板工作树。第 1–4 节是当前状态，第 4.1 节为唯一逐 ID 表；第 5–6 节只保留历史证据。见[源码盘点](HOST_ADAPTATION_INVENTORY.md)、[双入口阶段](evidence/wechat-8080-20261214/REVIEW.md)、[前阶段证据](evidence/wechat-8080-next/REVIEW.md)和[引用问小薇证据](evidence/quote-xiaowei-20261216/REVIEW.md)。
+本表对应 `dev@3ba937ce31` 之后的安全信息工作树。第 1–4 节是当前状态，第 4.1 节为唯一逐 ID 表；第 5–6 节只保留历史证据。见[源码盘点](HOST_ADAPTATION_INVENTORY.md)、[双入口阶段](evidence/wechat-8080-20261214/REVIEW.md)、[前阶段证据](evidence/wechat-8080-next/REVIEW.md)和[引用问小薇证据](evidence/quote-xiaowei-20261216/REVIEW.md)。
 
 ## 1. 状态和证据等级
 
@@ -26,9 +26,9 @@
 
 | 档案 | 具体构建条件 | 主进程能力数 | 主进程功能准入 / 阻止 |
 | --- | --- | ---: | ---: |
-| V8078_3180 | versionCode=3180；APK 280614450 B；ZIP 15937 项；17 个 DEX；选择器不另限 versionName | 70 | 67 / 1 |
-| V8080_3220 | versionCode=3220 且 versionName=8.0.80；APK 286320088 B；ZIP 15664 项；18 个 DEX | 70 | 68 / 0 |
-| UNKNOWN | 未登记包或构建、清单不符、多 split、加载器来源未核实，或运行时身份失效 | 0 | 0 / 68 |
+| V8078_3180 | versionCode=3180；APK 280614450 B；ZIP 15937 项；17 个 DEX；选择器不另限 versionName | 71 | 68 / 1 |
+| V8080_3220 | versionCode=3220 且 versionName=8.0.80；APK 286320088 B；ZIP 15664 项；18 个 DEX | 70 | 68 / 1 |
+| UNKNOWN | 未登记包或构建、清单不符、多 split、加载器来源未核实，或运行时身份失效 | 0 | 0 / 69 |
 
 **3220 的 Tinker 加载来源**  仅在原 APK 精确命中后，额外支持一层 `DelegateLastClassLoader`，父级 `PathClassLoader` 只加载原 APK。补丁必须是微信私有目录内唯一的 `tinker/patch-xxxxxxxx/dex/tinker_classN.apk`，其中 `xxxxxxxx` 为八位小写十六进制。检查归档内的 DEX 清单，随后按加载器、元素及文件身份复验。3180 保持原准入条件。补丁来源识别不增加能力，业务目标仍须逐项解析。详见[双入口修复证据及实机边界](evidence/tinker-entry-20261222/REVIEW.md)。
 
@@ -42,7 +42,7 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 
 | 能力 | 8078 | 8080 | 消费者或用途 |
 | --- | --- | --- | --- |
-| LEGACY_CONTRACTS | 有 | 无 | 仅保留在 3180，当前 68 项均未声明此依赖 |
+| LEGACY_CONTRACTS | 有 | 无 | 仅保留在 3180，当前 69 项均未声明此依赖 |
 | DIRECTORY | 有 | 有 | `HostLocators.directory` → `HostDirectory`；33 项声明需要目录，限主进程 |
 | DEX | 有 | 有 | `DexLocator`、冷查询和备用定位；23 项声明需要，命中候选不等于业务适配 |
 | HOME_BAR_RENDER | 有 | 有 | `floating_home_bar` 的图形资源域 |
@@ -109,6 +109,7 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 | MESSAGE_DETAILS | 有 | 有 | `message_details` |
 | INPUT_HINT | 有 | 有 | `input_hint` |
 | EDIT_MESSAGE | 有 | 有 | `edit_message` |
+| SECURE_MESSAGE | 有 | 无 | `secure_message`；仅 3180 核实消息策略与媒体源合同，3220 不授予 |
 | VOICE_TO_TEXT | 有 | 有 | `voice_to_text` |
 | PAYMENT_AUTO_REDPACKET | 有 | 有 | `auto_redpacket` |
 | PAYMENT_AUTO_TRANSFER | 有 | 有 | `auto_transfer` 及设置请求 21 |
@@ -162,6 +163,7 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 | custom_notification | DEX, DIRECTORY, CUSTOM_NOTIFICATION | ALLOW | ALLOW | 新消息、免打扰、名单、原生通知与头像共享按档案接入，补齐并发取消。 |
 | input_hint | DIRECTORY, INPUT_HINT | ALLOW | ALLOW | 新版输入包装对象、提示恢复与发送统计；不依赖消息编辑开关。 |
 | edit_message | DIRECTORY, EDIT_MESSAGE | ALLOW | ALLOW | 新版菜单、分表、正文条件更新、完整行解码和通知；真实数据写入效果待验。 |
+| secure_message | SECURE_MESSAGE | ALLOW | BLOCK | 两个独立主开关、五类发送策略；3180 精确入库、源构建、菜单及媒体合同；不是加密，实际收发待验。 |
 | round_avatar | DEX, ROUND_AVATAR | ALLOW | ALLOW | 按档案解析半径与重绑，独立恢复通知图标。 |
 | custom_friend_avatar | DEX, DIRECTORY, CUSTOM_FRIEND_AVATAR | ALLOW | ALLOW | 分离头像身份、菜单及通知回退，冷缓存保持原图。 |
 | message_bubble | DEX, MESSAGE_BUBBLE | ALLOW | ALLOW | 已接入新版聊天行绑定、消息模型、气泡资源及复用恢复。 |
@@ -215,7 +217,7 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 | auto_merge | AUTO_MERGE | ALLOW | ALLOW | 相册与预览页分别核对选中项、异步代次与可合并条件。 |
 | auto_view_original | AUTO_VIEW_ORIGINAL | ALLOW | ALLOW | 识别当前图片或视频查看页，移除监听失败保留清理责任。 |
 
-**本轮变化**：两版增加独立 `voice_panel`，需要 DIRECTORY 和 VOICE_PANEL。`quote_xiaowei` 仍仅在 3220 准入。未知档案全部拒绝。
+**本轮变化**：新增独立 `secure_message`，仅 3180 发布 SECURE_MESSAGE 合同；3220 缺少本功能逐目标证据，保持 BLOCK。`voice_panel` 两版保留，`quote_xiaowei` 仍仅在 3220 准入。未知档案全部拒绝。见[功能说明](SECURE_MESSAGE.md)。
 
 **复核方法：** 在仓库根目录用 JDK 17 运行 `python3 -B scripts/check_host_admission.py --rows`。该[校验脚本](../scripts/check_host_admission.py)编译当前定义、中央清单、真实注册器及绑定表，使用应用与安装器替身，在三种档案下请求每个功能，逐行对比第 3 节发布清单、第 4.1 节必需能力集合及两版判定。`--rows` 同时打印分类、中文名称和 8080 缺失能力；顺序不同不算差异，重复、缺漏、状态不符会失败。此项核对不证明真实安装器同开。接续顺序和实机检查见[进度页](WECHAT_8080_PROGRESS.md)。
 

@@ -136,6 +136,8 @@ final class RuntimeFeatures {
                         context -> com.nice.mm.runtime.features.inputhint.InputHintFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.EditMessageSettings.ID,
                         context -> com.nice.mm.runtime.features.editmsg.EditMessageFeature.install(context, application)),
+                Map.entry(com.nice.mm.core.feature.SecureMessageSettings.ID,
+                        context -> com.nice.mm.runtime.features.securemessage.SecureMessageFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.ChatTimeStyleSettings.ID,
                         context -> com.nice.mm.runtime.features.chattime.ChatTimeStyleFeature.install(context, application)),
                 Map.entry(com.nice.mm.core.feature.MessageDetailsSettings.ID,

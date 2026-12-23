@@ -46,7 +46,7 @@ public final class VoiceTransferSettingChecks {
             }
         }
         var plan = new FeatureResourcePlan(FeatureDefinitions.all());
-        check(plan.features() == 68 && FeatureCatalog.count(FeatureCategory.CHAT) == 25, "Catalog membership");
+        check(plan.features() == 69 && FeatureCatalog.count(FeatureCategory.CHAT) == 25, "Catalog membership");
         for (var d : FeatureDefinitions.all()) if (ids.contains(d.id())) {
             check(d.category() == FeatureCategory.CHAT && d.processes().equals(Set.of("com.tencent.mm")), "Host scope");
             check(d.versions().equals(Set.of(3180L)), "Host version");

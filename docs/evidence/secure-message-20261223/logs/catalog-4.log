@@ -1,0 +1,3 @@
+PASS voice panel search, independent switch, exact state and local/backup upgrade-edit-reupgrade
+PASS HiFi presets, independent tones, defaults, validation, downgrade/edit/upgrade and backup
+PASS two voice transfers and retired flag: all eight stored combinations, no retired route/search/activation/partition, persistence and backup

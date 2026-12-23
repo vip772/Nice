@@ -69,6 +69,10 @@ internal object FeatureScreens {
             EditMessagePage(model)
             return
         }
+        if (route == com.nice.mm.core.feature.SecureMessageSettings.ROUTE) {
+            SecureMessagePage(model)
+            return
+        }
         if (MessageMenuGridNavigation.owns(route)) {
             MessageMenuGridPage(model, route, navigate)
             return
@@ -306,6 +310,12 @@ internal object FeatureScreens {
                     modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text("无视撤回", style = MaterialTheme.typography.titleMedium)
+                    }
+                }
+                FeatureNavigationCard(onClick = { navigate(com.nice.mm.core.feature.SecureMessageSettings.ROUTE) },
+                    modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(com.nice.mm.core.feature.SecureMessageSettings.TITLE, style = MaterialTheme.typography.titleMedium)
                     }
                 }
                 FeatureNavigationCard(onClick = { navigate("profile-extension") }, modifier = Modifier.fillMaxWidth()) {

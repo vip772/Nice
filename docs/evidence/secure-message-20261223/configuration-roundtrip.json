@@ -1,0 +1,41 @@
+{
+  "previous": "3ba937ce31e2255ab01508abd23c4b634e87a0fa",
+  "current": "worktree",
+  "settings": 7,
+  "format": [
+    3,
+    3
+  ],
+  "cases": [
+    {
+      "bits": 0,
+      "upgrade_local": true,
+      "upgrade_backup": true,
+      "retained_local_roundtrip": true,
+      "backup_roundtrip": true
+    },
+    {
+      "bits": 127,
+      "upgrade_local": true,
+      "upgrade_backup": true,
+      "retained_local_roundtrip": true,
+      "backup_roundtrip": true
+    },
+    {
+      "bits": 124,
+      "upgrade_local": true,
+      "upgrade_backup": true,
+      "retained_local_roundtrip": true,
+      "backup_roundtrip": true
+    },
+    {
+      "bits": 126,
+      "upgrade_local": true,
+      "upgrade_backup": true,
+      "retained_local_roundtrip": true,
+      "backup_roundtrip": true
+    }
+  ],
+  "minimum_published_compatible_baseline": null,
+  "boundary": "Actual production ConfigStore, core codec and backup archive. Android AtomicFile/SQLite/IPC doubles; no covering install or device acceptance."
+}

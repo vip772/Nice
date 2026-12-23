@@ -1,0 +1,2 @@
+PASS group real-name suffix core: 3929 assertions; 18 settings, 64 flag states, Kotlin text/color/weight semantics, local/backup round trips, missing-field migration and invalid/corrupt payload rejection; no native/UI acceptance
+PASS: removed features/toggles absent, explicit legacy migration, corrupted backup rejection and opaque format-3 preservation, search catalog, logging and SNS defaults/persistence/backup/migration
