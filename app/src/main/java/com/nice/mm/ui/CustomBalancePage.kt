@@ -2,12 +2,10 @@ package com.nice.mm.ui
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -87,7 +85,8 @@ private fun BalanceAmountInput(title: String, amount: String, enabled: Boolean, 
     var draft by rememberSaveable { mutableStateOf("") }
     OutlinedButton(onClick = { draft = amount; editing = true }, enabled = enabled,
         modifier = Modifier.fillMaxWidth()) { Text("$title：$amount") }
-    if (editing) AlertDialog(
+    if (editing) NiceAlertDialog(
+        purpose = DialogPurpose.Edit,
         onDismissRequest = { editing = false }, title = { Text(title) },
         text = {
             OutlinedTextField(value = draft, onValueChange = {
@@ -97,9 +96,9 @@ private fun BalanceAmountInput(title: String, amount: String, enabled: Boolean, 
             }, enabled = enabled, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth())
         },
-        confirmButton = { TextButton(onClick = {
+        confirmButton = { NiceDialogButton(onClick = {
             changed(CustomBalanceSettings.normalizeAmount(draft)); editing = false
         }, enabled = enabled) { Text("确定") } },
-        dismissButton = { TextButton(onClick = { editing = false }) { Text("取消") } }
+        dismissButton = { NiceDialogButton(secondary = true, onClick = { editing = false }) { Text("取消") } }
     )
 }

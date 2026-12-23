@@ -32,8 +32,8 @@ assert 'putParcelable(P.REPLY, reply)' in activity and 'HostSession(this)' in ac
 assert all(x not in activity + comparison + loader for x in ('rememberSaveable', 'Log.', 'ConfigStore', 'FileOutputStream', 'decodeByteArray', 'ByteArrayOutputStream', 'WebView', 'CapsuleChoice'))
 assert 'clipRect(right = x) { fitted(before) }' in comparison and 'fitted(after)' in comparison
 assert '向左拖看改后，向右拖看改前' in comparison and 'setProgress' in comparison
-assert 'Text(state.message,' in comparison
-assert 'if (!state.textSource || state.result != null || state.textReply || state.sendAttempted) Button(onClick = onSend, enabled = state.canSend' in comparison
+assert 'NiceDialogSurface(' in comparison and 'Text(state.message,' in comparison
+assert 'if (!state.textSource || state.result != null || state.textReply || state.sendAttempted) NiceDialogButton(onClick = onSend, enabled = state.canSend' in comparison
 assert 'DisposableEffect(original, result)' in comparison and 'original.retain()' in comparison
 assert 'SelectionContainer { Text(state.answer' in comparison and 'state.original != null && state.result != null' in comparison
 assert 'inSampleSize = sample' in loader and 'ArrayBlockingQueue(1)' in loader

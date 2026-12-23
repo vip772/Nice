@@ -24,10 +24,10 @@ internal fun MessageDetailsPage(model: SettingsModel, section: String, navigate:
             MessageSection("显示布局", "显示位置、边距、头像间距和字体大小", "layout", navigate)
             var reset by rememberSaveable { mutableStateOf(false) }
             OutlinedButton(onClick = { reset = true }, enabled = !model.busy, modifier = Modifier.fillMaxWidth()) { Text("恢复默认") }
-            if (reset) AlertDialog(onDismissRequest = { reset = false }, title = { Text("恢复默认") },
+            if (reset) NiceAlertDialog(purpose = DialogPurpose.Destructive, onDismissRequest = { reset = false }, title = { Text("恢复默认") },
                 text = { Text("重置全部消息详情设置") }, confirmButton = {
-                    TextButton(onClick = { model.resetMessageDetails(); reset = false }) { Text("确定") }
-                }, dismissButton = { TextButton(onClick = { reset = false }) { Text("取消") } })
+                    NiceDialogButton(danger = true, onClick = { model.resetMessageDetails(); reset = false }) { Text("确定") }
+                }, dismissButton = { NiceDialogButton(secondary = true, onClick = { reset = false }) { Text("取消") } })
         }
         "colors" -> {
             Text("显示颜色", style = MaterialTheme.typography.headlineSmall)
@@ -74,9 +74,9 @@ private fun MessageChoice(model: SettingsModel, key: SettingKey<String>, title: 
     OutlinedButton(onClick = { open = true }, enabled = !model.busy, modifier = Modifier.fillMaxWidth()) {
         Text("$title：${options.firstOrNull { it.second == model.value(key) }?.first ?: model.value(key)}")
     }
-    if (open) AlertDialog(onDismissRequest = { open = false }, title = { Text(title) }, text = {
+    if (open) NiceAlertDialog(purpose = DialogPurpose.Choose, onDismissRequest = { open = false }, title = { Text(title) }, text = {
         Column { options.forEach { (label, value) -> TextButton(onClick = { model.update(key, value); open = false }, modifier = Modifier.fillMaxWidth()) { Text(label) } } }
-    }, confirmButton = { TextButton(onClick = { open = false }) { Text("取消") } })
+    }, confirmButton = { NiceDialogButton(secondary = true, onClick = { open = false }) { Text("取消") } })
 }
 
 @Composable
@@ -84,12 +84,12 @@ private fun MessageNumber(model: SettingsModel, key: SettingKey<Int>, title: Str
     var open by rememberSaveable { mutableStateOf(false) }
     var draft by rememberSaveable { mutableStateOf("") }
     OutlinedButton(onClick = { draft = model.value(key).toString(); open = true }, enabled = !model.busy, modifier = Modifier.fillMaxWidth()) { Text("$title：${model.value(key)}") }
-    if (open) AlertDialog(onDismissRequest = { open = false }, title = { Text(title) }, text = {
+    if (open) NiceAlertDialog(purpose = DialogPurpose.Edit, onDismissRequest = { open = false }, title = { Text(title) }, text = {
         OutlinedTextField(draft, { draft = it.take(6) }, label = { Text(hint) }, singleLine = true)
     }, confirmButton = {
         val number = draft.toIntOrNull()
-        TextButton(onClick = { if (number != null) model.update(key, number); open = false }, enabled = number != null && key.accepts(number) && !model.busy) { Text("确定") }
-    }, dismissButton = { TextButton(onClick = { open = false }) { Text("取消") } })
+        NiceDialogButton(onClick = { if (number != null) model.update(key, number); open = false }, enabled = number != null && key.accepts(number) && !model.busy) { Text("确定") }
+    }, dismissButton = { NiceDialogButton(secondary = true, onClick = { open = false }) { Text("取消") } })
 }
 
 @Composable
@@ -102,7 +102,7 @@ private fun MessageText(model: SettingsModel, key: SettingKey<String>, title: St
             Text(model.value(key), style = MaterialTheme.typography.bodyMedium)
         }
     }
-    if (open) AlertDialog(onDismissRequest = { open = false }, title = { Text(title) }, text = {
+    if (open) NiceAlertDialog(purpose = DialogPurpose.Edit, onDismissRequest = { open = false }, title = { Text(title) }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(draft, { draft = it.take(if (color) 9 else 8192) }, label = { Text(hint) }, modifier = Modifier.fillMaxWidth())
             if (variables) {
@@ -113,6 +113,6 @@ private fun MessageText(model: SettingsModel, key: SettingKey<String>, title: St
         }
     }, confirmButton = {
         val value = draft.ifBlank { key.defaultValue() }
-        TextButton(onClick = { model.update(key, value); open = false }, enabled = key.accepts(value) && !model.busy) { Text("确定") }
-    }, dismissButton = { TextButton(onClick = { open = false }) { Text("取消") } })
+        NiceDialogButton(onClick = { model.update(key, value); open = false }, enabled = key.accepts(value) && !model.busy) { Text("确定") }
+    }, dismissButton = { NiceDialogButton(secondary = true, onClick = { open = false }) { Text("取消") } })
 }

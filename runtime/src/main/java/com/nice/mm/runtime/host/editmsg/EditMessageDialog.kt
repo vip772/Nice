@@ -1,5 +1,6 @@
 package com.nice.mm.runtime.host.editmsg
 
+import com.nice.mm.runtime.host.ui.NiceDialogStyle
 import android.app.Activity
 import android.app.Dialog
 import android.content.res.Configuration
@@ -37,7 +38,6 @@ internal class EditMessageDialog(
         val accent = color(Role.PRIMARY, 0xFF8B5000.toInt(), 0xFFFFB866.toInt())
         val content = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(16), dp(20), dp(16))
-            background = rounded(color(Role.SURFACE, 0xFFFFFBFE.toInt(), 0xFF202124.toInt()), 24)
         }
         fun label(text: String, size: Float = 14f) = TextView(activity).apply {
             this.text = text; textSize = size; setTextColor(foreground); setPadding(0, dp(8), 0, dp(8))
@@ -67,6 +67,8 @@ internal class EditMessageDialog(
         fun action(title: String, perform: () -> Unit) {
             val button = label(title).apply {
                 setTextColor(accent); gravity = Gravity.CENTER; setPadding(dp(12), dp(12), dp(12), dp(12))
+                NiceDialogStyle.pill(this, color(Role.SURFACE_VARIANT, 0xFFFFF7ED.toInt(), 0xFF34363A.toInt()))
+                minimumHeight = dp(48)
                 setOnClickListener { if (!closed && !saving && active()) perform() }
             }
             buttons.add(button); actions.addView(button, LinearLayout.LayoutParams(0, -2, 1f))
@@ -95,7 +97,10 @@ internal class EditMessageDialog(
         if (message.hasBackup) action("恢复") { submit(true) }
         action("取消", ::close)
         action("保存") { submit(false) }
-        val scroll = ScrollView(activity).apply { addView(content, ViewGroup.LayoutParams(-1, -2)) }
+        val scroll = ScrollView(activity).apply {
+            NiceDialogStyle.panel(this, color(Role.SURFACE, 0xFFFFFBFE.toInt(), 0xFF202124.toInt()))
+            addView(content, ViewGroup.LayoutParams(-1, -2))
+        }
         val next = Dialog(activity)
         dialog = next
         next.setContentView(scroll)

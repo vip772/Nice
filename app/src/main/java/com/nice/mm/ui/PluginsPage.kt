@@ -40,12 +40,13 @@ internal fun PluginsPage(model: SettingsModel, modifier: Modifier = Modifier) {
     }
     deleting?.let { plugin ->
         val id = plugin.getString("id", "")
-        AlertDialog(
+        NiceAlertDialog(
+            purpose = DialogPurpose.Destructive,
             onDismissRequest = { deleting = null },
             title = { Text("删除插件") },
             text = { Text("删除“${plugin.getString("name", id)}”及其目录中的全部文件？插件将先停用，删除后无法撤销。") },
-            confirmButton = { TextButton(onClick = { deleting = null; model.deletePlugin(id) }) { Text("删除") } },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text("取消") } }
+            confirmButton = { NiceDialogButton(danger = true, onClick = { deleting = null; model.deletePlugin(id) }) { Text("删除") } },
+            dismissButton = { NiceDialogButton(secondary = true, onClick = { deleting = null }) { Text("取消") } }
         )
     }
     DisposableEffect(model) {

@@ -1,5 +1,6 @@
 package com.nice.mm.runtime.host.conversationanalysis
 
+import com.nice.mm.runtime.host.ui.NiceDialogStyle
 import android.app.Activity
 import android.app.Dialog
 import android.graphics.Color
@@ -55,7 +56,7 @@ internal class AnalysisSettingsDialog(
             LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(18), dp(16), dp(18), dp(16))
-                background = Style.rounded(Style.pageColor(activity), dp(24))
+                NiceDialogStyle.panel(this, Style.pageColor(activity))
             }
         root.addView(
             Style.text(activity, "AI 总结设置", 21f, Style.foreground(activity), true),
@@ -115,17 +116,17 @@ internal class AnalysisSettingsDialog(
         val network = LinearLayout(activity)
         val test = button("测试连接") { probe(false) }
         val models = button("获取模型") { probe(true) }
-        network.addView(test, LinearLayout.LayoutParams(0, dp(42), 1f))
+        network.addView(test, LinearLayout.LayoutParams(0, dp(48), 1f))
         network.addView(
             models,
-            LinearLayout.LayoutParams(0, dp(42), 1f).apply { leftMargin = dp(8) },
+            LinearLayout.LayoutParams(0, dp(48), 1f).apply { leftMargin = dp(8) },
         )
-        body.addView(network, layout(42, 8))
+        body.addView(network, layout(48, 8))
         body.addView(status, layout(0, 8))
         val cancelRequest =
             Style.text(activity, "取消请求", 14f, Style.accent(activity), true).apply {
                 gravity = Gravity.CENTER
-                minimumHeight = dp(42)
+                minimumHeight = dp(48)
                 setOnClickListener {
                     if (!saving) {
                         requests.cancel()
@@ -135,7 +136,7 @@ internal class AnalysisSettingsDialog(
                 }
             }
         cancelRequestButton = cancelRequest
-        body.addView(cancelRequest, layout(42, 8))
+        body.addView(cancelRequest, layout(48, 8))
         choice(body, capacityChoice) {
             dropdown(capacityChoice, WINDOWS, WINDOWS.indexOf(window)) { index ->
                 window = WINDOWS[index]
@@ -163,9 +164,9 @@ internal class AnalysisSettingsDialog(
             }
         cancelButton = cancel
         val save = button("保存") { save() }
-        actions.addView(cancel, LinearLayout.LayoutParams(0, dp(44), 1f))
-        actions.addView(save, LinearLayout.LayoutParams(0, dp(44), 1f).apply { leftMargin = dp(8) })
-        root.addView(actions, layout(44))
+        actions.addView(cancel, LinearLayout.LayoutParams(0, dp(48), 1f))
+        actions.addView(save, LinearLayout.LayoutParams(0, dp(48), 1f).apply { leftMargin = dp(8) })
+        root.addView(actions, layout(48))
         dialog.setContentView(root)
         dialog.setOnDismissListener {
             closed = true
@@ -341,7 +342,7 @@ internal class AnalysisSettingsDialog(
         val content =
             ScrollView(activity).apply {
                 addView(rows)
-                background = Style.rounded(Style.cardColor(activity), dp(14))
+                NiceDialogStyle.panel(this, Style.cardColor(activity))
             }
         val menu =
             PopupWindow(

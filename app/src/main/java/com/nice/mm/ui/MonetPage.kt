@@ -4,8 +4,6 @@ import android.content.Context
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -90,12 +88,13 @@ internal fun MonetPage(model: SettingsModel) {
         OutlinedButton(onClick = { resetOpen = true }, enabled = !model.busy,
             modifier = Modifier.fillMaxWidth()) { Text("恢复默认") }
     }
-    if (resetOpen) AlertDialog(
+    if (resetOpen) NiceAlertDialog(
+        purpose = DialogPurpose.Destructive,
         onDismissRequest = { resetOpen = false },
         title = { Text("恢复莫奈取色默认设置？") },
         text = { Text("将关闭本功能，恢复系统取色、跟随微信明暗、默认基色及全部应用范围。其他功能的设置保持不变。") },
-        confirmButton = { TextButton(onClick = { model.resetMonet(); resetOpen = false }, enabled = !model.busy) { Text("恢复默认") } },
-        dismissButton = { TextButton(onClick = { resetOpen = false }) { Text("取消") } },
+        confirmButton = { NiceDialogButton(danger = true, onClick = { model.resetMonet(); resetOpen = false }, enabled = !model.busy) { Text("恢复默认") } },
+        dismissButton = { NiceDialogButton(secondary = true, onClick = { resetOpen = false }) { Text("取消") } },
     )
 }
 
@@ -154,11 +153,12 @@ private fun MonetSeedEditor(model: SettingsModel, saved: String) {
         FloatArray(3).also { android.graphics.Color.colorToHSV(selected, it) }
     }
     val valid = MonetSettings.validSeed(hex)
-    AlertDialog(
+    NiceAlertDialog(
+        purpose = DialogPurpose.Color,
         onDismissRequest = { open = false },
         title = { Text("自定义基色") },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.fillMaxWidth().height(40.dp).background(Color(selected), MaterialTheme.shapes.small))
                 SpectrumPalette(hsv[0], hsv[1], hsv[2]) { hue, saturation, brightness ->
                     selected = android.graphics.Color.HSVToColor(floatArrayOf(hue, saturation, brightness))
@@ -173,11 +173,11 @@ private fun MonetSeedEditor(model: SettingsModel, saved: String) {
             }
         },
         confirmButton = {
-            TextButton(onClick = {
+            NiceDialogButton(onClick = {
                 model.update(MonetSettings.SEED, hex.uppercase(Locale.ROOT))
                 open = false
             }, enabled = valid && !model.busy) { Text("保存") }
         },
-        dismissButton = { TextButton(onClick = { open = false }) { Text("取消") } },
+        dismissButton = { NiceDialogButton(secondary = true, onClick = { open = false }) { Text("取消") } },
     )
 }

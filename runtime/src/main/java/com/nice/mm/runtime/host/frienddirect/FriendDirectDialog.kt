@@ -1,5 +1,6 @@
 package com.nice.mm.runtime.host.frienddirect
 
+import com.nice.mm.runtime.host.ui.NiceDialogStyle
 import android.app.Activity
 import android.app.Dialog
 import android.graphics.Bitmap
@@ -92,7 +93,7 @@ internal class FriendDirectDialog @JvmOverloads constructor(
         val root = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(16), dp(20), dp(16))
-            background = Theme.rounded(Theme.pageColor(activity), dp(28))
+            NiceDialogStyle.panel(this, Theme.pageColor(activity))
         }
         root.addView(Theme.text(activity, "好友直达", 22f, Theme.foreground(activity), false),
             LinearLayout.LayoutParams(-1, dp(40)))
@@ -197,6 +198,7 @@ internal class FriendDirectDialog @JvmOverloads constructor(
         }
         row.addView(name, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = dp(ROW_HORIZONTAL_PADDING) })
         val reply = Theme.pill(activity, "快捷回复", Theme.accent(activity)).apply {
+            NiceDialogStyle.pill(this, Theme.accent(activity))
             isFocusable = false
             setSingleLine(true)
         }

@@ -46,14 +46,15 @@ internal fun PaymentRecords(model: SettingsModel, transfer: Boolean = false) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
         TextButton(onClick = { confirming = true }, enabled = !model.busy) { Text("清空记录") }
     }
-    if (confirming) AlertDialog(
+    if (confirming) NiceAlertDialog(
+        purpose = DialogPurpose.Destructive,
         onDismissRequest = { confirming = false }, title = { Text("清空$title") },
         text = { Text("清空今日和历史记录后无法恢复，功能设置保持不变。") },
-        confirmButton = { TextButton(enabled = !model.busy, onClick = {
+        confirmButton = { NiceDialogButton(danger = true, enabled = !model.busy, onClick = {
             confirming = false
             if (transfer) model.resetTransferStatistics() else model.resetPaymentStatistics()
         }) { Text("清空") } },
-        dismissButton = { TextButton(onClick = { confirming = false }) { Text("取消") } }
+        dismissButton = { NiceDialogButton(secondary = true, onClick = { confirming = false }) { Text("取消") } }
     )
 }
 

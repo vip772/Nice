@@ -55,17 +55,17 @@ internal fun SnsCommentPool(model: SettingsModel, navigate: (String) -> Unit, mo
         }
         if (error.isNotEmpty()) Text(error, color = MaterialTheme.colorScheme.error)
     }
-    if (editing != null) AlertDialog(onDismissRequest = { editing = null }, title = { Text("编辑评论") },
+    if (editing != null) NiceAlertDialog(purpose = DialogPurpose.Edit, onDismissRequest = { editing = null }, title = { Text("编辑评论") },
         text = { Column {
             OutlinedTextField(value = draft, onValueChange = { if (it.length <= 1000) draft = it },
                 minLines = 3, maxLines = 8, label = { Text("评论内容") }, supportingText = { Text("${draft.length}/1000") })
             if (baseline != raw) Text("评论池已变化，请取消后重新编辑。", color = MaterialTheme.colorScheme.error)
-        } }, confirmButton = { TextButton(enabled = !model.busy && draft.isNotBlank() && baseline == raw, onClick = {
-            val index = editing ?: return@TextButton
-            val next = contents?.toMutableList() ?: return@TextButton
+        } }, confirmButton = { NiceDialogButton(enabled = !model.busy && draft.isNotBlank() && baseline == raw, onClick = {
+            val index = editing ?: return@NiceDialogButton
+            val next = contents?.toMutableList() ?: return@NiceDialogButton
             if (index == -1) next.add(draft) else next[index] = draft
             if (save(next)) editing = null
-        }) { Text("保存") } }, dismissButton = { TextButton(onClick = { editing = null }) { Text("取消") } })
+        }) { Text("保存") } }, dismissButton = { NiceDialogButton(secondary = true, onClick = { editing = null }) { Text("取消") } })
 }
 
 @Composable

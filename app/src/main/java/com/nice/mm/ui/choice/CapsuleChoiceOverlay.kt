@@ -1,6 +1,7 @@
 package com.nice.mm.ui.choice
 
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -52,6 +53,8 @@ internal fun CapsuleChoiceOverlay(
                     onClick = { onSelect(choice.value) },
                     modifier = Modifier.defaultMinSize(minWidth = 64.dp, minHeight = 48.dp),
                     shape = CircleShape,
+                    border = BorderStroke(1.dp, Color(choice.contentArgb).copy(alpha = .22f)),
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp, pressedElevation = 1.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(choice.containerArgb),
                         contentColor = Color(choice.contentArgb)

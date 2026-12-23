@@ -47,7 +47,7 @@ internal fun PaymentChoiceRow(title: String, selected: Int, choices: List<String
             Icon(Icons.Default.UnfoldMore, contentDescription = null, modifier = Modifier.padding(start = 8.dp).size(20.dp))
         }
         Box(Modifier.width(1.dp).align(Alignment.CenterEnd)) {
-            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, offset = DpOffset(0.dp, 0.dp)) {
+            NiceDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, offset = DpOffset(0.dp, 0.dp)) {
                 choices.forEachIndexed { index, label ->
                     DropdownMenuItem(
                         text = { Text(label, color = if (selected == index) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface) },

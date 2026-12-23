@@ -462,6 +462,20 @@ public final class FriendDirectRuntimeChecks {
         for (int i = start; i < start + count; i++) result.add(new FriendDirectQuery.Entry("friend" + i, "昵称" + i));
         return List.copyOf(result);
     }
+    private static void checkDialogFrame(android.view.View root) {
+        android.graphics.drawable.LayerDrawable frame = (android.graphics.drawable.LayerDrawable) root.getBackground();
+        float density = root.getResources().getDisplayMetrics().density;
+        int outer = Math.round(2 * density);
+        check(frame.layers.length == 3 && frame.mode == 1 && frame.insets[1] == outer &&
+                        frame.insets[2] == outer + Math.round(density) && root.getClipToOutline() && root.getElevation() > 0,
+                "Dialog has a clipped, elevated face inside two evenly inset edges");
+        for (int i = 0; i < 2; i++) {
+            android.graphics.drawable.GradientDrawable edge = (android.graphics.drawable.GradientDrawable) frame.layers[i];
+            check(edge.colors == null && (edge.color >>> 24) == 255 && edge.cornerRadius > 0,
+                    "Both dialog edges are solid, opaque rounded layers");
+        }
+    }
+
     private static void replyRowBindings() throws Exception {
         Activity activity = new Activity(); boolean[] usable = {true};
         List<FriendDirectQuery.Entry> replies = new ArrayList<>(); List<String> navigation = new ArrayList<>();
@@ -470,6 +484,7 @@ public final class FriendDirectRuntimeChecks {
                 id -> { navigation.add(id); return Unit.INSTANCE; }, entry -> { replies.add(entry); return Unit.INSTANCE; });
         mainThread(() -> {
             roster.show(); ListView view = list(roster); BaseAdapter adapter = (BaseAdapter) view.getAdapter();
+            checkDialogFrame(((Dialog) field(roster, "dialog")).content);
             LinearLayout row = (LinearLayout) adapter.getView(0, null, view); TextView reply = (TextView) row.getChildAt(2);
             check(row.getGravity() == (Gravity.START | Gravity.CENTER_VERTICAL) && row.getChildCount() == 3,
                     "Roster reserves a separate trailing action in its existing left-aligned row");
@@ -878,6 +893,7 @@ public final class FriendDirectRuntimeChecks {
             android.widget.ScrollView scroll = (android.widget.ScrollView) field(reply, "scroll");
             LinearLayout root = (LinearLayout) nativeDialog.content, column = (LinearLayout) scroll.getChildAt(0),
                     tools = (LinearLayout) column.getChildAt(3), actions = (LinearLayout) root.getChildAt(1);
+            checkDialogFrame(root);
             ViewGroup slot = (ViewGroup) field(reply, "emojiPanelSlot");
             check(nativeDialog.isShowing() && !send.isEnabled() && !editor.isSaveEnabled() && editor.getFilters().length == 1 &&
                             ((android.text.InputFilter.LengthFilter) editor.getFilters()[0]).max == 4096,

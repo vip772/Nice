@@ -96,12 +96,12 @@ internal fun SnsFakePage(model: SettingsModel, route: String, navigate: (String)
         OutlinedButton(onClick = { action = "clear" }, enabled = !model.busy) { Text("清除本功能记录") }
         OutlinedButton(onClick = { action = "reset" }, enabled = !model.busy) { Text("恢复默认") }
     }
-    if (action != null) AlertDialog(onDismissRequest = { action = null },
+    if (action != null) NiceAlertDialog(purpose = DialogPurpose.Destructive, onDismissRequest = { action = null },
         title = { Text(if (action == "reset") "恢复默认？" else "请求清理本地记录？") },
         text = { Text(if (action == "reset") "关闭本功能并恢复设置，同时请求微信清理该功能记录。其他功能不受影响。" else "仅请求清理本功能的本地记录，保留当前设置。") },
-        confirmButton = { TextButton(enabled = !model.busy, onClick = {
+        confirmButton = { NiceDialogButton(danger = true, enabled = !model.busy, onClick = {
             model.requestSnsFakeClear(id, action == "reset"); action = null
-        }) { Text("确定") } }, dismissButton = { TextButton(onClick = { action = null }) { Text("取消") } })
+        }) { Text("确定") } }, dismissButton = { NiceDialogButton(secondary = true, onClick = { action = null }) { Text("取消") } })
 }
 
 @Composable

@@ -1,5 +1,10 @@
 package com.nice.mm
 
+import com.nice.mm.ui.DialogPurpose
+import com.nice.mm.ui.NiceAlertDialog
+import com.nice.mm.ui.NiceDialogButton
+import com.nice.mm.ui.NiceDialogSurface
+import com.nice.mm.ui.NiceDropdownMenu
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -259,10 +264,8 @@ class VoicePanelActivity : ComponentActivity() {
                     remember { MutableInteractionSource() }, indication = null,
                 ) { close(true) },
             )
-            Surface(
-                Modifier.padding(12.dp).widthIn(max = 560.dp).fillMaxWidth(),
-                shape = MaterialTheme.shapes.extraLarge,
-                tonalElevation = 6.dp,
+            NiceDialogSurface(
+                Modifier.padding(12.dp).widthIn(max = 560.dp).fillMaxWidth()
             ) {
                 Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -314,7 +317,7 @@ class VoicePanelActivity : ComponentActivity() {
                             ) {
                                 Text("+", style = MaterialTheme.typography.headlineSmall)
                             }
-                            DropdownMenu(
+                            NiceDropdownMenu(
                                 expanded = menuExpanded,
                                 onDismissRequest = { menuExpanded = false },
                             ) {
@@ -415,7 +418,8 @@ class VoicePanelActivity : ComponentActivity() {
             val index = editing
             val file = current.rows[index]
             var name by remember(current.revision, index) { mutableStateOf(file.substringBeforeLast('.')) }
-            AlertDialog(
+            NiceAlertDialog(
+                purpose = DialogPurpose.Edit,
                 onDismissRequest = { editing = -1 },
                 title = { Text("重命名") },
                 text = {
@@ -428,47 +432,50 @@ class VoicePanelActivity : ComponentActivity() {
                     )
                 },
                 confirmButton = {
-                    TextButton(enabled = name.isNotBlank(), onClick = {
+                    NiceDialogButton(enabled = name.isNotBlank(), onClick = {
                         editing = -1
                         request(current, P.RENAME, index, name)
                     }) { Text("确定") }
                 },
-                dismissButton = { TextButton(onClick = { editing = -1 }) { Text("取消") } },
+                dismissButton = { NiceDialogButton(secondary = true, onClick = { editing = -1 }) { Text("取消") } },
             )
         }
         if (deleting in current.rows.indices) {
             val index = deleting
-            AlertDialog(
+            NiceAlertDialog(
+                purpose = DialogPurpose.Destructive,
                 onDismissRequest = { deleting = -1 },
                 title = { Text("删除语音") },
                 text = { Text("确定删除“${current.rows[index]}”吗？") },
                 confirmButton = {
-                    TextButton(onClick = {
+                    NiceDialogButton(danger = true, onClick = {
                         deleting = -1
                         request(current, P.DELETE, index)
                     }) { Text("删除") }
                 },
-                dismissButton = { TextButton(onClick = { deleting = -1 }) { Text("取消") } },
+                dismissButton = { NiceDialogButton(secondary = true, onClick = { deleting = -1 }) { Text("取消") } },
             )
         }
         if (groupDialog == P.DELETE_GROUP && current.deletable) {
-            AlertDialog(
+            NiceAlertDialog(
+                purpose = DialogPurpose.Destructive,
                 onDismissRequest = { groupDialog = 0 },
                 title = { Text("删除分组") },
                 text = {
                     Text("确定删除“${current.groups[current.group]}”吗？组内 ${current.rows.size} 条语音将移入“${current.groups[1]}”。")
                 },
                 confirmButton = {
-                    TextButton(onClick = {
+                    NiceDialogButton(danger = true, onClick = {
                         groupDialog = 0
                         request(current, P.DELETE_GROUP, -1)
-                    }) { Text("删除分组", color = MaterialTheme.colorScheme.error) }
+                    }) { Text("删除分组") }
                 },
-                dismissButton = { TextButton(onClick = { groupDialog = 0 }) { Text("取消") } },
+                dismissButton = { NiceDialogButton(secondary = true, onClick = { groupDialog = 0 }) { Text("取消") } },
             )
         } else if (groupDialog == P.ADD_GROUP || groupDialog == P.RENAME_GROUP) {
             val action = groupDialog
-            AlertDialog(
+            NiceAlertDialog(
+                purpose = DialogPurpose.Edit,
                 onDismissRequest = { groupDialog = 0 },
                 title = { Text(if (action == P.ADD_GROUP) "添加分组" else "重命名分组") },
                 text = {
@@ -480,12 +487,12 @@ class VoicePanelActivity : ComponentActivity() {
                     )
                 },
                 confirmButton = {
-                    TextButton(enabled = groupName.isNotBlank(), onClick = {
+                    NiceDialogButton(enabled = groupName.isNotBlank(), onClick = {
                         groupDialog = 0
                         request(current, action, -1, groupName)
                     }) { Text("确定") }
                 },
-                dismissButton = { TextButton(onClick = { groupDialog = 0 }) { Text("取消") } },
+                dismissButton = { NiceDialogButton(secondary = true, onClick = { groupDialog = 0 }) { Text("取消") } },
             )
         }
     }

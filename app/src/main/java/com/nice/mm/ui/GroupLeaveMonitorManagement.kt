@@ -109,12 +109,12 @@ internal fun GroupLeaveGroups(model: SettingsModel, navigate: (String) -> Unit, 
     if (picker) MonitorGroupPicker(model, "选择监听群", model.value(S.LISTEN_GROUPS),
         validSelection = { S.LISTEN_GROUPS.accepts(it) && monitorGroupUnion(model.configuration + (S.LISTEN_GROUPS.id() to it)).size <= 512 },
         dismiss = { picker = false }) { choices -> saveMonitorPatch(model, mapOf(S.LISTEN_GROUPS to choices.keys.joinToString("|"))) }
-    if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text("删除监听群") },
+    if (confirm) NiceAlertDialog(purpose = DialogPurpose.Destructive, onDismissRequest = { confirm = false }, title = { Text("删除监听群") },
         text = { Text("将删除所选监听群、专属配置、模板绑定及本地邀请次数，此操作不可撤销。") },
-        confirmButton = { TextButton(onClick = {
+        confirmButton = { NiceDialogButton(danger = true, onClick = {
             val ids = selected.filter { it in monitorIds(model.value(S.LISTEN_GROUPS)) }
             if (saveMonitorPatch(model, monitorDeleteGroups(model.configuration, ids))) { confirm = false; deleting = false; selected = arrayListOf() }
-        }, enabled = !model.busy) { Text("删除所选") } }, dismissButton = { TextButton(onClick = { confirm = false }) { Text("取消") } })
+        }, enabled = !model.busy) { Text("删除所选") } }, dismissButton = { NiceDialogButton(secondary = true, onClick = { confirm = false }) { Text("取消") } })
 }
 @Composable
 internal fun MonitorBottomActions(primaryText: String, primaryEnabled: Boolean, primary: () -> Unit,

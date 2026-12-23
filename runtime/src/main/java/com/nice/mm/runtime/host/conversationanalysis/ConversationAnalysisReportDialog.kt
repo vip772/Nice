@@ -1,5 +1,6 @@
 package com.nice.mm.runtime.host.conversationanalysis
 
+import com.nice.mm.runtime.host.ui.NiceDialogStyle
 import android.app.Activity
 import android.app.Dialog
 import android.content.res.Configuration
@@ -64,7 +65,7 @@ internal object ConversationAnalysisReportDialog {
             LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(activity, 18), dp(activity, 16), dp(activity, 18), dp(activity, 20))
-                background = rounded(pageColor(activity), dp(activity, 26))
+                NiceDialogStyle.panel(this, pageColor(activity))
             }
         val scroll = ScrollView(activity).apply { isFillViewport = true }
         val column = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
@@ -87,7 +88,7 @@ internal object ConversationAnalysisReportDialog {
                 }
             session.childDialogs.add(child)
         }
-        header.addView(settings, LinearLayout.LayoutParams(dp(activity, 86), dp(activity, 38)))
+        header.addView(settings, LinearLayout.LayoutParams(dp(activity, 86), dp(activity, 48)))
         column.addView(header)
         val rangeLabel =
             text(activity, ConversationAnalysisPeriod.label(1), 15f, accent(activity), true)
@@ -226,9 +227,9 @@ internal object ConversationAnalysisReportDialog {
         val actions = LinearLayout(activity).apply { gravity = Gravity.CENTER }
         val generate = pill(activity, "开始生成", accent(activity))
         val screenshot = pill(activity, "生成截图", mutedColor(activity)).apply { isEnabled = false }
-        actions.addView(generate, LinearLayout.LayoutParams(0, dp(activity, 42), 1f))
+        actions.addView(generate, LinearLayout.LayoutParams(0, dp(activity, 48), 1f))
         actions.addView(Space(activity), LinearLayout.LayoutParams(dp(activity, 8), 1))
-        actions.addView(screenshot, LinearLayout.LayoutParams(0, dp(activity, 42), 1f))
+        actions.addView(screenshot, LinearLayout.LayoutParams(0, dp(activity, 48), 1f))
         insight.addView(actions)
 
         invalidateReport = {
@@ -490,7 +491,7 @@ internal object ConversationAnalysisReportDialog {
                 MonetUiTheme.readable(MonetUiTheme.color(activity, Role.ON_PRIMARY, Color.WHITE), Color.WHITE, color, originalFill)
             else Color.WHITE
             setTextColor(foreground)
-            background = rounded(color, dp(activity, 14))
+            NiceDialogStyle.pill(this, color)
             setPadding(dp(activity, 8), 0, dp(activity, 8), 0)
         }
 

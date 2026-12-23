@@ -24,11 +24,11 @@ internal fun PaymentReplyContent(mode: Int, current: String, model: SettingsMode
         var show by rememberSaveable { mutableStateOf(false) }
         var value by rememberSaveable(current) { mutableStateOf(current) }
         OutlinedButton(onClick = { show = true }, enabled = !model.busy, modifier = Modifier.fillMaxWidth()) { Text("配置收藏条目") }
-        if (show) AlertDialog(onDismissRequest = { show = false }, title = { Text("收藏条目编号") },
+        if (show) NiceAlertDialog(purpose = DialogPurpose.Edit, onDismissRequest = { show = false }, title = { Text("收藏条目编号") },
             text = { OutlinedTextField(value, { if (it.length <= 19 && it.all(Char::isDigit)) value = it },
                 label = { Text("微信本地收藏编号（尚未接入收藏列表选择）") }) },
-            confirmButton = { TextButton(enabled = value.toLongOrNull()?.let { it > 0 } == true, onClick = { save(value); show = false }) { Text("保存") } },
-            dismissButton = { TextButton(onClick = { show = false }) { Text("取消") } })
+            confirmButton = { NiceDialogButton(enabled = value.toLongOrNull()?.let { it > 0 } == true, onClick = { save(value); show = false }) { Text("保存") } },
+            dismissButton = { NiceDialogButton(secondary = true, onClick = { show = false }) { Text("取消") } })
     } else if (mode in 1..2 || mode == 8) {
         var value by rememberSaveable(mode, current) { mutableStateOf(current) }
         OutlinedTextField(value, { if (it.length <= 32768) value = it }, modifier = Modifier.fillMaxWidth(),

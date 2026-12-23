@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.nice.mm.ui.NiceDialogButton
 import com.nice.mm.core.feature.VoicePlaybackTakeoverSettings as Takeover
 import com.nice.mm.runtime.config.ConfigStore
 import com.nice.mm.runtime.config.RuntimeDiagnostics
@@ -146,8 +147,8 @@ internal fun VoicePlaybackPanel(
         if (playbackActions) {
             val enabled = player.prepared && !busy
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton(onClick = onSave, enabled = enabled, modifier = Modifier.weight(1f)) { Text("保存") }
-                FilledTonalButton(onClick = onForward, enabled = enabled, modifier = Modifier.weight(1f)) { Text("转发") }
+                NiceDialogButton(secondary = true, onClick = onSave, enabled = enabled, modifier = Modifier.weight(1f)) { Text("保存") }
+                NiceDialogButton(onClick = onForward, enabled = enabled, modifier = Modifier.weight(1f)) { Text("转发") }
             }
         }
     }

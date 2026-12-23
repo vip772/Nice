@@ -39,16 +39,16 @@ fun NiceApp(model: SettingsModel, initialRoute: String? = null) {
         showEnabledFeatures = false
     }
     if (model.hostConnectionUnavailable && !licenseRequired) {
-        AlertDialog(
+        NiceAlertDialog(
             onDismissRequest = model::dismissConnectionWarning,
             title = { Text("微信连接暂不可用") },
             text = { Text("Nice 设置入口仍可打开，但配置尚未同步。可重试授权连接；若仍失败，请返回微信后重新打开 Nice。现有配置不会被清除。") },
             confirmButton = {
-                TextButton(onClick = model::retryHostConnection, enabled = !model.hostConnectionRetrying) {
+                NiceDialogButton(onClick = model::retryHostConnection, enabled = !model.hostConnectionRetrying) {
                     Text(if (model.hostConnectionRetrying) "正在连接…" else "重试连接")
                 }
             },
-            dismissButton = { TextButton(onClick = model::dismissConnectionWarning) { Text("稍后") } }
+            dismissButton = { NiceDialogButton(secondary = true, onClick = model::dismissConnectionWarning) { Text("稍后") } }
         )
     }
     BackHandler(!licenseRequired && (showLogs || featureRoute != null || showEnabledFeatures)) {

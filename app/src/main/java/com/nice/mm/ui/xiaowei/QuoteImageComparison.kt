@@ -1,5 +1,7 @@
 package com.nice.mm.ui.xiaowei
 
+import com.nice.mm.ui.NiceDialogButton
+import com.nice.mm.ui.NiceDialogSurface
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.background
@@ -67,13 +69,10 @@ internal fun QuoteXiaoweiWindow(state: QuoteXiaoweiUiState, onSend: () -> Unit, 
         contentAlignment = Alignment.Center,
     ) {
         val imageHeight = (maxHeight * .5f).coerceIn(120.dp, 420.dp)
-        Surface(
+        NiceDialogSurface(
             Modifier.widthIn(max = 560.dp).fillMaxWidth().heightIn(max = maxHeight)
                 .drawWithContent { drawContent(); onDrawn() }
-                .clickable(remember { MutableInteractionSource() }, indication = null, onClick = {}),
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            tonalElevation = 6.dp,
+                .clickable(remember { MutableInteractionSource() }, indication = null, onClick = {})
         ) {
             Column {
                 Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp),
@@ -123,7 +122,7 @@ internal fun QuoteXiaoweiWindow(state: QuoteXiaoweiUiState, onSend: () -> Unit, 
                 if (state.canCheckImage) TextButton(onClick = onCheckImage, modifier = Modifier.align(Alignment.CenterHorizontally)) {
                     Text("检查结果图")
                 }
-                if (!state.textSource || state.result != null || state.textReply || state.sendAttempted) Button(onClick = onSend, enabled = state.canSend,
+                if (!state.textSource || state.result != null || state.textReply || state.sendAttempted) NiceDialogButton(onClick = onSend, enabled = state.canSend,
                     modifier = Modifier.fillMaxWidth().padding(20.dp).heightIn(min = 48.dp)) {
                     Text(when {
                         state.sendAttempted && state.status != P.FAILED -> "已请求发送"

@@ -53,13 +53,13 @@ internal fun GroupLeaveGroupEditor(model: SettingsModel, groupId: String, naviga
             saveMonitorPatch(model, monitorSaveReplyDraft(model.configuration, target, JSONObject(draft), join, left))
         }, secondary = { navigate("${S.ROUTE}/groups") }, enabled = !model.busy)
     }
-    if (deleting) AlertDialog(onDismissRequest = { deleting = false }, title = { Text("删除当前群") },
+    if (deleting) NiceAlertDialog(purpose = DialogPurpose.Destructive, onDismissRequest = { deleting = false }, title = { Text("删除当前群") },
         text = { Text("同时清理本地邀请次数，此操作不可撤销。") },
-        confirmButton = { TextButton(onClick = {
+        confirmButton = { NiceDialogButton(danger = true, onClick = {
             if (saveMonitorPatch(model, monitorDeleteGroups(model.configuration, listOf(groupId)))) {
                 deleting = false; navigate("${S.ROUTE}/groups")
             }
-        }, enabled = !model.busy) { Text("删除") } }, dismissButton = { TextButton(onClick = { deleting = false }) { Text("取消") } })
+        }, enabled = !model.busy) { Text("删除") } }, dismissButton = { NiceDialogButton(secondary = true, onClick = { deleting = false }) { Text("取消") } })
 }
 @Composable
 internal fun GroupLeaveTemplateEditor(model: SettingsModel, templateId: String, navigate: (String) -> Unit, modifier: Modifier) {
@@ -90,11 +90,11 @@ internal fun GroupLeaveTemplateEditor(model: SettingsModel, templateId: String, 
             saveMonitorPatch(model, monitorSaveReplyDraft(model.configuration, target, JSONObject(draft)))
         }, secondary = { navigate("${S.ROUTE}/templates") }, enabled = !model.busy)
     }
-    if (deleting) AlertDialog(onDismissRequest = { deleting = false }, title = { Text("删除模板") },
+    if (deleting) NiceAlertDialog(purpose = DialogPurpose.Destructive, onDismissRequest = { deleting = false }, title = { Text("删除模板") },
         text = { Text("将删除此模板并清理所有群绑定，此操作不可撤销。") },
-        confirmButton = { TextButton(onClick = {
+        confirmButton = { NiceDialogButton(danger = true, onClick = {
             if (saveMonitorPatch(model, monitorDeleteTemplate(model.configuration, templateId))) { deleting = false; navigate("${S.ROUTE}/templates") }
-        }, enabled = !model.busy) { Text("删除") } }, dismissButton = { TextButton(onClick = { deleting = false }) { Text("取消") } })
+        }, enabled = !model.busy) { Text("删除") } }, dismissButton = { NiceDialogButton(secondary = true, onClick = { deleting = false }) { Text("取消") } })
 }
 @Composable
 private fun NestedReplyControls(model: SettingsModel, identity: String, obj: JSONObject, template: Boolean, change: (JSONObject) -> Unit) {

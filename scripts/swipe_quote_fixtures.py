@@ -103,6 +103,9 @@ def extend(fixtures):
  public ViewPropertyAnimator alpha(float value){view.setAlpha(value);return this;}public ViewPropertyAnimator setDuration(long value){return this;}public ViewPropertyAnimator withEndAction(Runnable action){action.run();return this;}public void start(){}}
 '''
     result['android/view/View.java'] = result['android/view/View.java'].replace('public class View implements ViewParent {', '''public class View implements ViewParent {
+ private float elevation;
+ public void setElevation(float value){elevation=value;}
+ public float getElevation(){return elevation;}
  public ViewPropertyAnimator animate(){return new ViewPropertyAnimator(this);}public boolean performHapticFeedback(int value){return true;}
  public void requestDisallowInterceptTouchEvent(boolean value){}public View getRootView(){View root=this;while(root.getParent() instanceof View p)root=p;return root;}
  public boolean isFocusableInTouchMode(){return true;}public void setFocusableInTouchMode(boolean value){}public boolean requestFocusFromTouch(){return true;}

@@ -5,8 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -78,9 +76,9 @@ internal fun GradientEditor(
         val color = android.graphics.Color.HSVToColor(alpha, floatArrayOf(h, s, v))
         stops = currentStops.toMutableList().also { it[selected] = String.format(Locale.ROOT, "#%08X", color) }
     }
-    AlertDialog(onDismissRequest = { open = false }, title = { Text(title) },
+    NiceAlertDialog(purpose = DialogPurpose.Color, onDismissRequest = { open = false }, title = { Text(title) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 GradientPreview(stops.map { Color(android.graphics.Color.parseColor(it)) })
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     stops.indices.forEach { index ->
@@ -92,7 +90,7 @@ internal fun GradientEditor(
                     update(h, saturation, brightness)
                 }
                 Text("不透明度")
-                Slider(value = android.graphics.Color.alpha(parsed) / 255f,
+                NiceDialogSlider(value = android.graphics.Color.alpha(parsed) / 255f,
                     onValueChange = { update(hsv[0], hsv[1], hsv[2], (it * 255).toInt()) })
                 OutlinedTextField(value = hex, onValueChange = { hex = it.take(9) }, label = { Text("#RRGGBB / #AARRGGBB") }, singleLine = true, isError = !validHex)
                 TextButton(onClick = { stops = stops.toMutableList().also { it[selected] = hex } }, enabled = validHex) { Text("应用颜色值") }
@@ -108,13 +106,13 @@ internal fun GradientEditor(
                 }, enabled = enabled) { Text("恢复默认") }
             }
         }, confirmButton = {
-            TextButton(onClick = {
+            NiceDialogButton(onClick = {
                 val saved = stops.toMutableList().also { it[selected] = hex }
                 val encoded = saved.joinToString(",")
                 onSave(if (collapseDuplicate && saved.distinct().size == 1) saved.first() else encoded)
                 open = false
             }, enabled = enabled && validHex) { Text("保存") }
-        }, dismissButton = { TextButton(onClick = { open = false }) { Text("取消") } })
+        }, dismissButton = { NiceDialogButton(secondary = true, onClick = { open = false }) { Text("取消") } })
 }
 
 @Composable

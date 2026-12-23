@@ -43,7 +43,7 @@ internal fun LicenseHeader(title: String, subtitle: String) {
         }
     }
     if (helpOpen) {
-        AlertDialog(
+        NiceAlertDialog(
             onDismissRequest = { helpOpen = false },
             title = { Text("如何激活 Nice？") },
             text = {
@@ -51,7 +51,7 @@ internal fun LicenseHeader(title: String, subtitle: String) {
                     "2. 将机器码发给作者 $NICE_AUTHOR，获取本机授权码。\n\n" +
                     "3. 粘贴授权码，点击「立即激活」。激活后可在设置中查看有效期。")
             },
-            confirmButton = { TextButton(onClick = { helpOpen = false }) { Text("知道了") } }
+            confirmButton = { NiceDialogButton(onClick = { helpOpen = false }) { Text("知道了") } }
         )
     }
 }

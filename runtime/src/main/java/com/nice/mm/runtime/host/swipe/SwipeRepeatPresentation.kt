@@ -143,6 +143,7 @@ internal object SwipeRepeatPresentation {
         }
         init {
             contentDescription = "确认复读"
+            elevation = 3f * resources.displayMetrics.density
             isClickable = true
             isFocusable = true
             val fill = GradientDrawable(GradientDrawable.Orientation.TL_BR,

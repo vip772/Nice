@@ -93,8 +93,8 @@ internal fun PaymentContactSelection(model: SettingsModel, source: String, origi
         }
         if (!valid) Text("所选名单超出容量，请减少选择", color = MaterialTheme.colorScheme.error)
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = dismiss, modifier = Modifier.weight(1f)) { Text("取消") }
-            Button(enabled = valid && !model.busy && model.paymentContactsVerified, modifier = Modifier.weight(1f), onClick = {
+            NiceDialogButton(onClick = dismiss, secondary = true, modifier = Modifier.weight(1f)) { Text("取消") }
+            NiceDialogButton(enabled = valid && !model.busy && model.paymentContactsVerified, modifier = Modifier.weight(1f), onClick = {
                 save(encoded)
             }) { Text("保存") }
         }

@@ -1,4 +1,5 @@
 package com.nice.mm.runtime.host.home
+import com.nice.mm.runtime.host.ui.NiceDialogStyle
 import android.app.Dialog
 import android.app.AlertDialog
 import android.content.Context
@@ -6,7 +7,7 @@ internal class HomeDialog(context: Context, owner: HomeServices) : Dialog(contex
     init { owner.registerDialog(this) }
 }
 internal class HomeAlertBuilder(context: Context, private val owner: HomeServices) : AlertDialog.Builder(context) {
-    override fun show(): AlertDialog = super.show().also(owner::registerDialog)
+    override fun show(): AlertDialog = super.show().also(owner::registerDialog).also(NiceDialogStyle::alert)
 }
 internal object HomeDownloads {
     fun bitmap(owner: HomeServices, url: String): android.graphics.Bitmap? {

@@ -60,7 +60,7 @@ internal fun PaymentTemplatesEditor(current: String, model: SettingsModel, onSav
             val item = entries.getJSONObject(target)
             androidx.compose.ui.window.Dialog(onDismissRequest = { listTarget = "" },
                 properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-                Surface(modifier = Modifier.fillMaxSize()) {
+                NiceDialogSurface(Modifier.fillMaxSize()) {
                     PaymentContactSelection(model, "hb_auto_$listField", item.optString(listField),
                         dismiss = { listTarget = "" }) { value ->
                         replace(target, JSONObject(item.toString()).put(listField, value))

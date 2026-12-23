@@ -1,5 +1,6 @@
 package com.nice.mm.runtime.host.conversationanalysis
 
+import com.nice.mm.runtime.host.ui.NiceDialogStyle
 import android.app.Activity
 import android.app.Dialog
 import android.content.res.ColorStateList
@@ -40,7 +41,7 @@ internal class AnalysisRecipientPicker(
         val root = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(12), dp(16), dp(12))
-            background = style.rounded(style.pageColor(activity), dp(20))
+            NiceDialogStyle.panel(this, style.pageColor(activity))
         }
         root.addView(style.text(activity, "选择好友或群聊（最多 9 个）", 18f, style.foreground(activity), true),
             LinearLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(8) })
@@ -120,7 +121,7 @@ internal class AnalysisRecipientPicker(
         val buttons = LinearLayout(activity).apply { gravity = Gravity.CENTER }
         buttons.addView(style.pill(activity, "取消", style.mutedColor(activity)).apply {
             setOnClickListener { dialog.dismiss() }
-        }, LinearLayout.LayoutParams(0, dp(42), 1f).apply { rightMargin = dp(8) })
+        }, LinearLayout.LayoutParams(0, dp(48), 1f).apply { rightMargin = dp(8) })
         buttons.addView(style.pill(activity, "发送", style.accent(activity)).apply {
             setOnClickListener {
                 if (!canUse()) return@setOnClickListener
@@ -134,7 +135,7 @@ internal class AnalysisRecipientPicker(
                 dialog.dismiss()
                 send(targets)
             }
-        }, LinearLayout.LayoutParams(0, dp(42), 1f))
+        }, LinearLayout.LayoutParams(0, dp(48), 1f))
         root.addView(buttons, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(8) })
         dialog.setContentView(root)
         style.prepareWindow(activity, dialog, .84f, .92f)

@@ -450,15 +450,16 @@ private fun NotificationRuleList(
             { confirmDelete = true }, { deleteMode = false; selected = emptyList(); baseline = null })
         else OutlinedButton(onClick = { navigate(S.ROUTE) }, modifier = Modifier.fillMaxWidth()) { Text("返回") }
     }
-    if (confirmDelete) AlertDialog(
+    if (confirmDelete) NiceAlertDialog(
+        purpose = DialogPurpose.Destructive,
         onDismissRequest = { confirmDelete = false }, title = { Text("删除会话规则") },
         text = { Text("将删除所选 ${rules.count { it.talker() in selected }} 条规则，相关会话随后使用默认规则。") },
-        confirmButton = { TextButton(onClick = {
+        confirmButton = { NiceDialogButton(danger = true, onClick = {
             if (!stale) save(rules.filterNot { it.talker() in selected }) {
                 confirmDelete = false; deleteMode = false; selected = emptyList(); baseline = null
             }
         }, enabled = !model.busy && !stale) { Text("保存删除") } },
-        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("取消") } },
+        dismissButton = { NiceDialogButton(secondary = true, onClick = { confirmDelete = false }) { Text("取消") } },
     )
 }
 
@@ -504,11 +505,12 @@ private fun NotificationRuleEditor(
         }
         NotificationActions("保存", !model.busy && notificationTimesValid(draft), save, dismiss)
     }
-    if (confirmDelete && delete != null) AlertDialog(
+    if (confirmDelete && delete != null) NiceAlertDialog(
+        purpose = DialogPurpose.Destructive,
         onDismissRequest = { confirmDelete = false }, title = { Text("删除此会话规则") },
         text = { Text("保存删除后，该会话将使用对应的默认规则。") },
-        confirmButton = { TextButton(onClick = { delete(); confirmDelete = false }, enabled = !model.busy) { Text("保存删除") } },
-        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text("取消") } },
+        confirmButton = { NiceDialogButton(danger = true, onClick = { delete(); confirmDelete = false }, enabled = !model.busy) { Text("保存删除") } },
+        dismissButton = { NiceDialogButton(secondary = true, onClick = { confirmDelete = false }) { Text("取消") } },
     )
 }
 

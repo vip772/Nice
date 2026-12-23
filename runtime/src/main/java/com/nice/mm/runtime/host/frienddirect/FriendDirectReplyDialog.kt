@@ -1,5 +1,6 @@
 package com.nice.mm.runtime.host.frienddirect
 
+import com.nice.mm.runtime.host.ui.NiceDialogStyle
 import android.app.Activity
 import android.app.Dialog
 import android.content.Context
@@ -68,7 +69,7 @@ internal class FriendDirectReplyDialog(
         val root = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(16), dp(20), dp(16))
-            background = Theme.rounded(Theme.pageColor(activity), dp(28))
+            NiceDialogStyle.panel(this, Theme.pageColor(activity))
         }
         val column = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
         scroll.apply {
@@ -308,11 +309,12 @@ internal class FriendDirectReplyDialog(
     private fun action(label: String, primary: Boolean = false): TextView =
         Theme.pill(activity, label, if (primary) Theme.accent(activity) else Theme.cardColor(activity)).apply {
             if (!primary) setTextColor(Theme.accent(activity))
-            val fill = if (primary) Theme.rounded(Theme.accent(activity), dp(14))
-                else Theme.stroke(Theme.cardColor(activity), outline(), dp(14), dp(1))
+            val fill = if (primary) Theme.rounded(Theme.accent(activity), dp(48))
+                else Theme.stroke(Theme.cardColor(activity), outline(), dp(48), dp(1))
             background = RippleDrawable(ColorStateList.valueOf(
                 (Theme.foreground(activity) and 0x00ffffff) or 0x1a000000), fill,
-                Theme.rounded(Color.WHITE, dp(14)))
+                Theme.rounded(Color.WHITE, dp(48)))
+            elevation = dp(2).toFloat()
         }
 
     private fun spacing(width: Int, height: Int, top: Int = 0, bottom: Int = 0) =

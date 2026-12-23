@@ -50,10 +50,10 @@ internal fun SettingsPage(model: SettingsModel, logs: () -> Unit, modifier: Modi
         Card(Modifier.fillMaxWidth().clickable(onClick = logs)) { Text("运行日志", Modifier.padding(20.dp)) }
         Card(Modifier.fillMaxWidth()) { Text("作者：$NICE_AUTHOR", Modifier.padding(20.dp)) }
     }
-    if (confirm) AlertDialog(onDismissRequest = { confirm = false },
+    if (confirm) NiceAlertDialog(purpose = DialogPurpose.Destructive, onDismissRequest = { confirm = false },
         title = { Text("导入配置？") }, text = { Text("校验通过后替换配置；已删除的历史选项不会恢复。") },
-        confirmButton = { TextButton(onClick = { confirm = false; restore.launch(arrayOf("*/*")) }) { Text("选择文件") } },
-        dismissButton = { TextButton(onClick = { confirm = false }) { Text("取消") } })
+        confirmButton = { NiceDialogButton(danger = true, onClick = { confirm = false; restore.launch(arrayOf("*/*")) }) { Text("选择文件") } },
+        dismissButton = { NiceDialogButton(secondary = true, onClick = { confirm = false }) { Text("取消") } })
 }
 
 private val LicenseDateTime = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.ROOT)

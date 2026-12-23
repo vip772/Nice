@@ -51,3 +51,15 @@
 | `python3 scripts/check_voice_8080.py --sdk "$d/sdk"` | 230 个定向输入，3180 / 3220 离线回归；增强与旁路、原音和增强对比、停止、失败、20 轮启停、额度与清理重试。宿主与原生编解码为替身 |
 
 新界面待实机：在本地与歌单分别检查浅色、深色和莫奈下的外沿、滑块高光及文字对比；窄屏、横屏和大字体下检查中间滚动与操作区。试拖至 0%、50%、100%，检查数值、圆形滑块和轨道对齐；验证对比试听、停止、取消不保存及完成后重新打开。可在不实际发送语音的情况下验收界面。本轮未运行 Gradle、构建 APK 或操作微信；Android/R8、ART、实际显示与触摸及长期帧耗时和内存趋势待验。
+
+## 后续用户反馈与版本边界
+
+用户已明确确认 `60d4f2c6` 的 HiFi 界面实机验证成功，满意整体设计，另要求取消渐变描边。上面的待验收说明是交付当时的快照。后续[纯色双层描边及公共弹窗](../../DIALOG_UI.md)属于新版本，须单独验收；未据此补记 Android/R8、双宿主完整覆盖或长期性能结果。
+
+## 公共弹窗迁移验证（基线 dev@60d4f2c6）
+
+- 设置页及语音面板等 23 个文件中的 38 处 Compose `AlertDialog` 调用迁至 `NiceAlertDialog`。HiFi 和常规提示共用 `NiceDialogFrame`：常规高度滚动正文，短窗口整体滚动。另有 8 处面板直接使用 `NiceDialogSurface`、3 处锚定菜单使用 `NiceDropdownMenu`。外沿 2 dp、内切边 1 dp 均为纯色，表面光影和调音轨道保留。
+- 原生样式由 Nice 自有窗口的创建方接入。未改系统、微信或第三方插件自行创建并仅登记清理的窗口。未新增功能、配置、Hook、任务、缓存或租约，资源申报与上限均不变。未改音频处理和发送逻辑。
+- `NICE_SDK_OUTPUT=<新目录> python3 scripts/check_payment_page_sdk.py` 返回 0：1,148 个生产输入，Kotlin、Java 均为 0，无重复类。回归后用 `sdk_validation.load_sdk` 复核输入一致。
+- `scripts/` 下定向检查最终均返回 0：`check_project.py`、`check_choice_ui.py`、`check_settings_rows.py`、`check_settings_editor_visibility.py`、`check_member_title_page.py`、`check_voice_8080.py`、`check_forward.py`、`check_quote_xiaowei_ui.py`、`check_group_leave_monitor_ui.py`、`check_group_rename_ui.py`、`check_conversation_analysis_logic.py`、`check_home_extension.py`、`check_edit_message_sql.py`。`check_friend_direct_runtime.py --ui-only` 和 `check_swipe_8080.py` 在 3180、3220 两个 JVM 模型通过，含纯色双层轮廓或指纹投影断言。`check_custom_notification_contacts.py` 的联系人模型在本地将单次 JVM 等待从 120 秒延至 360 秒后通过，仓库脚本与业务超时未改。
+- 以上仅为源码、定向编译和离线检查。未运行 Gradle、构建 APK 或操作微信。Android/R8、ART、像素与触摸、键盘及大字号布局、长期性能仍待验证，按[弹窗验收清单](../../DIALOG_UI.md#新功能验收)集中验收。

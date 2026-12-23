@@ -121,7 +121,7 @@ internal fun TransferRuleFields(item: JSONObject, model: SettingsModel, section:
         if (uri != null) model.importReplyMedia(uri, 4) { reference -> apply(mapOf("notifySoundUri" to reference, "notifySoundMode" to 1)) }
     }
     if (listField.isNotEmpty()) Dialog(onDismissRequest = { listField = "" }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize()) {
+        NiceDialogSurface(Modifier.fillMaxSize()) {
             PaymentContactSelection(model, "transfer_$listField", item.optString(listField), { listField = "" }) {
                 change(listField, it); listField = ""
             }

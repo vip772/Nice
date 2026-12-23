@@ -39,6 +39,9 @@ def read_sources(revision):
 
     sources = {name: source(UI / (name + ".kt")) for name in (
         "MemberTitlePage", "FeaturesPage", "FeatureScreens", "Components", "GradientEditor", "NiceApp", "EnabledFeaturesPage")}
+    # --production-revision can refer to a release predating the shared dialog.
+    if revision is None or "NiceAlertDialog(" in sources["GradientEditor"]:
+        sources["NiceDialog"] = source(UI / "NiceDialog.kt")
     for name in ("MainActivity", "SettingsModel"):
         sources[name] = source(UI.parent / (name + ".kt"))
     return sources
@@ -91,9 +94,25 @@ def page_contract(sources):
     outer = scroll_chain(components, r"internal fun Page\([^\n]*\) \{", "modifier.fillMaxSize()")
     inner = scroll_chain(page, r"var customTextColor by remember\(savedCustomTextColor\) \{ mutableStateOf\(savedCustomTextColor\) \}",
                          "Modifier.fillMaxWidth()")
-    # This Column is created by Material3 AlertDialog, in its own Android window. The page
-    # scroll chains are only for the feature route. Neither inherits the other's viewport.
-    viewport = scroll_chain(dialog, r"AlertDialog\(onDismissRequest = \{ open = false \}, title = \{ Text\(title\) \},\s*text = \{", "Modifier", padding=False)
+    if "NiceDialog" in sources:
+        shell = sources["NiceDialog"]
+        witness(dialog, r"NiceAlertDialog\(purpose = DialogPurpose.Color, onDismissRequest = \{ open = false \}, "
+                r"title = \{ Text\(title\) \},\s*text = \{\s*Column\(verticalArrangement =",
+                "gradient editor must use a finite, non-scrolling content column")
+        require(".verticalScroll(" not in dialog, "the editor must not add a second unbounded viewport")
+        witness(shell, r"fun NiceDialogFrame\(.*?\{\s*Dialog\(onDismissRequest = onDismissRequest,.*?"
+                r"BoxWithConstraints \{\s*NiceDialogSurface\(Modifier.sizeIn\(.*?maxHeight = maxHeight \* \.95f\)",
+                "the shared frame must own a separate, bounded Android window")
+        # Only one scroll owner: the whole short window, otherwise the weighted body.
+        witness(shell, r"fun NiceDialogFrame\(.*?val compact = maxHeight .*?LocalDensity.current.fontScale\s*"
+                r"val scroll = rememberScrollState\(\)\s*Column\(if \(compact\) Modifier.verticalScroll\(scroll\) else Modifier\)"
+                r".*?val body = if \(compact\) Modifier else Modifier.weight\(1f, fill = false\).verticalScroll\(scroll\)"
+                r"\s*content\(body\).*?fun NiceAlertDialog\(.*?NiceDialogFrame\(onDismissRequest\) \{ body ->"
+                r".*?Box\(body.fillMaxWidth\(\).*?NiceDialogSection \{.*?ProvideTextStyle\(MaterialTheme.typography.bodyMedium, text\)",
+                "compact and regular dialogs must each give the color editor a scroll owner")
+        viewport = shell.count(".verticalScroll(") == 2
+    else:
+        viewport = scroll_chain(dialog, r"AlertDialog\(onDismissRequest = \{ open = false \}, title = \{ Text\(title\) \},\s*text = \{", "Modifier", padding=False)
     require(outer and viewport, "the outer page and separate color dialog each need vertical scroll")
     require(page.count(".verticalScroll(") == int(inner), "unexpected additional vertical scroll in the member-title page")
     return inner
@@ -127,10 +146,18 @@ def callbacks(sources):
     result["SAVE"], result["DIRTY"] = save.groups()
     require(result["SAVE"].count(" to MemberTitleModel.clean") == 11, "save carries all three titles and eight color drafts")
     result["DIRTY_FUNCTION"] = witness(page, r"(private fun titleDraftChanged\(.*?\): Boolean = [^\n]+)", "title draft comparison").group(1)
-    result["DIALOG_CONFIRM"] = witness(dialog, r"\}, confirmButton = \{\s*TextButton\(onClick = \{\s*(.*?)\s*\}, enabled = enabled(?: && validHex)?\) \{ Text\(\"保存\"\) \}",
-                                      "confirm invokes the actual color callback and closes").group(1)
-    result["DIALOG_CANCEL"] = witness(dialog, r'\}, dismissButton = \{ TextButton\(onClick = \{ (open = false) \}\) \{ Text\("取消"\) \} \}',
-                                     "cancel closes without calling onSave").group(1)
+    if "NiceDialog" in sources:
+        result["DIALOG_CONFIRM"] = witness(dialog, r'\}, confirmButton = \{\s*NiceDialogButton\(onClick = \{\s*(.*?)\s*'
+                                          r'\}, enabled = enabled && validHex\) \{ Text\("保存"\) \}',
+                                          "valid confirmation invokes the color callback and closes").group(1)
+        result["DIALOG_CANCEL"] = witness(dialog, r'\}, dismissButton = \{ NiceDialogButton\(secondary = true, '
+                                         r'onClick = \{ (open = false) \}\) \{ Text\("取消"\) \} \}',
+                                         "secondary action closes without saving").group(1)
+    else:
+        result["DIALOG_CONFIRM"] = witness(dialog, r"\}, confirmButton = \{\s*TextButton\(onClick = \{\s*(.*?)\s*\}, enabled = enabled(?: && validHex)?\) \{ Text\(\"保存\"\) \}",
+                                          "confirm invokes the actual color callback and closes").group(1)
+        result["DIALOG_CANCEL"] = witness(dialog, r'\}, dismissButton = \{ TextButton\(onClick = \{ (open = false) \}\) \{ Text\("取消"\) \} \}',
+                                         "cancel closes without calling onSave").group(1)
     return result
 
 
@@ -149,7 +176,11 @@ def jvm_check(revision, inner, fragments, sdk=None):
         javac = work / "javac.args"
         javac.write_text("\n".join(f'"{path}"' for path in sorted(core.rglob("*.java"))), encoding="utf-8")
         subprocess.run(["javac", "--release", "17", "-encoding", "UTF-8", "-d", str(core_classes), "@" + str(javac)], check=True)
-        if sdk is not None:
+        if sdk is not None and (sdk / "validation.json").is_file():
+            from sdk_validation import load_sdk
+            _, dependencies = load_sdk(sdk)
+            classpath = ":".join(map(str, [core_classes, *dependencies]))
+        elif sdk is not None:
             from check_home_bar_ui import resolve
             dependencies, _ = resolve()
             classpath = ":".join(map(str, [core_classes, *sdk.glob("*.jar"),

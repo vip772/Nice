@@ -16,8 +16,13 @@ def main():
     assert manifest['changed_inputs'] == []
     ui = ROOT/'app/src/main/java/com/nice/mm/ui'
     screen = (ui/'GroupLeaveMonitorScreens.kt').read_text()
-    sections = ['系统消息', '进退群回复', '文本模板', '卡片模板']
-    assert [screen.index('MonitorSection("'+name+'")') for name in sections] == sorted(screen.index('MonitorSection("'+name+'")') for name in sections)
+    # The two switch groups have labelled headings; templates retain section cards.
+    sections = ['Text("系统消息", style = MaterialTheme.typography.labelLarge',
+                'Text("进退群回复", style = MaterialTheme.typography.labelLarge',
+                'MonitorSection("文本模板")', 'MonitorSection("卡片模板")']
+    assert all(screen.count(marker) == 1 for marker in sections)
+    positions = [screen.index(marker) for marker in sections]
+    assert positions == sorted(positions)
     assert 'MonitorText(model, S.LEAVE_NOTICE_TEXT' in screen and 'MonitorText(model, S.INVITE_NOTICE_TEXT' in screen
     assert 'monitorLeaveVariables' in screen and 'monitorInviteVariables' in screen
     assert 'PaymentChoiceRow' in screen and 'MonitorDelay(model)' in screen
@@ -32,6 +37,13 @@ def main():
     assert 'rememberSaveable(groupId)' in editors and 'rememberSaveable(templateId)' in editors
     for action in ['随机填充文本', '恢复全局文本', '随机填充卡片', '恢复全局卡片', '删除当前群']:
         assert action in editors
+    picker = (ui/'GroupLeaveMonitorPickers.kt').read_text()
+    assert 'NiceDialogSurface(Modifier.fillMaxSize())' in picker and 'LazyColumn(Modifier.weight(1f)' in picker
+    assert 'NiceDialogButton(onClick = dismiss, secondary = true' in picker and 'if (save(result)) dismiss()' in picker
+    for page, count in ((management, 1), (editors, 2)):
+        assert page.count('NiceAlertDialog(purpose = DialogPurpose.Destructive') == count
+        assert page.count('NiceDialogButton(danger = true,') == count
+        assert page.count('NiceDialogButton(secondary = true,') == count
     current = '\n'.join(p.read_text() for p in ui.glob('GroupLeaveMonitor*.kt'))
     for retired in ['GroupLeaveFavoritesProtocol', 'importGroupLeaveMedia', 'monitorMediaKeys', 'monitorDelayKeys', 'MonitorFavorite', 'mediaSequence', 'DelayMs']:
         assert retired not in current, retired

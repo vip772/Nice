@@ -1,5 +1,7 @@
 package com.nice.mm
 
+import com.nice.mm.ui.NiceDialogButton
+import com.nice.mm.ui.NiceDialogSurface
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
@@ -49,7 +51,7 @@ internal fun EmojiMemberPicker(
             Modifier.fillMaxSize().safeDrawingPadding().imePadding().padding(16.dp),
             contentAlignment = Alignment.Center
         ) {
-            Surface(Modifier.widthIn(max = 420.dp).fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge) {
+            NiceDialogSurface(Modifier.widthIn(max = 420.dp).fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = query, onValueChange = { query = it.take(EmojiChoiceProtocol.NAME_CHARS) },
@@ -90,7 +92,7 @@ internal fun EmojiMemberPicker(
                         if (!saveOnly) OutlinedButton(onClick = onAll, enabled = ready && selected.isEmpty(), modifier = Modifier.weight(1f)) {
                             Text("全体")
                         }
-                        Button(onClick = { onSend(selected.toIntArray()) }, enabled = ready && (saveOnly || selected.isNotEmpty()),
+                        NiceDialogButton(onClick = { onSend(selected.toIntArray()) }, enabled = ready && (saveOnly || selected.isNotEmpty()),
                             modifier = Modifier.weight(1f)) { Text(if (saveOnly) "保存" else "发送") }
                     }
                 }

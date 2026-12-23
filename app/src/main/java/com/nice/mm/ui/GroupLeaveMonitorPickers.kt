@@ -10,13 +10,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -57,7 +54,7 @@ internal fun MonitorGroupPicker(
     val encoded = selected.joinToString("|")
     val valid = validSelection(encoded)
     Dialog(onDismissRequest = dismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+        NiceDialogSurface(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(title, style = MaterialTheme.typography.titleLarge)
                 OutlinedTextField(query, { if (it.length <= 128) query = it }, Modifier.fillMaxWidth(),
@@ -92,8 +89,8 @@ internal fun MonitorGroupPicker(
                 }
                 if (!valid) Text("群名单与独立覆盖合计最多 512 个群，请减少选择。", color = MaterialTheme.colorScheme.error)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    OutlinedButton(onClick = dismiss, Modifier.weight(1f).heightIn(min = 52.dp)) { Text("取消") }
-                    Button(onClick = {
+                    NiceDialogButton(onClick = dismiss, secondary = true, modifier = Modifier.weight(1f).heightIn(min = 52.dp)) { Text("取消") }
+                    NiceDialogButton(onClick = {
                         val result = selected.associateWith { names[it] ?: it }
                         if (save(result)) dismiss()
                     }, enabled = valid && !model.busy && model.paymentContactsVerified,

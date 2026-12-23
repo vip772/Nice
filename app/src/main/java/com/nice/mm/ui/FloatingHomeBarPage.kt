@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
@@ -106,15 +105,15 @@ private fun HomeBarTabSettings(model: SettingsModel, slot: S.Slot) {
     }
     if (editing) {
         var draft by rememberSaveable { mutableStateOf(label) }
-        AlertDialog(onDismissRequest = { editing = false }, title = { Text(slot.title() + "图标文本") },
+        NiceAlertDialog(purpose = DialogPurpose.Edit, onDismissRequest = { editing = false }, title = { Text(slot.title() + "图标文本") },
             text = {
                 OutlinedTextField(value = draft, onValueChange = { if (S.validLabel(it)) draft = it },
                     singleLine = true, modifier = Modifier.fillMaxWidth(), enabled = !model.busy)
             },
             confirmButton = {
-                TextButton(onClick = { model.update(slot.label(), draft); editing = false }, enabled = !model.busy) { Text("确定") }
+                NiceDialogButton(onClick = { model.update(slot.label(), draft); editing = false }, enabled = !model.busy) { Text("确定") }
             },
-            dismissButton = { TextButton(onClick = { editing = false }) { Text("取消") } })
+            dismissButton = { NiceDialogButton(secondary = true, onClick = { editing = false }) { Text("取消") } })
     }
 }
 

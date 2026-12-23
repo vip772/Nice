@@ -262,7 +262,8 @@ private fun SideText(model: SettingsModel, key: SettingKey<String>, title: Strin
     }
     if (open) {
         var draft by remember { mutableStateOf(model.value(key)) }
-        AlertDialog(
+        NiceAlertDialog(
+            purpose = DialogPurpose.Edit,
             onDismissRequest = { open = false },
             title = { Text(title) },
             text = {
@@ -273,7 +274,7 @@ private fun SideText(model: SettingsModel, key: SettingKey<String>, title: Strin
                 )
             },
             confirmButton = {
-                TextButton(
+                NiceDialogButton(
                     onClick = {
                         model.update(key, draft)
                         open = false
@@ -282,7 +283,7 @@ private fun SideText(model: SettingsModel, key: SettingKey<String>, title: Strin
                     Text("确定")
                 }
             },
-            dismissButton = { TextButton(onClick = { open = false }) { Text("取消") } },
+            dismissButton = { NiceDialogButton(secondary = true, onClick = { open = false }) { Text("取消") } },
         )
     }
 }
@@ -329,7 +330,8 @@ private fun SideCity(model: SettingsModel) {
     if (!open) return
     var query by remember { mutableStateOf("") }
     DisposableEffect(model) { onDispose { model.cancelHomeCities() } }
-    AlertDialog(
+    NiceAlertDialog(
+        purpose = DialogPurpose.Choose,
         onDismissRequest = { open = false },
         title = { Text("选择城市") },
         text = {
@@ -362,6 +364,6 @@ private fun SideCity(model: SettingsModel) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { open = false }) { Text("关闭") } },
+        confirmButton = { NiceDialogButton(onClick = { open = false }) { Text("关闭") } },
     )
 }

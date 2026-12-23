@@ -1,5 +1,6 @@
 package com.nice.mm.runtime.host.membertitle
 
+import com.nice.mm.runtime.host.ui.NiceDialogStyle
 import android.app.Activity
 import android.app.Dialog
 import android.content.res.ColorStateList
@@ -98,8 +99,7 @@ internal class MemberTitleEditor(
         val card = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(activity, 18), dp(activity, 16), dp(activity, 18), dp(activity, 12))
-            background = rounded(surface, dp(activity, 24))
-            elevation = dp(activity, 12).toFloat()
+            NiceDialogStyle.panel(this, surface)
         }
         root.addView(card, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER,
@@ -154,7 +154,7 @@ internal class MemberTitleEditor(
             }
         }
         listOf(cancel, reset, submit).forEachIndexed { index, button ->
-            actions.addView(button, LinearLayout.LayoutParams(0, dp(activity, 44), 1f).apply {
+            actions.addView(button, LinearLayout.LayoutParams(0, dp(activity, 48), 1f).apply {
                 if (index > 0) marginStart = dp(activity, 8)
             })
         }
@@ -200,7 +200,6 @@ internal class MemberTitleEditor(
         val root = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(activity, 18), dp(activity, 16), dp(activity, 18), dp(activity, 12))
-            setBackground(rounded(surface, dp(activity, 24)))
         }
         root.addView(label(activity, if (background) "头衔背景颜色" else "头衔文字颜色", 18f, foreground, true), bottom(6, activity))
         val hint = label(activity, "可选择 ARGB 色彩；渐变为水平过渡。", 12f, muted, false)
@@ -221,8 +220,8 @@ internal class MemberTitleEditor(
         }
         val startButton = actionButton(activity, "起始颜色", accent)
         val endButton = actionButton(activity, "结束颜色", accent)
-        stops.addView(startButton, LinearLayout.LayoutParams(0, dp(activity, 40), 1f))
-        stops.addView(endButton, LinearLayout.LayoutParams(0, dp(activity, 40), 1f).apply { marginStart = dp(activity, 8) })
+        stops.addView(startButton, LinearLayout.LayoutParams(0, dp(activity, 48), 1f))
+        stops.addView(endButton, LinearLayout.LayoutParams(0, dp(activity, 48), 1f).apply { marginStart = dp(activity, 8) })
         root.addView(stops, bottom(6, activity))
 
         val hex = EditText(activity).apply {
@@ -250,7 +249,7 @@ internal class MemberTitleEditor(
                 thumbTintList = ColorStateList.valueOf(accent)
             }
             bars += seek
-            row.addView(seek, LinearLayout.LayoutParams(-1, dp(activity, 36)))
+            row.addView(seek, LinearLayout.LayoutParams(-1, dp(activity, 48)))
             root.addView(row, bottom(2, activity))
         }
 
@@ -333,10 +332,11 @@ internal class MemberTitleEditor(
                 dialog.dismiss()
             }
         }
-        buttons.addView(cancel, LinearLayout.LayoutParams(0, dp(activity, 44), 1f))
-        buttons.addView(saveColor, LinearLayout.LayoutParams(0, dp(activity, 44), 1f).apply { marginStart = dp(activity, 8) })
+        buttons.addView(cancel, LinearLayout.LayoutParams(0, dp(activity, 48), 1f))
+        buttons.addView(saveColor, LinearLayout.LayoutParams(0, dp(activity, 48), 1f).apply { marginStart = dp(activity, 8) })
         root.addView(buttons, LinearLayout.LayoutParams(-1, dp(activity, 48)).apply { topMargin = dp(activity, 8) })
         val colorScroll = ScrollView(activity).apply {
+            NiceDialogStyle.panel(this, surface)
             isFillViewport = false
             addView(root, android.view.ViewGroup.LayoutParams(-1, -2))
         }
@@ -494,7 +494,8 @@ internal class MemberTitleEditor(
             setTextColor(tint)
             isClickable = true
             isFocusable = true
-            background = ripple(activity, tint, dp(activity, 14))
+            background = ripple(activity, tint, dp(activity, 48))
+            elevation = dp(activity, 2).toFloat()
         }
 
     private fun color(activity: Activity, dark: Boolean, role: String): Int {

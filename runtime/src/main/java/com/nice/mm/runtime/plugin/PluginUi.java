@@ -1,5 +1,6 @@
 package com.nice.mm.runtime.plugin;
 
+import com.nice.mm.runtime.host.ui.NiceDialogStyle;
 import android.app.*;
 import android.os.*;
 import android.text.InputType;
@@ -231,6 +232,7 @@ public final class PluginUi implements AutoCloseable {
         if (closed || !owner.active()) return;
         try {
             dialog.show();
+            if (dialog instanceof AlertDialog alert) NiceDialogStyle.alert(alert);
             if (reply != null) reply.shown();
         }
         catch (RuntimeException | Error failure) {

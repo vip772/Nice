@@ -1,5 +1,8 @@
 package com.nice.mm
 
+import com.nice.mm.ui.NiceDialogButton
+import com.nice.mm.ui.NiceDialogSurface
+import com.nice.mm.ui.NiceDropdownMenu
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -320,7 +323,7 @@ class ForwardActivity : ComponentActivity() {
         var expanded by remember(revision) { mutableStateOf(false) }
         Box {
             TextButton(onClick = { expanded = true }) { Text("$title：${selected.ifEmpty { "全部" }}") }
-            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            NiceDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                 (listOf("") + values).forEach { value ->
                     DropdownMenuItem(text = { Text(value.ifEmpty { "全部" }) },
                         onClick = { expanded = false; onSelected(value) })
@@ -374,16 +377,13 @@ class ForwardActivity : ComponentActivity() {
             contentAlignment = Alignment.Center
         ) {
             if (!switchingPage && (!playbackWindow || ready || failed)) key(revision) {
-                Surface(
+                NiceDialogSurface(
                     modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth().heightIn(max = maxHeight)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
                             onClick = {}
-                        ),
-                    shape = RoundedCornerShape(32.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    tonalElevation = 6.dp
+                        )
                 ) {
                     if (ready && kind == P.KIND_VOICE && voicePreviewOnly) {
                         VoicePlaybackPanel(voice, voiceInfo, status, voiceBusy, playbackActions, savedVoicePath,
@@ -462,9 +462,9 @@ class ForwardActivity : ComponentActivity() {
                             }
                         }
                         if (kind != P.KIND_VOICE || !ready) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            TextButton(onClick = { finish() }) { Text(if (kind == 3) "取消" else "返回") }
+                            NiceDialogButton(onClick = { finish() }, secondary = true) { Text(if (kind == 3) "取消" else "返回") }
                             if (ready && kind in 1..2) {
-                                Button(onClick = { choose(selected) }, enabled = (allowEmpty || selected.isNotEmpty()) && selected.size <= maxSelection && selected.all { it < choices.size }) { Text(confirm) }
+                                NiceDialogButton(onClick = { choose(selected) }, enabled = (allowEmpty || selected.isNotEmpty()) && selected.size <= maxSelection && selected.all { it < choices.size }) { Text(confirm) }
                             }
                         }
                     }

@@ -98,7 +98,7 @@ internal fun TransferBindingsEditor(model: SettingsModel) {
         }.toString()
     }
     if (selecting) Dialog(onDismissRequest = { selecting = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        Surface(Modifier.fillMaxSize()) {
+        NiceDialogSurface(Modifier.fillMaxSize()) {
             PaymentContactSelection(model, "transfer_whitelist", "", { selecting = false }, title = "选择适用聊天") { chosen ->
                 val known = (0 until entries.length()).map { entries.getJSONObject(it).optString("targetId") }.toHashSet()
                 for (target in chosen.split('|').filter(String::isNotBlank)) {

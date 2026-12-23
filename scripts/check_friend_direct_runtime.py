@@ -22,7 +22,7 @@ P = ROOT / 'runtime/src/main/java/com/nice/mm/runtime'
 
 
 def reply_ui_fixtures(fixtures):
-    """Add only the Android text-input methods exercised by the production reply dialog."""
+    """Android text-input and drawable boundaries exercised by the production dialogs."""
     f = dict(fixtures)
 
     def add(name: str, source: str) -> None:
@@ -32,6 +32,28 @@ def reply_ui_fixtures(fixtures):
             raise AssertionError(f'Fixture declaration is not a class body: {name}')
         f[name] = current[:marker] + source + current[marker:]
 
+    add('android/graphics/Color.java', '''
+ public static int red(int color){return (color>>>16)&255;}
+ public static int green(int color){return (color>>>8)&255;}
+ public static int blue(int color){return color&255;}
+ private static double linear(int value){double c=value/255.;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);}
+ public static float luminance(int c){return (float)(.2126*linear(red(c))+.7152*linear(green(c))+.0722*linear(blue(c)));}
+ ''')
+    add('android/graphics/drawable/GradientDrawable.java', '''
+ public enum Orientation { TL_BR }
+ public int[] colors;
+ public GradientDrawable(){}
+ public GradientDrawable(Orientation orientation,int[] values){colors=values.clone();}
+ ''')
+    f['android/graphics/drawable/LayerDrawable.java'] = '''package android.graphics.drawable;
+public class LayerDrawable extends Drawable {
+ public final Drawable[] layers;public final int[] insets;public int mode;
+ public LayerDrawable(Drawable[] items){layers=items.clone();insets=new int[items.length];}
+ public void setPaddingMode(int value){mode=value;}
+ public void setLayerInset(int i,int l,int t,int r,int b){
+  if(l!=t || t!=r || r!=b)throw new AssertionError("Dialog strokes must be uniform");insets[i]=l;
+ }
+}'''
     add('android/view/View.java', '''
  public Object getWindowToken(){return this;}
  private boolean selected,saveEnabled=true;private int accessibilityLiveRegion;

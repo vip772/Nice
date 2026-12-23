@@ -115,10 +115,10 @@ private fun HomeText(model: SettingsModel, key: SettingKey<String>, title: Strin
     }
     if (editing) {
         var draft by remember { mutableStateOf(model.value(key)) }
-        AlertDialog(onDismissRequest = { editing = false }, title = { Text(title) },
+        NiceAlertDialog(purpose = DialogPurpose.Edit, onDismissRequest = { editing = false }, title = { Text(title) },
             text = { OutlinedTextField(draft, { draft = it.take(maximum) }, modifier = Modifier.fillMaxWidth()) },
-            confirmButton = { TextButton(onClick = { model.update(key, draft); editing = false }) { Text("确定") } },
-            dismissButton = { TextButton(onClick = { editing = false }) { Text("取消") } })
+            confirmButton = { NiceDialogButton(onClick = { model.update(key, draft); editing = false }) { Text("确定") } },
+            dismissButton = { NiceDialogButton(secondary = true, onClick = { editing = false }) { Text("取消") } })
     }
 }
 
@@ -146,7 +146,7 @@ private fun HomeCity(model: SettingsModel) {
     if (!open) return
     var query by remember { mutableStateOf("") }
     DisposableEffect(model) { onDispose { model.cancelHomeCities() } }
-    AlertDialog(onDismissRequest = { open = false }, title = { Text("选择城市") }, text = {
+    NiceAlertDialog(purpose = DialogPurpose.Choose, onDismissRequest = { open = false }, title = { Text("选择城市") }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(query, { query = it.take(80) }, label = { Text("城市名称、拼音或英文") }, singleLine = true)
             TextButton(onClick = { model.searchHomeCities(query) }, enabled = query.isNotBlank() && !model.homeCitiesLoading) { Text("搜索") }
@@ -160,7 +160,7 @@ private fun HomeCity(model: SettingsModel) {
                 }, enabled = !model.busy) { Text(city.name) }
             }
         }
-    }, confirmButton = { TextButton(onClick = { open = false }) { Text("关闭") } })
+    }, confirmButton = { NiceDialogButton(onClick = { open = false }) { Text("关闭") } })
 }
 
 @Composable

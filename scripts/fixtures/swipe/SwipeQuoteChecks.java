@@ -546,6 +546,9 @@ public final class SwipeQuoteChecks {
             mainThread(()->invoke(touch,recycler,new Object[]{new android.view.MotionEvent(1,13,200,10)},()->false));s.healthy();
             var dialog=(android.app.AlertDialog)field(s.runtime,s.runtime.getClass(),"repeatConfirmation");
             check(dialog!=null&&dialog.isShowing(),"92dp right swipe displays fingerprint");
+            var fingerprintButton = ((android.view.ViewGroup) dialog.content).getChildAt(0);
+            check(fingerprintButton.getElevation() == 3f * fingerprintButton.getResources().getDisplayMetrics().density,
+                    "The fingerprint button gets the 3dp elevation");
             android.content.Context.launched=null;mainThread(()->{click(dialog.content);return null;});s.await();Handler.drain();
             check(!dialog.isShowing()&&android.content.Context.launched==null&&row.attaches.isEmpty(),"Blank overlay cancels without sending or retaining row");
             var type=Class.forName("com.nice.mm.runtime.host.swipe.SwipeQuoteRuntime$QuoteTarget");var ctor=type.getDeclaredConstructor(String.class,long.class,Object.class);ctor.setAccessible(true);var target=ctor.newInstance("room@chatroom",91L,nativeMessage);

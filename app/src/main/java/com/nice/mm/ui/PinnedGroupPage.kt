@@ -111,7 +111,8 @@ internal fun PinnedGroupPage(model: SettingsModel, section: String, navigate: (S
     if (transparencyInput) {
         var draft by rememberSaveable { mutableStateOf(model.value(S.TRANSPARENCY).toString()) }
         val number = draft.toIntOrNull()
-        AlertDialog(
+        NiceAlertDialog(
+            purpose = DialogPurpose.Edit,
             onDismissRequest = { transparencyInput = false },
             title = { Text("背景透明度") },
             text = {
@@ -123,7 +124,7 @@ internal fun PinnedGroupPage(model: SettingsModel, section: String, navigate: (S
                 )
             },
             confirmButton = {
-                TextButton(
+                NiceDialogButton(
                     enabled = !model.busy && number != null && number in 0..100,
                     onClick = {
                         number?.let { model.update(S.TRANSPARENCY, it) }
@@ -133,7 +134,7 @@ internal fun PinnedGroupPage(model: SettingsModel, section: String, navigate: (S
                     Text("确定")
                 }
             },
-            dismissButton = { TextButton(onClick = { transparencyInput = false }) { Text("取消") } },
+            dismissButton = { NiceDialogButton(secondary = true, onClick = { transparencyInput = false }) { Text("取消") } },
         )
     }
     Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)
@@ -239,7 +240,8 @@ private fun PinnedGroupManagement(model: SettingsModel, navigate: (String) -> Un
     val renaming = groups.firstOrNull { it.id == renameId && !it.fixed }
     if (renaming != null) {
         var draft by rememberSaveable(renaming.id) { mutableStateOf(renaming.name) }
-        AlertDialog(
+        NiceAlertDialog(
+            purpose = DialogPurpose.Edit,
             onDismissRequest = { renameId = null },
             title = { Text("重命名分组") },
             text = {
@@ -252,7 +254,7 @@ private fun PinnedGroupManagement(model: SettingsModel, navigate: (String) -> Un
                 )
             },
             confirmButton = {
-                TextButton(
+                NiceDialogButton(
                     enabled = editable && draft.isNotBlank(),
                     onClick = {
                         save(
@@ -267,17 +269,18 @@ private fun PinnedGroupManagement(model: SettingsModel, navigate: (String) -> Un
                     Text("确定")
                 }
             },
-            dismissButton = { TextButton(onClick = { renameId = null }) { Text("取消") } },
+            dismissButton = { NiceDialogButton(secondary = true, onClick = { renameId = null }) { Text("取消") } },
         )
     }
     val removing = groups.firstOrNull { it.id == removeId && !it.fixed }
     if (removing != null)
-        AlertDialog(
+        NiceAlertDialog(
+            purpose = DialogPurpose.Destructive,
             onDismissRequest = { removeId = null },
             title = { Text("移除分组") },
             text = { Text("移除“${removing.name}”？好友和群聊不会被删除。") },
             confirmButton = {
-                TextButton(
+                NiceDialogButton(danger = true,
                     enabled = editable,
                     onClick = {
                         save(groups.filterNot { it.id == removing.id }, false)
@@ -287,6 +290,6 @@ private fun PinnedGroupManagement(model: SettingsModel, navigate: (String) -> Un
                     Text("移除")
                 }
             },
-            dismissButton = { TextButton(onClick = { removeId = null }) { Text("取消") } },
+            dismissButton = { NiceDialogButton(secondary = true, onClick = { removeId = null }) { Text("取消") } },
         )
 }

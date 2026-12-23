@@ -1,35 +1,25 @@
 package com.nice.mm
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -37,11 +27,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import com.nice.mm.core.feature.VoiceHiFi
 import com.nice.mm.core.feature.VoicePanelSettings as S
 import com.nice.mm.runtime.config.ConfigStore
+import com.nice.mm.ui.NiceDialogButton
+import com.nice.mm.ui.NiceDialogFrame
+import com.nice.mm.ui.NiceDialogHeader
+import com.nice.mm.ui.NiceDialogSection
+import com.nice.mm.ui.NiceDialogSlider
 import com.nice.mm.ui.PaymentChoiceRow
 import com.nice.mm.ui.PaymentSwitchRow
 import kotlinx.coroutines.CancellationException
@@ -128,14 +121,15 @@ internal fun HiFiDialog(
         }
     }
     val colors = MaterialTheme.colorScheme
-    HiFiFrame(song, onDismiss = { cancel() }) {
+    NiceDialogFrame(onDismissRequest = { cancel() }) { body ->
+        HiFiHeader(song)
         Column(
-            Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState())
+            body.fillMaxWidth()
                 .padding(horizontal = 14.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            StudioSection(highlight = active) {
+            NiceDialogSection(highlight = active) {
                 PaymentSwitchRow("发送前增强", active, canEdit) {
                     if (!it && audition) stop()
                     active = it
@@ -144,7 +138,7 @@ internal fun HiFiDialog(
                     style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             }
             if (active) {
-                StudioSection {
+                NiceDialogSection {
                     PaymentChoiceRow("预设", recipe.preset(), presets, canEdit) { id ->
                         if (id != VoiceHiFi.CUSTOM) recipe = VoiceHiFi.preset(id)
                         else custom?.let { recipe = it } ?: manual()
@@ -163,7 +157,7 @@ internal fun HiFiDialog(
                     }
                 }
                 if (names.isNotEmpty()) {
-                    StudioSection {
+                    NiceDialogSection {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconButton(enabled = canEdit && !audition && sample > 0, onClick = { sample-- }) {
                                 Icon(Icons.Outlined.ChevronLeft, "上一条")
@@ -205,10 +199,8 @@ internal fun HiFiDialog(
             .semantics { liveRegion = LiveRegionMode.Polite }, color = colors.error)
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            FilledTonalButton(onClick = { cancel() }, enabled = !saving,
-                modifier = Modifier.weight(if (busy) 1.7f else 1f).heightIn(min = 48.dp),
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 10.dp),
-                colors = ButtonDefaults.filledTonalButtonColors(colors.surfaceContainerHighest, colors.onSurface)) {
+            NiceDialogButton(onClick = { cancel() }, enabled = !saving, secondary = true,
+                modifier = Modifier.weight(if (busy) 1.7f else 1f)) {
                 Text(if (busy) "取消并关闭面板" else "取消", textAlign = TextAlign.Center)
             }
             StudioButton(if (saving) "保存中…" else "完成", Modifier.weight(1f), canEdit) { save() }
@@ -218,76 +210,25 @@ internal fun HiFiDialog(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun HiFiFrame(song: Boolean, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+private fun HiFiHeader(song: Boolean) {
     val colors = MaterialTheme.colorScheme
-    val inner = RoundedCornerShape(26.dp)
-    val rim = Brush.linearGradient(listOf(
-        lerp(colors.surfaceBright, Color.White, .50f), lerp(colors.surfaceBright, colors.primary, .30f),
-        lerp(colors.outlineVariant, colors.primary, .35f), lerp(colors.outline, colors.scrim, .4f),
-    ))
-    val panel = Brush.linearGradient(listOf(
-        lerp(colors.surfaceContainerLow, colors.primaryContainer, .24f),
-        colors.surfaceContainerLow, colors.surfaceContainer,
-    ))
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        // Size the actual dialog content, keeping the surrounding margins outside its hit area.
-        BoxWithConstraints {
-            Surface(
-                modifier = Modifier.sizeIn(maxWidth = minOf(460.dp, maxWidth * .92f), maxHeight = maxHeight * .95f)
-                    .fillMaxWidth(),
-                shape = RoundedCornerShape(28.dp), shadowElevation = 12.dp, border = BorderStroke(2.dp, rim),
-            ) {
-                Column(Modifier.padding(2.dp).background(panel, inner).border(1.dp, bevel(), inner).padding(1.dp)) {
-                    Row(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically) {
-                        Surface(shape = RoundedCornerShape(14.dp), color = colors.primary, shadowElevation = 3.dp) {
-                            Icon(Icons.Outlined.GraphicEq, null, Modifier.size(44.dp).background(bevel()).padding(9.dp),
-                                tint = colors.onPrimary)
-                        }
-                        Spacer(Modifier.width(12.dp))
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("HiFi 音质", Modifier.align(Alignment.CenterVertically).semantics { heading() },
-                                style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-                            Surface(Modifier.align(Alignment.CenterVertically), shape = CircleShape,
-                                color = colors.primaryContainer, border = BorderStroke(1.dp, colors.primary.copy(alpha = .16f))) {
-                                Text(if (song) "歌单" else "本地与收藏", Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                    style = MaterialTheme.typography.labelMedium, color = colors.onPrimaryContainer)
-                            }
-                        }
-                    }
-                    content()
-                }
+    NiceDialogHeader(Icons.Outlined.GraphicEq) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("HiFi 音质", Modifier.align(Alignment.CenterVertically),
+                style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+            Surface(Modifier.align(Alignment.CenterVertically), shape = CircleShape,
+                color = colors.primaryContainer, border = BorderStroke(1.dp, colors.primary.copy(alpha = .16f))) {
+                Text(if (song) "歌单" else "本地与收藏", Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.labelMedium, color = colors.onPrimaryContainer)
             }
         }
     }
 }
 
 @Composable
-private fun bevel(): Brush {
-    val shadow = MaterialTheme.colorScheme.scrim
-    return remember(shadow) {
-        Brush.verticalGradient(listOf(Color.White.copy(alpha = .22f), Color.Transparent, shadow.copy(alpha = .10f)))
-    }
-}
-
-@Composable
-private fun StudioSection(highlight: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    Surface(
-        shape = RoundedCornerShape(18.dp), shadowElevation = if (highlight) 3.dp else 1.dp,
-        color = if (highlight) lerp(colors.surface, colors.primaryContainer, .55f) else colors.surface,
-        contentColor = colors.onSurface,
-        border = BorderStroke(1.dp, if (highlight) colors.primary.copy(alpha = .32f) else colors.outlineVariant.copy(alpha = .5f)),
-    ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 4.dp), content = content)
-    }
-}
-
-@Composable
 private fun ToneDeck(content: @Composable ColumnScope.() -> Unit) {
     val colors = MaterialTheme.colorScheme
-    // Reverse the light direction on the lip so all five controls sit in one recessed well.
-    val lip = Brush.linearGradient(listOf(colors.scrim.copy(alpha = .20f), colors.outlineVariant, colors.surfaceBright))
+    val lip = lerp(colors.outlineVariant, colors.outline, .26f)
     val inset = Brush.verticalGradient(0f to colors.scrim.copy(alpha = .07f), .10f to Color.Transparent, 1f to Color.Transparent)
     Surface(shape = RoundedCornerShape(20.dp), color = colors.surfaceContainer, contentColor = colors.onSurface,
         border = BorderStroke(1.dp, lip)) {
@@ -301,38 +242,21 @@ private fun StudioButton(
     text: String, modifier: Modifier, enabled: Boolean, icon: ImageVector? = null,
     colors: ButtonColors = ButtonDefaults.buttonColors(), onClick: () -> Unit,
 ) {
-    Button(onClick = onClick, enabled = enabled, modifier = modifier, colors = colors, shape = CircleShape,
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp, pressedElevation = 1.dp),
-        contentPadding = PaddingValues(0.dp)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).then(if (enabled) Modifier.background(bevel()) else Modifier)
-            .padding(horizontal = 10.dp, vertical = 10.dp), horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically) {
-            if (icon != null) {
-                Icon(icon, null, Modifier.size(20.dp))
-                Spacer(Modifier.width(8.dp))
-            }
-            Text(text, textAlign = TextAlign.Center)
+    NiceDialogButton(onClick, modifier, enabled, colors = colors) {
+        if (icon != null) {
+            Icon(icon, null, Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
         }
+        Text(text, textAlign = TextAlign.Center)
     }
 }
 
 private fun VoiceHiFi.levels() = intArrayOf(noise(), clarity(), bass(), air(), dynamics())
 
-/** The thumb scales in its own layer: the pointer range stays fixed while dragging. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ToneSlider(label: String, icon: ImageVector, level: Int, enabled: Boolean, change: (Int) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val interactions = remember { MutableInteractionSource() }
     val accent = if (enabled) colors.primary else colors.onSurface.copy(alpha = .38f)
-    val groove = remember(colors) {
-        Brush.verticalGradient(listOf(
-            colors.onSurface.copy(alpha = .23f), colors.onSurface.copy(alpha = .10f), colors.surfaceBright,
-        ))
-    }
-    val fill = remember(accent, colors) {
-        Brush.horizontalGradient(listOf(accent, lerp(accent, colors.secondary, .32f)))
-    }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, Modifier.size(18.dp), tint = accent)
         Text(label, Modifier.weight(1f).padding(horizontal = 8.dp), style = MaterialTheme.typography.labelLarge)
@@ -343,33 +267,11 @@ private fun ToneSlider(label: String, icon: ImageVector, level: Int, enabled: Bo
                 style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"))
         }
     }
-    Slider(
+    NiceDialogSlider(
         value = level.toFloat(), onValueChange = { change(it.roundToInt()) }, valueRange = 0f..100f,
-        enabled = enabled, interactionSource = interactions,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics {
+        enabled = enabled, modifier = Modifier.semantics {
             contentDescription = label
             stateDescription = "$level%"
-        },
-        thumb = {
-            val dragged by interactions.collectIsDraggedAsState()
-            val scale by animateFloatAsState(if (dragged) 1.14f else 1f, tween(100), label = "HiFi thumb")
-            val face = remember(accent, colors) {
-                Brush.verticalGradient(listOf(lerp(accent, colors.surface, .18f), accent, lerp(accent, colors.scrim, .12f)))
-            }
-            Box(Modifier.requiredSize(22.dp).graphicsLayer {
-                shape = CircleShape
-                scaleX = scale
-                scaleY = scale
-                shadowElevation = 3.dp.toPx()
-            }.background(colors.surfaceContainerLowest, CircleShape)
-                .border(1.dp, accent.copy(alpha = .32f), CircleShape).padding(3.dp)
-                .background(face, CircleShape))
-        },
-        track = { state ->
-            // A single inset channel, filled from layout start up to the thumb centre.
-            Box(Modifier.fillMaxWidth().height(7.dp).clip(CircleShape).background(groove)) {
-                Box(Modifier.fillMaxHeight().fillMaxWidth(state.value / 100f).background(fill))
-            }
         },
     )
 }

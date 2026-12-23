@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -277,7 +276,8 @@ private fun AnalysisTextSetting(
             }
         val valid =
             draft.length <= maxLength && setting.accepts(value) && value.none { it.isISOControl() }
-        AlertDialog(
+        NiceAlertDialog(
+            purpose = DialogPurpose.Edit,
             onDismissRequest = { dismiss() },
             title = { Text(title) },
             text = {
@@ -304,7 +304,7 @@ private fun AnalysisTextSetting(
                 )
             },
             confirmButton = {
-                TextButton(
+                NiceDialogButton(
                     onClick = {
                         if (valid && enabled && !model.busy) {
                             model.update(setting, value)
@@ -316,7 +316,7 @@ private fun AnalysisTextSetting(
                     Text("确定")
                 }
             },
-            dismissButton = { TextButton(onClick = { dismiss() }) { Text("取消") } },
+            dismissButton = { NiceDialogButton(secondary = true, onClick = { dismiss() }) { Text("取消") } },
         )
     }
 }
@@ -338,7 +338,8 @@ private fun AnalysisSampleSetting(model: SettingsModel) {
     if (open) {
         val number = draft.toIntOrNull()
         val valid = number != null && S.SAMPLE_LIMIT.accepts(number)
-        AlertDialog(
+        NiceAlertDialog(
+            purpose = DialogPurpose.Edit,
             onDismissRequest = { open = false },
             title = { Text("消息采样上限") },
             text = {
@@ -355,7 +356,7 @@ private fun AnalysisSampleSetting(model: SettingsModel) {
                 )
             },
             confirmButton = {
-                TextButton(
+                NiceDialogButton(
                     onClick = {
                         if (number != null && valid && !model.busy) {
                             model.update(S.SAMPLE_LIMIT, number)
@@ -367,7 +368,7 @@ private fun AnalysisSampleSetting(model: SettingsModel) {
                     Text("确定")
                 }
             },
-            dismissButton = { TextButton(onClick = { open = false }) { Text("取消") } },
+            dismissButton = { NiceDialogButton(secondary = true, onClick = { open = false }) { Text("取消") } },
         )
     }
 }

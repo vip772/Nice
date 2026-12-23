@@ -66,7 +66,8 @@ private fun ProfilePrefix(model: SettingsModel) {
         Text("实名前缀：${saved.trim().ifEmpty { S.DEFAULT_PREFIX }}")
     }
     if (open)
-        AlertDialog(
+        NiceAlertDialog(
+            purpose = DialogPurpose.Edit,
             onDismissRequest = { open = false },
             title = { Text("实名尾字前缀") },
             text = {
@@ -79,7 +80,7 @@ private fun ProfilePrefix(model: SettingsModel) {
                 )
             },
             confirmButton = {
-                TextButton(
+                NiceDialogButton(
                     onClick = {
                         model.update(S.PREFIX, draft)
                         open = false
@@ -89,6 +90,6 @@ private fun ProfilePrefix(model: SettingsModel) {
                     Text("确定")
                 }
             },
-            dismissButton = { TextButton(onClick = { open = false }) { Text("取消") } },
+            dismissButton = { NiceDialogButton(secondary = true, onClick = { open = false }) { Text("取消") } },
         )
 }

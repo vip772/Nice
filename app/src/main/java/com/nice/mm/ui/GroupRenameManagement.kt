@@ -87,12 +87,12 @@ internal fun ColumnScope.GroupRenameGroups(model: SettingsModel, rules: List<Con
         TextButton(enabled = !model.busy, onClick = { navigate(GroupRenameNavigation.BATCH) }) { Text("批量套用") }
         TextButton(enabled = !model.busy && selected.any { it in groups }, onClick = { deleting = true }) { Text("删除所选") }
     }
-    if (deleting) AlertDialog(onDismissRequest = { deleting = false }, title = { Text("删除所选监听群？") },
+    if (deleting) NiceAlertDialog(purpose = DialogPurpose.Destructive, onDismissRequest = { deleting = false }, title = { Text("删除所选监听群？") },
         text = { Text("同时删除这些群的专属配置与模板绑定，保留系统消息指定群名单。") },
-        confirmButton = { TextButton(enabled = !model.busy, onClick = {
+        confirmButton = { NiceDialogButton(danger = true, enabled = !model.busy, onClick = {
             if (applyRenamePatch(model) { deleteRenameGroups(model.configuration, selected.toSet()) }) { selected = emptyList(); deleting = false; error = "" }
             else error = "删除未保存，请重试。"
-        }) { Text("删除") } }, dismissButton = { TextButton(onClick = { deleting = false }) { Text("取消") } })
+        }) { Text("删除") } }, dismissButton = { NiceDialogButton(secondary = true, onClick = { deleting = false }) { Text("取消") } })
 }
 @Composable
 internal fun ColumnScope.GroupRenameTemplates(model: SettingsModel, templates: List<Config.Template>, rules: List<Config.Rule>, navigate: (String) -> Unit) {
@@ -119,12 +119,12 @@ internal fun ColumnScope.GroupRenameTemplates(model: SettingsModel, templates: L
         Button(enabled = !model.busy && templates.size < Config.MAX_TEMPLATES, onClick = { navigate(GroupRenameNavigation.template("new")) }) { Text("新增模板") }
         TextButton(enabled = !model.busy && templates.isNotEmpty(), onClick = { navigate(GroupRenameNavigation.BATCH) }) { Text("批量套用") }
     }
-    deleting?.let { id -> AlertDialog(onDismissRequest = { deleting = null }, title = { Text("删除模板？") },
+    deleting?.let { id -> NiceAlertDialog(purpose = DialogPurpose.Destructive, onDismissRequest = { deleting = null }, title = { Text("删除模板？") },
         text = { Text("同时解除该模板的群绑定，保留群独立配置与监听名单。") },
-        confirmButton = { TextButton(enabled = !model.busy, onClick = {
+        confirmButton = { NiceDialogButton(danger = true, enabled = !model.busy, onClick = {
             if (applyRenamePatch(model) { deleteRenameTemplate(model.configuration, id) }) { deleting = null; error = "" }
             else error = "删除未保存，请重试。"
-        }) { Text("删除") } }, dismissButton = { TextButton(onClick = { deleting = null }) { Text("取消") } }) }
+        }) { Text("删除") } }, dismissButton = { NiceDialogButton(secondary = true, onClick = { deleting = null }) { Text("取消") } }) }
 }
 @Composable
 internal fun ColumnScope.GroupRenameBatch(model: SettingsModel, templates: List<Config.Template>, rules: List<Config.Rule>) {
