@@ -1,10 +1,20 @@
 package com.nice.mm.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.nice.mm.SettingsModel
 import com.nice.mm.core.config.SettingKey
@@ -95,24 +105,87 @@ private fun MessageNumber(model: SettingsModel, key: SettingKey<Int>, title: Str
 @Composable
 private fun MessageText(model: SettingsModel, key: SettingKey<String>, title: String, hint: String, color: Boolean = false, variables: Boolean = false) {
     var open by rememberSaveable { mutableStateOf(false) }
-    var draft by rememberSaveable { mutableStateOf("") }
-    OutlinedCard(onClick = { if (!model.busy) { draft = model.value(key); open = true } }, modifier = Modifier.fillMaxWidth()) {
+    OutlinedCard(onClick = { if (!model.busy) open = true }, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             Text(model.value(key), style = MaterialTheme.typography.bodyMedium)
         }
     }
-    if (open) NiceAlertDialog(purpose = DialogPurpose.Edit, onDismissRequest = { open = false }, title = { Text(title) }, text = {
+    if (!open) return
+    val limit = if (color) 9 else 8192
+    fun asDraft(text: String) = TextFieldValue(text, TextRange(if (variables) text.length else 0))
+    var draft by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(asDraft(model.value(key))) }
+    NiceAlertDialog(purpose = DialogPurpose.Edit, onDismissRequest = { open = false }, title = { Text(title) }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(draft, { draft = it.take(if (color) 9 else 8192) }, label = { Text(hint) }, modifier = Modifier.fillMaxWidth())
-            if (variables) {
-                Text("支持变量：time、relativeTime、type、appType、baseType、direction、talker、createTime、typeDec、typeHex、msgId、msgSvrId、atUserList、rawAtUserList、mentionedUsers", style = MaterialTheme.typography.bodySmall)
-                Text("变量写法：" + "${'$'}{time} 或 ${'$'}time", style = MaterialTheme.typography.bodySmall)
+            OutlinedTextField(value = draft, onValueChange = {
+                draft = if (it.text.length <= limit) it else it.copy(text = it.text.take(limit))
+            }, label = { Text(hint) }, modifier = Modifier.fillMaxWidth(), maxLines = if (variables) 4 else Int.MAX_VALUE)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                if (variables) {
+                    Column(Modifier.weight(1f)) {
+                        Text("点击变量插入", style = MaterialTheme.typography.titleSmall)
+                        Text("也可手写 \${time} 或 \$time", style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                TextButton(onClick = { draft = asDraft(key.defaultValue()) }) { Text("恢复默认") }
             }
-            TextButton(onClick = { draft = key.defaultValue() }) { Text("恢复默认") }
+            if (variables) {
+                val room = limit - draft.text.length + draft.selection.length
+                MessageFormatVariables(room, !model.busy) { token -> draft = draft.insertMessageToken(token) }
+            }
         }
     }, confirmButton = {
-        val value = draft.ifBlank { key.defaultValue() }
+        val value = draft.text.ifBlank { key.defaultValue() }
         NiceDialogButton(onClick = { model.update(key, value); open = false }, enabled = key.accepts(value) && !model.busy) { Text("确定") }
     }, dismissButton = { NiceDialogButton(secondary = true, onClick = { open = false }) { Text("取消") } })
+}
+
+private fun TextFieldValue.insertMessageToken(token: String): TextFieldValue {
+    val next = text.replaceRange(selection.min, selection.max, token)
+    if (!S.FORMAT.accepts(next)) return this
+    return TextFieldValue(next, TextRange(selection.min + token.length))
+}
+
+private val messageFormatVariables = listOf(
+    "\${time}" to "消息时间，按设置的时间格式显示",
+    "\${relativeTime}" to "相对时间，如刚刚、5分钟前、昨天",
+    "\${type}" to "消息类型，如文本、图片、语音",
+    "\${appType}" to "应用消息的子类型编号，无子类型时留空",
+    "\${baseType}" to "归一化后的基础消息类型编号",
+    "\${direction}" to "收发方向：发出或收到",
+    "\${talker}" to "当前会话的用户或群聊标识",
+    "\${createTime}" to "消息创建时间戳（毫秒）",
+    "\${typeDec}" to "原始消息类型编号（十进制）",
+    "\${typeHex}" to "原始消息类型编号（十六进制）",
+    "\${msgId}" to "消息在本机的 ID",
+    "\${msgSvrId}" to "消息在服务器上的 ID",
+    "\${atUserList}" to "被 @ 的用户列表，全体提醒显示为“@所有人”或“群公告全体”",
+    "\${rawAtUserList}" to "被 @ 的用户原始列表，保留特殊标识",
+    "\${mentionedUsers}" to "提醒摘要，如 @我、@所有人、@3人、群公告",
+)
+
+@Composable
+private fun MessageFormatVariables(room: Int, enabled: Boolean, onInsert: (String) -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    if (messageFormatVariables.any { it.first.length > room }) {
+        Text("还可插入 $room 个字符，放不下的变量已置灰", style = MaterialTheme.typography.bodySmall,
+            color = colors.onSurfaceVariant)
+    }
+    Column(Modifier.fillMaxWidth().heightIn(max = 232.dp).verticalScroll(rememberScrollState())) {
+        messageFormatVariables.forEach { (token, description) ->
+            val canInsert = enabled && token.length <= room
+            HorizontalDivider()
+            Row(Modifier.fillMaxWidth().clickable(enabled = canInsert, role = Role.Button,
+                onClickLabel = "插入变量", onClick = { onInsert(token) })
+                .heightIn(min = 56.dp).padding(horizontal = 4.dp, vertical = 8.dp)
+                .alpha(if (canInsert) 1f else .38f), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(token, style = MaterialTheme.typography.titleSmall, color = colors.primary)
+                    Text(description, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                }
+                Icon(Icons.Outlined.Add, contentDescription = null, tint = colors.primary)
+            }
+        }
+    }
 }
