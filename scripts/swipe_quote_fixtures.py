@@ -53,7 +53,10 @@ def extend(fixtures):
         result['com/tencent/mm/vfs/z6.java'] = result['com/tencent/mm/vfs/z6.java'].replace(
             'InputStream E(String p){', 'InputStream E(String p){if("test-image".equals(p))return null;')
     result['v61/c1.java'] = 'package v61;public class c1 {public android.content.ContentValues b(){return new android.content.ContentValues();}}'
-    result['android/content/pm/PackageInfo.java'] = result['android/content/pm/PackageInfo.java'].replace('public class PackageInfo {', 'public class PackageInfo {public String versionName="8.0.78";')
+    info = 'android/content/pm/PackageInfo.java'
+    if 'String versionName' not in result[info]:
+        result[info] = result[info].replace('public class PackageInfo {',
+                                            'public class PackageInfo {public String versionName="8.0.78";')
     result['android/view/MotionEvent.java'] = '''package android.view;public class MotionEvent {
  public static final int ACTION_DOWN=0,ACTION_UP=1,ACTION_MOVE=2,ACTION_CANCEL=3;private final int action;private final long time;private final float x,y;
  public MotionEvent(int action,long time,float x,float y){this.action=action;this.time=time;this.x=x;this.y=y;}

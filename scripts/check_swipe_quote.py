@@ -130,7 +130,9 @@ def run(work):
     paths.extend(root / 'runtime/src/test/java/com/nice/mm/runtime' / name for name in (
         'PaymentInstallationBudgetChecks.java', 'TransferInstallationBudgetChecks.java'))
     paths.extend(root / 'scripts/fixtures/balance' / name for name in ('CustomBalanceRuntimeChecks.java', 'ModificationBudgetChecks.java'))
-    paths.extend((root / 'scripts/fixtures/message').glob('*.java'))
+    # The 3220 driver uses nm5/qw5 from check_message_details_8080.py, not this 3180 graph.
+    paths.extend(path for path in (root / 'scripts/fixtures/message').glob('*.java')
+                 if path.name != 'ChatBinding8080Checks.java')
     paths.extend((root / 'scripts/fixtures/swipe').glob('*.java'))
     subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', str(output), *map(str, paths)], check=True)
     alias = output / 'com/tencent/mm/ui/chatting/viewitems/ix.class'

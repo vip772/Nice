@@ -73,9 +73,19 @@ def run(work):
     alias.with_name('if.class').write_bytes(alias.read_bytes().replace(b'viewitems/ix', b'viewitems/if'))
     xml_candidates = list(Path('/root/.gradle/caches').glob('**/kxml*.jar'))
     runtime_cp = ':'.join(map(str, [*xml_candidates, os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar')])) + ':' + cp
-    subprocess.run(['java', '-Dnice.install.source=' + str(root / 'scripts/check_custom_balance.py'),
-        '-Dnice.install.files=' + str(work / 'host-files'), '-Dnice.profile.files=' + str(work / 'profile-files'),
-        '-cp', runtime_cp, 'com.nice.mm.runtime.HomeExtensionChecks'], check=True, timeout=120)
+    def check_home(directory, classpath, main):
+        subprocess.run(['java', '-Dnice.install.source=' + str(root / 'scripts/check_custom_balance.py'),
+            '-Dnice.install.files=' + str(directory / 'host-files'),
+            '-Dnice.profile.files=' + str(directory / 'profile-files'),
+            '-cp', classpath, 'com.nice.mm.runtime.' + main], check=True, timeout=120)
+
+    check_home(work, runtime_cp, 'HomeExtensionChecks')
+    # Keep the synthetic HTTP handler and android.media doubles out of other JVMs.
+    music = work / 'music'
+    music.mkdir(exist_ok=True)
+    sources = (root / 'scripts/fixtures/home-music').glob('*.java')
+    subprocess.run(['javac', '--release', '17', '-cp', runtime_cp, '-d', str(music), *map(str, sources)], check=True)
+    check_home(music, str(music) + ':' + runtime_cp, 'HomeMusicPlaybackChecks')
 
 if os.environ.get('NICE_HOME_WORK'):
     work = Path(os.environ['NICE_HOME_WORK'])

@@ -12,7 +12,6 @@ import android.graphics.drawable.GradientDrawable
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.net.Uri
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -23,6 +22,8 @@ import android.view.WindowManager
 import android.widget.*
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.atomic.AtomicReference
 
 internal data class HomeMusicSong(val title:String,val artist:String,val playUrl:String,val coverUrl:String,val lyric:String,val source:String="QQ音乐",val sourceId:String="")
 
@@ -51,8 +52,16 @@ internal class HomeMusic(private val services: HomeServices) {
         }
     }
 
-    private var player:MediaPlayer?=null; private var current:HomeMusicSong?=null;
-    private var shuffle=false;private var visualizer:android.media.audiofx.Visualizer?=null;@Volatile private var spectrum=FloatArray(64);private var spectrumWarned=false;private var selection=0; private var preparing=false; private var playing=false; private var liked=false; private var timerTask:Runnable?=null; private var lyricWindow:android.view.WindowManager?=null; private var lyricView:TextView?=null
+
+    private class StreamRequest(val song: HomeMusicSong, val quality: Int?)
+
+    // Identity, not just song ID: a result from an earlier A → B → A must not win.
+    private val pendingStream = AtomicReference<StreamRequest?>()
+    private var player: MediaPlayer? = null
+    private var current: HomeMusicSong? = null
+    private var preparing = false
+    private var playing = false
+    private var shuffle=false;private var visualizer:android.media.audiofx.Visualizer?=null;@Volatile private var spectrum=FloatArray(64);private var spectrumWarned=false;private var liked=false; private var timerTask:Runnable?=null; private var lyricWindow:android.view.WindowManager?=null; private var lyricView:TextView?=null
     private val listeners=mutableSetOf<()->Unit>()
     private fun prefs(c:Context)=HomeStorage.preferences(c,HomeExtensionSettings.PREFS)
     fun style(c:Context)=prefs(c).getInt(HomeExtensionSettings.MUSIC_STYLE,1).let{if(it in 2..3)it else 1}
@@ -71,7 +80,19 @@ internal class HomeMusic(private val services: HomeServices) {
     private fun rounded(c:Context,color:Int,r:Int=18)=GradientDrawable().apply{setColor(color);cornerRadius=dp(c,r).toFloat()}
     private fun txt(c:Context,s:String,size:Float,color:Int=Color.WHITE)=TextView(c).apply{text=s;textSize=size;setTextColor(color);maxLines=1;ellipsize=android.text.TextUtils.TruncateAt.END}
     private fun storeSong(c:Context,s:HomeMusicSong){prefs(c).edit().putString("title",s.title).putString("artist",s.artist).putString("url",s.playUrl).putString("cover",s.coverUrl).putString("lyric",s.lyric).putString("source",s.source).putString("source_id",s.sourceId).apply()}
-    private fun load(c:Context):HomeMusicSong?=prefs(c).let{p->p.getString("url","").orEmpty().takeIf{it.isNotBlank()}?.let{HomeMusicSong(p.getString("title","音乐").orEmpty(),p.getString("artist","").orEmpty(),it,p.getString("cover","").orEmpty(),p.getString("lyric","").orEmpty(),p.getString("source","QQ音乐").orEmpty(),p.getString("source_id","").orEmpty())}}
+    private fun load(c: Context): HomeMusicSong? {
+        val p = prefs(c)
+        val url = p.getString("url", "").orEmpty()
+        val id = p.getString("source_id", "").orEmpty()
+        if (url.isBlank() && id.isBlank()) return null
+        // Older selections could be persisted before a URL had been resolved.
+        val song = HomeMusicSong(
+            p.getString("title", "音乐").orEmpty(), p.getString("artist", "").orEmpty(), url,
+            p.getString("cover", "").orEmpty(), p.getString("lyric", "").orEmpty(),
+            p.getString("source", "QQ音乐").orEmpty(), id,
+        )
+        return song.takeIf { url.isNotBlank() || HomeMusicSources.canRefresh(it) }
+    }
     private fun favorites(c:Context):MutableList<HomeMusicSong>{val j=runCatching{org.json.JSONArray(prefs(c).getString("music_favorites","[]"))}.getOrDefault(org.json.JSONArray());return (0 until j.length()).mapNotNull{i->runCatching{val o=j.getJSONObject(i);HomeMusicSong(o.getString("title"),o.getString("artist"),o.getString("url"),o.optString("cover"),o.optString("lyric"),o.optString("source"),o.optString("id"))}.getOrNull()}.toMutableList()}
     private var favoriteRevision=0L
     private var paintedFavoriteRevision=-1L
@@ -98,7 +119,146 @@ internal class HomeMusic(private val services: HomeServices) {
         listOf<()->List<HomeMusicSong>>({(qq.search(query) as? QQMusicSearchResult.Success)?.track?.let{listOf(qqSong(it))}?:emptyList()}, {HomeMusicSources.searchMany(query,"网易云")},{HomeMusicSources.searchMany(query,"酷我")},{HomeMusicSources.searchMany(query,"咪咕")}).forEach{task->worker.execute{runCatching{result.addAll(task())};if(pending.decrementAndGet()==0){val songs=result.toList().distinctBy{it.source+it.sourceId}.sortedBy{if(it.source=="QQ音乐")0 else 1};main.post{done(songs)}}}}
     }
     fun search(c:Context,query:String,callback:(HomeMusicSong?)->Unit)=searchAll(query){songs->songs.firstOrNull()?.let{storeSong(c,it)};callback(songs.firstOrNull())}
-    private fun play(c:Context,s:HomeMusicSong){if(!services.isActive() || !prefs(c).getBoolean(HomeExtensionSettings.MUSIC,false))return;val request=++selection;if(s.playUrl.isBlank()){toast(c,"正在获取播放地址…");worker.execute{val resolved=HomeMusicSources.resolve(s);main.post{if(request!=selection)return@post;if(resolved==null)toast(c,"该歌曲暂无可用播放地址")else play(c,resolved)}};return};if(sameSong(s,current)&&player!=null){if(preparing)return;runCatching{if(playing){player?.pause();playing=false}else if(player?.isPlaying==false){player?.start();playing=true;if(visualizer==null)player?.let{captureSpectrum(c,it)}};changed()}.onFailure{toast(c,"播放器正在准备，请稍后再试")};return};releaseSpectrum();runCatching{player?.release()};current=s;storeSong(c,s);changed();playing=false;preparing=true;val mp=MediaPlayer();player=mp;runCatching{if(Build.VERSION.SDK_INT>=21)mp.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());mp.setDataSource(s.playUrl);mp.setOnSeekCompleteListener{if(player===it)changed()};mp.setOnPreparedListener{if(player!==it || !services.isActive() || !prefs(c).getBoolean(HomeExtensionSettings.MUSIC,false))return@setOnPreparedListener;preparing=false;it.start();playing=true;captureSpectrum(c,it);changed();updateLyric(s)};mp.setOnCompletionListener{releaseSpectrum();playing=false;changed();if(favorites(c).isNotEmpty())next(c)};mp.setOnErrorListener{failed,_,_->if(player!==failed)return@setOnErrorListener true;preparing=false;playing=false;releaseSpectrum();player?.release();player=null;changed();toast(c,"该音源暂时无法播放");true};mp.prepareAsync()}.onFailure{preparing=false;player=null;mp.release();toast(c,"播放地址失效或网络不可用")}}
+
+    private fun musicEnabled() = services.isActive() && services.preferences.getBoolean(HomeExtensionSettings.MUSIC, false)
+
+    private fun play(c: Context, song: HomeMusicSong, fromSearch: Boolean = false) {
+        if (!musicEnabled()) return
+        val active = player
+        if (active != null && sameSong(song, current)) {
+            pendingStream.set(null)
+            if (preparing) return
+            runCatching {
+                if (playing) {
+                    active.pause()
+                    playing = false
+                } else if (!active.isPlaying) {
+                    active.start()
+                    playing = true
+                    if (visualizer == null) captureSpectrum(c, active)
+                }
+                changed()
+            }.onFailure { toast(c, "播放器正在准备，请稍后再试") }
+            return
+        }
+
+        // Only an immediate search result (QQ) or a legacy URL-only song can skip resolution.
+        if ((fromSearch && song.playUrl.isNotBlank()) || !HomeMusicSources.canRefresh(song)) {
+            pendingStream.set(null)
+            if (song.playUrl.isBlank()) toast(c, "该歌曲暂无可用播放地址") else startPlayer(song)
+            return
+        }
+        requestStream(song)
+    }
+
+    private fun requestStream(song: HomeMusicSong, quality: Int? = null) {
+        if (!musicEnabled()) return
+        // null = normal playback; an explicit quality selection also restores the position.
+        val previous = pendingStream.get()
+        if (previous != null && previous.quality == quality && sameSong(previous.song, song)) return
+        val request = StreamRequest(song, quality)
+        pendingStream.set(request)
+        val context = services.hostContext()
+        try {
+            worker.execute {
+                if (pendingStream.get() !== request) return@execute
+                val resolved = runCatching { HomeMusicSources.resolvePlayback(song, quality ?: 0, qq) }.getOrNull()
+                if (pendingStream.get() !== request) return@execute
+                val posted = main.post {
+                    if (!pendingStream.compareAndSet(request, null) || !musicEnabled()) return@post
+                    if (resolved == null) {
+                        toast(context, if (quality == null) "该歌曲暂无可用播放地址" else "当前音源未返回该音质的可用地址")
+                        return@post
+                    }
+                    val position = if (quality != null && sameSong(song, current)) {
+                        runCatching { player?.currentPosition ?: 0 }.getOrDefault(0)
+                    } else 0
+                    startPlayer(resolved, position)
+                }
+                if (!posted) pendingStream.compareAndSet(request, null)
+            }
+            if (quality == null && song.playUrl.isBlank()) toast(context, "正在获取播放地址…")
+        } catch (_: RejectedExecutionException) {
+            if (pendingStream.compareAndSet(request, null)) toast(context, "播放请求繁忙，请稍后重试")
+        }
+    }
+
+    private fun releasePlayer() {
+        val old = player
+        player = null
+        sampledPlayer = null
+        preparing = false
+        playing = false
+        releaseSpectrum()
+        old?.release()
+    }
+
+    // Already resolved: never re-enter play(), re-resolve or toggle a quality change.
+    private fun startPlayer(song: HomeMusicSong, position: Int = 0) {
+        val context = services.hostContext()
+        releasePlayer()
+        current = song
+        preparing = true
+        changed()
+        try {
+            val mp = MediaPlayer()
+            player = mp
+            mp.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+            mp.setDataSource(song.playUrl)
+            mp.setOnSeekCompleteListener { if (player === it) changed() }
+            mp.setOnPreparedListener {
+                if (player !== it || !musicEnabled()) return@setOnPreparedListener
+                if (pendingStream.get() != null) {
+                    releasePlayer()
+                    changed()
+                    return@setOnPreparedListener
+                }
+                preparing = false
+                try {
+                    if (position > 0) it.seekTo(position)
+                    it.start()
+                } catch (_: IllegalStateException) {
+                    releasePlayer()
+                    changed()
+                    toast(context, "该音源暂时无法播放")
+                    return@setOnPreparedListener
+                }
+                playing = true
+                // Commit only a stream which actually started. A failed selection must not
+                // replace the last playable song or rewrite the favorites list.
+                try {
+                    storeSong(context, song)
+                } catch (_: IllegalArgumentException) {
+                    toast(context, "歌曲信息超出保存限制，未更新上次播放")
+                }
+                captureSpectrum(services.currentActivity() ?: context, it)
+                changed()
+                updateLyric(song)
+            }
+            mp.setOnCompletionListener {
+                if (player !== it || !musicEnabled()) return@setOnCompletionListener
+                releaseSpectrum()
+                playing = false
+                changed()
+                if (pendingStream.get() == null && favorites(context).isNotEmpty()) next(context)
+            }
+            mp.setOnErrorListener { failed, _, _ ->
+                if (player === failed) {
+                    releasePlayer()
+                    changed()
+                    if (pendingStream.get() == null && musicEnabled()) toast(context, "该音源暂时无法播放")
+                }
+                true
+            }
+            mp.prepareAsync()
+        } catch (_: Exception) {
+            releasePlayer()
+            changed()
+            toast(context, "播放地址失效或网络不可用")
+        }
+    }
+
     private fun toast(c:Context,s:String){main.post{Toast.makeText(c,s,Toast.LENGTH_SHORT).show()}}
     private fun iconButton(c:Context,s:String,theme:Boolean=false,action:()->Unit)=MusicIcon(c,s).apply{if(theme)setTextColor(playerText(c,Color.WHITE));contentDescription=when(s){"☷"->"其他版本";"♫"->"音质";"◷"->"定时";"▤"->"悬浮歌词";"☰"->"收藏夹";"⌕"->"搜索";else->s};background=rounded(c,0x22FFFFFF,12);setOnClickListener{action()}}
     private fun spaced(c:Context)=LinearLayout.LayoutParams(0,dp(c,56),1f).apply{setMargins(dp(c,4),0,dp(c,4),0)}
@@ -146,12 +306,13 @@ internal class HomeMusic(private val services: HomeServices) {
         return MusicPaintState(song?.title?:"音乐",sampledPosition,sampledDuration,playing,spectrum,song?.lyric.orEmpty(),song?.coverUrl.orEmpty(),paintedFavorite,song?.artist.orEmpty())
     }
     private fun cachedSong(c: Context): HomeMusicSong? {
-        val revision = prefs(c).getString("url", "").orEmpty()
+        val p = prefs(c)
+        val revision = p.getString("url", "").orEmpty().ifBlank { p.getString("source_id", "").orEmpty() }
         if (revision != savedSongRevision) { savedSongRevision = revision; savedSong = load(c) }
         return savedSong
     }
     internal fun close() {
-        selection++
+        pendingStream.set(null)
         var failure: Throwable? = null
         fun release(action: () -> Unit) { try { action() } catch (error: Throwable) { failure = error } }
         release { timerTask?.let(main::removeCallbacks); timerTask = null; main.removeCallbacks(lyricTick) }
@@ -227,7 +388,7 @@ internal class HomeMusic(private val services: HomeServices) {
         })
     }
     private fun time(ms:Int):String{val t=(ms/1000).coerceAtLeast(0);return "%02d:%02d".format(t/60,t%60)}
-    private fun openSheet(c:Context,songs:List<HomeMusicSong>,title:String,allowRemove:Boolean=false){
+    private fun openSheet(c:Context,songs:List<HomeMusicSong>,title:String,allowRemove:Boolean=false,fromSearch:Boolean=false){
         val dialog=HomeDialog(c, services);dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         val root=LinearLayout(c).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(c,18),dp(c,16),dp(c,18),dp(c,20));background=rounded(c,playerChrome(c),22)}
         val head=LinearLayout(c).apply{gravity=Gravity.CENTER_VERTICAL}
@@ -239,7 +400,7 @@ internal class HomeMusic(private val services: HomeServices) {
             list.removeAllViews()
             if(displayed.isEmpty())list.addView(txt(c,"暂无歌曲",15f,playerText(c,0xFFB7C2C9.toInt(),true)))
             displayed.forEach{song->
-                val startPlayback={storeSong(c,song);play(c,song);dialog.dismiss()}
+                val startPlayback = { play(c, song, fromSearch); dialog.dismiss() }
                 val row=LinearLayout(c).apply{gravity=Gravity.CENTER_VERTICAL;setPadding(dp(c,8),dp(c,10),dp(c,8),dp(c,10));setOnClickListener{startPlayback()}}
                 val text=LinearLayout(c).apply{orientation=LinearLayout.VERTICAL}
                 text.addView(txt(c,song.title,16f,playerText(c,Color.WHITE)));text.addView(txt(c,"${song.artist} · ${song.source}",12f,playerText(c,0xFFB7C2C9.toInt(),true)))
@@ -291,7 +452,7 @@ internal class HomeMusic(private val services: HomeServices) {
         }
     }
     private fun searchSongRow(c:Context,song:HomeMusicSong):View{
-        val startPlayback={play(c,if(sameSong(song,current)&&player!=null)current!! else song)}
+        val startPlayback = { play(c, song, fromSearch = true) }
         return LinearLayout(c).apply{
             gravity=Gravity.CENTER_VERTICAL;setPadding(dp(c,12),dp(c,10),dp(c,6),dp(c,10));background=rounded(c,0xFF203744.toInt(),12)
             val info=LinearLayout(c).apply{
@@ -356,26 +517,26 @@ internal class HomeMusic(private val services: HomeServices) {
     private fun stepFavorite(c:Context, direction:Int) {
         val list=favorites(c)
         if(list.isEmpty()){toast(c,"收藏夹为空，请先收藏歌曲");return}
-        val song=current?:load(c)
+        // Rapid next/previous presses advance from the last choice, even during I/O.
+        val song = pendingStream.get()?.song ?: current ?: load(c)
         val index=list.indexOfFirst{sameSong(it,song)}
         val target=favoriteStepIndex(list.size,index,direction,shuffle)
         // Previous/next is a selection operation, never toggle pause for a one-song collection.
-        if(sameSong(list[target],current)&&player!=null){
-            if(!playing&&!preparing)runCatching{player?.start();playing=true;player?.let{captureSpectrum(c,it)};changed()}.onFailure{toast(c,"播放器暂时无法继续播放")}
+        if (sameSong(list[target], current) && player != null && (playing || preparing)) {
+            pendingStream.set(null)
             return
         }
-        play(c,list[target])
+        play(c, list[target])
     }
     private fun quality(c:Context,s:HomeMusicSong?){
         if(s==null)return
         val labels=if(s.source=="QQ音乐" || s.source==HomeMusicAggregate.QQ)arrayOf("当前音源（实际码率以播放流为准）")else arrayOf("标准","高品质","无损")
         HomeAlertBuilder(c, services).setTitle("请求可用音质").setItems(labels){_,index->
             if(s.source=="QQ音乐" || s.source==HomeMusicAggregate.QQ){toast(c,"QQ 接口当前仅返回一种播放地址");return@setItems}
-            val position=runCatching{player?.currentPosition?:0}.getOrDefault(0)
-            worker.execute{val resolved=HomeMusicSources.resolve(s,index);main.post{if(resolved==null)toast(c,"当前音源未返回该音质的可用地址")else{releaseSpectrum();runCatching{player?.release()};player=null;play(c,resolved);val mp=player;mp?.setOnPreparedListener{if(player===it){preparing=false;it.seekTo(position);it.start();playing=true;captureSpectrum(c,it);changed()}}}}}
+            requestStream(s, index)
         }.show()
     }
-    private fun versions(c:Context){val s=current?:load(c);if(s==null){toast(c,"请先选择歌曲");return};toast(c,"正在搜索其他版本…");searchAll(s.title){openSheet(c,it,"${s.title} · 其他版本")}}
+    private fun versions(c:Context){val s=current?:load(c);if(s==null){toast(c,"请先选择歌曲");return};toast(c,"正在搜索其他版本…");searchAll(s.title){openSheet(c,it,"${s.title} · 其他版本", fromSearch = true)}}
     private fun showPlayer(c:Context){if(style(c)==3){showStyleThreePlayer(c);return};if(style(c)==2){showStyleTwoPlayer(c);return};
         val dialog=HomeDialog(c, services);dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         val page=LinearLayout(c).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(c,18),dp(c,12),dp(c,18),dp(c,20));setBackgroundColor(playerChrome(c))}
@@ -383,7 +544,29 @@ internal class HomeMusic(private val services: HomeServices) {
             val cover=ImageView(c).apply{scaleType=ImageView.ScaleType.FIT_CENTER;setPadding(dp(c,12),dp(c,16),dp(c,12),dp(c,16))};s?.let{loadCover(cover,it.coverUrl)};page.addView(cover,LinearLayout.LayoutParams(-1,0,1f));page.addView(txt(c,s?.artist.orEmpty(),16f,playerText(c,Color.WHITE)).apply{gravity=Gravity.CENTER});page.addView(playerActions(c,s,page,theme=true))}
         render();setListener(render);dialog.setOnDismissListener{removeListener(render)};dialog.setContentView(page);dialog.show();dialog.window?.setLayout(-1,-1)
     }
-    private fun timer(c:Context){val options=arrayOf("关闭定时","5分钟","10分钟","15分钟","30分钟","45分钟","60分钟");HomeAlertBuilder(c, services).setTitle("停止播放倒计时").setItems(options){_,i->timerTask?.let{main.removeCallbacks(it)};timerTask=null;if(i>0){val r=Runnable{runCatching{player?.pause()};playing=false;changed();toast(c,"定时结束，已停止播放")};timerTask=r;toast(c,"将在${options[i]}后停止播放");main.postDelayed(r,intArrayOf(0,5,10,15,30,45,60)[i]*60_000L)}}.show()}
+    private fun stopAtTimer() {
+        pendingStream.set(null)
+        if (preparing) releasePlayer() else runCatching { player?.pause() }
+        playing = false
+        changed()
+        toast(services.hostContext(), "定时结束，已停止播放")
+    }
+
+    private fun timer(c: Context) {
+        val options = arrayOf("关闭定时", "5分钟", "10分钟", "15分钟", "30分钟", "45分钟", "60分钟")
+        HomeAlertBuilder(c, services).setTitle("停止播放倒计时").setItems(options) { _, index ->
+            timerTask?.let(main::removeCallbacks)
+            timerTask = null
+            if (index > 0) {
+                val stop = Runnable(::stopAtTimer)
+                val delay = intArrayOf(0, 5, 10, 15, 30, 45, 60)[index] * 60_000L
+                if (main.postDelayed(stop, delay)) {
+                    timerTask = stop
+                    toast(c, "将在${options[index]}后停止播放")
+                } else toast(c, "无法设置定时，请稍后重试")
+            }
+        }.show()
+    }
     private fun toggleLyricWindow(c:Context,s:HomeMusicSong?){
         if(lyricView!=null){runCatching{lyricWindow?.removeView(lyricView)};lyricView=null;lyricWindow=null;main.removeCallbacks(lyricTick);toast(c,"悬浮歌词已关闭");return}
         if(!Settings.canDrawOverlays(c)){

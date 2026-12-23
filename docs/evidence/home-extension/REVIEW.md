@@ -77,3 +77,27 @@ Header最多2份，重复观察不重复挂载；adapter observer最多2份，�
 首页专项还覆盖真实临时文件系统80次附件替换、播放租约／回收、摘要／取消／路径／容量／reader拒绝、关闭后的实际退出，天气数据／七日／备用规范化、歌词时间边界与歌曲循环随机、失败持久批次保留、20轮首页重开、三处观察安装失败、Header与定位／生命周期清理失败重试、播放器暂停与不可见不轮询。测试夹具扩展曾有受检异常编译错误和故障断言晚于恢复的时序错误，诊断记录保留在attempts，最终完整命令已复核；不把复用旧SDK的诊断当正式证据。
 
 未运行Gradle、未构建本地APK、未操作手机，不跟踪CI。新版实机0/1；Android/R8、ART真实Hook、Header布局裁剪／触摸与adapter行为、真实数据库／权限／媒体解码、天气和音乐服务、前后台和至少60分钟同条件帧耗时／长帧／CPU／GC／内存／线程队列趋势均待验收。当前无实机量化数据，不承诺零掉帧或长期内存收益。
+
+## 首页音乐：收藏与恢复播放重新取址（基线 `dev@63d554d0`）
+
+**复现。** 收藏和上次播放既保存 `source` 和歌曲 ID，也保存播放地址。旧版 `HomeMusic.play` 只在地址为空时解析，非空旧地址会直接传给 `MediaPlayer.setDataSource`。使用合成的聚合网易云 ID `42`、已失效地址和同 ID 新地址，旧版实际生产类在 `next()` 路径失败（退出 1，`red.log`：`resolutions=0, released after error=true`）。新版同一用例取址 1 次，播放器收到新地址，成功开始后更新上次播放，收藏 JSON 原样保留。该对照证明客户端会复用旧地址，不能确定用户设备那次请求的状态码、链接寿命或网络状况。
+
+**改动。** `HomeMusic.kt` 在收藏、上一首／下一首和恢复记录新建播放时，交给 `HomeMusicSources.kt` 按原音源与 ID 解析；普通 QQ 复用 `QQMusicClient.resolve` 按 MID 查询。保留原音质和身份校验，不用同名首项替换，不在解析失败时回退到旧链接。即时搜索已有地址、同播放器暂停／继续不重复取址。无 ID 的旧记录仍可使用原链接；有可解析 ID 的空地址记录可恢复。收藏格式、数量、备份、共享 QQ 客户端、设置和 Hook 均未变。
+
+**生命周期与预算。** `home_extension` 仍由微信主进程原生 ListView Header 进入，3180、3220 的 `DIRECTORY`／`HOME_EXTENSION` 准入未变。修复前后均为 `FeatureBudget(2,24,10,0,0,64,8 MiB,1,3,0)`。新增取址发生在选择歌曲时，不在绘制、滚动或轮询时执行。只保留一个最新请求标识，相同在途选择合并；过时结果不提交，已发出的 I/O 在实际退出前仍占用原资源。复用首页 3 线程／24 在途及排队任务、最多 12 个受管 HTTP 连接、每代 64 个主线程回调；聚合搜索仍为 2 线程／4 任务。无新增线程、缓存、定时轮询或额度扩张。
+
+**验证。** JDK 17.0.19，以下各项最终退出码均为 0。`d` 为本次本地临时目录 `/tmp/nice-music-jOgakB`，复跑使用新临时目录；`annotations` 为本机依赖缓存的 `annotations-13.0.jar`。日志名用于本地定位，未提交临时编译产物。
+
+| 命令 | 结果与本地记录 |
+| --- | --- |
+| `NICE_SDK_OUTPUT=$d/sdk-new python3 scripts/check_payment_page_sdk.py` | SDK 37、API 102、Kotlin、Compose 全量生产编译，1,141 个输入，`sdk-new.log`；随后 `load_sdk` 对照当前生产输入一致。 |
+| `NICE_HOME_SDK=$d/sdk-new NICE_HOME_WORK=$d/extended2 python3 scripts/check_home_extension.py` | `new.log` 为原始复现用例转绿，`extended2.log` 为扩展回归；首页与 11 个关联消费者、121 个物理目标双向启停，80 轮整图重开，含安装回滚和清理重试。 |
+| `JAVA_TOOL_OPTIONS="-Xbootclasspath/a:$annotations" python3 scripts/check_home_profiles.py --sdk $d/sdk-new --work $d/profiles2` | `profiles2.log`：3180／3220 各 80 轮双所有者启停，合计 4,874 断言，含账户／配置变化、失败恢复。 |
+| `python3 scripts/check_project.py`、`python3 scripts/check_home_foreground.py`、`python3 scripts/check_payment_restore_runtime.py` | `project.log`、`foreground.log`、`restore.log`：项目守卫、首页前景 140 项及配置存储／备份回归。 |
+| `NICE_SWIPE_SDK=$d/sdk-new/runtime NICE_SWIPE_INPUTS=$d/sdk-new/report/inputs.json NICE_SWIPE_WORK=$d/swipe python3 scripts/check_swipe_quote.py` | `swipe2.log`：共享测试夹具及 3180 滑动引用关联回归。 |
+
+`check_home_extension.py` 在独立 JVM 中运行 `scripts/fixtures/home-music/`，仅替换平台音频和网络等外部环境，使用实际播放器业务、原解析器和任务管理器。覆盖普通 QQ、聚合 QQ、网易云、聚合网易云、酷我、咪咕，空地址与无 ID 兼容，错误后重试、单曲循环、音质换流保留进度、MID 不符与准备失败、A→B→A 乱序、旧播放器回调、定时停止、音乐关闭重开、24 任务和 64 回调到限拒绝后重试；20 个测试播放器全部释放。
+
+首次检查阻塞与处理：`base.log` 为共享夹具重复声明 `PackageInfo.versionName`，改为缺失时补充；`extended.log` 的开关测试漏发宿主配置通知，按 `HostRuntime` 补 `HomeServices.configure` 并断言开关落地；`swipe.log` 为 3180 测试误编入依赖 3220 声明的 `ChatBinding8080Checks`，按既有分档方式隔离，原执行套件未删；`profiles.log` 缺少注解依赖，复跑仅向该命令提供本机 13.0 包。以上均非音乐故障的生产根因。
+
+**待验收。** 未跑 Gradle、未构建本地 APK、未操作微信或访问真实收藏。Android/R8、ART、实际音源和解码、长时间播放与至少 60 分钟同条件帧耗时／CPU／GC／内存仍待验证。实机重点：保留原收藏，隔时及重启微信后直接播放，快速切歌并在取址时关闭音乐；歌曲下架、服务不可用或无 ID 的旧链接失效仍可能无法播放。

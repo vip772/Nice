@@ -20,6 +20,21 @@ internal object HomeMusicSources {
             (0 until songs.length()).mapNotNull{i->val o=songs.getJSONObject(i);val id=o.optString("MUSICRID").removePrefix("MUSIC_").ifBlank{o.optString("DC_TARGETID")};if(id.isBlank())null else HomeMusicSong(o.optString("SONGNAME"),o.optString("ARTIST"),"",o.optString("web_albumpic_short").let{if(it.startsWith("//"))"https:$it" else if(it.startsWith("https://"))it else ""},"",source,id)}
         }
     }.getOrDefault(emptyList())
+    // A track identity survives a restart; a provider's stream URL need not.
+    fun canRefresh(song: HomeMusicSong): Boolean = song.sourceId.isNotBlank() &&
+        (song.source == "QQ音乐" || HomeMusicAggregate.owns(song.source) || endpoint(song.source) != null)
+
+    fun resolvePlayback(song: HomeMusicSong, quality: Int, qq: QQMusicClient): HomeMusicSong? {
+        val resolved = if (song.source == "QQ音乐") {
+            // Saved QQ tracks carry the MID, not the transient fields in a search response.
+            val track = QQMusicSong(song.title, song.artist, song.sourceId, songId = 0L, mediaMid = "")
+            song.copy(playUrl = qq.resolve(track) ?: return null)
+        } else {
+            resolve(song, quality)
+        }
+        return resolved?.takeIf { validUrl(it.playUrl) }
+    }
+
     fun resolve(s:HomeMusicSong,quality:Int=0):HomeMusicSong? {
         val q = quality.coerceIn(0,2)
         if(HomeMusicAggregate.owns(s.source)) return runCatching{HomeMusicAggregate.resolve(s,q)}.getOrNull()
