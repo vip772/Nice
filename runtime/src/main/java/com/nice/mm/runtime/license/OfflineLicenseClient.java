@@ -35,12 +35,12 @@ public final class OfflineLicenseClient {
         long verified = reply.getLong("verifiedAt", 0L);
         String device = reply.getString("deviceId", "");
         String failure = reply.getString("failure", authorized ? "NONE" : "UNAVAILABLE");
-        if (verified <= 0L || authorized && expires <= verified
+        // A delayed IPC reply or UI dispatch must not extend the remaining lifetime.
+        long deadline = OfflineLicenseDeadline.elapsedDeadline(authorized, expires, verified, started);
+        if (verified <= 0L || authorized && deadline == 0L
                 || !device.isEmpty() && !device.matches("[0-9a-f]{64}")
                 || requireDevice && !device.matches("[0-9a-f]{64}"))
             throw new IllegalStateException("Malformed license authority response");
-        // A delayed IPC reply or UI dispatch must not extend the remaining lifetime.
-        long deadline = OfflineLicenseDeadline.elapsedDeadline(authorized, expires, verified, started);
         long activatedAt = reply.getLong("activatedAt", 0L);
         if (!authorized || activatedAt < 0 || activatedAt > verified) activatedAt = 0L;
         return new Status(authorized, expires, deadline, device, failure, activatedAt);

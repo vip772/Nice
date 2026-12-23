@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.referentialEqualityPolicy
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
+import com.nice.mm.core.license.OfflineLicenseDeadline
 import com.nice.mm.runtime.config.ConfigStore
 import com.nice.mm.runtime.license.OfflineLicenseClient
 import com.nice.mm.runtime.host.monet.MonetUiTheme
@@ -55,7 +56,7 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
     private var licenseExpiryRefresh: Runnable? = null
     private var licenseDeadlineElapsed by mutableLongStateOf(0L)
     val licenseIsActive: Boolean
-        get() = com.nice.mm.core.license.OfflineLicenseDeadline.active(
+        get() = OfflineLicenseDeadline.active(
             licenseAuthorized, licenseDeadlineElapsed, android.os.SystemClock.elapsedRealtime())
     var configuration by mutableStateOf<Map<String, Any>>(ConfigStore.SCHEMA.defaults())
         private set
@@ -452,7 +453,8 @@ class SettingsModel(application: Application) : AndroidViewModel(application) {
         licenseExpiryRefresh = null
         if (!licenseAuthorized) return
         val deadline = licenseDeadlineElapsed
-        val remaining = com.nice.mm.core.license.OfflineLicenseDeadline.remaining(
+        if (deadline == OfflineLicenseDeadline.PERMANENT_DEADLINE) return
+        val remaining = OfflineLicenseDeadline.remaining(
             licenseAuthorized, deadline, android.os.SystemClock.elapsedRealtime())
         val callback = Runnable {
             if (cleared || licenseDeadlineElapsed != deadline) return@Runnable

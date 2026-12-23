@@ -2,6 +2,7 @@ package com.nice.mm.core;
 
 import com.nice.mm.core.license.OfflineLicenseDeadline;
 import com.nice.mm.core.license.OfflineLicenseReceipt;
+import com.nice.mm.core.license.OfflineLicenseVerifier;
 import java.util.Arrays;
 
 public final class OfflineLicenseDeadlineChecks {
@@ -21,6 +22,22 @@ public final class OfflineLicenseDeadlineChecks {
         check(OfflineLicenseDeadline.elapsedDeadline(true, expires, verified, -1) == 0, "invalid monotonic clock denied");
         check(OfflineLicenseDeadline.elapsedDeadline(true, Long.MAX_VALUE, verified, Long.MAX_VALUE - 2) == Long.MAX_VALUE, "overflow saturates");
         check(OfflineLicenseDeadline.elapsedDeadline(true, 1, 2, 0) == 0, "invalid signed time denied");
+        long marker = java.time.Instant.parse("9999-12-31T23:59:59.999Z").toEpochMilli();
+        check(marker == OfflineLicenseVerifier.PERMANENT_EXPIRY, "signed permanent expiry");
+        long permanent = OfflineLicenseDeadline.elapsedDeadline(true, marker, verified, start);
+        check(permanent == OfflineLicenseDeadline.PERMANENT_DEADLINE, "permanent is not a finite deadline");
+        check(OfflineLicenseDeadline.active(true, permanent, Long.MAX_VALUE), "permanent survives elapsed time");
+        check(!OfflineLicenseDeadline.active(false, permanent, start), "denial overrides permanent");
+        check(OfflineLicenseDeadline.remaining(true, permanent, start) == 0, "no permanent timer");
+        check(OfflineLicenseDeadline.elapsedDeadline(false, marker, verified, start) == 0, "marker cannot authorize");
+        check(OfflineLicenseDeadline.elapsedDeadline(true, marker, -1, start) == 0, "invalid verification time denied");
+        check(OfflineLicenseDeadline.elapsedDeadline(true, marker, verified, -1) == 0, "invalid request time denied");
+        check(!OfflineLicenseDeadline.active(true, Long.MAX_VALUE, Long.MAX_VALUE), "saturation remains finite");
+        for (long finite : new long[] {marker - 1, marker + 1}) {
+            long at = OfflineLicenseDeadline.elapsedDeadline(true, finite, verified, start);
+            check(at == start + (finite - verified) && !OfflineLicenseDeadline.active(true, at, at),
+                    "adjacent expiry still finite");
+        }
         long moved = OfflineLicenseDeadline.effectiveTime(verified - 200, verified, verified, start, start + 50);
         check(moved == verified + 50, "rollback cannot stop elapsed consumption");
         check(OfflineLicenseDeadline.effectiveTime(verified, moved, moved, start + 50, deadline) == expires,

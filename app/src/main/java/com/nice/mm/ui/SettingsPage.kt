@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import com.nice.mm.SettingsModel
+import com.nice.mm.core.license.OfflineLicenseVerifier
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -76,7 +77,9 @@ private fun LicenseStatusCard(activatedAt: Long, expiresAt: Long) {
             }
             val activation = if (activatedAt > 0L) timestamp(activatedAt) else "未记录"
             Text("激活时间：$activation", style = MaterialTheme.typography.bodyMedium)
-            Text("有效期至：${timestamp(expiresAt)}", style = MaterialTheme.typography.bodyMedium)
+            val validity = if (expiresAt == OfflineLicenseVerifier.PERMANENT_EXPIRY) "永久有效"
+                else "有效期至：${timestamp(expiresAt)}"
+            Text(validity, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

@@ -2,9 +2,14 @@ package com.nice.mm.core.license;
 
 /** Converts signed wall-clock expiry into a process-local monotonic deadline. */
 public final class OfflineLicenseDeadline {
+    /** Process-local only. Zero is denied; positive values, including saturation, are finite. */
+    public static final long PERMANENT_DEADLINE = Long.MIN_VALUE;
+
     private OfflineLicenseDeadline() { }
     public static long elapsedDeadline(boolean authorized, long expiresAtMillis, long verifiedAtMillis, long elapsedNowMillis) {
-        if (!authorized || expiresAtMillis <= verifiedAtMillis || verifiedAtMillis < 0 || elapsedNowMillis < 0) return 0L;
+        if (!authorized || verifiedAtMillis < 0 || elapsedNowMillis < 0) return 0L;
+        if (expiresAtMillis == OfflineLicenseVerifier.PERMANENT_EXPIRY) return PERMANENT_DEADLINE;
+        if (expiresAtMillis <= verifiedAtMillis) return 0L;
         long remaining = expiresAtMillis - verifiedAtMillis;
         return remaining > Long.MAX_VALUE - elapsedNowMillis ? Long.MAX_VALUE : elapsedNowMillis + remaining;
     }
@@ -17,9 +22,12 @@ public final class OfflineLicenseDeadline {
         return Math.max(floor, advanced);
     }
     public static boolean active(boolean authorized, long deadlineElapsedMillis, long elapsedNowMillis) {
-        return authorized && deadlineElapsedMillis > 0 && elapsedNowMillis < deadlineElapsedMillis;
+        return authorized && elapsedNowMillis >= 0
+                && (deadlineElapsedMillis == PERMANENT_DEADLINE || elapsedNowMillis < deadlineElapsedMillis);
     }
+    /** Delay for finite timers only. Permanent and inactive grants have no timer. */
     public static long remaining(boolean authorized, long deadlineElapsedMillis, long elapsedNowMillis) {
-        return active(authorized, deadlineElapsedMillis, elapsedNowMillis) ? deadlineElapsedMillis - elapsedNowMillis : 0L;
+        return deadlineElapsedMillis > 0 && active(authorized, deadlineElapsedMillis, elapsedNowMillis)
+                ? deadlineElapsedMillis - elapsedNowMillis : 0L;
     }
 }

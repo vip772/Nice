@@ -61,6 +61,16 @@ public final class DpiChildChecks {
             late.run(); drain(runtime);
             check(registry.authorized() && license.reads == reads && android.os.Handler.onlyExpiry(license.expires),
                     "renewal discards the old expiry and does not read again");
+            // LicenseAuthority sends 1 + expires. Preserve the same observer and latched config.
+            license.expires = com.nice.mm.core.license.OfflineLicenseVerifier.PERMANENT_EXPIRY - 1;
+            app.resolver.notifyConfig(); drain(runtime);
+            reads = license.reads;
+            late.run(); drain(runtime);
+            check(registry.authorized() && license.reads == reads && android.os.Handler.pending() == 0
+                    && app.resolver.observers.size() == 1, "permanent child grant cancels expiry, no re-read");
+            license.expires = android.os.SystemClock.elapsedRealtime() + 300;
+            app.resolver.notifyConfig(); drain(runtime);
+            check(android.os.Handler.onlyExpiry(license.expires), "finite after permanent re-arms exactly once");
             android.os.Handler.advance(300); drain(runtime);
             check(!registry.authorized() && DensityHooks.hooks.isEmpty(), "expiry releases child hooks");
             check(app.resources.impl.config.densityDpi == 320, "previous resource changes remain restart-bound");
@@ -75,7 +85,7 @@ public final class DpiChildChecks {
         }
         close(runtime);
         check(app.resolver.observers.isEmpty() && app.callbacks.isEmpty(), "close removes observers");
-        System.out.println("PASS child grant, expiry and recovery, 20 cycles, stale callback, subsequent native DPI updates and release");
+        System.out.println("PASS child grant, permanent transitions, expiry and recovery, 20 cycles, stale callback, subsequent native DPI updates and release");
     }
     public static void main(String[] args) throws Exception {
         licenseRecovery();

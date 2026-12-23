@@ -330,8 +330,27 @@ public final class ConfigurationStartupChecks {
             license.unavailable = false; c.resume();
             check(features.authorized() && "ENABLED".equals(features.states().get(id)) && c.app.settingsInstalls == 1,
                     "IPC recovers without reinstalling the settings entrance");
+            Runnable stale = Handler.captured();
+            // LicenseAuthority adds one to both wall-clock timestamps.
+            license.expires = com.nice.mm.core.license.OfflineLicenseVerifier.PERMANENT_EXPIRY - 1;
+            c.resolver.observer.onChange(false); c.flush();
+            reads = license.reads;
+            android.os.SystemClock.sleep += 2000;
+            Looper.onMain(stale); c.flush(); c.resume();
+            check(features.authorized() && Handler.pending() == 0 && license.reads == reads,
+                    "permanent replaces timer and ignores stale expiry and resume");
+            license.unavailable = true;
+            c.resolver.observer.onChange(false); c.flush();
+            check(!features.authorized() && Handler.pending() == 0, "IPC failure clears permanent grant");
+            license.unavailable = false; c.resume();
+            check(features.authorized() && Handler.pending() == 0, "permanent recovery has no timer");
+            license.expires = android.os.SystemClock.elapsedRealtime() + 50;
+            c.resolver.observer.onChange(false); c.flush();
+            check(features.authorized() && Handler.onlyExpiry(license.expires), "finite after permanent arms once");
+            c.tick(50);
+            check(!features.authorized() && Handler.pending() == 0, "replacement finite license expires");
         }
-        System.out.println("PASS HostRuntime license denial, activation, renewal, late callback, expiry, deep sleep, IPC recovery");
+        System.out.println("PASS HostRuntime license denial, activation, renewal, late callback, expiry, deep sleep, IPC recovery, permanent transitions");
     }
 
     public static void main(String[] args) throws Exception {

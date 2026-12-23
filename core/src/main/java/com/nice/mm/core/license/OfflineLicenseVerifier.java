@@ -10,6 +10,8 @@ import java.util.regex.Pattern;
 /** Verifies an offline, device-bound Nice license without network access. */
 public final class OfflineLicenseVerifier {
     private static final Pattern DEVICE = Pattern.compile("[0-9a-f]{64}");
+    /** Only this exact signed NICE1 expiry denotes a permanent grant (9999-12-31T23:59:59.999Z). */
+    public static final long PERMANENT_EXPIRY = 253_402_300_799_999L;
     private static final long MAX_FUTURE_ISSUE_SKEW_MS = 5 * 60 * 1000L;
     private static final String PREFIX = "NICE1";
     private static final String PUBLIC_KEY_DER_BASE64 = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE89oepaQqjfDjY3OKq/bIpWyLAF07U0e0H48+bPH2cQT8netgNOg9iEZyZ3iMQXv62Tg9pB/CpcKid7zm33qvRw==";
@@ -39,7 +41,7 @@ public final class OfflineLicenseVerifier {
         if (issuedAt < 0 || expiresAt <= issuedAt) return denied(Failure.MALFORMED);
         if (issuedAt > nowMillis && issuedAt - nowMillis > MAX_FUTURE_ISSUE_SKEW_MS)
             return denied(Failure.NOT_YET_VALID);
-        if (expiresAt <= nowMillis) return denied(Failure.EXPIRED);
+        if (expiresAt != PERMANENT_EXPIRY && expiresAt <= nowMillis) return denied(Failure.EXPIRED);
         try {
             byte[] publicKey = Base64.getDecoder().decode(publicKeyDerBase64);
             var key = KeyFactory.getInstance("EC").generatePublic(new X509EncodedKeySpec(publicKey));

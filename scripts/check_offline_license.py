@@ -45,6 +45,13 @@ assert "licenseAuthorized = false" in expiry and "licenseDeadlineElapsed = 0L" i
 assert expiry.index("licenseAuthorized = false") < expiry.index("refreshLicense()")
 assert "licenseDeadlineElapsed != deadline" in expiry
 assert "licenseExpiryRefresh = if (licenseAuthorized)" not in model
+assert expiry.index("main::removeCallbacks") < expiry.index("if (!licenseAuthorized) return") < (
+    expiry.index("if (deadline == OfflineLicenseDeadline.PERMANENT_DEADLINE) return")
+) < expiry.index("OfflineLicenseDeadline.remaining(") < expiry.index("main.postDelayed(")
+settings = (root / "app/src/main/java/com/nice/mm/ui/SettingsPage.kt").read_text()
+assert "if (model.licenseIsActive) LicenseStatusCard(" in settings
+assert 'if (expiresAt == OfflineLicenseVerifier.PERMANENT_EXPIRY) "永久有效"' in settings
+assert '有效期至：${timestamp(expiresAt)}' in settings
 assert "val licenseRequired = !model.licenseChecked || !model.licenseIsActive" in app
 assert "LicenseRequiredPage(model" in app
 

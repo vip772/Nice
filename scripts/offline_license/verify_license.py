@@ -6,6 +6,7 @@ import pathlib
 import subprocess
 import tempfile
 
+PERMANENT_EXPIRY = 253_402_300_799_999  # 9999-12-31T23:59:59.999Z
 PUBLIC_KEY = """-----BEGIN PUBLIC KEY-----
 MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE89oepaQqjfDjY3OKq/bIpWyLAF07U0e0H48+bPH2cQT8netgNOg9iEZyZ3iMQXv62Tg9pB/CpcKid7zm33qvRw==
 -----END PUBLIC KEY-----
@@ -21,7 +22,7 @@ def verify(code: str, device: str, now: int) -> bool:
         signature = base64.urlsafe_b64decode(fields[4] + "=" * (-len(fields[4]) % 4))
     except (ValueError, TypeError):
         return False
-    if issued < 0 or expires <= issued or expires <= now or issued > now + 300_000:
+    if issued < 0 or expires <= issued or (expires != PERMANENT_EXPIRY and expires <= now) or issued > now + 300_000:
         return False
     payload = f"NICE-OFFLINE-LICENSE-V1\n{device}\n{issued}\n{expires}".encode()
     with tempfile.TemporaryDirectory(prefix="nice-license-check-") as temporary:
