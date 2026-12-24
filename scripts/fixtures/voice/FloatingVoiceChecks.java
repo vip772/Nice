@@ -61,6 +61,9 @@ public final class FloatingVoiceChecks {
                 ForwardPickerChecks.Client client;
                 if (round % 4 < 2) client = preview(s, 10000 + round, source);
                 else {
+                    // A panel opened by a tap can enable floating during this same preview.
+                    s.values.put(FLOAT, false);
+                    configure(s);
                     var row = new View(source);
                     row.setTag(new ps());
                     client = open(row, message(10000 + round, "friend"));

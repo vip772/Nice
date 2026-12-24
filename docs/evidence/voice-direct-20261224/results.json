@@ -1,0 +1,29 @@
+{
+  "base": "37d0ae76935e99623c72e8d7cc6dc81893697f4b",
+  "exit_codes": {
+    "check_payment_page_sdk.py": 0,
+    "check_project.py": 0,
+    "check_host_admission.py": 0,
+    "check_payment_restore_runtime.py": 0,
+    "check_voice_extension.py": 0,
+    "check_voice_8080.py": 0
+  },
+  "sdk_production_inputs": 1159,
+  "sdk_inputs_match_worktree": true,
+  "host_admission": [
+    "V8078_3180: 71 capabilities; 68 ALLOW / 1 BLOCK",
+    "V8080_3220: 71 capabilities; 69 ALLOW / 0 BLOCK",
+    "UNKNOWN: 0 capabilities; 0 ALLOW / 69 BLOCK",
+    "PASS: 69 definitions and bindings, required sets and capability matrix; installer doubles only, not device acceptance"
+  ],
+  "voice_runs": [
+    "PASS 20 preview/tap handoffs, two styles, drag/seek/cancel, paused draw, foreground migration, completion/error/off, stale revision, missing attach and paused handoff",
+    "PASS 20 direct tap cycles, no preview, long press, styles, seek, off, retry, stale callbacks, burst and cleanup",
+    "PASS voice 3180 published manifest; JVM doubles, no host or native codec execution",
+    "PASS 20 preview/tap handoffs, two styles, drag/seek/cancel, paused draw, foreground migration, completion/error/off, stale revision, missing attach and paused handoff",
+    "PASS 20 direct tap cycles, no preview, long press, styles, seek, off, retry, stale callbacks, burst and cleanup",
+    "PASS voice 3220 published manifest; JVM doubles, no host or native codec execution"
+  ],
+  "budget": "PLAN features=69, exclusiveModifying=558, handles=1403, owned=521, tasks=152, cacheEntries=23098, cacheBytes=941761672/941794440, after=254, leases=71, sessionObjects=1708; declarations, not measured RAM",
+  "boundary": "SDK/API102/Compose and JVM doubles; no APK, Android/R8 build, ART, device or performance acceptance."
+}

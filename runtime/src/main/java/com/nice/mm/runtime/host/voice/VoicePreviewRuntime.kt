@@ -3,6 +3,7 @@ package com.nice.mm.runtime.host.voice
 import android.app.Activity
 import android.app.Application
 import android.content.ContextWrapper
+import android.media.MediaPlayer
 import android.os.Bundle
 import android.os.Looper
 import android.os.Message
@@ -87,20 +88,28 @@ class VoicePreviewRuntime private constructor(
     @Volatile private var closed = false
     @Volatile private var uiCleaned = false
     private var dialog: ForwardUi.DialogHandle? = null
-    // The menu owner outlives the tap window. Both entry points hand off to its single control.
+    // Panel handoffs belong to the menu owner. Direct players belong to the tap owner.
+    private val direct = if (feature.id() == T.ID) TapVoiceLoader(feature, main, source, audio,
+        ::directCurrent, ::playDirect, ::retryClosedPlayback) else null
+    private var nativeRetry: View? = null
     private val placement = FloatingVoiceView.Placement()
-    @Volatile private var floatingStyle: String? = null
+    @Volatile private var floatingStyle: String? =
+        if (direct != null && feature.setting(T.FLOATING)) feature.setting(T.STYLE) else null
     @Volatile private var floating: FloatingVoiceHost? = null
     @Volatile private var pendingFloat: Pair<WeakReference<Activity>, Messenger>? = null
     private val lifecycle = object : Application.ActivityLifecycleCallbacks {
         override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit
         override fun onActivityStarted(activity: Activity) = Unit
         override fun onActivityResumed(activity: Activity) { floating?.resume(activity) }
-        override fun onActivityPaused(activity: Activity) { floating?.pause(activity) }
+        override fun onActivityPaused(activity: Activity) {
+            direct?.cancel(activity)
+            floating?.pause(activity)
+        }
         override fun onActivityStopped(activity: Activity) { floating?.stopped() }
         override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit
         override fun onActivityDestroyed(activity: Activity) {
             if (!active()) return
+            direct?.cancel(activity)
             floating?.destroyed(activity)
             if (pendingFloat?.first?.get() === activity) discardOffer()
             if (binding?.activity?.get() === activity) { binding = null; menuItem.clear() }
@@ -124,11 +133,11 @@ class VoicePreviewRuntime private constructor(
             application.registerActivityLifecycleCallbacks(lifecycle)
             AutoCloseable { application.unregisterActivityLifecycleCallbacks(lifecycle) }
         }
-        if (takeover) { installTap(); return }
         val tagMessage = tag.getDeclaredMethod("c").apply {
             check(returnType == source.native && !Modifier.isStatic(modifiers))
             isAccessible = true
         }
+        if (takeover) { installTap(tagMessage); return }
         val create = Class.forName("com.tencent.mm.ui.chatting.viewitems.o0", false, loader).getDeclaredMethod(
             "a", Class.forName(if (modern) "ak5.h4" else "kj5.i4", false, loader),
             View::class.java, ContextMenu.ContextMenuInfo::class.java)
@@ -156,13 +165,14 @@ class VoicePreviewRuntime private constructor(
             result
         }
     }
-    private fun installTap() {
+    private fun installTap(tagMessage: java.lang.reflect.Method) {
         val chat = Class.forName(if (modern) "wk5.d" else "gk5.d", false, loader)
         val owners = if (modern) listOf("gq", "nq") else listOf("bq", "iq")
         val targets = owners.map { name ->
             Class.forName("com.tencent.mm.ui.chatting.viewitems.$name", false, loader)
                 .getDeclaredMethod("T", View::class.java, chat, source.native).also {
                     check(it.returnType == Boolean::class.javaPrimitiveType && !Modifier.isStatic(it.modifiers))
+                    it.isAccessible = true
                 }
         }
         for (target in targets) feature.modify(target) { call ->
@@ -171,16 +181,66 @@ class VoicePreviewRuntime private constructor(
                 val view = call.argument(0) as? View
                 val native = call.argument(2)
                 val activity = view?.takeIf { tag.isInstance(it.tag) }?.let(::activity)
-                activity != null && native != null && source.voice(native) &&
-                    open(Binding(native, WeakReference(activity), source.messageId(native)))
+                when {
+                    activity == null || view === nativeRetry || native == null || !source.voice(native) -> false
+                    floatingStyle == null -> open(Binding(native, WeakReference(activity), source.messageId(native)))
+                    else -> {
+                        val id = source.messageId(native)
+                        val row = WeakReference(view)
+                        val receiver = WeakReference(call.receiver())
+                        val chatContext = WeakReference(call.argument(1))
+                        // The invocation is synchronous. Only retry the original method for the same live row.
+                        loadDirect(activity, native, id) retry@{
+                            val original = receiver.get() ?: return@retry
+                            val context = chatContext.get() ?: return@retry
+                            val button = row.get()?.takeIf { it.isAttachedToWindow } ?: return@retry
+                            try {
+                                val value = button.tag?.takeIf(tag::isInstance) ?: return@retry
+                                val bound = HostReflection.invoke(tagMessage, value) ?: return@retry
+                                if (!source.voice(bound) || source.messageId(bound) != id || !directCurrent()) return@retry
+                                nativeRetry = button
+                                HostReflection.invoke(target, original, button, context, native)
+                            } catch (failure: Exception) { feature.report(failure) }
+                            finally { nativeRetry = null }
+                        }
+                    }
+                }
             } catch (error: Exception) {
                 feature.report(error)
                 false
             }
-            // Both verified native T wrappers return true. Don't run the native play path
-            // after this tap has already launched a Nice window. Failed admission passes through.
+            // Both native T wrappers return true. A rejected tap proceeds synchronously once.
             if (handled) true else call.proceed()
         }
+    }
+
+    private fun directCurrent() = floatingStyle != null && tapOwner.get() === this &&
+        previewOwner.get()?.active() == true && sameAccount()
+
+    private fun loadDirect(activity: Activity, message: Any, id: Long, fallback: () -> Unit): Boolean {
+        val owner = previewOwner.get() ?: return false
+        if (!directCurrent() || busy.get() || operation.get()?.publishing?.get() == true) return false
+        operation.get()?.let {
+            if (!releaseAudio(it)) return false
+            dismiss(it, true)
+        }
+        owner.discardOffer()
+        owner.floating?.close()
+        floating?.close()
+        if (owner.floating != null || floating != null) return false
+        return direct?.load(activity, message, id, fallback) == true
+    }
+
+    private fun playDirect(activity: Activity, player: MediaPlayer, duration: Int): Boolean {
+        val host = FloatingVoiceHost(null, main, previewOwner.get()?.placement ?: placement,
+            ::directCurrent, feature::reportCleanup, { if (floating === it) floating = null }, player)
+        floating = host
+        return host.play(activity, floatingStyle ?: T.ICON, duration)
+    }
+
+    private fun stopDirect() {
+        direct?.cancel()
+        floating?.close()
     }
 
     private fun add(menu: Menu?, row: View?, tagMessage: java.lang.reflect.Method) {
@@ -226,6 +286,10 @@ class VoicePreviewRuntime private constructor(
         return (context as? Activity)?.takeUnless { it.isDestroyed || it.isFinishing }
     }
     private fun open(selected: Binding): Boolean {
+        if (direct != null) {
+            stopDirect()
+            if (!direct.clean()) return false
+        }
         if (!sameAccount() || busy.get() || operation.get()?.publishing?.get() == true) return false
         val activity = selected.activity.get()?.takeUnless { it.isFinishing || it.isDestroyed } ?: return false
         val message = selected.message.takeIf { source.messageId(it) == selected.id && source.voice(it) } ?: return false
@@ -249,6 +313,7 @@ class VoicePreviewRuntime private constructor(
                     live(next)?.let { previewOwner.get()?.offer(it, data) }
                 }
             }, onDismiss = { dismiss(next, false) })
+            tapOwner.get()?.stopDirect()
             previewOwner.get()?.let { it.discardOffer(); it.floating?.close() }
         } catch (error: RuntimeException) {
             dismiss(next, false)
@@ -281,7 +346,8 @@ class VoicePreviewRuntime private constructor(
         val tap = tapOwner
         if (activity == null || !sameAccount() || tap.get()?.active() != true) { discardOffer(); return }
         floating?.close()
-        if (floating != null) { discardOffer(); return }
+        tap.get()?.stopDirect()
+        if (floating != null || tap.get()?.floating != null) { discardOffer(); return }
         main.cancel("float-expiry")
         pendingFloat = null
         val host = FloatingVoiceHost(control, main, placement,
@@ -294,9 +360,10 @@ class VoicePreviewRuntime private constructor(
     private fun setFloatingStyle(style: String?) {
         if (!active() || (floatingStyle == style && pendingFloat == null)) return
         floatingStyle = style
-        if (floating == null && pendingFloat == null) return
+        if (floating == null && pendingFloat == null && (style != null || direct?.clean() != false)) return
         val posted = main.post("float-settings") {
             val latest = floatingStyle
+            if (latest == null) direct?.cancel()
             floating?.restyle(latest)
             if (latest == null) discardOffer() else acceptOffer()
         }
@@ -590,7 +657,7 @@ class VoicePreviewRuntime private constructor(
         finally {
             try {
                 // Account invalidation may close on the UI thread; the control worker retries disk cleanup.
-                if (!busy.get() && Looper.myLooper() != Looper.getMainLooper()) {
+                if (!busy.get() && direct?.running() != true && Looper.myLooper() != Looper.getMainLooper()) {
                     try { if (!audio.clean()) audio.cleanup() }
                     finally {
                         try { if (!exports.clean()) exports.close() }
@@ -598,9 +665,9 @@ class VoicePreviewRuntime private constructor(
                     }
                 }
             } finally {
-                if (!uiCleaned || floating != null || operation.get()?.audio?.get() != null) main.cleanup {
+                if (!uiCleaned || floating != null || direct?.clean() == false || operation.get()?.audio?.get() != null) main.cleanup {
                     try {
-                        try { discardOffer(); floating?.close() }
+                        try { discardOffer(); stopDirect() }
                         finally { ui.close() }
                     }
                     finally {
@@ -622,11 +689,11 @@ class VoicePreviewRuntime private constructor(
         // Do not turn an installation refusal into a loop of retries.
         val token = cleanupToken ?: return
         // Either the worker or the main cleanup finishes last. Notify after slot accounting.
-        if (closed && uiCleaned && !busy.get() && main.idle() &&
+        if (closed && uiCleaned && !busy.get() && direct?.running() != true && main.idle() &&
             operation.get()?.let { !it.publishing.get() && !it.disposing.get() } != false &&
             cleanupRetry.compareAndSet(false, true)) HostRecoverySignals.uiCleanupCompleted(token)
     }
-    override fun cleanupComplete() = uiCleaned && floating == null && pendingFloat == null && main.idle() && !busy.get() && audio.clean() && exports.clean() && forwarding == null &&
+    override fun cleanupComplete() = uiCleaned && direct?.clean() != false && floating == null && pendingFloat == null && main.idle() && !busy.get() && audio.clean() && exports.clean() && forwarding == null &&
         operation.get()?.let { !it.disposing.get() && it.audio.get() == null } != false
     companion object {
         @Volatile private var previewOwner = WeakReference<VoicePreviewRuntime>(null)
@@ -636,6 +703,7 @@ class VoicePreviewRuntime private constructor(
             val owner = previewOwner.get()?.takeIf { it.active() } ?: return
             val style = if (T.floatingIn(values) && tapOwner.get()?.active() == true)
                 values[T.STYLE.id()] as? String else null
+            tapOwner.get()?.setFloatingStyle(style)
             owner.setFloatingStyle(style)
         }
 
