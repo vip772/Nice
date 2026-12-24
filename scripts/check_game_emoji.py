@@ -71,7 +71,9 @@ def run(work):
     paths.extend(root / 'runtime/src/test/java/com/nice/mm/runtime' / name for name in (
         'PaymentInstallationBudgetChecks.java', 'TransferInstallationBudgetChecks.java'))
     paths.extend((root / 'scripts/fixtures/balance').glob('*.java'))
-    paths.extend((root / 'scripts/fixtures/message').glob('*.java'))
+    # The 3220-only binding driver runs with its own ABI in check_message_details_8080.py.
+    paths.extend(path for path in (root / 'scripts/fixtures/message').glob('*.java')
+                 if path.name != 'ChatBinding8080Checks.java')
     paths.extend((root / 'scripts/fixtures/forward').glob('*.java'))
     # SnsFakeSharedChecks now lives in this suite directory and references the
     # retained exact-signature native getter fixture; top-level glob omits it.

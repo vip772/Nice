@@ -152,7 +152,10 @@ public final class SpecifiedMentionInstallationChecks {
             })).longValue();
         }
         void send(pm work) {
-            invoke(RUN, work, new Object[0], a -> { nativeRuns++; store(row(work.m, work.n, 1, "")); return null; });
+            dispatch(work, () -> store(row(work.m, work.n, 1, "")));
+        }
+        void dispatch(pm work, Runnable nativeSend) {
+            invoke(RUN, work, new Object[0], a -> { nativeRuns++; nativeSend.run(); return null; });
         }
         void quote(String room, String text, boolean visible) {
             var footer = new ChatFooter(app); footer.e4 = () -> room;
@@ -269,6 +272,61 @@ public final class SpecifiedMentionInstallationChecks {
         }
     }
 
+    static void hiddenAndSpecified() throws Exception {
+        try (var s = new Case()) {
+            s.values.put(MentionExtensionSettings.ALL.id(), true);
+            s.mode(true, true, 3);
+            var manual = Map.of("atuserlist", TWO + "," + ONE + "," + TWO);
+            String text = "手写 @wxid_left 保留，@乙\u2005正文 <&> @甲\u2005";
+            s.send(s.make(ROOM, ROOM, text, 1, manual, false));
+            var app = s.last();
+            check(app.field_type == APP && k0.xmlSent == 1 && s.nativeRuns == 0 && s.stored.size() == 1,
+                    "combined send claims the worker once");
+            var xml = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(new InputSource(new StringReader(app.field_content)));
+            for (String field : List.of("title", "des", "content"))
+                check(xml.getElementsByTagName(field).item(0).getTextContent().equals("手写 @wxid_left 保留，正文 <&> "),
+                        "only manual tokens removed in " + field);
+            users(app.G, TWO, ONE, LEFT);
+            users(serialized(app), TWO, ONE, LEFT);
+            s.send(s.make(ROOM, ROOM, "@甲\u2005", 1, Map.of("atuserlist", ONE), false));
+            check(s.last().field_content.contains("<title>\u200B</title>"), "manual-only body keeps a placeholder");
+            users(s.last().G, ONE, LEFT);
+            s.send(s.make("原样 @wxid_one 别名 a@example.com"));
+            check(s.last().field_content.contains("<title>原样 @wxid_one 别名 a@example.com</title>"),
+                    "saved recipients never authorize text removal");
+            users(s.last().G, ONE, LEFT);
+            s.quote(ROOM, "@甲\u2005引用", true);
+            check(s.last().field_content.equals("@甲\u2005引用") && s.nativeReplies == 1, "native reply body retained");
+            users(serialized(s.last()), "wxid_manual", ONE, LEFT);
+            s.send(s.make("#aa 全体"));
+            check(s.nativeRuns == 1 && s.last().field_content.contains("<title>全体</title>"), "command keeps its own route");
+            users(s.last().G, ONE, TWO);
+
+            var one = Map.of("atuserlist", TWO);
+            var work = s.make(OTHER, OTHER, "@乙\u2005无名单", 1, one, false);
+            var plain = row(OTHER, work.n, 1, MentionPolicy.merge(SOURCE, List.of(TWO)));
+            s.dispatch(work, () -> s.store(plain));
+            check(s.nativeRuns == 2 && s.stored.size() == 6 && k0.xmlSent == 5 && s.last() != plain &&
+                    s.last().field_content.contains("<title>无名单</title>") && s.last().field_content.contains("<type>57</type>"),
+                    "room without targets falls through to one hidden insert");
+            users(serialized(s.last()), TWO);
+            check(s.last().G.contains("<foo>preserved</foo>") && s.errors.isEmpty(), "source metadata preserved " + s.errors);
+            var original = k0.textSender;
+            k0.textSender = (message, room, source) -> {
+                original.send(message, room, source);
+                throw new IllegalStateException("fixture after nested row");
+            };
+            long id = s.store(plain);
+            check(s.stored.size() == 7 && s.last() != plain && id == s.last().field_msgId && s.errors.size() == 1,
+                    "post-insert failure never replays the visible row");
+            s.send(s.make(ROOM, ROOM, text, 1, manual, false));
+            check(s.stored.size() == 8 && s.nativeRuns == 2 && s.errors.size() == 2, "combined send never replayed");
+            users(serialized(s.last()), TWO, ONE, LEFT);
+            s.mode(true, false, 3);
+            s.store(plain);
+            check(s.last() == plain && !nativeHooks.containsKey(RUN), "hidden off restores native manual text");
+        }
+    }
     static void queueCapacity() throws Exception {
         try (var s = new Case()) {
             s.mode(true,true,3);
@@ -402,6 +460,9 @@ public final class SpecifiedMentionInstallationChecks {
             try { s.mode(true,true,3); } finally { failTarget=null; }
             for (var target : List.of(INIT,RUN,REPLY,CREATE,CLICK)) check(!nativeHooks.containsKey(target), "Partial specified install released " + target);
             check(s.errors.size()==1 && nativeHooks.containsKey(INSERT), "Specified failure scoped to that mode");
+            s.store(row(ROOM, "@甲\u2005保留", 1, MentionPolicy.merge(SOURCE, List.of(ONE))));
+            check(s.last().field_content.contains("<title>保留</title>"), "manual hide survives failed specified install");
+            users(s.last().G, ONE);
             s.mode(false,true,3); s.mode(true,true,3);
             failUnhookTarget=RUN;
             try {
@@ -414,7 +475,7 @@ public final class SpecifiedMentionInstallationChecks {
         }
     }
     public static void main(String[] args) throws Exception {
-        sending(); queueCapacity(); picker(); menuOwnership(); pickerAccount(); coexistence(); rollback();
+        sending(); hiddenAndSpecified(); queueCapacity(); picker(); menuOwnership(); pickerAccount(); coexistence(); rollback();
         var plan = new FeatureResourcePlan(FeatureDefinitions.all());
         System.out.println("PASS specified installer, AppMsg/reply, picker, 16-slot admission, old generation, 40 real shared-menu cycles, rollback and failed-cleanup retry");
         System.out.printf("BUDGET features=%d modify=%d handles=%d owned=%d leases=%d cache=%d/%d%n", plan.features(),

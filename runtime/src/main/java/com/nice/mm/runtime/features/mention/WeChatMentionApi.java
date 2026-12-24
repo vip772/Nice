@@ -8,6 +8,8 @@ import com.nice.mm.core.host.HostReflection;
 import com.nice.mm.core.feature.MentionPolicy;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 
 /** Exact per-build storage and application message descriptors. Database access is worker-only. */
@@ -170,6 +172,19 @@ final class WeChatMentionApi implements MentionNotices.Gateway {
     Object storageIdentity() throws Exception {
         Object storage = HostReflection.invoke(coreStorage, null);
         return storage == null ? null : database.get(storage);
+    }
+    /** Only the host's manual recipients have corresponding tokens in the body. */
+    String hiddenBody(String content, Collection<String> manual) {
+        if (manual.isEmpty() || content.indexOf('@') < 0) return null;
+        List<String> names = new ArrayList<>();
+        if (Looper.myLooper() != Looper.getMainLooper() && manual.size() <= 16) {
+            for (String id : manual) {
+                if (id.equals("notify@all")) continue;
+                try { names.add(displayName(id)); }
+                catch (Exception failure) { context.report(failure); }
+            }
+        }
+        return MentionPolicy.hidden(content, manual.size(), names);
     }
     long sendHidden(String talker, String body, String source) throws Exception {
         if (!context.isActive()) return -1;

@@ -122,9 +122,10 @@ public final class MentionPolicy {
             int bareEnd = i + 1;
             while (bareEnd < content.length() && content.charAt(bareEnd) == '\u200B') bareEnd++;
             if (bareEnd == i + 1 || !nameBoundary(content, bareEnd)) bareEnd = -1;
-            // A bare zero-width nickname must not consume text up to a later @'s native separator.
-            int nextAt = bareEnd >= 0 && separator > bareEnd ? content.indexOf('@', bareEnd) : -1;
-            if (separator > i + 1 && (nextAt < 0 || nextAt > separator) &&
+            // A typed @word (or a bare zero-width name) must not consume a later native mention.
+            int nextAt = separator > i + 1 ? content.indexOf('@', i + 1) : -1;
+            boolean separateAt = nextAt >= 0 && nextAt < separator && (bareEnd >= 0 || nameBoundary(content, nextAt - 1));
+            if (separator > i + 1 && !separateAt &&
                     !emailAt(content, i, content.substring(i + 1, separator))) {
                 i = separator + 1; removed++; continue;
             }
@@ -136,7 +137,7 @@ public final class MentionPolicy {
             }
             if (found != null) {
                 i += found.length() + 1;
-                if (i < content.length() && content.charAt(i) == ' ') i++;
+                if (i < content.length() && (content.charAt(i) == ' ' || content.charAt(i) == '\u2005')) i++;
                 removed++;
             } else if (bareEnd >= 0) {
                 // Preserve this text unless the original recipient count needs exactly these candidates.

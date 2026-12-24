@@ -37,7 +37,7 @@ import java.util.Arrays;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.stream.IntStream;
 
-/** Specified mentions under the existing mention-extension owner, for host 3180 only. */
+/** Specified mentions under the existing mention-extension owner. */
 final class SpecifiedMentionRuntime implements AutoCloseable {
     private static final int MENU_ID = 0x4e4d4154;
     private static final int TEXT_APP_ROW = 16777265, QUOTE_ROW = 822083633;
@@ -161,6 +161,7 @@ final class SpecifiedMentionRuntime implements AutoCloseable {
     }
 
     boolean isReady() { return ready && context.isActive(); }
+    boolean inScope() { return sending.get() != null; }
 
     private void addMenu(FeatureInvocation call, Method message, Method add) {
         Selection previous = menuSelection;
@@ -330,10 +331,13 @@ final class SpecifiedMentionRuntime implements AutoCloseable {
         List<String> saved = users(owner, talker);
         if (saved.isEmpty()) return null;
         var combined = new LinkedHashSet<>(MessageSnapshot.manualUsers(source.get(worker)));
+        combined.remove(owner.id());
+        // Match only manual names before adding the saved recipients, which have no visible tokens.
+        String hidden = api.hiddenBody(text, combined);
         combined.addAll(saved);
         var recipients = List.copyOf(combined);
         String xmlSource = MentionPolicy.merge(null, recipients);
-        Object parsed = api.parseXmlAppMsg(MentionPolicy.specifiedTextXml(text, xmlSource));
+        Object parsed = api.parseXmlAppMsg(MentionPolicy.specifiedTextXml(hidden != null ? hidden : text, xmlSource));
         if (parsed == null || !sameAccount(owner)) return null;
         return new Prepared(new Send(owner, talker, TEXT_APP_ROW, recipients, expiry()), parsed, xmlSource);
     }

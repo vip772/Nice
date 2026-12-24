@@ -47,6 +47,10 @@ public final class MentionChecks {
         checkHidden("not all recipients matched", null, at + " " + body, two, List.of());
         checkHidden("still accept native visible nickname with U+200B", body, at + "可见名\u2005" + body,
                 one, List.of());
+        checkHidden("typed @ before selection", "先写 @名单成员 这段要留，再选 正文",
+                "先写 @名单成员 这段要留，再选 @乙\u2005正文", one, List.of("乙"));
+        checkHidden("embedded at in native nickname", body, "@甲@家\u2005" + body, one, List.of());
+        checkHidden("known nickname with spaced at", body, "@甲 @家\u2005" + body, one, List.of("甲 @家"));
         checkHidden("still accept repeated native mention", body, "@甲\u2005@甲\u2005" + body, one, List.of());
     }
 

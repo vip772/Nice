@@ -13,7 +13,6 @@ import com.nice.mm.core.lifecycle.BudgetCache;
 import com.nice.mm.runtime.platform.FeatureUi;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -126,7 +125,7 @@ public final class MentionExtensionFeature {
             }
             return call.proceed();
         });
-        if (api.modern && hidden && specified == null) {
+        if (api.modern && hidden) {
             try { installTextTask(); }
             catch (Exception | LinkageError failure) { context.report(failure); }
         }
@@ -185,7 +184,9 @@ public final class MentionExtensionFeature {
     }
     private Long replace(String talker, String content, String originalSource, List<String> taskUsers) {
         String body = all ? MentionPolicy.body(content, command) : null;
-        if (body == null && (!hidden || specified != null || content.indexOf('@') < 0)) return null;
+        if (body == null && (!hidden || content.indexOf('@') < 0)) return null;
+        // A claimed worker never runs the native task. Do not intercept a nested send or a quote.
+        if (specified != null && specified.inScope()) return null;
         if (body != null && taskUsers != null) return null; // The all-members command stays on its existing route.
         boolean mainThread = Looper.myLooper() == Looper.getMainLooper();
         Replacement scope = null;
@@ -204,14 +205,7 @@ public final class MentionExtensionFeature {
                 List<String> mentioned = taskUsers != null ? taskUsers : MentionPolicy.users(originalSource);
                 users = mentioned.stream().filter(id -> !id.equals(api.self())).distinct()
                         .collect(java.util.stream.Collectors.toList());
-                List<String> names = new ArrayList<>();
-                if (!mainThread && users.size() <= 16) for (String id : users) {
-                    if (!id.equals("notify@all")) {
-                        try { names.add(api.displayName(id)); }
-                        catch (Exception failure) { context.report(failure); }
-                    }
-                }
-                body = MentionPolicy.hidden(content, users.size(), names);
+                body = api.hiddenBody(content, users);
             }
             if (body == null || users.isEmpty() || api.self().isBlank() || !context.isActive()) return null;
             String source = MentionPolicy.merge(originalSource, users);
@@ -226,8 +220,8 @@ public final class MentionExtensionFeature {
             context.report(failure);
             failureNotice = "艾特扩展处理失败，已保留原消息";
         }
-        // k0.O still has work after Zb succeeds. Replaying the task would insert a second, visible text.
-        if (taskUsers != null && scope != null && scope.insertedId > 0) {
+        // After a confirmed nested insert neither the original row nor the text task may be replayed.
+        if (scope != null && scope.insertedId > 0) {
             ui.notice("隐藏艾特已入库，发送结果未确认，请检查会话");
             return scope.insertedId;
         }
