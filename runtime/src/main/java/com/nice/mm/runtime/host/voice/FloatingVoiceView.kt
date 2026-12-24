@@ -64,10 +64,11 @@ internal class FloatingVoiceView(
     private enum class Touch { NONE, DRAG, SEEK, PLAY, CLOSE, CANCELLED }
     private var touch = Touch.NONE
     private var retired = false
-    private var dog: FloatingVoiceDog? = null
-    private var dogFramePosted = false
-    private val dogFrame = Runnable {
-        dogFramePosted = false
+    private var ballet: FloatingVoiceBallet? = null
+    private var balletStart = 0L
+    private var balletFramePosted = false
+    private val balletFrame = Runnable {
+        balletFramePosted = false
         invalidate()
     }
     private var preview = 0f
@@ -82,10 +83,10 @@ internal class FloatingVoiceView(
     private val trackEnd = 160f
     private val trackY = 18.72f
     private var capsule = false
-    private val artWidth get() = if (dog != null) FloatingVoiceDog.WIDTH else if (capsule) 198 else 52
-    private val artHeight get() = if (dog != null) FloatingVoiceDog.HEIGHT else 52
-    private val closeX get() = if (dog != null) FloatingVoiceDog.CLOSE_X else if (capsule) 179f else 42f
-    private val closeY get() = if (dog != null) FloatingVoiceDog.CLOSE_Y else if (capsule) 26f else 10f
+    private val artWidth get() = if (ballet != null) FloatingVoiceBallet.WIDTH else if (capsule) 198 else 52
+    private val artHeight get() = if (ballet != null) FloatingVoiceBallet.HEIGHT else 52
+    private val closeX get() = if (ballet != null) FloatingVoiceBallet.CLOSE_X else if (capsule) 179f else 42f
+    private val closeY get() = if (ballet != null) FloatingVoiceBallet.CLOSE_Y else if (capsule) 26f else 10f
 
     init {
         isClickable = true
@@ -98,19 +99,21 @@ internal class FloatingVoiceView(
         shape.set(2f, 2f, 50f, 50f)
     }
 
-    fun display(style: String, millis: Int, length: Int, rate: Float, sample: Long) {
+    fun display(style: String, millis: Int, length: Int, rate: Float, sample: Long, art: FloatingVoiceBallet?) {
         val wide = style == T.CAPSULE
-        val puppy = style == T.DOG
-        if (wide != capsule || puppy != (dog != null)) {
+        if (art != null && rate > 0f && (speed <= 0f || art !== ballet)) {
+            balletStart = SystemClock.uptimeMillis()
+        }
+        if (wide != capsule || art !== ballet) {
             touch = Touch.CANCELLED
             capsule = wide
-            dog = if (puppy) FloatingVoiceDog() else null
+            ballet = art
             shape.set(2f, 2f, artWidth - 2f, 50f)
             outline.shader = if (wide) SweepGradient(99f, 26f,
                 intArrayOf(accent, 0xff18cbb5.toInt(), 0xff5993ff.toInt(), 0xffe650ae.toInt(), accent), null) else null
             requestLayout()
         }
-        if (!puppy || rate <= 0f) stopDogFrame()
+        if (art == null || rate <= 0f) stopBalletFrame()
         position = millis.coerceIn(0, length)
         if (duration != length) lastSecond = -1
         duration = length
@@ -137,7 +140,7 @@ internal class FloatingVoiceView(
 
     override fun onDetachedFromWindow() {
         touch = Touch.CANCELLED
-        stopDogFrame()
+        stopBalletFrame()
         viewTreeObserver.removeOnGlobalLayoutListener(this)
         super.onDetachedFromWindow()
     }
@@ -168,10 +171,10 @@ internal class FloatingVoiceView(
         return "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
     }
 
-    private fun stopDogFrame() {
-        if (dogFramePosted) {
-            removeCallbacks(dogFrame)
-            dogFramePosted = false
+    private fun stopBalletFrame() {
+        if (balletFramePosted) {
+            removeCallbacks(balletFrame)
+            balletFramePosted = false
         }
     }
 
@@ -179,17 +182,19 @@ internal class FloatingVoiceView(
     fun retire() {
         retired = true
         touch = Touch.CANCELLED
-        stopDogFrame()
+        ballet = null
+        stopBalletFrame()
     }
 
     override fun onDraw(canvas: Canvas) {
         if (retired) return
         val playing = speed > 0f
-        val puppy = dog
+        val art = ballet
+        val elapsed = if (playing && art != null) (SystemClock.uptimeMillis() - balletStart).coerceAtLeast(0L) else 0L
         canvas.save()
         canvas.scale(width.toFloat() / artWidth, height.toFloat() / artHeight)
-        if (puppy != null) {
-            puppy.draw(canvas, playing, SystemClock.uptimeMillis(), accent, onAccent)
+        if (art != null) {
+            art.draw(canvas, playing, elapsed, accent, onAccent)
         } else {
             drawStandard(canvas, playing)
             canvas.drawVoiceClose(paint, closeX, closeY)
@@ -197,9 +202,9 @@ internal class FloatingVoiceView(
         canvas.restore()
         if (!playing || !isAttachedToWindow || !isShown || windowVisibility != VISIBLE) return
         if (capsule) postInvalidateOnAnimation()
-        else if (puppy != null && !dogFramePosted) {
-            dogFramePosted = true
-            postOnAnimationDelayed(dogFrame, 30L)
+        else if (art != null && !balletFramePosted) {
+            balletFramePosted = true
+            postOnAnimationDelayed(balletFrame, FloatingVoiceBallet.FRAME_MS - elapsed % FloatingVoiceBallet.FRAME_MS)
         }
     }
 
@@ -267,12 +272,13 @@ internal class FloatingVoiceView(
     private fun target(px: Float, py: Float): Touch {
         val dx = px - closeX
         val dy = py - closeY
-        val radius = if (dog != null) 19f else if (capsule) 17f else 14f
+        val radius = if (ballet != null) 19f else if (capsule) 17f else 14f
         if (dx * dx + dy * dy <= radius * radius) return Touch.CLOSE
-        if (dog != null) {
-            val x = px - FloatingVoiceDog.PLAY_X
-            val y = py - FloatingVoiceDog.PLAY_Y
-            return if (x * x + y * y <= 22f * 22f) Touch.PLAY else Touch.NONE
+        if (ballet != null) {
+            val x = px - FloatingVoiceBallet.PLAY_X
+            val y = py - FloatingVoiceBallet.PLAY_Y
+            val onFigure = px in 23f..82f && py in 21f..117f
+            return if (onFigure || x * x + y * y <= 22f * 22f) Touch.PLAY else Touch.NONE
         }
         if (!capsule || px < 52f) return Touch.PLAY
         if (duration > 0 && px in trackStart..trackEnd && kotlin.math.abs(py - trackY) <= 10f) return Touch.SEEK

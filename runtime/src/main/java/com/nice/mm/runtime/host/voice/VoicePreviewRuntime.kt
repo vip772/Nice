@@ -41,6 +41,7 @@ import java.util.concurrent.Future
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
+import java.util.zip.ZipFile
 import me.yun.silk.SilkCodec
 
 
@@ -75,6 +76,8 @@ class VoicePreviewRuntime private constructor(
     private val ui = ForwardUi(feature, application)
     private val main = VoiceMainQueue(feature, ::active, ::retryClosedPlayback)
     private val busy = AtomicBoolean()
+    private val loadingArt = AtomicBoolean()
+    private val artTask = AtomicBoolean()
     @Volatile private var cleanupToken: WeakReference<HostRecoverySignals>? = null
     private val cleanupRetry = AtomicBoolean()
     private var menuItem = WeakReference<MenuItem>(null)
@@ -286,9 +289,55 @@ class VoicePreviewRuntime private constructor(
         pendingFloat = null
         val host = FloatingVoiceHost(control, main, placement,
             { floatingStyle != null && sameAccount() && tap.get()?.active() == true }, feature::report,
-            { ended -> if (floating === ended) floating = null })
+            ::requestArt, { ended -> if (floating === ended) floating = null })
         floating = host
         host.start(activity, style)
+    }
+
+    // Only the prepared menu owner loads the character. The work contains no Activity, player or
+    // session callbacks: rapid style/window changes can share the same pending, immutable poses.
+    private fun requestArt() {
+        if (!loadingArt.compareAndSet(false, true)) return
+        artTask.set(true)
+        var result: FloatingVoiceBallet? = null
+        try {
+            feature.submit({
+                try {
+                    if (active() && floatingStyle == T.BALLET) result = readArt()
+                } catch (error: Exception) {
+                    if (active()) feature.report(error)
+                }
+            }, {
+                var posted = false
+                try {
+                    val art = result
+                    if (art != null && active()) posted = main.post("float-art") {
+                        loadingArt.set(false)
+                        if (floatingStyle == T.BALLET) floating?.artReady(art)
+                    }
+                } finally {
+                    if (!posted) loadingArt.set(false)
+                    artTask.set(false)
+                    retryClosedPlayback()
+                }
+            })
+        } catch (error: RuntimeException) {
+            artTask.set(false)
+            loadingArt.set(false)
+            if (active()) feature.report(error)
+        }
+    }
+
+    private fun readArt(): FloatingVoiceBallet {
+        val path = "assets/${FloatingVoiceBallet.ASSET}"
+        // A host Context's assets belong to WeChat. Some module loaders expose only DEX.
+        FloatingVoiceBallet::class.java.getResourceAsStream("/$path")?.use {
+            return FloatingVoiceBallet.read(it, false)
+        }
+        return ZipFile(feature.moduleApkPath()).use { apk ->
+            val entry = checkNotNull(apk.getEntry(path))
+            apk.getInputStream(entry).use { FloatingVoiceBallet.read(it, false) }
+        }
     }
 
     private fun setFloatingStyle(style: String?) {
@@ -622,11 +671,11 @@ class VoicePreviewRuntime private constructor(
         // Do not turn an installation refusal into a loop of retries.
         val token = cleanupToken ?: return
         // Either the worker or the main cleanup finishes last. Notify after slot accounting.
-        if (closed && uiCleaned && !busy.get() && main.idle() &&
+        if (closed && uiCleaned && !busy.get() && !artTask.get() && main.idle() &&
             operation.get()?.let { !it.publishing.get() && !it.disposing.get() } != false &&
             cleanupRetry.compareAndSet(false, true)) HostRecoverySignals.uiCleanupCompleted(token)
     }
-    override fun cleanupComplete() = uiCleaned && floating == null && pendingFloat == null && main.idle() && !busy.get() && audio.clean() && exports.clean() && forwarding == null &&
+    override fun cleanupComplete() = uiCleaned && floating == null && pendingFloat == null && main.idle() && !busy.get() && !artTask.get() && audio.clean() && exports.clean() && forwarding == null &&
         operation.get()?.let { !it.disposing.get() && it.audio.get() == null } != false
     companion object {
         @Volatile private var previewOwner = WeakReference<VoicePreviewRuntime>(null)

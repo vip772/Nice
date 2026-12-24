@@ -163,7 +163,7 @@ def run_profile(out, deps, modern):
     panel_views(sources, modern)
     xml = next(Path('/root/.gradle/caches/modules-2/files-2.1/net.sf.kxml/kxml2/2.3.0').glob('*/*.jar'))
     json_jar = Path(os.environ.get('NICE_TEST_JSON_JAR', '/tmp/join-json-20240303.jar'))
-    cp = os.pathsep.join(map(str, [out, xml, json_jar, *deps]))
+    cp = os.pathsep.join(map(str, [out, ROOT / 'app/src/main', xml, json_jar, *deps]))
     paths = [ROOT / 'runtime/src/test/java' / PACKAGE / name for name in
              ('PaymentInstallationBudgetChecks.java', 'TransferInstallationBudgetChecks.java')]
     for name, text in sources.items():

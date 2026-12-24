@@ -38,7 +38,8 @@ public final class FeatureDefinitions {
             VoicePreviewSettings.ID, VoicePreviewSettings.TITLE, "聊天功能 语音扩展 语音消息预览 长按消息 预览语音 播放 时长",
             VoicePreviewSettings.ROUTE, VoicePreviewSettings.ENABLED, VoicePreviewSettings.ALL_SETTINGS,
             Set.of("com.tencent.mm"), com.nice.mm.core.host.versions.HostVersions.LEGACY_VERSIONS, 9,
-            new FeatureBudget(2, 7, 5, 0, 1, 1, VoicePreviewSettings.STATE_BYTES, 1, 0, 0)), new FeatureDefinition(FeatureCategory.CHAT,
+            // Audio work must not be blocked by an in-flight floating character load.
+            new FeatureBudget(2, 7, 5, 0, 2, 1, VoicePreviewSettings.STATE_BYTES, 1, 0, 0)), new FeatureDefinition(FeatureCategory.CHAT,
             VoicePlaybackTakeoverSettings.ID, VoicePlaybackTakeoverSettings.TITLE, "聊天功能 语音扩展 语音消息播放器 轻点 实际时长",
             VoicePlaybackTakeoverSettings.ROUTE, VoicePlaybackTakeoverSettings.ENABLED, VoicePlaybackTakeoverSettings.ALL_SETTINGS,
             // Playback retains six baseline slots; forwarding adds directory, callback and disk owners.

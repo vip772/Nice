@@ -47,7 +47,7 @@ public final class VoiceProfileChecks {
                 enabled(s, id);
                 boolean transfer = IDS.contains(id);
                 if (transfer) multi++; else players++;
-                check(charged(s, "cacheBytes", id) == (transfer ? 24L : 48L) * 1024 * 1024, "Independent state " + id);
+                check(charged(s, "cacheBytes", id) == (transfer ? 24L : PREVIEW.equals(id) ? 51L : 48L) * 1024 * 1024, "Independent state " + id);
                 check(charged(s, "capabilityLeases", id) == (transfer ? 1 : 0), "Idle directory " + id);
             }
         }

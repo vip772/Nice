@@ -59,7 +59,7 @@ def extend(fixtures):
     key = 'android/graphics/Paint.java'
     fixtures[key] = fixtures[key].replace('void setShader(Shader s){}',
         'Shader shader;public Shader setShader(Shader s){return shader=s;}').replace('getShader(){return null;}', 'getShader(){return shader;}')
-    add('graphics/Paint', '''public enum Align {CENTER} public int alpha;
+    add('graphics/Paint', '''public static final int FILTER_BITMAP_FLAG=2; public enum Align {CENTER} public int alpha;
         public void setAlpha(int a){alpha=a;} public void setTextAlign(Align a){} public void setTextSize(float s){}''')
     add('graphics/Shader', 'public void setLocalMatrix(Matrix m){}')
     add('graphics/Rect', '''public void offset(int x,int y){left+=x;right+=x;top+=y;bottom+=y;}
@@ -82,3 +82,21 @@ def extend(fixtures):
             public void drawText(String s,float x,float y,Paint p){clock=s;}''',
     }.items():
         fixtures['android/graphics/' + name.split()[0] + '.java'] = 'package android.graphics;public class ' + name + '{' + body + '}'
+
+    fixtures['android/graphics/Bitmap.java'] = 'package android.graphics; public final class Bitmap {}'
+    add('graphics/BitmapFactory', """public static int decoded;
+        public static volatile java.util.concurrent.CountDownLatch entered, release;
+        public static Bitmap decodeByteArray(byte[] b, int offset, int len){
+            if(android.os.Looper.myLooper()==android.os.Looper.getMainLooper())throw new AssertionError("UI decode");
+            try {
+                if(entered!=null){entered.countDown();if(!release.await(5,java.util.concurrent.TimeUnit.SECONDS))throw new AssertionError("Decode gate");}
+                if(javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(b,offset,len))==null)return null;
+                decoded++;return new Bitmap();
+            }catch(Exception e){throw new IllegalStateException(e);}
+        }""")
+    add('graphics/Canvas', """public final java.util.List<float[]> meshes=new java.util.ArrayList<>();
+        public void drawBitmapMesh(Bitmap b,int w,int h,float[] xy,int start,int[] colors,int offset,Paint p){
+            if(b==null||xy.length!=2*(w+1)*(h+1)||start!=0||offset!=0)throw new AssertionError("Bad mesh");
+            for(int i=0;i<xy.length;i++)if(!(xy[i]>=0 && xy[i]<=(i%2==0?104:130)))throw new AssertionError("Clipped mesh");
+            meshes.add(xy);
+        }""")

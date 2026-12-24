@@ -58,28 +58,35 @@ public final class VoiceExtensionSettingChecks {
         var floating = VoicePlaybackTakeoverSettings.FLOATING;
         var style = VoicePlaybackTakeoverSettings.STYLE;
         check(!floating.defaultValue() && style.defaultValue().equals("icon") && !style.accepts("other"), "Style domain");
-        var dog = VoicePlaybackTakeoverSettings.DOG_STYLE;
-        check(!dog.defaultValue() && dog.backupPolicy() == BackupPolicy.INCLUDE && !style.accepts("dog"),
+        var character = VoicePlaybackTakeoverSettings.CHARACTER_STYLE;
+        check(!character.defaultValue() && character.backupPolicy() == BackupPolicy.INCLUDE && !style.accepts("ballet"),
                 "New selection keeps the old enum readable");
-        var beforeDog = new ConfigSchema(schema.keys().stream().filter(k -> k != dog).toList());
+        check(character.id().equals("voice_playback_takeover.floating_dog") &&
+                VoicePlaybackTakeoverSettings.styleIn(Map.of(character.id(), true)).equals("ballet"),
+                "The previous third card upgrades in place");
+        try {
+            VoicePlaybackTakeoverSettings.styleUpdate("dog");
+            throw new AssertionError("Removed card is no longer selectable");
+        } catch (IllegalArgumentException expected) { /* no fourth style */ }
+        var beforeCharacter = new ConfigSchema(schema.keys().stream().filter(k -> k != character).toList());
         for (boolean backup : new boolean[]{false, true}) for (String fallback : List.of("icon", "capsule")) {
-            var legacy = new HashMap<String,Object>(beforeDog.defaults());
+            var legacy = new HashMap<String,Object>(beforeCharacter.defaults());
             legacy.put(style.id(), fallback);
-            var upgraded = new HashMap<>(ConfigCodec.decode(schema, ConfigCodec.encode(beforeDog, legacy, backup), backup));
+            var upgraded = new HashMap<>(ConfigCodec.decode(schema, ConfigCodec.encode(beforeCharacter, legacy, backup), backup));
             check(VoicePlaybackTakeoverSettings.styleIn(upgraded).equals(fallback), "Existing choice is retained");
-            upgraded.putAll(VoicePlaybackTakeoverSettings.styleUpdate("dog"));
+            upgraded.putAll(VoicePlaybackTakeoverSettings.styleUpdate("ballet"));
             check(!VoicePlaybackTakeoverSettings.floatingIn(upgraded), "Style does not turn playback on");
-            var down = new HashMap<>(ConfigCodec.decode(beforeDog, ConfigCodec.encode(schema, upgraded, backup), backup));
+            var down = new HashMap<>(ConfigCodec.decode(beforeCharacter, ConfigCodec.encode(schema, upgraded, backup), backup));
             check(down.get(style.id()).equals(fallback), "Previous build keeps its valid fallback");
             down.put(floating.id(), true);
-            var back = new HashMap<>(ConfigCodec.decode(schema, ConfigCodec.encode(beforeDog, down, backup), backup));
-            check(VoicePlaybackTakeoverSettings.styleIn(back).equals("dog") && Boolean.TRUE.equals(back.get(floating.id())),
-                    "Dog preference and downgraded edit survive together");
+            var back = new HashMap<>(ConfigCodec.decode(schema, ConfigCodec.encode(beforeCharacter, down, backup), backup));
+            check(VoicePlaybackTakeoverSettings.styleIn(back).equals("ballet") && Boolean.TRUE.equals(back.get(floating.id())),
+                    "Character preference and downgraded edit survive together");
             back.putAll(VoicePlaybackTakeoverSettings.styleUpdate(fallback));
-            check(VoicePlaybackTakeoverSettings.styleIn(back).equals(fallback) && Boolean.FALSE.equals(back.get(dog.id())),
-                    "Picking a classic style clears dog mode in the same patch");
+            check(VoicePlaybackTakeoverSettings.styleIn(back).equals(fallback) && Boolean.FALSE.equals(back.get(character.id())),
+                    "Picking a classic style clears character mode in the same patch");
         }
-        var oldSchema = new ConfigSchema(schema.keys().stream().filter(k -> k != floating && k != style && k != dog).toList());
+        var oldSchema = new ConfigSchema(schema.keys().stream().filter(k -> k != floating && k != style && k != character).toList());
         for (boolean backup : new boolean[]{false, true}) {
             var oldConfig = new HashMap<String,Object>(oldSchema.defaults());
             oldConfig.put(takeover.id(), true);

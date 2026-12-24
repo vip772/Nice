@@ -20,6 +20,7 @@ internal class FloatingVoiceHost(
     private val placement: FloatingVoiceView.Placement,
     private val current: () -> Boolean,
     private val report: (Throwable) -> Unit,
+    private val requestArt: () -> Unit,
     private val retired: (FloatingVoiceHost) -> Unit,
 ) : AutoCloseable {
     private var screen = WeakReference<Activity>(null)
@@ -30,6 +31,8 @@ internal class FloatingVoiceHost(
     private var closed = false
     private var pending = false
     private var style = T.ICON
+    private var artwork: FloatingVoiceBallet? = null
+    private var requested = false
     private var position = 0
     private var duration = 0
     private var speed = 0f
@@ -77,7 +80,16 @@ internal class FloatingVoiceHost(
 
     fun restyle(next: String?) {
         if (next == null) { close(); return }
+        if (next != T.BALLET) {
+            artwork = null
+            requested = false
+        }
         style = next
+        render()
+    }
+    fun artReady(art: FloatingVoiceBallet) {
+        if (closed || !requested || style != T.BALLET || !current()) return
+        artwork = art
         render()
     }
 
@@ -89,7 +101,12 @@ internal class FloatingVoiceHost(
             val existing = child.get()
             val view = existing ?: FloatingVoiceView(activity, placement,
                 { command(P.FLOAT_TOGGLE) }, { command(P.FLOAT_SEEK, it) }, ::close)
-            view.display(style, position, duration, speed, sample)
+            // Keep the normal icon usable during the one asynchronous load and on failure.
+            if (style == T.BALLET && !requested) {
+                requested = true
+                requestArt()
+            }
+            view.display(style, position, duration, speed, sample, artwork)
             if (existing == null) {
                 val decor = activity.window.decorView as? ViewGroup ?: run { close(); return }
                 child = WeakReference(view)
@@ -138,6 +155,7 @@ internal class FloatingVoiceHost(
     override fun close() {
         if (!closed) {
             closed = true
+            artwork = null
             if (!attached) main.cancel("float-attach")
             pausedScreen.clear()
             replies.removeCallbacksAndMessages(null)

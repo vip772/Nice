@@ -2,6 +2,7 @@ package com.nice.mm.runtime;
 
 import android.app.Activity;
 import android.graphics.Canvas;
+import android.graphics.BitmapFactory;
 import android.media.MediaPlayer;
 import android.os.Handler;
 import android.os.ParcelFileDescriptor;
@@ -12,7 +13,7 @@ import com.nice.mm.FloatingVoiceSession;
 import com.nice.mm.ForwardVoicePlayer;
 import com.nice.mm.core.feature.VoicePlaybackTakeoverSettings;
 import com.nice.mm.runtime.config.ForwardPickerProtocol;
-import com.nice.mm.runtime.host.voice.FloatingVoiceDog;
+import com.nice.mm.runtime.host.voice.FloatingVoiceBallet;
 import com.nice.mm.runtime.host.voice.VoicePreviewRuntime;
 import com.tencent.mm.ui.chatting.viewitems.ps;
 import java.nio.file.Files;
@@ -48,6 +49,16 @@ public final class FloatingVoiceChecks {
         Handler.drain();
     }
 
+    static void awaitArt(Session s, View view) throws Throwable {
+        long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(5);
+        do {
+            s.pump();
+            onUi(view::fixtureLayout);
+            if (view.getWidth() == 104 && view.getHeight() == 130) return;
+            Thread.sleep(2);
+        } while (System.nanoTime() < deadline);
+        throw new AssertionError("No floating character after load: " + s.errors);
+    }
     static void exercise(Path file) throws Throwable {
         try (var s = new Session(false)) {
             setup(s);
@@ -56,11 +67,11 @@ public final class FloatingVoiceChecks {
             configure(s);
             for (int round = 0; round < 26; round++) {
                 // Original lifecycle matrix, then close each style while playing and paused.
-                boolean dog = round >= 20 ? (round - 20) % 3 == 2 : round >= 16;
-                boolean capsule = !dog && (round >= 20 ? (round - 20) % 3 == 1 : round % 2 == 1);
-                String style = dog ? "dog" : capsule ? "capsule" : "icon";
-                int buttonX = dog ? 73 : 22, buttonY = dog ? 42 : 20;
-                int closeX = dog ? 118 : capsule ? 179 : 42, closeY = dog ? 14 : capsule ? 26 : 10;
+                boolean ballet = round >= 20 ? (round - 20) % 3 == 2 : round >= 16;
+                boolean capsule = !ballet && (round >= 20 ? (round - 20) % 3 == 1 : round % 2 == 1);
+                String style = ballet ? "ballet" : capsule ? "capsule" : "icon";
+                int buttonX = ballet ? 19 : 22, buttonY = ballet ? 111 : 20;
+                int closeX = ballet ? 90 : capsule ? 179 : 42, closeY = ballet ? 14 : capsule ? 26 : 10;
                 var source = new Activity();
                 var root = window(source);
                 ForwardPickerChecks.Client client;
@@ -95,15 +106,16 @@ public final class FloatingVoiceChecks {
                 check(root.getChildCount() == 1 && !media.released && media.pauses == 0 && media.speedStarts == 1,
                         "The same player and speed survive panel dismissal");
                 var view = root.getChildAt(0);
-                check(view.getWidth() == (dog ? 132 : capsule ? 198 : 52), "Chosen style has its own width");
+                if (ballet) awaitArt(s, view);
+                check(view.getWidth() == (ballet ? 104 : capsule ? 198 : 52), "Chosen style has its own width");
                 var playing = new Canvas();
                 view.draw(playing);
-                check(playing.arrows == 0 && playing.lines >= 4 && view.frames == (capsule || dog ? 1 : 0),
-                        "Only the playing capsule and dog animate");
+                check(playing.arrows == 0 && playing.lines >= 4 && view.frames == (capsule || ballet ? 1 : 0),
+                        "Only the playing capsule and ballet animate");
                 check(playing.depth == 0 && playing.crossLines == 2 && playing.badgeX == closeX && playing.badgeY == closeY,
                         "Drawn close badge matches the target");
-                if (dog) {
-                    check(playing.curves > 0 && view.floatingFrame != null, "Dog artwork and one outstanding frame");
+                if (ballet) {
+                    check(playing.meshes.size() == 6 && view.floatingFrame != null, "Ballet artwork and one outstanding frame");
                     view.draw(new Canvas());
                     check(view.frames == 1, "Duplicate invalidation coalesced");
                     var frame = view.floatingFrame; view.floatingFrame = null; frame.run();
@@ -114,7 +126,7 @@ public final class FloatingVoiceChecks {
                 check(!media.released && player.getPlaying(), "Cancelled close is inert");
                 if (capsule) check(playing.gradients == 1 && playing.clock.equals("0:01 / 0:02"), "Gradient, elapsed and total");
                 gesture(view, closeX, closeY, -500, 1100, false);
-                int bottom = dog ? 692 : 716;
+                int bottom = ballet ? 638 : 716;
                 check(view.getX() == 0 && view.getY() == bottom && player.getPlaying(), "Drag from badge clamps without closing or toggling");
                 gesture(view, 15, 40, 104, -12, false);
                 check(view.getX() == 89 && view.getY() == bottom - 52 && player.getPlaying(), "No snapping on release");
@@ -142,7 +154,13 @@ public final class FloatingVoiceChecks {
                 }
                 gesture(view, buttonX, buttonY, buttonX, buttonY, false);
                 check(player.getPlaying(), "Resume from control");
-                if (dog) view.draw(new Canvas());
+                if (ballet) {
+                    gesture(view, 55, 55, 55, 55, false);
+                    check(!player.getPlaying(), "Tap the dancer to pause");
+                    gesture(view, 55, 55, 55, 55, false);
+                    view.draw(new Canvas());
+                }
+                int decoded = BitmapFactory.decoded;
                 var other = new Activity();
                 var destination = window(other);
                 onUi(() -> s.app.lifecycle.forEach(callback -> {
@@ -153,18 +171,44 @@ public final class FloatingVoiceChecks {
                 }));
                 check(root.getChildCount() == 0 && destination.getChildCount() == 1 && player.getPlaying(), "One foreground WeChat decor");
                 var migrated = destination.getChildAt(0);
+                check(decoded == BitmapFactory.decoded, "Window migration reuses textures");
                 gesture(view, closeX, closeY, closeX, closeY, false);
                 check(view.floatingFrame == null && !media.released && player.getPlaying(), "Old window cannot close the new control");
                 // Relative placement divides and rescales by the available span. Allow one float ULP.
                 check(Math.abs(migrated.getX() - 89f) <= Math.ulp(89f) &&
                         Math.abs(migrated.getY() - (bottom - 52)) <= Math.ulp((float) bottom - 52),
                         "Position survives an Activity change: " + migrated.getX() + "," + migrated.getY());
-                if (round == 0) {
-                    s.values.putAll(VoicePlaybackTakeoverSettings.styleUpdate("dog"));
-                    configure(s);
+                if (round == 1 || round == 2) {
+                    BitmapFactory.release = new java.util.concurrent.CountDownLatch(1);
+                    BitmapFactory.entered = new java.util.concurrent.CountDownLatch(1);
+                    try {
+                        s.values.putAll(VoicePlaybackTakeoverSettings.styleUpdate("ballet"));
+                        configure(s);
+                        check(BitmapFactory.entered.await(4, java.util.concurrent.TimeUnit.SECONDS), "Background load entered");
+                        onUi(migrated::fixtureLayout);
+                        check(migrated.getWidth() == 52 && player.getPlaying(), "Still usable during loading");
+                        s.values.putAll(VoicePlaybackTakeoverSettings.styleUpdate("capsule"));
+                        configure(s);
+                        if (round == 2) {
+                            s.values.putAll(VoicePlaybackTakeoverSettings.styleUpdate("ballet"));
+                            configure(s);
+                        }
+                    } finally {
+                        BitmapFactory.release.countDown();
+                        BitmapFactory.entered = null;
+                    }
+                    if (round == 2) awaitArt(s, migrated);
+                    s.pump();
                     onUi(migrated::fixtureLayout);
+                    check(migrated.getWidth() == (round == 2 ? 104 : 198) && BitmapFactory.decoded == decoded + 7,
+                            "A stale load cannot restore a cancelled style, the same request coalesces");
+                }
+                if (round == 0) {
+                    s.values.putAll(VoicePlaybackTakeoverSettings.styleUpdate("ballet"));
+                    configure(s);
+                    awaitArt(s, migrated);
                     migrated.draw(new Canvas());
-                    check(migrated.getWidth() == 132 && migrated.floatingFrame != null, "Live switch to dog");
+                    check(migrated.getWidth() == 104 && migrated.floatingFrame != null, "Live switch to ballet");
                     s.values.putAll(VoicePlaybackTakeoverSettings.styleUpdate("capsule"));
                     configure(s);
                     onUi(migrated::fixtureLayout);
@@ -262,18 +306,39 @@ public final class FloatingVoiceChecks {
             }
         }
     }
+    private static void readTruncated(byte[] bytes) throws java.io.IOException {
+        FloatingVoiceBallet.read(new java.io.ByteArrayInputStream(bytes, 0, bytes.length - 1), false);
+    }
     public static void main(String[] args) throws Throwable {
         Path clip = Files.writeString(Path.of(System.getProperty("nice.install.files"), "floating.amr"), "#!AMR\nfixture");
         wb0.b.voicePath = clip.toString();
-        var dog = new FloatingVoiceDog();
-        var a = new Canvas(); var b = new Canvas();
-        dog.draw(a, true, 115, 0, -1); dog.draw(b, true, 345, 0, -1);
-        check(!a.rotations.equals(b.rotations) && a.badgeX == b.badgeX && a.badgeY == b.badgeY, "Running gait, fixed tail target");
-        var c = new Canvas(); var d = new Canvas();
-        dog.draw(c, false, 115, 0, -1); dog.draw(d, false, 345, 0, -1);
-        check(c.rotations.equals(d.rotations) && c.arrows == 1, "Idle dog is static with play arrow");
+        byte[] bytes;
+        try (var in = FloatingVoiceBallet.class.getResourceAsStream("/assets/" + FloatingVoiceBallet.ASSET)) {
+            bytes = java.util.Objects.requireNonNull(in).readAllBytes();
+        }
+        var ballet = FloatingVoiceBallet.read(new java.io.ByteArrayInputStream(bytes), false);
+        var card = FloatingVoiceBallet.read(new java.io.ByteArrayInputStream(bytes), true);
+        var idle = new Canvas();
+        card.draw(idle, false, 500, 0, -1);
+        check(idle.meshes.size() == 6 && idle.arrows == 1, "Static card and play button");
+        int decoded = BitmapFactory.decoded;
+        var poses = new java.util.HashSet<Integer>();
+        for (int i = 0; i <= 130; i++) {
+            var play = new Canvas(); var rest = new Canvas();
+            ballet.draw(play, true, i * 40L, 0, -1);
+            ballet.draw(rest, false, i * 40L, 0, -1);
+            check(play.meshes.size() == 6 && play.badgeX == 90 && play.badgeY == 14, "Fixed close, six layers");
+            check(java.util.Arrays.deepEquals(idle.meshes.toArray(), rest.meshes.toArray()), "Pause always returns to card pose");
+            if (i == 130 || i == 0) check(java.util.Arrays.deepEquals(idle.meshes.toArray(), play.meshes.toArray()), "Seamless loop");
+            poses.add(java.util.Arrays.deepHashCode(play.meshes.toArray()));
+        }
+        check(poses.size() == 130 && BitmapFactory.decoded == decoded, "All 130 poses; no per-frame decoding");
+        try {
+            readTruncated(bytes);
+            throw new AssertionError("Truncated mesh accepted");
+        } catch (java.io.EOFException expected) { /* no partial animation */ }
         try { exercise(clip); incompleteHandoffs(clip); }
         finally { wb0.b.voicePath = ""; Files.deleteIfExists(clip); }
-        System.out.println("PASS 26 preview/tap handoffs, three styles, six close gestures, static and running dog, drag/seek/cancel, paused draw, foreground migration, completion/error/off, stale revision, missing attach and paused handoff");
+        System.out.println("PASS 26 preview/tap handoffs, three styles, six close gestures, resting and moving ballet, drag/seek/cancel, paused draw, foreground migration, completion/error/off, stale revision, missing attach and paused handoff");
     }
 }

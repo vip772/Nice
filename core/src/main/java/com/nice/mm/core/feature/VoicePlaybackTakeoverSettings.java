@@ -10,7 +10,7 @@ public final class VoicePlaybackTakeoverSettings {
     public static final String ID = "voice_playback_takeover";
     public static final String TITLE = "接管微信语音播放";
     public static final String ROUTE = "voice-playback-takeover";
-    public static final long STATE_BYTES = VoicePreviewSettings.STATE_BYTES;
+    public static final long STATE_BYTES = VoicePreviewSettings.PLAYBACK_BYTES;
     public static final SettingKey<Boolean> ENABLED = new SettingKey<>(ID + ".enabled", ID,
             Boolean.class, false, 1, BackupPolicy.INCLUDE, value -> true);
     public static final String ICON = "icon";
@@ -20,20 +20,21 @@ public final class VoicePlaybackTakeoverSettings {
     public static final SettingKey<String> STYLE = new SettingKey<>(ID + ".floating_style", ID,
             String.class, ICON, 1, BackupPolicy.INCLUDE, value -> ICON.equals(value) || CAPSULE.equals(value));
     // Prior builds reject unknown values of floating_style. Keep that key as their fallback.
-    public static final String DOG = "dog";
-    public static final SettingKey<Boolean> DOG_STYLE = new SettingKey<>(ID + ".floating_dog", ID,
+    public static final String BALLET = "ballet";
+    // Keep the existing third-card flag on disk for upgrades, restores and downgrade edits.
+    public static final SettingKey<Boolean> CHARACTER_STYLE = new SettingKey<>(ID + ".floating_dog", ID,
             Boolean.class, false, 1, BackupPolicy.INCLUDE, value -> true);
-    public static final List<SettingKey<?>> ALL_SETTINGS = List.of(ENABLED, FLOATING, STYLE, DOG_STYLE);
+    public static final List<SettingKey<?>> ALL_SETTINGS = List.of(ENABLED, FLOATING, STYLE, CHARACTER_STYLE);
 
     public static String styleIn(Map<String, ?> values) {
-        if (Boolean.TRUE.equals(values.get(DOG_STYLE.id()))) return DOG;
+        if (Boolean.TRUE.equals(values.get(CHARACTER_STYLE.id()))) return BALLET;
         return CAPSULE.equals(values.get(STYLE.id())) ? CAPSULE : ICON;
     }
 
     public static Map<String, Object> styleUpdate(String selection) {
-        if (DOG.equals(selection)) return Map.of(DOG_STYLE.id(), true);
+        if (BALLET.equals(selection)) return Map.of(CHARACTER_STYLE.id(), true);
         if (!STYLE.accepts(selection)) throw new IllegalArgumentException("Unknown floating voice style");
-        return Map.of(STYLE.id(), selection, DOG_STYLE.id(), false);
+        return Map.of(STYLE.id(), selection, CHARACTER_STYLE.id(), false);
     }
 
 

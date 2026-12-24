@@ -192,6 +192,11 @@ with tempfile.TemporaryDirectory(prefix='nice-restore-') as tmp:
                                     feature='voice_playback_takeover.floating', check_upgrade=True,
                                     string_feature='voice_playback_takeover.floating_style',
                                     string_value='capsule', string_default='icon')
+    ballet_report = os.environ.get('NICE_VOICE_BALLET_COMPAT_REPORT')
+    if ballet_report:
+        check_direct_store_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android),
+                                    ballet_report, baseline='2c7dfeee23614fa50ea212b9c4feb81c6a5a12da',
+                                    feature='voice_playback_takeover.floating_dog', retained_key=True, check_upgrade=True)
     dog_report = os.environ.get('NICE_VOICE_DOG_COMPAT_REPORT')
     if dog_report:
         check_direct_store_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android),

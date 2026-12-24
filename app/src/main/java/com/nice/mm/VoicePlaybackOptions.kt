@@ -25,12 +25,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.nice.mm.core.feature.VoicePlaybackTakeoverSettings as Takeover
 import com.nice.mm.core.feature.VoicePreviewSettings
 import com.nice.mm.runtime.config.ConfigStore
-import com.nice.mm.runtime.host.voice.FloatingVoiceDog
+import com.nice.mm.runtime.host.voice.FloatingVoiceBallet
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -118,7 +119,7 @@ internal fun FloatingPlaybackMenu(options: VoicePlaybackOptions, save: (String, 
                     StyleCard(Modifier.weight(1f), Takeover.ICON, "悬浮图标", options, save)
                     StyleCard(Modifier.weight(1f), Takeover.CAPSULE, "悬浮胶囊", options, save)
                 }
-                StyleCard(Modifier.fillMaxWidth(), Takeover.DOG, "奔跑小狗", options, save)
+                StyleCard(Modifier.fillMaxWidth(), Takeover.BALLET, "原神启动", options, save)
             }
         }
         PlaybackOptionError(options.error)
@@ -136,7 +137,7 @@ private fun StyleCard(modifier: Modifier, style: String, label: String, options:
         Column(Modifier.selectable(selected, enabled = !options.saving, role = Role.RadioButton) {
             if (!selected) save(Takeover.STYLE.id(), style)
         }.padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.fillMaxWidth().height(if (style == Takeover.DOG) 80.dp else 64.dp),
+            Box(Modifier.fillMaxWidth().height(if (style == Takeover.BALLET) 130.dp else 64.dp),
                 contentAlignment = Alignment.Center) { FloatingPlaybackSample(style) }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Box(Modifier.size(18.dp).border(1.5.dp, if (selected) colors.primary else colors.outline, CircleShape)) {
@@ -164,14 +165,23 @@ private fun SampleClose(modifier: Modifier = Modifier) {
 @Composable
 private fun FloatingPlaybackSample(style: String) {
     val colors = MaterialTheme.colorScheme
-    if (style == Takeover.DOG) {
-        val dog = remember { FloatingVoiceDog() }
-        Canvas(Modifier.widthIn(max = FloatingVoiceDog.WIDTH.dp).fillMaxWidth()
-            .aspectRatio(FloatingVoiceDog.WIDTH.toFloat() / FloatingVoiceDog.HEIGHT)) {
+    if (style == Takeover.BALLET) {
+        val assets = LocalContext.current.assets
+        val preview by produceState<FloatingVoiceBallet?>(null, assets) {
+            value = withContext(Dispatchers.IO) {
+                try {
+                    assets.open(FloatingVoiceBallet.ASSET).use { FloatingVoiceBallet.read(it, true) }
+                } catch (cancel: CancellationException) { throw cancel }
+                catch (_: Exception) { null }
+            }
+        }
+        val ballet = preview ?: return
+        Canvas(Modifier.widthIn(max = FloatingVoiceBallet.WIDTH.dp).fillMaxWidth()
+            .aspectRatio(FloatingVoiceBallet.WIDTH.toFloat() / FloatingVoiceBallet.HEIGHT)) {
             val canvas = drawContext.canvas.nativeCanvas
             canvas.save()
-            canvas.scale(size.width / FloatingVoiceDog.WIDTH, size.height / FloatingVoiceDog.HEIGHT)
-            dog.draw(canvas, false, 0L, colors.primary.toArgb(), colors.onPrimary.toArgb())
+            canvas.scale(size.width / FloatingVoiceBallet.WIDTH, size.height / FloatingVoiceBallet.HEIGHT)
+            ballet.draw(canvas, false, 0L, colors.primary.toArgb(), colors.onPrimary.toArgb())
             canvas.restore()
         }
         return
