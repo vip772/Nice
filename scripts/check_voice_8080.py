@@ -15,8 +15,7 @@ RUNTIME = ROOT / 'runtime/src/main/java/com/nice/mm/runtime'
 TESTS = ROOT / 'scripts/fixtures'
 PACKAGE = 'com/nice/mm/runtime/'
 SUITES = ('VoiceExtensionRuntimeChecks', 'VoicePlaybackChecks', 'VoicePlaybackActionChecks',
-          'VoiceTransferRuntimeChecks', 'VoiceProfileChecks', 'VoiceHiFiChecks', 'VoicePanelChecks', 'ForwardVoicePlayerChecks',
-          'FloatingVoiceChecks', 'DirectFloatingVoiceChecks')
+          'VoiceTransferRuntimeChecks', 'VoiceProfileChecks', 'VoiceHiFiChecks', 'VoicePanelChecks', 'ForwardVoicePlayerChecks', 'FloatingVoiceChecks')
 
 
 def compile_current(work, sdk):
@@ -105,8 +104,7 @@ def host_sources(modern):
     floating_fixtures(files)
     for suite in ('ForwardChecks', 'ForwardSharedChecks', 'ForwardPickerChecks'):
         files[PACKAGE + suite + '.java'] = (TESTS / 'forward' / (suite + '.java')).read_text()
-    for name in ('VoiceProfileChecks.java', 'VoicePanelChecks.java', 'VoiceHiFiChecks.java', 'FloatingVoiceChecks.java',
-                 'DirectFloatingVoiceChecks.java'):
+    for name in ('VoiceProfileChecks.java', 'VoicePanelChecks.java', 'VoiceHiFiChecks.java', 'FloatingVoiceChecks.java'):
         files[PACKAGE + name] = (TESTS / 'voice' / name).read_text()
     key = PACKAGE + 'ForwardChecks.java'
     assert files[key].count('registry.apply(values,3180);') == 1
@@ -120,13 +118,6 @@ def host_sources(modern):
     files['wb0/b.java'] = files['wb0/b.java'].replace('return voicePath;',
         'return paths.getOrDefault(name,voicePath);').replace('public static String voicePath=',
         'public static final java.util.Map<String,String> paths=new java.util.HashMap<>();public static String voicePath=')
-    # Reflective retry on ART re-enters the installed hook. Simulate that boundary on both ABIs.
-    for owner in ('bq', 'iq'):
-        key = 'com/tencent/mm/ui/chatting/viewitems/' + owner + '.java'
-        body = 'com.tencent.mm.storage.e9 m){return true;}'
-        assert files[key].count(body) == 1
-        files[key] = files[key].replace(body, 'com.tencent.mm.storage.e9 m){return '
-            'com.nice.mm.runtime.DirectFloatingVoiceChecks.retry(this,v,c,m);}')
     if modern:
         return modern_sources(files)
     for group in ('balance', 'message', 'forward', 'forward/im'):

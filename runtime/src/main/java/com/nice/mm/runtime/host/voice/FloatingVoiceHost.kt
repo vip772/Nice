@@ -1,8 +1,6 @@
 package com.nice.mm.runtime.host.voice
 
 import android.app.Activity
-import android.media.MediaPlayer
-import android.os.SystemClock
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -17,13 +15,12 @@ import java.lang.ref.WeakReference
 
 /** One main-thread session per handoff. An old reply never addresses a replacement player. */
 internal class FloatingVoiceHost(
-    private val control: Messenger?,
+    private val control: Messenger,
     private val main: VoiceMainQueue,
     private val placement: FloatingVoiceView.Placement,
     private val current: () -> Boolean,
     private val report: (Throwable) -> Unit,
     private val retired: (FloatingVoiceHost) -> Unit,
-    private var local: MediaPlayer? = null,
 ) : AutoCloseable {
     private var screen = WeakReference<Activity>(null)
     private var child = WeakReference<FloatingVoiceView>(null)
@@ -56,31 +53,7 @@ internal class FloatingVoiceHost(
     }
     private val death = IBinder.DeathRecipient { replies.post { close() } }
 
-    // A direct tap has a prepared player in this process. Attach before starting any sound.
-    fun play(activity: Activity, initialStyle: String, knownDuration: Int): Boolean {
-        val player = checkNotNull(local)
-        try {
-            style = initialStyle
-            duration = player.duration.takeIf { it > 0 } ?: knownDuration
-            player.setOnPreparedListener(null)
-            player.setOnCompletionListener { close() }
-            player.setOnErrorListener { _, _, _ -> close(); true }
-            attached = true
-            resume(activity)
-            if (closed) return false
-            player.start()
-            speed = 1f
-            sample = SystemClock.uptimeMillis()
-            render()
-            return true
-        } catch (failure: RuntimeException) {
-            report(failure)
-            close()
-            return false
-        }
-    }
     fun start(activity: Activity, initialStyle: String) {
-        val control = checkNotNull(control)
         style = initialStyle
         // A valid Binder can outlive a player which finished before it received FLOAT_ATTACH.
         if (!main.post("float-attach", P.FLOAT_TIMEOUT_MS, ::close)) { close(); return }
@@ -96,31 +69,6 @@ internal class FloatingVoiceHost(
     private fun command(code: Int, value: Int = 0) {
         if (closed) return
         if (!current()) { close(); return }
-        val control = control
-        if (control == null) {
-            val player = local ?: return
-            try {
-                if (code == P.FLOAT_SEEK) {
-                    position = value.coerceIn(0, duration)
-                    player.seekTo(position)
-                } else {
-                    if (code == P.FLOAT_TOGGLE && speed == 0f) {
-                        player.start()
-                        speed = 1f
-                    } else if (speed > 0f) {
-                        player.pause()
-                        speed = 0f
-                    }
-                    position = player.currentPosition.coerceIn(0, duration)
-                }
-                sample = SystemClock.uptimeMillis()
-                render()
-            } catch (failure: RuntimeException) {
-                report(failure)
-                close()
-            }
-            return
-        }
         if (pending && code != P.FLOAT_PAUSE) return
         pending = true
         try { control.send(Message.obtain(null, code, value, 0)) }
@@ -192,19 +140,10 @@ internal class FloatingVoiceHost(
             if (!attached) main.cancel("float-attach")
             pausedScreen.clear()
             replies.removeCallbacksAndMessages(null)
-            val control = control
-            if (control != null) {
-                if (linked) runCatching { control.binder.unlinkToDeath(death, 0) }
-                try { control.send(Message.obtain(null, P.FLOAT_CLOSE)) } catch (_: RemoteException) { }
-            }
-        }
-        try {
-            local?.release()
-            local = null
-        } catch (failure: RuntimeException) {
-            report(failure)
+            if (linked) runCatching { control.binder.unlinkToDeath(death, 0) }
+            try { control.send(Message.obtain(null, P.FLOAT_CLOSE)) } catch (_: RemoteException) { }
         }
         // Keep ownership until the decor has actually released the control.
-        if (detach() && local == null) retired(this)
+        if (detach()) retired(this)
     }
 }

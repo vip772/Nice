@@ -153,7 +153,7 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 | multi_voice_merge | DIRECTORY, MULTI_VOICE_MERGE | ALLOW | ALLOW | 至少两条语音，保留选择顺序和独立保存、转发及关闭路径。 |
 | voice_to_text | DIRECTORY, VOICE_TO_TEXT | ALLOW | ALLOW | 按档案选择消息绑定和转换入口，校验名单、账号及行回收。 |
 | voice_preview | DIRECTORY, VOICE_PREVIEW | ALLOW | ALLOW | 长按按新版行标签取消息，校验账号、原文件与只读回退路径。 |
-| voice_playback_takeover | DIRECTORY, VOICE_PREVIEW, VOICE_PLAYBACK_TAKEOVER | ALLOW | ALLOW | 仅在预览启用并安装成功后接管收发语音轻点。悬浮开启时直接播放并挂载控件，关闭时打开预览；未接管时保留原生行为。 |
+| voice_playback_takeover | DIRECTORY, VOICE_PREVIEW, VOICE_PLAYBACK_TAKEOVER | ALLOW | ALLOW | 仅在预览启用并安装成功后接管收发语音轻点。悬浮复用播放器，未接管时保留原生行为。 |
 | fake_voice_duration | DEX, FAKE_VOICE_DURATION | ALLOW | ALLOW | 录音器独立锚点和时长 getter；不代表延长原生录音计时。 |
 | fake_scan_camera | DEX, FAKE_SCAN_CAMERA | ALLOW | ALLOW | 已改为新版 QBar 精确处理方法校验；真实来源与场景效果待实机。 |
 | dpi_adjust | DPI_ADJUST | ALLOW | ALLOW | 分档案选择密度、资源、小程序窗口、内核和图标目标；重启及子进程另验。 |
