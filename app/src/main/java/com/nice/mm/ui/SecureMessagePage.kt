@@ -15,7 +15,6 @@ internal fun SecureMessagePage(model: SettingsModel) {
             MonitorSwitchRow("文字", model.value(S.TEXT), !model.busy) { model.update(S.TEXT, it) }
             MonitorSwitchRow("图片", model.value(S.IMAGE), !model.busy) { model.update(S.IMAGE, it) }
             MonitorSwitchRow("视频", model.value(S.VIDEO), !model.busy) { model.update(S.VIDEO, it) }
-            MonitorSwitchRow("链接", model.value(S.LINK), !model.busy) { model.update(S.LINK, it) }
             MonitorSwitchRow("表情包", model.value(S.EMOJI), !model.busy) { model.update(S.EMOJI, it) }
         }
         FeatureSwitchCard(S.ANTI_TITLE, model.value(S.ANTI), !model.busy) { model.update(S.ANTI, it) }

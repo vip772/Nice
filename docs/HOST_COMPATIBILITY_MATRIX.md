@@ -166,7 +166,7 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 | custom_notification | DEX, DIRECTORY, CUSTOM_NOTIFICATION | ALLOW | ALLOW | 新消息、免打扰、名单、原生通知与头像共享按档案接入，补齐并发取消。 |
 | input_hint | DIRECTORY, INPUT_HINT | ALLOW | ALLOW | 新版输入包装对象、提示恢复与发送统计；不依赖消息编辑开关。 |
 | edit_message | DIRECTORY, EDIT_MESSAGE | ALLOW | ALLOW | 新版菜单、分表、正文条件更新、完整行解码和通知；真实数据写入效果待验。 |
-| secure_message | SECURE_MESSAGE | ALLOW | ALLOW | 两个独立主开关、五类发送策略；两版精确入库、源构建、菜单及媒体合同分别核查。不是加密，实际收发待验。 |
+| secure_message | SECURE_MESSAGE | ALLOW | ALLOW | 两个独立主开关、四类发送策略；两版精确入库、源构建、菜单及媒体合同分别核查。不是加密，实际收发待验。 |
 | round_avatar | DEX, ROUND_AVATAR | ALLOW | ALLOW | 按档案解析半径与重绑，独立恢复通知图标。 |
 | custom_friend_avatar | DEX, DIRECTORY, CUSTOM_FRIEND_AVATAR | ALLOW | ALLOW | 分离头像身份、菜单及通知回退，冷缓存保持原图。 |
 | message_bubble | DEX, MESSAGE_BUBBLE | ALLOW | ALLOW | 已接入新版聊天行绑定、消息模型、气泡资源及复用恢复。 |
@@ -220,7 +220,9 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 | auto_merge | AUTO_MERGE | ALLOW | ALLOW | 相册与预览页分别核对选中项、异步代次与可合并条件。 |
 | auto_view_original | AUTO_VIEW_ORIGINAL | ALLOW | ALLOW | 识别当前图片或视频查看页，移除监听失败保留清理责任。 |
 
-**本轮变化**：`secure_message` 新增 3220 的 SECURE_MESSAGE 合同；完成接收入库、sfn 判断、菜单作用域恢复与五类发送路径的分档适配，保留 3180 合同。见[双版本适配核查](evidence/secure-message-8080-full-20261224/REVIEW.md)。早期[发送侧候选](evidence/secure-message-8080-outbound-20261223/REVIEW.md)保留为历史快照，不再表示当前准入。`voice_panel` 两版保留，`quote_xiaowei` 仍仅在 3220 准入。未知档案全部拒绝。见[功能说明](SECURE_MESSAGE.md)。
+**安全信息发送更新**：两版均只选文字、图片、视频、表情包。旧链接键保留但不再控制标记；媒体在打包前按精确请求合并，实际收发待验。见[媒体发送核查](evidence/secure-message-media-20261225/REVIEW.md)。
+
+**历史准入**：`secure_message` 新增 3220 的 SECURE_MESSAGE 合同；完成接收入库、sfn 判断、菜单作用域恢复与五类发送路径的分档适配，保留 3180 合同。见[双版本适配核查](evidence/secure-message-8080-full-20261224/REVIEW.md)。早期[发送侧候选](evidence/secure-message-8080-outbound-20261223/REVIEW.md)保留为历史快照，不再表示当前准入。`voice_panel` 两版保留，`quote_xiaowei` 仍仅在 3220 准入。未知档案全部拒绝。见[功能说明](SECURE_MESSAGE.md)。
 
 **复核方法：** 在仓库根目录用 JDK 17 运行 `python3 -B scripts/check_host_admission.py --rows`。该[校验脚本](../scripts/check_host_admission.py)编译当前定义、中央清单、真实注册器及绑定表，使用应用与安装器替身，在三种档案下请求每个功能，逐行对比第 3 节发布清单、第 4.1 节必需能力集合及两版判定。`--rows` 同时打印分类、中文名称和 8080 缺失能力；顺序不同不算差异，重复、缺漏、状态不符会失败。此项核对不证明真实安装器同开。接续顺序和实机检查见[进度页](WECHAT_8080_PROGRESS.md)。
 

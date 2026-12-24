@@ -79,6 +79,10 @@ public final class SecureMessageChecks {
         check(FeatureCatalog.search("反安全消息").equals(List.of(entry)), "unique search result for renamed switch");
         check(entry.title().equals("安全信息") && entry.route().equals("secure-message"), "parent and route unchanged");
         check(SecureMessageSettings.ANTI.id().equals("secure_message.anti"), "existing preference key");
+        check(!FeatureCatalog.search("链接").contains(entry), "retired link keyword");
+        check(SecureMessageSettings.SEND_TYPES.stream().map(k -> k.id()).toList().equals(List.of(
+                "secure_message.text", "secure_message.image", "secure_message.video", "secure_message.emoji")),
+                "four selectable types, legacy key is storage only");
         var saved = Map.of("secure_message.anti", true);
         check(FeatureCatalog.enabled(SCHEMA, saved).stream().filter(e -> e.id().equals(ID)).toList()
                 .equals(List.of(entry)), "saved secondary switch retains the same enabled entry");
@@ -105,6 +109,53 @@ public final class SecureMessageChecks {
         }
         for(var key:SecureMessageSettings.ALL_SETTINGS)check(!((Boolean)key.defaultValue()) && key.backupPolicy()==BackupPolicy.INCLUDE,"default off and backup");
     }
+    // Inspect the wrapper at handoff, independently of the row, prepare and inner encoder callbacks.
+    static void media(Resources r, int bits, boolean modern) throws Throwable {
+        boolean image = (bits & 9) == 9, video = (bits & 17) == 17, emoji = (bits & 65) == 65;
+        var pack = com.tencent.mm.modelbase.m.class.getDeclaredMethod("toProtoBuf");
+        check(r.hooks.containsKey(pack) == (image || video || emoji), "only selected media install packer");
+        String source = "<msgsource><sec_msg_node><uuid>original</uuid></sec_msg_node>"
+                + "<atuserlist>alice</atuserlist></msgsource>";
+        String marked = SecureMessageSource.addMarker(source);
+        var wrapper = new com.tencent.mm.modelbase.m();
+        com.tencent.mm.protobuf.e pb = modern ? new gd5.o37() : new pc5.v27();
+        pb.source = source;
+        wrapper.a = pb;
+        byte[] result = {3};
+        check(result == r.invoke(wrapper.getClass(), "toProtoBuf", wrapper, () -> {
+            check((image ? marked : source).equals(pb.source), "PB3 before native sizing");
+            return result;
+        }), "native result retained");
+        var bodies = modern ? List.of(new gd5.ut(), new gd5.a47())
+                : List.of(new pc5.ot(), new pc5.h37(), new pc5.q76());
+        for (var body : bodies) {
+            boolean cdn = body instanceof gd5.ut || body instanceof pc5.ot;
+            var field = body.getClass().getField(cdn ? "i" : body instanceof pc5.q76 ? "p" : "t");
+            field.set(body, source);
+            wrapper.a = body;
+            r.invoke(wrapper.getClass(), "toProtoBuf", wrapper, () -> {
+                check(((cdn ? image : video) ? marked : source).equals(field.get(body)), "typed request before size");
+                return result;
+            });
+        }
+        if (modern) {
+            var batch = new gd5.c37();
+            var entry = new gd5.el0(); entry.p = source; batch.e.add(entry); wrapper.a = batch;
+            r.invoke(wrapper.getClass(), "toProtoBuf", wrapper, () -> {
+                check((emoji ? marked : source).equals(entry.p), "3220 selected emoji batch"); return result;
+            });
+        } else {
+            var batch = new pc5.h27();
+            var entry = new pc5.kk0(); entry.p = source; batch.e.add(entry); wrapper.a = batch;
+            r.invoke(wrapper.getClass(), "toProtoBuf", wrapper, () -> {
+                check((emoji ? marked : source).equals(entry.p), "3180 selected emoji batch"); return result;
+            });
+        }
+        var other = new com.tencent.mm.protobuf.e(); other.source = source; wrapper.a = other;
+        r.invoke(wrapper.getClass(), "toProtoBuf", wrapper, () -> result);
+        check(other.source == source, "unrelated payload untouched");
+    }
+
     static void installer() throws Throwable {
         for(int bits=0;bits<128;bits++){
             Resources r=new Resources();var registry=registry(r);var cfg=config(bits);registry.apply(cfg,3180);
@@ -113,8 +164,10 @@ public final class SecureMessageChecks {
             int[] types={1,3,43,49,47};
             for(int n=0;n<5;n++){
                 e9 m=message(types[n],1);if(types[n]==49)m.field_content="<msg><appmsg><type>5</type></appmsg></msg>";
-                r.insert(m);check(marked(m)==(master && (bits&(1<<(n+2)))!=0),"per-type selection");
+                r.insert(m);check(marked(m)==(master && types[n]!=49 && (bits&(1<<(n+2)))!=0),"per-type selection");
             }
+            if (bits == 33) check(r.hooks.isEmpty(), "legacy link alone installs no sender");
+            media(r, bits, false);
             e9 inbound=message(1,0);inbound.G=SecureMessageSource.addMarker(inbound.G);r.insert(inbound);
             check(marked(inbound)!=anti,"independent incoming strip");
             for(String body:List.of("<appmsg><type>6</type><refermsg><type>5</type></refermsg></appmsg>",

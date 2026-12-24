@@ -14,7 +14,7 @@ final class SecureMessage3220Checks {
     static final FeatureEnvironment PUBLISHED = HostCapabilityManifest.environment(HostProfile.V8080_3220);
     private static final String SRC = "<msgsource><atuserlist>alice</atuserlist></msgsource>";
     private static final String MARKED = SecureMessageSource.addMarker(SRC);
-    static final int SEND = 125; // enabled and all five types, without the other master
+    static final int SEND = 93; // enabled and all four types, without the other master
 
     static f9 row(int type, int direction) {
         f9 m = new f9();
@@ -32,16 +32,18 @@ final class SecureMessage3220Checks {
                 boolean anti = (bits & 2) != 0;
                 check(r.errors.isEmpty(), "3220 sender installation " + r.errors);
                 boolean sends = (bits & 1) != 0;
-                boolean any = sends && (bits & 124) != 0;
+                boolean any = sends && (bits & 92) != 0;
                 int expectedTargets = (anti || any ? 1 : 0) + (any ? 2 : 0) + (anti ? 1 : 0)
                         + (anti || sends && (bits & 64) != 0 ? 1 : 0)
                         + (sends && (bits & 8) != 0 ? 4 : 0)
                         + (sends && (bits & 16) != 0 ? 2 : 0)
-                        + (sends && (bits & 64) != 0 ? 2 : 0);
+                        + (sends && (bits & 64) != 0 ? 1 : 0)
+                        + (sends && (bits & 88) != 0 ? 1 : 0);
                 check(r.hooks.size() == expectedTargets && r.handles.used() == expectedTargets,
                         "target count matches selected switches");
+                media(r, bits, true);
                 for (int i = 0; i < types.length; i++) {
-                    boolean enabled = (bits & 1) != 0 && (bits & (4 << i)) != 0;
+                    boolean enabled = types[i] != 49 && (bits & 1) != 0 && (bits & (4 << i)) != 0;
                     f9 m = row(types[i], 1);
                     Object built = r.invoke(aw1.d1.class, "a", new aw1.d1(), () -> SRC, m);
                     check((enabled ? MARKED : SRC).equals(built), "builder type and mention retention");
@@ -83,7 +85,7 @@ final class SecureMessage3220Checks {
                 f9 m = row(49, 1);
                 m.field_content = "<appmsg><type>" + type + "</type><refermsg><type>5</type></refermsg></appmsg>";
                 r.invoke(g9.class, "a", new g9(), () -> 1L, m, true, false);
-                check((type == 4 || type == 5 ? MARKED : SRC).equals(m.G), "only current links");
+                check(SRC.equals(m.G), "no AppMsg link, file, payment or quote");
             }
             eb0.d prepare = new eb0.d(); prepare.f.d.f = SRC;
             Object outcome = r.invoke(eb0.d.class, "invokeSuspend", prepare, () -> 12, 3);
@@ -113,33 +115,40 @@ final class SecureMessage3220Checks {
                     "outgoing emoji source-loss fallback");
             check(Boolean.FALSE.equals(r.invoke(w41.oa.class, "C", null, () -> false, row(47, 0))),
                     "fallback never selects received emoji");
-            var scene = new j82.y();
+            var wrapper = new com.tencent.mm.modelbase.m();
             var batch = new gd5.c37();
             var first = new gd5.el0();
             var second = new gd5.el0();
             first.p = second.p = SRC;
             batch.e.add(first);
             batch.e.add(second);
-            scene.d.a.a = batch;
-            r.invoke(j82.y.class, "doScene", scene, () -> {
-                check(MARKED.equals(first.p) && second.p == SRC, "dispatch marks the first verified item only");
-                return 4;
-            }, null, null);
+            wrapper.a = batch;
+            var packer = r.hooks.get(wrapper.getClass().getDeclaredMethod("toProtoBuf"));
+            for (int chunk = 0; chunk < 2; chunk++) {
+                first.p = chunk == 0 ? null : SRC; // later doScene can rebuild the first entry
+                String expected = SecureMessageSource.addMarker(first.p);
+                r.invoke(wrapper.getClass(), "toProtoBuf", wrapper, () -> {
+                    check(expected.equals(first.p) && MARKED.equals(second.p), "complete final batch, no duplicates");
+                    return new byte[0];
+                });
+            }
             // The same encoder also serves mass-send records. It is intentionally not chat-only.
             var massItem = new gd5.el0();
             r.invoke(gd5.el0.class, "op", massItem, () -> {
                 check(SecureMessageSource.containsMarker(massItem.p), "shared mass-send encoder gets policy too");
                 return 0;
             }, 1, new Object[0]);
-            // doScene can rebuild p; the serializer must still merge immediately before the write.
-            r.invoke(j82.y.class, "doScene", scene, () -> {
-                first.p = SRC;
-                return r.invoke(gd5.el0.class, "op", first, () -> {
-                    check(MARKED.equals(first.p), "encoding repairs native dispatch source replacement");
-                    return 0;
-                }, 0, new Object[0]);
-            }, null, null);
+            // A later shared encoder write must also be covered, without rerunning the wrapper.
+            first.p = SRC;
+            r.invoke(gd5.el0.class, "op", first, () -> {
+                check(MARKED.equals(first.p), "encoding repairs later source replacement");
+                return 0;
+            }, 0, new Object[0]);
             registry.apply(config(0), PUBLISHED);
+            first.p = SRC;
+            var stale = new Call(wrapper, new Object[0], () -> new byte[0]);
+            packer.invoke(stale);
+            check(stale.proceeded && first.p == SRC, "closed generation cannot patch later batches");
             var late = new Call(row(1, 1), new Object[]{SRC}, () -> null);
             setter.invoke(late);
             check(late.proceeded && late.argument(0) == SRC, "stale sender callback");

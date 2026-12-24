@@ -20,20 +20,16 @@ FIXTURES = {
  'w90/i0.java': 'package w90; public class i0 { public String f; }',
  'zc6/f.java': 'package zc6; public class f {}',
  'com/tencent/mm/protobuf/f.java': 'package com.tencent.mm.protobuf; public class f {}',
- 'com/tencent/mm/protobuf/e.java': 'package com.tencent.mm.protobuf; public class e { public String source; public String getString(int n){if(n!=9)throw new AssertionError();return source;} public void set(int n,Object value){if(n!=9)throw new AssertionError();source=(String)value;} public int computeSize(){return 0;} public void writeFields(zc6.f out){} public void writeFields(me6.f out){} }',
+ 'com/tencent/mm/protobuf/e.java': 'package com.tencent.mm.protobuf; public class e extends f { public String source; public String getString(int n){if(n!=9)throw new AssertionError();return source;} public void set(int n,Object value){if(n!=9)throw new AssertionError();source=(String)value;} public int computeSize(){return 0;} public void writeFields(zc6.f out){} public void writeFields(me6.f out){} }',
  'pc5/v27.java': 'package pc5; public class v27 extends com.tencent.mm.protobuf.e {}',
  's61/v2.java': 'package s61; public class v2 {}',
  'qi0/o3.java': 'package qi0; public class o3 { public static String a(s61.v2 info){return "<msgsource/>";} }',
  's61/q1.java': 'package s61; public class q1 { public String I(v2 info){return "<msgsource/>";} }',
- 'com/tencent/mm/modelbase/o.java': 'package com.tencent.mm.modelbase; public class o { public m a=new m(); }',
- 'com/tencent/mm/modelbase/m.java': 'package com.tencent.mm.modelbase; public class m { public com.tencent.mm.protobuf.f a; }',
- 'com/tencent/mm/modelbase/u0.java': 'package com.tencent.mm.modelbase; public interface u0 {}',
- 'com/tencent/mm/network/s.java': 'package com.tencent.mm.network; public interface s {}',
+ 'com/tencent/mm/modelbase/m.java': 'package com.tencent.mm.modelbase; public class m { public com.tencent.mm.protobuf.f a; public byte[] toProtoBuf(){throw new AssertionError();} }',
  'pc5/h27.java': 'package pc5; public class h27 extends com.tencent.mm.protobuf.f { public java.util.LinkedList<kk0> e=new java.util.LinkedList<>(); }',
- 'c72/y.java': 'package c72; public class y { public com.tencent.mm.modelbase.o d=new com.tencent.mm.modelbase.o(); public int doScene(com.tencent.mm.network.s s,com.tencent.mm.modelbase.u0 u){return 1;} }',
 }
 for owner, field in [('ot','i'),('h37','t'),('q76','p'),('kk0','p')]:
- FIXTURES[f'pc5/{owner}.java'] = f'package pc5; public class {owner} {{ public String {field}; public int op(int operation,Object[] args){{return 0;}} }}'
+ FIXTURES[f'pc5/{owner}.java'] = f'package pc5; public class {owner} extends com.tencent.mm.protobuf.f {{ public String {field}; public int op(int operation,Object[] args){{return 0;}} }}'
 
 # The same class name (storage.f9) has different roles in the two profiles.
 FIXTURES.update({
@@ -49,7 +45,7 @@ FIXTURES.update({
  'fj0/s3.java': 'package fj0; public class s3 { public static String a(n71.u1 info){return null;} }',
 })
 for owner, field in [('ut','i'), ('a47','t'), ('el0','p')]:
- FIXTURES[f'gd5/{owner}.java'] = f'package gd5; public class {owner} {{ public String {field}; public int op(int code,Object... args){{return 0;}} }}'
+ FIXTURES[f'gd5/{owner}.java'] = f'package gd5; public class {owner} extends com.tencent.mm.protobuf.f {{ public String {field}; public int op(int code,Object... args){{return 0;}} }}'
 
 FIXTURES.update({
  'com/tencent/mm/storage/d9.java': 'package com.tencent.mm.storage; public class d9 {}',
@@ -57,5 +53,4 @@ FIXTURES.update({
  'com/tencent/mm/ui/chatting/viewitems/ws.java': 'package com.tencent.mm.ui.chatting.viewitems; public class ws { public com.tencent.mm.storage.f9 message; public com.tencent.mm.storage.f9 c(){return message;} }',
  'w41/oa.java': 'package w41; public class oa { public static boolean C(com.tencent.mm.storage.f9 message){return true;} }',
  'gd5/c37.java': 'package gd5; public class c37 extends com.tencent.mm.protobuf.f { public java.util.LinkedList<el0> e=new java.util.LinkedList<>(); }',
- 'j82/y.java': 'package j82; public class y { public com.tencent.mm.modelbase.o d=new com.tencent.mm.modelbase.o(); public int doScene(com.tencent.mm.network.s s,com.tencent.mm.modelbase.u0 u){return 1;} }',
 })

@@ -67,6 +67,7 @@ public final class SecureMessageServiceChecks {
         String base = "<msgsource><uuid>original</uuid></msgsource>";
         var users = List.of("alice");
         Method builder = aw1.d1.class.getDeclaredMethod("a", com.tencent.mm.storage.f9.class);
+        Method packer = com.tencent.mm.modelbase.m.class.getDeclaredMethod("toProtoBuf");
         Method encoder = gd5.el0.class.getDeclaredMethod("op", int.class, Object[].class);
         Method insert = com.tencent.mm.storage.g9.class.getDeclaredMethod("a", com.tencent.mm.storage.f9.class,
                 boolean.class, boolean.class);
@@ -105,11 +106,23 @@ public final class SecureMessageServiceChecks {
                     row.G = base;
                     var item = new gd5.el0(); item.p = base;
                     String result = (String)invoke(builder, new aw1.d1(), new Object[]{row}, () -> base);
-                    for (int operation : List.of(1, 0)) {
-                        invoke(encoder, item, new Object[]{operation, new Object[0]}, () -> {
-                            verifySource(item.p, send, alternatives); return 0;
-                        });
-                    }
+                    var batch = new gd5.c37(); batch.e.add(item);
+                    var wrapper = new com.tencent.mm.modelbase.m(); wrapper.a = batch;
+                    byte[] resultBytes = {47};
+                    check(resultBytes == invoke(packer, wrapper, new Object[0], () -> {
+                        verifySource(item.p, send, false);
+                        for (int operation : List.of(1, 0)) {
+                            invoke(encoder, item, new Object[]{operation, new Object[0]}, () -> {
+                                verifySource(item.p, send, alternatives); return 0;
+                            });
+                        }
+                        return resultBytes;
+                    }), "packing preserves native output");
+                    var encodingFailure = new IllegalStateException("fixture encoding failure");
+                    try {
+                        invoke(packer, wrapper, new Object[0], () -> { throw encodingFailure; });
+                        throw new AssertionError("swallowed packing failure");
+                    } catch (IllegalStateException actual) { check(actual == encodingFailure, "same packing failure"); }
                     Object[] args = {row, true, false};
                     var storage = new com.tencent.mm.storage.g9();
                     events.clear();

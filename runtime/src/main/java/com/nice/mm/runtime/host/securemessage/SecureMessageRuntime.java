@@ -13,18 +13,17 @@ import com.nice.mm.runtime.host.message.WeChatMessageTypes;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.util.HashMap;
 import java.util.List;
-import java.util.regex.Pattern;
+import java.util.Map;
 
 /** 3180 and 3220 policy contracts. Only metadata is retained; no messages, views, workers or queues. */
 public final class SecureMessageRuntime {
-    private static final Pattern APP_TYPE = Pattern.compile(
-            "<type>\\s*(?:<!\\[CDATA\\[)?(4|5)(?:]]>)?\\s*</type>", Pattern.CASE_INSENSITIVE);
     private final FeatureContext feature;
     private final ClassLoader loader;
-    private final boolean modern, send, anti, text, image, video, link, emoji;
+    private final boolean modern, send, anti, text, image, video, emoji;
     private final Class<?> message;
-    private final Field source, type, direction, content;
+    private final Field source, type, direction;
     private final Method setter;
 
     private SecureMessageRuntime(FeatureContext feature, ClassLoader loader) throws Exception {
@@ -36,7 +35,6 @@ public final class SecureMessageRuntime {
         text = send && feature.setting(SecureMessageSettings.TEXT);
         image = send && feature.setting(SecureMessageSettings.IMAGE);
         video = send && feature.setting(SecureMessageSettings.VIDEO);
-        link = send && feature.setting(SecureMessageSettings.LINK);
         emoji = send && feature.setting(SecureMessageSettings.EMOJI);
         message = type(modern ? "com.tencent.mm.storage.f9" : "com.tencent.mm.storage.e9");
         source = field(message, "G", String.class);
@@ -44,7 +42,6 @@ public final class SecureMessageRuntime {
             throw new NoSuchFieldException("MsgSource declaring class");
         type = field(message, "field_type", int.class);
         direction = field(message, "field_isSend", int.class);
-        content = field(message, "field_content", String.class);
         setter = method(message, "r3", void.class, false, String.class);
     }
 
@@ -73,9 +70,7 @@ public final class SecureMessageRuntime {
             });
         }
         if (anti) installMenu();
-        if (image) installImages();
-        if (video) installVideos();
-        if (emoji) installEmoji();
+        if (image || video || emoji) installMedia();
     }
 
     private void installSource() throws Exception {
@@ -95,7 +90,7 @@ public final class SecureMessageRuntime {
         });
     }
 
-    private boolean anySend() { return text || image || video || link || emoji; }
+    private boolean anySend() { return text || image || video || emoji; }
 
     private void installInsert() throws Exception {
         Method insert = modern
@@ -146,7 +141,29 @@ public final class SecureMessageRuntime {
         });
     }
 
-    private void installImages() throws Exception {
+    @FunctionalInterface
+    private interface MediaMarker {
+        void apply(Object body) throws Exception;
+    }
+
+    private void installMedia() throws Exception {
+        // l.a() -> o.a -> m.a. The scene may still replace MsgSource before this point.
+        Class<?> wrapper = type("com.tencent.mm.modelbase.m");
+        Field payload = field(wrapper, "a", type("com.tencent.mm.protobuf.f"));
+        Map<Class<?>, MediaMarker> targets = new HashMap<>();
+        if (image) installImages(targets);
+        if (video) installVideos(targets);
+        if (emoji) installEmoji(targets);
+        Map<Class<?>, MediaMarker> selected = Map.copyOf(targets);
+        feature.modify(method(wrapper, "toProtoBuf", byte[].class, false), call -> {
+            Object body = payload.get(call.receiver());
+            MediaMarker marker = body == null ? null : selected.get(body.getClass());
+            if (marker != null) marker.apply(body);
+            return call.proceed();
+        });
+    }
+
+    private void installImages(Map<Class<?>, MediaMarker> targets) throws Exception {
         Class<?> prepare = type(modern ? "eb0.d" : "oa0.d");
         Field holder = field(prepare, "f", type(modern ? "ra0.a" : "ba0.a"));
         Field upload = field(holder.getType(), "d", type(modern ? "ma0.i0" : "w90.i0"));
@@ -160,21 +177,23 @@ public final class SecureMessageRuntime {
             }
             return result;
         });
-        serializer(modern ? "gd5.ut" : "pc5.ot", "i");
+        request(targets, modern ? "gd5.ut" : "pc5.ot", "i");
         Class<?> imageRequest = type(modern ? "gd5.o37" : "pc5.v27"), pb = type("com.tencent.mm.protobuf.e");
         if (imageRequest.getSuperclass() != pb) throw new NoSuchMethodException("PB3 image parent");
         Method get = method(pb, "getString", String.class, false, int.class);
         Method set = method(pb, "set", void.class, false, int.class, Object.class);
-        // Protocol tag 10 is indexed at 9. Patch before BOTH size calculation and writing.
+        // Protocol tag 10 is indexed at 9. Keep direct PB3 size and write calls covered too.
+        MediaMarker patch = body -> {
+            String old = (String) HostReflection.invoke(get, body, 9);
+            if (!SecureMessageSource.containsMarker(old))
+                HostReflection.invoke(set, body, 9, SecureMessageSource.addMarker(old));
+        };
+        targets.put(imageRequest, patch);
         for (Method target : List.of(method(pb, "computeSize", int.class, false),
                 method(pb, "writeFields", void.class, false, type(modern ? "me6.f" : "zc6.f")))) {
             feature.modify(target, call -> {
                 Object receiver = call.receiver();
-                if (receiver != null && receiver.getClass() == imageRequest) {
-                    String old = (String) HostReflection.invoke(get, receiver, 9);
-                    if (!SecureMessageSource.containsMarker(old))
-                        HostReflection.invoke(set, receiver, 9, SecureMessageSource.addMarker(old));
-                }
+                if (receiver != null && receiver.getClass() == imageRequest) patch.apply(receiver);
                 return call.proceed();
             });
         }
@@ -186,50 +205,50 @@ public final class SecureMessageRuntime {
             return feature.isActive() ? SecureMessageSource.addMarker((String) result) : result;
         });
     }
-    private void installVideos() throws Exception {
+    private void installVideos(Map<Class<?>, MediaMarker> targets) throws Exception {
         if (modern) {
             // 3220 moved the uploadvideo request to mj0.m0, with one source builder.
             videoSource(method(type("fj0.s3"), "a", String.class, true, type("n71.u1")));
-            serializer("gd5.a47", "t");
+            request(targets, "gd5.a47", "t");
             return;
         }
         Class<?> info = type("s61.v2");
         videoSource(method(type("qi0.o3"), "a", String.class, true, info));
         videoSource(method(type("s61.q1"), "I", String.class, false, info));
-        serializer("pc5.h37", "t");
-        serializer("pc5.q76", "p");
+        request(targets, "pc5.h37", "t");
+        request(targets, "pc5.q76", "p");
     }
 
-    private void installEmoji() throws Exception {
-        serializer(modern ? "gd5.el0" : "pc5.kk0", "p");
-        Class<?> scene = type(modern ? "j82.y" : "c72.y");
-        Field request = field(scene, "d", type("com.tencent.mm.modelbase.o"));
-        Field wrapper = field(request.getType(), "a", type("com.tencent.mm.modelbase.m"));
-        Field payload = field(wrapper.getType(), "a", type("com.tencent.mm.protobuf.f"));
+    private void installEmoji(Map<Class<?>, MediaMarker> targets) throws Exception {
         Class<?> batch = type(modern ? "gd5.c37" : "pc5.h27");
         Field items = field(batch, "e", java.util.LinkedList.class);
         Class<?> item = type(modern ? "gd5.el0" : "pc5.kk0");
-        Field msgSource = field(item, "p", String.class);
-        Method dispatch = method(scene, "doScene", int.class, false,
-                type("com.tencent.mm.network.s"), type("com.tencent.mm.modelbase.u0"));
-        feature.modify(dispatch, call -> {
-            Object req = request.get(call.receiver());
-            Object wrap = req == null ? null : wrapper.get(req);
-            Object body = wrap == null ? null : payload.get(wrap);
-            if (batch.isInstance(body) && items.get(body) instanceof List<?> list && !list.isEmpty()
-                    && item.isInstance(list.get(0))) mark(msgSource, list.get(0));
-            return call.proceed();
+        MediaMarker patch = serializer(item, "p");
+        // doScene can rebuild p for a later chunk. Use the final batch, not its initial first item.
+        targets.put(batch, body -> {
+            if (items.get(body) instanceof List<?> list) {
+                for (Object entry : list) {
+                    if (entry != null && entry.getClass() == item) patch.apply(entry);
+                }
+            }
         });
     }
 
-    private void serializer(String className, String fieldName) throws Exception {
+    private void request(Map<Class<?>, MediaMarker> targets, String className, String fieldName) throws Exception {
         Class<?> owner = type(className);
+        targets.put(owner, serializer(owner, fieldName));
+    }
+
+    private MediaMarker serializer(Class<?> owner, String fieldName) throws Exception {
         Field value = field(owner, fieldName, String.class);
+        MediaMarker patch = body -> mark(value, body);
+        // Direct serialization and the shared mention encoder can still supply a later source.
         feature.modify(method(owner, "op", int.class, false, int.class, Object[].class), call -> {
             int operation = (Integer) call.argument(0);
-            if (operation == 0 || operation == 1) mark(value, call.receiver());
+            if (operation == 0 || operation == 1) patch.apply(call.receiver());
             return call.proceed();
         });
+        return patch;
     }
 
     private void mark(Field field, Object receiver) throws Exception {
@@ -249,18 +268,8 @@ public final class SecureMessageRuntime {
             case WeChatMessageTypes.IMAGE -> image;
             case WeChatMessageTypes.VIDEO, 62 -> video;
             case WeChatMessageTypes.EMOJI -> emoji;
-            case WeChatMessageTypes.APP -> link && isLink((String) content.get(value));
             default -> false;
         };
-    }
-
-    static boolean isLink(String body) {
-        if (body == null || body.length() > SecureMessageSource.MAX_SOURCE) return false;
-        int begin = body.indexOf("<appmsg");
-        if (begin < 0) return false;
-        // Only the first app type counts; a quoted/nested link cannot turn a transfer/file into a link.
-        int typeAt = body.indexOf("<type>", begin), end = body.indexOf("</type>", typeAt);
-        return typeAt >= 0 && end >= typeAt && APP_TYPE.matcher(body.substring(typeAt, end + 7)).matches();
     }
 
     private Class<?> type(String name) throws ClassNotFoundException { return Class.forName(name, false, loader); }
