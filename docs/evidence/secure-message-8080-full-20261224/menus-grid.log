@@ -1,0 +1,22 @@
+RUN core-compile
+RUN core-behavior
+PASS message-menu-grid core: 342 assertions; 24 settings states, local/backup migration, real declaration quotas, pending cleanup, rollback, late callbacks and 20 generations; no native/UI acceptance
+RUN core-ui-catalog
+PASS group real-name suffix core: 3929 assertions; 18 settings, 64 flag states, Kotlin text/color/weight semantics, local/backup round trips, missing-field migration and invalid/corrupt payload rejection; no native/UI acceptance
+PASS: removed features/toggles absent, explicit legacy migration, corrupted backup rejection and opaque format-3 preservation, search catalog, logging and SNS defaults/persistence/backup/migration
+RUN geometry-compile
+RUN geometry-behavior
+PASS production MessageMenuGridGeometry: 2007 assertions; 5..8 columns, 3..5 rows, window bounds, native caps and source rejections; no Android pixels
+RUN sharing-compile
+RUN sharing-behavior
+PASS message-menu-grid sharing: 6184 assertions; eight create/seven click owners, 80 combined cycles per profile, both orders, admission and retry; consumer/native doubles
+RUN runtime-declarations-3180
+RUN runtime-compile-3180
+RUN runtime-behavior-3180
+PASS actual MessageMenuGridRuntime: 1410 assertions; four production interceptors, native-once/error, successful layout/click identity, false/exception rollback, partial failure, in-flight close, real restoration debt/retry, four-frame and 128-item boundaries, hot next-menu options and 20 generations; explicit Android/3180 doubles, no ART/pixel acceptance
+RUN runtime-declarations-3220
+RUN runtime-compile-3220
+RUN runtime-behavior-3220
+PASS actual MessageMenuGridRuntime: 1410 assertions; four production interceptors, native-once/error, successful layout/click identity, false/exception rollback, partial failure, in-flight close, real restoration debt/retry, four-frame and 128-item boundaries, hot next-menu options and 20 generations; explicit Android/3220 doubles, no ART/pixel acceptance
+PASS source routes, Nice components, hot configuration and managed hook boundaries
+PASS selected message-menu-grid checks; actual core/geometry/sharing/runtime with explicit boundary doubles, no real PopupWindow layout, ART, R8 or long-run device acceptance

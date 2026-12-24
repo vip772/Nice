@@ -1,0 +1,30 @@
+PASS edit boundary: prefix
+PASS edit boundary: transfer-quote
+PASS edit boundary: cross-chat
+PASS edit boundary: typed-text
+PASS edit boundary: validation
+PASS edit boundary: nested-xml
+PASS edit boundary: quote-chain
+PASS edit boundary: snapshot
+PASS edit boundary: cas-race
+PASS edit boundary: partition
+PASS edit boundary: account
+PASS edit boundary: notify
+PASS edit boundary: notify-failure
+PASS edit boundary: preview-journal
+PASS edit boundary: save-cycles
+PASS edit boundary: transfer-markup-capacity
+PASS edit boundary: cascade-conflict
+PASS edit boundary: journal-concurrency
+PASS edit boundary: in-flight-close
+PASS edit repair checks; native/SQL/observer bodies are doubles, XML uses independent parser; assertions=2466
+RUN 8080 ChatRecordChecks production manifest
+PASS 8080 exact m:nu5.i non-TextView hint, null late input and restore
+PASS 20 real m-installer cold waits/recovery/statistics-off cycles, zero resource residue; ordinary identity failure remains visible
+PASS real m installer/template/statistics/bulk/native-write protection
+PASS seven variable colors, 20 color-only reloads, resume recovery and original-hint cleanup; JVM spans, not native pixels
+PASS native/fallback edit, prefix, first-original restore, quote/transfer and capacity refusal
+PASS actual edit menu ordering, item identity and native cleanup
+PASS 80 paired cycles, both enable/disable orders and managed resource release
+PASS 13 physical install failure points, exact handles/journal bounds, failed-unhook accounting and retry
+PASS all four direct Footer and three direct menu peer adapter contracts, both orders; peer business bodies are doubles

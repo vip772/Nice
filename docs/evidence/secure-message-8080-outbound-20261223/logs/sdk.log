@@ -1,0 +1,2 @@
+PASS all app/runtime SDK/Compose compilation; 1154 unchanged inputs; no duplicate classes; $W/sdk/report
+PASS complete production SDK/API102/Compose check; compatibility receipt: $W/sdk/validation.json

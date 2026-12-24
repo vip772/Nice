@@ -59,6 +59,7 @@ public final class HostCapabilityManifest {
                     HostCapability.MESSAGE_DETAILS, HostCapability.NEW_GROUP_MUTE,
                     HostCapability.HOME_TEXT_COLOR, HostCapability.SNS_ANTI_RECALL,
                     HostCapability.INPUT_HINT, HostCapability.EDIT_MESSAGE,
+                    HostCapability.SECURE_MESSAGE,
                     HostCapability.FLOATING_CHAT_HEADER, HostCapability.FLOATING_CHAT_FOOTER,
                     HostCapability.FLOATING_GROUP_STATISTICS, HostCapability.PROFILE_EXTENSION,
                     HostCapability.CHAT_TOOLBAR, HostCapability.CUSTOM_NOTIFICATION, HostCapability.PINNED_GROUPS,

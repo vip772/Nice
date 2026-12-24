@@ -1,0 +1,113 @@
+{
+  "baseline": "826326e67a1314309cf07e2e7c0d29752fd27db6",
+  "branch": "dev",
+  "profiles": [
+    "V8078_3180",
+    "V8080_3220",
+    "UNKNOWN"
+  ],
+  "sdk_inputs": 1154,
+  "sdk_result": "PASS",
+  "targeted_assertions": 16155,
+  "runtime_services_assertions": 3218,
+  "project": "PASS",
+  "admission": {
+    "3180": "ALLOW",
+    "3220": "ALLOW",
+    "UNKNOWN": "BLOCK"
+  },
+  "settings_restore": "PASS seven settings; four combinations; prior/current local and backup path",
+  "resource_budget": {
+    "before_and_after": {
+      "features": 69,
+      "modifying": 558,
+      "handles": 1403,
+      "modifying_partitions": 656,
+      "handle_partitions": 1787,
+      "cache_bytes": 941761672,
+      "cache_limit": 941794440
+    },
+    "secure_message": {
+      "budget_modify": 11,
+      "budget_handles": 15,
+      "actual_max_3180": 15,
+      "actual_max_3220": 13,
+      "change": "none"
+    }
+  },
+  "associated_checks": [
+    "mention_extension both profiles",
+    "message_menu_grid 3220",
+    "conversation_analysis both profiles",
+    "script plugin menus both profiles",
+    "voice both profiles",
+    "SecureMessageServiceChecks on real RuntimeServices and API102 doubles: 3218 assertions; all 13 attachment failure positions"
+  ],
+  "not_verified": [
+    "Android/R8",
+    "ART/native Hook",
+    "two-device live sending/reception and menu",
+    "60 minute performance",
+    "CI"
+  ],
+  "baseline_covered_tracked": [
+    "app/src/main/java/com/nice/mm/ui/SecureMessagePage.kt",
+    "core/src/main/java/com/nice/mm/core/feature/SecureMessageSettings.java",
+    "docs/HOST_COMPATIBILITY_MATRIX.md",
+    "docs/SECURE_MESSAGE.md",
+    "runtime/src/main/java/com/nice/mm/runtime/RuntimeServices.java",
+    "runtime/src/main/java/com/nice/mm/runtime/SharedForwardTargets.java",
+    "runtime/src/main/java/com/nice/mm/runtime/SharedMessageSourceTargets.java",
+    "runtime/src/main/java/com/nice/mm/runtime/features/securemessage/SecureMessageFeature.java",
+    "runtime/src/main/java/com/nice/mm/runtime/host/securemessage/SecureMessageRuntime.java",
+    "runtime/src/main/java/com/nice/mm/runtime/host/versions/HostCapabilityManifest.java",
+    "scripts/check_secure_message.py",
+    "scripts/fixtures/securemessage/SecureMessageChecks.java",
+    "scripts/fixtures/securemessage/SecureMessageServiceChecks.java",
+    "scripts/secure_message_fixtures.py"
+  ],
+  "new_untracked": [
+    "docs/evidence/secure-message-8080-full-20261224/REVIEW.md",
+    "docs/evidence/secure-message-8080-full-20261224/admission.log",
+    "docs/evidence/secure-message-8080-full-20261224/conversation.log",
+    "docs/evidence/secure-message-8080-full-20261224/edit-final4.log",
+    "docs/evidence/secure-message-8080-full-20261224/integrated-final.log",
+    "docs/evidence/secure-message-8080-full-20261224/mention.log",
+    "docs/evidence/secure-message-8080-full-20261224/menus-grid.log",
+    "docs/evidence/secure-message-8080-full-20261224/plugin-menu-final.log",
+    "docs/evidence/secure-message-8080-full-20261224/project.log",
+    "docs/evidence/secure-message-8080-full-20261224/results.json",
+    "docs/evidence/secure-message-8080-full-20261224/sdk-final.log",
+    "docs/evidence/secure-message-8080-full-20261224/store.log",
+    "docs/evidence/secure-message-8080-full-20261224/voice.log",
+    "docs/evidence/secure-message-8080-outbound-20261223/REVIEW.md",
+    "docs/evidence/secure-message-8080-outbound-20261223/logs/admission.log",
+    "docs/evidence/secure-message-8080-outbound-20261223/logs/budget.log",
+    "docs/evidence/secure-message-8080-outbound-20261223/logs/identity.log",
+    "docs/evidence/secure-message-8080-outbound-20261223/logs/mention.log",
+    "docs/evidence/secure-message-8080-outbound-20261223/logs/project.log",
+    "docs/evidence/secure-message-8080-outbound-20261223/logs/sdk.log",
+    "docs/evidence/secure-message-8080-outbound-20261223/logs/service2.log",
+    "docs/evidence/secure-message-8080-outbound-20261223/logs/store.log",
+    "docs/evidence/secure-message-8080-outbound-20261223/results.json",
+    "docs/evidence/secure-message-label-20261223/REVIEW.md",
+    "docs/evidence/secure-message-label-20261223/results.json",
+    "scripts/fixtures/securemessage/SecureMessage3220Checks.java"
+  ],
+  "git_diff_check": "PASS",
+  "commit_push": "pending review and push",
+  "remote_sync": "fetched origin/dev at 826326e; no remote changes",
+  "backup_final": "/storage/emulated/0/1-Nice备份/secure-message-20261223/full-D7o0PR/final-20261224",
+  "edit_input_hint": "both host profiles passed; 3220 completed against manifest; captured script summary, exit marker absent after stalled terminal recovery",
+  "adjacent_boundary": {
+    "chat_records_8080_combined": "partial only; 3220 log reached all direct Footer/menu peer adapter checks, but the combined test did not produce a final process exit marker after terminal stall; not counted as full pass",
+    "replacement_evidence": "shared menu and direct-consumer regressions separately passed: plugin menu both profiles, conversation analysis both profiles, message menu grid 3220, mention both profiles, voice both profiles"
+  },
+  "matrix": {
+    "3180": "68/69 ALLOW",
+    "3220": "69/69 ALLOW",
+    "UNKNOWN": "0/69 ALLOW"
+  },
+  "chat_records_8080": "Not counted as full pass: test stalled after its last observed 3220 direct-menu peer check and supplied no process exit. Explicit partial boundary is recorded in REVIEW.md.",
+  "source_and_docs_final": "pass: diff check and current matrix admission tests match; no cached staged changes"
+}

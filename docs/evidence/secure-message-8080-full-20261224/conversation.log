@@ -1,0 +1,4 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+PASS 173 Java, 33 Kotlin rebuilt with SDK dependencies from /tmp/nice-secure-full.D7o0PR/sdk-final
+PASS group analysis V8078_3180 candidate=false checks=2127 80 shared menu lifecycles, identity, rollback, account and partition, synthetic image dispatch
+PASS group analysis V8080_3220 candidate=false checks=2127 80 shared menu lifecycles, identity, rollback, account and partition, synthetic image dispatch

@@ -46,7 +46,7 @@ final class SharedForwardTargets {
             || (menuCreate || menuClick) && (owner.equals("message_forward") || owner.equals("script_plugins") || owner.equals("conversation_analysis") || owner.equals("edit_message") || owner.equals("voice_preview")
                     || owner.equals("voice_panel") || owner.equals("mention_extension"))
             || menuCreate && owner.equals("message_menu_grid")
-            || menuCreate && owner.equals("secure_message") && args[0].equals("kj5.i4")
+            || menuCreate && owner.equals("secure_message")
             || done && (owner.equals("message_forward") || owner.equals("swipe_quote"));
     }
 

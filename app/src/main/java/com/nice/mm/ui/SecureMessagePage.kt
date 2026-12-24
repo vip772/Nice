@@ -10,7 +10,7 @@ import com.nice.mm.core.feature.SecureMessageSettings as S
 internal fun SecureMessagePage(model: SettingsModel) {
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(S.TITLE, style = MaterialTheme.typography.headlineSmall)
-        FeatureSwitchCard("安全信息", model.value(S.ENABLED), !model.busy) { model.update(S.ENABLED, it) }
+        FeatureSwitchCard(S.TITLE, model.value(S.ENABLED), !model.busy) { model.update(S.ENABLED, it) }
         if (model.value(S.ENABLED)) {
             MonitorSwitchRow("文字", model.value(S.TEXT), !model.busy) { model.update(S.TEXT, it) }
             MonitorSwitchRow("图片", model.value(S.IMAGE), !model.busy) { model.update(S.IMAGE, it) }
@@ -18,7 +18,7 @@ internal fun SecureMessagePage(model: SettingsModel) {
             MonitorSwitchRow("链接", model.value(S.LINK), !model.busy) { model.update(S.LINK, it) }
             MonitorSwitchRow("表情包", model.value(S.EMOJI), !model.busy) { model.update(S.EMOJI, it) }
         }
-        FeatureSwitchCard("无视安全消息", model.value(S.ANTI), !model.busy) { model.update(S.ANTI, it) }
+        FeatureSwitchCard(S.ANTI_TITLE, model.value(S.ANTI), !model.busy) { model.update(S.ANTI, it) }
         if (model.message.isNotEmpty()) Text(model.message, style = MaterialTheme.typography.bodyMedium)
     }
 }

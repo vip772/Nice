@@ -1,0 +1,8 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+PASS 239 Java files rebuilt against SDK dependencies
+PASS four PL overloads, opened-menu refresh, positions/icons/Activity, cross-owner handles, dedup, PL-first stale Quick clicks, failure retry, and 20 mixed enable/disable cycles
+PASS real PL four menu forms, typed callback, normal Map, stale/double click, remove, account epoch, in-flight close, 20 mixed reopens and shared release (native/Android/DB doubles)
+PASS plugin menus 3220
+PASS four PL overloads, opened-menu refresh, positions/icons/Activity, cross-owner handles, dedup, PL-first stale Quick clicks, failure retry, and 20 mixed enable/disable cycles
+PASS real PL four menu forms, typed callback, normal Map, stale/double click, remove, account epoch, in-flight close, 20 mixed reopens and shared release (native/Android/DB doubles)
+PASS plugin menus 3180

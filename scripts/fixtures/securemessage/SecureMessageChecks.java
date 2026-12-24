@@ -73,6 +73,16 @@ public final class SecureMessageChecks {
         for(var key:SecureMessageSettings.ALL_SETTINGS)values.put(key.id(),(bits&(1<<n++))!=0);
         return values;
     }
+    static void catalog() {
+        var entry = DEF.catalogEntry();
+        check("反安全消息".equals(SecureMessageSettings.ANTI_TITLE), "secondary switch label");
+        check(FeatureCatalog.search("反安全消息").equals(List.of(entry)), "unique search result for renamed switch");
+        check(entry.title().equals("安全信息") && entry.route().equals("secure-message"), "parent and route unchanged");
+        check(SecureMessageSettings.ANTI.id().equals("secure_message.anti"), "existing preference key");
+        var saved = Map.of("secure_message.anti", true);
+        check(FeatureCatalog.enabled(SCHEMA, saved).stream().filter(e -> e.id().equals(ID)).toList()
+                .equals(List.of(entry)), "saved secondary switch retains the same enabled entry");
+    }
     static void xml() throws Exception {
         for(String original:List.of("","<msgsource/>","<msgsource a='1'><uuid>x</uuid><unknown>z</unknown></msgsource>",
                 "<MSGSOURCE><SEC_MSG_NODE id='u'><uuid>v</uuid><sfn>0</sfn><sfn-extra>keep</sfn-extra></SEC_MSG_NODE></MSGSOURCE>",
@@ -195,5 +205,13 @@ public final class SecureMessageChecks {
         check(SharedForwardTargets.order(menu,ID)>SharedForwardTargets.order(menu,"message_forward"),"native-only menu scope");
         check(!SharedMessageSourceTargets.accepts(builder,"script_plugins"),"unknown owner denied");
     }
-    public static void main(String[] args) throws Throwable {xml();installer();sharing();System.out.println("PASS secure message "+assertions+" assertions; production policy/installer/registry/shared manager; explicit Android/host/native doubles");}
+    public static void main(String[] args) throws Throwable {
+        catalog();
+        xml();
+        installer();
+        sharing();
+        SecureMessage3220Checks.run();
+        System.out.println("PASS secure message " + assertions
+                + " assertions; production policy/installer/registry/shared manager; explicit Android/host/native doubles");
+    }
 }

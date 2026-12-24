@@ -19,8 +19,6 @@ final class SharedMessageSourceTargets {
         String owner = method.getDeclaringClass().getName();
         Class<?>[] args = method.getParameterTypes();
         boolean modern = owner.equals("aw1.d1") || owner.equals("gd5.el0");
-        // No secure-message contract has been verified for 3220.
-        if (modern && feature.equals("secure_message")) return false;
         boolean builder = method.getReturnType() == String.class && method.getName().equals("a")
                 && (owner.equals("vu1.d1") || owner.equals("aw1.d1")) && args.length == 1
                 && args[0].getName().equals(modern ? "com.tencent.mm.storage.f9" : "com.tencent.mm.storage.e9");

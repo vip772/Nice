@@ -1,0 +1,3 @@
+PASS: business feature resource guardrails and prohibited-code fixtures
+PASS: XML, application identity and initial source boundary guardrails
+PASS: no launcher or LSP settings entry, retired sample feature

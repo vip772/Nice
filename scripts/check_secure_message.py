@@ -25,8 +25,9 @@ for name,text in FIXTURES.items():
  sources.append(f)
 rt = ROOT/'runtime/src/main/java/com/nice/mm/runtime'
 sources += [rt/n for n in ['SharedChatBindings.java','SharedMessageSourceTargets.java','SharedForwardTargets.java',
- 'host/securemessage/SecureMessageRuntime.java','features/securemessage/SecureMessageFeature.java']]
-sources += [ROOT/'scripts/fixtures/securemessage/SecureMessageChecks.java']
+ 'host/securemessage/SecureMessageRuntime.java','features/securemessage/SecureMessageFeature.java',
+ 'host/versions/HostCapabilityManifest.java']]
+sources += [ROOT/'scripts/fixtures/securemessage/SecureMessageChecks.java', ROOT/'scripts/fixtures/securemessage/SecureMessage3220Checks.java']
 cp=':'.join(map(str,[classes,*stdlib]))
 subprocess.run(['javac','-J-Xmx256m','--release','17','-cp',cp,'-d',str(classes),*map(str,sources)],check=True,timeout=180)
 subprocess.run(['java','-Xmx192m','-cp',cp,'com.nice.mm.runtime.SecureMessageChecks'],check=True,timeout=90)

@@ -1,0 +1,122 @@
+{
+  "baseline": "826326e67a1314309cf07e2e7c0d29752fd27db6",
+  "scope": "outgoing-policy candidate only; synthetic 3220 grant; no production activation",
+  "apk": {
+    "package": "com.tencent.mm",
+    "version": "8.0.80",
+    "version_code": 3220,
+    "bytes": 286320088,
+    "source": "supplied APK, static evidence only"
+  },
+  "production_admission": {
+    "secure_message": {
+      "V8078_3180": "ALLOW",
+      "V8080_3220": "BLOCK",
+      "UNKNOWN": "BLOCK"
+    },
+    "registry_allow": {
+      "V8078_3180": 68,
+      "V8080_3220": 68,
+      "UNKNOWN": 0
+    },
+    "definitions": 69
+  },
+  "checks": [
+    {
+      "id": "sdk",
+      "command": "env NICE_SDK_OUTPUT=$W/sdk python3 -B scripts/check_payment_page_sdk.py",
+      "exit": 0,
+      "excerpt": "logs/sdk.log"
+    },
+    {
+      "id": "service2",
+      "command": "python3 -B scripts/check_secure_message.py --work $W/service2 --sdk-classes $W/sdk",
+      "exit": 0,
+      "excerpt": "logs/service2.log"
+    },
+    {
+      "id": "mention",
+      "command": "python3 -B scripts/check_mention_8080.py --sdk $W/sdk --work $W/mention",
+      "exit": 0,
+      "excerpt": "logs/mention.log"
+    },
+    {
+      "id": "store",
+      "command": "python3 -B scripts/check_secure_message_store.py --sdk-classes $W/sdk --work $W/store",
+      "exit": 0,
+      "excerpt": "logs/store.log"
+    },
+    {
+      "id": "project",
+      "command": "python3 -B scripts/check_project.py",
+      "exit": 0,
+      "excerpt": "logs/project.log"
+    },
+    {
+      "id": "admission",
+      "command": "python3 -B scripts/check_host_admission.py --rows",
+      "exit": 0,
+      "excerpt": "logs/admission.log"
+    },
+    {
+      "id": "budget_compile",
+      "command": "javac --release 17 -cp $W/service2/classes -d $W/post $BUDGET_HELPER",
+      "exit": 0,
+      "excerpt": null
+    },
+    {
+      "id": "budget",
+      "command": "java -cp $W/service2/classes:$W/post BudgetReceipt",
+      "exit": 0,
+      "excerpt": "logs/budget.log"
+    },
+    {
+      "id": "identity",
+      "command": "python3 -B -c 'import sys;sys.path.insert(0,\"scripts\");from sdk_validation import load_sdk;load_sdk(sys.argv[1])' $W/sdk",
+      "exit": 0,
+      "excerpt": "logs/identity.log"
+    }
+  ],
+  "log_policy": "Selected original output lines. Temporary work path replaced with $W; $BUDGET_HELPER is the saved BudgetReceipt.java. Empty compiler output has no excerpt.",
+  "resource_plan": {
+    "before": {
+      "features": 69,
+      "modifying": 558,
+      "handles": 1403,
+      "modifying_partitions": 656,
+      "handle_partitions": 1787,
+      "cache_bytes": 941761672,
+      "cache_limit": 941794440
+    },
+    "after": {
+      "features": 69,
+      "modifying": 558,
+      "handles": 1403,
+      "modifying_partitions": 656,
+      "handle_partitions": 1787,
+      "cache_bytes": 941761672,
+      "cache_limit": 941794440
+    },
+    "cache_headroom_bytes": 32768,
+    "feature_declared": {
+      "exclusive": 11,
+      "handles": 15
+    },
+    "outbound_candidate": {
+      "exclusive": 7,
+      "subscriptions": 3,
+      "handles": 10,
+      "menu": 0,
+      "new_tasks": 0,
+      "new_caches": 0
+    }
+  },
+  "not_verified": [
+    "Android/R8",
+    "ART",
+    "delivery to peers",
+    "UI",
+    "long-term performance"
+  ],
+  "partial_decompilation": "JADX DONT_GENERATE for an auxiliary image consumer; inspected parent and Smali. No claim of unique sender context."
+}

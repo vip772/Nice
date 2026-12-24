@@ -348,7 +348,7 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         Class<?>[] args = method.getParameterTypes();
         return type.equals("com.tencent.mm.storage.f9") && method.getName().equals("Bb") && args.length == 2
                 && args[0].getName().equals("com.tencent.mm.storage.e9") && args[1] == boolean.class
-                || !owner.equals("secure_message") && type.equals("com.tencent.mm.storage.g9") && method.getName().equals("a") && args.length == 3
+                || type.equals("com.tencent.mm.storage.g9") && method.getName().equals("a") && args.length == 3
                 && args[0].getName().equals("com.tencent.mm.storage.f9") && args[1] == boolean.class && args[2] == boolean.class;
     }
     /** Only exact targets and owners admitted by reviewed dedicated adapters share a native hook. */

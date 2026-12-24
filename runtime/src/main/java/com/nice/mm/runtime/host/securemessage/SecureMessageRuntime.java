@@ -16,13 +16,13 @@ import java.lang.reflect.Modifier;
 import java.util.List;
 import java.util.regex.Pattern;
 
-/** Fixed 3180 contracts. Only metadata is retained; no messages, views, workers or queues. */
+/** 3180 and 3220 policy contracts. Only metadata is retained; no messages, views, workers or queues. */
 public final class SecureMessageRuntime {
     private static final Pattern APP_TYPE = Pattern.compile(
             "<type>\\s*(?:<!\\[CDATA\\[)?(4|5)(?:]]>)?\\s*</type>", Pattern.CASE_INSENSITIVE);
     private final FeatureContext feature;
     private final ClassLoader loader;
-    private final boolean send, anti, text, image, video, link, emoji;
+    private final boolean modern, send, anti, text, image, video, link, emoji;
     private final Class<?> message;
     private final Field source, type, direction, content;
     private final Method setter;
@@ -30,6 +30,7 @@ public final class SecureMessageRuntime {
     private SecureMessageRuntime(FeatureContext feature, ClassLoader loader) throws Exception {
         this.feature = feature;
         this.loader = loader;
+        modern = feature.hostProfile() == HostProfile.V8080_3220;
         send = feature.setting(SecureMessageSettings.ENABLED);
         anti = feature.setting(SecureMessageSettings.ANTI);
         text = send && feature.setting(SecureMessageSettings.TEXT);
@@ -37,9 +38,9 @@ public final class SecureMessageRuntime {
         video = send && feature.setting(SecureMessageSettings.VIDEO);
         link = send && feature.setting(SecureMessageSettings.LINK);
         emoji = send && feature.setting(SecureMessageSettings.EMOJI);
-        message = type("com.tencent.mm.storage.e9");
+        message = type(modern ? "com.tencent.mm.storage.f9" : "com.tencent.mm.storage.e9");
         source = field(message, "G", String.class);
-        if (!source.getDeclaringClass().getName().equals("im.c8"))
+        if (!source.getDeclaringClass().getName().equals(modern ? "lm.d8" : "im.c8"))
             throw new NoSuchFieldException("MsgSource declaring class");
         type = field(message, "field_type", int.class);
         direction = field(message, "field_isSend", int.class);
@@ -50,7 +51,7 @@ public final class SecureMessageRuntime {
     public static void install(FeatureContext feature, Application application) throws Exception {
         if (Looper.myLooper() == Looper.getMainLooper())
             throw new IllegalStateException("Secure message installation requires worker");
-        if (feature.hostProfile() != HostProfile.V8078_3180)
+        if (feature.hostProfile() != HostProfile.V8078_3180 && feature.hostProfile() != HostProfile.V8080_3220)
             throw new UnsupportedOperationException("Secure message host profile unsupported");
         new SecureMessageRuntime(feature, application.getClassLoader()).install();
     }
@@ -58,25 +59,10 @@ public final class SecureMessageRuntime {
     private void install() throws Exception {
         // Any required member/install failure escapes: FeatureController rolls back the entire generation.
         if (anti || anySend()) installInsert();
-        if (anySend()) {
-            feature.modify(setter, call -> {
-                Object receiver = call.receiver();
-                if (selected(receiver)) {
-                    String old = (String) call.argument(0);
-                    call.argument(0, SecureMessageSource.addMarker(old));
-                }
-                return call.proceed();
-            });
-            Method builder = method(type("vu1.d1"), "a", String.class, false, message);
-            feature.modify(builder, call -> {
-                Object result = call.proceed();
-                return feature.isActive() && selected(call.argument(0))
-                        ? SecureMessageSource.addMarker((String) result) : result;
-            });
-        }
+        if (anySend()) installSource();
         if (anti || emoji) {
             // Preserve pl's one recognised sfn check and outgoing-emoji fallback, not every boolean policy reader.
-            Method check = method(type("b41.ma"), "C", boolean.class, true, message);
+            Method check = method(type(modern ? "w41.oa" : "b41.ma"), "C", boolean.class, true, message);
             feature.modify(check, call -> {
                 Object value = call.argument(0);
                 if (anti && message.isInstance(value)) return false;
@@ -92,10 +78,30 @@ public final class SecureMessageRuntime {
         if (emoji) installEmoji();
     }
 
+    private void installSource() throws Exception {
+        feature.modify(setter, call -> {
+            Object receiver = call.receiver();
+            if (selected(receiver)) {
+                String old = (String) call.argument(0);
+                call.argument(0, SecureMessageSource.addMarker(old));
+            }
+            return call.proceed();
+        });
+        Method builder = method(type(modern ? "aw1.d1" : "vu1.d1"), "a", String.class, false, message);
+        feature.modify(builder, call -> {
+            Object result = call.proceed();
+            return feature.isActive() && selected(call.argument(0))
+                    ? SecureMessageSource.addMarker((String) result) : result;
+        });
+    }
+
     private boolean anySend() { return text || image || video || link || emoji; }
 
     private void installInsert() throws Exception {
-        Method insert = method(type("com.tencent.mm.storage.f9"), "Bb", long.class, false, message, boolean.class);
+        Method insert = modern
+                ? method(type("com.tencent.mm.storage.g9"), "a", long.class, false,
+                        message, boolean.class, boolean.class)
+                : method(type("com.tencent.mm.storage.f9"), "Bb", long.class, false, message, boolean.class);
         feature.modify(insert, call -> {
             Object value = call.argument(0);
             if (message.isInstance(value)) {
@@ -108,11 +114,13 @@ public final class SecureMessageRuntime {
     }
 
     private void installMenu() throws Exception {
-        Class<?> tag = type("com.tencent.mm.ui.chatting.viewitems.ps");
+        Class<?> tag = type(modern ? "com.tencent.mm.ui.chatting.viewitems.ws" : "com.tencent.mm.ui.chatting.viewitems.ps");
         Method tagMessage = method(tag, "c", message, false);
         Method menu = method(type("com.tencent.mm.ui.chatting.viewitems.o0"), "a", void.class, false,
-                type("kj5.i4"), View.class, ContextMenu.ContextMenuInfo.class);
-        Field parsed = field(message, "s2", type("com.tencent.mm.storage.c9"));
+                type(modern ? "ak5.h4" : "kj5.i4"), View.class, ContextMenu.ContextMenuInfo.class);
+        // Match the actual cache invalidated by r3; 3220 s2 is unrelated sysmsg data.
+        Field parsed = field(message, modern ? "t2" : "s2",
+                type(modern ? "com.tencent.mm.storage.d9" : "com.tencent.mm.storage.c9"));
         feature.modify(menu, call -> {
             Object value = call.argument(1) instanceof View row ? row.getTag() : null;
             if (tag.isInstance(value)) value = HostReflection.invoke(tagMessage, value);
@@ -139,9 +147,9 @@ public final class SecureMessageRuntime {
     }
 
     private void installImages() throws Exception {
-        Class<?> prepare = type("oa0.d");
-        Field holder = field(prepare, "f", type("ba0.a"));
-        Field upload = field(holder.getType(), "d", type("w90.i0"));
+        Class<?> prepare = type(modern ? "eb0.d" : "oa0.d");
+        Field holder = field(prepare, "f", type(modern ? "ra0.a" : "ba0.a"));
+        Field upload = field(holder.getType(), "d", type(modern ? "ma0.i0" : "w90.i0"));
         Field uploadSource = field(upload.getType(), "f", String.class);
         feature.modify(method(prepare, "invokeSuspend", Object.class, false, Object.class), call -> {
             Object result = call.proceed();
@@ -152,14 +160,14 @@ public final class SecureMessageRuntime {
             }
             return result;
         });
-        serializer("pc5.ot", "i");
-        Class<?> imageRequest = type("pc5.v27"), pb = type("com.tencent.mm.protobuf.e");
+        serializer(modern ? "gd5.ut" : "pc5.ot", "i");
+        Class<?> imageRequest = type(modern ? "gd5.o37" : "pc5.v27"), pb = type("com.tencent.mm.protobuf.e");
         if (imageRequest.getSuperclass() != pb) throw new NoSuchMethodException("PB3 image parent");
         Method get = method(pb, "getString", String.class, false, int.class);
         Method set = method(pb, "set", void.class, false, int.class, Object.class);
         // Protocol tag 10 is indexed at 9. Patch before BOTH size calculation and writing.
         for (Method target : List.of(method(pb, "computeSize", int.class, false),
-                method(pb, "writeFields", void.class, false, type("zc6.f")))) {
+                method(pb, "writeFields", void.class, false, type(modern ? "me6.f" : "zc6.f")))) {
             feature.modify(target, call -> {
                 Object receiver = call.receiver();
                 if (receiver != null && receiver.getClass() == imageRequest) {
@@ -172,28 +180,35 @@ public final class SecureMessageRuntime {
         }
     }
 
+    private void videoSource(Method target) throws Exception {
+        feature.modify(target, call -> {
+            Object result = call.proceed();
+            return feature.isActive() ? SecureMessageSource.addMarker((String) result) : result;
+        });
+    }
     private void installVideos() throws Exception {
-        Class<?> info = type("s61.v2");
-        for (Method target : List.of(method(type("qi0.o3"), "a", String.class, true, info),
-                method(type("s61.q1"), "I", String.class, false, info))) {
-            feature.modify(target, call -> {
-                Object result = call.proceed();
-                return feature.isActive() ? SecureMessageSource.addMarker((String) result) : result;
-            });
+        if (modern) {
+            // 3220 moved the uploadvideo request to mj0.m0, with one source builder.
+            videoSource(method(type("fj0.s3"), "a", String.class, true, type("n71.u1")));
+            serializer("gd5.a47", "t");
+            return;
         }
+        Class<?> info = type("s61.v2");
+        videoSource(method(type("qi0.o3"), "a", String.class, true, info));
+        videoSource(method(type("s61.q1"), "I", String.class, false, info));
         serializer("pc5.h37", "t");
         serializer("pc5.q76", "p");
     }
 
     private void installEmoji() throws Exception {
-        serializer("pc5.kk0", "p");
-        Class<?> scene = type("c72.y");
+        serializer(modern ? "gd5.el0" : "pc5.kk0", "p");
+        Class<?> scene = type(modern ? "j82.y" : "c72.y");
         Field request = field(scene, "d", type("com.tencent.mm.modelbase.o"));
         Field wrapper = field(request.getType(), "a", type("com.tencent.mm.modelbase.m"));
         Field payload = field(wrapper.getType(), "a", type("com.tencent.mm.protobuf.f"));
-        Class<?> batch = type("pc5.h27");
+        Class<?> batch = type(modern ? "gd5.c37" : "pc5.h27");
         Field items = field(batch, "e", java.util.LinkedList.class);
-        Class<?> item = type("pc5.kk0");
+        Class<?> item = type(modern ? "gd5.el0" : "pc5.kk0");
         Field msgSource = field(item, "p", String.class);
         Method dispatch = method(scene, "doScene", int.class, false,
                 type("com.tencent.mm.network.s"), type("com.tencent.mm.modelbase.u0"));

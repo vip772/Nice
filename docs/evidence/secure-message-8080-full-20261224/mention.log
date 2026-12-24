@@ -1,0 +1,27 @@
+PASS retained 3180 DEX hashes and exact 11-target selection
+PASS current 204 Java inputs including installers, core, runtime and shared managers
+PASS mention slots=177 total=23098 bytes=941761672
+PASS all settings + 16 outgoing quotes + failed room preparation and immediate retry
+PASS full binding, exact highlight, private reuse, avatar padding and cleanup
+PASS: production snapshot source precedence primary/embedded/reserved/buffer/empty and header-only identity
+PASS: 64 replay keys plus 1 active / 32 queued, excess rejected, retry once
+PASS: mention notices: processing/queued/completed replay, account switch, persisted replay
+PASS all-members command and hidden text, nested application route once, serialization and native pass-through
+PASS explicit text/reply, manual roster, menu identity, account isolation, 16 slots, five rollbacks, retry
+PASS real game/emoji-mention installers and async selectors: both install/close orders, one send, replay token propagation and ownership transfer on game close
+PASS member selection through production sender/insertion: ordinary, exact selected, fresh all, cancel/invalid/account/leave, 499 limit, task refusal and late attachment
+PASS shared insertion with script success observer, both orders, native once and failure identity
+PASS V8078_3180 manifest mention extension with synthetic rows and host routes
+PASS mention slots=177 total=23098 bytes=941761672
+PASS all settings + 16 outgoing quotes + failed room preparation and immediate retry
+PASS full binding, exact highlight, private reuse, avatar padding and cleanup
+PASS: production snapshot source precedence primary/embedded/reserved/buffer/empty and header-only identity
+PASS: 64 replay keys plus 1 active / 32 queued, excess rejected, retry once
+PASS: mention notices: processing/queued/completed replay, account switch, persisted replay
+PASS all-members command and hidden text, nested application route once, serialization and native pass-through
+PASS explicit text/reply, manual roster, menu identity, account isolation, 16 slots, five rollbacks, retry
+PASS real game/emoji-mention installers and async selectors: both install/close orders, one send, replay token propagation and ownership transfer on game close
+PASS member selection through production sender/insertion: ordinary, exact selected, fresh all, cancel/invalid/account/leave, 499 limit, task refusal and late attachment
+PASS member selection through production sender/insertion: ordinary, exact selected, fresh all, cancel/invalid/account/leave, 499 limit, task refusal and late attachment
+PASS shared insertion with script success observer, both orders, native once and failure identity
+PASS V8080_3220 manifest mention extension with synthetic rows and host routes

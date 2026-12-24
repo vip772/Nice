@@ -1,0 +1,3 @@
+PASS shared insertion with script success observer, both orders, native once and failure identity
+PASS V8078_3180 manifest mention extension with synthetic rows and host routes
+PASS V8080_3220 manifest mention extension with synthetic rows and host routes

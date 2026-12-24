@@ -1,0 +1,130 @@
+{
+  "baseline": "826326e67a1314309cf07e2e7c0d29752fd27db6",
+  "scope": "反安全消息：显示名称、功能搜索和既有配置兼容性，非宿主新能力",
+  "production_admission": {
+    "secure_message": {
+      "V8078_3180": "ALLOW",
+      "V8080_3220": "BLOCK",
+      "UNKNOWN": "BLOCK"
+    }
+  },
+  "settings_baseline": "3ba937ce31e2255ab01508abd23c4b634e87a0fa",
+  "resource_plan": {
+    "features": 69,
+    "modifying": 558,
+    "handles": 1403,
+    "modifying_partitions": 656,
+    "handle_partitions": 1787,
+    "cache_bytes": 941761672,
+    "cache_limit": 941794440
+  },
+  "check_notes": "From repository root, W is a fresh temporary directory. BudgetReceipt.java is a local reporting helper retained with the verification archive. Output excerpts replace the temporary directory with $W.",
+  "checks": [
+    {
+      "id": "sdk",
+      "command": "env NICE_SDK_OUTPUT=$W/sdk python3 -B scripts/check_payment_page_sdk.py",
+      "exit": 0,
+      "excerpt": [
+        "PASS actual AAR manifest/metadata requirements: 55 libraries",
+        "PASS all app/runtime SDK/Compose compilation; 1154 unchanged inputs; no duplicate classes; $W/sdk/report",
+        "PASS complete production SDK/API102/Compose check; compatibility receipt: $W/sdk/validation.json"
+      ]
+    },
+    {
+      "id": "settings",
+      "command": "python3 -B scripts/check_secure_message_store.py --sdk-classes $W/sdk --work $W/store",
+      "exit": 0,
+      "excerpt": [
+        "PASS retained SDK input identity: 1154 current production files; reused compilation, not a fresh build",
+        "PASS seven secure settings: 4 combinations x 4 previous/current retained-store/backup paths, default-off, children retained under off masters and old edits preserved"
+      ]
+    },
+    {
+      "id": "secure",
+      "command": "python3 -B scripts/check_secure_message.py --sdk-classes $W/sdk --work $W/targeted",
+      "exit": 0,
+      "excerpt": [
+        "PASS secure message 8942 assertions; production policy/installer/registry/shared manager; explicit Android/host/native doubles",
+        "PASS targeted current production sources; native installation, Android, WeChat and transport are doubles, not device acceptance",
+        "PASS retained SDK input identity: 1154 current production files; reused compilation, not a fresh build",
+        "PASS production RuntimeServices secure-message 1803 assertions; API102 attachment double, no ART acceptance"
+      ]
+    },
+    {
+      "id": "project",
+      "command": "python3 -B scripts/check_project.py",
+      "exit": 0,
+      "excerpt": [
+        "PASS: business feature resource guardrails and prohibited-code fixtures",
+        "PASS: XML, application identity and initial source boundary guardrails",
+        "PASS: no launcher or LSP settings entry, retired sample feature"
+      ]
+    },
+    {
+      "id": "admission",
+      "command": "python3 -B scripts/check_host_admission.py --rows",
+      "exit": 0,
+      "excerpt": [
+        "secure_message | SECURE_MESSAGE | ALLOW | BLOCK | ADVANCED | 安全信息 | SECURE_MESSAGE",
+        "V8078_3180: 71 capabilities; 68 ALLOW / 1 BLOCK",
+        "V8080_3220: 70 capabilities; 68 ALLOW / 1 BLOCK",
+        "UNKNOWN: 0 capabilities; 0 ALLOW / 69 BLOCK",
+        "PASS: 69 definitions and bindings, required sets and capability matrix; installer doubles only, not device acceptance"
+      ]
+    },
+    {
+      "id": "mention",
+      "command": "python3 -B scripts/check_mention_8080.py --sdk $W/sdk --work $W/mention",
+      "exit": 0,
+      "excerpt": [
+        "PASS current 204 Java inputs including installers, core, runtime and shared managers",
+        "PASS V8078_3180 manifest mention extension with synthetic rows and host routes",
+        "PASS V8080_3220 manifest mention extension with synthetic rows and host routes"
+      ]
+    },
+    {
+      "id": "budget_compile",
+      "command": "javac --release 17 -cp $W/targeted/classes -d $W/budget $W/BudgetReceipt.java",
+      "exit": 0,
+      "excerpt": []
+    },
+    {
+      "id": "budget",
+      "command": "java -cp $W/targeted/classes:$W/budget BudgetReceipt",
+      "exit": 0,
+      "excerpt": [
+        "{\"features\":69,\"modifying\":558,\"handles\":1403,\"modifying_partitions\":656,\"handle_partitions\":1787,\"cache_bytes\":941761672,\"cache_limit\":941794440}"
+      ]
+    },
+    {
+      "id": "page",
+      "command": "javap -classpath $W/sdk/runtime -c -p com.nice.mm.ui.SecureMessagePageKt",
+      "exit": 0,
+      "excerpt": [
+        "475: ldc           #220                // String 安全信息",
+        "516: ldc           #220                // String 安全信息",
+        "687: invokestatic  #312                // Method com/nice/mm/ui/ComponentsKt.FeatureSwitchCard:(Ljava/lang/String;ZZLjava/lang/String;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V",
+        "1604: ldc_w         #384                // String 反安全消息",
+        "1608: getstatic     #387                // Field com/nice/mm/core/feature/SecureMessageSettings.ANTI:Lcom/nice/mm/core/config/SettingKey;",
+        "1777: invokestatic  #312                // Method com/nice/mm/ui/ComponentsKt.FeatureSwitchCard:(Ljava/lang/String;ZZLjava/lang/String;Landroidx/compose/ui/Modifier;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;II)V",
+        "1: getstatic     #387                // Field com/nice/mm/core/feature/SecureMessageSettings.ANTI:Lcom/nice/mm/core/config/SettingKey;"
+      ]
+    },
+    {
+      "id": "identity",
+      "command": "python3 -B -c 'import sys;sys.path.insert(0,\"scripts\");from sdk_validation import load_sdk;load_sdk(sys.argv[1])' $W/sdk",
+      "exit": 0,
+      "excerpt": [
+        "PASS retained SDK input identity: 1154 current production files; reused compilation, not a fresh build"
+      ]
+    }
+  ],
+  "not_verified": [
+    "APK/R8",
+    "ART",
+    "device UI and IPC",
+    "device upgrade and restore",
+    "live delivery",
+    "60-minute performance"
+  ]
+}

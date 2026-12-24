@@ -1,0 +1,73 @@
+home_capsule_list | HOME_CAPSULE_LIST | ALLOW | ALLOW | APPEARANCE | 首页列表样式 | -
+disable_hot_update | DEX, DISABLE_HOT_UPDATE | ALLOW | ALLOW | ADVANCED | 屏蔽热更新 | -
+multi_voice_forward | DIRECTORY, MULTI_VOICE_FORWARD | ALLOW | ALLOW | CHAT | 多选语音转发 | -
+multi_voice_merge | DIRECTORY, MULTI_VOICE_MERGE | ALLOW | ALLOW | CHAT | 多选语音合并 | -
+voice_to_text | DIRECTORY, VOICE_TO_TEXT | ALLOW | ALLOW | CHAT | 语音转文字 | -
+voice_preview | DIRECTORY, VOICE_PREVIEW | ALLOW | ALLOW | CHAT | 语音消息预览 | -
+voice_playback_takeover | DIRECTORY, VOICE_PLAYBACK_TAKEOVER | ALLOW | ALLOW | CHAT | 接管微信语音播放 | -
+fake_voice_duration | DEX, FAKE_VOICE_DURATION | ALLOW | ALLOW | CHAT | 伪造语音时长 | -
+fake_scan_camera | DEX, FAKE_SCAN_CAMERA | ALLOW | ALLOW | ADVANCED | 模拟相机扫码 | -
+dpi_adjust | DPI_ADJUST | ALLOW | ALLOW | ADVANCED | Dpi调节 | -
+half_screen_album | HALF_SCREEN_ALBUM | ALLOW | ALLOW | CHAT | 半屏相册 | -
+message_menu_grid | MESSAGE_MENU_GRID | ALLOW | ALLOW | CHAT | 消息菜单扩展 | -
+me_entry_visibility | ENTRY_VISIBILITY | ALLOW | ALLOW | APPEARANCE | 隐藏条目 | -
+custom_notification | CUSTOM_NOTIFICATION, DEX, DIRECTORY | ALLOW | ALLOW | CHAT | 自定义通知 | -
+input_hint | DIRECTORY, INPUT_HINT | ALLOW | ALLOW | CHAT | 输入框提示 | -
+edit_message | DIRECTORY, EDIT_MESSAGE | ALLOW | ALLOW | CHAT | 修改聊天记录 | -
+round_avatar | DEX, ROUND_AVATAR | ALLOW | ALLOW | APPEARANCE | 圆形头像 | -
+custom_friend_avatar | CUSTOM_FRIEND_AVATAR, DEX, DIRECTORY | ALLOW | ALLOW | APPEARANCE | 自定义头像 | -
+message_bubble | DEX, MESSAGE_BUBBLE | ALLOW | ALLOW | CHAT | 消息气泡 | -
+home_text_color | HOME_TEXT_COLOR | ALLOW | ALLOW | CHAT | 首页文字颜色 | -
+message_text_color | DEX, MESSAGE_TEXT_COLOR | ALLOW | ALLOW | CHAT | 消息文本颜色 | -
+floating_home_bar | DEX, HOME_BAR_RENDER | ALLOW | ALLOW | APPEARANCE | 首页悬浮底栏 | -
+chat_time_style | CHAT_TIME_STYLE, DEX | ALLOW | ALLOW | CHAT | 系统时间样式 | -
+monet_color | MONET_COLORS | ALLOW | ALLOW | APPEARANCE | 莫奈取色 | -
+floating_group_statistics | DIRECTORY, FLOATING_GROUP_STATISTICS | ALLOW | ALLOW | APPEARANCE | 悬浮群聊统计 | -
+friend_direct | DIRECTORY, FRIEND_DIRECT | ALLOW | ALLOW | APPEARANCE | 好友直达 | -
+floating_chat_header | DEX, FLOATING_CHAT_HEADER | ALLOW | ALLOW | APPEARANCE | 悬浮标题栏 | -
+floating_chat_footer | DEX, FLOATING_CHAT_FOOTER | ALLOW | ALLOW | APPEARANCE | 悬浮输入框 | -
+sns_anti_recall | SNS_ANTI_RECALL | ALLOW | ALLOW | MOMENTS | 朋友圈防撤回 | -
+sns_card | SNS_CARD | ALLOW | ALLOW | MOMENTS | 朋友圈卡片 | -
+sns_fake_like | DIRECTORY, SNS_FAKE_LIKE | ALLOW | ALLOW | MOMENTS | 朋友圈伪集赞 | -
+sns_fake_comment | DIRECTORY, SNS_FAKE_COMMENT | ALLOW | ALLOW | MOMENTS | 朋友圈伪评论 | -
+sns_fake_forward | DIRECTORY, SNS_FAKE_FORWARD | ALLOW | ALLOW | MOMENTS | 朋友圈伪转发 | -
+pinned_groups | DIRECTORY, PINNED_GROUPS | ALLOW | ALLOW | CHAT | 置顶分组 | -
+home_side_panel | DEX, DIRECTORY, HOME_SIDE_PANEL | ALLOW | ALLOW | APPEARANCE | 首页侧屏 | -
+four_page_immersive | DEX, FOUR_PAGE_IMMERSIVE | ALLOW | ALLOW | APPEARANCE | 四页沉浸 | -
+home_extension | DIRECTORY, HOME_EXTENSION | ALLOW | ALLOW | APPEARANCE | 首页扩展 | -
+voice_panel | DIRECTORY, VOICE_PANEL | ALLOW | ALLOW | ADVANCED | 语音面板 | -
+quick_terminate | QUICK_TERMINATE_MENU | ALLOW | ALLOW | ADVANCED | 一键强停 | -
+quick_settings | QUICK_TERMINATE_MENU, SETTINGS_ENTRY | ALLOW | ALLOW | ADVANCED | 快捷设置 | -
+game_emoji_result | DEX, GAME_EMOJI_SEND | ALLOW | ALLOW | ADVANCED | 筛子猜拳 | -
+chat_toolbar | CHAT_TOOLBAR, DEX, DIRECTORY | ALLOW | ALLOW | ADVANCED | 聊天工具栏 | -
+message_forward | DIRECTORY, MESSAGE_FORWARD | ALLOW | ALLOW | CHAT | N转发 | -
+swipe_quote | DEX, DIRECTORY, SWIPE_QUOTE | ALLOW | ALLOW | CHAT | 快捷引用复读 | -
+quote_xiaowei | DIRECTORY, QUOTE_XIAOWEI | BLOCK | ALLOW | ADVANCED | 引用问小薇 | -
+mention_extension | DEX, DIRECTORY, GAME_EMOJI_SEND, MENTION_EXTENSION | ALLOW | ALLOW | ADVANCED | 艾特扩展 | -
+anti_recall | ANTI_RECALL | ALLOW | ALLOW | ADVANCED | 无视撤回 | -
+auto_redpacket | DIRECTORY, PAYMENT_AUTO_REDPACKET | ALLOW | ALLOW | TRANSFER | 自动抢红包 | -
+red_packet_details | DEX, RED_PACKET_DETAILS | ALLOW | ALLOW | TRANSFER | 红包显示详情 | -
+auto_transfer | DIRECTORY, PAYMENT_AUTO_TRANSFER | ALLOW | ALLOW | TRANSFER | 自动收款 | -
+custom_balance | CUSTOM_BALANCE, DEX | ALLOW | ALLOW | TRANSFER | 自定义余额 | -
+quick_read | DIRECTORY, QUICK_READ | ALLOW | ALLOW | CHAT | 快捷已读 | -
+remove_restrictions | REMOVE_RESTRICTIONS | ALLOW | ALLOW | CHAT | 移除拦截 | -
+new_group_mute | NEW_GROUP_MUTE | ALLOW | ALLOW | GROUP | 新加群免打扰 | -
+group_member_history | GROUP_MEMBER_HISTORY | ALLOW | ALLOW | GROUP | 历史发言记录 | -
+member_title | DIRECTORY, MEMBER_TITLE | ALLOW | ALLOW | GROUP | 群员头衔 | -
+group_nickname_width | GROUP_NICKNAME_WIDTH | ALLOW | ALLOW | GROUP | 解除群成员昵称长度上限 | -
+group_rename_monitor | DIRECTORY, GROUP_RENAME_MONITOR | ALLOW | ALLOW | GROUP | 改名监控 | -
+real_name_tail | DEX, DIRECTORY, REAL_NAME_TAIL | ALLOW | ALLOW | GROUP | 实名尾字 | -
+group_leave_monitor | DIRECTORY, GROUP_LEAVE_MONITOR | ALLOW | ALLOW | GROUP | 进退群监控 | -
+conversation_analysis | CONVERSATION_ANALYSIS, DIRECTORY | ALLOW | ALLOW | GROUP | 群聊分析 | -
+script_plugins | SCRIPT_PLUGINS | ALLOW | ALLOW | PLUGINS | 脚本插件 | -
+profile_extension | DEX, DIRECTORY, PROFILE_EXTENSION | ALLOW | ALLOW | ADVANCED | 资料页扩展 | -
+message_details | DEX, MESSAGE_DETAILS | ALLOW | ALLOW | CHAT | 消息详情 | -
+auto_cache | AUTO_CACHE, DIRECTORY | ALLOW | ALLOW | CHAT | 自动缓存 | -
+auto_original_image | AUTO_ORIGINAL_IMAGE | ALLOW | ALLOW | CHAT | 自动勾选原图 | -
+auto_merge | AUTO_MERGE | ALLOW | ALLOW | CHAT | 自动勾选合并 | -
+auto_view_original | AUTO_VIEW_ORIGINAL | ALLOW | ALLOW | CHAT | 自动查看原图 | -
+secure_message | SECURE_MESSAGE | ALLOW | ALLOW | ADVANCED | 安全信息 | -
+V8078_3180: 71 capabilities; 68 ALLOW / 1 BLOCK
+V8080_3220: 71 capabilities; 69 ALLOW / 0 BLOCK
+UNKNOWN: 0 capabilities; 0 ALLOW / 69 BLOCK
+PASS: 69 definitions and bindings, required sets and capability matrix; installer doubles only, not device acceptance

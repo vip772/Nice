@@ -1,0 +1,30 @@
+PASS actual cache-admission refusal, unaccepted state rollback, blocked worker cancel/reopen charge, late result isolation and oversize original rejection
+PASS empty/null account WAITING/resource-free recovery/account replacement cancels both generations and late audio/new account dedup and preview
+PASS source rate: four actual SILK reference samples in three container variants, truncated first packet remains unknown
+PASS 03 adapter: unchanged payload/source, decoded duration, MP3/PCM, native-duration zero, two-file peak, failure cleanup
+PASS PCM capacity: full-packet boundary, one-packet overflow and canceled private copy cleanup
+PASS long SILK 8198 packets, 64 kb/s MP3 bounds, temporary peak, PCM fallback and oversized result
+PASS real takeover/playback byte preparation: 20 dual-owner cycles, rollback/capacity/Activity/account/late-result boundaries, native fallback, AMR and SILK/WAV, codec-failure recovery
+PASS scoped directory: 24 actions, lease retained while worker entered, no late picker, one recovery after worker or main cleanup exit and successful reopen
+PASS both standalone player entries: MP3 copy/convert/cancel/capacity, N picker/explicit native source send, revision/duplicate rejection, rollback and independent owner release
+PASS V8080_3220 four independent contracts, 7 physical targets, 6 listeners, 2 directory leases, per-owner withdrawal, DIRECTORY/UNKNOWN refusal, recovery
+PASS V8080_3220 native path priority, optional duration lookup and read-only voice-key fallback
+PASS real voice installers: exact w41.c awaits login without error/resources, later installs, tap invalidation passes through, other errors remain FAILED
+PASS both multi installers: blocked dedicated cleanup retains listener/charge, refuses premature reopen, and recovers only after actual cleanup exit
+PASS two actual voice installers: retired flag is inert, both install/close orders, 40 reopen cycles, all-voice menu gates, shared constructor, exact handles and partial rollback
+PASS three shared multi contracts, both subscription orders, independent close and unrelated-owner refusal
+PASS actual multi menu to sequential sends / merged send / merged MP3 save, source order, recent contacts/alias/label protocol, owned UI once and work release; native codec bodies are copies
+PASS two actual cache capacity refusals / unaccepted rollback / recovery, disable during worker / retained charge / no premature reopen / late isolation / fresh merged save
+PASS actual unhook failure retains each feature's subscription charge / blocks reopen / retries, and account WAITING/resource-free recovery
+PASS DSP ratios quiet=0.252 rumble=0.019; 8 rates, limiter, controls, cancellation, 8198/16396 packet doubles
+PASS voice panel preview state, pause/resume, row switch, cancel, late events and legacy reply
+PASS playlist disconnect/decoder/player/descriptor retry, exact 10 MiB and cancellation at upload
+PASS panel local/song labels, live settings, 1/5/60 s, CDN 60000/60001 ms and 459999/460000 B, 20 recorder cycles
+PASS panel HiFi: 02/03, platform and playlist, final SILK A/B, live update, failure, stop and bypass
+PASS panel preview scratch exact capacity, one byte over, descriptor transfer, cancellation and cleanup retry
+PASS homepage single-track QQ query, first artist and lyrics (HTTP double)
+PASS playlist, group actions, SILK preview, QQ fallback/stream, download bounds, cancellation, stale chat, normalized voice and disk leases (JVM doubles)
+PASS voice group alias, deletion protection, stale rows, conflict, cancellation rollback and exact capacity
+PASS voice panel menu, original listener, failed publish/retry, folders/rename, panel-only send, stale and duplicate actions, recipient, rollback, 20 generations, nine footer owners, file sizes, decoder cancellation, library bounds, cleanup retry, capacity and four install failures; JVM boundaries
+PASS real app player manual playback, PCM beat levels, capped speed-aware clock, seek/pause/completion, favorite autoplay and cleanup; Android media body is a double
+PASS voice 3220 published manifest; JVM doubles, no host or native codec execution

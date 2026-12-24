@@ -11,9 +11,11 @@ import java.util.List;
 public final class SecureMessageSettings {
     public static final String ID = "secure_message";
     public static final String TITLE = "安全信息";
+    public static final String ANTI_TITLE = "反安全消息";
     public static final String ROUTE = "secure-message";
     public static final String KEYWORDS =
-            "黑科技 安全信息 安全消息 安全标记 忽略安全 无视安全 消息策略 sfn sec_msg_node 文字 图片 视频 链接 表情包";
+            "黑科技 " + TITLE + " 安全消息 安全标记 忽略安全 " + ANTI_TITLE
+                    + " 消息策略 sfn sec_msg_node 文字 图片 视频 链接 表情包";
     public static final SettingKey<Boolean> ENABLED = flag("enabled");
     public static final SettingKey<Boolean> ANTI = flag("anti");
     public static final SettingKey<Boolean> TEXT = flag("text");

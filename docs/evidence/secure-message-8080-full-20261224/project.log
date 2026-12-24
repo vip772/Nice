@@ -1,0 +1,30 @@
+PASS three independent saved switches render directly on the existing page; no child-entry navigation; original keys and backup policy retained
+PASS independent time switch; mode-only writes; disabled root/format editors hidden; rename notice/send editor scopes and disabled child-route fallback (source contracts, not rendering)
+PASS mention/recall master gates, independent child editor scopes; no configuration reset; manual command save and deferred recall/cursor/flush retained (source contracts, not rendering)
+PASS actual avatar menu SQL: source friend/group/self rules, exact parameter binding, OR isolation, 10000-row bounded snapshot and outside-snapshot eligibility/deletion; WCDB/ART pending device
+PASS renderer-specific source content name and explicit receiver
+PASS source integration: native capture precedes Compose draw; native Compose host guarded; deferred per-window retirement
+PASS integration: ancestor background changes enter existing pre-draw capture; Compose draw only reads layer
+PASS real RuntimeFeatures.register: definitions/installers exact, DPI before home-bar, remaining order preserved, required source base hooks and declared default-on installers execute
+PASS negative binding registration rejected: Feature bindings incomplete
+PASS negative binding registration rejected: Feature bindings incomplete
+PASS feature binding regression: positive/default-off plus missing and extra binding rejection
+PASS gender projection: 2400 deterministic complete/short/corrupt blob cases match extracted unchanged PL parser
+PASS actual SQLite source/projected equivalence: independent truth table, deduplication, both group suffixes, self/friend flags, absent contacts, 5000 members and 25 x 200-ID batches per implementation
+PASS capacity/failure: exact/over 1Mi UTF16 and 4Mi UTF8, exact/over 32768 unique IDs, null/SQL errors, cancellation and six account/database barriers
+PASS data layer: 2440 assertions; synthetic SQLite/explicit Cursor boundaries, not ART or real contacts
+PASS group statistics data-layer source equivalence, bounds, cancellation, and cursor-close fixture.
+PASS hidden entries: 728 assertions; 10 initial and 7 dynamic install rollback points, 7 persistent dynamic unhook failures/reopens, backup-restored behavior, overlay/native outcomes, 20 generations and exact deferred budgets; Android/3180 are doubles
+PASS hidden entries: 728 assertions; 10 initial and 7 dynamic install rollback points, 7 persistent dynamic unhook failures/reopens, backup-restored behavior, overlay/native outcomes, 20 generations and exact deferred budgets; Android/3220 are doubles
+PASS source logic, Nice generations/budgets, cleanup and native-failure boundaries; no Gradle/APK/device acceptance
+RUN sharing-compile
+RUN sharing-behavior
+PASS message-menu-grid sharing: 6184 assertions; eight create/seven click owners, 80 combined cycles per profile, both orders, admission and retry; consumer/native doubles
+PASS selected message-menu-grid checks; actual core/geometry/sharing/runtime with explicit boundary doubles, no real PopupWindow layout, ART, R8 or long-run device acceptance
+PASS source routes, Nice components, hot configuration and managed hook boundaries
+PASS selected message-menu-grid checks; actual core/geometry/sharing/runtime with explicit boundary doubles, no real PopupWindow layout, ART, R8 or long-run device acceptance
+PASS friend direct production query: 34 assertions; SQLite reads=22; cursors=22/22; identity barriers=44
+PASS targeted friend-direct query compilation and real SQLite/JVM regression.
+PASS: business feature resource guardrails and prohibited-code fixtures
+PASS: XML, application identity and initial source boundary guardrails
+PASS: no launcher or LSP settings entry, retired sample feature
