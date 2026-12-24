@@ -61,6 +61,9 @@ def modernize(f):
     f['gp0/j1.java']=f['gp0/j1.java'].replace('return new com.tencent.mm.plugin.messenger.foundation.h2();',
                                             'throw new AssertionError("legacy storage requested");')
     f['gd5/el0.java']='package gd5;public class el0 {public String p;public int op(int code,Object[] values){return 0;}}'
+    f['di0/c.java']='''package di0;public abstract class c {
+        public static final void a(String room,String body,int type,int flags,java.util.Map<?,?> source,
+                                   String ref,String xml) {} }'''
     key = 'com/tencent/mm/storage/g9.java'
     f[key] = f[key].replace('Bb(f9 message,boolean notify)', 'a(f9 message,boolean notify,boolean second)')
     key = 'com/tencent/mm/pluginsdk/ui/chat/ChatFooter.java'
@@ -102,6 +105,11 @@ def driver(name, modern):
     value = re.sub(r'"Bb", (?:com\.tencent\.mm\.storage\.)?f9\.class, boolean\.class',
                    '"a", com.tencent.mm.storage.f9.class, boolean.class, boolean.class',value)
     value = re.sub(r'new Object\[\]\{row,\s*true\}', 'new Object[]{row,true,false}', value)
+    if name.endswith('SpecifiedMentionInstallationChecks.java'):
+        # k0.O stores Type57 as a quote row via Zb -> a(row, false, true).
+        value = value.replace('message.xml, APP, source',
+                              'message.xml, message.xml.contains("<type>57</type>") ? QUOTE : APP, source')
+        value = value.replace('new Object[]{row,true,false}', 'new Object[]{row,false,true}')
     value = value.replace('footer.L.', 'footer.N.')
     if name.endswith('GameEmojiChecks.java'):
         value = value.replace('return b0.class.getMethod("sj"', 'return i82.h.class.getMethod("Y"')

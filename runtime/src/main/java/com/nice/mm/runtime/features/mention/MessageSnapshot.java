@@ -5,12 +5,19 @@ import com.nice.mm.core.host.HostReflection;
 import com.nice.mm.core.feature.MentionPolicy;
 import java.lang.reflect.Field;
 import java.util.List;
+import java.util.Map;
 
 /** Immutable bounded message data; schema is resolved once at installation. */
 record MessageSnapshot(long id, long serverId, long time, int type, int direction,
                        String talker, String content, String source) {
     boolean group() { return talker.endsWith("@chatroom"); }
     List<String> users() { return MentionPolicy.users(source); }
+    static List<String> manualUsers(Object source) {
+        Object value = source instanceof Map<?, ?> map ? map.get("atuserlist") : null;
+        return value instanceof String at && at.length() <= 131000
+                ? MentionPolicy.users("<atuserlist>" + at + "</atuserlist>") : List.of();
+    }
+
     String sender() {
         int end = content.indexOf(":\n");
         return end > 0 && end < 256 ? content.substring(0, end) : "";

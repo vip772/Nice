@@ -316,12 +316,6 @@ final class SpecifiedMentionRuntime implements AutoCloseable {
         return null;
     }
 
-    private static List<String> manualUsers(Object source) {
-        Object value = source instanceof Map<?, ?> map ? map.get("atuserlist") : null;
-        return value instanceof String at && at.length() <= 131000
-                ? MentionPolicy.users("<atuserlist>" + at + "</atuserlist>") : List.of();
-    }
-
     private Prepared prepare(Object worker, WeakReference<Object> storage) throws Exception {
         if (storage == null || Looper.myLooper() == Looper.getMainLooper() ||
                 composerContext.get(workerComposer.get(worker)) == null) return null;
@@ -335,7 +329,7 @@ final class SpecifiedMentionRuntime implements AutoCloseable {
         if (owner.storage().get() != db) return null;
         List<String> saved = users(owner, talker);
         if (saved.isEmpty()) return null;
-        var combined = new LinkedHashSet<>(manualUsers(source.get(worker)));
+        var combined = new LinkedHashSet<>(MessageSnapshot.manualUsers(source.get(worker)));
         combined.addAll(saved);
         var recipients = List.copyOf(combined);
         String xmlSource = MentionPolicy.merge(null, recipients);
@@ -380,7 +374,7 @@ final class SpecifiedMentionRuntime implements AutoCloseable {
                     Account owner = account;
                     List<String> users = users(owner, talker);
                     if (!users.isEmpty()) {
-                        var combined = new LinkedHashSet<>(manualUsers(call.argument(2)));
+                        var combined = new LinkedHashSet<>(MessageSnapshot.manualUsers(call.argument(2)));
                         combined.addAll(users);
                         send = new Send(owner, talker, QUOTE_ROW, List.copyOf(combined), expiry());
                     }

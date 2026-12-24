@@ -94,6 +94,18 @@ public final class MentionProfileChecks {
             int installed=attempts;
             s.values.put(com.nice.mm.core.config.ConfigSchema.LOGGING_ENABLED.id(),true);s.apply();
             check(attempts==installed,"unrelated setting preserves active hooks");
+            if (modern) {
+                var prior = List.copyOf(s.errors); // Includes the failed member lookup deliberately injected above.
+                s.mode(true, true, 0);
+                check(s.errors.equals(prior) && "ENABLED".equals(s.registry.states().get(id)),
+                        "manual carrier transition must add no errors: " + s.errors);
+                check(nativeHooks.containsKey(manualTask()),
+                        "manual task with sibling settings enabled");
+                System.out.println("3220 hidden + siblings physical=" + nativeHooks.size() + " handles=" + handles.used(id)
+                        + " owned=" + owned.used(id) + " entries=" + slots.used(id));
+                sendManualTask(s, "siblings");
+                check(s.errors.equals(prior), "manual send with siblings: " + s.errors);
+            }
             s.mode(false,true,3);check(nativeHooks.isEmpty(),"complete close");
             check(slots.used(id)==0 && bytes.used(id)==0,"mention cache fully released");
         }
@@ -190,6 +202,114 @@ public final class MentionProfileChecks {
         }
         System.out.println("PASS all-members command and hidden text, nested application route once, serialization and native pass-through");
     }
+    private static Method manualTask() throws ReflectiveOperationException {
+        return Class.forName("di0.c").getMethod("a", String.class, String.class, int.class,
+                int.class, Map.class, String.class, String.class);
+    }
+    private static void sendManualTask(SpecifiedMentionInstallationChecks.Case s, String body) throws Exception {
+        int before = s.stored.size();
+        Object[] args = {"room@chatroom", "@甲\u2005" + body, 1, 5, Map.of("atuserlist", "wxid_one"), null, null};
+        invoke(manualTask(), null, args, a -> { throw new AssertionError("manual task replayed"); });
+        check(s.stored.size() == before + 1 && s.last().field_type == 822083633 &&
+                s.last().field_content.contains("<title>" + body + "</title>") &&
+                MentionPolicy.users(s.last().G).equals(List.of("wxid_one")), "one hidden row with its roster");
+    }
+    static void sendTextTask() throws Exception {
+        if (!modern) return; // The 3180 VM deliberately has no di0.c.
+        Method task = manualTask();
+        Method insert = Class.forName("com.tencent.mm.storage.g9").getMethod("a",
+                Class.forName("com.tencent.mm.storage.f9"), boolean.class, boolean.class);
+        String room = "room@chatroom", text = "@甲\u2005早上好 @乙\u2005";
+        String base = "<msgsource><foo>kept</foo></msgsource>";
+        var at = Map.of("atuserlist", "<![CDATA[wxid_one,wxid_two]]>");
+        Object[] args = {room, text, 1, 1, at, null, base};
+        try (var s = new SpecifiedMentionInstallationChecks.Case()) {
+            s.values.put(MentionExtensionSettings.ALL.id(), true);
+            s.mode(true, true, 0);
+            var original = new AtomicInteger();
+            var rowClass = Class.forName("com.tencent.mm.storage.f9");
+            var row = rowClass.getConstructor().newInstance();
+            rowClass.getField("field_type").setInt(row, 1);
+            rowClass.getField("field_isSend").setInt(row, 1);
+            rowClass.getField("field_talker").set(row, room);
+            rowClass.getField("field_content").set(row, text);
+            rowClass.getField("G").set(row, base);
+            var store = s.getClass().getDeclaredMethod("store", rowClass);
+            invoke(task, null, args, a -> {
+                // fi0.p.H: the first insert has no atuserlist; only the subsequent update gets it.
+                original.incrementAndGet();
+                try {
+                    store.invoke(s, row);
+                    rowClass.getField("G").set(row, MentionPolicy.merge(base, List.of("wxid_one", "wxid_two")));
+                } catch (ReflectiveOperationException e) { throw new AssertionError(e); }
+                return null;
+            });
+            check(original.get() == 0 && s.stored.size() == 1 && s.last().field_type == 822083633,
+                    "late roster must replace before native task insertion");
+            check(s.last().field_content.contains("<title>早上好 </title>") && s.last().G.contains("<foo>kept</foo>"),
+                    "hidden task keeps body and source metadata");
+            Method source = Class.forName("aw1.d1").getMethod("a", Class.forName("com.tencent.mm.storage.f9"));
+            String rebuilt = (String) invoke(source, null, new Object[]{s.last()}, a -> "<msgsource><rebuilt/></msgsource>");
+            check(MentionPolicy.users(rebuilt).equals(List.of("wxid_one", "wxid_two")) && rebuilt.contains("<rebuilt/>"),
+                    "serializer retains task roster after source reconstruction");
+            for (Object[] other : List.of(new Object[]{room, text, 1, 0, at, null, base},
+                    new Object[]{room, text, 1, 1, null, null, base}, new Object[]{room, text, 1, 1, Map.of(), null, base},
+                    new Object[]{room, text, 49, 1, at, null, base}, new Object[]{"private", text, 1, 1, at, null, base},
+                    new Object[]{room, "plain", 1, 1, at, null, base}, new Object[]{room, "@甲\u2005", 1, 1, at, null, base})) {
+                invoke(task, null, other, a -> { original.incrementAndGet(); return null; });
+            }
+            check(original.get() == 7 && s.stored.size() == 1, "ordinary, unflagged, private and incomplete tasks pass once");
+            var reject = Class.forName("xx0.r").getField("reject");
+            reject.setBoolean(null, true);
+            try { invoke(task, null, args, a -> { original.incrementAndGet(); return null; }); }
+            finally { reject.setBoolean(null, false); }
+            check(original.get() == 8 && s.stored.size() == 1, "parse failure retains original task once");
+            Object[] single = {room, "@甲\u2005", 1, 1, Map.of("atuserlist", "<![CDATA[wxid_one]]>"), null, null};
+            invoke(task, null, single, a -> { throw new AssertionError("single mention should be claimed"); });
+            check(s.stored.size() == 2 && s.last().field_content.contains("<title>\u200b</title>") &&
+                    MentionPolicy.users(s.last().G).equals(List.of("wxid_one")), "empty body and no initial XML");
+            invoke(task, null, new Object[]{room, "#aa " + text, 1, 1, at, null, null}, a -> {
+                original.incrementAndGet(); return null;
+            });
+            check(original.get() == 9 && s.stored.size() == 2, "all-members still handled at insertion");
+            var sender = com.tencent.mm.pluginsdk.model.app.k0.textSender;
+            com.tencent.mm.pluginsdk.model.app.k0.textSender = (app, target, xml) -> {
+                sender.send(app, target, xml);
+                throw new IllegalStateException("fixture after successful insert");
+            };
+            invoke(task, null, args, a -> { throw new AssertionError("must not replay after insert"); });
+            check(s.stored.size() == 3 && s.errors.size() == 1, "post-insert failure retained and reported");
+            s.mode(true, true, 3);
+            check(!nativeHooks.containsKey(task), "specified carrier owns its own input");
+            s.mode(true, false, 0);
+            check(!nativeHooks.containsKey(task) && nativeHooks.containsKey(insert), "all-only keeps native task");
+        }
+        try (var s = new SpecifiedMentionInstallationChecks.Case()) {
+            failTarget = task;
+            try { s.mode(true, true, 0); } finally { failTarget = null; }
+            check(s.errors.size() == 1 && !nativeHooks.containsKey(task) && nativeHooks.containsKey(insert),
+                    "task installation failure isolated from existing insert path");
+            s.mode(false, true, 0);
+            for (int i = 0; i < 20; i++) {
+                s.mode(true, true, 0);
+                check(nativeHooks.containsKey(task), "task subscribed");
+                s.mode(false, true, 0);
+                check(nativeHooks.isEmpty(), "task released");
+            }
+            s.mode(true, true, 0);
+            failUnhookTarget = task;
+            try {
+                s.mode(false, true, 0);
+                var handles = (ResourceBudget)field(s.services, RuntimeServices.class, "handles");
+                check(nativeHooks.containsKey(task) && handles.used(id) > 0, "failed task detach remains charged");
+                invoke(task, null, args, a -> { s.nativeRuns++; return null; });
+                check(s.nativeRuns == 1 && s.stored.isEmpty(), "retired callback is inert");
+            } finally { failUnhookTarget = null; }
+            s.apply();
+            check(nativeHooks.isEmpty(), "task detach retry");
+        }
+        System.out.println("PASS 3220 SendTextTask late roster, native fallback, no replay, 20 cycles and cleanup debt");
+    }
     static void emojiRequest(String room,long idValue,List<String> users) {
         try {
             var scene=type("c72.y","j82.y");var node=type("pc5.kk0","gd5.el0");
@@ -242,15 +362,21 @@ public final class MentionProfileChecks {
                 first.close();second.close();released(services);check(errors.isEmpty(),"ordered callback errors");
             }
         }
+        for (int carrier : modern ? List.of(3, 0) : List.of(3)) {
+            observeSender(row, store, insert, carrier);
+        }
+        System.out.println("PASS shared insertion with script success observer, both orders, native once and failure identity");
+    }
+    private static void observeSender(Class<?> row, Class<?> store, Method insert, int carrier) throws Exception {
         for(boolean scriptFirst:new boolean[]{false,true})for(boolean scriptCloseFirst:new boolean[]{false,true})
             try(var s=new SpecifiedMentionInstallationChecks.Case()) {
                 var observed=new AtomicInteger();var nativeCalls=new AtomicInteger();
-                if(!scriptFirst)s.mode(true,true,3);
+                if(!scriptFirst)s.mode(true,true,carrier);
                 var script=s.services.after(insert,"script_plugins",call->{
                     check(((Number)call.result()).longValue()>0,"stored result");observed.incrementAndGet();
                 });
                 try {
-                    if(scriptFirst)s.mode(true,true,3);
+                    if(scriptFirst)s.mode(true,true,carrier);
                     check(s.errors.isEmpty()&&nativeHooks.containsKey(insert),"shared insert "+s.errors);
                     var physical=nativeHooks.get(insert);
                     Object test=row.getConstructor().newInstance();
@@ -262,14 +388,14 @@ public final class MentionProfileChecks {
                         throw new AssertionError("lost native error");
                     }catch(IllegalStateException failure){check(failure==error,"error identity");}
                     check(nativeCalls.get()==1&&observed.get()==0,"failure isolated");
-                    s.send(s.make("one explicit choice"));
+                    if (carrier == 0) sendManualTask(s, "first"); else s.send(s.make("one explicit choice"));
                     check(observed.get()==1&&s.stored.size()==1&&s.nativeRuns==0,"only successful actual row observed");
-                    if(scriptCloseFirst)script.close();else s.mode(false,true,3);
+                    if(scriptCloseFirst)script.close();else s.mode(false,true,carrier);
                     check(nativeHooks.get(insert)==physical,"survivor retained physical target");
                     if(scriptCloseFirst){
-                        s.send(s.make("second choice"));
+                        if (carrier == 0) sendManualTask(s, "second"); else s.send(s.make("second choice"));
                         check(observed.get()==1&&s.stored.size()==2&&s.nativeRuns==0,"mention survives");
-                        s.mode(false,true,3);
+                        s.mode(false,true,carrier);
                     }else{
                         invoke(insert,receiver,arguments,a->{nativeCalls.incrementAndGet();return 517L;});
                         check(observed.get()==2&&nativeCalls.get()==2,"script survives");
@@ -278,7 +404,6 @@ public final class MentionProfileChecks {
                 }finally{script.close();}
                 check(nativeHooks.isEmpty(),"shared close");
             }
-        System.out.println("PASS shared insertion with script success observer, both orders, native once and failure identity");
     }
     public static void main(String[] args)throws Exception {
         modern=args[0].equals("3220");
@@ -289,7 +414,7 @@ public final class MentionProfileChecks {
         }
         check(env.supports(HostCapability.MENTION_EXTENSION),"mention admission");
         check(!modern||!env.supports(HostCapability.LEGACY_CONTRACTS),"legacy forbidden");
-        admission();complete();rendering();notices();textReplacements();
+        admission();complete();rendering();notices();textReplacements();sendTextTask();
         SpecifiedMentionInstallationChecks.sending();SpecifiedMentionInstallationChecks.queueCapacity();
         SpecifiedMentionInstallationChecks.picker();SpecifiedMentionInstallationChecks.menuOwnership();
         SpecifiedMentionInstallationChecks.pickerAccount();SpecifiedMentionInstallationChecks.rollback();

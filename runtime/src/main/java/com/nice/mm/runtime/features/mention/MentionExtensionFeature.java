@@ -5,7 +5,6 @@ import android.os.Looper;
 import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.core.host.HostCapability;
 import com.nice.mm.core.host.HostReflection;
-import com.nice.mm.core.feature.FeatureInvocation;
 import com.nice.mm.core.feature.MentionExtensionSettings;
 import com.nice.mm.core.feature.MentionPolicy;
 import com.nice.mm.core.feature.SpecifiedMentionTargets;
@@ -13,12 +12,22 @@ import com.nice.mm.core.feature.TextMentionSettings;
 import com.nice.mm.core.lifecycle.BudgetCache;
 import com.nice.mm.runtime.platform.FeatureUi;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /** One generation owns the complete extension; all native hooks use the API 102 adapter. */
 public final class MentionExtensionFeature {
-    private record Replacement(String talker, List<String> users) { }
+    private static final class Replacement {
+        final String talker;
+        final List<String> users;
+        long insertedId;
+        Replacement(String talker, List<String> users) {
+            this.talker = talker;
+            this.users = users;
+        }
+    }
     private record Pending(List<String> users, long expires) { }
     private final FeatureContext context;
     private final HostReflection access;
@@ -90,28 +99,37 @@ public final class MentionExtensionFeature {
             catch (Exception failure) { context.report(failure); return call.proceed(); }
             Replacement scope = replacement.get();
             if (scope != null && message.direction() == 1 && (message.type() & 0xffff) == 49 &&
-                    message.talker().equals(scope.talker())) {
+                    message.talker().equals(scope.talker)) {
                 try {
-                    String source = MentionPolicy.merge(message.source(), scope.users());
+                    String source = MentionPolicy.merge(message.source(), scope.users);
                     access.call(nativeMessage, "r3", String.class, source);
-                    if (!MentionPolicy.users((String) access.get(nativeMessage, "G")).equals(scope.users())) return -1L;
+                    if (!MentionPolicy.users((String) access.get(nativeMessage, "G")).equals(scope.users)) return -1L;
                 } catch (Exception failure) { context.report(failure); return -1L; }
                 Object result = call.proceed();
-                if (result instanceof Number id && id.longValue() > 0 && context.isActive()) {
+                if (result instanceof Number id && id.longValue() > 0) {
+                    scope.insertedId = id.longValue();
+                    if (!context.isActive()) return result;
                     String key = message.talker() + ":" + id;
-                    try { pending.removeIf((expiredKey, value) -> value.expires() <= android.os.SystemClock.elapsedRealtime()); pending.put(key, new Pending(scope.users(), android.os.SystemClock.elapsedRealtime() + 120000),
-                            256L + scope.users().stream().mapToLong(user -> 48L + user.length() * 2L).sum()); }
-                    catch (Exception failure) { context.report(failure); }
+                    try {
+                        long now = android.os.SystemClock.elapsedRealtime();
+                        pending.removeIf((expiredKey, value) -> value.expires() <= now);
+                        pending.put(key, new Pending(scope.users, now + 120000),
+                                256L + scope.users.stream().mapToLong(user -> 48L + user.length() * 2L).sum());
+                    } catch (Exception failure) { context.report(failure); }
                 }
                 return result;
             }
             if (emoji != null && emoji.inScope()) return emoji.insert(call, message);
             if (scope == null && message.group() && message.direction() == 1 && message.type() == 1) {
-                Long replaced = replace(message);
+                Long replaced = replace(message.talker(), message.content(), message.source(), null);
                 if (replaced != null) return replaced;
             }
             return call.proceed();
         });
+        if (api.modern && hidden && specified == null) {
+            try { installTextTask(); }
+            catch (Exception | LinkageError failure) { context.report(failure); }
+        }
         if (emoji != null) emoji.installSender();
         if (all || hidden || context.setting(MentionExtensionSettings.HIGHLIGHT) || context.setting(MentionExtensionSettings.AVATAR) ||
                 context.setting(MentionExtensionSettings.NOTICE))
@@ -146,23 +164,46 @@ public final class MentionExtensionFeature {
             return result;
         });
     }
-    private Long replace(MessageSnapshot message) {
-        String body = all ? MentionPolicy.body(message.content(), command) : null;
-        if (body == null && (!hidden || specified != null || message.content().indexOf('@') < 0)) return null;
+    // 3220 fi0.p.H inserts the plain row before applying the task's atuserlist to a reloaded row.
+    // Claim only the manual group text at dispatch, before the asynchronous task can insert it.
+    private void installTextTask() throws Exception {
+        Class<?> owner = access.type("di0.c");
+        Method task = access.method(owner, "a", String.class, String.class, int.class, int.class,
+                Map.class, String.class, String.class);
+        if (task.getDeclaringClass() != owner || !Modifier.isStatic(task.getModifiers()) || task.getReturnType() != void.class)
+            throw new NoSuchMethodException("SendTextTask dispatch descriptor");
+        context.modify(task, call -> {
+            if ((int) call.argument(2) != 1 || ((int) call.argument(3) & 1) == 0 || replacement.get() != null ||
+                    !(call.argument(0) instanceof String room) || !room.endsWith("@chatroom") ||
+                    !(call.argument(1) instanceof String text) || text.length() > 32768 || text.indexOf('@') < 0)
+                return call.proceed();
+            List<String> users = MessageSnapshot.manualUsers(call.argument(4));
+            if (users.isEmpty()) return call.proceed();
+            Long replaced = replace(room, text, (String) call.argument(6), users);
+            return replaced != null ? null : call.proceed();
+        });
+    }
+    private Long replace(String talker, String content, String originalSource, List<String> taskUsers) {
+        String body = all ? MentionPolicy.body(content, command) : null;
+        if (body == null && (!hidden || specified != null || content.indexOf('@') < 0)) return null;
+        if (body != null && taskUsers != null) return null; // The all-members command stays on its existing route.
         boolean mainThread = Looper.myLooper() == Looper.getMainLooper();
+        Replacement scope = null;
+        String failureNotice;
         try {
             List<String> users;
             if (body != null) {
-                users = mainThread ? api.readyMembers(message.talker()) : api.members(message.talker());
+                users = mainThread ? api.readyMembers(talker) : api.members(talker);
                 if (users.isEmpty()) {
-                    api.prepareRoom(message.talker());
+                    api.prepareRoom(talker);
                     ui.notice("群成员尚未就绪，已保留原消息，请稍后重试");
                     return null;
                 }
-            }
-            else {
+            } else {
                 if (!mainThread) api.refreshAccount();
-                users = message.users().stream().filter(id -> !id.equals(api.self())).distinct().collect(java.util.stream.Collectors.toList());
+                List<String> mentioned = taskUsers != null ? taskUsers : MentionPolicy.users(originalSource);
+                users = mentioned.stream().filter(id -> !id.equals(api.self())).distinct()
+                        .collect(java.util.stream.Collectors.toList());
                 List<String> names = new ArrayList<>();
                 if (!mainThread && users.size() <= 16) for (String id : users) {
                     if (!id.equals("notify@all")) {
@@ -170,17 +211,27 @@ public final class MentionExtensionFeature {
                         catch (Exception failure) { context.report(failure); }
                     }
                 }
-                body = MentionPolicy.hidden(message.content(), users.size(), names);
+                body = MentionPolicy.hidden(content, users.size(), names);
             }
             if (body == null || users.isEmpty() || api.self().isBlank() || !context.isActive()) return null;
-            String source = MentionPolicy.merge(message.source(), users);
-            replacement.set(new Replacement(message.talker(), users));
+            String source = MentionPolicy.merge(originalSource, users);
+            scope = new Replacement(talker, users);
+            replacement.set(scope);
             long id;
-            try { id = api.sendHidden(message.talker(), body, source); }
+            try { id = api.sendHidden(talker, body, source); }
             finally { replacement.remove(); }
             if (id > 0) return id;
-            ui.notice("艾特名单未能写入，已保留原消息");
-        } catch (Exception failure) { context.report(failure); ui.notice("艾特扩展处理失败，已保留原消息"); }
+            failureNotice = "艾特名单未能写入，已保留原消息";
+        } catch (Exception failure) {
+            context.report(failure);
+            failureNotice = "艾特扩展处理失败，已保留原消息";
+        }
+        // k0.O still has work after Zb succeeds. Replaying the task would insert a second, visible text.
+        if (taskUsers != null && scope != null && scope.insertedId > 0) {
+            ui.notice("隐藏艾特已入库，发送结果未确认，请检查会话");
+            return scope.insertedId;
+        }
+        ui.notice(failureNotice);
         return null;
     }
 }
