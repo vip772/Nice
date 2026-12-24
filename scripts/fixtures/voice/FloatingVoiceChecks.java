@@ -2,6 +2,7 @@ package com.nice.mm.runtime;
 
 import android.app.Activity;
 import android.graphics.Canvas;
+import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.media.MediaPlayer;
 import android.os.Handler;
@@ -59,6 +60,23 @@ public final class FloatingVoiceChecks {
         } while (System.nanoTime() < deadline);
         throw new AssertionError("No floating character after load: " + s.errors);
     }
+    static void figureOnly(Canvas canvas) {
+        check(canvas.meshes.size() == 6 && canvas.arrows == 0 && canvas.lines == 2 && canvas.crossLines == 2
+                && canvas.circles.size() == 2 && canvas.badgeX == 90 && canvas.badgeY == 14,
+                "Only the character and the close badge are drawn");
+        for (var circle : canvas.circles) check(circle[0] == 90 && circle[1] == 14, "No floating play disk");
+    }
+    static void iconRim(Canvas canvas) {
+        check(canvas.circles.size() == 7 && canvas.gradients == 0, "Raised icon and close badge");
+        var shadow = canvas.circles.get(0);
+        var light = canvas.circles.get(2);
+        check(shadow[1] > 26 && light[0] < 26 && light[1] < 26, "Upper-left light and dropped shadow");
+        for (int i = 0; i < 5; i++) {
+            var circle = canvas.circles.get(i);
+            check(Math.abs(circle[0] - 26) + circle[2] <= 26 && Math.abs(circle[1] - 26) + circle[2] <= 26,
+                    "Rim is inside the icon");
+        }
+    }
     static void exercise(Path file) throws Throwable {
         try (var s = new Session(false)) {
             setup(s);
@@ -70,7 +88,7 @@ public final class FloatingVoiceChecks {
                 boolean ballet = round >= 20 ? (round - 20) % 3 == 2 : round >= 16;
                 boolean capsule = !ballet && (round >= 20 ? (round - 20) % 3 == 1 : round % 2 == 1);
                 String style = ballet ? "ballet" : capsule ? "capsule" : "icon";
-                int buttonX = ballet ? 19 : 22, buttonY = ballet ? 111 : 20;
+                int buttonX = ballet ? 52 : 22, buttonY = ballet ? 50 : 20;
                 int closeX = ballet ? 90 : capsule ? 179 : 42, closeY = ballet ? 14 : capsule ? 26 : 10;
                 var source = new Activity();
                 var root = window(source);
@@ -110,25 +128,32 @@ public final class FloatingVoiceChecks {
                 check(view.getWidth() == (ballet ? 104 : capsule ? 198 : 52), "Chosen style has its own width");
                 var playing = new Canvas();
                 view.draw(playing);
-                check(playing.arrows == 0 && playing.lines >= 4 && view.frames == (capsule || ballet ? 1 : 0),
+                check(playing.arrows == 0 && playing.lines == (ballet ? 2 : 4 + (capsule ? 2 : 0)) && view.frames == (capsule || ballet ? 1 : 0),
                         "Only the playing capsule and ballet animate");
                 check(playing.depth == 0 && playing.crossLines == 2 && playing.badgeX == closeX && playing.badgeY == closeY,
                         "Drawn close badge matches the target");
                 if (ballet) {
-                    check(playing.meshes.size() == 6 && view.floatingFrame != null, "Ballet artwork and one outstanding frame");
+                    figureOnly(playing);
+                    check(view.floatingFrame != null, "One outstanding frame");
+                    gesture(view, 19, 111, 19, 111, false);
+                    gesture(view, 52, 50, 52, 50, true);
+                    check(player.getPlaying() && media.pauses == 0, "No hidden button; cancelled tap stays inert");
                     view.draw(new Canvas());
                     check(view.frames == 1, "Duplicate invalidation coalesced");
                     var frame = view.floatingFrame; view.floatingFrame = null; frame.run();
                     view.draw(new Canvas());
                     check(view.frames == 2, "Animation continues while playing");
                 }
+                if (!ballet && !capsule) iconRim(playing);
+                if (capsule) check(playing.circles.size() == 3, "Capsule has thumb and badge, no icon rim");
                 gesture(view, closeX, closeY, closeX, closeY, true);
                 check(!media.released && player.getPlaying(), "Cancelled close is inert");
                 if (capsule) check(playing.gradients == 1 && playing.clock.equals("0:01 / 0:02"), "Gradient, elapsed and total");
                 gesture(view, closeX, closeY, -500, 1100, false);
                 int bottom = ballet ? 638 : 716;
                 check(view.getX() == 0 && view.getY() == bottom && player.getPlaying(), "Drag from badge clamps without closing or toggling");
-                gesture(view, 15, 40, 104, -12, false);
+                if (ballet) gesture(view, 52, 55, 141, 3, false);
+                else gesture(view, 15, 40, 104, -12, false);
                 check(view.getX() == 89 && view.getY() == bottom - 52 && player.getPlaying(), "No snapping on release");
                 int reads = root.frameReads;
                 onUi(() -> {
@@ -144,8 +169,15 @@ public final class FloatingVoiceChecks {
                 var paused = new Canvas();
                 int frames = view.frames;
                 view.draw(paused);
-                check(!player.getPlaying() && paused.arrows == 1 && view.floatingFrame == null && view.frames == frames && paused.gradients == (capsule ? 1 : 0),
-                        "Pause shows Play and stops scheduling frames");
+                check(!player.getPlaying() && paused.arrows == (ballet ? 0 : 1) && view.floatingFrame == null && view.frames == frames && paused.gradients == (capsule ? 1 : 0),
+                        "Only standard styles draw Play; pause cancels frames");
+                if (ballet) {
+                    figureOnly(paused);
+                    gesture(view, 19, 111, 19, 111, false);
+                    gesture(view, 8, 8, 8, 8, false);
+                    check(!player.getPlaying() && media.pauses == 1 && player.getPosition() == 1100,
+                            "Transparent space cannot resume playback or reset the cursor");
+                } else if (!capsule) iconRim(paused);
                 if (capsule) {
                     gesture(view, 80, 19, 107, 19, true);
                     check(media.position == 1100, "Cancelled scrub is not committed");
@@ -155,9 +187,14 @@ public final class FloatingVoiceChecks {
                 gesture(view, buttonX, buttonY, buttonX, buttonY, false);
                 check(player.getPlaying(), "Resume from control");
                 if (ballet) {
+                    check(media.position == 1100 && media.speed == 1.5f && media.starts == 1 && !media.released,
+                            "Resume on the same player, at the same position and speed");
+                    media.position = 1630;
                     gesture(view, 55, 55, 55, 55, false);
-                    check(!player.getPlaying(), "Tap the dancer to pause");
-                    gesture(view, 55, 55, 55, 55, false);
+                    check(!player.getPlaying() && player.getPosition() == 1630, "Second pause samples the new position");
+                    view.draw(new Canvas());
+                    gesture(view, 55, 120, 55, 120, false);
+                    check(player.getPlaying() && media.position == 1630, "The visible foot also resumes playback");
                     view.draw(new Canvas());
                 }
                 int decoded = BitmapFactory.decoded;
@@ -187,6 +224,9 @@ public final class FloatingVoiceChecks {
                         check(BitmapFactory.entered.await(4, java.util.concurrent.TimeUnit.SECONDS), "Background load entered");
                         onUi(migrated::fixtureLayout);
                         check(migrated.getWidth() == 52 && player.getPlaying(), "Still usable during loading");
+                        var fallback = new Canvas();
+                        migrated.draw(fallback);
+                        check(fallback.circles.size() == 2 && fallback.lines == 4, "No raised rim on loading fallback");
                         s.values.putAll(VoicePlaybackTakeoverSettings.styleUpdate("capsule"));
                         configure(s);
                         if (round == 2) {
@@ -271,6 +311,10 @@ public final class FloatingVoiceChecks {
             s.values.put(FLOAT, true);
             configure(s);
             for (int i = 0; i < 4; i++) {
+                if (i == 3) {
+                    s.values.putAll(VoicePlaybackTakeoverSettings.styleUpdate("ballet"));
+                    configure(s);
+                }
                 var source = new Activity();
                 var root = window(source);
                 var client = preview(s, 12000 + i, source);
@@ -286,7 +330,11 @@ public final class FloatingVoiceChecks {
                 if (i >= 2) {
                     check(!player.getPlaying() && root.getChildCount() == 1, "Paused handoff stays paused");
                     var button = root.getChildAt(0);
-                    gesture(button, 18, 18, 18, 18, false);
+                    if (i == 3) {
+                        awaitArt(s, button);
+                        button.draw(new Canvas());
+                        gesture(button, 52, 50, 52, 50, false);
+                    } else gesture(button, 18, 18, 18, 18, false);
                     check(player.getPlaying(), "Previously idle preview can be started from the floating control");
                     if (i == 2) {
                         onUi(() -> check(button.performAccessibilityAction(
@@ -317,21 +365,24 @@ public final class FloatingVoiceChecks {
             bytes = java.util.Objects.requireNonNull(in).readAllBytes();
         }
         var ballet = FloatingVoiceBallet.read(new java.io.ByteArrayInputStream(bytes), false);
+        int samples = Bitmap.samples;
         var card = FloatingVoiceBallet.read(new java.io.ByteArrayInputStream(bytes), true);
         var idle = new Canvas();
-        card.draw(idle, false, 500, 0, -1);
-        check(idle.meshes.size() == 6 && idle.arrows == 1, "Static card and play button");
+        card.draw(idle, false, 500);
+        figureOnly(idle);
         int decoded = BitmapFactory.decoded;
         var poses = new java.util.HashSet<Integer>();
         for (int i = 0; i <= 130; i++) {
             var play = new Canvas(); var rest = new Canvas();
-            ballet.draw(play, true, i * 40L, 0, -1);
-            ballet.draw(rest, false, i * 40L, 0, -1);
-            check(play.meshes.size() == 6 && play.badgeX == 90 && play.badgeY == 14, "Fixed close, six layers");
+            ballet.draw(play, true, i * 40L);
+            ballet.draw(rest, false, i * 40L);
+            figureOnly(play);
+            figureOnly(rest);
             check(java.util.Arrays.deepEquals(idle.meshes.toArray(), rest.meshes.toArray()), "Pause always returns to card pose");
             if (i == 130 || i == 0) check(java.util.Arrays.deepEquals(idle.meshes.toArray(), play.meshes.toArray()), "Seamless loop");
             poses.add(java.util.Arrays.deepHashCode(play.meshes.toArray()));
         }
+        check(samples > 0 && Bitmap.samples == samples, "No pixel sampling in preview or frame draws");
         check(poses.size() == 130 && BitmapFactory.decoded == decoded, "All 130 poses; no per-frame decoding");
         try {
             readTruncated(bytes);
@@ -339,6 +390,6 @@ public final class FloatingVoiceChecks {
         } catch (java.io.EOFException expected) { /* no partial animation */ }
         try { exercise(clip); incompleteHandoffs(clip); }
         finally { wb0.b.voicePath = ""; Files.deleteIfExists(clip); }
-        System.out.println("PASS 26 preview/tap handoffs, three styles, six close gestures, resting and moving ballet, drag/seek/cancel, paused draw, foreground migration, completion/error/off, stale revision, missing attach and paused handoff");
+        System.out.println("PASS 26 preview/tap handoffs, figure-only resume and standalone icon rim, three styles, six close gestures, resting and moving ballet, drag/seek/cancel, paused draw, foreground migration, completion/error/off, stale revision, missing attach and paused handoff");
     }
 }

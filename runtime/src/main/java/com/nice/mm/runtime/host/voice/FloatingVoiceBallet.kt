@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.Path
 import java.io.DataInputStream
 import java.io.InputStream
 import java.nio.ByteBuffer
@@ -13,17 +12,26 @@ import java.nio.ByteBuffer
 class FloatingVoiceBallet private constructor(
     private val textures: Array<Bitmap>,
     private val poses: Array<Pose>,
+    private val hitOffsets: Array<IntArray>,
 ) {
     private class Pose(val blink: Boolean, val layers: Array<FloatArray>)
     private val ink = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    private val play = Path().apply {
-        moveTo(PLAY_X - 4f, PLAY_Y - 6f)
-        lineTo(PLAY_X + 6f, PLAY_Y)
-        lineTo(PLAY_X - 4f, PLAY_Y + 6f)
-        close()
+    private var displayed = poses[0]
+
+    // Test the last rendered mesh, not an estimated frame or the transparent canvas rectangle.
+    internal fun hitsFigure(x: Float, y: Float): Boolean {
+        for (i in hitOffsets.indices) {
+            val points = displayed.layers[i]
+            for (offset in hitOffsets[i]) {
+                val dx = x - points[offset]
+                val dy = y - points[offset + 1]
+                if (dx * dx + dy * dy <= HIT_RADIUS * HIT_RADIUS) return true
+            }
+        }
+        return false
     }
 
-    fun draw(canvas: Canvas, playing: Boolean, elapsed: Long, accent: Int, onAccent: Int) {
+    fun draw(canvas: Canvas, playing: Boolean, elapsed: Long) {
         val index = if (playing) ((elapsed / FRAME_MS) % poses.size).toInt() else 0
         val pose = poses[index]
         for (i in columns.indices) {
@@ -31,16 +39,7 @@ class FloatingVoiceBallet private constructor(
             // A separate zero-offset grid per layer also works on Android 8.1.
             canvas.drawBitmapMesh(textures[part], columns[i], rows[i], pose.layers[i], 0, null, 0, ink)
         }
-        ink.color = -1
-        canvas.drawCircle(PLAY_X, PLAY_Y, 14f, ink)
-        ink.color = accent
-        canvas.drawCircle(PLAY_X, PLAY_Y, 12.5f, ink)
-        ink.color = onAccent
-        if (playing) {
-            ink.strokeWidth = 3f
-            canvas.drawLine(PLAY_X - 3f, PLAY_Y - 5f, PLAY_X - 3f, PLAY_Y + 5f, ink)
-            canvas.drawLine(PLAY_X + 3f, PLAY_Y - 5f, PLAY_X + 3f, PLAY_Y + 5f, ink)
-        } else canvas.drawPath(play, ink)
+        displayed = pose
         canvas.drawVoiceClose(ink, CLOSE_X, CLOSE_Y)
     }
 
@@ -49,8 +48,8 @@ class FloatingVoiceBallet private constructor(
         const val HEIGHT = 130
         const val CLOSE_X = 90f
         const val CLOSE_Y = 14f
-        const val PLAY_X = 19f
-        const val PLAY_Y = 111f
+        // Cover a mesh interval plus finger tolerance around thin arms and legs.
+        private const val HIT_RADIUS = 7f
         const val FRAME_MS = 40L
         const val ASSET = "nice/voice/ballet.nvb"
         // Train, lifted leg, planted leg, right arm, left arm, body. Closed eyes reuse the body grid.
@@ -58,6 +57,24 @@ class FloatingVoiceBallet private constructor(
         private val rows = intArrayOf(10, 13, 14, 12, 4, 22)
         private val widths = intArrayOf(313, 82, 62, 82, 151, 264, 264)
         private val heights = intArrayOf(167, 264, 291, 132, 46, 287, 287)
+
+        // Only once on the asset worker. Both eye states share the same body silhouette.
+        private fun visibleOffsets(i: Int, bitmap: Bitmap): IntArray {
+            val cols = columns[i]
+            val rows = rows[i]
+            val offsets = IntArray((cols + 1) * (rows + 1))
+            var count = 0
+            for (row in 0..rows) {
+                val y = (row * (heights[i] - 1) + rows / 2) / rows
+                for (col in 0..cols) {
+                    val x = (col * (widths[i] - 1) + cols / 2) / cols
+                    if ((bitmap.getPixel(x, y) ushr 24) > 32) {
+                        offsets[count++] = 2 * (row * (cols + 1) + col)
+                    }
+                }
+            }
+            return offsets.copyOf(count)
+        }
 
         /** Caller owns the input. The settings card reads only the resting pose. */
         @JvmStatic fun read(input: InputStream, preview: Boolean): FloatingVoiceBallet {
@@ -82,7 +99,8 @@ class FloatingVoiceBallet private constructor(
                 bytes.rewind()
                 Pose(blink, Array(sizes.size) { i -> FloatArray(sizes[i]) { bytes.short / 128f } })
             }
-            return FloatingVoiceBallet(textures, poses)
+            val hits = if (preview) emptyArray() else Array(columns.size) { visibleOffsets(it, textures[it]) }
+            return FloatingVoiceBallet(textures, poses, hits)
         }
     }
 }

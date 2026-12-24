@@ -32,6 +32,7 @@ import com.nice.mm.core.feature.VoicePlaybackTakeoverSettings as Takeover
 import com.nice.mm.core.feature.VoicePreviewSettings
 import com.nice.mm.runtime.config.ConfigStore
 import com.nice.mm.runtime.host.voice.FloatingVoiceBallet
+import com.nice.mm.runtime.host.voice.drawVoiceIconFace
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -181,15 +182,22 @@ private fun FloatingPlaybackSample(style: String) {
             val canvas = drawContext.canvas.nativeCanvas
             canvas.save()
             canvas.scale(size.width / FloatingVoiceBallet.WIDTH, size.height / FloatingVoiceBallet.HEIGHT)
-            ballet.draw(canvas, false, 0L, colors.primary.toArgb(), colors.onPrimary.toArgb())
+            ballet.draw(canvas, false, 0L)
             canvas.restore()
         }
         return
     }
     if (style == Takeover.ICON) {
-        Box {
-            Icon(Icons.Filled.PlayArrow, null, Modifier.size(40.dp).background(colors.primary, CircleShape).padding(8.dp),
-                tint = colors.onPrimary)
+        val fill = remember { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG) }
+        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.fillMaxSize()) {
+                val canvas = drawContext.canvas.nativeCanvas
+                canvas.save()
+                canvas.scale(size.width / 52f, size.height / 52f)
+                canvas.drawVoiceIconFace(fill, colors.primary.toArgb())
+                canvas.restore()
+            }
+            Icon(Icons.Filled.PlayArrow, null, Modifier.size(24.dp), tint = colors.onPrimary)
             SampleClose(Modifier.align(Alignment.TopEnd))
         }
         return

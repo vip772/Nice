@@ -83,6 +83,7 @@ internal class FloatingVoiceView(
     private val trackEnd = 160f
     private val trackY = 18.72f
     private var capsule = false
+    private var standaloneIcon = true
     private val artWidth get() = if (ballet != null) FloatingVoiceBallet.WIDTH else if (capsule) 198 else 52
     private val artHeight get() = if (ballet != null) FloatingVoiceBallet.HEIGHT else 52
     private val closeX get() = if (ballet != null) FloatingVoiceBallet.CLOSE_X else if (capsule) 179f else 42f
@@ -101,12 +102,14 @@ internal class FloatingVoiceView(
 
     fun display(style: String, millis: Int, length: Int, rate: Float, sample: Long, art: FloatingVoiceBallet?) {
         val wide = style == T.CAPSULE
+        val icon = style == T.ICON
         if (art != null && rate > 0f && (speed <= 0f || art !== ballet)) {
             balletStart = SystemClock.uptimeMillis()
         }
-        if (wide != capsule || art !== ballet) {
+        if (wide != capsule || icon != standaloneIcon || art !== ballet) {
             touch = Touch.CANCELLED
             capsule = wide
+            standaloneIcon = icon
             ballet = art
             shape.set(2f, 2f, artWidth - 2f, 50f)
             outline.shader = if (wide) SweepGradient(99f, 26f,
@@ -194,7 +197,7 @@ internal class FloatingVoiceView(
         canvas.save()
         canvas.scale(width.toFloat() / artWidth, height.toFloat() / artHeight)
         if (art != null) {
-            art.draw(canvas, playing, elapsed, accent, onAccent)
+            art.draw(canvas, playing, elapsed)
         } else {
             drawStandard(canvas, playing)
             canvas.drawVoiceClose(paint, closeX, closeY)
@@ -210,8 +213,13 @@ internal class FloatingVoiceView(
 
     private fun drawStandard(canvas: Canvas, playing: Boolean) {
         val center = 26f
-        paint.color = if (capsule) surface else accent
-        canvas.drawRoundRect(shape, center, center, paint)
+        if (standaloneIcon) {
+            canvas.drawVoiceIconFace(paint, accent)
+        } else {
+            // Keep the capsule and the temporary icon during artwork loading unchanged.
+            paint.color = if (capsule) surface else accent
+            canvas.drawRoundRect(shape, center, center, paint)
+        }
         paint.color = if (capsule) accent else onAccent
         if (playing) {
             paint.strokeWidth = 4f
@@ -269,17 +277,17 @@ internal class FloatingVoiceView(
         return true
     }
 
-    private fun target(px: Float, py: Float): Touch {
+    private fun onCloseBadge(px: Float, py: Float): Boolean {
         val dx = px - closeX
         val dy = py - closeY
         val radius = if (ballet != null) 19f else if (capsule) 17f else 14f
-        if (dx * dx + dy * dy <= radius * radius) return Touch.CLOSE
-        if (ballet != null) {
-            val x = px - FloatingVoiceBallet.PLAY_X
-            val y = py - FloatingVoiceBallet.PLAY_Y
-            val onFigure = px in 23f..82f && py in 21f..117f
-            return if (onFigure || x * x + y * y <= 22f * 22f) Touch.PLAY else Touch.NONE
-        }
+        return dx * dx + dy * dy <= radius * radius
+    }
+
+    private fun target(px: Float, py: Float): Touch {
+        if (onCloseBadge(px, py)) return Touch.CLOSE
+        val art = ballet
+        if (art != null) return if (art.hitsFigure(px, py)) Touch.PLAY else Touch.NONE
         if (!capsule || px < 52f) return Touch.PLAY
         if (duration > 0 && px in trackStart..trackEnd && kotlin.math.abs(py - trackY) <= 10f) return Touch.SEEK
         return Touch.NONE
@@ -319,8 +327,12 @@ internal class FloatingVoiceView(
             touch = Touch.NONE
             when (released) {
                 Touch.SEEK -> seek((preview * duration).roundToInt())
-                Touch.CLOSE -> if (target(px, py) == Touch.CLOSE) dismiss()
-                Touch.PLAY -> if (target(px, py) == Touch.PLAY) performClick()
+                Touch.CLOSE -> if (onCloseBadge(px, py)) dismiss()
+                Touch.PLAY -> {
+                    // A dancing limb can move away between DOWN and UP. Drag/cancel already won above.
+                    val clicked = if (ballet != null) !onCloseBadge(px, py) else target(px, py) == Touch.PLAY
+                    if (clicked) performClick()
+                }
                 else -> Unit
             }
         }

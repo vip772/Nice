@@ -78,20 +78,31 @@ def extend(fixtures):
             public void drawRoundRect(RectF r,float x,float y,Paint p){if(p.getShader()!=null)gradients++;}
             public void drawLine(float x,float y,float u,float v,Paint p){lines++;
                 if(Math.abs(u-x)==6 && v-y==6){crossLines++;badgeX=(x+u)/2;badgeY=(y+v)/2;}}
-            public void drawCircle(float x,float y,float r,Paint p){} public void drawPath(Path path,Paint p){if(path.curved)curves++;else arrows++;}
+            public final java.util.List<float[]> circles=new java.util.ArrayList<>();
+            public void drawCircle(float x,float y,float r,Paint p){circles.add(new float[]{x,y,r});}
+            public void drawPath(Path path,Paint p){if(path.curved)curves++;else arrows++;}
             public void drawText(String s,float x,float y,Paint p){clock=s;}''',
     }.items():
         fixtures['android/graphics/' + name.split()[0] + '.java'] = 'package android.graphics;public class ' + name + '{' + body + '}'
 
-    fixtures['android/graphics/Bitmap.java'] = 'package android.graphics; public final class Bitmap {}'
+    fixtures['android/graphics/Bitmap.java'] = """package android.graphics; public final class Bitmap {
+        private final java.awt.image.BufferedImage image;
+        public static int samples;
+        Bitmap(java.awt.image.BufferedImage image){this.image=image;}
+        public int getPixel(int x,int y){
+            if(android.os.Looper.myLooper()==android.os.Looper.getMainLooper())throw new AssertionError("UI sampling");
+            samples++;return image.getRGB(x,y);
+        }
+    }"""
     add('graphics/BitmapFactory', """public static int decoded;
         public static volatile java.util.concurrent.CountDownLatch entered, release;
         public static Bitmap decodeByteArray(byte[] b, int offset, int len){
             if(android.os.Looper.myLooper()==android.os.Looper.getMainLooper())throw new AssertionError("UI decode");
             try {
                 if(entered!=null){entered.countDown();if(!release.await(5,java.util.concurrent.TimeUnit.SECONDS))throw new AssertionError("Decode gate");}
-                if(javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(b,offset,len))==null)return null;
-                decoded++;return new Bitmap();
+                var image=javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(b,offset,len));
+                if(image==null)return null;
+                decoded++;return new Bitmap(image);
             }catch(Exception e){throw new IllegalStateException(e);}
         }""")
     add('graphics/Canvas', """public final java.util.List<float[]> meshes=new java.util.ArrayList<>();
