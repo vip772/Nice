@@ -72,7 +72,9 @@ public final class VoiceProfileChecks {
                 var retained = EnumSet.copyOf(env.capabilities());
                 retained.remove(entry.getValue());
                 var installed = Map.copyOf(nativeHooks);
-                apply(s, new FeatureEnvironment(PROFILE, retained), Set.of(entry.getKey()));
+                var excluded = entry.getValue() == HostCapability.VOICE_PREVIEW
+                        ? Set.of(PREVIEW, VoicePlaybackTakeoverSettings.ID) : Set.of(entry.getKey());
+                apply(s, new FeatureEnvironment(PROFILE, retained), excluded);
                 check(s.registry.featureStatuses().get(entry.getKey()).missingRequired().equals(Set.of(entry.getValue())),
                         "Wrong reason for " + entry.getKey());
                 nativeHooks.forEach((target, hook) -> check(installed.get(target) == hook, "Surviving target changed " + target));
@@ -85,7 +87,7 @@ public final class VoiceProfileChecks {
             apply(s, HostCapabilityManifest.environment(HostProfile.UNKNOWN), CONTRACTS.keySet());
             apply(s, env, Set.of());
         }
-        System.out.println("PASS " + PROFILE + " four independent contracts, 7 physical targets, 6 listeners, 2 directory leases, per-owner withdrawal, DIRECTORY/UNKNOWN refusal, recovery");
+        System.out.println("PASS " + PROFILE + " four contracts including preview-gated takeover, 7 physical targets, 6 listeners, 2 directory leases, per-owner withdrawal, DIRECTORY/UNKNOWN refusal, recovery");
     }
 
     private static void media() throws Exception {

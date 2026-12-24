@@ -139,6 +139,12 @@ public final class FeatureController implements AutoCloseable {
             return false;
         } finally { transitioning=false; }
     }
+    /** A prerequisite is waiting for the host. Release this generation without running its installer. */
+    synchronized void awaitHost() {
+        if (state == State.WAITING) return;
+        close();
+        if (state == State.DISABLED) state = State.WAITING;
+    }
     @Override public synchronized void close() {
         if (transitioning) throw new IllegalStateException("Reentrant lifecycle transition");
         transitioning=true;

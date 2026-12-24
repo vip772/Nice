@@ -34,6 +34,7 @@ internal class ForwardVoicePlayer : AutoCloseable {
     private var appliedRate = 1f
     private var sampledAtMs = 0L
     private var visible = true
+    private var floatingEnd: (() -> Unit)? = null
     private var autoPlay = true
     private val timeout = Runnable { if (!prepared) fail() }
     private val tick = object : Runnable {
@@ -93,7 +94,12 @@ internal class ForwardVoicePlayer : AutoCloseable {
                         if (visible && autoPlay) start()
                     }
                 }
-                media.setOnCompletionListener { if (player === it) { pause(); seekTo(0) } }
+                media.setOnCompletionListener {
+                    if (player === it) {
+                        val end = floatingEnd
+                        if (end != null) end() else { pause(); seekTo(0) }
+                    }
+                }
                 media.setOnErrorListener { value, _, _ -> if (player === value) fail(); true }
                 media.prepareAsync()
             } catch (_: RuntimeException) { fail() }
@@ -117,7 +123,19 @@ internal class ForwardVoicePlayer : AutoCloseable {
         try { SOURCES.execute(next); main.postDelayed(timeout, 10_000) }
         catch (_: RejectedExecutionException) { fail() }
     }
-    private fun fail() { clear(); error = "预览播放失败，请重试" }
+    private fun fail() {
+        val end = floatingEnd
+        clear()
+        error = "预览播放失败，请重试"
+        end?.invoke()
+    }
+    // The host interpolates the capsule locally. Stop panel ticks without touching playback.
+    fun detach(onEnd: () -> Unit) {
+        check(prepared && !closed && floatingEnd == null)
+        if (playing) samplePosition(checkNotNull(player))
+        main.removeCallbacks(tick)
+        floatingEnd = onEnd
+    }
     fun toggle() { if (playing) pause() else start() }
     fun selectRate(next: Float) {
         if (!prepared || RATES.none { it.first == next }) return
@@ -148,12 +166,17 @@ internal class ForwardVoicePlayer : AutoCloseable {
             val media = player ?: return
             if (!applyRate(media)) media.start()
             sampledAtMs = SystemClock.uptimeMillis()
-            playing = true; main.removeCallbacks(tick); main.post(tick)
+            playing = true; main.removeCallbacks(tick)
+            if (floatingEnd == null) main.post(tick)
         }
         catch (_: RuntimeException) { fail() }
     }
     fun pause() {
-        if (playing) try { player?.let { it.pause(); samplePosition(it) } } catch (_: RuntimeException) { }
+        if (playing) try { player?.let { it.pause(); samplePosition(it) } }
+        catch (_: RuntimeException) {
+            // If the host is leaving the foreground, never leave an uncontrolled stream running.
+            if (floatingEnd != null) { fail(); return }
+        }
         playing = false
         main.removeCallbacks(tick)
     }
@@ -167,6 +190,7 @@ internal class ForwardVoicePlayer : AutoCloseable {
         } catch (_: RuntimeException) { fail() }
     }
     fun clear() {
+        floatingEnd = null
         main.removeCallbacksAndMessages(null)
         request?.close(); request = null
         val media = player

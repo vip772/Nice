@@ -274,7 +274,16 @@ def check_stable_playback_surface():
     assert 'minLines = 1, maxLines = 1' in panel and 'null -> Color.Transparent' in panel
     assert 'Icons.Filled.Check' in panel and 'tint = Color.White' in panel and 'Icons.Filled.Warning' in panel
     assert 'Text("关闭")' not in panel and 'Text("保存")' in panel and 'Text("转发")' in panel
-    assert 'BackHandler { finish() }' in screen and 'onClick = { finish() }' in screen
+    assert 'BackHandler { closeSurface() }' in screen and 'onClick = { closeSurface() }' in screen
+    close = screen.split('private fun closeSurface()', 1)[1].split('private fun release()', 1)[0]
+    assert 'if (options.editing)' in close and 'options.takeover && options.floating' in close
+    assert 'voice.prepared && session.check()' in close and 'FloatingVoiceSession.transfer' in close and 'finish()' in close
+    assert 'if (!handedOff) voice.close()' in screen and 'if (!handedOff) voice.visible(false)' in screen
+    page = (ROOT/'app/src/main/java/com/nice/mm/ui/VoiceExtensionPage.kt').read_text()
+    assert 'VoicePlaybackTakeoverSettings.ENABLED' not in page and 'FeatureSwitchCard(VoicePreviewSettings.TITLE' in page
+    menu = (ROOT/'app/src/main/java/com/nice/mm/VoicePlaybackOptions.kt').read_text()
+    assert 'if (options.floating)' in menu and 'selectableGroup()' in menu and 'role = Role.RadioButton' in menu
+    assert '悬浮图标' in menu and '悬浮胶囊' in menu and 'Takeover.STYLE.id()' in menu
     assert 'private var failed by mutableStateOf(false)' in screen and '(!playbackWindow || ready || failed)' in screen
     transport = panel.split('private fun PlaybackTransport(', 1)[1].split('private val voiceBeatProfile', 1)[0]
     assert 'heightIn(min = 52.dp)' in transport and 'shape = MaterialTheme.shapes.small' in transport

@@ -30,7 +30,8 @@ internal class ForwardUi(private val context: FeatureContext,
         val confirm: String, val select: (List<Int>) -> Unit, val dismiss: () -> Unit,
         val voiceAction: ((Int) -> Unit)? = null,
         val extra: Bundle = Bundle(), val edit: ((Bundle) -> Unit)? = null,
-        val contactMetadata: List<String> = emptyList()
+        val contactMetadata: List<String> = emptyList(),
+        val floatPlayback: ((Bundle) -> Unit)? = null
     ) {
         @Volatile var connection: Connection? = null
     }
@@ -99,12 +100,14 @@ internal class ForwardUi(private val context: FeatureContext,
         open(activity, Page("发送收藏语音", "发送到当前聊天？", P.KIND_VOICE, emptyList(),
             emptyList(), emptyList(), "发送", {}, onDismiss, onAction))
 
-    fun showVoicePreview(activity: Activity, onAction: (Int) -> Unit, onDismiss: () -> Unit): DialogHandle =
+    fun showVoicePreview(activity: Activity, onAction: (Int) -> Unit, onFloat: (Bundle) -> Unit,
+                         onDismiss: () -> Unit): DialogHandle =
         open(activity, Page("", "", P.KIND_VOICE, emptyList(), emptyList(), emptyList(),
             "关闭", {}, onDismiss, onAction, extra = Bundle().apply {
                 putBoolean("previewOnly", true)
                 putBoolean("playbackActions", true)
-            }))
+                putBoolean(P.FLOAT_CONTROL, true)
+            }, floatPlayback = onFloat))
     fun showEdit(activity: Activity, title: String, kind: Int, extra: Bundle,
         onEdit: (Bundle) -> Unit): DialogHandle {
         require(kind in 5..7)
@@ -153,6 +156,13 @@ internal class ForwardUi(private val context: FeatureContext,
                 }
                 when (code) {
                     P.PAGE -> data?.getParcelable<ResultReceiver>("reply")?.let { ui.page(connection, data, it) }
+                    P.FLOAT_PLAYBACK -> {
+                        val page = connection.page
+                        if (data != null && data.getInt("revision", -1) == connection.revision &&
+                            page.kind == P.KIND_VOICE && page.extra.getBoolean("previewOnly")) {
+                            page.floatPlayback?.invoke(data)
+                        }
+                    }
                     P.VOICE_PREVIEW, P.VOICE_SEND, P.SAVE_PLAYBACK, P.FORWARD_PLAYBACK -> {
                         val page = connection.page
                         if (data == null || data.getInt("revision", -1) != connection.revision || page.kind != P.KIND_VOICE) return

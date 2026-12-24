@@ -57,14 +57,10 @@ internal fun VoiceExtensionPage(model: SettingsModel, navigate: (String) -> Unit
             enabled = !model.busy) { navigate(VoiceExtensionNavigation.CHATS) }
     }
     val preview = model.value(VoicePreviewSettings.ENABLED)
-    val takeover = model.value(VoicePlaybackTakeoverSettings.ENABLED)
     FeatureSwitchCard(VoicePreviewSettings.TITLE, preview, !model.busy) {
         model.update(VoicePreviewSettings.ENABLED, it)
     }
-    FeatureSwitchCard(VoicePlaybackTakeoverSettings.TITLE, takeover, !model.busy) {
-        model.update(VoicePlaybackTakeoverSettings.ENABLED, it)
-    }
-    if (preview || takeover) {
+    if (preview) {
         val app = LocalContext.current.applicationContext
         val startedAt = model.diagnostics.getLong(RuntimeDiagnostics.HOST_STARTED_AT)
         var olderHost by remember(app, startedAt) { mutableStateOf(false) }

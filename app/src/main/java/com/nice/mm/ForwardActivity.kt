@@ -49,12 +49,15 @@ class ForwardActivity : ComponentActivity() {
     private val main = Handler(Looper.getMainLooper())
     private val avatars = ForwardAvatarLoader()
     private val voice = ForwardVoicePlayer()
+    private val playbackOptions by lazy(LazyThreadSafetyMode.NONE) { VoicePlaybackOptions() }
     private var waveformRequest: VoiceWaveform.Request? = null
     private var waveformPeaks by mutableStateOf<FloatArray?>(null)
     private var waveformUnavailable by mutableStateOf(false)
     private var voiceBusy by mutableStateOf(false)
     private var capsuleOnly by mutableStateOf(false)
     private var voicePreviewOnly by mutableStateOf(false)
+    private var canFloat = false
+    private var handedOff = false
     private var voiceInfo by mutableStateOf(VoicePlaybackInfo())
     private var playbackActions by mutableStateOf(false)
     private var savedVoicePath by mutableStateOf("")
@@ -94,7 +97,7 @@ class ForwardActivity : ComponentActivity() {
         reply = ReceiverTransport.remote(object : ResultReceiver(main) {
             override fun onReceiveResult(code: Int, data: Bundle?) {
                 val page = weak.get() ?: return
-                if (page.released || page.failed || !page.session.check()) return
+                if (page.handedOff || page.released || page.failed || !page.session.check()) return
                 if (code != P.PAGE || data == null) { page.fail("转发页面已失效"); return }
                 page.receive(data)
             }
@@ -103,7 +106,7 @@ class ForwardActivity : ComponentActivity() {
             override fun onReceiveResult(code: Int, data: Bundle?) {
                 val audio = data?.getParcelable<ParcelFileDescriptor>("audio")
                 val page = weak.get()
-                if (page == null || page.released || page.failed || !page.session.check()) {
+                if (page == null || page.handedOff || page.released || page.failed || !page.session.check()) {
                     runCatching { audio?.close() }; return
                 }
                 if (code == P.VOICE_STATE) { page.receiveVoice(data, audio); return }
@@ -193,6 +196,7 @@ class ForwardActivity : ComponentActivity() {
             if (capsuleOnly && total !in 1..6) { fail("选择参数无效"); return }
             voicePreviewOnly = kind == P.KIND_VOICE && extra.getBoolean("previewOnly", false)
             playbackActions = voicePreviewOnly && extra.getBoolean("playbackActions", false)
+            canFloat = voicePreviewOnly && extra.getBoolean(P.FLOAT_CONTROL, false)
             allowEmpty = extra.getBoolean("allowEmpty", false)
             maxSelection = extra.getInt("maxSelection", P.MAX_SELECTION).coerceAtMost(total)
             val initial = extra.getIntegerArrayList("initialSelected")
@@ -359,7 +363,7 @@ class ForwardActivity : ComponentActivity() {
                 (query.isBlank() || it.title.contains(query, true) || it.subtitle.contains(query, true) ||
                     it.aliases.any { name -> name.contains(query, true) } || it.labels.any { name -> name.contains(query, true) }) }
         }
-        BackHandler { finish() }
+        BackHandler { closeSurface() }
         if (capsuleOnly && ready) {
             if (!switchingPage) CapsuleChoiceOverlay(
                 choices = CapsuleChoices.quickReplies(choices.map { it.title }),
@@ -371,7 +375,7 @@ class ForwardActivity : ComponentActivity() {
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
-                    onClick = { finish() }
+                    onClick = { closeSurface() }
                 )
                 .safeDrawingPadding().imePadding().padding(horizontal = 20.dp, vertical = 24.dp),
             contentAlignment = Alignment.Center
@@ -387,7 +391,7 @@ class ForwardActivity : ComponentActivity() {
                 ) {
                     if (ready && kind == P.KIND_VOICE && voicePreviewOnly) {
                         VoicePlaybackPanel(voice, voiceInfo, status, voiceBusy, playbackActions, savedVoicePath,
-                            waveformPeaks = waveformPeaks, waveformUnavailable = waveformUnavailable,
+                            options = playbackOptions, waveformPeaks = waveformPeaks, waveformUnavailable = waveformUnavailable,
                             onSave = { voiceAction(P.SAVE_PLAYBACK) }, onForward = { voiceAction(P.FORWARD_PLAYBACK) })
                     } else Column(
                         modifier = Modifier.padding(20.dp),
@@ -537,6 +541,23 @@ class ForwardActivity : ComponentActivity() {
         }
     }
 
+    // Only user dismissal of a prepared preview can transfer playback. Host dismissal and
+    // forwarding transitions keep the normal release path.
+    private fun closeSurface() {
+        if (isFinishing || released) return
+        if (ready && voicePreviewOnly && kind == P.KIND_VOICE && !switchingPage && !failed) {
+            val options = playbackOptions
+            if (options.editing) { options.editing = false; return }
+            if (options.saving) return
+            val target = remote
+            if (canFloat && target != null && options.ready && options.takeover && options.floating &&
+                !voiceBusy && voice.prepared && session.check()) {
+                handedOff = FloatingVoiceSession.transfer(voice, target, revision)
+            }
+        }
+        finish()
+    }
+
     private fun release() {
         if (released) return
         released = true
@@ -548,10 +569,10 @@ class ForwardActivity : ComponentActivity() {
         main.removeCallbacksAndMessages(null)
         avatars.close()
         clearWaveform()
-        voice.close()
+        if (!handedOff) voice.close()
     }
-    override fun onResume() { super.onResume(); if (session.check()) voice.visible(true) }
-    override fun onPause() { voice.visible(false); super.onPause() }
+    override fun onResume() { super.onResume(); if (!handedOff && session.check()) voice.visible(true) }
+    override fun onPause() { if (!handedOff) voice.visible(false); super.onPause() }
     override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean =
         if (session.check()) super.dispatchTouchEvent(event) else true
     @android.annotation.SuppressLint("RestrictedApi")

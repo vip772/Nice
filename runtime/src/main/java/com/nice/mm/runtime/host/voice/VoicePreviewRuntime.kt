@@ -5,7 +5,10 @@ import android.app.Application
 import android.content.ContextWrapper
 import android.os.Bundle
 import android.os.Looper
+import android.os.Message
+import android.os.Messenger
 import android.os.ParcelFileDescriptor
+import android.os.RemoteException
 import android.view.ContextMenu
 import android.view.Menu
 import android.view.MenuItem
@@ -84,15 +87,22 @@ class VoicePreviewRuntime private constructor(
     @Volatile private var closed = false
     @Volatile private var uiCleaned = false
     private var dialog: ForwardUi.DialogHandle? = null
+    // The menu owner outlives the tap window. Both entry points hand off to its single control.
+    private val placement = FloatingVoiceView.Placement()
+    @Volatile private var floatingStyle: String? = null
+    @Volatile private var floating: FloatingVoiceHost? = null
+    @Volatile private var pendingFloat: Pair<WeakReference<Activity>, Messenger>? = null
     private val lifecycle = object : Application.ActivityLifecycleCallbacks {
         override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit
         override fun onActivityStarted(activity: Activity) = Unit
-        override fun onActivityResumed(activity: Activity) = Unit
-        override fun onActivityPaused(activity: Activity) = Unit
-        override fun onActivityStopped(activity: Activity) = Unit
+        override fun onActivityResumed(activity: Activity) { floating?.resume(activity) }
+        override fun onActivityPaused(activity: Activity) { floating?.pause(activity) }
+        override fun onActivityStopped(activity: Activity) { floating?.stopped() }
         override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit
         override fun onActivityDestroyed(activity: Activity) {
             if (!active()) return
+            floating?.destroyed(activity)
+            if (pendingFloat?.first?.get() === activity) discardOffer()
             if (binding?.activity?.get() === activity) { binding = null; menuItem.clear() }
             operation.get()?.takeIf { it.activity.get() === activity }?.let { dismiss(it, true) }
         }
@@ -156,7 +166,8 @@ class VoicePreviewRuntime private constructor(
                 }
         }
         for (target in targets) feature.modify(target) { call ->
-            val handled = if (!active() || Looper.myLooper() != Looper.getMainLooper()) false else try {
+            val handled = if (!active() || previewOwner.get()?.active() != true ||
+                Looper.myLooper() != Looper.getMainLooper()) false else try {
                 val view = call.argument(0) as? View
                 val native = call.argument(2)
                 val activity = view?.takeIf { tag.isInstance(it.tag) }?.let(::activity)
@@ -233,13 +244,65 @@ class VoicePreviewRuntime private constructor(
                     P.FORWARD_PLAYBACK -> pick(next)
                     else -> Unit
                 }
+            }, onFloat = { data ->
+                if (valid(next) && next.prepared != null && !busy.get() && !next.picking) {
+                    live(next)?.let { previewOwner.get()?.offer(it, data) }
+                }
             }, onDismiss = { dismiss(next, false) })
+            previewOwner.get()?.let { it.discardOffer(); it.floating?.close() }
         } catch (error: RuntimeException) {
             dismiss(next, false)
             throw error
         }
         return true
     }
+    @Suppress("DEPRECATION")
+    private fun offer(activity: Activity, data: Bundle) {
+        val control = data.getParcelable<Messenger>(P.FLOAT_CONTROL) ?: return
+        discardOffer()
+        pendingFloat = WeakReference(activity) to control
+        if (floatingStyle != null) acceptOffer()
+        // A just-committed setting may reach the host after the user returns. The next config
+        // notification can finish this handoff. Bound it by the sender's handshake deadline.
+        else if (!main.post("float-expiry", P.FLOAT_TIMEOUT_MS, ::discardOffer)) discardOffer()
+    }
+
+    private fun discardOffer() {
+        val control = pendingFloat?.second ?: return
+        pendingFloat = null
+        main.cancel("float-expiry")
+        try { control.send(Message.obtain(null, P.FLOAT_CLOSE)) } catch (_: RemoteException) { }
+    }
+
+    private fun acceptOffer() {
+        val (window, control) = pendingFloat ?: return
+        val style = floatingStyle ?: return
+        val activity = window.get()
+        val tap = tapOwner
+        if (activity == null || !sameAccount() || tap.get()?.active() != true) { discardOffer(); return }
+        floating?.close()
+        if (floating != null) { discardOffer(); return }
+        main.cancel("float-expiry")
+        pendingFloat = null
+        val host = FloatingVoiceHost(control, main, placement,
+            { floatingStyle != null && sameAccount() && tap.get()?.active() == true }, feature::report,
+            { ended -> if (floating === ended) floating = null })
+        floating = host
+        host.start(activity, style)
+    }
+
+    private fun setFloatingStyle(style: String?) {
+        if (!active() || (floatingStyle == style && pendingFloat == null)) return
+        floatingStyle = style
+        if (floating == null && pendingFloat == null) return
+        val posted = main.post("float-settings") {
+            val latest = floatingStyle
+            floating?.restyle(latest)
+            if (latest == null) discardOffer() else acceptOffer()
+        }
+        if (!posted && active()) feature.requestReinstallation()
+    }
+
     private fun dismiss(next: Operation, closeWindow: Boolean) {
         next.active.set(false)
         next.stop.countDown()
@@ -521,6 +584,7 @@ class VoicePreviewRuntime private constructor(
     }
     override fun close() {
         closed = true
+        if (tapOwner.get() === this) previewOwner.get()?.setFloatingStyle(null)
         operation.get()?.let { it.active.set(false); it.stop.countDown() }
         try { main.stop() }
         finally {
@@ -534,8 +598,11 @@ class VoicePreviewRuntime private constructor(
                     }
                 }
             } finally {
-                if (!uiCleaned || operation.get()?.audio?.get() != null) main.cleanup {
-                    try { ui.close() }
+                if (!uiCleaned || floating != null || operation.get()?.audio?.get() != null) main.cleanup {
+                    try {
+                        try { discardOffer(); floating?.close() }
+                        finally { ui.close() }
+                    }
                     finally {
                         dialog = null
                         binding = null
@@ -559,15 +626,26 @@ class VoicePreviewRuntime private constructor(
             operation.get()?.let { !it.publishing.get() && !it.disposing.get() } != false &&
             cleanupRetry.compareAndSet(false, true)) HostRecoverySignals.uiCleanupCompleted(token)
     }
-    override fun cleanupComplete() = uiCleaned && main.idle() && !busy.get() && audio.clean() && exports.clean() && forwarding == null &&
+    override fun cleanupComplete() = uiCleaned && floating == null && pendingFloat == null && main.idle() && !busy.get() && audio.clean() && exports.clean() && forwarding == null &&
         operation.get()?.let { !it.disposing.get() && it.audio.get() == null } != false
     companion object {
+        @Volatile private var previewOwner = WeakReference<VoicePreviewRuntime>(null)
+        @Volatile private var tapOwner = WeakReference<VoicePreviewRuntime>(null)
+
+        @JvmStatic fun configure(values: Map<String, Any>) {
+            val owner = previewOwner.get()?.takeIf { it.active() } ?: return
+            val style = if (T.floatingIn(values) && tapOwner.get()?.active() == true)
+                values[T.STYLE.id()] as? String else null
+            owner.setFloatingStyle(style)
+        }
+
         const val MENU_ID = 0x4E435650
         const val MENU_TITLE = "预览语音"
         @JvmStatic fun install(feature: FeatureContext, application: Application) {
             val runtime = VoicePreviewRuntime(feature, application)
             runtime.start()
             runtime.cleanupToken = HostRecoverySignals.uiCleanupToken()
+            if (feature.id() == T.ID) tapOwner = WeakReference(runtime) else previewOwner = WeakReference(runtime)
         }
     }
 }

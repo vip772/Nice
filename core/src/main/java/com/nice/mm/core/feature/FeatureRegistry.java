@@ -92,8 +92,17 @@ public final class FeatureRegistry implements AutoCloseable {
             FeatureStatus admission = admission(definition, environment, legacyVersion, requested);
             boolean supported = admission.availability() != FeatureStatus.Availability.UNSUPPORTED;
             availability.put(definition.id(), admission);
+            // Preview is registered first. Its child must also wait without reserving any resources.
+            boolean awaitPreview = false;
+            if (supported && requested && VoicePlaybackTakeoverSettings.ID.equals(definition.id())) {
+                FeatureController parent = controllers.get(VoicePreviewSettings.ID);
+                FeatureController.State state = parent == null ? FeatureController.State.DISABLED : parent.state();
+                awaitPreview = state == FeatureController.State.WAITING;
+                requested = state == FeatureController.State.ENABLED;
+            }
             if (!supported || !requested) {
-                controller.close();
+                if (awaitPreview) controller.awaitHost();
+                else controller.close();
                 applied.remove(definition.id());
                 appliedEnvironments.remove(definition.id());
                 failed |= controller.state() == FeatureController.State.FAILED;
@@ -192,6 +201,8 @@ public final class FeatureRegistry implements AutoCloseable {
         if (previous == null) return false;
         // The runtime refreshes its existing native owners; all-off still closes above in apply().
         if (MeEntryVisibilitySettings.ID.equals(definition.id())) return true;
+        // The preview panel edits these options while the tap window is still open.
+        if (VoicePlaybackTakeoverSettings.ID.equals(definition.id())) return true;
         if (MonetSettings.ID.equals(definition.id())) {
             for (SettingKey<?> key : definition.settings()) {
                 if (key == MonetSettings.SEED || key == MonetSettings.SOURCE || key == MonetSettings.MODE) continue;

@@ -104,6 +104,8 @@ public record FeatureDefinition(String id, String title, String keywords, String
                 && process.startsWith(allowed.substring(0, allowed.length() - 1)));
     }
     public boolean enabledIn(java.util.Map<String, ?> values) {
+        if (VoicePlaybackTakeoverSettings.ID.equals(id)
+                && !Boolean.TRUE.equals(values.get(VoicePreviewSettings.ENABLED.id()))) return false;
         for (SettingKey<Boolean> key : activationSwitches)
             if (Boolean.TRUE.equals(values.get(key.id()))) return true;
         return false;

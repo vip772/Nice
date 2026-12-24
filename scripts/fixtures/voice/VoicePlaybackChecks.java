@@ -73,7 +73,10 @@ public final class VoicePlaybackChecks {
             for (int round = 0; round < 20; round++) {
                 boolean tapFirst = round % 2 == 0;
                 switchTo(s, tapFirst ? TAP : PREVIEW, true);
-                if (!tapFirst) {
+                if (tapFirst) {
+                    check(!nativeHooks.containsKey(method(bq.class)) && charged(s, "cacheBytes", TAP) == 0,
+                            "Stored takeover alone cannot install or intercept");
+                } else {
                     int calls = nativeCalls.get(); tap(bq.class, row, voice, nativeCalls);
                     check(nativeCalls.get() == calls + 1, "Menu-only must not intercept a bubble tap");
                 }
@@ -105,9 +108,11 @@ public final class VoicePlaybackChecks {
                 check(client.voiceStates.size() == states, "This panel cannot send");
                 if (tapFirst) {
                     switchTo(s, PREVIEW, false);
-                    check(menuWindow.dismissed == 1 && client.dismissed == 0, "Closing menu keeps tap's window");
-                    int before = client.voiceStates.size();
-                    client.action(ForwardPickerProtocol.VOICE_PREVIEW, 0); awaitVoice(s, client, before);
+                    check(menuWindow.dismissed == 1 && client.dismissed == 1 && nativeHooks.isEmpty(),
+                            "Closing preview retires both windows and their hooks");
+                    check(Boolean.TRUE.equals(s.values.get(TAP + ".enabled")), "Preview keeps the stored tap preference");
+                    switchTo(s, PREVIEW, true); enabled(s, TAP);
+                    switchTo(s, PREVIEW, false);
                 }
                 switchTo(s, TAP, false);
                 check(client.dismissed == 1 && charged(s, "cacheBytes", TAP) == 0, "Switch off closes its window and releases only its owner");
@@ -122,7 +127,7 @@ public final class VoicePlaybackChecks {
                 }
                 check(nativeHooks.isEmpty() && ParcelFileDescriptor.opened.get() == 0 && s.errors.isEmpty(), "Both owners cleanly retired");
             }
-            switchTo(s, TAP, true);
+            switchTo(s, PREVIEW, true); switchTo(s, TAP, true);
             var invalid = new View(new Activity()); // not the native voice tag
             int old = nativeCalls.get(); tap(iq.class, invalid, voice, nativeCalls);
             check(nativeCalls.get() == old + 1, "Unclaimed view passes through");
@@ -151,13 +156,13 @@ public final class VoicePlaybackChecks {
             enabled(s, PREVIEW);
         }
         try (var s = new Session(false)) {
-            setup(s); s.services.setRecovery(() -> {});
+            setup(s); switchTo(s, PREVIEW, true); s.services.setRecovery(() -> {});
             var bytes = (ResourceBudget) field(s.services, RuntimeServices.class, "cacheBytes");
             try (var held = bytes.reserve(TAP, 1)) {
                 s.values.put(TAP + ".enabled", true); s.apply(); Handler.drain();
                 check(!"ENABLED".equals(s.registry.states().get(TAP)) && !s.errors.isEmpty(), "Takeover refuses one-byte shortage");
                 switchTo(s, TAP, false);
-                check(bytes.used(TAP) == 1 && nativeHooks.isEmpty(), "Failed admission cannot consume another reservation");
+                check(bytes.used(TAP) == 1 && nativeHooks.size() == 2 && !nativeHooks.containsKey(method(bq.class)), "Failed admission cannot consume another reservation");
             }
             s.errors.clear(); switchTo(s, TAP, true); enabled(s, TAP);
             var clip = root.resolve("retriable.dat");

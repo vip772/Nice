@@ -71,7 +71,7 @@ public final class VoicePlaybackActionChecks {
 
     static void actions(Path root, String owner) throws Throwable {
         try (var s = new Session(false)) {
-            setup(s); switchTo(s, owner, true);
+            setup(s); switchTo(s, PREVIEW, true); if (owner.equals(TAP)) switchTo(s, TAP, true);
             var input = Files.writeString(root.resolve("actions-copy.bin"), "ID3 audio fixture");
             var client = prepared(s, owner, 9200, input);
             var alias = Context.launched;
@@ -155,10 +155,10 @@ public final class VoicePlaybackActionChecks {
             check(client.dismissed == 1 && v61.d1.removed == removed + 1 &&
                     com.tencent.mm.modelbase.r1.sent.size() == before + 1,
                     "Canceled native upload is rolled back and does not reach the network queue");
-            check(s.app.callbacks() == 1 && charged(s, "capabilityLeases", owner) == 0,
+            check(s.app.callbacks() == (owner.equals(TAP) ? 2 : 1) && charged(s, "capabilityLeases", owner) == 0,
                     "Directory lease leaves with the query; no additional Activity callbacks for the player");
             switchTo(s, owner, false); settle(s); s.apply();
-            check(s.app.callbacks() == 0 && charged(s, "ownedHandles", owner) == 0 &&
+            check(s.app.callbacks() == (owner.equals(TAP) ? 1 : 0) && charged(s, "ownedHandles", owner) == 0 &&
                     charged(s, "capabilityLeases", owner) == 0 && charged(s, "cacheBytes", owner) == 0 && disk.used(owner) == 0,
                     "Disabling releases only this owner's directory, rollback, budget and listener");
             check(s.errors.isEmpty(), "Unexplained player error: " + s.errors);
@@ -174,7 +174,7 @@ public final class VoicePlaybackActionChecks {
         try (var s = new Session(false);
              var recovery = HostRecoverySignals.open(s.app, s.registry::needsRecovery,
                      () -> { retries.incrementAndGet(); finished.countDown(); })) {
-            setup(s);
+            setup(s); switchTo(s, PREVIEW, true);
             var bytes = (ResourceBudget) field(s.services, RuntimeServices.class, "cacheBytes");
             try (var held = bytes.reserve(TAP, 1)) {
                 s.values.put(TAP + ".enabled", true); s.apply(); Handler.drain();
@@ -247,6 +247,6 @@ public final class VoicePlaybackActionChecks {
         VoiceTransferRuntimeChecks.directory();
         try { actions(root, PREVIEW); actions(root, TAP); scopedDirectory(root); }
         finally { kh5.z.reader = null; }
-        System.out.println("PASS both standalone player entries: MP3 copy/convert/cancel/capacity, N picker/explicit native source send, revision/duplicate rejection, rollback and independent owner release");
+        System.out.println("PASS preview and subordinate tap entries: MP3 copy/convert/cancel/capacity, N picker/explicit native source send, revision/duplicate rejection, rollback and independent owner release");
     }
 }

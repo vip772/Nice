@@ -395,7 +395,7 @@ public final class FeatureDefinitions {
             case "pinned_groups" -> contract(id, HostCapability.DIRECTORY, HostCapability.PINNED_GROUPS);
             case "voice_panel" -> contract(id, HostCapability.DIRECTORY, HostCapability.VOICE_PANEL);
             case "voice_preview" -> contract(id, HostCapability.DIRECTORY, HostCapability.VOICE_PREVIEW);
-            case "voice_playback_takeover" -> contract(id, HostCapability.DIRECTORY, HostCapability.VOICE_PLAYBACK_TAKEOVER);
+            case "voice_playback_takeover" -> contract(id, HostCapability.DIRECTORY, HostCapability.VOICE_PREVIEW, HostCapability.VOICE_PLAYBACK_TAKEOVER);
             case "multi_voice_forward" -> contract(id, HostCapability.DIRECTORY, HostCapability.MULTI_VOICE_FORWARD);
             case "multi_voice_merge" -> contract(id, HostCapability.DIRECTORY, HostCapability.MULTI_VOICE_MERGE);
             case "auto_cache" -> contract(id, com.nice.mm.core.host.HostCapability.DIRECTORY,

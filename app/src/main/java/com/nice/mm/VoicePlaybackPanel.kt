@@ -38,14 +38,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nice.mm.ui.NiceDialogButton
-import com.nice.mm.core.feature.VoicePlaybackTakeoverSettings as Takeover
-import com.nice.mm.runtime.config.ConfigStore
 import com.nice.mm.runtime.config.RuntimeDiagnostics
 import com.nice.mm.runtime.config.VoicePlaybackInfo
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -58,8 +55,16 @@ internal fun VoicePlaybackPanel(
     player: ForwardVoicePlayer, info: VoicePlaybackInfo, status: String, busy: Boolean,
     playbackActions: Boolean, savedPath: String,
     waveformPeaks: FloatArray?, waveformUnavailable: Boolean,
-    onSave: () -> Unit, onForward: () -> Unit,
+    options: VoicePlaybackOptions, onSave: () -> Unit, onForward: () -> Unit,
 ) {
+    val app = LocalContext.current.applicationContext
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(options) { options.load(app) }
+    val saveOption: (String, Any) -> Unit = { key, value -> scope.launch { options.save(app, key, value) } }
+    if (options.editing) {
+        FloatingPlaybackMenu(options, saveOption)
+        return
+    }
     val colors = MaterialTheme.colorScheme
     val actual = info.actualMs.takeIf { it > 0 } ?: player.duration.takeIf { player.prepared } ?: 0
     val comparable = info.declaredMs > 0 && actual > 0
@@ -143,7 +148,7 @@ internal fun VoicePlaybackPanel(
                 }
             }
         }
-        PlaybackTakeoverSwitch(Modifier.fillMaxWidth())
+        PlaybackTakeoverRow(options, saveOption)
         if (playbackActions) {
             val enabled = player.prepared && !busy
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -335,45 +340,6 @@ private fun SeekTrack(
     }
 }
 
-
-@Composable
-private fun PlaybackTakeoverSwitch(modifier: Modifier) {
-    val context = LocalContext.current.applicationContext
-    var value by remember(context) { mutableStateOf<Boolean?>(null) }
-    var saving by remember(context) { mutableStateOf(false) }
-    val scope = rememberCoroutineScope()
-    var failure by remember(context) { mutableStateOf("") }
-    LaunchedEffect(context) {
-        try {
-            value = withContext(Dispatchers.IO) { ConfigStore(context).read()[Takeover.ENABLED.id()] == true }
-        } catch (cancel: CancellationException) {
-            throw cancel
-        } catch (_: Exception) { failure = "无法读取开关状态" }
-    }
-    Surface(modifier, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
-            Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(Takeover.TITLE, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                Switch(checked = value == true, enabled = value != null && !saving, onCheckedChange = { wanted ->
-                    if (!saving) {
-                        saving = true
-                        scope.launch {
-                            try {
-                                withContext(Dispatchers.IO) { ConfigStore(context).update(Takeover.ENABLED.id(), wanted) }
-                                value = wanted
-                                failure = ""
-                            } catch (cancel: CancellationException) { throw cancel }
-                            catch (_: Exception) { failure = "开关未保存，请重试" }
-                            finally { saving = false }
-                        }
-                    }
-                })
-            }
-            if (failure.isNotEmpty()) Text(failure, Modifier.padding(bottom = 8.dp),
-                color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-        }
-    }
-}
 
 internal const val VOICE_HOST_RESTART_HINT = "微信尚未加载新版 Nice。请完整退出并重新打开微信。"
 

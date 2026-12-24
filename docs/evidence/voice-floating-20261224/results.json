@@ -1,0 +1,41 @@
+{
+  "baseline": "f47a26d0d3ec154731f944b52a3fbbc8f6d03355",
+  "source": "working tree",
+  "java": 17,
+  "sdk": {
+    "returncode": 0,
+    "kotlin_returncode": 0,
+    "java_returncode": 0,
+    "content_target_verified": true,
+    "input_count": 1158,
+    "changed_inputs": [],
+    "dependency_count": 80,
+    "duplicate_classes": 0,
+    "gradle": false,
+    "apk": false,
+    "scope": "All app/runtime/core/script-engine Java source symbols and all Kotlin sources; real Android SDK/API102/Compose compiler"
+  },
+  "checks": {
+    "check_payment_page_sdk.py": 0,
+    "check_project.py": 0,
+    "check_host_admission.py": 0,
+    "check_payment_restore_runtime.py": 0,
+    "check_voice_extension.py": 0,
+    "check_voice_8080.py": 0
+  },
+  "resource_totals": "RESOURCE_TOTAL modifying=558 handles=1403 cacheBytes=941761672 cacheLimit=941794440",
+  "admission": [
+    "V8078_3180: 71 capabilities; 68 ALLOW / 1 BLOCK",
+    "V8080_3220: 71 capabilities; 69 ALLOW / 0 BLOCK",
+    "UNKNOWN: 0 capabilities; 0 ALLOW / 69 BLOCK"
+  ],
+  "voice_profiles": [
+    "PASS real voice installers: exact b41.c awaits login without error/resources, later installs, tap invalidation passes through, other errors remain FAILED",
+    "PASS 20 preview/tap handoffs, two styles, drag/seek/cancel, paused draw, foreground migration, completion/error/off, stale revision, missing attach and paused handoff",
+    "PASS voice 3180 published manifest; JVM doubles, no host or native codec execution",
+    "PASS real voice installers: exact w41.c awaits login without error/resources, later installs, tap invalidation passes through, other errors remain FAILED",
+    "PASS 20 preview/tap handoffs, two styles, drag/seek/cancel, paused draw, foreground migration, completion/error/off, stale revision, missing attach and paused handoff",
+    "PASS voice 3220 published manifest; JVM doubles, no host or native codec execution"
+  ],
+  "boundary": "Local SDK compilation and JVM fixtures only. Android/R8, ART, real media, rendering and device performance pending."
+}

@@ -355,6 +355,7 @@ public final class HostRuntime implements AutoCloseable {
             dpiConfiguration.latch(configuration);
             features.apply(configuration, environment);
             if (!licenseActive()) return expireBusinessRuntime();
+            com.nice.mm.runtime.host.voice.VoicePreviewRuntime.configure(configuration);
             com.nice.mm.runtime.host.voice.VoicePanelRuntime.configure(configuration);
             com.nice.mm.runtime.host.menugrid.MessageMenuGridRuntime.configure(configuration);
             com.nice.mm.runtime.host.entryvisibility.EntryVisibilityRuntime.configure(configuration);
@@ -406,6 +407,7 @@ public final class HostRuntime implements AutoCloseable {
         try { com.nice.mm.runtime.host.conversationanalysis.ConversationAnalysisRuntimeConfig.configure(null); }
         catch (Throwable ignored) { }
         var defaults = ConfigStore.SCHEMA.defaults();
+        try { com.nice.mm.runtime.host.voice.VoicePreviewRuntime.configure(defaults); } catch (Throwable ignored) { }
         try { com.nice.mm.runtime.host.voice.VoicePanelRuntime.configure(defaults); } catch (Throwable ignored) { }
         try { com.nice.mm.runtime.host.menugrid.MessageMenuGridRuntime.configure(defaults); } catch (Throwable ignored) { }
         try { com.nice.mm.runtime.host.entryvisibility.EntryVisibilityRuntime.configure(defaults); } catch (Throwable ignored) { }

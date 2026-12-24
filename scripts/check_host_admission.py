@@ -48,9 +48,19 @@ public final class HostAdmissionChecks implements FeatureResources {
             if (states.get(d.id()).installationRequested() != retained ||
                     !states.get(d.id()).runtimeState().equals(retained ? "ENABLED" : "DISABLED"))
                 throw new AssertionError("Unexpected close state for " + d.id());
-            for (var entry : steady.entrySet())
-                if (!d.id().equals(entry.getKey()) && !entry.getValue().equals(states.get(entry.getKey())))
-                    throw new AssertionError(d.id() + " affected " + entry.getKey());
+            for (var entry : steady.entrySet()) {
+                String id = entry.getKey();
+                if (d.id().equals(id)) continue;
+                var actual = states.get(id);
+                if (VoicePreviewSettings.ID.equals(d.id()) && VoicePlaybackTakeoverSettings.ID.equals(id)) {
+                    var expected = new FeatureStatus(entry.getValue().availability(), FeatureController.State.DISABLED,
+                            entry.getValue().missingRequired(), entry.getValue().missingOptional(), false);
+                    if (!expected.equals(actual)) throw new AssertionError("Preview must retire tap playback: " + actual);
+                    if (entry.getValue().lifecycle() == FeatureController.State.ENABLED) count++;
+                } else if (!entry.getValue().equals(actual)) {
+                    throw new AssertionError(d.id() + " affected " + id);
+                }
+            }
             registry.apply(all, env);
             if (!retained) count++;
             if (StubCalls.count() != count || !steady.equals(registry.featureStatuses()))

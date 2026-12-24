@@ -52,9 +52,35 @@ public final class VoiceExtensionSettingChecks {
                         "Downgraded edit preserves the independent new field and existing preview choice");
             }
         }
-        check(FeatureCatalog.search("语音扩展").size() == 6, "Six searchable features in group");
-        check(FeatureCatalog.search(VoicePlaybackTakeoverSettings.TITLE).stream()
-                .anyMatch(entry -> entry.id().equals(VoicePlaybackTakeoverSettings.ID)), "Search finds takeover ID");
+        check(FeatureCatalog.search("语音扩展").size() == 5, "Five standalone voice features");
+        check(FeatureCatalog.search(VoicePlaybackTakeoverSettings.TITLE).isEmpty(), "Takeover is panel-only");
+        var child = FeatureDefinitions.all().stream().filter(d -> d.id().equals(takeover.featureId())).findFirst().orElseThrow();
+        var floating = VoicePlaybackTakeoverSettings.FLOATING;
+        var style = VoicePlaybackTakeoverSettings.STYLE;
+        check(!floating.defaultValue() && style.defaultValue().equals("icon") && !style.accepts("other"), "Style domain");
+        var oldSchema = new ConfigSchema(schema.keys().stream().filter(k -> k != floating && k != style).toList());
+        for (boolean backup : new boolean[]{false, true}) {
+            var oldConfig = new HashMap<String,Object>(oldSchema.defaults());
+            oldConfig.put(takeover.id(), true);
+            var current = new HashMap<>(ConfigCodec.decode(schema, ConfigCodec.encode(oldSchema, oldConfig, backup), backup));
+            check(!child.requiresInstallation(current) && Boolean.TRUE.equals(current.get(takeover.id())) &&
+                    Boolean.FALSE.equals(current.get(floating.id())) && current.get(style.id()).equals("icon"), "Legacy child held while preview off");
+            current.put(style.id(), "capsule");
+            for (int flags = 0; flags < 8; flags++) {
+                current.put(preview.id(), (flags & 1) != 0);
+                current.put(takeover.id(), (flags & 2) != 0);
+                current.put(floating.id(), (flags & 4) != 0);
+                check(child.requiresInstallation(current) == ((flags & 3) == 3), "Parent controls both tap hooks");
+                check(VoicePlaybackTakeoverSettings.floatingIn(current) == (flags == 7), "Requires all three switches");
+                check(FeatureCatalog.enabled(schema, current).stream().noneMatch(e -> e.id().equals(child.id())), "No standalone enabled row");
+                var down = new HashMap<>(ConfigCodec.decode(oldSchema, ConfigCodec.encode(schema, current, backup), backup));
+                down.put(preview.id(), false);
+                var restored = ConfigCodec.decode(schema, ConfigCodec.encode(oldSchema, down, backup), backup);
+                check(restored.get(style.id()).equals("capsule") && restored.get(floating.id()).equals(current.get(floating.id()))
+                        && restored.get(takeover.id()).equals(current.get(takeover.id())) && !child.requiresInstallation(restored),
+                        "Downgrade preserves both floating keys and the old switch while editing preview");
+            }
+        }
         for (var definition : FeatureDefinitions.all()) if (Set.of(VoiceToTextSettings.ID,VoicePreviewSettings.ID).contains(definition.id())) {
             check(definition.category() == FeatureCategory.CHAT, "Chat features");
             check(definition.settings().stream().allMatch(k -> k.backupPolicy() == BackupPolicy.INCLUDE), "All fields backed up");

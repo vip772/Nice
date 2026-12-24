@@ -44,6 +44,8 @@ public final class FeatureCatalog {
         }
     }
     private static final List<Entry> ENTRIES = java.util.Collections.unmodifiableList(FeatureDefinitions.all().stream()
+            // The tap installer belongs to the preview panel, with no standalone navigation entry.
+            .filter(definition -> !VoicePlaybackTakeoverSettings.ID.equals(definition.id()))
             .map(FeatureDefinition::catalogEntry).collect(java.util.stream.Collectors.toList()));
     private static final Map<FeatureCategory, Integer> COUNTS = categoryCounts();
     private static Map<FeatureCategory, Integer> categoryCounts() {
