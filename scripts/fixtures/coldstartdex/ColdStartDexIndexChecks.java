@@ -114,12 +114,14 @@ public final class ColdStartDexIndexChecks {
         var otherUpgrade = query("hotupdate.DisableHotUpdateAdapter", current ? "UPGRADE_8078" : "UPGRADE_8080");
         check(read(fast, base, otherUpgrade).equals(DELEGATE), "other generation upgrade query is never fast-pathed");
         check(opens.get() == 4 && closes.get() == 4, "other generation delegates once");
-        check(ColdStartDexIndex.select(identity(base, version - 1, versionName, MAIN), scanner) == scanner, "unsupported version");
+        check(ColdStartDexIndex.select(identity(base, version - 1, versionName, MAIN), scanner) == scanner, "non-baseline code must scan");
         check(ColdStartDexIndex.select(identity(base, version, versionName, MAIN + ":push"), scanner) == scanner, "child process unchanged");
         var split = new HostIdentity(MAIN, MAIN, version, 1, ColdStartDexIndexChecks.class.getClassLoader(), List.of(base, replica));
         check(ColdStartDexIndex.select(split, scanner) == scanner, "split hosts unchanged");
-        var bad = ColdStartDexIndex.select(identity(different, version, versionName, MAIN), scanner);
-        check(bad == scanner, "unrecognised DEX inventory is not a recognized profile");
+        var revisedIdentity = identity(different, version, versionName, MAIN);
+        check(revisedIdentity.profile().recognized(), "CRC change preserves family");
+        var bad = ColdStartDexIndex.select(revisedIdentity, scanner);
+        check(bad == scanner, "unrecognised DEX inventory must scan");
         check(read(bad, different, voice).equals(expected.get(voice)), "unrecognised DEX inventory returns scanner result");
         check(opens.get() == 5 && closes.get() == 5, "one CRC mismatch must invoke real fallback scope");
         var stale = ColdStartDexIndex.select(identity(replica, version, versionName, MAIN), scanner);

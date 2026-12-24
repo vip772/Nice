@@ -59,6 +59,14 @@ public final class QuickSettingsChecks {
     }
     static void behavior() throws Exception {
         try (var s = new Session()) {
+            var family = new FeatureEnvironment(HOST.profile(), Set.of(), HOST.capabilities());
+            s.registry.apply(s.values, family);
+            check(nativeHooks.size() == 3 && s.errors.isEmpty(), "3180 family resolves shortcut targets");
+            var menu = new wg(original()); show(menu); expect(menu, false, true);
+            click(menu, position(menu, "Nice"));
+            check(SettingsEntry.opens == 1 && Process.kills == 0, "3180 family shortcut launches settings");
+        }
+        try (var s = new Session()) {
             for (var missing : List.of(HostCapability.QUICK_TERMINATE_MENU, HostCapability.SETTINGS_ENTRY)) {
                 var capabilities = new HashSet<>(HOST.capabilities());
                 capabilities.remove(missing);

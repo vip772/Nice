@@ -69,7 +69,7 @@ public class Application extends android.content.Context {
   private static HostIdentity snapshot(android.app.Application app){
    long version=app.packages.info.getLongVersionCode();
    var source=new HostIdentity.Source("/fixture/child-lifecycle.apk",1,app.hostBuild);
-   var build=new HostBuildInfo("com.tencent.mm",version,"explicit-child-fixture",app.hostBuild,
+   var build=new HostBuildInfo("com.tencent.mm",version,version==3220?"8.0.80":"8.0.78",app.hostBuild,
     List.of(new HostBuildInfo.SourceInventory(source,List.of(),0)),true);
    return new HostIdentity(build,"com.tencent.mm:tools",app.getClassLoader(),
     List.of(new HostIdentity.LoaderSource(app.getClassLoader(),app.hostElement,source)),

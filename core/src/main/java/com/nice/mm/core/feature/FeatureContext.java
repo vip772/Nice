@@ -110,7 +110,8 @@ public final class FeatureContext {
     public com.nice.mm.core.host.HostProfile hostProfile() { requireActive(); return environment.profile(); }
     public boolean supports(com.nice.mm.core.host.HostCapability capability) {
         requireActive();
-        return environment.supports(capability);
+        // Provisional contexts contain only the current installer's declared adapter contracts.
+        return environment.canAttempt(capability);
     }
     public com.nice.mm.core.host.HostProfile requireHostCapability(com.nice.mm.core.host.HostCapability capability) {
         if (!supports(capability)) throw new UnsupportedOperationException("Required host capability unavailable: " + capability.id());

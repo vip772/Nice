@@ -174,6 +174,11 @@ class ContentValues
         java('gg5/k0.java', 'package gg5;public interface k0 {android.database.Cursor B(String sql,String[] args);}')
         java('ai5/b0.java', result.pop('kh5/z.java').replace('package kh5;public final class z', 'package ai5;public final class b0 implements gg5.k0'))
         result['b41/u1.java'] = result['b41/u1.java'].replace('String l(', 'String m(')
+        # See docs/evidence/profile-extension/8080-getter-repair: the getter is inherited,
+        # not the 3180 y3.b1() under a renamed class. modern_abi maps y3 to z3 below.
+        java('lm/f2.java', 'package lm;public class f2 {private final String field_username="wxid_fixture_profile";public String a1(){return field_username;}}')
+        java('com/tencent/mm/contact/s.java', 'package com.tencent.mm.contact;public class s extends lm.f2 {}')
+        java('com/tencent/mm/storage/y3.java', 'package com.tencent.mm.storage;public final class y3 extends com.tencent.mm.contact.s {}')
         header = 'com/tencent/mm/plugin/profile/ui/NormalProfileHeaderPreference.java'
         result[header] = result[header].replace('void B(', 'void x(')
         return {modern_abi(name): modern_abi(text) for name,text in result.items()}

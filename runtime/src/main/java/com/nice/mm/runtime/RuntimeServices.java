@@ -2,6 +2,10 @@ package com.nice.mm.runtime;
 
 import com.nice.mm.core.lifecycle.*;
 import com.nice.mm.core.feature.FeatureBudget;
+import com.nice.mm.core.feature.FeatureEnvironment;
+import com.nice.mm.core.host.HostIdentity;
+import com.nice.mm.runtime.host.HostEnvironment;
+import com.nice.mm.runtime.host.versions.HostCapabilityManifest;
 import com.nice.mm.core.feature.FeatureDefinitions;
 import com.nice.mm.core.feature.FeatureResourcePlan;
 import io.github.libxposed.api.XposedInterface;
@@ -14,20 +18,18 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
     private final FeatureResourcePlan plan;
     private final com.nice.mm.core.host.HostCapabilities capabilities;
     private final ResourceBudget capabilityLeases, scopedSubscriptions;
-    private volatile com.nice.mm.core.host.HostIdentity hostIdentity;
+    private volatile HostIdentity hostIdentity;
     private volatile android.app.Application hostApplication;
     private volatile boolean hostInvalidated;
     private boolean hostInitializationAttempted;
-    public com.nice.mm.core.feature.FeatureEnvironment hostEnvironment() {
-        var identity = hostIdentity;
-        return com.nice.mm.runtime.host.versions.HostCapabilityManifest.environment(
-                identity == null || hostInvalidated ? com.nice.mm.core.host.HostProfile.UNKNOWN : identity.profile());
-    }
+    private static final FeatureEnvironment UNKNOWN = HostCapabilityManifest.forHost(null);
+    private volatile FeatureEnvironment environment = UNKNOWN;
+    public FeatureEnvironment hostEnvironment() { return hostInvalidated ? UNKNOWN : environment; }
     /** Called only on the event-driven control worker, never from native/UI callbacks. */
     public boolean hostCurrent() {
         if (hostInvalidated || hostIdentity == null || hostApplication == null) return false;
         try {
-            com.nice.mm.runtime.host.HostEnvironment.requireCurrent(hostApplication, hostIdentity);
+            HostEnvironment.requireCurrent(hostApplication, hostIdentity);
             return true;
         } catch (IllegalStateException changed) { hostInvalidated = true; return false; }
     }
@@ -36,28 +38,47 @@ public final class RuntimeServices implements com.nice.mm.core.feature.FeatureRe
         java.util.Objects.requireNonNull(application);
         if (hostInitializationAttempted) throw new IllegalStateException("Host identity initialization is one-shot");
         hostInitializationAttempted = true;
-        var identity = com.nice.mm.runtime.host.HostEnvironment.capture(application);
+        var identity = HostEnvironment.capture(application);
         try {
-            capabilities.register(com.nice.mm.runtime.host.HostDomains.DIRECTORY,
-                    () -> {
-                        com.nice.mm.runtime.host.HostEnvironment.requireCurrent(application, identity);
-                        return com.nice.mm.runtime.host.HostLocators.directory(identity);
-                    });
-            capabilities.register(com.nice.mm.runtime.host.HostDomains.DEX,
-                    () -> com.nice.mm.runtime.host.HostLocators.open(identity,
-                            () -> com.nice.mm.runtime.host.HostEnvironment.requireCurrent(application, identity)));
+            capabilities.register(com.nice.mm.runtime.host.HostDomains.DIRECTORY, () -> {
+                HostIdentity owner = hostIdentity;
+                HostEnvironment.requireCurrent(application, owner);
+                return com.nice.mm.runtime.host.HostLocators.directory(owner);
+            });
+            capabilities.register(com.nice.mm.runtime.host.HostDomains.DEX, () -> {
+                // Pin this instance, not the mutable field, in the locator's cache validator.
+                HostIdentity owner = hostIdentity;
+                return com.nice.mm.runtime.host.HostLocators.open(owner,
+                        () -> HostEnvironment.requireCurrent(application, owner));
+            });
             capabilities.register(com.nice.mm.runtime.host.HostDomains.HOME_BAR_RENDER,
                     () -> new com.nice.mm.runtime.host.homebar.HomeBarRenderResources(cacheBytes, cacheEntries));
             hostApplication = application;
             hostIdentity = identity;
+            environment = HostCapabilityManifest.forHost(identity);
         } catch (Exception | Error failure) {
             hostInvalidated = true;
             throw failure;
         }
     }
+    /** Called by the main-process control worker only after all previous owners have retired. */
+    synchronized boolean rebindHost() throws Exception {
+        HostIdentity previous = hostIdentity;
+        if (!hostInvalidated || previous == null || hostApplication == null || !capabilities.idle()) return false;
+        var next = HostEnvironment.capture(hostApplication);
+        if (!next.profile().recognized() || !previous.process().equals(next.process())
+                || !"com.tencent.mm".equals(next.process())
+                || previous.profile().recognized() && previous.profile() != next.profile()) return false;
+        HostEnvironment.requireCurrent(hostApplication, next);
+        environment = HostCapabilityManifest.forHost(next);
+        hostIdentity = next;
+        hostInvalidated = false;
+        return true;
+    }
     @Override public <T extends AutoCloseable> com.nice.mm.core.host.CapabilityLease<T> capability(
             com.nice.mm.core.host.CapabilityKey<T> key) throws Exception {
-        com.nice.mm.runtime.host.HostEnvironment.requireWorker();
+        HostEnvironment.requireWorker();
+        if (hostInvalidated) throw new java.util.concurrent.RejectedExecutionException("Retired host");
         return capabilities.acquire(key);
     }
     @Override public <T extends AutoCloseable> com.nice.mm.core.host.CapabilityLease<T> capability(

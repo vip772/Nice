@@ -1,6 +1,6 @@
 package com.nice.mm.core.host;
 
-/** Selected by the runtime's version-specific build evidence, never by a version label alone. */
+/** Adapter family. versionCode() is its ABI selector, not the installed package code. */
 public enum HostProfile {
     UNKNOWN(-1), V8078_3180(3180), V8080_3220(3220);
     private final long versionCode;

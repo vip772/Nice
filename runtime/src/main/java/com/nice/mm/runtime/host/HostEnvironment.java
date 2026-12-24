@@ -6,7 +6,7 @@ import com.nice.mm.core.host.HostBuildInfo;
 import com.nice.mm.core.host.HostIdentity;
 import com.nice.mm.core.host.HostProfile;
 import com.nice.mm.runtime.host.versions.HostBuildProfiles;
-import com.nice.mm.runtime.host.versions.v8080.HostBuildEvidence;
+import com.nice.mm.core.host.versions.HostFamilies;
 import java.io.File;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
@@ -37,16 +37,12 @@ public final class HostEnvironment {
         var build = new HostBuildInfo(snapshot.packageName(), snapshot.version(), snapshot.versionName(),
                 snapshot.update(), inventory, snapshot.verified());
         HostProfile profile = HostBuildProfiles.select(build);
-        if (profile.recognized() && !snapshot.sources().contains(snapshot.elements().get(0).source())) {
-            // Only read the archive directory during initial capture. Rechecks compare loader,
-            // element and source identity without reopening either ZIP.
-            var patch = inventory(snapshot.elements().get(0).source());
-            if (patch.dexEntries().isEmpty() || !"classes.dex".equals(patch.dexEntries().get(0).name())
-                    || patch.dexEntries().stream().anyMatch(entry -> entry.size() == 0)
-                    || patch.dexEntries().stream().map(HostBuildInfo.DexEntry::name).distinct().count()
-                            != patch.dexEntries().size()) profile = HostProfile.UNKNOWN;
-        }
-        var identity = new HostIdentity(build, snapshot.process(), snapshot.loader(), snapshot.elements(), profile);
+        boolean patched = profile.recognized() && !snapshot.sources().contains(snapshot.elements().get(0).source());
+        // Read each directory only on initial capture; rechecks still compare actual loader elements.
+        if (patched && !HostBuildProfiles.validArchive(inventory(snapshot.elements().get(0).source())))
+            profile = HostProfile.UNKNOWN;
+        var identity = new HostIdentity(build, snapshot.process(), snapshot.loader(), snapshot.elements(), profile,
+                !patched && HostBuildProfiles.exact(build, profile));
         if (!matches(snapshot(app), identity)) throw new IllegalStateException("Host changed during capture");
         synchronized (HostEnvironment.class) { recent = new WeakReference<>(identity); }
         return identity;
@@ -86,7 +82,8 @@ public final class HostEnvironment {
         var elements = new ArrayList<HostIdentity.LoaderSource>();
         long code = versionCode(info);
         String version = info.versionName == null ? "" : info.versionName;
-        String dataDir = sources.size() == 1 && HostBuildEvidence.matchesMetadata(packageName, code, version)
+        String dataDir = sources.size() == 1 && "dalvik.system.DelegateLastClassLoader".equals(loader.getClass().getName())
+                && HostFamilies.select(packageName, code, version).recognized()
                 ? application.dataDir : null;
         boolean verified = loaderSources(loader, sources, elements, dataDir);
         return new Snapshot(packageName, Build.VERSION.SDK_INT >= 28 ? Application.getProcessName() : packageName,
@@ -128,7 +125,8 @@ public final class HostEnvironment {
                 return elements.size() == 2 && elements.get(1).loader() == loader.getParent()
                         && elements.get(1).source().equals(sources.get(0));
             }
-            return !elements.isEmpty() && elements.stream().map(HostIdentity.LoaderSource::source).distinct().count() == sources.size();
+            return elements.size() == sources.size()
+                    && elements.stream().map(HostIdentity.LoaderSource::source).distinct().count() == sources.size();
         } catch (ReflectiveOperationException | java.io.IOException | RuntimeException | LinkageError unavailable) {
             return false;
         }

@@ -42,12 +42,12 @@ public final class SettingsEntry implements AutoCloseable {
                           Consumer<Throwable> errors) {
         this.application = application;
         this.profile = environment.profile();
-        plugins = environment.supports(HostCapability.SCRIPT_PLUGINS)
+        plugins = environment.canAttempt(HostCapability.SCRIPT_PLUGINS)
                 ? new com.nice.mm.runtime.plugin.PluginManagement(application, errors) : null;
-        transferAccounts = environment.supports(HostCapability.DIRECTORY) && environment.supports(HostCapability.PAYMENT_AUTO_TRANSFER)
+        transferAccounts = environment.canAttempt(HostCapability.DIRECTORY) && environment.canAttempt(HostCapability.PAYMENT_AUTO_TRANSFER)
                 ? new com.nice.mm.runtime.host.HostTransferAccounts(application, loader, profile) : null;
-        customNotificationMembers = environment.supports(HostCapability.DIRECTORY) && environment.supports(HostCapability.CUSTOM_NOTIFICATION)
-                && environment.supports(HostCapability.DEX)
+        customNotificationMembers = environment.canAttempt(HostCapability.DIRECTORY) && environment.canAttempt(HostCapability.CUSTOM_NOTIFICATION)
+                && environment.canAttempt(HostCapability.DEX)
                 ? new com.nice.mm.runtime.host.HostGroupMembersPage(loader, profile) : null;
     }
 
@@ -56,14 +56,14 @@ public final class SettingsEntry implements AutoCloseable {
                                         FeatureEnvironment environment, ResourceScope scope,
                                         Consumer<Throwable> errors,
                                         Consumer<android.os.ResultReceiver> reconnect) {
-        if (!environment.supports(HostCapability.SETTINGS_ENTRY))
+        if (!environment.canAttempt(HostCapability.SETTINGS_ENTRY))
             throw new UnsupportedOperationException("Settings entry unavailable");
-        boolean directory = environment.supports(HostCapability.DIRECTORY);
+        boolean directory = environment.canAttempt(HostCapability.DIRECTORY);
         SettingsEntry owner = new SettingsEntry(application, loader, environment, errors);
         if (!scope.own(owner)) throw new IllegalStateException("Entry owner rejected");
         var contacts = directory ? new com.nice.mm.runtime.host.HostContactPage(loader, owner.profile) : null;
         if (contacts != null && !scope.own(contacts)) throw new IllegalStateException("Directory transport rejected");
-        var pinnedGroups = directory && environment.supports(HostCapability.PINNED_GROUPS)
+        var pinnedGroups = directory && environment.canAttempt(HostCapability.PINNED_GROUPS)
                 ? new com.nice.mm.runtime.host.groupbar.GroupBarPicker(loader, owner.profile) : null;
         if (pinnedGroups != null && !scope.own(pinnedGroups)) throw new IllegalStateException("Pinned group picker transport rejected");
         owner.settingsTransport = new android.os.ResultReceiver(null) {

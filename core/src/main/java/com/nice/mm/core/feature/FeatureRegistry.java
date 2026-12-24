@@ -113,9 +113,11 @@ public final class FeatureRegistry implements AutoCloseable {
             FeatureEnvironment relevant = relevantEnvironment(definition, environment);
             if ((snapshot != previous && !sameInstallation(definition, snapshot, previous))
                     || !relevant.equals(appliedEnvironments.get(definition.id()))) controller.close();
+            // A family-only installer may resolve its own declared targets, never borrow a sibling's.
+            var installation = environment.candidates().isEmpty() ? environment : relevant;
             boolean enabled = controller.enable(session -> installers.get(definition.id()).install(
                     new FeatureContext(definition, snapshot, session, resources,
-                            failure -> errors.accept(definition.id(), failure), environment, this::authorized)));
+                            failure -> errors.accept(definition.id(), failure), installation, this::authorized)));
             if (!authorized()) { close(); return; }
             if (enabled) {
                 applied.put(definition.id(), snapshot);
@@ -157,21 +159,23 @@ public final class FeatureRegistry implements AutoCloseable {
         else {
             supported &= environment.profile().recognized() && definition.requirements().declared();
             for (CapabilityRequirement requirement : definition.requirements().contracts()) {
-                if (environment.supports(requirement.capability())) continue;
+                if (environment.canAttempt(requirement.capability())) continue;
                 if (requirement.required()) missingRequired.add(requirement.capability());
                 else missingOptional.put(requirement.capability(), requirement.missingBehavior());
             }
             supported &= missingRequired.isEmpty();
         }
         FeatureStatus.Availability state = !supported ? FeatureStatus.Availability.UNSUPPORTED
+                : !environment.candidates().isEmpty() ? FeatureStatus.Availability.UNVERIFIED
                 : missingOptional.isEmpty() ? FeatureStatus.Availability.AVAILABLE : FeatureStatus.Availability.PARTIAL;
         return new FeatureStatus(state, FeatureController.State.DISABLED, missingRequired, missingOptional, requested);
     }
     private static FeatureEnvironment relevantEnvironment(FeatureDefinition definition, FeatureEnvironment environment) {
         var capabilities = new java.util.HashSet<com.nice.mm.core.host.HostCapability>();
         for (CapabilityRequirement requirement : definition.requirements().contracts())
-            if (environment.supports(requirement.capability())) capabilities.add(requirement.capability());
-        return new FeatureEnvironment(environment.profile(), capabilities);
+            if (environment.canAttempt(requirement.capability())) capabilities.add(requirement.capability());
+        return environment.candidates().isEmpty() ? new FeatureEnvironment(environment.profile(), capabilities)
+                : new FeatureEnvironment(environment.profile(), java.util.Set.of(), capabilities);
     }
     public synchronized Map<String, FeatureStatus> featureStatuses() {
         Map<String, FeatureStatus> result = new LinkedHashMap<>();
@@ -180,8 +184,12 @@ public final class FeatureRegistry implements AutoCloseable {
             if (admission == null) admission = new FeatureStatus(FeatureStatus.Availability.AVAILABLE,
                     FeatureController.State.DISABLED, java.util.Set.of(), Map.of());
             FeatureController.State state = entry.getValue().state();
-            result.put(entry.getKey(), new FeatureStatus(state == FeatureController.State.FAILED
-                    ? FeatureStatus.Availability.INSTALL_FAILED : admission.availability(), state,
+            var availability = admission.availability();
+            if (state == FeatureController.State.FAILED) availability = FeatureStatus.Availability.INSTALL_FAILED;
+            else if (state == FeatureController.State.ENABLED && availability == FeatureStatus.Availability.UNVERIFIED)
+                availability = admission.missingOptional().isEmpty() ? FeatureStatus.Availability.AVAILABLE
+                        : FeatureStatus.Availability.PARTIAL;
+            result.put(entry.getKey(), new FeatureStatus(availability, state,
                     admission.missingRequired(), admission.missingOptional(), admission.installationRequested()));
         }
         return Map.copyOf(result);
@@ -252,6 +260,10 @@ public final class FeatureRegistry implements AutoCloseable {
             if (!Objects.equals(next.get(key.id()), previous.get(key.id()))) return false;
         }
         return true;
+    }
+    /** A deferred or failed cleanup must not leak its domain into a replacement host. */
+    public synchronized boolean fullyStopped() {
+        return controllers.values().stream().allMatch(owner -> owner.state() == FeatureController.State.DISABLED);
     }
     @Override public synchronized void close() {
         for (FeatureController controller : controllers.values()) controller.close();

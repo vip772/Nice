@@ -67,12 +67,46 @@ public final class HostAdmissionChecks implements FeatureResources {
                 throw new AssertionError("Unexpected reinstall after toggling " + d.id());
         }
     }
+    private static void familyContracts(ConfigSchema schema, FeatureEnvironment baseline, Map<String,Object> all) {
+        var candidates = EnumSet.copyOf(baseline.capabilities());
+        candidates.remove(HostCapability.LEGACY_CONTRACTS);
+        var family = new FeatureEnvironment(baseline.profile(), Set.of(), candidates);
+        var attempts = new HashMap<String,Integer>();
+        var failures = new ArrayList<Throwable>();
+        boolean[] absent = {true};
+        try (var registry = new FeatureRegistry(schema, new HostAdmissionChecks(), "com.tencent.mm", failures::add)) {
+            for (var d : FeatureDefinitions.all()) registry.register(d, context -> {
+                attempts.merge(d.id(), 1, Integer::sum);
+                for (var capability : candidates) {
+                    boolean declared = d.requirements().contracts().stream().anyMatch(r -> r.capability() == capability);
+                    if (context.supports(capability) != declared) throw new AssertionError("contract leaked: " + d.id());
+                }
+                if (d.id().equals("auto_transfer") && absent[0]) throw new NoSuchMethodException("missing target");
+            });
+            registry.apply(all, family);
+            var states = registry.states();
+            if (!"ENABLED".equals(states.get("quick_settings")) || !"FAILED".equals(states.get("auto_transfer"))
+                    || failures.size() != 1 || !(failures.get(0) instanceof NoSuchMethodException))
+                throw new AssertionError("family failure isolation: " + failures);
+            absent[0] = false;
+            registry.apply(all, family);
+            var restored = registry.states();
+            for (var d : FeatureDefinitions.all()) {
+                boolean supported = d.requirements().contracts().stream().allMatch(r -> candidates.contains(r.capability()));
+                int expected = !supported ? 0 : d.id().equals("auto_transfer") ? 2 : 1;
+                if (attempts.getOrDefault(d.id(), 0) != expected ||
+                        !(supported ? "ENABLED" : "UNSUPPORTED").equals(restored.get(d.id())))
+                    throw new AssertionError("unexpected sibling reinstall or availability: " + d.id());
+            }
+        }
+    }
     public static void main(String[] args) {
         var schema = ConfigSchema.standard();
         var requested = new HashMap<String,Object>(schema.defaults());
         for (var d : FeatureDefinitions.all()) requested.put(d.enabled().id(), true);
         for (var profile : HostProfile.values()) {
             var env = HostCapabilityManifest.environment(profile);
+            if (profile.recognized()) familyContracts(schema, env, requested);
             for (var cap : HostCapability.values())
                 System.out.println("C|" + profile + "|" + cap + "|" + (env.supports(cap) ? "有" : "无"));
             try (var registry = new FeatureRegistry(schema, new HostAdmissionChecks(), "com.tencent.mm",
@@ -167,7 +201,7 @@ def main():
     if differences:
         raise SystemExit('\n'.join(differences))
     print(f'PASS: {len(features[profiles[0]])} definitions and bindings, required sets and capability matrix; '
-          'installer doubles only, not device acceptance')
+          'family contract scoping and retry isolation; installer doubles only, not device acceptance')
 
 
 if __name__ == '__main__':

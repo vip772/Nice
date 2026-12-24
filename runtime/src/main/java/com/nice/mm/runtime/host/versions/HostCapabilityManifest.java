@@ -9,6 +9,16 @@ import java.util.Set;
 public final class HostCapabilityManifest {
     private HostCapabilityManifest() { }
 
+    public static FeatureEnvironment forHost(com.nice.mm.core.host.HostIdentity identity) {
+        if (identity == null || !identity.profile().recognized()) return environment(HostProfile.UNKNOWN);
+        var manifest = environment(identity.profile());
+        if (identity.exactBuild() && !identity.hasCodeOverlay()) return manifest;
+        // Family-only evidence must not publish the baseline as a verified build.
+        var candidates = java.util.EnumSet.copyOf(manifest.capabilities());
+        candidates.remove(HostCapability.LEGACY_CONTRACTS);
+        return new FeatureEnvironment(identity.profile(), Set.of(), candidates);
+    }
+
     public static FeatureEnvironment environment(HostProfile profile) {
         Set<HostCapability> capabilities = switch (profile) {
             case V8078_3180 -> Set.of(HostCapability.LEGACY_CONTRACTS, HostCapability.DIRECTORY,

@@ -56,7 +56,12 @@ screens, app, page = ((ui / name).read_text() for name in ('FeatureScreens.kt', 
 advanced = screens.split('category == Categories.ADVANCED', 1)[1].split('category == Categories.CHAT', 1)[0]
 assert 'QuickTerminateSettings.ROUTE' in advanced and 'QuickTerminateSettings.TITLE' in advanced
 assert 'QuickTerminatePage(model)' in screens
-assert 'QuickTerminateSettings.ROUTE ||' in app and 'QuickSettingsSettings.ROUTE -> Categories.ADVANCED.route' in app
+# Check both exact operands in the same advanced branch, independent of later routes.
+for key in ('QuickTerminateSettings', 'QuickSettingsSettings'):
+    operand = 'featureRoute == com.nice.mm.core.feature.' + key + '.ROUTE'
+    assert app.count(operand) == 1
+    branch = app.split(operand, 1)[1]
+    assert branch.lstrip().startswith(('||', '->')) and branch.split('->', 1)[1].strip().split()[0] == 'Categories.ADVANCED.route'
 compact_page = ''.join(page.split())
 for key in ('S', 'Q'):
     switch = (f'FeatureSwitchCard(title={key}.TITLE,checked=model.value({key}.ENABLED),'

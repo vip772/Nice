@@ -31,6 +31,7 @@ fixtures.update({
  'com/nice/mm/runtime/host/entryvisibility/EntryVisibilityRuntime.java': 'package com.nice.mm.runtime.host.entryvisibility;public final class EntryVisibilityRuntime {public static void configure(java.util.Map<String,Object> configuration){}}',
  'com/nice/mm/runtime/host/homebar/HomeBarOwner.java': 'package com.nice.mm.runtime.host.homebar;public final class HomeBarOwner {public static void configure(java.util.Map<String,Object> configuration){}}',
  'com/nice/mm/runtime/host/monet/MonetServices.java': 'package com.nice.mm.runtime.host.monet;public final class MonetServices {public static void configurePalette(android.content.Context context,java.util.Map<String,Object> configuration){}}',
+ 'com/nice/mm/runtime/host/voice/VoicePreviewRuntime.java': 'package com.nice.mm.runtime.host.voice;public final class VoicePreviewRuntime {public static volatile java.util.Map<String,Object> last=java.util.Map.of();public static void configure(java.util.Map<String,Object> values){last=java.util.Map.copyOf(values);}}',
  'com/nice/mm/runtime/host/voice/VoicePanelRuntime.java': 'package com.nice.mm.runtime.host.voice;public final class VoicePanelRuntime {public static volatile java.util.Map<String,Object> last=java.util.Map.of();public static void configure(java.util.Map<String,Object> values){last=java.util.Map.copyOf(values);}}',
  'com/nice/mm/runtime/host/inputhint/InputHintRuntime.java': 'package com.nice.mm.runtime.host.inputhint;public final class InputHintRuntime {public static void configure(java.util.Map<String,Object> configuration){}}',
  'com/nice/mm/runtime/host/chattime/ChatTimeStyleRuntime.java': 'package com.nice.mm.runtime.host.chattime;public final class ChatTimeStyleRuntime {public static void configure(java.util.Map<String,Object> configuration){}}',
@@ -121,7 +122,14 @@ public class RuntimeServices implements com.nice.mm.core.feature.FeatureResource
  public static volatile boolean current=true;public static int currentChecks;
  public static com.nice.mm.core.feature.FeatureEnvironment knownEnvironment(){return new com.nice.mm.core.feature.FeatureEnvironment(com.nice.mm.core.host.HostProfile.V8078_3180,java.util.EnumSet.allOf(com.nice.mm.core.host.HostCapability.class));}
  public com.nice.mm.core.feature.FeatureEnvironment hostEnvironment(){return environment;}
- public long hostVersion(){return 3180;}
+ public static boolean replacement;private long code=3180;
+ public long hostVersion(){return code;}
+ public boolean rebindHost(){
+  if(!replacement)return false;
+  replacement=false;current=true;code=3181;
+  environment=new com.nice.mm.core.feature.FeatureEnvironment(com.nice.mm.core.host.HostProfile.V8078_3180,
+    java.util.Set.of(),knownEnvironment().capabilities());return true;
+ }
  public boolean hostCurrent(){currentChecks++;if(!current)environment=new com.nice.mm.core.feature.FeatureEnvironment(com.nice.mm.core.host.HostProfile.UNKNOWN,java.util.Set.of());return current;}
  public RuntimeServices(io.github.libxposed.api.XposedInterface api,java.util.function.Consumer<Throwable> errors){}
  public void initializeHost(android.app.Application app){}public void setRecovery(Runnable action){}
@@ -211,8 +219,17 @@ public class HostStatusChecks {
   flush(runtime);flush(runtime);
   check(RuntimeServices.currentChecks>before&&"UNSUPPORTED".equals(status().getString("feature.auto_transfer")));
   check(com.nice.mm.runtime.entry.SettingsEntry.closed>entryClosed);
+  int installed=SettingsEntry.installed;
   Object retiredEntryScope=field(runtime,"settingsResources");
   check(retiredEntryScope==null||((com.nice.mm.core.lifecycle.ResourceScope)retiredEntryScope).isClosed());
+  RuntimeServices.replacement=true;RuntimeFeatures.unavailable=true;
+  refresh(runtime);
+  check(SettingsEntry.installed==installed+1&&"ready".equals(status().getString("settingsEntry")));
+  check("3181".equals(status().getString("hostCode")));
+  check("FAILED".equals(status().getString("feature.auto_transfer")));
+  check("ENABLED".equals(status().getString("feature.quick_settings")));
+  RuntimeFeatures.unavailable=false;refresh(runtime);
+  check("ENABLED".equals(status().getString("feature.auto_transfer"))&&SettingsEntry.installed==installed+1);
   runtime.close();check(((com.nice.mm.core.lifecycle.ControlScheduler)field(runtime,"control")).awaitTermination(4,TimeUnit.SECONDS));
   RuntimeServices.current=true;RuntimeServices.environment=RuntimeServices.knownEnvironment();RuntimeFeatures.optionalFixture=false;
  }

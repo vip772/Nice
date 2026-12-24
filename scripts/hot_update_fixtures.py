@@ -61,7 +61,8 @@ public final class HostEnvironment {public static void requireWorker(){}
    List.of(new HostBuildInfo.SourceInventory(source,List.of(),0)),true);
   return new HostIdentity(build,"com.tencent.mm",app.getClassLoader(),
    List.of(new HostIdentity.LoaderSource(app.getClassLoader(),app.hostElement,source)),
-   !app.knownBuild?HostProfile.UNKNOWN:code==3220?HostProfile.V8080_3220:code==3180?HostProfile.V8078_3180:HostProfile.UNKNOWN);
+   !app.knownBuild?HostProfile.UNKNOWN:code==3220?HostProfile.V8080_3220:code==3180?HostProfile.V8078_3180:HostProfile.UNKNOWN,
+   app.knownBuild&&app.hostBuild==1);
  }
  public static HostIdentity capture(android.app.Application app){return snapshot(app);}
  public static void requireCurrent(android.app.Application app,HostIdentity expected){

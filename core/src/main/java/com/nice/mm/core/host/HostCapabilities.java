@@ -34,6 +34,10 @@ public final class HostCapabilities implements AutoCloseable {
             throw new RejectedExecutionException("Capability registration unavailable");
         entries.put(key, new Entry(factory));
     }
+    /** A new loader must not share any ready, opening or still-draining service. */
+    public synchronized boolean idle() {
+        return !closed && leases == 0 && entries.values().stream().allMatch(entry -> entry.state == State.IDLE);
+    }
     public synchronized State state(CapabilityKey<?> key) {
         if (closed) return State.CLOSED;
         Entry entry = entries.get(key); return entry == null ? State.ABSENT : entry.state;

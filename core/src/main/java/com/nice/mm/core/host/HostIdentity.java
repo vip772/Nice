@@ -3,7 +3,11 @@ import java.util.List;
 import java.util.Objects;
 /** Immutable build and actual loader-source snapshot; elements live only with this host identity. */
 public record HostIdentity(HostBuildInfo buildInfo, String process, ClassLoader loader,
-                           List<LoaderSource> loaderSources, HostProfile profile) {
+                           List<LoaderSource> loaderSources, HostProfile profile, boolean exactBuild) {
+    public HostIdentity(HostBuildInfo buildInfo, String process, ClassLoader loader,
+                        List<LoaderSource> loaderSources, HostProfile profile) {
+        this(buildInfo, process, loader, loaderSources, profile, false);
+    }
     public record Source(String path, long size, long modified) {
         public Source { Objects.requireNonNull(path); }
     }
@@ -16,7 +20,8 @@ public record HostIdentity(HostBuildInfo buildInfo, String process, ClassLoader 
         loaderSources = List.copyOf(loaderSources);
         if (loaderSources.size() > 32) throw new IllegalArgumentException("Loader source budget");
         if (profile.recognized() && (!buildInfo.loaderSourcesVerified() || loaderSources.isEmpty()
-                || buildInfo.versionCode() != profile.versionCode()))
+                || com.nice.mm.core.host.versions.HostFamilies.select(buildInfo.packageName(),
+                        buildInfo.versionCode(), buildInfo.versionName()) != profile))
             throw new IllegalArgumentException("Unverified host profile");
     }
     /** Old test fixtures have no production build evidence and therefore remain UNKNOWN. */
@@ -43,7 +48,7 @@ public record HostIdentity(HostBuildInfo buildInfo, String process, ClassLoader 
     }
     public boolean sameRuntime(HostIdentity other) {
         if (other == null || loader != other.loader || !process.equals(other.process)
-                || !buildInfo.equals(other.buildInfo) || profile != other.profile
+                || !buildInfo.equals(other.buildInfo) || profile != other.profile || exactBuild != other.exactBuild
                 || loaderSources.size() != other.loaderSources.size()) return false;
         for (int i = 0; i < loaderSources.size(); i++) {
             LoaderSource a = loaderSources.get(i), b = other.loaderSources.get(i);

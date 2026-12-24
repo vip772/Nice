@@ -13,7 +13,7 @@ public record FeatureStatus(Availability availability, FeatureController.State l
                          Set<HostCapability> missingRequired, Map<HostCapability, String> missingOptional) {
         this(availability, lifecycle, missingRequired, missingOptional, true);
     }
-    public enum Availability { AVAILABLE, PARTIAL, UNSUPPORTED, INSTALL_FAILED }
+    public enum Availability { AVAILABLE, PARTIAL, UNSUPPORTED, INSTALL_FAILED, UNVERIFIED }
     public FeatureStatus {
         Objects.requireNonNull(availability);
         Objects.requireNonNull(lifecycle);

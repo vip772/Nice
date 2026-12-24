@@ -126,9 +126,48 @@ public final class HotUpdate8080Checks {
             DensityHooks.failUnhook = false; session.enabled(false); session.released();
         } finally { DensityHooks.failUnhook = false; }
     }
+    private static void loaderChange() throws Throwable {
+        reset();
+        try (var session = new Session()) {
+            session.enabled(true);
+            var services = session.services;
+            var target = xf3.d0.class.getMethod("f", File.class);
+            var old = DensityHooks.hooks.get(target);
+            session.app.hostElement = new Object();
+            session.app.hostBuild++;
+            check(!services.hostCurrent() && !services.hostEnvironment().profile().recognized(), "invalidate first");
+            check(!services.rebindHost(), "a previous DEX lease prevents rebind");
+            session.registry.close(); session.released();
+            check(session.registry.fullyStopped(), "old sessions fully stopped");
+            session.app.knownBuild = false;
+            check(!services.rebindHost(), "unrecognised replacement refused");
+            session.app.knownBuild = true;
+            session.app.packages.info.versionCode = 3180;
+            check(!services.rebindHost(), "cannot change ABI in a live process");
+            session.app.packages.info.versionCode = 3220;
+            check(services.rebindHost() && services.hostCurrent() && !services.rebindHost(), "one replacement");
+            var env = services.hostEnvironment();
+            check(env.capabilities().isEmpty() && env.canAttempt(HostCapability.SETTINGS_ENTRY), "family not proven");
+            session.enabled(false);
+            check(session.registry.featureStatuses().get(ID).availability() == FeatureStatus.Availability.UNVERIFIED,
+                    "unused contract not published");
+            HostDex.missing = 1;
+            session.enabled(true);
+            check("FAILED".equals(session.registry.states().get(ID)) && env.canAttempt(HostCapability.SETTINGS_ENTRY),
+                    "missing contract fails only that owner");
+            session.released();
+            HostDex.missing = 0;
+            session.enabled(true);
+            check(DensityHooks.hooks.keySet().equals(targets()) && DensityHooks.hooks.get(target) != old,
+                    "new generation resolves targets independently");
+            int[] calls = {0};
+            DensityHooks.invoke(old, target, null, new Object[]{null}, args -> { calls[0]++; return null; });
+            check(calls[0] == 1, "retired callback passes through once after rebinding");
+        }
+    }
     public static void main(String[] args) throws Throwable {
-        cycles(); missing(); failureAndDebt();
-        System.out.println("PASS 8080 hot-update exact four targets, 20 cycles, each missing path/install rollback, late callbacks and cleanup debt/retry: "
+        cycles(); missing(); failureAndDebt(); loaderChange();
+        System.out.println("PASS 8080 hot-update exact four targets, 20 cycles, each missing path/install rollback, late callbacks, loader change and cleanup debt/retry: "
                 + checks + " assertions; real RuntimeServices/Registry/adapter, explicit identity/DEX/native doubles, no ART/device acceptance");
     }
 }

@@ -53,15 +53,11 @@ final class ColdStartDexIndex implements DexLocator.Factory {
     static DexLocator.Factory select(HostIdentity identity, DexLocator.Factory fallback) {
         // Base-only candidate sets (including verified empty sets) are not complete after a patch.
         if (!"com.tencent.mm".equals(identity.process()) || identity.hasCodeOverlay()) return fallback;
-        if (identity.profile() == HostProfile.V8078_3180
-                && com.nice.mm.runtime.host.versions.v8078.HostBuildEvidence.select(identity.buildInfo()) == identity.profile())
-            return new ColdStartDexIndex(identity.sources().get(0), fallback, V8078);
-        if (identity.profile() == HostProfile.V8080_3220
-                && com.nice.mm.runtime.host.versions.v8080.HostBuildEvidence.select(identity.buildInfo()) == identity.profile())
-            return new ColdStartDexIndex(identity.sources().get(0), fallback, V8080);
-        return fallback;
+        if (!com.nice.mm.runtime.host.versions.HostBuildProfiles.exact(identity.buildInfo(), identity.profile()))
+            return fallback;
+        return new ColdStartDexIndex(identity.sources().get(0), fallback,
+                identity.profile() == HostProfile.V8078_3180 ? V8078 : V8080);
     }
-
     private ColdStartDexIndex(HostIdentity.Source expected, DexLocator.Factory fallback,
                               Map<DexQuery, List<String>> known) {
         this.expected = expected;

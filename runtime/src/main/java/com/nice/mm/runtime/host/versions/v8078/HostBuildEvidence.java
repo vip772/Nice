@@ -16,16 +16,19 @@ public final class HostBuildEvidence {
     };
     public static HostProfile select(HostBuildInfo build) {
         if (!build.loaderSourcesVerified() || !"com.tencent.mm".equals(build.packageName())
-                || build.versionCode() != 3180 || build.sources().size() != 1) return HostProfile.UNKNOWN;
-        var base = build.sources().get(0);
+                || build.versionCode() != 3180 || !"8.0.78".equals(build.versionName())
+                || build.sources().size() != 1) return HostProfile.UNKNOWN;
+        return matchesInventory(build.sources().get(0)) ? HostProfile.V8078_3180 : HostProfile.UNKNOWN;
+    }
+    public static boolean matchesInventory(HostBuildInfo.SourceInventory base) {
         if (base.source().size() != 280614450L || base.archiveEntries() != 15937
-                || base.dexEntries().size() != DEX.length) return HostProfile.UNKNOWN;
+                || base.dexEntries().size() != DEX.length) return false;
         for (int i = 0; i < DEX.length; i++) {
             var entry = base.dexEntries().get(i);
             String name = i == 0 ? "classes.dex" : "classes" + (i + 1) + ".dex";
             if (!name.equals(entry.name()) || entry.size() != DEX[i][0] || entry.crc() != DEX[i][1])
-                return HostProfile.UNKNOWN;
+                return false;
         }
-        return HostProfile.V8078_3180;
+        return true;
     }
 }

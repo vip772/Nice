@@ -15,7 +15,8 @@ internal fun profileSwitchChecks() = scenario("contact-switches") { app, h ->
     calls.clear()
     h.registerCapability(HostDomains.DEX) {
         val source = HostIdentity.Source("synthetic-tail", 1, 1)
-        val build = HostBuildInfo("com.tencent.mm", profile.versionCode(), "fixture", 1,
+        val build = HostBuildInfo("com.tencent.mm", profile.versionCode(),
+            if (profile == com.nice.mm.core.host.HostProfile.V8080_3220) "8.0.80" else "8.0.78", 1,
             listOf(HostBuildInfo.SourceInventory(source, emptyList(), 0)), true)
         val identity = HostIdentity(build, "com.tencent.mm", app.classLoader,
             listOf(HostIdentity.LoaderSource(app.classLoader, Any(), source)), profile)

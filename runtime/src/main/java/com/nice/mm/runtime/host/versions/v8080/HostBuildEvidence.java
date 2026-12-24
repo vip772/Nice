@@ -15,22 +15,24 @@ public final class HostBuildEvidence {
             {8604944L, 0x3c81e117L}, {8440912L, 0x9921f3afL}, {3989212L, 0x99aa8c67L}
     };
 
-    public static boolean matchesMetadata(String packageName, long code, String versionName) {
+    private static boolean matchesMetadata(String packageName, long code, String versionName) {
         return "com.tencent.mm".equals(packageName) && code == 3220 && "8.0.80".equals(versionName);
     }
     public static HostProfile select(HostBuildInfo build) {
         if (!build.loaderSourcesVerified() || build.sources().size() != 1
                 || !matchesMetadata(build.packageName(), build.versionCode(), build.versionName()))
             return HostProfile.UNKNOWN;
-        var base = build.sources().get(0);
+        return matchesInventory(build.sources().get(0)) ? HostProfile.V8080_3220 : HostProfile.UNKNOWN;
+    }
+    public static boolean matchesInventory(HostBuildInfo.SourceInventory base) {
         if (base.source().size() != 286320088L || base.archiveEntries() != 15664
-                || base.dexEntries().size() != DEX.length) return HostProfile.UNKNOWN;
+                || base.dexEntries().size() != DEX.length) return false;
         for (int i = 0; i < DEX.length; i++) {
             var entry = base.dexEntries().get(i);
             String name = i == 0 ? "classes.dex" : "classes" + (i + 1) + ".dex";
             if (!name.equals(entry.name()) || entry.size() != DEX[i][0] || entry.crc() != DEX[i][1])
-                return HostProfile.UNKNOWN;
+                return false;
         }
-        return HostProfile.V8080_3220;
+        return true;
     }
 }

@@ -41,6 +41,7 @@ public final class RuntimeServices implements FeatureResources, AutoCloseable {
         available.remove(missingCapability);
         return new FeatureEnvironment(profile, available);
     }
+    public boolean rebindHost() { return false; }
     public boolean hostCurrent() { return profile.recognized(); }
     public long hostVersion() { return profile.versionCode(); }
     public void setRecovery(Runnable action) { recovery = action; }

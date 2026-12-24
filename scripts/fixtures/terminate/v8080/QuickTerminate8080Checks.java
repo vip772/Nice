@@ -178,6 +178,12 @@ public final class QuickTerminate8080Checks {
             }
             check(menu.s.size() == 2 && s.errors.isEmpty(), "unavailable menu restores native rows");
             s.released();
+            s.apply(new FeatureEnvironment(HOST.profile(), Set.of(), HOST.capabilities()));
+            s.active(true, true);
+            mainCall(SHOW, menu, 0);
+            check(menu.s.size() == 4 && menu.s.get(3).b.a.equals("Nice"), "3220 family admits both owners");
+            s.apply(HostCapabilityManifest.environment(HostProfile.UNKNOWN));
+            s.released();
         }
         System.out.println("PASS 8080 dual required capabilities, loss/recovery, unknown profile, PL and conflicting modifier refusals");
     }

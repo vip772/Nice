@@ -39,14 +39,20 @@ final class TinkerHostChecks {
     }
 
     private static void entryCapabilities(HostIdentity id, boolean allowed) {
-        var environment = HostCapabilityManifest.environment(id.profile());
-        check(environment.supports(HostCapability.SETTINGS_ENTRY) == allowed);
-        check(environment.supports(HostCapability.QUICK_TERMINATE_MENU) == allowed);
+        var environment = HostCapabilityManifest.forHost(id);
+        check(environment.supports(HostCapability.SETTINGS_ENTRY) == (allowed && id.exactBuild()));
+        if (allowed && !id.exactBuild()) {
+            check(environment.capabilities().isEmpty());
+            check(!environment.canAttempt(HostCapability.LEGACY_CONTRACTS));
+            check(environment.canAttempt(HostCapability.QUOTE_XIAOWEI) == (id.profile() == HostProfile.V8080_3220));
+        }
+        check(environment.canAttempt(HostCapability.SETTINGS_ENTRY) == allowed);
+        check(environment.canAttempt(HostCapability.QUICK_TERMINATE_MENU) == allowed);
         var shortcut = FeatureDefinitions.all().stream().filter(f -> f.id().equals(QuickSettingsSettings.ID))
                 .findFirst().orElseThrow();
         check(shortcut.supportsProcess(id.process()) && shortcut.requirements().declared());
         check(shortcut.requirements().contracts().stream()
-                .allMatch(c -> !c.required() || environment.supports(c.capability())) == allowed);
+                .allMatch(c -> !c.required() || environment.canAttempt(c.capability())) == allowed);
     }
 
     static void run(String apk78, String apk80, Path work) throws Exception {
@@ -60,14 +66,15 @@ final class TinkerHostChecks {
         base.entries(original);
         app.loader = base;
         var bare = capture(app, apk80, 3220, "8.0.80", "com.tencent.mm");
-        check(!bare.hasCodeOverlay() && bare.dexSources().equals(bare.sources()));
+        entryCapabilities(bare, true);
+        check(bare.exactBuild() && !bare.hasCodeOverlay() && bare.dexSources().equals(bare.sources()));
         var child = new DelegateLastClassLoader(base);
         var extra = element(patch);
         child.entries(extra);
         app.loader = child;
         stale(app, bare);
         var id = HostEnvironment.capture(app);
-        check(id.profile() == HostProfile.V8080_3220 && id.hasCodeOverlay());
+        check(id.profile() == HostProfile.V8080_3220 && id.hasCodeOverlay() && !id.exactBuild());
         entryCapabilities(id, true);
         check(id.buildInfo().equals(bare.buildInfo()) && !id.sameRuntime(bare));
         check(id.dexSources().size() == 2 && id.dexSources().get(0).path().equals(patch.toRealPath().toString())
@@ -94,9 +101,34 @@ final class TinkerHostChecks {
         unknown(app);
         base.entries(new Element(apk78));
         check(!capture(app, apk78, 3220, "8.0.80", "com.tencent.mm").profile().recognized());
-        check(!capture(app, apk78, 3180, "8.0.78", "com.tencent.mm").profile().recognized());
+        var older = capture(app, apk78, 3180, "8.0.78", "com.tencent.mm");
+        check(older.profile() == HostProfile.V8078_3180 && older.hasCodeOverlay() && !older.exactBuild());
+        entryCapabilities(older, true);
+        HostEnvironment.requireCurrent(app, older);
+        Path updated = work.resolve("revised-base.apk");
+        archive(updated, "classes.dex", 256); // JVM ZipFile fixture, not an executable APK.
+        base.entries(element(updated));
+        for (var profile : List.of(HostProfile.V8078_3180, HostProfile.V8080_3220)) {
+            String name = profile == HostProfile.V8078_3180 ? "8.0.78" : "8.0.80";
+            int code = (int)profile.versionCode() + 1;
+            var changedBase = capture(app, updated.toString(), code, name, "com.tencent.mm");
+            check(changedBase.profile() == profile && changedBase.version() == code && !changedBase.exactBuild());
+            entryCapabilities(changedBase, true);
+            check(!capture(app, updated.toString(), code, "8.0.79", "com.tencent.mm").profile().recognized());
+            app.loader = base;
+            var plain = capture(app, updated.toString(), code, name + ".12", "com.tencent.mm");
+            check(!plain.hasCodeOverlay() && plain.profile() == profile && !plain.exactBuild());
+            entryCapabilities(plain, true);
+            app.loader = child;
+            stale(app, plain);
+        }
+        for (String entry : List.of("classes2.dex", "classes.dex", "resources.arsc")) {
+            archive(updated, entry, entry.equals("classes.dex") ? 0 : 112);
+            base.entries(element(updated));
+            unknown(app);
+        }
         base.entries(original);
-        check(!capture(app, apk80, 3221, "8.0.80", "com.tencent.mm").profile().recognized());
+        check(capture(app, apk80, 3221, "8.0.80", "com.tencent.mm").profile() == HostProfile.V8080_3220);
         check(!capture(app, apk80, 3220, "8.0.80", "other.package").profile().recognized());
         check(capture(app, apk80, 3220, "8.0.80", "com.tencent.mm").profile().recognized());
         app.info.splitSourceDirs = new String[]{apk78};
@@ -145,7 +177,7 @@ final class TinkerHostChecks {
         unknown(app);
         archive(patch, "classes.dex", 0);
         unknown(app);
-        System.out.println("PASS 3220 Tinker loader, both entry capabilities, private path, APK/ZIP and identity checks, "
+        System.out.println("PASS 3180/3220 Tinker loader, revised base and labels, both entry capabilities, private path, APK/ZIP and identity checks, "
                 + "wrong profile, split, parent, extra code, missing/corrupt archive and escaping symlink refusal");
     }
 

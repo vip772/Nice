@@ -1,10 +1,10 @@
 # 宿主档案与能力兼容矩阵
 
-**主进程准入为微信 8.0.78（3180）68/69，8.0.80（3220）69/69，未知档案 0/69。** 这里按注册器允许尝试安装的功能 ID 计数。实际开启、成功安装和实机验收分别统计。3220 从双入口阶段的 32 项，经首批 47 项增至 66 项；保留仅适用于3220的「引用问小薇」，语音面板两版保留，「安全信息」现按两版各自的入库、策略、菜单和媒体合同准入；源码和本地验证不代表实机收发已通过。
+**精确基线的主进程准入为微信 8.0.78（3180）68/69，8.0.80（3220）69/69，未知档案 0/69。** 这里按注册器允许尝试安装的功能 ID 计数。实际开启、成功安装和实机验收分别统计。3220 从双入口阶段的 32 项，经首批 47 项增至 66 项；保留仅适用于3220的「引用问小薇」，语音面板两版保留，「安全信息」现按两版各自的入库、策略、菜单和媒体合同准入；源码和本地验证不代表实机收发已通过。
 
 微信设置中的「Nice」是常规入口，不占功能 ID；首页「＋」菜单中的「Nice」是独立的 `quick_settings`，计入上述功能项。两版都声明这两个入口所需的能力。入口可准入不代表每个设置页对应的业务都能运行。
 
-本表对应 `dev@826326e67a` 之后的安全信息双版本适配工作树。第 1–4 节是当前状态，第 4.1 节为唯一逐 ID 表；第 5–6 节只保留历史证据。见[源码盘点](HOST_ADAPTATION_INVENTORY.md)、[双入口阶段](evidence/wechat-8080-20261214/REVIEW.md)、[前阶段证据](evidence/wechat-8080-next/REVIEW.md)和[引用问小薇证据](evidence/quote-xiaowei-20261216/REVIEW.md)。
+本表对应 `dev@7ac15b8f` 之后的[双版本家族准入](evidence/host-family-20261224/REVIEW.md)。第 1–4 节是当前状态，第 4.1 节为唯一逐 ID 表；第 5–6 节只保留历史证据。见[源码盘点](HOST_ADAPTATION_INVENTORY.md)、[双入口阶段](evidence/wechat-8080-20261214/REVIEW.md)、[前阶段证据](evidence/wechat-8080-next/REVIEW.md)和[引用问小薇证据](evidence/quote-xiaowei-20261216/REVIEW.md)。
 
 ## 1. 状态和证据等级
 
@@ -22,15 +22,18 @@
 
 ## 2. 档案识别范围
 
-`HostEnvironment.capture` 在工作线程采集构建和加载器来源；`HostBuildProfiles.select` 依次交给两版 `HostBuildEvidence.select` 精确匹配。两版均要求包名 `com.tencent.mm`、单 APK、`loaderSourcesVerified=true`，且按顺序逐项校验 DEX 名称、大小和 CRC。任一必需条件不符，不按相近版本回退。
+`HostEnvironment.capture` 在工作线程核实 `com.tencent.mm`、单一原 APK、实际装载来源和有界的 ZIP/DEX 目录。`HostFamilies.select` 按完整基础版本名选 8.0.78 或 8.0.80 适配器，支持分隔的构建后缀；不使用小版本常量或相邻版本猜测。系统 `versionCode` 必须为正，不能与另一已知家族代码矛盾。已知原包也不能被标成另一家族。`HostIdentity.version()` 报告实际系统值，`HostProfile.versionCode()` 只供 ABI 分派。
 
-| 档案 | 具体构建条件 | 主进程能力数 | 主进程功能准入 / 阻止 |
+| 档案 | 证据范围 | 主进程已核实能力数 | 基线功能准入 / 阻止 |
 | --- | --- | ---: | ---: |
-| V8078_3180 | versionCode=3180；APK 280614450 B；ZIP 15937 项；17 个 DEX；选择器不另限 versionName | 71 | 68 / 1 |
-| V8080_3220 | versionCode=3220 且 versionName=8.0.80；APK 286320088 B；ZIP 15664 项；18 个 DEX | 71 | 69 / 0 |
-| UNKNOWN | 未登记包或构建、清单不符、多 split、加载器来源未核实，或运行时身份失效 | 0 | 0 / 69 |
+| V8078_3180 | 无覆盖的 8.0.78 / 3180；APK 280614450 B；ZIP 15937 项；17 个 DEX | 71 | 68 / 1 |
+| V8080_3220 | 无覆盖的 8.0.80 / 3220；APK 286320088 B；ZIP 15664 项；18 个 DEX | 71 | 69 / 0 |
+| 同家族变体或有效补丁 | 仅选择对应适配器，不发布整套已核实能力；按需逐项解析 | 不套用基线数字 | 视安装结果而定 |
+| UNKNOWN | 其他或矛盾版本、错误包名、多 split、损坏目录、未核实来源或已失效身份 | 0 | 0 / 69 |
 
-**3220 的 Tinker 加载来源**  仅在原 APK 精确命中后，额外支持一层 `DelegateLastClassLoader`，父级 `PathClassLoader` 只加载原 APK。补丁必须是微信私有目录内唯一的 `tinker/patch-xxxxxxxx/dex/tinker_classN.apk`，其中 `xxxxxxxx` 为八位小写十六进制。检查归档内的 DEX 清单，随后按加载器、元素及文件身份复验。3180 保持原准入条件。补丁来源识别不增加能力，业务目标仍须逐项解析。详见[双入口修复证据及实机边界](evidence/tinker-entry-20261222/REVIEW.md)。
+**两版 Tinker**：额外接纳单层 `DelegateLastClassLoader`，父级 `PathClassLoader` 只加载原 APK。补丁须为微信私有目录下唯一的 `tinker/patch-xxxxxxxx/dex/tinker_classN.apk`（八位小写十六进制），并检查非空主 DEX、重复项及容量。不会仅凭文件名放行。见[既往 3220 来源证据](evidence/tinker-entry-20261222/REVIEW.md)。
+
+**索引和换代**：`HostBuildEvidence` 继续逐项比对两份精确清单。只有无覆盖且精确匹配的主进程使用相应快速候选，其余已识别版本走实际来源查询。主进程在原有恢复或配置事件发现身份失效时，先关闭旧入口和功能，待作用域和共享服务清理完毕，再对同家族执行捕获和重新安装。不能在同一进程跨已识别家族切换。
 
 ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`requireCurrent` 复验包、进程、版本、更新时间、文件路径/大小/mtime 及加载器与元素身份；缓存复用不重读 ZIP。同大小和 mtime 的原地替换、同一 DexFile 内重定义、任意补丁组合及真实 ART 隐藏接口行为不在此证明范围。`RuntimeServices.hostEnvironment()` 在身份缺失或失效时返回 UNKNOWN 环境。
 
@@ -38,7 +41,7 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 
 ## 3. 档案 × 能力 × 直接消费者
 
-以中央 [HostCapabilityManifest](../runtime/src/main/java/com/nice/mm/runtime/host/versions/HostCapabilityManifest.java) 的 `environment(profile)` 为准；`v8078` 同名入口仅转调。下面列出 [HostCapability](../core/src/main/java/com/nice/mm/core/host/HostCapability.java) 的全部枚举名，稳定字符串 ID 见该枚举的 `id()`。UNKNOWN 对每行都不提供能力。
+以中央 [HostCapabilityManifest](../runtime/src/main/java/com/nice/mm/runtime/host/versions/HostCapabilityManifest.java) 的 `environment(profile)` 为基线；生产使用 `forHost(identity)`，家族变体只向每个安装器提供本项声明范围内的候选，不授予 `LEGACY_CONTRACTS`。未尝试的候选为 `UNVERIFIED`，安装失败不会撤销其他项；`v8078` 同名入口仅转调。下面列出 [HostCapability](../core/src/main/java/com/nice/mm/core/host/HostCapability.java) 的全部枚举名，稳定字符串 ID 见该枚举的 `id()`。UNKNOWN 对每行都不提供能力。
 
 | 能力 | 8078 | 8080 | 消费者或用途 |
 | --- | --- | --- | --- |
@@ -137,11 +140,11 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 
 `FeatureDefinitions.all()` 将 `requirementsFor(id)` 绑定到每个定义；`RuntimeFeatures.register` 要求安装器键集合与定义完全一致，先注册 DPI 和首页悬浮底栏，再按其余定义顺序注册。下表按**定义顺序**排列。普通设置入口、旧备份键 `chat_voice_save.enabled` 和没有独立定义的子开关均不另计。
 
-生产路径为 `HostRuntime.refresh` → `FeatureRegistry.apply(config, environment)`。在主进程、已识别档案和已声明需求的前提下，**必需集合是该档案发布集合的子集**才记 `ALLOW`，否则 `BLOCK`。旧 `apply(config, long)` 仅用于历史夹具，不参与计算。原来七项依赖旧合同的功能现各有专用能力，目录与 DEX 条件仍逐项保留。
+下表仅统计两份精确基线，变体只可尝试自己的候选合同。生产路径为 `HostRuntime.refresh` → `FeatureRegistry.apply(config, environment)`。在主进程、已识别档案和已声明需求的前提下，**必需集合是该档案发布集合的子集**才记 `ALLOW`，否则 `BLOCK`。旧 `apply(config, long)` 仅用于历史夹具，不参与计算。原来七项依赖旧合同的功能现各有专用能力，目录与 DEX 条件仍逐项保留。
 
-`ALLOW` 不等于 `ENABLED`：还要看 `requiresInstallation(config)`、身份是否仍有效、安装器实际解析、账号就绪、资源与清理结果。工具栏的基础安装、朋友圈本地记录恢复也不能简单按可见开关推算。当前 68 项均为 required；框架允许的 optional 缺失降级 `PARTIAL` 不用于把本表的 `BLOCK` 改成部分准入。状态由 `featureStatuses().runtimeState()` 区分，不删除被拒绝项的配置或备份。
+`ALLOW` 不等于 `ENABLED`：还要看 `requiresInstallation(config)`、身份是否仍有效、安装器实际解析、账号就绪、资源与清理结果。工具栏的基础安装、朋友圈本地记录恢复也不能简单按可见开关推算。当前 69 项均为 required；框架允许的 optional 缺失降级 `PARTIAL` 不用于把本表的 `BLOCK` 改成部分准入。状态由 `featureStatuses().runtimeState()` 区分，不删除被拒绝项的配置或备份。
 
-### 4.1 双版本主进程 68 项逐 ID 准入、适配与缺口
+### 4.1 双版本主进程 69 项逐 ID 准入、适配与缺口
 
 两版使用同一套需求，差异来自第 3 节清单。下表最后一列只解释 **8080** 的适配范围。设备上的实际表现仍待验收。
 

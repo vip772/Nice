@@ -272,6 +272,16 @@ public final class SettingsEntryLateChecks {
                 check(scope.size() == 0 && api.callbacks.isEmpty() && !SettingsEntry.isReady(), "rollback debt released on retirement");
                 pickersReleased();
             }
+            var family = new FeatureEnvironment(profile, Set.of(), full.capabilities());
+            var api = new FakeApi();
+            api.failUnhook = false;
+            try (var scope = new ResourceScope(7, errors::add, true)) {
+                var owner = SettingsEntry.prepare(app, loader, family, scope, errors::add, ignored -> {});
+                owner.installNativeItem(api, loader, scope, errors::add);
+                check(owner.isNativeReady() && api.callbacks.size() == 4 && SettingsEntry.openSettings(),
+                        "family evidence still resolves native settings and bridge");
+            }
+            check(api.callbacks.isEmpty() && !SettingsEntry.isReady(), "family owner released");
             var rootOnly = new FeatureEnvironment(profile, Set.of(HostCapability.SETTINGS_ENTRY));
             try (var scope = new ResourceScope(1, errors::add, true)) {
                 SettingsEntry.prepare(app, loader, rootOnly, scope, errors::add, ignored -> {});

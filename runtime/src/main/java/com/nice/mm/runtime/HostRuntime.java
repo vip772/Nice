@@ -93,7 +93,7 @@ public final class HostRuntime implements AutoCloseable {
                 hostCheckPending.set(false);
                 if (closed.get()) return;
                 if (!services.hostCurrent()) {
-                    retireSettingsEntry();
+                    retireHost(); // Invalidate callbacks before any configuration IPC.
                     refresh();
                 } else if (!expiry.rearmAfterResume()) refresh();
             });
@@ -110,6 +110,29 @@ public final class HostRuntime implements AutoCloseable {
             if (settingsResources != null) settingsResources.close();
             releaseSettingsScopeLease();
         }
+    }
+    private void retireHost() {
+        try { retireSettingsEntry(); }
+        finally {
+            features.close();
+            if (settingsResources == null) settingsEntry = null;
+        }
+    }
+    /** Called only on the serialized control worker, including when the config grant is absent. */
+    private void checkHostGeneration() {
+        if (services.hostCurrent()) return;
+        retireHost();
+        if (closed.get() || settingsResources != null || settingsScopeLease != null
+                || !features.fullyStopped()) return;
+        try {
+            var info = context.getPackageManager().getPackageInfo("com.tencent.mm", 0);
+            if (!services.rebindHost()) return;
+            hostInfo = info;
+            version = services.hostVersion();
+            loadedReported = false;
+            settingsEntryRetired = false;
+            installSettingsEntry();
+        } catch (Exception | LinkageError failure) { reportError("runtime.host", failure); }
     }
     public void start() {
         if (closed.get() || !started.compareAndSet(false, true)) return;
@@ -142,6 +165,7 @@ public final class HostRuntime implements AutoCloseable {
         try { granted = ConfigConnectionReceiver.hasReadGrant(context); }
         catch (RuntimeException unavailable) { reportError("config.grant_check", unavailable); }
         if (!granted) {
+            checkHostGeneration();
             deactivateBusinessRuntime();
             configurationUnavailable = true;
         }
@@ -205,7 +229,7 @@ public final class HostRuntime implements AutoCloseable {
     private void prepareSettingsEntry() {
         if (closed.get() || settingsEntryRetired || settingsEntry != null && settingsEntry.isNativeReady()) return;
         var environment = services.hostEnvironment();
-        if (!environment.supports(com.nice.mm.core.host.HostCapability.SETTINGS_ENTRY)) return;
+        if (!environment.canAttempt(com.nice.mm.core.host.HostCapability.SETTINGS_ENTRY)) return;
         if (settingsResources != null) {
             // Keep a usable bridge and its successfully rolled-back scope for a native retry.
             if (settingsEntry != null && settingsEntry.isBridgeReady() && settingsEntry.canRetryNativeInstall()) return;
@@ -244,18 +268,18 @@ public final class HostRuntime implements AutoCloseable {
     }
     private boolean settingsEntryPending() {
         if (closed.get() || settingsEntryRetired) return false;
-        if (!services.hostEnvironment().supports(com.nice.mm.core.host.HostCapability.SETTINGS_ENTRY)) return false;
+        if (!services.hostEnvironment().canAttempt(com.nice.mm.core.host.HostCapability.SETTINGS_ENTRY)) return false;
         return settingsEntry == null || !settingsEntry.isNativeReady();
     }
     private String settingsEntryState() {
         if (closed.get() || settingsEntryRetired) return "retired";
-        if (!services.hostEnvironment().supports(com.nice.mm.core.host.HostCapability.SETTINGS_ENTRY)) return "unsupported";
+        if (!services.hostEnvironment().canAttempt(com.nice.mm.core.host.HostCapability.SETTINGS_ENTRY)) return "unsupported";
         if (settingsEntry != null && settingsEntry.isNativeReady()) return "ready";
         return settingsEntry == null ? "waiting" : "failed";
     }
     private void installSettingsEntry() {
         if (closed.get() || settingsEntryRetired || !settingsEntryPending()) return;
-        if (!services.hostCurrent()) { retireSettingsEntry(); return; }
+        if (!services.hostCurrent()) { retireHost(); return; }
         try {
             prepareSettingsEntry();
             if (settingsEntry == null || settingsResources == null) return;
@@ -311,6 +335,7 @@ public final class HostRuntime implements AutoCloseable {
             com.nice.mm.runtime.license.OfflineLicenseClient.Status license =
                     com.nice.mm.runtime.license.OfflineLicenseClient.read(context);
             if (!license.authorized()) {
+                checkHostGeneration();
                 deactivateBusinessRuntime();
                 // The authority answered. Keep the settings entry and observer without retrying a denial.
                 configurationUnavailable = false;
@@ -339,9 +364,10 @@ public final class HostRuntime implements AutoCloseable {
             if (paymentEpoch != null && !paymentEpoch.equals(nextPaymentEpoch))
                 features.invalidate(com.nice.mm.core.feature.AutoRedPacketSettings.ID);
             com.nice.mm.runtime.host.conversationanalysis.ConversationAnalysisRuntimeConfig.configure(reply.getBundle("conversationAnalysis"));
-            if (!services.hostCurrent()) retireSettingsEntry(); // Permanently invalidate this runtime's profile.
+            // Configuration IPC may have overlapped a loader swap. Do not install on stale evidence.
+            checkHostGeneration();
             var environment = services.hostEnvironment();
-            boolean monetSupported = environment.supports(com.nice.mm.core.host.HostCapability.MONET_COLORS);
+            boolean monetSupported = environment.canAttempt(com.nice.mm.core.host.HostCapability.MONET_COLORS);
             try {
                 if (monetSupported)
                     com.nice.mm.runtime.host.monet.MonetUiTheme.configure(context, configuration);
@@ -387,6 +413,7 @@ public final class HostRuntime implements AutoCloseable {
             return !configurationUnavailable;
         } catch (Exception failure) {
             configurationUnavailable = true;
+            checkHostGeneration();
             // Configuration or license IPC failure is fail-closed; a later resume can retry.
             deactivateBusinessRuntime();
             reportError("config.connect", failure);

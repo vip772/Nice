@@ -42,6 +42,7 @@ stubs = {
     'com/nice/mm/runtime/host/HostEnvironmentChecks.java': '''package com.nice.mm.runtime.host;
          import com.nice.mm.core.host.*;
          import dalvik.system.*;
+         import java.util.List;
          public final class HostEnvironmentChecks {
              static void check(boolean b){if(!b)throw new AssertionError();}
              static void stale(android.app.Application app,HostIdentity id){try{HostEnvironment.requireCurrent(app,id);throw new AssertionError("stale accepted");}catch(IllegalStateException expected){}}
@@ -55,7 +56,7 @@ stubs = {
                  var app=new android.app.Application();
                  var loader=new PathClassLoader(); var first=new BaseDexClassLoader.Element(apk); loader.entries(first); app.loader=loader;
                  var identity=capture(app,apk,versionCode,versionName,"com.tencent.mm");
-                 check(identity.profile()==expected&&identity.profile().versionCode()==versionCode
+                 check(identity.exactBuild()&&identity.profile()==expected&&identity.profile().versionCode()==versionCode
                      &&identity.buildInfo().versionName().equals(versionName));
                  check(HostEnvironment.capture(app)==identity); HostEnvironment.requireCurrent(app,identity);
 
@@ -71,8 +72,24 @@ stubs = {
                  loader.entries(first);
 
                  for(int delta:new int[]{-1,1}){
-                     app.pm.info.versionCode=versionCode+delta; unknown(app); stale(app,identity); app.pm.info.versionCode=versionCode;
+                     app.pm.info.versionCode=versionCode+delta; stale(app,identity);
+                     var revision=HostEnvironment.capture(app);
+                     check(revision.profile()==expected&&!revision.exactBuild()&&revision.version()==versionCode+delta);
+                     check(revision.profile().versionCode()==versionCode);
+                     app.pm.info.versionCode=versionCode;
                  }
+                 for(String suffix:List.of(".1",".28004E33","-28005034"," (0x28005035)","(28004E34)")){
+                     app.pm.info.versionName=versionName+suffix; stale(app,identity);
+                     var revision=HostEnvironment.capture(app);
+                     check(revision.profile()==expected&&!revision.exactBuild()&&!revision.sameRuntime(identity));
+                 }
+                 for(String invalid:List.of("","8.0.77","8.0.79","8.0.81","8.0.780","8.0.800","8.0.80x","8.0.78.","x8.0.80")){
+                     app.pm.info.versionName=invalid; unknown(app);
+                 }
+                 app.pm.info.versionName=versionName;
+                 app.pm.info.versionCode=versionCode==3180?3220:3180; unknown(app);
+                 app.pm.info.versionCode=0; unknown(app); app.pm.info.versionCode=versionCode;
+                 loader.entries(first,first); unknown(app); loader.entries(first);
                  app.packageName="com.tencent.mm.other"; unknown(app); app.packageName="com.tencent.mm";
                  loader.entries(new BaseDexClassLoader.Element(null)); unknown(app); loader.entries(first);
                  app.loader=new PathClassLoader(){}; unknown(app); app.loader=loader;
@@ -89,7 +106,7 @@ stubs = {
                  if(apk80!=null) checkProfile(apk80,apk78,3220,"8.0.80",HostProfile.V8080_3220);
                  if(apk80!=null) TinkerHostChecks.run(apk78,apk80,java.nio.file.Path.of(args[3]));
                  System.out.println("PASS: real APK inventories; exact 8.0.78/3180"+(apk80==null?"":" and 8.0.80/3220")+
-                     " profiles, cross-inventory and wrong-code/package refusal, cached capture reuse, same-loader element replacement, extra loader source, missing DexFile, updateTime stale and custom loader refusal; Android/dalvik are doubles");
+                     " profiles, build labels and actual code changes, cross-inventory, conflicting code, wrong family/package refusal, cached capture reuse, same-loader element replacement, extra loader source, missing DexFile, updateTime stale and custom loader refusal; Android/dalvik are doubles");
              }
          }''',
 }
