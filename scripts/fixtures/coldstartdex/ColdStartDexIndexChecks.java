@@ -51,15 +51,17 @@ public final class ColdStartDexIndexChecks {
     }
 
     private static Map<DexQuery, List<String>> expected(boolean current) throws Exception {
-        var consumer = query("hotupdate.DisableHotUpdateAdapter", "CONSUMER");
+        var download = query("hotupdate.DisableHotUpdateAdapter", "AUTO_DOWNLOAD");
         var upgrade = query("hotupdate.DisableHotUpdateAdapter", current ? "UPGRADE_8080" : "UPGRADE_8078");
         var manual = query("hotupdate.DisableHotUpdateAdapter", "MANUAL");
         var voice = query("voice.FakeVoiceDurationAdapter", "QUERY");
         var scan = query("scan.FakeScanCameraAdapter", "QUERY");
         return Map.of(
-                consumer, List.of(current ? "Lxf3/p;->c(Lcom/tencent/mm/plugin/hp/util/TinkerSyncResponse;)V"
-                        : "Lge3/p;->c(Lcom/tencent/mm/plugin/hp/util/TinkerSyncResponse;)V"),
-                upgrade, current ? List.of("Lxf3/d0;->f(Ljava/io/File;)V") : List.of(),
+                download, List.of(current ? "Lxf3/d0;->j()V" : "Lge3/d0;->j()V"),
+                upgrade, List.of(current ? "Lxf3/d0;->f(Ljava/io/File;)V" : "Lge3/d0;->e(Ljava/io/File;)V"),
+                query("hotupdate.DisableHotUpdateAdapter", "MANUAL_DOWNLOAD"),
+                List.of(current ? "Lhw4/x;->f(Lcom/tencent/mm/plugin/hp/util/TinkerSyncResponse;)V"
+                        : "Lov4/x;->f(Lcom/tencent/mm/plugin/hp/util/TinkerSyncResponse;)V"),
                 manual, List.of(current ? "Lhw4/x;->a(Ljava/lang/String;Lcom/tencent/mm/plugin/hp/util/TinkerSyncResponse;)V"
                         : "Lov4/x;->a(Ljava/lang/String;Lcom/tencent/mm/plugin/hp/util/TinkerSyncResponse;)V"),
                 voice, List.of(current ? "Lbm/y0;->stop()Z" : "Lyl/x0;->stop()Z"),
@@ -73,7 +75,7 @@ public final class ColdStartDexIndexChecks {
         var base = source(apkPath); var replica = source(replicaPath); var different = source(differentPath);
         boolean current = version == 3220;
         Map<DexQuery, List<String>> expected = expected(current);
-        var consumer = query("hotupdate.DisableHotUpdateAdapter", "CONSUMER");
+        var download = query("hotupdate.DisableHotUpdateAdapter", "AUTO_DOWNLOAD");
         var voice = expected.keySet().stream().filter(query -> query.id().equals("fake_voice_duration.recorder")).findFirst().orElseThrow();
         var upgrade = expected.keySet().stream().filter(query -> query.id().startsWith("disable_hot_update.upgrade")).findFirst().orElseThrow();
         var scan = query("scan.FakeScanCameraAdapter", "QUERY");
@@ -90,7 +92,7 @@ public final class ColdStartDexIndexChecks {
             };
         };
         for (var q : expected.keySet()) check(read(scanner, base, q).equals(expected.get(q)), "baseline parity");
-        check(opens.get() == 5 && closes.get() == 5, "five baseline scan scopes");
+        check(opens.get() == 6 && closes.get() == 6, "six baseline scan scopes");
         opens.set(0); closes.set(0);
         var fast = ColdStartDexIndex.select(identity(base, version, versionName, MAIN), scanner);
         check(fast != scanner, "actual APK must enter candidate selection");
@@ -100,8 +102,12 @@ public final class ColdStartDexIndexChecks {
         // Reuse the production locator to ensure these are candidates, not a bypass of its ClassLoader checks.
         try (var locator = new DexLocator(identity(base, version, versionName, MAIN), fast, () -> {}, 16)) {
             check(locator.locateAll(voice).get(0).getDeclaringClass().getName().equals(current ? "bm.y0" : "yl.x0"), "candidate resolved normally");
-            check(locator.findAll(upgrade).isEmpty() == !current, "version-specific upgrade candidate presence");
-            check(locator.findAll(consumer).isEmpty(), "missing class in the current loader is not exposed as a target");
+            Class<?> processor = Class.forName(current ? "xf3.d0" : "ge3.d0");
+            check(locator.locate(download, null).equals(processor.getMethod("j")), "real download descriptor");
+            check(locator.locate(upgrade, null).equals(processor.getMethod(current ? "f" : "e", java.io.File.class)),
+                    "both versions resolve the matching apply method, never the old empty result");
+            check(locator.findAll(query("hotupdate.DisableHotUpdateAdapter", "MANUAL")).isEmpty(),
+                    "missing class in the current loader is not exposed as a target");
         }
         check(opens.get() == 0, "normal candidate validation cannot allocate a scanner for a known APK");
         var changed = DexQuery.exactMethods(voice.id(), voice.revision(), List.of("changed anchor"), voice.returns());
@@ -129,7 +135,7 @@ public final class ColdStartDexIndexChecks {
         Files.setLastModifiedTime(Path.of(replica.path()), FileTime.fromMillis(replica.modified() + 5000));
         check(read(stale, replica, scan).equals(expected.get(scan)), "replaced source delegates");
         check(opens.get() == 6 && closes.get() == 6, "an already-verified file still checks source identity");
-        System.out.println("PASS " + versionName + ": five exact cold queries, isolated candidates, optional presence, loader checks and fallback cleanup");
+        System.out.println("PASS " + versionName + ": six exact cold queries, isolated download and apply candidates, loader checks and fallback cleanup");
     }
 
     public static void main(String[] args) throws Exception {

@@ -9,7 +9,7 @@ import com.nice.mm.runtime.features.hotupdate.DisableHotUpdateFeature;
 import com.nice.mm.runtime.features.dpi.DpiFeature;
 import fixture.DensityHooks;
 import fixture.HostDex;
-import fixture.PatchTargets;
+import com.tencent.mm.plugin.hp.util.TinkerSyncResponse;
 import java.lang.reflect.*;
 import java.util.*;
 import java.util.concurrent.*;
@@ -29,13 +29,10 @@ public final class HotUpdateRuntimeChecks {
     private static Set<Method> expectedTargets(boolean hot, boolean dpi) throws Exception {
         var targets = new HashSet<Method>();
         if (hot) {
-            for (int index = 0; index < 8; index++) targets.add(PatchTargets.class.getMethod("c" + index,
-                    com.tencent.mm.plugin.hp.util.TinkerSyncResponse.class));
-            targets.add(PatchTargets.class.getMethod("u0", java.io.File.class));
-            targets.add(PatchTargets.class.getMethod("manual", String.class,
-                    com.tencent.mm.plugin.hp.util.TinkerSyncResponse.class));
-            targets.add(com.tencent.mm.hotpatch.LegacyTinkerCore.PatchService.class.getMethod("a",
-                    com.tencent.tinker.lib.service.PatchResult.class));
+            targets.add(ge3.d0.class.getMethod("j"));
+            targets.add(ge3.d0.class.getMethod("e", java.io.File.class));
+            targets.add(ov4.x.class.getMethod("f", TinkerSyncResponse.class));
+            targets.add(ov4.x.class.getMethod("a", String.class, TinkerSyncResponse.class));
         }
         if (dpi) {
             Class<?> metrics = android.util.DisplayMetrics.class, config = android.content.res.Configuration.class;
@@ -78,75 +75,104 @@ public final class HotUpdateRuntimeChecks {
         r.register(definition(HOT),ctx->DisableHotUpdateFeature.install(ctx,app));
         if(dpi)r.register(definition(DpiSettings.ID),ctx->DpiFeature.install(ctx,app));return r;
     }
-    private static void blocked()throws Throwable{
-        for(var entry:List.copyOf(DensityHooks.hooks.entrySet())){
-            Method m=(Method)entry.getKey();Object result=DensityHooks.invoke(entry.getValue(),m,null,new Object[m.getParameterCount()],args->{throw new AssertionError("patch body ran");});
-            Class<?> t=m.getReturnType();Object expected;
-            if(t==int.class||t==Integer.class)expected=0;
-            else if(t==boolean.class||t==Boolean.class)expected=false;
-            else if(t==long.class||t==Long.class)expected=0L;
-            else expected=null;
-            check(Objects.equals(result,expected),"source blocked return "+m);
+    static int verifyDispatch(boolean modern) throws Throwable {
+        int baseline = checks;
+        for (Integer kind : Arrays.asList(2, 1, 3, 4, -1, null)) {
+            var response = new TinkerSyncResponse(kind);
+            Object auto = modern ? new xf3.d0(response) : new ge3.d0(response);
+            Object manual = modern ? new hw4.x() : new ov4.x();
+            for (var entry : List.copyOf(DensityHooks.hooks.entrySet())) {
+                Method method = (Method) entry.getKey();
+                boolean sync = method.getDeclaringClass() == auto.getClass();
+                Object[] args = sync
+                        ? (method.getParameterCount() == 0 ? new Object[0] : new Object[]{new java.io.File("pending")})
+                        : (method.getParameterCount() == 1 ? new Object[]{response} : new Object[]{"pending", response});
+                int[] calls = {0};
+                Object result = DensityHooks.invoke(entry.getValue(), method, sync ? auto : manual, args, actual -> {
+                    calls[0]++;
+                    check(Arrays.equals(actual, args), "unchanged arguments");
+                    return null;
+                });
+                check(result == null && calls[0] == (Integer.valueOf(2).equals(kind) ? 0 : 1),
+                        "only hot patch download/application is blocked: " + method + " kind=" + kind);
+            }
         }
-        check(!DensityHooks.hooks.containsKey(PatchTargets.class.getMethod("onGYNetEnd",int.class,Object.class)),"general network callback untouched");
-        check(!DensityHooks.hooks.containsKey(PatchTargets.class.getMethod("manualSecond",String.class,com.tencent.mm.plugin.hp.util.TinkerSyncResponse.class)),"only first valid manual target");
-        check(!DensityHooks.hooks.containsKey(PatchTargets.class.getMethod("manualWrong",String.class,com.tencent.mm.plugin.hp.util.TinkerSyncResponse.class)),"manual return filter");
+        return checks - baseline;
+    }
+    private static void blocked() throws Throwable {
+        selection(true, false, "only the four download/apply methods; no network, rollback or result hook");
+        verifyDispatch(false);
     }
     private static void cycles()throws Throwable{
         HostDex.reset();var errors=new ArrayList<Throwable>();
         try(var s=new RuntimeServices(DensityHooks.api(),errors::add)){
             var r=registry(s,new Application(),errors,false);
             for(int i=0;i<20;i++){
-                r.apply(values(true,false),3180);check(DensityHooks.hooks.size()==11,"consumer/file/manual/legacy installed");
+                r.apply(values(true,false),s.hostEnvironment());check(DensityHooks.hooks.size()==4,"both download/apply pairs installed");
                 check("ENABLED".equals(r.states().get(HOT)),"enabled state");
-                check(used(s,"handles")==12&&used(s,"capabilityLeases")==1,"11 hooks plus DEX lease charged");
+                check(used(s,"handles")==5&&used(s,"capabilityLeases")==1,"four hooks plus DEX lease charged");
                 if(i==0)blocked();
-                var m=PatchTargets.class.getMethod("c0",com.tencent.mm.plugin.hp.util.TinkerSyncResponse.class);var late=DensityHooks.hooks.get(m);
-                r.apply(values(false,false),3180);released(s);
-                check(DensityHooks.invoke(late,m,null,new Object[]{null},args->7).equals(7),"late old-generation callback proceeds");
+                var m=ge3.d0.class.getMethod("j");var late=DensityHooks.hooks.get(m);
+                r.apply(values(false,false),s.hostEnvironment());released(s);
+                int[] calls = {0};
+                DensityHooks.invoke(late, m, new ge3.d0(new TinkerSyncResponse(2)), new Object[0], args -> { calls[0]++; return null; });
+                check(calls[0] == 1, "late old-generation hot patch callback proceeds once");
             }r.close();
         }check(errors.isEmpty(),"no normal lifecycle errors");
     }
     private static void failures()throws Exception{
-        for(int position=1;position<=11;position++){
+        for(int position=1;position<=4;position++){
             HostDex.reset();DensityHooks.install=0;DensityHooks.failAt=position;var errors=new ArrayList<Throwable>();
             try(var s=new RuntimeServices(DensityHooks.api(),errors::add)){
-                var r=registry(s,new Application(),errors,false);r.apply(values(true,false),3180);
+                var r=registry(s,new Application(),errors,false);r.apply(values(true,false),s.hostEnvironment());
                 check("FAILED".equals(r.states().get(HOT))&&!errors.isEmpty(),"each install position reports failure");released(s);
-                DensityHooks.failAt=0;r.apply(values(true,false),3180);check(DensityHooks.hooks.size()==11,"retry installs after rollback");r.close();released(s);
+                DensityHooks.failAt=0;r.apply(values(true,false),s.hostEnvironment());check(DensityHooks.hooks.size()==4,"retry installs after rollback");r.close();released(s);
             }
         }
         HostDex.reset();var errors=new ArrayList<Throwable>();
         try(var s=new RuntimeServices(DensityHooks.api(),errors::add)){
-            var r=registry(s,new Application(),errors,false);r.apply(values(true,false),3180);
-            DensityHooks.failUnhook=true;r.apply(values(false,false),3180);
-            check("FAILED".equals(r.states().get(HOT))&&used(s,"handles")>=11,"failed cleanup remains charged");
-            int before=DensityHooks.install;r.apply(values(true,false),3180);check(before==DensityHooks.install,"old debt blocks new generation");
-            DensityHooks.failUnhook=false;r.apply(values(false,false),3180);released(s);r.close();
+            var r=registry(s,new Application(),errors,false);r.apply(values(true,false),s.hostEnvironment());
+            DensityHooks.failUnhook=true;r.apply(values(false,false),s.hostEnvironment());
+            check("FAILED".equals(r.states().get(HOT))&&used(s,"handles")>=4,"failed cleanup remains charged");
+            int before=DensityHooks.install;r.apply(values(true,false),s.hostEnvironment());check(before==DensityHooks.install,"old debt blocks new generation");
+            DensityHooks.failUnhook=false;r.apply(values(false,false),s.hostEnvironment());released(s);r.close();
         }
         HostDex.reset();HostDex.fail=true;errors.clear();
         try(var s=new RuntimeServices(DensityHooks.api(),errors::add)){
-            var r=registry(s,new Application(),errors,false);r.apply(values(true,false),3180);
+            var r=registry(s,new Application(),errors,false);r.apply(values(true,false),s.hostEnvironment());
             check("FAILED".equals(r.states().get(HOT)),"real scan failure is not optional absence");released(s);r.close();
         }
-        HostDex.reset();HostDex.empty=true;errors.clear();
-        try(var s=new RuntimeServices(DensityHooks.api(),errors::add)){
-            var r=registry(s,new Application(),errors,false);r.apply(values(true,false),3180);
-            check(DensityHooks.hooks.size()==1&&"ENABLED".equals(r.states().get(HOT)),"optional DEX paths missing retains Legacy service");r.close();released(s);
+        for (int scenario = 0; scenario <= 6; scenario++) {
+            HostDex.reset(); errors.clear();
+            HostDex.empty = scenario == 0;
+            HostDex.missing = scenario;
+            HostDex.ambiguous = scenario == 5;
+            HostDex.wrongOwner = scenario == 6;
+            try (var s = new RuntimeServices(DensityHooks.api(), errors::add)) {
+                var r = registry(s, new Application(), errors, false);
+                r.apply(values(true, false), s.hostEnvironment());
+                check("FAILED".equals(r.states().get(HOT)) && !errors.isEmpty(), "missing/ambiguous/wrong family " + scenario);
+                released(s); r.close();
+            }
         }
     }
     private static void capacity()throws Exception{
         for(boolean reduced:new boolean[]{false,true}){
-            HostDex.reset();HostDex.full=true;var original=definition(HOT);
+            HostDex.reset(); DensityHooks.install = 0; var original=definition(HOT);
             var d=reduced?new FeatureDefinition(original.category(),original.id(),original.title(),original.keywords(),original.route(),
                 original.enabled(),original.settings(),original.processes(),original.versions(),original.resourceLimit(),
-                new FeatureBudget(33,35,1,0,0,0,0,1,0,0)):original;
+                new FeatureBudget(3,5,1,0,0,0,0,1,0,0)).withRequirements(original.requirements()):original;
             var errors=new ArrayList<Throwable>();
             try(var s=new RuntimeServices(DensityHooks.api(),errors::add,List.of(d))){
                 var app=new Application();s.initializeHost(app);var r=new FeatureRegistry(ConfigSchema.standard(),s,"com.tencent.mm",errors::add);
-                r.register(d,c->DisableHotUpdateFeature.install(c,app));r.apply(values(true,false),3180);
-                if(reduced)check("FAILED".equals(r.states().get(HOT))&&DensityHooks.hooks.isEmpty(),"33 refuses target 34 and rolls back");
-                else check(DensityHooks.hooks.size()==34&&used(s,"handles")==35&&errors.isEmpty(),"exact declared maximum admitted");
+                r.register(d,c->DisableHotUpdateFeature.install(c,app));r.apply(values(true,false),s.hostEnvironment());
+                if (reduced) {
+                    check(DensityHooks.install == 3 && !errors.isEmpty() && "FAILED".equals(r.states().get(HOT))
+                            && DensityHooks.hooks.isEmpty(), "three refuses target four and rolls back");
+                } else {
+                    check(DensityHooks.hooks.size() == 4 && used(s, "handles") == 5 && errors.isEmpty(),
+                            "exact declared maximum admitted");
+                }
                 r.close();released(s);
             }
         }HostDex.reset();
@@ -157,11 +183,11 @@ public final class HotUpdateRuntimeChecks {
             try(var s=new RuntimeServices(DensityHooks.api(),errors::add)){
                 var app=new Application();var r=registry(s,app,errors,true);
                 for(int i=0;i<20;i++){
-                    r.apply(values(hotFirst,!hotFirst),3180);selection(hotFirst,!hotFirst,"independent single enable");
-                    r.apply(values(true,true),3180);selection(true,true,"both functions coexist");
-                    r.apply(values(!hotFirst,hotFirst),3180);selection(!hotFirst,hotFirst,"closing first preserves second");
+                    r.apply(values(hotFirst,!hotFirst),s.hostEnvironment());selection(hotFirst,!hotFirst,"independent single enable");
+                    r.apply(values(true,true),s.hostEnvironment());selection(true,true,"both functions coexist");
+                    r.apply(values(!hotFirst,hotFirst),s.hostEnvironment());selection(!hotFirst,hotFirst,"closing first preserves second");
                     if(hotFirst)check(app.resources.getDisplayMetrics().densityDpi==320,"DPI remains active after hot-update close");else blocked();
-                    r.apply(values(false,false),3180);released(s);
+                    r.apply(values(false,false),s.hostEnvironment());released(s);
                 }r.close();check(errors.isEmpty(),"both activation orders have no errors");
             }
         }

@@ -32,7 +32,7 @@ public final class DisableHotUpdateChecks {
         var definition = FeatureDefinitions.all().stream().filter(d -> d.id().equals(DisableHotUpdateSettings.ID)).findFirst().orElseThrow();
         check(definition.category() == FeatureCategory.ADVANCED && definition.route().equals("disable-hot-update"), "Catalog/route");
         check(!definition.enabledIn(schema.defaults()) && definition.settings().equals(DisableHotUpdateSettings.ALL_SETTINGS), "Independent default off");
-        check(definition.budget().modifyingTargets() == 34 && definition.budget().handles() == 35
+        check(definition.budget().modifyingTargets() == 4 && definition.budget().handles() == 5
                 && definition.budget().ownedHandles() == 1 && definition.budget().capabilityLeases() == 1
                 && definition.budget().cacheBytes() == 0 && definition.budget().taskSlots() == 0, "Bounded hook/lease-only budget");
         for (String process : List.of("com.tencent.mm", "com.tencent.mm:push", "com.tencent.mm:tools", "com.tencent.mm:appbrand0"))

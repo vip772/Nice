@@ -8,17 +8,19 @@ import java.io.File;
 import java.util.List;
 import java.util.Map;
 
-/** Known complete candidate sets for five cold queries on each verified base APK. */
+/** Known complete candidate sets for six cold queries on each verified base APK. */
 @SuppressWarnings("try")
 final class ColdStartDexIndex implements DexLocator.Factory {
     private static final Map<DexQuery, List<String>> V8078 = Map.of(
-            DexQuery.stringMethods("disable_hot_update.consumer", 1, List.of(
-                    "before commandNewApkMd5HardCode, response.newApkMd5 = ", ", response.fileMd5 = ")),
-            List.of("Lge3/p;->c(Lcom/tencent/mm/plugin/hp/util/TinkerSyncResponse;)V"),
-            DexQuery.stringMethods("disable_hot_update.upgrade", 1, List.of(
-                    "null cannot be cast to non-null type com.tencent.mm.plugin.hp.util.TinkerSyncResponse",
+            DexQuery.exactMethods("disable_hot_update.auto_download", 1, List.of(
+                    "Tinker.SyncResponseProcessor", "Download task id is :%d", "start download patch."), "void"),
+            List.of("Lge3/d0;->j()V"),
+            DexQuery.stringMethods("disable_hot_update.upgrade", 2, List.of(
                     "onReceiveUpgradePatch. try to start apply", "verify patch signature failed, tinker.")),
-            List.of(), // Verified empty intersection, not just a missing or unverified target.
+            List.of("Lge3/d0;->e(Ljava/io/File;)V"),
+            DexQuery.exactMethods("disable_hot_update.manual_download", 1, List.of(
+                    "MicroMsg.Updater.ManualUpdaterProcessor", "download start", "downloadCallbackListener"), "void"),
+            List.of("Lov4/x;->f(Lcom/tencent/mm/plugin/hp/util/TinkerSyncResponse;)V"),
             DexQuery.stringMethods("disable_hot_update.manual", 1, List.of("start to run patch",
                     "hot patch verfiy signature error", "patch applying is blocked by TinkerEnsuranceOnFault")),
             List.of("Lov4/x;->a(Ljava/lang/String;Lcom/tencent/mm/plugin/hp/util/TinkerSyncResponse;)V"),
@@ -30,12 +32,15 @@ final class ColdStartDexIndex implements DexLocator.Factory {
             List.of("Lv74/v;->g(Landroid/app/Activity;Ljava/lang/String;IIILjava/lang/String;IILf74/d;Lcom/tencent/mm/plugin/scanner/view/s;Landroid/os/Bundle;ZIZLcom/tencent/qbar/ScanIdentifyReportInfo;Lpc5/kc0;)V"));
 
     private static final Map<DexQuery, List<String>> V8080 = Map.of(
-            DexQuery.stringMethods("disable_hot_update.consumer", 1, List.of(
-                    "before commandNewApkMd5HardCode, response.newApkMd5 = ", ", response.fileMd5 = ")),
-            List.of("Lxf3/p;->c(Lcom/tencent/mm/plugin/hp/util/TinkerSyncResponse;)V"),
+            DexQuery.exactMethods("disable_hot_update.auto_download", 1, List.of(
+                    "Tinker.SyncResponseProcessor", "Download task id is :%d", "start download patch."), "void"),
+            List.of("Lxf3/d0;->j()V"),
             DexQuery.stringMethods("disable_hot_update.upgrade.v8080", 1, List.of(
                     "onReceiveUpgradePatch. try to start apply", "verify patch signature failed, tinker.")),
             List.of("Lxf3/d0;->f(Ljava/io/File;)V"),
+            DexQuery.exactMethods("disable_hot_update.manual_download", 1, List.of(
+                    "MicroMsg.Updater.ManualUpdaterProcessor", "download start", "downloadCallbackListener"), "void"),
+            List.of("Lhw4/x;->f(Lcom/tencent/mm/plugin/hp/util/TinkerSyncResponse;)V"),
             DexQuery.stringMethods("disable_hot_update.manual", 1, List.of("start to run patch",
                     "hot patch verfiy signature error", "patch applying is blocked by TinkerEnsuranceOnFault")),
             List.of("Lhw4/x;->a(Ljava/lang/String;Lcom/tencent/mm/plugin/hp/util/TinkerSyncResponse;)V"),
@@ -51,7 +56,7 @@ final class ColdStartDexIndex implements DexLocator.Factory {
     private final DexLocator.Factory fallback;
     private final Map<DexQuery, List<String>> known;
     static DexLocator.Factory select(HostIdentity identity, DexLocator.Factory fallback) {
-        // Base-only candidate sets (including verified empty sets) are not complete after a patch.
+        // Base-only candidate sets are not complete after a patch.
         if (!"com.tencent.mm".equals(identity.process()) || identity.hasCodeOverlay()) return fallback;
         if (!com.nice.mm.runtime.host.versions.HostBuildProfiles.exact(identity.buildInfo(), identity.profile()))
             return fallback;

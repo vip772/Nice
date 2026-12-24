@@ -4,28 +4,18 @@ import android.app.Application;
 import com.nice.mm.core.feature.FeatureContext;
 import com.nice.mm.runtime.host.HostEnvironment;
 import com.nice.mm.runtime.host.hotupdate.DisableHotUpdateAdapter;
-import java.lang.reflect.Method;
 
-/** Hot-update response/application rules; ownership and installation use Nice's API102 lifecycle. */
+/** Stop new patch downloads and catch pending files before application, not after completion. */
 public final class DisableHotUpdateFeature {
     private DisableHotUpdateFeature() { }
 
     public static void install(FeatureContext context, Application application) throws Exception {
         HostEnvironment.requireWorker();
         var targets = DisableHotUpdateAdapter.targets(context, application.getClassLoader());
-        // The source intentionally leaves Tinker startup flags/loader untouched. Do not hook a
-        // general onGYNetEnd callback: its network traffic includes unrelated startup requests.
-        for (Method method : targets) {
-            Object blocked = blockedReturnValue(method);
-            context.modify(method, call -> blocked);
-        }
-    }
-
-    private static Object blockedReturnValue(Method method) {
-        Class<?> type = method.getReturnType();
-        if (type == int.class || type == Integer.class) return 0;
-        if (type == boolean.class || type == Boolean.class) return false;
-        if (type == long.class || type == Long.class) return 0L;
-        return null;
+        // Install the backstops first. Never short-circuit the response handler: it also runs rollback.
+        context.modify(targets.autoApply(), call -> targets.autoPatch(call.receiver()) ? null : call.proceed());
+        context.modify(targets.manualApply(), call -> targets.hotPatch(call.argument(1)) ? null : call.proceed());
+        context.modify(targets.autoDownload(), call -> targets.autoPatch(call.receiver()) ? null : call.proceed());
+        context.modify(targets.manualDownload(), call -> targets.hotPatch(call.argument(0)) ? null : call.proceed());
     }
 }

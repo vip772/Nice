@@ -8,6 +8,7 @@ import com.nice.mm.core.lifecycle.ResourceBudget;
 import com.nice.mm.runtime.features.hotupdate.DisableHotUpdateFeature;
 import fixture.DensityHooks;
 import fixture.HostDex;
+import com.tencent.mm.plugin.hp.util.TinkerSyncResponse;
 import java.io.File;
 import java.lang.reflect.*;
 import java.util.*;
@@ -21,10 +22,9 @@ public final class HotUpdate8080Checks {
         if (!value) throw new AssertionError(reason);
     }
     private static Set<Method> targets() throws Exception {
-        return Set.of(xf3.p.class.getMethod("c", com.tencent.mm.plugin.hp.util.TinkerSyncResponse.class),
-                xf3.d0.class.getMethod("f", File.class),
-                hw4.x.class.getMethod("a", String.class, com.tencent.mm.plugin.hp.util.TinkerSyncResponse.class),
-                com.tencent.mm.hotpatch.LegacyTinkerCore.PatchService.class.getMethod("a", com.tencent.tinker.lib.service.PatchResult.class));
+        return Set.of(xf3.d0.class.getMethod("j"), xf3.d0.class.getMethod("f", File.class),
+                hw4.x.class.getMethod("f", TinkerSyncResponse.class),
+                hw4.x.class.getMethod("a", String.class, TinkerSyncResponse.class));
     }
     private static long used(RuntimeServices services, String name) throws Exception {
         Field field = RuntimeServices.class.getDeclaredField(name);
@@ -37,15 +37,8 @@ public final class HotUpdate8080Checks {
         final RuntimeServices services = new RuntimeServices(DensityHooks.api(), errors::add);
         final FeatureRegistry registry = new FeatureRegistry(ConfigSchema.standard(), services, "com.tencent.mm", errors::add);
         final Map<String,Object> values = new HashMap<>(ConfigSchema.standard().defaults());
-        Session() throws Exception { this(false); }
-        Session(boolean missingLegacy) throws Exception {
+        Session() throws Exception {
             app.packages.info.versionCode = 3220;
-            if (missingLegacy) app.hostLoader = new ClassLoader(app.hostLoader) {
-                @Override protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
-                    if (name.equals("com.tencent.mm.hotpatch.LegacyTinkerCore$PatchService")) throw new ClassNotFoundException(name);
-                    return super.loadClass(name, resolve);
-                }
-            };
             services.initializeHost(app);
             check(services.hostEnvironment().supports(HostCapability.DISABLE_HOT_UPDATE), "real manifest grants reviewed 8080 hot-update contract");
             var definition = FeatureDefinitions.all().stream().filter(d -> d.id().equals(ID)).findFirst().orElseThrow();
@@ -79,25 +72,23 @@ public final class HotUpdate8080Checks {
                 check(used(session.services, "handles") == 5 && used(session.services, "capabilityLeases") == 1,
                         "four modifications plus one DEX lease charged");
                 check(!HostDex.queries.contains("disable_hot_update.upgrade"), "legacy upgrade query never used");
-                for (var entry : List.copyOf(DensityHooks.hooks.entrySet())) {
-                    Method target = (Method) entry.getKey();
-                    check(DensityHooks.invoke(entry.getValue(), target, null, new Object[target.getParameterCount()],
-                            args -> { throw new AssertionError("patch body must be blocked"); }) == null, "void target blocked");
-                }
+                checks += HotUpdateRuntimeChecks.verifyDispatch(true);
                 Method target = xf3.d0.class.getMethod("f", File.class);
                 var late = DensityHooks.hooks.get(target);
                 session.enabled(false); session.released();
                 int[] calls = {0};
-                DensityHooks.invoke(late, target, null, new Object[]{null}, args -> { calls[0]++; return null; });
+                DensityHooks.invoke(late, target, new xf3.d0(new TinkerSyncResponse(2)), new Object[]{new File("pending")}, args -> { calls[0]++; return null; });
                 check(calls[0] == 1, "closed generation late callback proceeds exactly once");
             }
             check(session.errors.isEmpty(), "normal cycles have no errors");
         }
     }
     private static void missing() throws Exception {
-        for (int missing = 1; missing <= 4; missing++) {
+        for (int missing = 1; missing <= 6; missing++) {
             reset(); HostDex.missing = missing;
-            try (var session = new Session(missing == 4)) {
+            HostDex.ambiguous = missing == 5;
+            HostDex.wrongOwner = missing == 6;
+            try (var session = new Session()) {
                 session.enabled(true);
                 check("FAILED".equals(session.registry.states().get(ID)), "missing required path " + missing + " refuses whole feature");
                 check(!session.errors.isEmpty(), "failure reason reported");
@@ -161,7 +152,7 @@ public final class HotUpdate8080Checks {
             check(DensityHooks.hooks.keySet().equals(targets()) && DensityHooks.hooks.get(target) != old,
                     "new generation resolves targets independently");
             int[] calls = {0};
-            DensityHooks.invoke(old, target, null, new Object[]{null}, args -> { calls[0]++; return null; });
+            DensityHooks.invoke(old, target, new xf3.d0(new TinkerSyncResponse(2)), new Object[]{new File("pending")}, args -> { calls[0]++; return null; });
             check(calls[0] == 1, "retired callback passes through once after rebinding");
         }
     }

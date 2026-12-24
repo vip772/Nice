@@ -151,7 +151,7 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 | 功能 ID | 必需能力（两版相同） | 8078 | 8080 | 8080 适配范围或未完成原因 |
 | --- | --- | --- | --- | --- |
 | home_capsule_list | HOME_CAPSULE_LIST | ALLOW | ALLOW | 已区分会话列表绑定、行资源、分组数据源和置顶字段；回收与分组边缘待实机。 |
-| disable_hot_update | DEX, DISABLE_HOT_UPDATE | ALLOW | ALLOW | 独立适配响应消费、更新应用、手动应用和旧服务四条路径。 |
+| disable_hot_update | DEX, DISABLE_HOT_UPDATE | ALLOW | ALLOW | 两个处理器各自的下载与应用入口，按实际响应类型判定；不是整包或差分 APK 更新开关。 |
 | multi_voice_forward | DIRECTORY, MULTI_VOICE_FORWARD | ALLOW | ALLOW | 按当前多选列表和菜单对象核验全语音选择，显式确认后逐条处理。 |
 | multi_voice_merge | DIRECTORY, MULTI_VOICE_MERGE | ALLOW | ALLOW | 至少两条语音，保留选择顺序和独立保存、转发及关闭路径。 |
 | voice_to_text | DIRECTORY, VOICE_TO_TEXT | ALLOW | ALLOW | 按档案选择消息绑定和转换入口，校验名单、账号及行回收。 |
@@ -234,7 +234,7 @@ ZIP 元数据用于区分构建，不是签名、证书或抗篡改证明。`req
 | --- | --- |
 | auto_original_image | `AlbumPreviewUI` / `ImagePreviewUI` 创建时处理聊天发送的原图选项。8080 专项 135 断言及旧媒体、半屏和组合 J 退出 0。 |
 | fake_voice_duration | `bm.y0.c():long`，以 `stop():boolean` 为锚；语音专项 294 断言，JVM 替身，不是实机录音计时结果。 |
-| disable_hot_update | 四路径；8078 的 1023 断言、8080 的 409 断言含 20 轮、逐路径缺失、回滚、迟到和清理失败重试，J 退出 0。 |
+| disable_hot_update | [双版本修复](evidence/disable-hot-update/repair-20261224/REVIEW.md)：两份原包各 4 个方法和 2 个字段；JVM 覆盖类型分流、逐路径缺失、20 轮启停、失败回滚、DPI 共存、迟到及重绑。真实补丁下发与 ART 待验收。 |
 | quick_terminate | 当时新版 `kd/zg` 仅允许强停；23 断言检查菜单、显示、点击、绘制和所有者负例，旧版相关组合 J 退出 0。当时快捷设置桥未接入。 |
 | fake_scan_camera | 当时来源/场景尚未核清，检查覆盖 8080 安装前拒绝及 8078 恢复，旧 2996 断言；不证明后续 8080 扫码效果。 |
 | 后续拆分的候选 | 当时首页适配器、聊天行/完整/增量绑定、昵称宽度与朋友圈卡片仍是候选；游戏 `Vj` 不能覆盖 `SendEmojiTask`，移除拦截仅静态映射。当前处理分别见第 3–4 节。 |

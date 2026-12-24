@@ -58,16 +58,20 @@ with tempfile.TemporaryDirectory(prefix='nice-cold-dex-index-') as temp:
     voice_method = work / 'bm/y0.java'
     voice_method.parent.mkdir()
     voice_method.write_text('package bm; public final class y0 { public long c() { return 1; } public boolean stop() { return true; } }\n')
-    upgrade_method = work / 'xf3/d0.java'
-    upgrade_method.parent.mkdir()
-    upgrade_method.write_text('package xf3; public final class d0 { public void f(java.io.File file) {} }\n')
+    processors = []
+    for package, apply in [('ge3', 'e'), ('xf3', 'f')]:
+        processor = work / package / 'd0.java'
+        processor.parent.mkdir()
+        processor.write_text(f'package {package}; public final class d0 {{ public final void j() {{}} '
+                             f'public final void {apply}(java.io.File file) {{}} }}' + chr(10))
+        processors.append(processor)
     fixture = root / 'scripts/fixtures/coldstartdex/ColdStartDexIndexChecks.java'
     production = list((root / 'core/src/main/java').rglob('*.java'))
     production += [root / 'runtime/src/main/java/com/nice/mm/runtime/host' / name for name in
                    ('ColdStartDexIndex.java', 'versions/HostBuildProfiles.java',
                     'versions/v8078/HostBuildEvidence.java', 'versions/v8080/HostBuildEvidence.java')]
     subprocess.run(['javac', '--release', '17', '-cp', classpath, '-d', work,
-                    *map(str, production), fixture, host_method, voice_method, upgrade_method], check=True)
+                    *map(str, production), fixture, host_method, voice_method, *processors], check=True)
     command = ['java', '-cp', f'{work}:{classpath}', 'com.nice.mm.runtime.host.ColdStartDexIndexChecks',
                args.host_apk.resolve(), *replicas78]
     if args.host_8080_apk:
