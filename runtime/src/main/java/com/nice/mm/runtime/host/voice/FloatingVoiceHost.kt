@@ -88,8 +88,8 @@ internal class FloatingVoiceHost(
         try {
             val existing = child.get()
             val view = existing ?: FloatingVoiceView(activity, placement,
-                { command(P.FLOAT_TOGGLE) }, { command(P.FLOAT_SEEK, it) })
-            view.display(style == T.CAPSULE, position, duration, speed, sample)
+                { command(P.FLOAT_TOGGLE) }, { command(P.FLOAT_SEEK, it) }, ::close)
+            view.display(style, position, duration, speed, sample)
             if (existing == null) {
                 val decor = activity.window.decorView as? ViewGroup ?: run { close(); return }
                 child = WeakReference(view)
@@ -124,6 +124,7 @@ internal class FloatingVoiceHost(
     private fun detach(): Boolean {
         val view = child.get()
         if (view != null) try {
+            view.retire()
             (view.parent as? ViewGroup)?.removeView(view)
         } catch (failure: RuntimeException) {
             report(failure)

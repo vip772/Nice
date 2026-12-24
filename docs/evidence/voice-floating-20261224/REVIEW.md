@@ -1,5 +1,31 @@
 # 语音预览内的接管与悬浮播放
 
+## 追加：奔跑小狗与三个关闭按钮（dev@2be66f10，1.0.139／148）
+
+起点与远端一致，工作区干净。下方初版记录中的两种样式、配置及验证数据只适用于初版。
+
+- 保留预览 → 接管 → 悬浮三个开关。沿用预览面板内的单选卡片。`VoicePlaybackOptions` 通过 `ConfigStore.updateAll` 保存，`HostRuntime` 刷新后由 `VoicePreviewRuntime.configure` 读取同一份选择，原播放器、位置和倍速不因换样式而重建。微信 3180、3220 的主进程、加载器、菜单和轻点目标均不变，见下文目标表。
+- 原版 `.floating_style` 拒绝第三个枚举值。新增 format 3 布尔键 `voice_playback_takeover.floating_dog`（默认 false，INCLUDE）。开启时保留图标／胶囊作为降级样式，选回普通样式时一次更新两个键。使用前一提交真实配置及备份实现，通过 8 组新旧往返，每组 4 个附件，另以 Codec 验证两种回退选项。见[配置回执](dog-config.json)。未改变数据库、协议及更早版本的兼容范围。
+- 悬浮图标与胶囊保留 52×52、198×52 dp；胶囊进度区在右侧叉号前结束。小狗为 132×76 dp，前后腿交替、身体起伏、头耳和尾巴随动。绘制和触摸使用同一坐标系，按钮和尾部叉号不随身体移动。叉号扩大触摸范围，按下和抬起都命中才关闭；超过拖动阈值转拖动，取消、多指、跨样式、已退役控件不触发关闭。进度拖动不触发叉号。无障碍关闭使用同一会话。
+- 关闭复用 `FloatingVoiceHost.close → FLOAT_CLOSE → FloatingVoiceSession.close → ForwardVoicePlayer.close`，不走等待回执的播放命令队列，不改开关。移除前先停帧并使旧控件失效，原窗口移除失败时仍由原有控制器保留清理责任。
+- 预算不变：预览和接管各 2 修改、7 通用、5 自有、1 任务槽、1 缓存项／48 MiB 权重、1 能力租约。无新增 Hook、播放器、工作线程或位图缓存。小狗路径和画笔随实例复用；静态预览不排帧。播放中的可见小狗每次绘制最多保留一个延后 30 ms 的 View 帧回调，暂停、切换样式、卸载和退役撤销。原胶囊描边按既有机制刷新。不是实测帧率或内存结论。
+
+本轮工作树验证（`W` 为空白验证目录，JDK 17，以下命令退出 0）：
+
+```sh
+NICE_SDK_OUTPUT="$W/sdk" python3 -B scripts/check_payment_page_sdk.py
+python3 -B scripts/check_voice_8080.py --sdk "$W/sdk"
+NICE_VOICE_DOG_COMPAT_REPORT="$W/config.json" python3 -B scripts/check_payment_restore_runtime.py
+python3 -B scripts/check_voice_extension.py --sdk "$W/sdk/runtime" --work "$W/forward"
+python3 -B scripts/check_host_admission.py
+python3 -B scripts/check_project.py
+git diff --check
+```
+
+SDK/API102/Compose 编译 1,160 个生产输入；双档案专项定向编译 237 个输入，每版 26 轮交接，包括三种样式分别在播放及暂停时关闭、静态／动态姿态、换样式、帧合并与取消、拖动、进度、窗口切换、过期回调、完成及故障。复核配置、宿主准入和语音扩展、转发、保存等关联行为。Android、宿主、媒体和 IPC 使用替身。未运行 Gradle、APK、Android/R8、ART 或微信实机；仍需核对实际尺寸、深浅色、声音停止、触摸可用性、后台恢复及同条件长期性能。
+
+## 初版记录（历史）
+
 本次基于 `dev@f47a26d0d3ec154731f944b52a3fbbc8f6d03355`，版本保持 1.0.139（148）。[使用说明](../../VOICE_EXTENSION.md)涵盖面板、两个预览卡片与手势。Android/R8 和设备验收仍待进行。
 
 ## 开关、备份与安装

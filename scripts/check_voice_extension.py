@@ -284,6 +284,8 @@ def check_stable_playback_surface():
     menu = (ROOT/'app/src/main/java/com/nice/mm/VoicePlaybackOptions.kt').read_text()
     assert 'if (options.floating)' in menu and 'selectableGroup()' in menu and 'role = Role.RadioButton' in menu
     assert '悬浮图标' in menu and '悬浮胶囊' in menu and 'Takeover.STYLE.id()' in menu
+    assert '奔跑小狗' in menu and 'FloatingVoiceDog()' in menu and 'Takeover.styleIn(values)' in menu
+    assert 'store.updateAll(Takeover.styleUpdate(' in menu and menu.count('SampleClose(') == 3
     assert 'private var failed by mutableStateOf(false)' in screen and '(!playbackWindow || ready || failed)' in screen
     transport = panel.split('private fun PlaybackTransport(', 1)[1].split('private val voiceBeatProfile', 1)[0]
     assert 'heightIn(min = 52.dp)' in transport and 'shape = MaterialTheme.shapes.small' in transport

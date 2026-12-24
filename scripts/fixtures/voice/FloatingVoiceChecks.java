@@ -12,6 +12,7 @@ import com.nice.mm.FloatingVoiceSession;
 import com.nice.mm.ForwardVoicePlayer;
 import com.nice.mm.core.feature.VoicePlaybackTakeoverSettings;
 import com.nice.mm.runtime.config.ForwardPickerProtocol;
+import com.nice.mm.runtime.host.voice.FloatingVoiceDog;
 import com.nice.mm.runtime.host.voice.VoicePreviewRuntime;
 import com.tencent.mm.ui.chatting.viewitems.ps;
 import java.nio.file.Files;
@@ -23,7 +24,6 @@ import static com.nice.mm.runtime.VoicePlaybackChecks.*;
 /** Production Java/Kotlin and transport protocol, with Android and WeChat API bodies supplied by the fixtures. */
 public final class FloatingVoiceChecks {
     private static final String FLOAT = VoicePlaybackTakeoverSettings.FLOATING.id();
-    private static final String STYLE = VoicePlaybackTakeoverSettings.STYLE.id();
 
     static ViewGroup window(Activity activity) {
         var root = new ViewGroup(activity);
@@ -54,8 +54,13 @@ public final class FloatingVoiceChecks {
             s.values.put(PREVIEW + ".enabled", true);
             s.values.put(TAP + ".enabled", true);
             configure(s);
-            for (int round = 0; round < 20; round++) {
-                boolean capsule = round % 2 == 1;
+            for (int round = 0; round < 26; round++) {
+                // Original lifecycle matrix, then close each style while playing and paused.
+                boolean dog = round >= 20 ? (round - 20) % 3 == 2 : round >= 16;
+                boolean capsule = !dog && (round >= 20 ? (round - 20) % 3 == 1 : round % 2 == 1);
+                String style = dog ? "dog" : capsule ? "capsule" : "icon";
+                int buttonX = dog ? 73 : 22, buttonY = dog ? 42 : 20;
+                int closeX = dog ? 118 : capsule ? 179 : 42, closeY = dog ? 14 : capsule ? 26 : 10;
                 var source = new Activity();
                 var root = window(source);
                 ForwardPickerChecks.Client client;
@@ -69,7 +74,7 @@ public final class FloatingVoiceChecks {
                 awaitVoice(s, client, 0);
                 check(client.pages.get(0).getBoolean(ForwardPickerProtocol.FLOAT_CONTROL), "Preview supports handoff");
                 s.values.put(FLOAT, true);
-                s.values.put(STYLE, capsule ? "capsule" : "icon");
+                s.values.putAll(VoicePlaybackTakeoverSettings.styleUpdate(style));
                 if (round != 0) configure(s);
                 check(client.dismissed == 0, "Editing style does not tear down either open panel");
                 var previous = MediaPlayer.last;
@@ -90,15 +95,29 @@ public final class FloatingVoiceChecks {
                 check(root.getChildCount() == 1 && !media.released && media.pauses == 0 && media.speedStarts == 1,
                         "The same player and speed survive panel dismissal");
                 var view = root.getChildAt(0);
-                check(view.getWidth() == (capsule ? 198 : 52), "Chosen style has its own width");
+                check(view.getWidth() == (dog ? 132 : capsule ? 198 : 52), "Chosen style has its own width");
                 var playing = new Canvas();
                 view.draw(playing);
-                check(playing.arrows == 0 && playing.lines >= 2 && view.frames == (capsule ? 1 : 0), "Only the playing capsule animates");
+                check(playing.arrows == 0 && playing.lines >= 4 && view.frames == (capsule || dog ? 1 : 0),
+                        "Only the playing capsule and dog animate");
+                check(playing.depth == 0 && playing.crossLines == 2 && playing.badgeX == closeX && playing.badgeY == closeY,
+                        "Drawn close badge matches the target");
+                if (dog) {
+                    check(playing.curves > 0 && view.floatingFrame != null, "Dog artwork and one outstanding frame");
+                    view.draw(new Canvas());
+                    check(view.frames == 1, "Duplicate invalidation coalesced");
+                    var frame = view.floatingFrame; view.floatingFrame = null; frame.run();
+                    view.draw(new Canvas());
+                    check(view.frames == 2, "Animation continues while playing");
+                }
+                gesture(view, closeX, closeY, closeX, closeY, true);
+                check(!media.released && player.getPlaying(), "Cancelled close is inert");
                 if (capsule) check(playing.gradients == 1 && playing.clock.equals("0:01 / 0:02"), "Gradient, elapsed and total");
-                gesture(view, 12, 12, -500, 1100, false);
-                check(view.getX() == 0 && view.getY() == 716 && player.getPlaying(), "Clamp both shapes, suppress accidental toggle");
+                gesture(view, closeX, closeY, -500, 1100, false);
+                int bottom = dog ? 692 : 716;
+                check(view.getX() == 0 && view.getY() == bottom && player.getPlaying(), "Drag from badge clamps without closing or toggling");
                 gesture(view, 15, 40, 104, -12, false);
-                check(view.getX() == 89 && view.getY() == 664 && player.getPlaying(), "No snapping on release");
+                check(view.getX() == 89 && view.getY() == bottom - 52 && player.getPlaying(), "No snapping on release");
                 int reads = root.frameReads;
                 onUi(() -> {
                     for (var listener : view.getViewTreeObserver().global) listener.onGlobalLayout();
@@ -109,20 +128,21 @@ public final class FloatingVoiceChecks {
                 Handler.drain();
                 check(player.getPlaying() && root.frameReads == reads && view.getX() == 89,
                         "A second pointer cancels the tap and an unchanged chat layout does not reread the frame");
-                gesture(view, 22, 20, 23, 20, false);
+                gesture(view, buttonX, buttonY, buttonX + 1, buttonY, false);
                 var paused = new Canvas();
                 int frames = view.frames;
                 view.draw(paused);
-                check(!player.getPlaying() && paused.arrows == 1 && view.frames == frames && paused.gradients == (capsule ? 1 : 0),
+                check(!player.getPlaying() && paused.arrows == 1 && view.floatingFrame == null && view.frames == frames && paused.gradients == (capsule ? 1 : 0),
                         "Pause shows Play and stops scheduling frames");
                 if (capsule) {
-                    gesture(view, 80, 19, 117, 19, true);
+                    gesture(view, 80, 19, 107, 19, true);
                     check(media.position == 1100, "Cancelled scrub is not committed");
-                    gesture(view, 80, 19, 117, 19, false);
+                    gesture(view, 80, 19, 107, 19, false);
                     check(media.position == 1160 && !player.getPlaying() && view.getX() == 89, "Seek is independent of drag and playback");
                 }
-                gesture(view, 22, 20, 22, 20, false);
+                gesture(view, buttonX, buttonY, buttonX, buttonY, false);
                 check(player.getPlaying(), "Resume from control");
+                if (dog) view.draw(new Canvas());
                 var other = new Activity();
                 var destination = window(other);
                 onUi(() -> s.app.lifecycle.forEach(callback -> {
@@ -133,18 +153,35 @@ public final class FloatingVoiceChecks {
                 }));
                 check(root.getChildCount() == 0 && destination.getChildCount() == 1 && player.getPlaying(), "One foreground WeChat decor");
                 var migrated = destination.getChildAt(0);
+                gesture(view, closeX, closeY, closeX, closeY, false);
+                check(view.floatingFrame == null && !media.released && player.getPlaying(), "Old window cannot close the new control");
                 // Relative placement divides and rescales by the available span. Allow one float ULP.
                 check(Math.abs(migrated.getX() - 89f) <= Math.ulp(89f) &&
-                        Math.abs(migrated.getY() - 664f) <= Math.ulp(664f),
+                        Math.abs(migrated.getY() - (bottom - 52)) <= Math.ulp((float) bottom - 52),
                         "Position survives an Activity change: " + migrated.getX() + "," + migrated.getY());
                 if (round == 0) {
-                    s.values.put(STYLE, "capsule");
+                    s.values.putAll(VoicePlaybackTakeoverSettings.styleUpdate("dog"));
                     configure(s);
                     onUi(migrated::fixtureLayout);
-                    check(destination.getChildCount() == 1 && migrated.getWidth() == 198 && player.getPlaying(),
+                    migrated.draw(new Canvas());
+                    check(migrated.getWidth() == 132 && migrated.floatingFrame != null, "Live switch to dog");
+                    s.values.putAll(VoicePlaybackTakeoverSettings.styleUpdate("capsule"));
+                    configure(s);
+                    onUi(migrated::fixtureLayout);
+                    check(destination.getChildCount() == 1 && migrated.getWidth() == 198 && migrated.floatingFrame == null && player.getPlaying(),
                             "Restyle reuses the same view and player");
                 }
-                if (round % 4 == 0) onUi(media::completePlayback);
+                if (round >= 20) {
+                    if (round >= 23) gesture(migrated, buttonX, buttonY, buttonX, buttonY, false);
+                    check(player.getPlaying() == (round < 23), "Expected state before close");
+                    migrated.draw(new Canvas());
+                    gesture(migrated, closeX, closeY, closeX, closeY, false);
+                    check(media.released && migrated.floatingFrame == null && destination.getChildCount() == 0,
+                            "Close releases player and frame, removes control");
+                    check(VoicePlaybackTakeoverSettings.floatingIn(s.values) && style.equals(VoicePlaybackTakeoverSettings.styleIn(s.values)),
+                            "Close leaves all playback preferences unchanged");
+                    enabled(s, TAP); enabled(s, PREVIEW);
+                } else if (round % 4 == 0) onUi(media::completePlayback);
                 else if (round % 4 == 1) onUi(media::failPlayback);
                 else if (round % 4 == 2) {
                     s.values.put(FLOAT, false);
@@ -189,7 +226,7 @@ public final class FloatingVoiceChecks {
             s.values.put(TAP + ".enabled", true);
             s.values.put(FLOAT, true);
             configure(s);
-            for (int i = 0; i < 3; i++) {
+            for (int i = 0; i < 4; i++) {
                 var source = new Activity();
                 var root = window(source);
                 var client = preview(s, 12000 + i, source);
@@ -202,13 +239,20 @@ public final class FloatingVoiceChecks {
                 onUi(() -> check(FloatingVoiceSession.Companion.transfer(player, client.remote, revision), "Transfer offered"));
                 if (i == 1) onUi(media::completePlayback);
                 client.action(ForwardPickerProtocol.DISMISS, 0);
-                if (i == 2) {
+                if (i >= 2) {
                     check(!player.getPlaying() && root.getChildCount() == 1, "Paused handoff stays paused");
                     var button = root.getChildAt(0);
                     gesture(button, 18, 18, 18, 18, false);
                     check(player.getPlaying(), "Previously idle preview can be started from the floating control");
-                    s.values.put(PREVIEW + ".enabled", false);
-                    configure(s);
+                    if (i == 2) {
+                        onUi(() -> check(button.performAccessibilityAction(
+                                android.view.accessibility.AccessibilityNodeInfo.ACTION_DISMISS, null),
+                                "Accessible dismiss accepted"));
+                        Handler.drain();
+                    } else {
+                        s.values.put(PREVIEW + ".enabled", false);
+                        configure(s);
+                    }
                 } else {
                     check(root.getChildCount() == 0, "A stale revision or missing attach reply cannot publish a view");
                     Handler.expire();
@@ -221,8 +265,15 @@ public final class FloatingVoiceChecks {
     public static void main(String[] args) throws Throwable {
         Path clip = Files.writeString(Path.of(System.getProperty("nice.install.files"), "floating.amr"), "#!AMR\nfixture");
         wb0.b.voicePath = clip.toString();
+        var dog = new FloatingVoiceDog();
+        var a = new Canvas(); var b = new Canvas();
+        dog.draw(a, true, 115, 0, -1); dog.draw(b, true, 345, 0, -1);
+        check(!a.rotations.equals(b.rotations) && a.badgeX == b.badgeX && a.badgeY == b.badgeY, "Running gait, fixed tail target");
+        var c = new Canvas(); var d = new Canvas();
+        dog.draw(c, false, 115, 0, -1); dog.draw(d, false, 345, 0, -1);
+        check(c.rotations.equals(d.rotations) && c.arrows == 1, "Idle dog is static with play arrow");
         try { exercise(clip); incompleteHandoffs(clip); }
         finally { wb0.b.voicePath = ""; Files.deleteIfExists(clip); }
-        System.out.println("PASS 20 preview/tap handoffs, two styles, drag/seek/cancel, paused draw, foreground migration, completion/error/off, stale revision, missing attach and paused handoff");
+        System.out.println("PASS 26 preview/tap handoffs, three styles, six close gestures, static and running dog, drag/seek/cancel, paused draw, foreground migration, completion/error/off, stale revision, missing attach and paused handoff");
     }
 }

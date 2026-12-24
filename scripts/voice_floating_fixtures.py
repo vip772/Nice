@@ -25,6 +25,18 @@ def extend(fixtures):
     key = 'android/view/View.java'
     fixtures[key] = fixtures[key].replace('class MeasureSpec {', 'class MeasureSpec {public static int getSize(int s){return s&0x3fffffff;}').replace(
         'public void postInvalidateOnAnimation(){}', 'public int frames; public void postInvalidateOnAnimation(){frames++;}')
+    fixtures['android/view/accessibility/AccessibilityNodeInfo.java'] = """package android.view.accessibility;
+        public class AccessibilityNodeInfo { public static final int ACTION_DISMISS=1048576;
+            public static class AccessibilityAction { public static final AccessibilityAction ACTION_DISMISS=new AccessibilityAction(); }
+            public void addAction(AccessibilityAction action){} }"""
+    fixtures[key] = fixtures[key].replace('boolean removeCallbacks(Runnable callback){',
+        'boolean removeCallbacks(Runnable callback){if(callback==floatingFrame)floatingFrame=null;')
+    add('view/View', """public Runnable floatingFrame;
+        public void postOnAnimationDelayed(Runnable task,long delay){
+            if(floatingFrame!=null || delay<=0)throw new AssertionError("Unbounded frame request");
+            floatingFrame=task;frames++;}
+        public void onInitializeAccessibilityNodeInfo(android.view.accessibility.AccessibilityNodeInfo info){}
+        public boolean performAccessibilityAction(int action,android.os.Bundle arguments){return false;}""")
     add('view/View', '''public int getWindowVisibility(){return 0;}
         public float getX(){return translationX;} public float getY(){return translationY;}
         public void setX(float value){translationX=value;} public void setY(float value){translationY=value;}
@@ -55,13 +67,18 @@ def extend(fixtures):
             right=Math.min(r,right);bottom=Math.min(b,bottom);return bottom>top && right>left;}''')
     for name, body in {
         'RectF': 'public void set(float l,float t,float r,float b){}',
-        'Path': 'public void rewind(){} public void moveTo(float x,float y){} public void lineTo(float x,float y){} public void close(){}',
+        'Path': 'public boolean curved; public void cubicTo(float a,float b,float c,float d,float e,float f){curved=true;}public void rewind(){} public void moveTo(float x,float y){} public void lineTo(float x,float y){} public void close(){}',
         'Matrix': 'public void setRotate(float r,float x,float y){}',
         'SweepGradient extends Shader': 'public SweepGradient(float x,float y,int[] c,float[] p){}',
-        'Canvas': '''public int arrows,lines,gradients; public String clock;
+        'Canvas': '''public int arrows,lines,gradients,curves,crossLines,depth; public String clock;
+            public float badgeX,badgeY;public final java.util.List<Float> rotations=new java.util.ArrayList<>();
+            public int save(){return ++depth;}public void restore(){if(--depth<0)throw new AssertionError();}
+            public void scale(float x,float y){}public void translate(float x,float y){}
+            public void rotate(float angle){rotations.add(angle);}public void rotate(float a,float x,float y){rotate(a);}
             public void drawRoundRect(RectF r,float x,float y,Paint p){if(p.getShader()!=null)gradients++;}
-            public void drawLine(float x,float y,float u,float v,Paint p){lines++;}
-            public void drawCircle(float x,float y,float r,Paint p){} public void drawPath(Path path,Paint p){arrows++;}
+            public void drawLine(float x,float y,float u,float v,Paint p){lines++;
+                if(Math.abs(u-x)==6 && v-y==6){crossLines++;badgeX=(x+u)/2;badgeY=(y+v)/2;}}
+            public void drawCircle(float x,float y,float r,Paint p){} public void drawPath(Path path,Paint p){if(path.curved)curves++;else arrows++;}
             public void drawText(String s,float x,float y,Paint p){clock=s;}''',
     }.items():
         fixtures['android/graphics/' + name.split()[0] + '.java'] = 'package android.graphics;public class ' + name + '{' + body + '}'

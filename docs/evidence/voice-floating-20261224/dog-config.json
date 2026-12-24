@@ -1,0 +1,58 @@
+{
+  "previous": "2be66f10bccee15ed3f3c8914199e2992fa5e6ae",
+  "current": "worktree",
+  "feature": "voice_playback_takeover.floating_dog",
+  "parent_feature": null,
+  "integer_feature": null,
+  "integer_value": null,
+  "formats": [
+    3,
+    3
+  ],
+  "minimum_published_compatible_baseline": null,
+  "string_feature": null,
+  "cases": [
+    {
+      "enabled": false,
+      "path": "previous storage -> current defaults",
+      "result": "PASS"
+    },
+    {
+      "enabled": false,
+      "path": "previous backup -> current defaults",
+      "result": "PASS"
+    },
+    {
+      "enabled": false,
+      "path": "retained storage -> previous edit -> current",
+      "result": "PASS"
+    },
+    {
+      "enabled": false,
+      "path": "backup -> previous import/edit/export -> current import",
+      "result": "PASS"
+    },
+    {
+      "enabled": true,
+      "path": "previous storage -> current defaults",
+      "result": "PASS"
+    },
+    {
+      "enabled": true,
+      "path": "previous backup -> current defaults",
+      "result": "PASS"
+    },
+    {
+      "enabled": true,
+      "path": "retained storage -> previous edit -> current",
+      "result": "PASS"
+    },
+    {
+      "enabled": true,
+      "path": "backup -> previous import/edit/export -> current import",
+      "result": "PASS"
+    }
+  ],
+  "attachments_per_case": 4,
+  "boundary": "Real historical/current core, store/archive/media; Android/SQLite/AtomicFile/PNG/IPC doubles. Not coverage-install or device acceptance."
+}

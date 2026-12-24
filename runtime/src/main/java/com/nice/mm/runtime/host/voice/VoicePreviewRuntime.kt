@@ -635,7 +635,7 @@ class VoicePreviewRuntime private constructor(
         @JvmStatic fun configure(values: Map<String, Any>) {
             val owner = previewOwner.get()?.takeIf { it.active() } ?: return
             val style = if (T.floatingIn(values) && tapOwner.get()?.active() == true)
-                values[T.STYLE.id()] as? String else null
+                T.styleIn(values) else null
             owner.setFloatingStyle(style)
         }
 
