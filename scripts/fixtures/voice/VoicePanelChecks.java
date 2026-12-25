@@ -362,23 +362,25 @@ public final class VoicePanelChecks {
                 check(Arrays.equals(original, Files.readAllBytes(root.resolve(v61.d1.lastName))) &&
                         Arrays.equals(original, Files.readAllBytes(local)), "Message metadata leaves audio intact");
             }
-            var clean = VoicePlaybackChecks.receivedPackets();
-            var received = VoicePlaybackChecks.padded(clean, 0x8000, 20102);
-            Files.write(local, received);
-            var padded = openLocal(s, footer);
-            int sentBefore = com.tencent.mm.modelbase.r1.sent.size();
-            int row = padded.rows().indexOf("duration.silk");
-            padded.act(PREVIEW_AUDIO, row, null); settle(s);
-            var player = MediaPlayer.last;
-            onUi(player::completePreparation);
-            check(padded.state == PLAYING && player.starts == 1 && player.descriptor.valid(),
-                    "Received SILK supplies a playable panel descriptor");
-            onUi(player::completePlayback); settle(s);
-            check(player.released && !player.descriptor.valid(), "Release after padded track");
-            padded.act(SEND, row, null); settle(s);
-            check(padded.closed == 1 && com.tencent.mm.modelbase.r1.sent.size() == sentBefore + 1 &&
-                    Arrays.equals(clean, Files.readAllBytes(root.resolve(v61.d1.lastName))) &&
-                    Arrays.equals(received, Files.readAllBytes(local)), "Panel sends verified packets, library original unchanged");
+            for (boolean repeated : new boolean[]{false, true}) {
+                var clean = repeated ? VoicePlaybackChecks.receivedPackets(687, 38077) : VoicePlaybackChecks.receivedPackets();
+                var received = repeated ? VoicePlaybackChecks.repeatedEnd(clean) : VoicePlaybackChecks.padded(clean, 0x8000, 20102);
+                Files.write(local, received);
+                var padded = openLocal(s, footer);
+                int sentBefore = com.tencent.mm.modelbase.r1.sent.size();
+                int row = padded.rows().indexOf("duration.silk");
+                padded.act(PREVIEW_AUDIO, row, null); settle(s);
+                var player = MediaPlayer.last;
+                onUi(player::completePreparation);
+                check(padded.state == PLAYING && player.starts == 1 && player.descriptor.valid(),
+                        "Received SILK supplies a playable panel descriptor");
+                onUi(player::completePlayback); settle(s);
+                check(player.released && !player.descriptor.valid(), "Release after padded track");
+                padded.act(SEND, row, null); settle(s);
+                check(padded.closed == 1 && com.tencent.mm.modelbase.r1.sent.size() == sentBefore + 1 &&
+                        Arrays.equals(clean, Files.readAllBytes(root.resolve(v61.d1.lastName))) &&
+                        Arrays.equals(received, Files.readAllBytes(local)), "Panel sends verified packets, library original unchanged");
+            }
             durationSettings(s, false, 37); switchTo(s, PANEL, false);
             check(nativeHooks.isEmpty() && s.errors.isEmpty(), "No duration/panel residue " + s.errors);
         } finally {

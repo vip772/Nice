@@ -349,16 +349,26 @@ class VoicePreviewRuntime private constructor(
         }
     }
 
-    private fun readArt(): FloatingVoiceBallet {
+    private fun readArt(): FloatingVoiceBallet? {
         val path = "assets/${FloatingVoiceBallet.ASSET}"
         // A host Context's assets belong to WeChat. Some module loaders expose only DEX.
         FloatingVoiceBallet::class.java.getResourceAsStream("/$path")?.use {
             return FloatingVoiceBallet.read(it, false)
         }
-        return ZipFile(feature.moduleApkPath()).use { apk ->
-            val entry = checkNotNull(apk.getEntry(path))
-            apk.getInputStream(entry).use { FloatingVoiceBallet.read(it, false) }
+        // A running host can outlive the APK path supplied at injection. Only recover source
+        // lookup here: a malformed NVB must still fail the original decoder checks.
+        val archive = try { ZipFile(feature.moduleApkPath()) }
+        catch (_: IOException) { null }
+        catch (_: SecurityException) { null }
+        catch (_: IllegalStateException) { null }
+        catch (_: UnsupportedOperationException) { null }
+        archive?.use { apk ->
+            val entry = apk.getEntry(path) ?: return@use
+            return apk.getInputStream(entry).use { FloatingVoiceBallet.read(it, false) }
         }
+        if (!active() || floatingStyle != T.BALLET) return null
+        val module = application.createPackageContext("com.nice.mm", 0)
+        return module.assets.open(FloatingVoiceBallet.ASSET).use { FloatingVoiceBallet.read(it, false) }
     }
 
     private fun setFloatingStyle(style: String?) {

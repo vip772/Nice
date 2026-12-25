@@ -1,6 +1,8 @@
 package com.nice.mm.runtime;
 
 import android.app.Activity;
+import android.content.pm.ApplicationInfo;
+import android.content.res.AssetManager;
 import android.graphics.Canvas;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -303,7 +305,7 @@ public final class FloatingVoiceChecks {
         }
     }
 
-    static void incompleteHandoffs(Path file) throws Throwable {
+    static void incompleteHandoffs(Path file, Class<? extends java.io.IOException> artError) throws Throwable {
         try (var s = new Session(false)) {
             setup(s);
             s.values.put(PREVIEW + ".enabled", true);
@@ -330,7 +332,13 @@ public final class FloatingVoiceChecks {
                 if (i >= 2) {
                     check(!player.getPlaying() && root.getChildCount() == 1, "Paused handoff stays paused");
                     var button = root.getChildAt(0);
-                    if (i == 3) {
+                    if (i == 3 && artError != null) {
+                        s.pump(); onUi(button::fixtureLayout);
+                        check(button.getWidth() == 52 && s.errors.size() == 1 && artError.isInstance(s.errors.get(0)),
+                                "Failed art leaves a usable icon and one expected error: " + s.errors);
+                        s.errors.clear();
+                    }
+                    if (i == 3 && artError == null) {
                         awaitArt(s, button);
                         button.draw(new Canvas());
                         gesture(button, 52, 50, 52, 50, false);
@@ -354,12 +362,53 @@ public final class FloatingVoiceChecks {
             }
         }
     }
+    private static void writeArchive(Path archive, String entry, byte[] content) throws java.io.IOException {
+        try (var zip = new java.util.zip.ZipOutputStream(Files.newOutputStream(archive, java.nio.file.StandardOpenOption.CREATE_NEW))) {
+            zip.putNextEntry(new java.util.zip.ZipEntry(entry));
+            zip.write(content);
+        }
+    }
     private static void readTruncated(byte[] bytes) throws java.io.IOException {
         FloatingVoiceBallet.read(new java.io.ByteArrayInputStream(bytes, 0, bytes.length - 1), false);
     }
     public static void main(String[] args) throws Throwable {
         Path clip = Files.writeString(Path.of(System.getProperty("nice.install.files"), "floating.amr"), "#!AMR\nfixture");
         wb0.b.voicePath = clip.toString();
+        if (args.length == 1) {
+            String entry = "assets/" + FloatingVoiceBallet.ASSET;
+            check(FloatingVoiceBallet.class.getResource("/" + entry) == null, "No loader asset");
+            Path archive = clip.resolveSibling("module.zip");
+            check(archive.equals(Path.of(System.getProperty("nice.install.source"))), "Isolated test path");
+            try {
+                byte[] art = Files.readAllBytes(Path.of(args[0]));
+                writeArchive(archive, entry, art);
+                incompleteHandoffs(clip, null);
+                check(AssetManager.opens == 0, "Readable module archive needs no package lookup");
+                AssetManager.asset = Path.of(args[0]);
+                // Keep the archive readable so this exercises the API failure, not a missing file.
+                ApplicationInfo.unsupportedModulePath = true;
+                try { incompleteHandoffs(clip, null); }
+                finally { ApplicationInfo.unsupportedModulePath = false; }
+                check(AssetManager.opens == 1, "Unsupported module path recovered through Nice assets");
+                Files.delete(archive);
+                incompleteHandoffs(clip, null);
+                check(AssetManager.opens == 2, "Stale module path recovered through Nice assets");
+                writeArchive(archive, "assets/unrelated", new byte[0]);
+                incompleteHandoffs(clip, null);
+                check(AssetManager.opens == 3, "Readable ZIP without an art entry uses Nice assets once");
+                Files.delete(archive);
+                // A valid package asset is still available. A broken NVB must not be hidden by it.
+                writeArchive(archive, entry, java.util.Arrays.copyOf(art, 3));
+                incompleteHandoffs(clip, java.io.EOFException.class);
+                check(AssetManager.opens == 3, "Truncated NVB is a decoder error, not a path failure");
+                Files.delete(archive);
+                AssetManager.asset = archive;
+                incompleteHandoffs(clip, java.nio.file.NoSuchFileException.class);
+                check(AssetManager.opens == 4, "No retry loop when both sources are missing");
+            } finally { wb0.b.voicePath = ""; Files.deleteIfExists(clip); }
+            System.out.println("PASS DEX-only loader: valid archive, stale/unsupported path and absent entry recovery, corrupt NVB rejection, missing resources and icon playback");
+            return;
+        }
         byte[] bytes;
         try (var in = FloatingVoiceBallet.class.getResourceAsStream("/assets/" + FloatingVoiceBallet.ASSET)) {
             bytes = java.util.Objects.requireNonNull(in).readAllBytes();
@@ -388,7 +437,7 @@ public final class FloatingVoiceChecks {
             readTruncated(bytes);
             throw new AssertionError("Truncated mesh accepted");
         } catch (java.io.EOFException expected) { /* no partial animation */ }
-        try { exercise(clip); incompleteHandoffs(clip); }
+        try { exercise(clip); incompleteHandoffs(clip, null); }
         finally { wb0.b.voicePath = ""; Files.deleteIfExists(clip); }
         System.out.println("PASS 26 preview/tap handoffs, figure-only resume and standalone icon rim, three styles, six close gestures, resting and moving ballet, drag/seek/cancel, paused draw, foreground migration, completion/error/off, stale revision, missing attach and paused handoff");
     }

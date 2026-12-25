@@ -286,9 +286,9 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
                 val length = low or (high shl 8)
                 if (length == 0 || length == WECHAT_END || length == STANDARD_END) {
                     // The native decoder stops on nonpositive signed lengths. Allow only
-                    // known ends, at a packet boundary, followed by zero space only.
+                    // known ends at a packet boundary; never scan packet contents for a marker.
                     val padding = size - header - packets * 2 - bytes - 2
-                    verifyPadding(input, payload, padding, current)
+                    verifyPadding(input, payload, padding, length == WECHAT_END, current)
                     trim = length != STANDARD_END || padding > 0
                     if (trim && directory == null) throw Unavailable("SILK 输入尚未规范化")
                     break
@@ -316,14 +316,24 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
             SilkInput(file, stats)
         }
 
-        private fun verifyPadding(input: InputStream, buffer: ByteArray, length: Long, current: (() -> Boolean)?) {
+        private fun verifyPadding(
+            input: InputStream, buffer: ByteArray, length: Long, wechatEnd: Boolean, current: (() -> Boolean)?,
+        ) {
+            var mayRepeat = wechatEnd
             var left = length
             while (left > 0) {
                 if (current != null) check(current())
                 val count = input.read(buffer, 0, minOf(left, buffer.size.toLong()).toInt())
                 if (count < 0) throw Unavailable("语音文件已变化，请重新打开")
-                for (i in 0 until count) if (buffer[i] != 0.toByte())
-                    throw Unavailable("SILK 结束标记后有无法识别的数据")
+                for (i in 0 until count) {
+                    if (buffer[i] == 0.toByte()) continue
+                    // Some received tails repeat 00 80 once among zeros. The preceding low byte
+                    // was already checked, even if a short read split the word across buffers.
+                    val offset = length - left + i
+                    if (!mayRepeat || offset % 2L != 1L || buffer[i] != (WECHAT_END ushr 8).toByte())
+                        throw Unavailable("SILK 结束标记后有无法识别的数据")
+                    mayRepeat = false
+                }
                 left -= count
             }
         }

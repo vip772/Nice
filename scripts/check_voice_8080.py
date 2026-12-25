@@ -186,6 +186,15 @@ def run_profile(out, deps, modern):
                         f'-Dnice.install.source={forward.source}', f'-Dnice.install.files={root}',
                         f'-Dnice.plugin.test.files={root}', f'-Dnice.profile.files={root}',
                         '-cp', cp, 'com.nice.mm.runtime.' + suite], check=True, timeout=120)
+    # A DEX-only loader: no app/src/main on the classpath. Keep the original loader tests above.
+    root = out / 'module-assets'
+    root.mkdir()
+    asset_cp = os.pathsep.join(map(str, [out, xml, json_jar, *deps]))
+    subprocess.run(['java', '-ea', '-Dnice.voice.modern=' + str(modern).lower(),
+                    f'-Dnice.install.source={root}/module.zip', f'-Dnice.install.files={root}',
+                    f'-Dnice.plugin.test.files={root}', f'-Dnice.profile.files={root}',
+                    '-cp', asset_cp, 'com.nice.mm.runtime.FloatingVoiceChecks',
+                    ROOT / 'app/src/main/assets/nice/voice/ballet.nvb'], check=True, timeout=120)
     print('PASS voice', out.name, 'published manifest; JVM doubles, no host or native codec execution', flush=True)
 
 

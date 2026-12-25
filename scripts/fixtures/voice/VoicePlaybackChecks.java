@@ -353,15 +353,20 @@ public final class VoicePlaybackChecks {
         return bytes;
     }
     // Synthetic lengths, not message bytes. Match the observed aggregate packet and payload sizes.
-    static byte[] receivedPackets() {
+    static byte[] receivedPackets() { return receivedPackets(189, 10331); }
+    static byte[] receivedPackets(int count, int payload) {
         var data = new java.io.ByteArrayOutputStream();
         data.writeBytes(framedSilk(2, 0));
-        for (int i = 0; i < 189; i++) {
-            int size = i < 125 ? 55 : 54;
+        for (int i = 0; i < count; i++) {
+            int size = payload / count + (i < payload % count ? 1 : 0);
             data.write(size); data.write(0); data.write(0x88);
             data.writeBytes(new byte[size - 1]);
         }
         return data.toByteArray();
+    }
+    static byte[] repeatedEnd(byte[] clean) {
+        // 61,438 zero bytes, a second little-endian end word and 11,254 more zeros.
+        return padded(padded(clean, 0x8000, 61438), 0x8000, 11254);
     }
     static void rejectSilk(VoicePlaybackAudio audio, Path clip, String reason, byte[]... cases) throws Exception {
         for (var bad : cases) {
@@ -412,33 +417,48 @@ public final class VoicePlaybackChecks {
             } finally { audio.cleanup(); }
             check(!Files.exists(dir) && java.util.Arrays.equals(input, Files.readAllBytes(clip)), "Input immutable");
         }
+        byte[] clean = receivedPackets(687, 38077), repeated = repeatedEnd(clean);
+        check(repeated.length == 112157 && clean.length == 39461, "Aggregate received layout");
+        expected.set(clean); packetReads.set(0); Files.write(clip, repeated);
+        var timing = new AtomicReference<VoicePlaybackAudio.Facts>();
+        try (var fd = audio.prepare(clip.toFile(), () -> true, null, TAP, null,
+                f -> { timing.set(f); return Unit.INSTANCE; }, f -> Unit.INSTANCE)) {
+            check(fd != null && packetReads.get() == 687 && timing.get().getDuration() == 13740 &&
+                    timing.get().getSilkBps() == 38077 * 8000 / 13740, "Repeated end is neither frames nor payload");
+        } finally { audio.cleanup(); }
+        check(!Files.exists(dir) && java.util.Arrays.equals(repeated, Files.readAllBytes(clip)), "Second end left intact");
         byte[] one = framedSilk(2,1);
         byte[] garbage = padded(one, 0x8000, 20102), second = padded(one, 0xffff, 1025);
         var zeroThenAudio = padded(one, 0, 6); zeroThenAudio[zeroThenAudio.length - 6] = 4;
         garbage[garbage.length - 1] = 1; second[second.length - 1] = 1;
-        rejectSilk(audio, clip, "结束标记后", garbage, second, zeroThenAudio);
+        var afterRepeat = repeated.clone(); afterRepeat[afterRepeat.length - 1] = 1;
+        var wrongWord = padded(padded(one, 0x8000, 1024), 0x8001, 12);
+        var misaligned = padded(padded(one, 0x8000, 1023), 0x8000, 12);
+        var mixedEnd = padded(padded(one, 0xffff, 1024), 0x8000, 12);
+        rejectSilk(audio, clip, "结束标记后", garbage, second, zeroThenAudio,
+                afterRepeat, wrongWord, misaligned, mixedEnd, padded(repeated, 0x8000, 2));
         rejectSilk(audio, clip, "分包长度不受支持", padded(one, 0x8001, 0), padded(one, 1025, 1025));
         rejectSilk(audio, clip, "没有可用音频包", padded(framedSilk(3, 0), 0x8000, 125));
         rejectSilk(audio, clip, "分包长度不完整", java.util.Arrays.copyOf(one, one.length + 1));
         rejectSilk(audio, clip, "分包内容不完整", padded(one, 12, 2));
         rejectSilk(audio, clip, "分包数量", padded(framedSilk(2, 65537), 0x8000, 42));
-        check(calls.get() == 9, "Refusals before conversion");
+        check(calls.get() == 10, "Refusals before conversion");
         Files.write(clip, padded(one, 0x8000, 20102));
         var polls = new AtomicInteger();
         try {
             audio.prepare(clip.toFile(), () -> polls.incrementAndGet() < 6, f -> Unit.INSTANCE);
             throw new AssertionError("Cancellation ignored during padding validation");
-        } catch (IllegalStateException expectedStop) { check(calls.get() == 9, "Canceled before conversion"); }
+        } catch (IllegalStateException expectedStop) { check(calls.get() == 10, "Canceled before conversion"); }
         finally { audio.cleanup(); }
         // The terminator itself is not packet 65,537. Keep the no-tail cap tests in longSilk too.
         var atLimit = framedSilk(2, 65536);
         expected.set(atLimit);
         Files.write(clip, padded(atLimit, 0x8000, 0));
         try (var fd = audio.prepare(clip.toFile(), () -> true, extra -> Unit.INSTANCE, f -> Unit.INSTANCE)) {
-            check(fd != null && calls.get() == 10, "Padded stream at the exact packet limit");
+            check(fd != null && calls.get() == 11, "Padded stream at the exact packet limit");
         } finally { audio.cleanup(); }
         check(audio.clean() && !Files.exists(dir), "No tail or decoder residue");
-        System.out.println("PASS received SILK: 3 headers x 3 padded terminators, 9 classified refusals, packet cap, cancellation and cleanup");
+        System.out.println("PASS received SILK: 3 headers x 3 padded terminators, 112157 B repeated end, 14 classified refusals, packet cap, cancellation and cleanup");
     }
     static void compatibleInput(Path input, Path original, byte[] bytes) throws Exception {
         check(!input.equals(original), "The codec never rewrites or substitutes the original path");

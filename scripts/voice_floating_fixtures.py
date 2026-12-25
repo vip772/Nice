@@ -6,6 +6,31 @@ def extend(fixtures):
         key = 'android/' + name + '.java'
         fixtures[key] = fixtures[key].rstrip()[:-1] + '\n' + members + '\n}'
 
+    # The API double constructs ApplicationInfo on getModuleApplicationInfo().
+    add('content/pm/ApplicationInfo', """public static boolean unsupportedModulePath;
+        public ApplicationInfo(){
+            if(unsupportedModulePath)throw new UnsupportedOperationException("Module path unavailable");
+        }""")
+    add('content/Context', """private boolean nice;
+        public Context createPackageContext(String name, int flags){
+            if(!name.equals("com.nice.mm") || flags!=0 || android.os.Looper.myLooper()==android.os.Looper.getMainLooper())
+                throw new AssertionError("Only Nice resources, no code, on worker");
+            var module=new Context(); module.nice=true; return module;
+        }
+        public android.content.res.AssetManager getAssets(){
+            if(!nice)throw new AssertionError("Do not load art from host assets");
+            return new android.content.res.AssetManager();
+        }""")
+    fixtures['android/content/res/AssetManager.java'] = """package android.content.res;
+        public class AssetManager {
+            public static java.nio.file.Path asset;
+            public static int opens;
+            public java.io.InputStream open(String name) throws java.io.IOException {
+                if(!name.equals("nice/voice/ballet.nvb"))throw new AssertionError(name);
+                opens++;
+                return java.nio.file.Files.newInputStream(asset);
+            }
+        }"""
     key = 'android/os/Handler.java'
     fixtures[key] = fixtures[key].replace('final class Handler', 'class Handler').replace(
         'if(callback!=null)callback.handleMessage(value);',
