@@ -1,0 +1,44 @@
+Base c5236ee8 | dev | JDK 17 | Android SDK 37 | API102 | no Gradle/APK
+python3 scripts/build_panel_silk.py $UPSTREAM $SYSROOT $BUILTINS $OUT : rc=0
+arm64-v8a 151800
+armeabi-v7a 144112
+arm64-v8a byte compare, nm/readelf: encodePanel + countFrames; libc/libm; LOAD 0x4000 PASS
+armeabi-v7a byte compare, nm/readelf: encodePanel + countFrames; libc/libm; LOAD 0x4000 PASS
+
+python3 -B scripts/check_voice_packet_timing.py $UPSTREAM : rc=0
+PASS JNI: 200 synthetic packets, 8/12/16/24 kHz input, 1-5 frames, length bounds
+
+NICE_SDK_OUTPUT=$SDK python3 -B scripts/check_payment_page_sdk.py : rc=0
+PASS all app/runtime SDK/Compose compilation; 1162 unchanged inputs; no duplicate classes; /tmp/nice-vfirst.4LsL/sdk2/report
+
+python3 -B scripts/check_project.py : rc=0
+PLAN features=69, exclusiveModifying=529, handles=1374, owned=521, tasks=153, cacheEntries=23098, cacheBytes=944907400/944940168, after=254, leases=71, sessionObjects=1679; declarations, not measured RAM
+PASS: business feature resource guardrails and prohibited-code fixtures
+
+python3 -B scripts/check_voice_extension.py --sdk $SDK/runtime --work $WORK : rc=0
+PASS first frame: blocked long SILK, warm, replacement, mutation, dismissal, fallback, orphan
+PASS chat SILK 03 exact/short disk, 10 MiB/one-byte excess, cancel, codec failure, delete retry, owner isolation
+PASS real takeover/playback byte preparation: 20 dual-owner cycles, rollback/capacity/Activity/account/late-result boundaries, native fallback, AMR and SILK/WAV, codec-failure recovery
+PASS scoped directory: 24 actions, lease retained while worker entered, no late picker, one recovery after worker or main cleanup exit and successful reopen
+PASS voice extension and all forward bridge consumers; JVM doubles, no ART/codec/UI/performance acceptance
+
+python3 -B scripts/check_voice_8080.py --sdk $SDK : rc=0
+PASS actual cache-admission refusal, unaccepted state rollback, blocked worker cancel/reopen charge, late result isolation and oversize original rejection
+PASS first frame: blocked long SILK, warm, replacement, mutation, dismissal, fallback, orphan
+PASS 26 preview/tap handoffs, figure-only resume and standalone icon rim, three styles, six close gestures, resting and moving ballet, drag/seek/cancel, paused draw, foreground migration, completion/error/off, stale revision, missing attach and paused handoff
+PASS voice 3180 published manifest; JVM doubles, no host or native codec execution
+PASS actual cache-admission refusal, unaccepted state rollback, blocked worker cancel/reopen charge, late result isolation and oversize original rejection
+PASS first frame: blocked long SILK, warm, replacement, mutation, dismissal, fallback, orphan
+PASS 26 preview/tap handoffs, figure-only resume and standalone icon rim, three styles, six close gestures, resting and moving ballet, drag/seek/cancel, paused draw, foreground migration, completion/error/off, stale revision, missing attach and paused handoff
+PASS voice 3220 published manifest; JVM doubles, no host or native codec execution
+
+Exploratory Linux/JDK 17 VoicePlaybackAudio.prepare -> onTiming ONLY, rc=0.
+Synthetic 02 SILK: repeat 200 real panel packets from a four-second 24 kHz random PCM block (Random(10)), add FF FF.
+Cold means no prior source timing, not a flushed OS cache. Memo supplies the prior Facts; callback stops before conversion.
+Real packet JNI, stub Looper; excludes host lookup/stamp validation, Activity, rendering and playback. One run, NOT Android latency.
+16242 packets scan timing 427.9 ms, src 324840 ms, payload 81775 bps
+16242 packets memo timing 0.4 ms, src 324840 ms, payload 81775 bps
+48000 packets scan timing 1108.5 ms, src 960000 ms, payload 81772 bps
+48000 packets memo timing 0.8 ms, src 960000 ms, payload 81772 bps
+
+Earlier harness failures: voice1 rc=1 (reused memo instead of exercising fallback); bothFinal rc=1 (expiry attempted before timer was verified). See REVIEW.md.

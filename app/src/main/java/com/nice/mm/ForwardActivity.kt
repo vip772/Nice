@@ -58,7 +58,7 @@ class ForwardActivity : ComponentActivity() {
     private var voicePreviewOnly by mutableStateOf(false)
     private var canFloat = false
     private var handedOff = false
-    private var voiceInfo by mutableStateOf(VoicePlaybackInfo())
+    private var voiceInfo by mutableStateOf<VoicePlaybackInfo?>(null)
     private var playbackActions by mutableStateOf(false)
     private var savedVoicePath by mutableStateOf("")
     private val playbackWindow by lazy(LazyThreadSafetyMode.NONE) { intent.getBooleanExtra(P.EXTRA_PLAYBACK_WINDOW, false) }
@@ -126,7 +126,7 @@ class ForwardActivity : ComponentActivity() {
         failed = true; ready = false; status = message
         pendingEdit = null; editSpec = null
         pendingSelection = null; switchingPage = false
-        voiceBusy = false; playbackActions = false; savedVoicePath = ""; voiceInfo = VoicePlaybackInfo(); voice.clear()
+        voiceBusy = false; playbackActions = false; savedVoicePath = ""; voiceInfo = null; voice.clear()
         clearWaveform()
         choices.clear(); selected = emptySet()
         main.removeCallbacks(timeout)
@@ -137,7 +137,7 @@ class ForwardActivity : ComponentActivity() {
         revision = next
         pendingEdit = null; editSpec = null
         pendingSelection = null; switchingPage = true
-        voiceBusy = false; playbackActions = false; savedVoicePath = ""; voiceInfo = VoicePlaybackInfo(); voice.clear()
+        voiceBusy = false; playbackActions = false; savedVoicePath = ""; voiceInfo = null; voice.clear()
         clearWaveform()
         choices.clear(); selected = emptySet(); expected = -1
         ready = false; failed = false; status = "正在载入…"
@@ -229,7 +229,10 @@ class ForwardActivity : ComponentActivity() {
         status = if (choices.size < total) "正在载入联系人 ${choices.size}/$total…" else ""
         if (choices.size < total) request(choices.size) else main.removeCallbacks(timeout)
         // Request only after PAGE arrived and this revision can receive VOICE_STATE.
-        if (offset == 0 && voicePreviewOnly) voiceAction(P.VOICE_PREVIEW)
+        if (offset == 0 && voicePreviewOnly) {
+            voiceAction(P.VOICE_PREVIEW)
+            if (voiceBusy && voiceInfo == null) main.postDelayed(timeout, 10_000)
+        }
     }
 
     private fun receiveVoice(data: Bundle?, audio: ParcelFileDescriptor?) {
@@ -239,6 +242,7 @@ class ForwardActivity : ComponentActivity() {
         voiceBusy = data.getBoolean("busy")
         status = data.getString("status").orEmpty().take(256)
         if (voicePreviewOnly && data.containsKey("voiceInfo")) voiceInfo = VoicePlaybackInfo.read(data.getBundle("voiceInfo"))
+        if (voicePreviewOnly && (!voiceBusy || voiceInfo != null)) main.removeCallbacks(timeout)
         if (playbackActions) savedVoicePath = data.getString("savedVoicePath").orEmpty().take(4096)
         if (audio != null) {
             val duration = data.getInt("duration", 0)
@@ -380,7 +384,10 @@ class ForwardActivity : ComponentActivity() {
                 .safeDrawingPadding().imePadding().padding(horizontal = 20.dp, vertical = 24.dp),
             contentAlignment = Alignment.Center
         ) {
-            if (!switchingPage && (!playbackWindow || ready || failed)) key(revision) {
+            // PAGE enables the handshake, not an empty player. An error still opens
+            // the surface, and a source snapshot does not need a playable FD yet.
+            val waitingForInfo = ready && voicePreviewOnly && voiceBusy && voiceInfo == null
+            if (!switchingPage && !waitingForInfo && (!playbackWindow || ready || failed)) key(revision) {
                 NiceDialogSurface(
                     modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth().heightIn(max = maxHeight)
                         .clickable(
@@ -390,7 +397,7 @@ class ForwardActivity : ComponentActivity() {
                         )
                 ) {
                     if (ready && kind == P.KIND_VOICE && voicePreviewOnly) {
-                        VoicePlaybackPanel(voice, voiceInfo, status, voiceBusy, playbackActions, savedVoicePath,
+                        VoicePlaybackPanel(voice, voiceInfo ?: VoicePlaybackInfo(), status, voiceBusy, playbackActions, savedVoicePath,
                             options = playbackOptions, waveformPeaks = waveformPeaks, waveformUnavailable = waveformUnavailable,
                             onSave = { voiceAction(P.SAVE_PLAYBACK) }, onForward = { voiceAction(P.FORWARD_PLAYBACK) })
                     } else Column(

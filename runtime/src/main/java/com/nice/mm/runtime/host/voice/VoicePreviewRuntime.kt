@@ -36,6 +36,8 @@ import java.io.File
 import java.io.IOException
 import java.lang.ref.WeakReference
 import java.lang.reflect.Modifier
+import java.nio.file.Files
+import java.nio.file.attribute.BasicFileAttributes
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Future
 import java.util.concurrent.TimeUnit
@@ -51,10 +53,24 @@ class VoicePreviewRuntime private constructor(
     private val application: Application,
 ) : DeferredCleanup {
     private data class Binding(val message: Any, val activity: WeakReference<Activity>, val id: Long)
-    private data class Prepared(val file: File, val bytes: Long, val modified: Long, val info: VoicePlaybackInfo) {
-        fun unchanged() = file.isFile && file.length() == bytes && file.lastModified() == modified
+    private class SourceStamp(val file: File, private val attrs: BasicFileAttributes) {
+        fun matches(other: SourceStamp) = file == other.file && attrs.fileKey() == other.attrs.fileKey() &&
+            attrs.lastModifiedTime() == other.attrs.lastModifiedTime() && attrs.size() == other.attrs.size()
+        fun size() = attrs.size()
+        fun cacheable() = attrs.fileKey() != null && attrs.lastModifiedTime().toMillis() > 0
+        fun unchanged() = matches(read(file))
+        companion object {
+            fun read(file: File) = SourceStamp(file, Files.readAttributes(file.toPath(), BasicFileAttributes::class.java))
+        }
+    }
+    private data class Prepared(val stamp: SourceStamp, val info: VoicePlaybackInfo) {
+        val file get() = stamp.file
+        fun unchanged() = stamp.unchanged()
     }
     private data class Result(val status: String, val info: VoicePlaybackInfo, val original: Prepared? = null)
+    // A single source clock within this owner's state, never a message, sender or audio.
+    private data class Timing(val id: Long, val stamp: SourceStamp, val facts: VoicePlaybackAudio.Facts)
+    @Volatile private var timing: Timing? = null
     private class Operation(val message: Any, val activity: WeakReference<Activity>, val id: Long) {
         val active = AtomicBoolean(true)
         val audio = AtomicReference<ParcelFileDescriptor?>()
@@ -62,6 +78,9 @@ class VoicePreviewRuntime private constructor(
         val disposing = AtomicBoolean()
         val stop = CountDownLatch(1)
         // These fields only change on the main thread. Action work captures the immutable source.
+        var attached = false
+        var snapshot: VoicePlaybackInfo? = null
+        var waiting: Result? = null
         var prepared: Prepared? = null
         var picking = false
         var task: Future<*>? = null
@@ -242,7 +261,7 @@ class VoicePreviewRuntime private constructor(
         try {
             dialog = ui.showVoicePreview(activity, onAction = { action ->
                 when (action) {
-                    P.VOICE_PREVIEW -> prepare(next)
+                    P.VOICE_PREVIEW -> attachOrRetry(next)
                     P.SAVE_PLAYBACK -> save(next)
                     P.FORWARD_PLAYBACK -> pick(next)
                     else -> Unit
@@ -253,6 +272,8 @@ class VoicePreviewRuntime private constructor(
                 }
             }, onDismiss = { dismiss(next, false) })
             previewOwner.get()?.let { it.discardOffer(); it.floating?.close() }
+            // Start the single job alongside Activity creation, not after its Binder round trip.
+            prepare(next)
         } catch (error: RuntimeException) {
             dismiss(next, false)
             throw error
@@ -357,6 +378,9 @@ class VoicePreviewRuntime private constructor(
         next.stop.countDown()
         next.prepared = null
         if (operation.get() !== next) return
+        if (next.waiting != null) main.cancel("audio")
+        next.snapshot = null
+        next.waiting = null
         val handle = dialog
         dialog = null
         next.task?.cancel(true)
@@ -375,17 +399,29 @@ class VoicePreviewRuntime private constructor(
             operation.compareAndSet(next, null)
     }
     private fun valid(next: Operation) = active() && next.active.get() && operation.get() === next && sameAccount()
+    private fun attachOrRetry(next: Operation) {
+        if (!valid(next)) return
+        if (next.attached) { prepare(next); return }
+        next.attached = true
+        val ready = next.waiting
+        next.waiting = null
+        if (ready != null) {
+            main.cancel("audio") // No longer waiting for this window to connect.
+            deliver(next, ready)
+        } else dialog?.voiceState(true, "", info = next.snapshot)
+        next.snapshot = null
+    }
     private fun prepare(next: Operation) {
         if (!valid(next) || next.picking || next.publishing.get() || !busy.compareAndSet(false, true)) return
         next.prepared = null
         if (!releaseAudio(next)) {
             busy.set(false)
-            dialog?.voiceState(false, "语音预览清理失败，请关闭后重新打开")
+            deliver(next, Result("语音预览清理失败，请关闭后重新打开", VoicePlaybackInfo()))
             return
         }
         var result: Result? = null
         try {
-            dialog?.voiceState(true, "正在准备语音预览…")
+            if (next.attached) dialog?.voiceState(true, "正在准备语音预览…")
             next.task = feature.submit({ result = prepareAudio(next) }, {
                 try {
                     val ready = result
@@ -398,7 +434,7 @@ class VoicePreviewRuntime private constructor(
         } catch (error: Exception) {
             busy.set(false)
             feature.report(error)
-            dialog?.voiceState(false, "语音准备任务未能启动，请关闭后重新打开")
+            deliver(next, Result("语音准备任务未能启动，请关闭后重新打开", VoicePlaybackInfo()))
         }
     }
     private fun prepareAudio(next: Operation): Result? {
@@ -412,12 +448,37 @@ class VoicePreviewRuntime private constructor(
             val input = source.playback(next.message, account.id)
             info = input.info
             val file = input.file ?: return Result(input.status, info)
-            val modified = file.lastModified()
-            next.audio.set(audio.prepare(file, ::current, chatOwner = feature.id()) { facts ->
+            val stamp = SourceStamp.read(file)
+            val changed = "语音消息或文件已变化，请重新打开"
+            if (stamp.size() != info.bytes) return Result(changed, input.info)
+            fun unchanged() = source.messageId(next.message) == next.id && stamp.unchanged()
+            val cached = timing?.takeIf { it.id == next.id && stamp.matches(it.stamp) }?.facts
+            var sourceInfo: VoicePlaybackInfo? = null
+            next.audio.set(audio.prepare(file, ::current, chatOwner = feature.id(), cached = cached,
+                onTiming = { measured ->
+                    check(current())
+                    if (!unchanged()) {
+                        info = input.info
+                        throw VoicePlaybackAudio.Unavailable(changed)
+                    }
+                    val snapshot = info
+                    sourceInfo = snapshot
+                    // A fast terminal reply replaces this queued update, never the reverse.
+                    main.post("audio") {
+                        if (valid(next)) {
+                            if (stamp.cacheable()) timing = Timing(next.id, stamp, measured)
+                            if (next.attached) dialog?.voiceState(true, "", info = snapshot)
+                            else next.snapshot = snapshot
+                        }
+                    }
+                }) { facts ->
                 info = info.copy(format = facts.format, actualMs = facts.duration, sampleRate = facts.sampleRate,
                     silkBps = facts.silkBps)
             })
-            return Result("", info, Prepared(file, input.info.bytes, modified, info))
+            if (!unchanged()) return Result(changed, input.info)
+            // Preserve the output clock for MediaPlayer, waveform and forwarding.
+            // MP3 padding must not change the already displayed source clock/bitrate.
+            return Result("", sourceInfo ?: info, Prepared(stamp, info))
         } catch (error: VoicePlaybackAudio.Unavailable) {
             return Result(error.note, info)
         } catch (error: LinkageError) {
@@ -443,13 +504,7 @@ class VoicePreviewRuntime private constructor(
             valid(next) && main.post("audio") {
                 try {
                     next.task = null
-                    releaseAudio(next) { fd ->
-                        if (valid(next)) {
-                            if (fd != null) next.prepared = result.original
-                            next.publishing.set(false)
-                            dialog?.voiceState(false, result.status, fd, result.info.actualMs, result.info)
-                        }
-                    }
+                    if (valid(next)) deliver(next, result) else releaseAudio(next)
                 } finally {
                     next.publishing.set(false)
                     forgetRetired(next)
@@ -463,6 +518,26 @@ class VoicePreviewRuntime private constructor(
             releaseAudio(next)
             next.publishing.set(false)
             forgetRetired(next)
+        }
+    }
+    private fun deliver(next: Operation, result: Result) {
+        next.snapshot = null
+        if (!next.attached) {
+            // A short source can finish before PAGE. Keep the existing single FD only
+            // until the app acknowledges this revision, or retire the orphaned window.
+            next.waiting = result
+            if (!main.post("audio", 10_000) {
+                    if (operation.get() === next && !next.attached) dismiss(next, true)
+                }) dismiss(next, true)
+            return
+        }
+        releaseAudio(next) { fd ->
+            if (valid(next)) {
+                if (fd != null) next.prepared = result.original
+                next.publishing.set(false)
+                dialog?.voiceState(false, result.status, fd?.takeIf { result.original != null },
+                    result.original?.info?.actualMs ?: result.info.actualMs, result.info)
+            }
         }
     }
     private fun original(next: Operation, prepared: Prepared): File {
@@ -655,6 +730,7 @@ class VoicePreviewRuntime private constructor(
                     }
                     finally {
                         dialog = null
+                        timing = null
                         binding = null
                         menuItem.clear()
                         operation.get()?.let { next ->

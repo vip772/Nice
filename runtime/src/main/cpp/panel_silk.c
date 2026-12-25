@@ -5,6 +5,7 @@
 #include <string.h>
 #include "SKP_Silk_SDK_API.h"
 #include "SKP_Silk_SigProc_FIX.h"
+#include "SKP_Silk_main.h"
 
 enum { RATE = 24000, FRAME = RATE / 50, TARGET_BPS = 80000, PACKET_MAX = 1024 };
 
@@ -85,4 +86,26 @@ JNIEXPORT jint JNICALL Java_me_yun_silk_SilkCodec_encodePanel(
         (*env)->ReleaseStringUTFChars(env, source, in);
     }
     return result;
+}
+
+// Read only packet parameters (no synthesis, resampling or MP3 encoding). Bound
+// the decoder loop before reading another frame; do not assume one frame/packet.
+JNIEXPORT jint JNICALL Java_me_yun_silk_SilkCodec_countFrames(
+        JNIEnv *env, jclass type, jbyteArray packet, jint length) {
+    if (!packet || length < 4 || length > MAX_ARITHM_BYTES ||
+        length > (*env)->GetArrayLength(env, packet)) return 0;
+    SKP_uint8 data[MAX_ARITHM_BYTES];
+    (*env)->GetByteArrayRegion(env, packet, 0, length, (jbyte *)data);
+    if ((*env)->ExceptionCheck(env)) return 0;
+    SKP_Silk_decoder_state state = {0};
+    SKP_Silk_decoder_control control = {0};
+    SKP_int pulses[MAX_FRAME_LENGTH];
+    SKP_Silk_range_dec_init(&state.sRC, data, length);
+    for (; state.nFramesDecoded < SILK_MAX_FRAMES_PER_PACKET; ++state.nFramesDecoded) {
+        SKP_Silk_decode_parameters(&state, &control, pulses, 0);
+        if (state.sRC.error) return 0;
+        if (state.FrameTermination != SKP_SILK_MORE_FRAMES) return state.nFramesDecoded + 1;
+        if (state.nBytesLeft <= 0) return 0;
+    }
+    return 0;
 }

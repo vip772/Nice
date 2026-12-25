@@ -32,6 +32,8 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
         current: () -> Boolean,
         reserveScratch: ((Long) -> Unit)? = null,
         chatOwner: String? = null,
+        cached: Facts? = null,
+        onTiming: ((Facts) -> Unit)? = null,
         facts: (Facts) -> Unit,
     ): ParcelFileDescriptor {
         HostEnvironment.requireWorker()
@@ -45,17 +47,37 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
             check(current())
             return open(source)
         }
-        facts(Facts("SILK", sampleRate = sourceRate))
+        // The owner already verified this source generation on the worker. A hot
+        // reopen does not wait for the 03 copy, packet scan or scratch admission.
+        val previous = cached?.takeIf { onTiming != null && it.sampleRate == sourceRate }
+        facts(previous ?: Facts("SILK", sampleRate = sourceRate))
+        if (previous != null) onTiming?.invoke(previous)
         val native = codec()
         check(current())
         work = directory
         if (directory.exists() && !directory.deleteRecursively()) throw Unavailable("语音临时文件清理失败")
         if (!directory.mkdirs()) throw Unavailable("语音临时目录不可用")
         val input = silkInput(source, directory, current)
-        val stream = mp3Stream(input)
+        // Only chat playback needs a pre-conversion clock. Reuse the mandatory
+        // bounded packet scan and its buffer, never the declared message length.
+        val stream = if (onTiming == null || previous != null) mp3Stream(input) else
+            scan(input, MAX_PACKETS, null, native, current)
+                ?: throw Unavailable("SILK 文件不完整或超出可试听大小")
         check(current())
-        val duration = native.getDuration(input.path).toDuration()
-        facts(Facts("SILK", duration, sourceRate))
+        val duration = when {
+            previous != null -> previous.duration
+            onTiming == null -> native.getDuration(input.path).toDuration().also {
+                facts(Facts("SILK", it, sourceRate))
+            }
+            stream.frames > 0 && sourceRate > 0 -> {
+                val ms = stream.frames * 20
+                val measured = Facts("SILK", ms, sourceRate, VoiceBitrate.average(stream.payload, ms.toLong()))
+                facts(measured)
+                onTiming(measured)
+                ms
+            }
+            else -> 0
+        }
         check(current())
         val mp3 = File(directory, "audio.mp3")
         val packets = stream.packets
@@ -230,7 +252,7 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
             file: File, packetLimit: Long, boundary: ((Long, Int) -> Unit)? = null,
         ): Long = silkStats(file, packetLimit, boundary)?.packets ?: 0L
 
-        internal data class SilkStats(val packets: Long, val payload: Long) {
+        internal data class SilkStats(val packets: Long, val payload: Long, val frames: Int = 0) {
             // Reserve the five-frame peak only at the write boundary. The measured output
             // must still fit LIMIT; preserve the panel's own reservation and error policy.
             fun reserveMp3Scratch(reserve: (Long) -> Unit) {
@@ -240,11 +262,17 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
         }
         internal fun silkStats(
             file: File, packetLimit: Long, boundary: ((Long, Int) -> Unit)? = null,
+        ): SilkStats? = scan(file, packetLimit, boundary, null, null)
+        private fun scan(
+            file: File, packetLimit: Long, boundary: ((Long, Int) -> Unit)?,
+            timer: SilkCodec?, current: (() -> Boolean)?,
         ): SilkStats? = DataInputStream(file.inputStream().buffered()).use { input ->
             if (!silkHeader(input)) return null
             val payload = ByteArray(MAX_PACKET_BYTES)
             var packets = 0L
             var bytes = 0L
+            var frames = 0
+            var timing = timer
             while (true) {
                 val low = input.read()
                 if (low < 0) break
@@ -257,10 +285,17 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
                 }
                 if (length > MAX_PACKET_BYTES || ++packets > packetLimit) return null
                 try { input.readFully(payload, 0, length) } catch (_: EOFException) { return null }
+                if (current != null && packets % 128L == 0L) check(current())
+                if (timing != null) {
+                    // A missing timing helper or unreadable packet must not block
+                    // the existing decoder fallback, nor produce a partial clock.
+                    val count = try { timing.packetFrames(payload, length) } catch (_: LinkageError) { 0 }
+                    if (count in 1..MAX_FRAMES) frames += count else timing = null
+                }
                 bytes += length
                 boundary?.invoke(packets, length + 2)
             }
-            if (packets == 0L) null else SilkStats(packets, bytes)
+            if (packets == 0L) null else SilkStats(packets, bytes, if (timing != null) frames else 0)
         }
         private fun silkHeader(input: InputStream): Boolean = when (input.read()) {
             2, 3 -> SILK_MAGIC.all { input.read() == it.code }

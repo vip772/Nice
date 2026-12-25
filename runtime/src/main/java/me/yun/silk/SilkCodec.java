@@ -14,16 +14,25 @@ public class SilkCodec {
         return new SilkCodec();
     }
 
-    /** Loaded only for the panel's enhanced side. Never change the shared 25 kb/s encoder. */
+    /** Shared by the panel encoder and read-only packet timing on the playback worker. */
     private static volatile boolean panelLoaded;
-    public int pcmToPanelSilk(String pcm, String silk, int hz, int limit,
-                              java.util.function.BooleanSupplier active) {
+    private static void loadPanel() {
         if (!panelLoaded) synchronized (SilkCodec.class) {
             if (!panelLoaded) {
                 System.loadLibrary("nice_panel_silk");
                 panelLoaded = true;
             }
         }
+    }
+    /** Number of 20 ms frames, or zero if the packet cannot be timed. */
+    public int packetFrames(byte[] packet, int length) {
+        loadPanel();
+        return countFrames(packet, length);
+    }
+    private static native int countFrames(byte[] packet, int length);
+    public int pcmToPanelSilk(String pcm, String silk, int hz, int limit,
+                              java.util.function.BooleanSupplier active) {
+        loadPanel();
         return encodePanel(pcm, silk, hz, limit, active);
     }
     private static native int encodePanel(String pcm, String silk, int hz, int limit,

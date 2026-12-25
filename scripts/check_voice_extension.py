@@ -184,8 +184,15 @@ public class SilkCodec {
     try(var input=new java.io.FileInputStream(path)){return input.read()==3?0:duration;}
     catch(Exception e){return 0;}
  }
+ public static volatile java.util.concurrent.CountDownLatch converting,finishConversion;
+ public static volatile int frames;
+ public static final java.util.concurrent.atomic.AtomicInteger timedPackets=new java.util.concurrent.atomic.AtomicInteger(),
+        conversions=new java.util.concurrent.atomic.AtomicInteger();
+ public int packetFrames(byte[] packet,int length){timedPackets.incrementAndGet();return frames;}
  public int silkToMp3(String input,String output,int rate){
     try {
+      if(converting!=null){conversions.incrementAndGet();converting.countDown();
+        if(!finishConversion.await(8,java.util.concurrent.TimeUnit.SECONDS))throw new AssertionError("codec test timeout");}
       byte[] bytes=java.nio.file.Files.readAllBytes(java.nio.file.Path.of(input));
       if(bytes.length>3&&(bytes[0]=='#'||bytes[0]==2||bytes[0]==3)) {
         java.nio.file.Files.writeString(java.nio.file.Path.of(output),"ID3 converted-by-codec-fixture");return 0;
@@ -308,6 +315,9 @@ def check_stable_playback_surface():
     assert (ROOT / 'app/src/main/assets/nice/voice/ballet.nvb').is_file()
     assert 'store.updateAll(Takeover.styleUpdate(' in menu and menu.count('SampleClose(') == 3
     assert 'private var failed by mutableStateOf(false)' in screen and '(!playbackWindow || ready || failed)' in screen
+    assert 'ready && voicePreviewOnly && voiceBusy && voiceInfo == null' in screen
+    assert '!switchingPage && !waitingForInfo &&' in screen and 'voiceInfo = null; voice.clear()' in screen
+    assert 'PlaybackTransport(player, actual,' in panel and 'player.duration.takeIf { it > 0 } ?: sourceMs' in panel
     transport = panel.split('private fun PlaybackTransport(', 1)[1].split('private val voiceBeatProfile', 1)[0]
     assert 'heightIn(min = 52.dp)' in transport and 'shape = MaterialTheme.shapes.small' in transport
     playing_gate = transport.split('if (player.playing) {', 1)[1].split('                }\n                Row', 1)[0]

@@ -205,6 +205,114 @@ public final class VoicePlaybackChecks {
             wb0.b.release = null; wb0.b.entered = null; wb0.b.voicePath = ""; b41.y1.current = "fixture-account";
         }
     }
+    static void hotTiming(Path root) throws Exception {
+        Path clip = Files.write(root.resolve("warm.silk"), framedSilk(3, 40));
+        var dir = root.resolve("warm-conversion");
+        var cached = new VoicePlaybackAudio.Facts("SILK", 1600, 16000, 800);
+        var first = new AtomicReference<VoicePlaybackAudio.Facts>();
+        var audio = new VoicePlaybackAudio(dir.toFile(), () -> {
+            check(first.get() == cached && !Files.exists(dir), "Warm snapshot before codec and compatibility copy");
+            return new SilkCodec();
+        });
+        try (var fd = audio.prepare(clip.toFile(), () -> true, null, TAP, cached, facts -> {
+            check(first.compareAndSet(null, facts), "One early snapshot"); return Unit.INSTANCE;
+        }, facts -> Unit.INSTANCE)) {
+            check(fd != null && first.get() == cached, "Warm timing still delivers audio");
+        } finally { audio.cleanup(); }
+    }
+    static void awaitHeldResult(Session s) throws Exception {
+        // TaskOwner removes a task before afterExit posts the result. Do not advance
+        // the fake clock until the UI has actually registered the expiry.
+        var delayed = (java.util.List<?>) field(null, Handler.class, "delayed");
+        long end = System.nanoTime() + TimeUnit.SECONDS.toNanos(4);
+        while (delayed.isEmpty()) {
+            s.pump();
+            check(System.nanoTime() < end, "Missing expiry for unacknowledged audio");
+            if (delayed.isEmpty()) Thread.sleep(1);
+        }
+        check(delayed.size() == 1 && ParcelFileDescriptor.opened.get() == 1, "One expiry and one pending FD");
+    }
+    static void firstFrame(Path root) throws Throwable {
+        Path clip = root.resolve("timing.silk");
+        int packets = 16242;
+        Files.write(clip, framedSilk(3, packets));
+        wb0.b.voicePath = clip.toString();
+        try (var s = new Session(false)) {
+            setup(s); switchTo(s, PREVIEW, true); switchTo(s, TAP, true);
+            var row = new View(new Activity()); row.setTag(new ps());
+            var voice = message(8311, "friend");
+            voice.field_content = "<voicemsg voicelength=\"500\" filename=\"voice\"/>";
+            voice.field_createTime = 1764750060000L;
+            SilkCodec.timedPackets.set(0);
+            int expectedPackets = 0;
+            for (int round = 0; round < 4; round++) {
+                if (round == 2) {
+                    var time = Files.getLastModifiedTime(clip);
+                    Path other = root.resolve("other.silk");
+                    Files.write(other, framedSilk(2, packets));
+                    Files.setLastModifiedTime(other, time);
+                    Files.move(other, clip, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                }
+                int frames = round < 2 ? 2 : 3;
+                SilkCodec.frames = frames;
+                SilkCodec.converting = new CountDownLatch(1);
+                SilkCodec.finishConversion = new CountDownLatch(1);
+                SilkCodec.conversions.set(0);
+                var client = open(row, voice);
+                try {
+                    if (round == 1) client.action(ForwardPickerProtocol.VOICE_PREVIEW, 0);
+                    check(SilkCodec.converting.await(4, TimeUnit.SECONDS), "One job starts without a preview round trip");
+                    Handler.drain();
+                    if (round != 1) {
+                        client.action(ForwardPickerProtocol.VOICE_PREVIEW, 1);
+                        check(client.voiceStates.isEmpty(), "No metadata is sent before the current page is ready");
+                        client.action(ForwardPickerProtocol.VOICE_PREVIEW, 0);
+                    }
+                    client.action(ForwardPickerProtocol.VOICE_PREVIEW, 0);
+                    var state = client.voiceStates.get(client.voiceStates.size()-1);
+                    check(state.getBoolean("busy") && state.getParcelable("audio") == null, "Metadata before conversion, no early FD");
+                    var info = VoicePlaybackInfo.read(state.getBundle("voiceInfo"));
+                    int ms = packets * frames * 20;
+                    check(info.getActualMs() == ms && info.getDeclaredMs() == 500 && info.getFormat().equals("SILK") &&
+                            info.getSampleRate() == 16000 && info.getSilkBps() == packets * 4 * 8000 / ms &&
+                            info.getBytes() == Files.size(clip) && info.getSender().equals("friend") &&
+                            info.getSentAt() == voice.field_createTime, "Eight source facts before a blocked transcode: " + info);
+                    if (round != 1) expectedPackets += packets;
+                    check(SilkCodec.timedPackets.get() == expectedPackets, "Warm clock reused; replacement inode invalidated");
+                    if (round == 2) Files.write(clip, framedSilk(2, packets+1));
+                    if (round == 3) client.action(ForwardPickerProtocol.DISMISS, 0);
+                } finally { SilkCodec.finishConversion.countDown(); }
+                if (round == 3) {
+                    s.pump();
+                    check(client.voiceStates.stream().noneMatch(b -> b.getParcelable("audio") != null), "No late FD after close");
+                } else {
+                    awaitVoice(s, client, 0);
+                    var last = client.voiceStates.get(client.voiceStates.size()-1);
+                    if (round == 2) check(last.getParcelable("audio") == null && last.getString("status").contains("变化"),
+                            "Changed source cannot deliver a stale FD");
+                    else check(last.getParcelable("audio") != null && last.getInt("duration") == 46900 &&
+                            VoicePlaybackInfo.read(last.getBundle("voiceInfo")).getActualMs() == packets * frames * 20,
+                            "Playback uses its own clock; source duration stays stable");
+                }
+                check(SilkCodec.conversions.get() == 1 && ParcelFileDescriptor.opened.get() == 0, "Single job and no retained FD");
+                if (round == 2) packets++;
+            }
+            SilkCodec.frames = 0;
+            var fallback = open(row, message(8312, "friend"));
+            awaitHeldResult(s);
+            check(fallback.voiceStates.isEmpty() && ParcelFileDescriptor.opened.get() == 1, "Early result held for this page only");
+            fallback.action(ForwardPickerProtocol.VOICE_PREVIEW, 0); awaitVoice(s, fallback, 0);
+            check(VoicePlaybackInfo.read(fallback.voiceStates.get(0).getBundle("voiceInfo")).getActualMs() == 46900,
+                    "Unmeasurable packet falls back to output, not packet count or label");
+            var orphan = open(row, voice);
+            awaitHeldResult(s); Handler.expire();
+            check(orphan.dismissed == 1 && ParcelFileDescriptor.opened.get() == 0, "Unacknowledged result expires");
+            System.out.println("PASS first frame: blocked long SILK, warm, replacement, mutation, dismissal, fallback, orphan");
+        } finally {
+            if (SilkCodec.finishConversion != null) SilkCodec.finishConversion.countDown();
+            SilkCodec.finishConversion = null; SilkCodec.converting = null; SilkCodec.frames = 0; wb0.b.voicePath = "";
+        }
+    }
     static void codecFailureRecovery(Path root) throws Throwable {
         var clip = root.resolve("silk-link-recovery.data");
         byte[] original = framedSilk(0, 20);
@@ -550,7 +658,7 @@ public final class VoicePlaybackChecks {
     }
     public static void main(String[] args) throws Throwable {
         var root = Files.createDirectories(Path.of(System.getProperty("nice.install.files")));
-        runtime(root); admissionAndRetirement(root); codecFailureRecovery(root); pcmFallback(root); sourceRate(root); silk03(root); pcmCapacity(root); longSilk(root); chatScratch(root);
+        runtime(root); admissionAndRetirement(root); hotTiming(root); firstFrame(root); codecFailureRecovery(root); pcmFallback(root); sourceRate(root); silk03(root); pcmCapacity(root); longSilk(root); chatScratch(root);
         System.out.println("PASS real takeover/playback byte preparation: 20 dual-owner cycles, rollback/capacity/Activity/account/late-result boundaries, native fallback, AMR and SILK/WAV, codec-failure recovery");
     }
 }

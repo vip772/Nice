@@ -1,4 +1,4 @@
-"""Offline rebuild of the panel-only encoder with clang 18 and an NDK r27c sysroot.
+"""Offline rebuild of the panel encoder and packet timer with clang 18 and an NDK r27c sysroot.
 Source: https://github.com/YunJavaPro/Silk-Codec-Android (v1.0.6). Only Skype SDK C files.
 Arguments: upstream checkout, sysroot, directory containing libclang_rt.builtins-*-android.a, output.
 """

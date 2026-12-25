@@ -108,7 +108,7 @@ internal fun VoicePlaybackPanel(
                     style = MaterialTheme.typography.bodySmall)
             }
             if (actionBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
-            PlaybackTransport(player, busy, waveformPeaks, waveformUnavailable)
+            PlaybackTransport(player, actual, busy, waveformPeaks, waveformUnavailable)
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)) {
                 ForwardVoicePlayer.RATES.forEach { (rate, label) ->
@@ -197,8 +197,8 @@ private fun PlaybackDurationStatus(mismatch: Boolean?) {
 }
 
 @Composable
-private fun PlaybackTransport(player: ForwardVoicePlayer, busy: Boolean, waveform: FloatArray?, unavailable: Boolean) {
-    val duration = player.duration
+private fun PlaybackTransport(player: ForwardVoicePlayer, sourceMs: Int, busy: Boolean, waveform: FloatArray?, unavailable: Boolean) {
+    val duration = player.duration.takeIf { it > 0 } ?: sourceMs
     var drag by remember(duration) { mutableFloatStateOf(-1f) }
     val fraction = if (drag >= 0f) drag else if (duration > 0) player.position.toFloat() / duration else 0f
     val shown = if (drag >= 0f) (drag * duration).roundToInt() else player.position
