@@ -62,6 +62,12 @@ public final class HotUpdateRuntimeChecks {
         }
         return targets;
     }
+    private static void mainSelection(boolean hot, boolean dpi, String label) throws Exception {
+        var expected = expectedTargets(hot, dpi);
+        if (dpi) expected.add(com.tencent.mm.ui.base.preference.Preference.class.getMethod("t",
+                android.view.View.class, android.view.ViewGroup.class));
+        check(DensityHooks.hooks.keySet().equals(expected), label + ": exact main hot/DPI targets");
+    }
     private static void selection(boolean hot, boolean dpi, String label) throws Exception {
         check(DensityHooks.hooks.keySet().equals(expectedTargets(hot, dpi)), label + ": exact hot/DPI targets");
     }
@@ -183,9 +189,9 @@ public final class HotUpdateRuntimeChecks {
             try(var s=new RuntimeServices(DensityHooks.api(),errors::add)){
                 var app=new Application();var r=registry(s,app,errors,true);
                 for(int i=0;i<20;i++){
-                    r.apply(values(hotFirst,!hotFirst),s.hostEnvironment());selection(hotFirst,!hotFirst,"independent single enable");
-                    r.apply(values(true,true),s.hostEnvironment());selection(true,true,"both functions coexist");
-                    r.apply(values(!hotFirst,hotFirst),s.hostEnvironment());selection(!hotFirst,hotFirst,"closing first preserves second");
+                    r.apply(values(hotFirst,!hotFirst),s.hostEnvironment());mainSelection(hotFirst,!hotFirst,"independent single enable");
+                    r.apply(values(true,true),s.hostEnvironment());mainSelection(true,true,"both functions coexist");
+                    r.apply(values(!hotFirst,hotFirst),s.hostEnvironment());mainSelection(!hotFirst,hotFirst,"closing first preserves second");
                     if(hotFirst)check(app.resources.getDisplayMetrics().densityDpi==320,"DPI remains active after hot-update close");else blocked();
                     r.apply(values(false,false),s.hostEnvironment());released(s);
                 }r.close();check(errors.isEmpty(),"both activation orders have no errors");

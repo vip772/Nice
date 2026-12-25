@@ -53,15 +53,15 @@ public final class DpiXwebChecks {
                     var registry=registry(services,errors,target);
                     check("ENABLED".equals(registry.states().get(DpiSettings.ID)),"DPI installed");
                     check(n76.k.a.calls==calls,"installation does not invoke kernel acquisition or start XWeb");
-                    check(used(services)==(warm?22:21),"fixed 21, lazy 1 budget is exact");
+                    check(used(services)==(warm?23:22),"fixed 22, lazy 1 budget is exact");
                     if (!warm) {
-                        check(n76.k.a.b()==null && used(services)==21,"null host loader adds no hook");
+                        check(n76.k.a.b()==null && used(services)==22,"null host loader adds no hook");
                         n76.k.a.c=new PinusClassLoader();
                     }
                     ClassLoader loader=n76.k.a.b();
                     Method scale=scale(loader);
                     check(scale.getDeclaringClass().getClassLoader()==loader,"kernel target belongs to actual child loader");
-                    check(read(scale)==target/160f && used(services)==22,"render scale set to requested DPI, no extra multiplier");
+                    check(read(scale)==target/160f && used(services)==23,"render scale set to requested DPI, no extra multiplier");
                     int installed=DensityHooks.install;
                     for (int i=0;i<20;i++) { check(n76.k.a.b()==loader,"loader identity unchanged"); }
                     check(DensityHooks.install==installed,"repeated acquisition never duplicates kernel hooks");
@@ -85,7 +85,7 @@ public final class DpiXwebChecks {
             var errors=new ArrayList<Throwable>();
             try (RuntimeServices services=new RuntimeServices(DensityHooks.api(),errors::add)) {
                 var registry=registry(services,errors,400);
-                check(used(services)==21,"deferred start fixed budget");
+                check(used(services)==22,"deferred start fixed budget");
                 ClassLoader loader = failure.equals("missing") ? new ClassLoader(null) { } : new PinusClassLoader();
                 AutoCloseable peer=null;
                 Method target=null;
@@ -99,7 +99,7 @@ public final class DpiXwebChecks {
                 n76.k.a.c=loader;
                 check(n76.k.a.b()==loader,"module failure does not replace native loader result");
                 if (failure.equals("replacement")) {
-                    check(used(services)==22,"first loader acquired");
+                    check(used(services)==23,"first loader acquired");
                     n76.k.a.c=new PinusClassLoader();
                     check(n76.k.a.b()==n76.k.a.c,"second loader returned unchanged");
                 }
@@ -123,7 +123,7 @@ public final class DpiXwebChecks {
             try { n76.k.a.b(); throw new AssertionError("native loader error swallowed"); }
             catch(RuntimeException failure) {check(failure==DensityHooks.HOST_FAILURE,"native loader exception identity");}
             finally {DensityHooks.failTarget=null;}
-            check(used(services)==21,"native failure does not allocate a lazy target");
+            check(used(services)==22,"native failure does not allocate a lazy target");
             registry.close();
             n76.k.a.c=new PinusClassLoader();
             check(n76.k.a.b()==n76.k.a.c && DensityHooks.hooks.isEmpty(),"late acquisition after close cannot install");

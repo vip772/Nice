@@ -1,5 +1,66 @@
 """Smali-backed native pixel/SVG cache boundaries; no real Canvas/ART or device order evidence."""
 FIXTURES = {
+'android/view/View.java': '''package android.view;
+public class View {
+ public static final int VISIBLE=0;
+ private final int id;
+ private int minimum;
+ public int searches;
+ public View content,icon;
+ public View(int id,int minimum){this.id=id;this.minimum=minimum;}
+ public int getVisibility(){return VISIBLE;}
+ public int getId(){return id;}
+ public int getMinimumHeight(){return minimum;}
+ public void setMinimumHeight(int height){minimum=height;}
+ public View findViewById(int key){
+  searches++;
+  if(content!=null && content.id==key)return content;
+  return icon!=null && icon.id==key?icon:null;
+ }
+}''',
+'android/view/ViewGroup.java': '''package android.view;
+public class ViewGroup extends View {public ViewGroup(){super(0,0);}}''',
+# g0 passes the recycled root; Preference only inflates when that argument is null.
+'com/tencent/mm/ui/base/preference/Preference.java': '''package com.tencent.mm.ui.base.preference;
+import android.content.Context;
+import android.view.View;
+import android.view.ViewGroup;
+import fixture.DensityHooks;
+public class Preference {
+ public static final String BIND="t";
+ public static final int LAYOUT=0x7f0e15ac, ROOT=0x7f0a5ba2;
+ public int F=LAYOUT;
+ public final Context d;
+ public final int I;
+ public float scale=1f;
+ public int inflations,binds;
+ public Preference(Context context,int snapshot){d=context;I=snapshot;}
+ protected void bind(View row){if(row.content!=null)row.content.setMinimumHeight((int)(I*scale));}
+ public View t(View recycled,ViewGroup parent){
+  return (View)DensityHooks.call(Preference.class,BIND,this,new Class<?>[]{View.class,ViewGroup.class},
+      new Object[]{recycled,parent},args->{
+       View row=(View)args[0];
+       if(row==null){
+        inflations++;
+        row=new View(ROOT,d.getResources().getDimensionPixelSize(0x7f0700b3));
+        row.content=new View(0x7f0a1633,row.getMinimumHeight());
+        row.icon=new View(0x7f0a49b5,row.getMinimumHeight());
+       }
+       binds++;bind(row);return row;
+      });
+ }
+}''',
+'com/tencent/mm/ui/base/preference/IconPreference.java': '''package com.tencent.mm.ui.base.preference;
+import android.content.Context;
+import android.view.View;
+public class IconPreference extends Preference {
+ public final int X1,W1;
+ public IconPreference(Context owner,int saved,int override){super(owner,saved);X1=saved;W1=override;}
+ @Override protected void bind(View row){
+  super.bind(row);
+  if(row.icon!=null)row.icon.setMinimumHeight(W1==-1?X1:W1);
+ }
+}''',
 'android/graphics/drawable/Drawable.java': '''package android.graphics.drawable;
 public class Drawable {private final int width;public Drawable(int w){width=w;}public int getIntrinsicWidth(){return width;}}''',
 'ke5/a.java': '''package ke5;

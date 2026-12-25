@@ -1,5 +1,8 @@
 # Dpi调节
-> **本轮小程序窗口补齐（保持1.0.139／148）**：依据3180原生声明新增普通小程序 `r0.D(Activity,boolean)` 与半屏 `f.getVDisplayMetrics()` 两个返回副本入口，当前18个受管修改目标／18句柄；设备Display基准、像素窗口和物理DPI保持不变。本地定向回归通过，实际小程序显示待实机验收，见[三项修复审查](evidence/three-fixes-20261212/REVIEW.md)。下方旧16入口记录为历史范围。
+
+> **标准条目密度修复（1.0.139／148）**：微信 8.0.78 与 8.0.80 主进程绑定标准条目时先核对实际布局资源，拒用旧尺寸的复用行，校正绑定时回写的过期内层高度。主进程独占目标及句柄峰值各 22 → 23，子进程仍各 22。源码和定向验证见[双版审查](evidence/dpi-preference-20261225/REVIEW.md)，故障手机实际显示待验收。
+
+> **历史：小程序窗口补齐（保持1.0.139／148）**：依据3180原生声明新增普通小程序 `r0.D(Activity,boolean)` 与半屏 `f.getVDisplayMetrics()` 两个返回副本入口，当时18个受管修改目标／18句柄；设备Display基准、像素窗口和物理DPI保持不变。本地定向回归通过，实际小程序显示待实机验收，见[三项修复审查](evidence/three-fixes-20261212/REVIEW.md)。下方旧16入口记录为历史范围。
 > **同版本原生尺寸续修**：保留1.0.139／148，修正旧像素尺寸及SVG首次密度缓存与当前Resources不一致；不改布局裁剪或Display基准。当时16个受管理修改入口。源码与本地验证完成，截图唯一原因和真实显示待验收，见[本轮审查](evidence/dpi-native-clipping-20261205/REVIEW.md)。
 
 > **启动退出历史记录：1.0.138（147）实机验收失败，调节后微信持续退出。** 1.0.139（148）已作密度基准隔离修正并通过允许的本地验证，尚待用户实机复测，不能据此宣布已修好。定位证据、预算与边界见[启动退出修复审查](evidence/dpi-startup-crash-20261205/REVIEW.md)。
@@ -16,9 +19,9 @@ Nice 1.0.139（148），入口：**功能 → 黑科技 → Dpi调节**。独立
 
 ## 范围和边界
 
-- 目标签名来自用户指定的微信 8.0.78 / versionCode 3180 APK；其他微信版本不安装。
+- 已核实微信 8.0.78 / 3180 与 8.0.80 / 3220，按[宿主兼容矩阵](HOST_COMPATIBILITY_MATRIX.md)与 DPI 能力选择合同。
 - 登记主进程，以及 `:tools`、`:appbrand0`～`:appbrand4`、`:pay`、`:support`、`:switch`、`:sandbox`，共 11 个普通显示进程。
-- 主进程继续原 HostRuntime；其他十进程只建立 DPI 控制器和 DPI 资源分区，不安装其他业务、Nice 设置入口或覆盖主进程状态报告。
+- 主进程使用 HostRuntime；十个已登记子进程由 HostChildRuntime 按进程和配置分别安装 DPI 与适用的独立功能，不安装主进程条目绑定。
 - 系统框架资源、微信 Resources 包装、密度管理器、小程序独立缓存及代理密度都有对应入口；不改写 Display.getMetrics/getRealMetrics 设备基准。安装前核对真实声明/完整签名；任一缺失或额度冲突回滚，不猜测兼容目标。
 - 目标是覆盖这些进程内的原生页面、弹窗、浮窗及网页/小程序宿主。**不是「所有能显示的都已验收」**：网页 CSS/viewport、固定像素、自绘/native 引擎、xweb 隔离渲染进程、恢复/杀进程辅助页面均不保证同比缩放；未修改网页字体缩放或注入 JS。
 - Android 框架动态查证来自本机 SDK36；其他 Android 版本需通过同签名安装及实机验证。没有 Android/R8、ART 或真实子进程/触控/首帧的通过证据。启动为异步配置连接，不保证第一帧前全部资源已改写。
@@ -27,9 +30,9 @@ Nice 1.0.139（148），入口：**功能 → 黑科技 → Dpi调节**。独立
 
 ## 实现链
 
-`DpiSettings` → 统一 ConfigSchema/ConfigStore/备份 → 主进程配置通知/首次连接 → `DpiProcessConfiguration` 锁存 → FeatureRegistry → RuntimeFeatures → DpiFeature → DpiRuntime → 18 个 FeatureContext 管理的修改 Hook。
+`DpiSettings` → 统一 ConfigSchema/ConfigStore/备份 → 主进程配置通知/首次连接 → `DpiProcessConfiguration` 锁存 → FeatureRegistry → RuntimeFeatures → DpiFeature → DpiRuntime → 主进程最多 23 个 FeatureContext 管理的修改 Hook。
 
-子进程经 `NiceEntry` 精确进程筛选 → Application.attach 成功 → DpiChildRuntime 控制 worker → 已有 URI 读授权或固定包显式握手 → 同一提供器 snapshot/同一 schema 校验 → DPI-only FeatureRegistry。没有配置时不使用猜测值锁存；生命周期恢复事件可重试，没有轮询。关闭配置下读取首份快照后关闭控制器并注销恢复回调。
+子进程由 `HostChildRuntime` 获取统一配置，经快照校验、授权和 `DpiProcessConfiguration` 锁存后，分区注册 `DpiFeature.installChild`；没有有效配置时不使用猜测值锁存。
 
 配置和 metrics 采用幂等转换：保留物理像素、xdpi/ydpi、fontScale、uiMode/方向；有原密度的完整 Configuration 按比例调整 screenWidthDp/screenHeightDp/smallestScreenWidthDp。微信保存的原始 metrics 不覆盖，Display 基准保持原生；原始 le5.f.d() 仅在 w9.c 小程序缓存更新的线程作用域内转换其新建副本，finally 恢复嵌套作用域，其他调用保持原始结果。输入通常用副本；Resources 实际更新沿 ResourcesImpl 到 AssetManager，而非仅修改一个 Activity 字段。所有目标装完才 armed；回调进入和写入前检查代际，宿主每次至多执行一次并保留宿主异常。
 
@@ -37,9 +40,9 @@ DPI 在底栏之前安装是资源前置依赖；底栏仍紧随其后，其他�
 
 ## 验证及资源
 
-本轮新增目标和验证见[三项修复审查](evidence/three-fixes-20261212/REVIEW.md)；此前方法表、容量前后、失败记录和本地命令见[启动修复审查](evidence/dpi-startup-crash-20261205/REVIEW.md)；旧[接入审查](evidence/dpi-adjust-20261205/REVIEW.md)保留为失败版本的源码交付历史。当前每进程 18 修改目标/18 通用句柄，业务任务/缓存/租约/自有线程均 0；主进程缓存总声明和上限不变。子进程另有必要的有界控制 mailbox、一个按需控制线程（空闲 15 秒退出）和一个生命周期恢复登记，不能将业务预算 0 描述为零开销或实测 RAM。
+历史小程序目标见[三项修复审查](evidence/three-fixes-20261212/REVIEW.md)；此前方法表、容量前后、失败记录和本地命令见[启动修复审查](evidence/dpi-startup-crash-20261205/REVIEW.md)；旧[接入审查](evidence/dpi-adjust-20261205/REVIEW.md)保留为失败版本的源码交付历史。当前主进程最多 23 个修改目标及句柄，子进程最多各 22 个，业务任务/缓存/租约/自有线程均 0；主进程缓存总声明和上限不变。子进程另有必要的有界控制 mailbox、一个按需控制线程（空闲 15 秒退出）和一个生命周期恢复登记，不能将业务预算 0 描述为零开销或实测 RAM。
 
-本地覆盖 schema/备份/旧配置、精确签名、真实生产安装器和 RuntimeServices、18 安装位置失败、额度拒绝、清理债/重试、迟到回调、20 代启停、80 双 owner 顺序、11 个注册器进程域、真实子进程控制器的显式平台替身连接链。替身不验证真实 AssetManager、WebView、Binder、ART 或像素。
+本地覆盖 schema/备份/旧配置、精确签名、真实生产安装器和 RuntimeServices、主进程 23 个及子进程 22 个安装位置失败、额度拒绝、清理债/重试、迟到回调、20 代启停、80 双 owner 顺序、11 个注册器进程域、真实子进程控制器的显式平台替身连接链。替身不验证真实 AssetManager、WebView、Binder、ART 或像素。
 
 ## 用户实机验收（旧版失败，新版待复测）
 

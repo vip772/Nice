@@ -14,8 +14,8 @@ public final class DpiSettingChecks {
         check(definition.category() == FeatureCategory.ADVANCED && definition.route().equals(DpiSettings.ROUTE), "Catalog route/category");
         check(!definition.enabledIn(schema.defaults()) && schema.defaults().get(DpiSettings.DPI.id()).equals(400), "Default off/400");
         // 21 fixed declarations and one lazy target in the Pinus renderer ClassLoader.
-        check(definition.budget().equals(new FeatureBudget(22,22,0,0,0,0,0,0,0,0)), "22 hook/handle envelope only");
-        check(definition.resourceLimit() == 22, "Resource limit matches all 22 density targets");
+        check(definition.budget().equals(new FeatureBudget(23,23,0,0,0,0,0,0,0,0)), "23 hook/handle envelope only");
+        check(definition.resourceLimit() == 23, "Resource limit matches all 23 density targets");
         check(DpiSettings.PROCESSES.size() == 11 && DpiSettings.childProcess("com.tencent.mm:appbrand4")
                 && !DpiSettings.childProcess("com.tencent.mm:push") && !DpiSettings.childProcess("com.tencent.mm")
                 && !DpiSettings.childProcess("com.other.app"), "Exact process isolation");

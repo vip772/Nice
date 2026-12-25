@@ -21,12 +21,13 @@ public final class DpiRuntime {
     private volatile boolean armed;
     private ClassLoader xwebLoader;
     private DpiRuntime(FeatureContext context) { this.context = context; dpi = context.setting(DpiSettings.DPI); }
-    public static void install(FeatureContext context, Application application) throws Exception {
+    public static void install(FeatureContext context, Application application, boolean mainProcess) throws Exception {
         context.requireHostCapability(HostCapability.DPI_ADJUST);
         DpiContract contract = DpiContract.forProfile(context.hostProfile());
         DpiRuntime runtime = new DpiRuntime(context);
         ClassLoader loader = application.getClassLoader();
         DpiNativeSizing sizing = new DpiNativeSizing(loader, contract);
+        DpiPreferenceRows rows = mainProcess ? new DpiPreferenceRows(loader, contract) : null;
         // Resolve every required target before installing. A missing/changed signature fails closed.
         Class<?> density = Class.forName(contract.density(), false, loader);
         List<Method> resourceGetters = new ArrayList<>();
@@ -115,6 +116,15 @@ public final class DpiRuntime {
         context.modify(sizing.drawable, call -> {
             if (runtime.live()) sizing.scale(call);
             return call.proceed();
+        });
+        if (rows != null) context.modify(rows.bind, call -> {
+            if (!runtime.live()) return call.proceed();
+            int height = rows.targetHeight(call.receiver(), runtime.dpi);
+            if (height <= 0 || !runtime.live()) return call.proceed();
+            if (rows.stale(call.argument(0), height)) call.argument(0, null);
+            Object result = call.proceed(); // native null branch inflates and binds once
+            if (runtime.live()) rows.afterBind(call.receiver(), result, height);
+            return result;
         });
         context.modify(coreLoader, call -> {
             Object result = call.proceed(); // Host loading and exceptions are never intercepted.

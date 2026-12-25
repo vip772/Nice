@@ -62,7 +62,7 @@ final class HostChildRuntime implements AutoCloseable {
         features = new FeatureRegistry(ConfigStore.SCHEMA, services, process, this::error);
         features.setAuthorization(this::licenseActive);
         for (var definition : definitions) {
-            if (definition.id().equals(DpiSettings.ID)) features.register(definition, context -> DpiFeature.install(context, application));
+            if (definition.id().equals(DpiSettings.ID)) features.register(definition, context -> DpiFeature.installChild(context, application));
             else features.register(definition, context ->
                     com.nice.mm.runtime.features.hotupdate.DisableHotUpdateFeature.install(context, application));
         }

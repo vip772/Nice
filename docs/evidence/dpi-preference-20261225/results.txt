@@ -1,0 +1,45 @@
+SDK 37 / API102 / JDK 17
+{
+  "returncode": 0,
+  "kotlin_returncode": 0,
+  "java_returncode": 0,
+  "content_target_verified": true,
+  "input_count": 1162,
+  "changed_inputs": [],
+  "dependency_count": 80,
+  "duplicate_classes": 0,
+  "gradle": false,
+  "apk": false,
+  "scope": "All app/runtime/core/script-engine Java source symbols and all Kotlin sources; real Android SDK/API102/Compose compiler"
+}
+sdkFinal rc=0
+projectFinal rc=0
+PASS DPI schema/backup/migration/invalid rejection/process restart latch: 302 assertions
+Resource totals: modifyingTargets=529 handles=1374 ownedHandles=521 observations=32 taskSlots=153 cacheEntries=23098 cacheBytes=944907400 capabilityLeases=71 afterTargets=254 scopedTargets=6
+PASS real RuntimeFeatures.register: definitions/installers exact, DPI before home-bar, remaining order preserved, required source base hooks and declared default-on installers execute
+PASS: business feature resource guardrails and prohibited-code fixtures
+dualFinal rc=0
+PASS DPI native sizing: 558 assertions; cached dimensions, legacy/modern SVG, unscaled/scaled/native branches, 18 density pairs, host cache ownership, exception and physical baseline; explicit doubles, not ART/pixel acceptance
+PASS DPI startup baseline/persisted predicate: 1188 assertions; 600 device vs 120/500/960 UI, empty/clean/stale state, mini cache, exception scope and real device change; explicit native predicate doubles, not ART/device acceptance
+PASS DPI production installer/RuntimeServices: 1823 assertions; XML/recycled preference rows, 23 targets, 20 cycles, all 23 install failures, cleanup debt/retry, capacity, 11 registry process domains and 80 two-owner/both-close-order cycles; Android/WeChat/API dispatch doubles, not ART/device acceptance
+PASS DPI Pinus loader/render contract: 5226 assertions, 160 cold/warm cycles; real installer/managers, child-first loader, lazy budget, cache reset, rollback/independence and late-close checks; not ART/Chromium pixels/device acceptance
+PASS child grant, permanent transitions, expiry and recovery, 20 cycles, stale callback, subsequent native DPI updates and release
+PASS real HostChildRuntime/config grant/lifecycle/managed installer: 1132 assertions; healthy resume identity-only checks, build/loader/element invalidation and unknown-build exit; explicit host identity/snapshot/Binder/platform doubles, not APK recognition, ART or real subprocess/IPC acceptance
+PASS DPI profile 8078; fixture boundary, not ART/UI acceptance
+PASS DPI native sizing: 558 assertions; cached dimensions, legacy/modern SVG, unscaled/scaled/native branches, 18 density pairs, host cache ownership, exception and physical baseline; explicit doubles, not ART/pixel acceptance
+PASS DPI startup baseline/persisted predicate: 1188 assertions; 600 device vs 120/500/960 UI, empty/clean/stale state, mini cache, exception scope and real device change; explicit native predicate doubles, not ART/device acceptance
+PASS DPI production installer/RuntimeServices: 1824 assertions; XML/recycled preference rows, 23 targets, 20 cycles, all 23 install failures, cleanup debt/retry, capacity, 11 registry process domains and 80 two-owner/both-close-order cycles; Android/WeChat/API dispatch doubles, not ART/device acceptance
+PASS DPI Pinus loader/render contract: 5226 assertions, 160 cold/warm cycles; real installer/managers, child-first loader, lazy budget, cache reset, rollback/independence and late-close checks; not ART/Chromium pixels/device acceptance
+PASS child grant, permanent transitions, expiry and recovery, 20 cycles, stale callback, subsequent native DPI updates and release
+PASS real HostChildRuntime/config grant/lifecycle/managed installer: 1132 assertions; healthy resume identity-only checks, build/loader/element invalidation and unknown-build exit; explicit host identity/snapshot/Binder/platform doubles, not APK recognition, ART or real subprocess/IPC acceptance
+PASS DPI profile 8080; fixture boundary, not ART/UI acceptance
+dpiLegacy rc=0
+hotFinal rc=0
+PASS retained SDK input identity: 1162 current production files; reused compilation, not a fresh build
+PASS production hot-update installer/return semantics/20 cycles/all install failures/late callback/cleanup debt/exact capacity/DPI both orders/child observer: 1648 assertions; explicit DEX/Android/native doubles, not ART or device acceptance
+PASS 8080 hot-update exact four targets, 20 cycles, each missing path/install rollback, late callbacks, loader change and cleanup debt/retry: 1262 assertions; real RuntimeServices/Registry/adapter, explicit identity/DEX/native doubles, no ART/device acceptance
+compareFinal rc=0
+8078 base 1 Exception in thread "main" java.lang.AssertionError: new row resolves XML at the target density before binding
+8078 worktree 0 PASS row behavior
+8080 base 1 Exception in thread "main" java.lang.AssertionError: new row resolves XML at the target density before binding
+8080 worktree 0 PASS row behavior

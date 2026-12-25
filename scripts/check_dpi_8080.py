@@ -32,7 +32,10 @@ def main():
     cp = os.pathsep.join(map(str, [production, sdk, *deps]))
     run(['javac', '--release', '17', '-cp', cp, '-d', production, *core, *dpi], args.work)
     print('PASS current DPI/core SDK/API102 compilation; old SDK only for unchanged dependencies', flush=True)
-    mapping = [('le5','bf5'),('xc1','sd1'),('af.g','df.g'),('package af;','package df;'),
+    mapping = [('BIND="t"', 'BIND="q"'), ('View t(View recycled', 'View q(View recycled'),
+               ('0x7f0e15ac', '0x7f0e1594'), ('0x7f0a5ba2', '0x7f0a5a77'),
+               ('0x7f0a1633', '0x7f0a164d'), ('0x7f0a49b5', '0x7f0a48fe'),
+               ("preference.t(", "preference.q("), ('le5','bf5'),('xc1','sd1'),('af.g','df.g'),('package af;','package df;'),
                ('af/g','df/g'),('ke5','af5'),('th5','ji5'),('uh5','ki5'),('n76','a96'),
                ('ui.w9','ui.y9'),('ui/w9','ui/y9'),('class w9','class y9'),
                (' w9(', ' y9('),('w9.class','y9.class'),('r0.D','r0.C'),
@@ -47,6 +50,8 @@ def main():
             if profile == '8080':
                 for old, new in mapping:
                     name = name.replace(old,new); text = text.replace(old,new)
+                if name.endswith('/IconPreference.java'):
+                    text = text.replace('X1', 'Y1').replace('W1', 'X1')
                 text = text.replace('new w9()', 'new y9()')
                 text = text.replace('versionCode=3180', 'versionCode=3220')
                 text = text.replace('version==3180', 'version==3220')
@@ -58,8 +63,8 @@ def main():
                 if not args.manifest:
                     text = text.replace('findFirst().orElseThrow();',
                         'findFirst().orElseThrow().withRequirements(FeatureRequirements.required("DPI dual-profile fixture", com.nice.mm.core.host.HostCapability.DPI_ADJUST));')
-                text = text.replace('new FeatureBudget(21,21,0,0,0,0,0,0,0,0));',
-                    'new FeatureBudget(21,21,0,0,0,0,0,0,0,0)).withRequirements(original.requirements());')
+                text = text.replace('new FeatureBudget(22,22,0,0,0,0,0,0,0,0));',
+                    'new FeatureBudget(22,22,0,0,0,0,0,0,0,0)).withRequirements(original.requirements());')
                 insertion = '''
     private static com.nice.mm.core.feature.FeatureEnvironment dpiEnvironment() {
         return new com.nice.mm.core.feature.FeatureEnvironment(com.nice.mm.core.host.HostProfile.%s,
