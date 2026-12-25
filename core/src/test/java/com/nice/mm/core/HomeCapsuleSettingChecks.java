@@ -53,7 +53,7 @@ public final class HomeCapsuleSettingChecks {
         check(budget.afterTargets() == 1 && budget.taskSlots() == 0 && budget.capabilityLeases() == 0);
         check(budget.cacheBytes() == HomeCapsuleSettings.STATE_BYTES && budget.cacheEntries() == 1);
         check(plan.modifyingPartitions().get("home_surface_sharing") == 5);
-        check(FeatureResourcePlan.MAX_CACHE_BYTES - plan.total(FeatureBudget::cacheBytes) == 32768);
+        check(FeatureResourcePlan.MAX_CACHE_BYTES - plan.total(FeatureBudget::cacheBytes) == 8L * 1024);
         System.out.println("PASS homepage capsule defaults/catalog/backup/legacy/independence and bounded declaration");
     }
 }

@@ -67,5 +67,5 @@ final class RecallRendering {
     private static boolean centered(int type) {
         return switch (type) { case 10000, 10002, 64, 570425393, 603979825, 285222674, 889192497, 922746929 -> true; default -> false; };
     }
-    void refresh() { if (context.isActive()) ui.post(badges::refresh); }
+    void refresh() { if (context.isActive()) badges.requestRefresh(); }
 }

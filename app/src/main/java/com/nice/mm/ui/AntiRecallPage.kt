@@ -22,6 +22,15 @@ internal fun AntiRecallPage(model: SettingsModel) {
 
         RecallSwitch(model, Settings.KEEP_SELF, "保留自己撤回")
         RecallSwitch(model, Settings.NOTICE_MARKER, "撤回标记")
+        RecallSwitch(model, Settings.DYNAMIC, "动态撤回")
+        if (model.value(Settings.DYNAMIC)) {
+            PaymentChoiceRow("特效样式", model.value(Settings.STYLE),
+                listOf("流光环绕", "闪电环绕", "蝌蚪环绕"), !model.busy) { model.update(Settings.STYLE, it) }
+            GradientEditor(model, Settings.COLORS, "渐变颜色", colorStops = 3, compact = true)
+            FloatingIntegerSlider(model, Settings.PERIOD, "描边旋转周期",
+                Settings.MIN_PERIOD..Settings.MAX_PERIOD, "ms", step = 50)
+            FloatingIntegerSlider(model, Settings.WIDTH, "描边宽度", Settings.MIN_WIDTH..Settings.MAX_WIDTH)
+        }
         RecallSwitch(model, Settings.NOTICE, "撤回提示")
         if (model.value(Settings.NOTICE)) {
             RecallInput(model, Settings.NOTICE_TEXT, "提示文字", 200)

@@ -15,12 +15,10 @@ public final class AntiRecallFeature {
 
     public static void install(FeatureContext context, Application application) throws Exception {
         context.requireHostCapability(HostCapability.ANTI_RECALL);
-        com.nice.mm.runtime.platform.RecallRecords records = null;
-        RecallRendering rendering = null;
-        if (context.setting(AntiRecallSettings.NOTICE_MARKER)) {
-            records = new com.nice.mm.runtime.platform.RecallRecords(context, application);
-            rendering = new RecallRendering(context, application, records);
-        }
+        // Remember retained messages even when both decorations are hidden, without installing a row observer.
+        var records = new com.nice.mm.runtime.platform.RecallRecords(context, application);
+        boolean visible = context.setting(AntiRecallSettings.NOTICE_MARKER) || context.setting(AntiRecallSettings.DYNAMIC);
+        RecallRendering rendering = visible ? new RecallRendering(context, application, records) : null;
         install(context, application.getClassLoader(), records, rendering);
     }
 
@@ -41,11 +39,11 @@ public final class AntiRecallFeature {
         RecallNotices prepared = null;
         if (context.setting(AntiRecallSettings.NOTICE) || records != null) {
             prepared = new RecallNotices(context, loader, records, rendering);
-            if (records != null) {
+            if (rendering != null) {
                 RecallNotices recovery = prepared;
                 com.nice.mm.runtime.platform.FeatureUi.observeResumes(context, call -> recovery.loadRecords());
+                prepared.loadRecords();
             }
-            prepared.loadRecords();
         }
         final RecallNotices notices = prepared;
         if (context.setting(AntiRecallSettings.KEEP_SELF)) new SelfRecallProtection(context, loader, notices);

@@ -46,7 +46,7 @@ def check_avatar_row():
 
 def check_mention_recall_rows():
     ui = ROOT / 'app/src/main/java/com/nice/mm/ui'
-    for filename, prefix, count in (('MentionExtensionPage.kt', 'Mention', 7), ('AntiRecallPage.kt', 'Recall', 4)):
+    for filename, prefix, count in (('MentionExtensionPage.kt', 'Mention', 7), ('AntiRecallPage.kt', 'Recall', 5)):
         page = (ui / filename).read_text()
         assert 'Arrangement.spacedBy(8.dp)' in page
         assert page.count(prefix + 'Switch(model, Settings.') == count - 1
@@ -74,7 +74,7 @@ def check_mention_recall_rows():
                      'Text("恢复默认")', 'Text("保存")', 'Text("取消")', 'collapseDuplicate && saved.distinct().size == 1'):
         assert contract in editor, contract
     consumers = [p for p in ui.rglob('*.kt') if 'compact = true' in p.read_text() and 'GradientEditor(' in p.read_text()]
-    assert [p.name for p in consumers] == ['MentionExtensionPage.kt'], consumers
+    assert sorted(p.name for p in consumers) == ['AntiRecallPage.kt', 'MentionExtensionPage.kt'], consumers
     print('PASS mention/recall 52dp shared switches, compact colour actions, 8dp spacing and unified position choice; '
           'default colour entry and colour dialog retained (source contracts, not pixels)')
 

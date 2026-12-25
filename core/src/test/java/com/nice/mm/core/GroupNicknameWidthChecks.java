@@ -52,8 +52,8 @@ public final class GroupNicknameWidthChecks {
         check(plan.modifyingPartitions().get("chat_name_sharing") == 2,
                 "The existing two physical chat-name targets keep their partition");
         check(plan.total(FeatureBudget::cacheBytes) <= FeatureResourcePlan.MAX_CACHE_BYTES
-                        && FeatureResourcePlan.MAX_CACHE_BYTES - plan.total(FeatureBudget::cacheBytes) == 32L * 1024,
-                "The 64 KiB ledger and new group native working set retain 32 KiB headroom");
+                        && FeatureResourcePlan.MAX_CACHE_BYTES - plan.total(FeatureBudget::cacheBytes) == 8L * 1024,
+                "The 64 KiB ledger and new group native working set retain 8 KiB headroom");
 
         var oldSchema = FeatureDefinitions.schema(FeatureDefinitions.all().stream()
                 .filter(item -> !item.id().equals(definition.id())).toList());

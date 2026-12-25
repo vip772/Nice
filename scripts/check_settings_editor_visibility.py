@@ -76,7 +76,7 @@ def check():
 def check_mention_recall():
     for filename, prefix, children in (
             ('MentionExtensionPage.kt', 'Mention', ('ALL', 'HIDDEN', 'EMOJI', 'HIGHLIGHT', 'NOTICE', 'AVATAR')),
-            ('AntiRecallPage.kt', 'Recall', ('KEEP_SELF', 'NOTICE_MARKER', 'NOTICE'))):
+            ('AntiRecallPage.kt', 'Recall', ('KEEP_SELF', 'NOTICE_MARKER', 'DYNAMIC', 'NOTICE'))):
         source = (UI / filename).read_text()
         page = block(source, 'internal fun ' + filename[:-3] + '(')
         guard = ''
@@ -126,6 +126,12 @@ def check_mention_recall():
     assert page.count('compact = true') == 3
     source = (UI / 'AntiRecallPage.kt').read_text()
     page = block(source, 'internal fun AntiRecallPage(')
+    motion = block(page, 'if (model.value(Settings.DYNAMIC))')
+    for key in ('STYLE', 'COLORS', 'PERIOD', 'WIDTH'):
+        name = 'Settings.' + key
+        assert name in motion and page.count(name) == motion.count(name)
+    assert 'PaymentChoiceRow(' in motion and 'colorStops = 3, compact = true' in motion
+    assert 'Settings.NOTICE_MARKER' not in motion and 'Settings.NOTICE)' not in motion
     notice = block(page, 'if (model.value(Settings.NOTICE))')
     assert page.count('RecallInput(') == notice.count('RecallInput(') == 1
     assert 'RecallInput(model, Settings.NOTICE_TEXT, "提示文字", 200)' in notice

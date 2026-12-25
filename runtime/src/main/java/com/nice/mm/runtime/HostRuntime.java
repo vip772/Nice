@@ -380,6 +380,7 @@ public final class HostRuntime implements AutoCloseable {
             if (!licenseActive()) return expireBusinessRuntime();
             dpiConfiguration.latch(configuration);
             features.apply(configuration, environment);
+            com.nice.mm.runtime.platform.RecallBadge.configure(configuration);
             if (!licenseActive()) return expireBusinessRuntime();
             com.nice.mm.runtime.host.voice.VoicePreviewRuntime.configure(configuration);
             com.nice.mm.runtime.host.voice.VoicePanelRuntime.configure(configuration);

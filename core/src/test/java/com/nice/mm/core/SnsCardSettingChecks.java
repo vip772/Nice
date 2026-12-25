@@ -31,7 +31,7 @@ public final class SnsCardSettingChecks {
         check(budget.modifyingTargets() == 3 && budget.afterTargets() == 2 && budget.handles() == 6);
         check(budget.ownedHandles() == 1 && budget.taskSlots() == 0 && budget.capabilityLeases() == 0);
         check(budget.cacheEntries() == 1 && budget.cacheBytes() == SnsCardSettings.STATE_BYTES);
-        check(FeatureResourcePlan.MAX_CACHE_BYTES - plan.total(FeatureBudget::cacheBytes) == 32768);
+        check(FeatureResourcePlan.MAX_CACHE_BYTES - plan.total(FeatureBudget::cacheBytes) == 8L * 1024);
         System.out.println("PASS Moments card default-off/catalog/backup/legacy/independence/resource declaration");
     }
 }

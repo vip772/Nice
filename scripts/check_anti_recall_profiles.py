@@ -150,7 +150,7 @@ def main():
     sources += list((runtime / 'features/antirecall').glob('*.java'))
     sources += [runtime / name for name in ('RuntimeServices.java', 'host/versions/HostCapabilityManifest.java',
         'host/chat/ChatBindingContract.java', 'platform/FeatureUi.java', 'platform/LocalSystemMessages.java',
-        'platform/MessageStorage.java', 'platform/RecallRecords.java', 'platform/RecallBadge.java')]
+        'platform/MessageStorage.java', 'platform/RecallRecords.java', 'platform/RecallBadge.java', 'platform/RecallMotion.java')]
     before = {p: p.read_bytes() for p in sources}
     subprocess.run(['javac', '--release', '17', '-cp', cp, '-d', current, *sources], check=True)
     print(f'PASS targeted SDK/API102 {len(sources)} Java files, reused dependencies {meta["classes_dir"]}', flush=True)

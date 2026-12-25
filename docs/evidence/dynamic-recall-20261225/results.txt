@@ -1,0 +1,62 @@
+Baseline bd55c5ae855e0348b55b13e7e16e3a3215b66e96
+Worktree SDK/API102/Compose: 1163 production inputs match compilation manifest; Kotlin=0 Java=0 Gradle=false APK=false
+ConfigStore format 3 retained files + archives vs baseline: style=8, period=8, width=8
+
+rc=0 NICE_SDK_OUTPUT=$work/sdk python3 -B scripts/check_payment_page_sdk.py
+
+rc=0 python3 -B scripts/check_host_admission.py --rows
+anti_recall | ANTI_RECALL | ALLOW | ALLOW | ADVANCED | 无视撤回 | -
+UNKNOWN: 0 capabilities; 0 ALLOW / 69 BLOCK
+
+rc=0 python3 -B scripts/check_project.py
+PLAN features=69, exclusiveModifying=529, handles=1374, owned=521, tasks=153, cacheEntries=23098, cacheBytes=944931976/944940168, after=254, leases=71, sessionObjects=1679; declarations, not measured RAM
+PASS mention/recall 52dp shared switches, compact colour actions, 8dp spacing and unified position choice; default colour entry and colour dialog retained (source contracts, not pixels)
+PASS mention/recall master gates, independent child editor scopes; no configuration reset; manual command save and deferred recall/cursor/flush retained (source contracts, not rendering)
+
+rc=0 python3 -B scripts/check_anti_recall_profiles.py --sdk $work/sdk --work $work/profiles
+RUN V8078_3180 production manifest
+Full installer physical=20 total handles=33 feature handles=26 owned=5 after=3 entries=4 synthetic schema bytes=916480
+PASS dynamic recall: 3 styles, geometry, hot switches x20, lifecycle and late frames
+PASS disabled history, 64/65 eviction, one brush, partial detach retention and retry
+PASS visual capacity exact, +1 refusal, rollback and retry
+PASS shared item, success event and database update, 5 peer callbacks, 80 enable and close cycles
+PASS 20 physical installation failures, rollback, retry and failed unhook retention
+PASS V8078_3180 full and shared checks=3186
+RUN V8080_3220 production manifest
+Full installer physical=20 total handles=33 feature handles=26 owned=5 after=3 entries=4 synthetic schema bytes=916224
+PASS dynamic recall: 3 styles, geometry, hot switches x20, lifecycle and late frames
+PASS disabled history, 64/65 eviction, one brush, partial detach retention and retry
+PASS visual capacity exact, +1 refusal, rollback and retry
+PASS shared item, success event and database update, 5 peer callbacks, 80 enable and close cycles
+PASS 20 physical installation failures, rollback, retry and failed unhook retention
+PASS V8080_3220 full and shared checks=3186
+PASS stable recall production inputs, Android/host/API102 doubles, synthetic messages only
+
+rc=0 python3 -B scripts/check_choice_ui.py
+PASS choice Activity/model JVM checks; Android, Compose rendering, layout, Binder and task scheduling remain device boundaries
+
+rc=0 NICE_GROUP_SDK=$work/sdk/runtime python3 -B scripts/check_local_notice_8080.py
+PASS V8078_3180 actual native notice adapter: two owners, scoped time/reserved/actual msgId, exception exit, host passthrough and independent release
+PASS V8080_3220 actual native notice adapter: two owners, scoped time/reserved/actual msgId, exception exit, host passthrough and independent release
+
+rc=0 NICE_CONFIG_COMPAT_FEATURE=anti_recall.dynamic NICE_DYNAMIC_RECALL_COMPAT_DIR=$work/store python3 -B scripts/check_payment_restore_runtime.py
+PASS 2 actual historical/current ConfigStore import/edit/export/re-upgrade roundtrips; new feature on/off, old edits + Unicode preserved, 4 disabled icons byte-identical; explicit platform/SQLite/PNG doubles, not device acceptance
+PASS direct previous/current retained storage and backup: 8 cases, 4 attachments each; no conversion required
+PASS direct previous/current retained storage and backup: 8 cases, 4 attachments each; no conversion required
+PASS direct previous/current retained storage and backup: 8 cases, 4 attachments each; no conversion required
+
+rc=0 python3 -B scripts/check_config_compatibility.py --report $work/compat.json
+PASS 4 old-to-new and candidate roundtrips; 6 historical conversion roundtrips; 13 rejection/preservation checks; CLI; original data retained
+
+rc=0 NICE_MESSAGE_WORK=$work/message python3 -B scripts/check_message_details.py (Kotlin compiler -Xmx1152m)
+PASS details/recall both enable/close orders, single host execution, independent close and 160 reopen cycles
+PASS install rollback, main-queue rejection, retained cleanup/retry, refresh retry and late callbacks
+
+rc=0 python3 -B scripts/check_message_text_color.py --reuse-message-work $work/message
+PASS production text colour four selectors, text/link, same bind, gradient and exact baseline/protection restoration
+PASS production 128 binding admission/refusal, complete restore and 20 enable/bind/disable cycles
+
+rc=0 python3 -B scripts/check_message_bubble_monet.py --message-work $work/message
+PASS actual bubble renderer + actual Monet: 80 dual-enable/close-order cycles, background claim/native baseline, contrast/protection, repaint/rejoin and deferred debt; ART/pixels/performance pending
+
+Local only. Android/ART, R8, pixels, live coexistence and performance NOT tested.

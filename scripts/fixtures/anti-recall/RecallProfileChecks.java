@@ -2,6 +2,10 @@ package com.nice.mm.runtime;
 
 import android.os.Handler;
 import android.view.View;
+import android.graphics.Canvas;
+import android.graphics.SweepGradient;
+import android.view.animation.AnimationUtils;
+import com.nice.mm.runtime.platform.RecallBadge;
 import android.view.ViewGroup;
 import com.nice.mm.core.feature.*;
 import com.nice.mm.core.host.*;
@@ -54,7 +58,9 @@ public final class RecallProfileChecks {
         final HashMap<String,Object> config = new HashMap<>(schema.defaults());
         final FeatureRegistry registry = new FeatureRegistry(schema, services, "com.tencent.mm", problems::add);
         FeatureContext current;
+        boolean reap;
         Session() {
+            services.setRecovery(() -> reap=true);
             registry.register(definition, context -> {
                 current = context;
                 AntiRecallFeature.install(context, app);
@@ -66,10 +72,17 @@ public final class RecallProfileChecks {
         void set(boolean enabled) throws Exception {
             config.put(AntiRecallSettings.ENABLED.id(), enabled);
             registry.apply(config, environment());
+            RecallBadge.configure(config);
             if (current != null) settle(current);
+            if (reap) {
+                reap=false;
+                registry.apply(config, environment());
+                RecallBadge.configure(config);
+                if (current != null) settle(current);
+            }
             expect(problems.isEmpty(), "install/apply diagnostics " + problems);
             expect((enabled ? "ENABLED" : "DISABLED").equals(registry.states().get(ID)), "requested " + enabled + " state " + registry.states());
-            expect(app.observers == (enabled ? 1 : 0), "activity subscription count");
+            expect(app.observers == (enabled && AntiRecallSettings.visual(config) ? 1 : 0), "activity subscription count");
         }
         public void close() throws Exception {
             registry.close();
@@ -136,7 +149,7 @@ public final class RecallProfileChecks {
             expect(handles.used("native_system_notice")==2 && handles.used("chat_message_binding")==1 &&
                     handles.used("database_write_sharing")==2 && handles.used("event_dispatch_sharing")==1 &&
                     handles.used("chat_binding_observers")==1, "seven shared physical slots");
-            expect(used(s.services,"cacheEntries")==3 && used(s.services,"cacheBytes")<=1024*1024 &&
+            expect(used(s.services,"cacheEntries")==4 && used(s.services,"cacheBytes")<=s.definition.budget().cacheBytes() &&
                     used(s.services,"ownedHandles")==5 && used(s.services,"scopedSubscriptions")==2, "full owner budget");
             expect(hooks.containsKey(target) && hooks.containsKey(row.bind) && used(s.services,"afterSubscriptions") == 3,
                     "revoke plus item and two resume subscriptions");
@@ -171,6 +184,148 @@ public final class RecallProfileChecks {
         } finally { db.reset(); db.outgoing=1; }
         System.out.println("PASS full installer, capability gates, live marker, centered/reused rows, restart, notice persistence, account switch and unknown");
     }
+    static void dynamic() throws Throwable {
+        var db = gp0.j1.store.f;
+        db.reset(); db.account = "animation"; db.outgoing = 0;
+        var row = new Row();
+        var target = b41.t.class.getMethod("c",String.class,long.class,com.tencent.mm.modelbase.p0.class,
+                String.class,String.class,String.class);
+        var args = List.<Object>of("room",91L,new com.tencent.mm.modelbase.p0(),"测试撤回了一条消息","","");
+        try (var s = new Session()) {
+            s.config.put(AntiRecallSettings.NOTICE.id(), false);
+            s.config.put(AntiRecallSettings.NOTICE_MARKER.id(), false);
+            s.config.put(AntiRecallSettings.DYNAMIC.id(), true);
+            s.set(true); row.bind(); row.marked(false);
+            var calls = new AtomicInteger();
+            invokeArguments(target,calls,null,args); settle(s.current);
+            expect(calls.get()==0 && db.inserts==0 && row.row.overlay.items.size()==1 && row.body.alpha==1f,
+                    "live dynamic-only, without notice or fading");
+            var owner = s.current;
+            var drawable = row.row.overlay.items.iterator().next();
+            s.config.put(AntiRecallSettings.PERIOD.id(),300);
+            s.config.put(AntiRecallSettings.WIDTH.id(),12);
+            s.config.put(AntiRecallSettings.COLORS.id(),"#010203,#12345678,#abcdef");
+            Set<Integer> signatures=new HashSet<>();
+            for (int style=0;style<3;style++) {
+                s.config.put(AntiRecallSettings.STYLE.id(),style); s.set(true);
+                expect(owner==s.current && row.row.overlay.items.contains(drawable),"hot style without rebind");
+                int builds=SweepGradient.builds, paths=android.graphics.Path.builds;
+                for (int i=0;i<60;i++) {
+                    AnimationUtils.now=i*5;
+                    var canvas=new Canvas();
+                    drawable.draw(canvas);
+                    signatures.add(canvas.paths);
+                    expect(canvas.paths>0 && canvas.lines==0 && (canvas.circles>0)==(style==2),"motion only");
+                    expect(Math.abs(android.graphics.Shader.angle-i*6f)<.001f,"period and phase");
+                    expect(SweepGradient.last[0]==SweepGradient.last[3] && SweepGradient.last[1]==0x12345678,"palette");
+                    expect(row.row.frames.size()==1,"one pending frame");
+                    var next=row.row.frames.iterator().next(); row.row.frames.remove(next); next.run();
+                    expect(row.row.frames.isEmpty(),"callback alone cannot poll");
+                }
+                expect(SweepGradient.builds==builds+1 && android.graphics.Path.builds==paths+1,"scratch reused");
+            }
+            expect(signatures.size()==3,"three distinct draw passes");
+            var initial=new Canvas(); drawable.draw(initial);
+            row.body.x+=12; row.body.width+=40; row.body.height+=8;
+            var resized=new Canvas(); drawable.draw(resized);
+            expect(resized.x-initial.x==32f && resized.y-initial.y==4f && resized.lastX!=initial.lastX,"draw-time geometry");
+            for(int cycle=0;cycle<20;cycle++) {
+                s.config.put(AntiRecallSettings.NOTICE_MARKER.id(),true); s.set(true);
+                row.marked(true); var both=new Canvas(); drawable.draw(both);
+                expect(both.lines>0 && both.paths>0 && row.row.frames.size()==1,"combined");
+                s.config.put(AntiRecallSettings.DYNAMIC.id(),false); s.set(true);
+                row.marked(true); var marker=new Canvas(); drawable.draw(marker);
+                expect(marker.lines>0 && marker.paths==0 && row.row.frames.isEmpty(),"marker only");
+                s.config.put(AntiRecallSettings.DYNAMIC.id(),true); s.set(true);
+                s.config.put(AntiRecallSettings.NOTICE_MARKER.id(),false); s.set(true);
+                expect(s.current==owner && row.body.alpha==1f && row.row.overlay.items.size()==1,"dynamic only");
+            }
+            drawable.draw(new Canvas());
+            var late=row.row.frames.iterator().next();
+            for(var listener:List.copyOf(row.row.attaches)) listener.onViewDetachedFromWindow(row.row);
+            expect(row.row.frames.isEmpty() && row.row.overlay.items.isEmpty() && row.body.layouts.isEmpty(),"detach stops motion");
+            for(var listener:List.copyOf(row.row.attaches)) listener.onViewAttachedToWindow(row.row);
+            drawable.draw(new Canvas());
+            row.data.d.b.field_msgId=43; row.data.d.b.field_msgSvrId=92; row.bind(); row.marked(false);
+            late.run(); expect(row.row.frames.isEmpty(),"recycle suppresses old frame");
+            row.data.d.b.field_msgId=42; row.data.d.b.field_msgSvrId=91; row.bind(); drawable.draw(new Canvas());
+            s.config.put(AntiRecallSettings.DYNAMIC.id(), false); s.set(true); row.marked(false);
+            expect(!hooks.containsKey(row.bind) && row.row.frames.isEmpty(),"neither decoration needs row observation");
+            s.config.put(AntiRecallSettings.DYNAMIC.id(),true); s.set(true); row.bind();
+            var fresh=row.row.overlay.items.iterator().next(); fresh.draw(new Canvas());
+            expect(fresh!=drawable && row.row.frames.size()==1,"restart restores account record");
+            row.row.windowVisibility=8;
+            var next=row.row.frames.iterator().next(); row.row.frames.clear(); next.run();
+            fresh.draw(new Canvas()); expect(row.row.frames.isEmpty(),"hidden window stops");
+            row.row.windowVisibility=0; fresh.draw(new Canvas());
+            s.reap=false; s.config.put(AntiRecallSettings.ENABLED.id(),false);
+            s.registry.apply(s.config,environment());
+            expect(!s.current.isActive() && !s.reap && used(s.services,"cacheBytes")>=AntiRecallSettings.MOTION_BYTES
+                    && used(s.services,"ownedHandles")>0,"pending UI still charged");
+            late.run(); fresh.draw(new Canvas());
+            settle(s.current); expect(s.reap,"UI completion requests resource recovery");
+            s.set(false); late.run(); fresh.draw(new Canvas());
+            expect(row.row.frames.isEmpty() && row.row.attaches.isEmpty(),"old generation retired");
+        } finally { db.reset(); db.account="one"; db.outgoing=1; }
+        System.out.println("PASS dynamic recall: 3 styles, geometry, hot switches x20, lifecycle and late frames");
+    }
+    static void historyAndRetry() throws Throwable {
+        var db=gp0.j1.store.f; db.reset(); db.account="retained"; db.outgoing=0;
+        try (var s=new Session()) {
+            s.config.put(AntiRecallSettings.NOTICE_MARKER.id(), false);
+            s.config.put(AntiRecallSettings.NOTICE.id(), false);
+            s.set(true);
+            var target=b41.t.class.getMethod("c",String.class,long.class,com.tencent.mm.modelbase.p0.class,
+                    String.class,String.class,String.class);
+            invokeArguments(target,new AtomicInteger(),null,List.of("room",91L,new com.tencent.mm.modelbase.p0(),
+                    "测试撤回了一条消息","",""));
+            settle(s.current);
+            var first=new Row();
+            expect(!hooks.containsKey(first.bind) && db.inserts==0,"record only");
+            s.config.put(AntiRecallSettings.DYNAMIC.id(),true); s.set(true);
+            first.bind(); expect(first.row.overlay.items.size()==1,"recall before decoration enabled");
+            first.row.overlay.items.iterator().next().draw(new Canvas());
+            var rows=new ArrayList<Row>();
+            int paths=android.graphics.Path.builds;
+            for (int i=0;i<64;i++) {
+                Row next=new Row(); rows.add(next); next.bind();
+                next.row.overlay.items.iterator().next().draw(new Canvas());
+            }
+            expect(android.graphics.Path.builds==paths && first.row.frames.isEmpty() && first.row.attaches.isEmpty()
+                    && first.row.overlay.items.isEmpty(),"65th row evicts oldest, one shared path");
+            Row failed=rows.get(1); failed.row.overlay.failOnce=true;
+            s.config.put(AntiRecallSettings.ENABLED.id(),false);
+            s.registry.apply(s.config,environment()); settle(s.current);
+            expect(!s.problems.isEmpty() && !s.reap && used(s.services,"cacheBytes")==AntiRecallSettings.MOTION_BYTES,
+                    "failed detach retains only visual charge");
+            for (Row r:rows) expect(r.row.frames.isEmpty() && (r==failed || r.row.attaches.isEmpty()),
+                    "one failed row cannot retain peers");
+            s.problems.clear(); s.set(false);
+            expect(failed.row.overlay.items.isEmpty() && failed.row.attaches.isEmpty() && used(s.services,"cacheBytes")==0,
+                    "explicit detach retry releases visual charge");
+        } finally { db.reset(); db.account="one"; db.outgoing=1; }
+        System.out.println("PASS disabled history, 64/65 eviction, one brush, partial detach retention and retry");
+    }
+    static void capacity() throws Exception {
+        try (var s = new Session()) {
+            s.config.put(AntiRecallSettings.DYNAMIC.id(),true);
+            var bytes=budget(s.services,"cacheBytes");
+            s.set(true); long need=bytes.used(ID); s.set(false);
+            long slack=s.definition.budget().cacheBytes()-need;
+            try (var held=bytes.reserve(ID, slack)) {
+                s.set(true); expect(bytes.used(ID)==s.definition.budget().cacheBytes(),"exact capacity"); s.set(false);
+            }
+            try (var held=bytes.reserve(ID,slack+1)) {
+                s.config.put(AntiRecallSettings.ENABLED.id(),true);
+                s.registry.apply(s.config,environment()); settle(s.current);
+                expect(!s.current.isActive() && !s.problems.isEmpty() && hooks.isEmpty() && bytes.used(ID)==slack+1,
+                        "one-byte denial rolls back registration");
+                s.problems.clear(); s.set(false);
+            }
+            s.set(true); s.set(false);
+        }
+        System.out.println("PASS visual capacity exact, +1 refusal, rollback and retry");
+    }
     static void coexist() throws Throwable {
         Method event = com.tencent.mm.sdk.event.IEvent.class.getMethod("e");
         Method update = com.tencent.wcdb.database.SQLiteDatabase.class.getMethod("updateWithOnConflict",String.class,
@@ -181,6 +336,8 @@ public final class RecallProfileChecks {
                 for (int cycle=0; cycle<20; cycle++) {
                     var peers = new ArrayList<AutoCloseable>();
                     var rows = new AtomicInteger(); var events = new AtomicInteger(); var writes = new AtomicInteger();
+                    s.config.put(AntiRecallSettings.DYNAMIC.id(), true);
+                    s.config.put(AntiRecallSettings.NOTICE_MARKER.id(), cycle % 2 == 0);
                     if (first) s.set(true);
                     for (String id : List.of("message_details","message_bubble"))
                         peers.add(s.services.modify(row.bind,id,c -> {rows.incrementAndGet();return c.proceed();}));
@@ -240,7 +397,7 @@ public final class RecallProfileChecks {
         System.out.println("RUN " + PROFILE + (CANDIDATE ? " candidate" : " production manifest"));
         expect(HostCapabilityManifest.environment(PROFILE).supports(HostCapability.ANTI_RECALL) != CANDIDATE,"admission snapshot");
         recallChecks(); selfRecallChecks(); recallQueueChecks(); recordsChecks(); scopedChecks();
-        full(); coexist(); installationFailures();
+        full(); dynamic(); historyAndRetry(); capacity(); coexist(); installationFailures();
         System.out.println("PASS " + PROFILE + " full and shared checks=" + checks);
     }
 }

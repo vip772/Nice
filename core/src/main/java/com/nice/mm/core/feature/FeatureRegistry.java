@@ -209,6 +209,14 @@ public final class FeatureRegistry implements AutoCloseable {
         if (previous == null) return false;
         // The runtime refreshes its existing native owners; all-off still closes above in apply().
         if (MeEntryVisibilitySettings.ID.equals(definition.id())) return true;
+        // Keep visible message bindings across decoration-only edits, not owner/notice changes.
+        if (AntiRecallSettings.ID.equals(definition.id())) {
+            return AntiRecallSettings.visual(previous) && AntiRecallSettings.visual(next)
+                    && Objects.equals(previous.get(AntiRecallSettings.KEEP_SELF.id()), next.get(AntiRecallSettings.KEEP_SELF.id()))
+                    && Objects.equals(previous.get(AntiRecallSettings.NOTICE.id()), next.get(AntiRecallSettings.NOTICE.id()))
+                    && Objects.equals(previous.get(AntiRecallSettings.NOTICE_TEXT.id()), next.get(AntiRecallSettings.NOTICE_TEXT.id()))
+                    && Objects.equals(previous.get(AntiRecallSettings.NOTICE_TIME_FORMAT.id()), next.get(AntiRecallSettings.NOTICE_TIME_FORMAT.id()));
+        }
         // The preview panel edits these options while the tap window is still open.
         if (VoicePlaybackTakeoverSettings.ID.equals(definition.id())) return true;
         if (MonetSettings.ID.equals(definition.id())) {

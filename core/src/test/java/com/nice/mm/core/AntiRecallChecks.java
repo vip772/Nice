@@ -61,8 +61,22 @@ public final class AntiRecallChecks {
             check(Boolean.FALSE.equals(restored.get(AntiRecallSettings.ENABLED.id())));
         }
         check(AntiRecallSettings.NOTICE.defaultValue() && AntiRecallSettings.NOTICE_MARKER.defaultValue());
+        check(!AntiRecallSettings.DYNAMIC.defaultValue());
+        check(AntiRecallSettings.PERIOD.defaultValue() == 2400 && AntiRecallSettings.WIDTH.defaultValue() == 3);
+        check(AntiRecallSettings.STYLE.accepts(2) && !AntiRecallSettings.STYLE.accepts(3));
+        check(AntiRecallSettings.PERIOD.accepts(300) && AntiRecallSettings.PERIOD.accepts(5000));
+        check(!AntiRecallSettings.PERIOD.accepts(299) && !AntiRecallSettings.PERIOD.accepts(5001));
+        check(AntiRecallSettings.WIDTH.accepts(1) && AntiRecallSettings.WIDTH.accepts(12));
+        check(!AntiRecallSettings.WIDTH.accepts(0) && !AntiRecallSettings.WIDTH.accepts(13));
+        check(AntiRecallSettings.COLORS.accepts("#aabbcc,#12345678,#fedcba"));
+        for (String raw : List.of("", "#ffffff,#123456", "#123456,#123456,#GGGGGG", "#123456,#123456,#123456,"))
+            check(!AntiRecallSettings.COLORS.accepts(raw));
+        config.put(AntiRecallSettings.STYLE.id(), 2);
+        config.put(AntiRecallSettings.COLORS.id(), "#aabbcc,#12345678,#fedcba");
+        config.put(AntiRecallSettings.WIDTH.id(), 12);
+        config.put(AntiRecallSettings.PERIOD.id(), 300);
         var flags = List.of(AntiRecallSettings.ENABLED, AntiRecallSettings.KEEP_SELF,
-                AntiRecallSettings.NOTICE, AntiRecallSettings.NOTICE_MARKER);
+                AntiRecallSettings.NOTICE, AntiRecallSettings.NOTICE_MARKER, AntiRecallSettings.DYNAMIC);
         for (int mask = 0; mask < (1 << flags.size()); mask++) {
             Map<String, Object> state = new HashMap<>(config);
             for (int index = 0; index < flags.size(); index++) state.put(flags.get(index).id(), (mask & (1 << index)) != 0);

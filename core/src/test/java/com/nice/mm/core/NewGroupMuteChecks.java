@@ -45,7 +45,7 @@ public final class NewGroupMuteChecks {
                 .filter(value -> !value.id().equals(NewGroupMuteSettings.ID)).toList());
         check(plan.total(FeatureBudget::cacheBytes) - withoutNewGroup.total(FeatureBudget::cacheBytes)
                 == NewGroupMuteSettings.STATE_BYTES, "Includes bounded native working set");
-        check(FeatureResourcePlan.MAX_CACHE_BYTES - plan.total(FeatureBudget::cacheBytes) == 32768L,
+        check(FeatureResourcePlan.MAX_CACHE_BYTES - plan.total(FeatureBudget::cacheBytes) == 8L * 1024,
                 "Reviewed working set added; existing headroom retained");
         System.out.println("PASS new group mute settings " + checks + " assertions");
     }

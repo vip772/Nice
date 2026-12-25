@@ -57,7 +57,7 @@ public final class DisableHotUpdateChecks {
         var withoutHotUpdate = new FeatureResourcePlan(FeatureDefinitions.all().stream()
                 .filter(value -> !value.id().equals(DisableHotUpdateSettings.ID)).toList());
         check(plan.total(FeatureBudget::cacheBytes) == withoutHotUpdate.total(FeatureBudget::cacheBytes)
-                && FeatureResourcePlan.MAX_CACHE_BYTES - plan.total(FeatureBudget::cacheBytes) == 32768L,
+                && FeatureResourcePlan.MAX_CACHE_BYTES - plan.total(FeatureBudget::cacheBytes) == 8L * 1024,
                 "Hot update adds no cache; reviewed directory headroom retained");
         var query = DexQuery.stringMethods("hot.test", 1, List.of("prefix", "suffix"));
         check(!query.exactAnchors() && query.anyParameters() && query.returns().equals("*"), "Source contains-string semantics");

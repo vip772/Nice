@@ -230,3 +230,14 @@ with tempfile.TemporaryDirectory(prefix='nice-restore-') as tmp:
                                     panel_report,
                                     baseline='cfb853b9c3fb2897869470007e0b62e3782381c9',
                                     feature='voice_panel.enabled', check_upgrade=True)
+
+    recall_report = os.environ.get('NICE_DYNAMIC_RECALL_COMPAT_DIR')
+    if recall_report:
+        for name, value, default in [('style', 2, 0), ('period', 300, 2400), ('width', 12, 3)]:
+            check_direct_store_archives(work, tmp + ':' + jar + ':' + str(stdlib) + ':' + str(android),
+                str(Path(recall_report) / (name + '.json')),
+                baseline='bd55c5ae855e0348b55b13e7e16e3a3215b66e96',
+                feature='anti_recall.dynamic', parent_feature='anti_recall.enabled', check_upgrade=True,
+                integer_feature='anti_recall.dynamic_' + name, integer_value=value, integer_default=default,
+                string_feature='anti_recall.dynamic_colors', string_value='#102030,#88445566,#abcdef',
+                string_default='#FF4D67,#7C6BFF,#FFC857')
