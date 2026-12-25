@@ -5,6 +5,8 @@ import android.os.Handler;
 import android.view.View;
 import com.nice.mm.core.lifecycle.ResourceBudget;
 import com.nice.mm.runtime.config.ForwardPickerProtocol;
+import com.nice.mm.runtime.config.VoicePlaybackInfo;
+import com.nice.mm.runtime.host.voice.VoicePlaybackAudio;
 import com.nice.mm.runtime.platform.HostRecoverySignals;
 import com.tencent.mm.ui.chatting.viewitems.ps;
 import java.nio.file.Files;
@@ -123,6 +125,38 @@ public final class VoicePlaybackActionChecks {
                     !Files.exists(s.app.getCacheDir().toPath().resolve("Nice_voice_tools").resolve(owner)),
                     "03 preview and MP3 export share compatibility input and retire it before export staging");
             Files.delete(exported03);
+            var scratch = (ResourceBudget) field(null, VoicePlaybackAudio.class, "LONG_MP3");
+            long limit = com.nice.mm.core.feature.VoicePreviewSettings.MAX_AUDIO_BYTES;
+            long maxExtra = (limit / 160) * 800 + 65536 - limit;
+            // The extractor double reports 46.9 s, deliberately unrelated to the packet count.
+            for (int count : new int[]{13_025, 13_026, 16_242, 30_000, 65_536}) {
+                byte[] bytes = framedSilk(count == 30_000 ? 3 : 2, count);
+                var song = Files.write(root.resolve("actions-long.silk"), bytes);
+                // For the QQ Music packet count even the five-frame peak fits the original 20 MiB.
+                try (var held = count == 16_242 ? scratch.reserve(owner, maxExtra) : null) {
+                    client = prepared(s, owner, 9400 + count, song);
+                    var state = client.voiceStates.stream().filter(b -> b.getParcelable("audio") != null).findFirst().orElseThrow();
+                    var info = VoicePlaybackInfo.read(state.getBundle("voiceInfo"));
+                    check(info.getFormat().equals("SILK") && info.getActualMs() == 46_900 &&
+                            info.getSilkBps() == 4L * count * 8000 / 46_900 && info.getBytes() == bytes.length,
+                            "Long SILK reports measured track and payload: " + owner + "/" + count);
+                    if (count == 30_000) try (var block = scratch.reserve(owner, maxExtra)) {
+                        save(s, client);
+                        check(client.voiceStates.get(client.voiceStates.size()-1).getString("savedVoicePath") == null &&
+                                disk.used(owner) == 0 && scratch.used(owner) == maxExtra, "No export on scratch shortage");
+                        check(s.errors.size() == 1 && s.errors.iterator().next() instanceof VoicePlaybackAudio.Unavailable,
+                                "Only the expected capacity failure is reported: " + s.errors);
+                        s.errors.clear();
+                    }
+                    save(s, client);
+                    var output = Path.of(client.voiceStates.get(client.voiceStates.size()-1).getString("savedVoicePath"));
+                    check(Files.readString(output).startsWith("ID3") && Arrays.equals(bytes, Files.readAllBytes(song)) &&
+                            disk.used(owner) == 0, "Preview and MP3 save share long-stream admission");
+                    Files.delete(output);
+                }
+                check(scratch.used(owner) == 0, "No long-stream charge after export");
+                Files.delete(song);
+            }
             var amr = Files.writeString(root.resolve("actions-amr.bin"), "#!AMR\nplatform voice fixture");
             client = prepared(s, owner, 9204, amr);
             save(s, client);
@@ -155,6 +189,13 @@ public final class VoicePlaybackActionChecks {
             check(client.dismissed == 1 && v61.d1.removed == removed + 1 &&
                     com.tencent.mm.modelbase.r1.sent.size() == before + 1,
                     "Canceled native upload is rolled back and does not reach the network queue");
+            var longVoice = Files.write(root.resolve("forward-song.silk"), framedSilk(2, 16_242));
+            client = prepared(s, owner, 9206, longVoice); openPicker(s, client); client.request(0);
+            client.select(1, 1); settle(s);
+            check(com.tencent.mm.modelbase.r1.sent.size() == before + 2 &&
+                    Files.mismatch(root.resolve(v61.d1.lastName), longVoice) == -1,
+                    "Forward the entire original long SILK, not its MP3 preview");
+            Files.delete(longVoice);
             check(s.app.callbacks() == (owner.equals(TAP) ? 2 : 1) && charged(s, "capabilityLeases", owner) == 0,
                     "Directory lease leaves with the query; no additional Activity callbacks for the player");
             switchTo(s, owner, false); settle(s); s.apply();

@@ -167,7 +167,12 @@ internal class VoiceTransferFiles(
         val input = if (format == "SILK") VoicePlaybackAudio.silkInput(source, directory) { requireCurrent(); true }
             else normalizePlayback(source, directory, codec)
         requireCurrent()
-        check(VoicePlaybackAudio.silkFitsMp3(input, limit)) { "Voice MP3 capacity" }
+        VoicePlaybackAudio.mp3Stream(input).reserveMp3Scratch { extra ->
+            check(previewScratch == null)
+            previewScratch = if (panel) DISK.reserve(context.id(), extra)
+                else VoicePlaybackAudio.reserveChatOverflow(context.id(), extra, source, input)
+        }
+        requireCurrent()
         check(codec.silkToMp3(input.path, output.path, SAMPLE_RATE) == 0) { "Voice MP3 conversion failed" }
         checkOutput(output)
         if (input != source) check(input.delete()) { "Voice normalization cleanup failed" }

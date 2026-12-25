@@ -413,7 +413,7 @@ class VoicePreviewRuntime private constructor(
             info = input.info
             val file = input.file ?: return Result(input.status, info)
             val modified = file.lastModified()
-            next.audio.set(audio.prepare(file, ::current) { facts ->
+            next.audio.set(audio.prepare(file, ::current, chatOwner = feature.id()) { facts ->
                 info = info.copy(format = facts.format, actualMs = facts.duration, sampleRate = facts.sampleRate,
                     silkBps = facts.silkBps)
             })

@@ -382,6 +382,63 @@ public final class VoicePlaybackChecks {
         }
         System.out.println("PASS long SILK 8198 packets, 64 kb/s MP3 bounds, temporary peak, PCM fallback and oversized result");
     }
+    static void chatScratch(Path root) throws Exception {
+        long limit = com.nice.mm.core.feature.VoicePreviewSettings.MAX_AUDIO_BYTES;
+        long maxExtra = (limit / 160) * 800 + 65536 - limit;
+        var budget = (ResourceBudget) field(null, VoicePlaybackAudio.class, "LONG_MP3");
+        var source = root.resolve("chat-long.silk");
+        class Work extends java.io.File {
+            boolean failDelete;
+            Work() { super(root.resolve("chat-long-work").toString()); }
+            @Override public boolean delete() { return !failDelete && super.delete(); }
+        }
+        var work = new Work();
+        for (String mode : new String[]{"exact", "short", "cancel", "oversize", "failed"}) {
+            byte[] original = framedSilk(3, 30_000);
+            Files.write(source, original);
+            long extra = 30_000L * 800 + 65536 + original.length - 2 * limit;
+            long held = maxExtra - extra + (mode.equals("short") ? 1 : 0);
+            var calls = new AtomicInteger();
+            var audio = new VoicePlaybackAudio(work, () -> new SilkCodec() {
+                public int silkToMp3(String input, String output, int rate) {
+                    check(budget.used(PREVIEW) == maxExtra, "Charge the 03 copy and pending write exactly once");
+                    calls.incrementAndGet();
+                    if (mode.equals("failed")) return -1;
+                    try (var file = new java.io.RandomAccessFile(output, "rw")) {
+                        file.writeBytes("ID3");
+                        file.setLength(mode.equals("oversize") ? limit + 1 : limit);
+                        return 0;
+                    } catch (Exception e) { throw new AssertionError(e); }
+                }
+                public int silkToPcm(String input, String output, int rate) { throw new AssertionError("Impossible WAV"); }
+            });
+            try (var sibling = budget.reserve(TAP, maxExtra); var prior = budget.reserve(PREVIEW, held)) {
+                try (var fd = audio.prepare(source.toFile(), () -> !mode.equals("cancel") || calls.get() == 0,
+                        null, PREVIEW, value -> Unit.INSTANCE)) {
+                    check(mode.equals("exact") && calls.get() == 1, "Only exact-cap success can publish");
+                } catch (Exception expected) {
+                    check(!mode.equals("exact") && (mode.equals("cancel") ? expected instanceof IllegalStateException :
+                            expected instanceof VoicePlaybackAudio.Unavailable), "Expected bounded failure: " + mode);
+                    check(calls.get() == (mode.equals("short") ? 0 : 1), "One-byte shortage stops before MP3 write");
+                }
+                if (mode.equals("failed")) {
+                    work.failDelete = true;
+                    try { audio.cleanup(); throw new AssertionError("Deletion failure lost"); }
+                    catch (Exception expected) {
+                        check(expected instanceof java.io.IOException && !audio.clean() && budget.used(PREVIEW) == maxExtra,
+                                "Retain failed work and charge until successful retry");
+                    } finally { work.failDelete = false; }
+                }
+                audio.cleanup(); audio.cleanup();
+                check(audio.clean() && !work.exists() && budget.used(PREVIEW) == held && budget.used(TAP) == maxExtra &&
+                        java.util.Arrays.equals(original, Files.readAllBytes(source)), "Only release owned work: " + mode);
+            }
+        }
+        check(budget.used() == 0, "No long-stream charges leaked");
+        Files.delete(source);
+        System.out.println("PASS chat SILK 03 exact/short disk, 10 MiB/one-byte excess, cancel, codec failure, delete retry, owner isolation");
+    }
+
     static void pcmCapacity(Path root) throws Exception {
         long limit = com.nice.mm.core.feature.VoicePreviewSettings.MAX_AUDIO_BYTES;
         int atLimit = (int)((limit - 44) / 4800);
@@ -493,7 +550,7 @@ public final class VoicePlaybackChecks {
     }
     public static void main(String[] args) throws Throwable {
         var root = Files.createDirectories(Path.of(System.getProperty("nice.install.files")));
-        runtime(root); admissionAndRetirement(root); codecFailureRecovery(root); pcmFallback(root); sourceRate(root); silk03(root); pcmCapacity(root); longSilk(root);
+        runtime(root); admissionAndRetirement(root); codecFailureRecovery(root); pcmFallback(root); sourceRate(root); silk03(root); pcmCapacity(root); longSilk(root); chatScratch(root);
         System.out.println("PASS real takeover/playback byte preparation: 20 dual-owner cycles, rollback/capacity/Activity/account/late-result boundaries, native fallback, AMR and SILK/WAV, codec-failure recovery");
     }
 }

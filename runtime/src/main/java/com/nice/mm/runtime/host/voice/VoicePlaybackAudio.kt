@@ -4,7 +4,9 @@ import com.nice.mm.runtime.config.VoiceBitrate
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.os.ParcelFileDescriptor
+import com.nice.mm.core.feature.VoicePlaybackTakeoverSettings
 import com.nice.mm.core.feature.VoicePreviewSettings
+import com.nice.mm.core.lifecycle.ResourceBudget
 import com.nice.mm.runtime.host.HostEnvironment
 import java.io.DataInputStream
 import java.io.DataOutputStream
@@ -14,6 +16,7 @@ import java.io.FileInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.util.Locale
+import java.util.concurrent.RejectedExecutionException
 import me.yun.silk.SilkCodec
 
 /** Worker-only preparation. One owner has at most two created audio files; source is read-only. */
@@ -21,16 +24,19 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
     data class Facts(val format: String, val duration: Int = 0, val sampleRate: Int = 0, val silkBps: Int = 0)
     class Unavailable(val note: String) : IOException(note)
     @Volatile private var work: File? = null
+    @Volatile private var overflow: AutoCloseable? = null
 
     @JvmOverloads
     fun prepare(
         source: File,
         current: () -> Boolean,
         reserveScratch: ((Long) -> Unit)? = null,
+        chatOwner: String? = null,
         facts: (Facts) -> Unit,
     ): ParcelFileDescriptor {
         HostEnvironment.requireWorker()
         check(current())
+        if (source.length() > LIMIT) throw Unavailable("语音超出可试听大小")
         val sourceRate = silkSampleRate(source)
         if (sourceRate == null) {
             // AMR and other platform-supported audio are not SILK and never need a copy or transcode.
@@ -46,19 +52,23 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
         if (directory.exists() && !directory.deleteRecursively()) throw Unavailable("语音临时文件清理失败")
         if (!directory.mkdirs()) throw Unavailable("语音临时目录不可用")
         val input = silkInput(source, directory, current)
-        // A short message label and the native packet clock cannot bound multi-frame input.
-        val packetLimit = if (reserveScratch == null) mp3PacketLimit(LIMIT) else LIMIT / MP3_FRAME_BYTES
-        val stream = silkStats(input, packetLimit) ?: throw Unavailable("SILK 文件不完整或超出可试听大小")
+        val stream = mp3Stream(input)
         check(current())
         val duration = native.getDuration(input.path).toDuration()
         facts(Facts("SILK", duration, sourceRate))
         check(current())
         val mp3 = File(directory, "audio.mp3")
-        // The panel can reserve the five-frame peak even when only a one-frame result fits.
-        // This only covers temporary writes. The descriptor always stays within LIMIT.
         val packets = stream.packets
-        val mp3Peak = packets * MP3_PACKET_BYTES + MP3_OVERHEAD
-        if (mp3Peak > LIMIT) checkNotNull(reserveScratch)(mp3Peak - LIMIT)
+        stream.reserveMp3Scratch { extra ->
+            when {
+                reserveScratch != null -> reserveScratch(extra) // Panel owns both MP3 and PCM scratch.
+                chatOwner != null -> {
+                    check(overflow == null)
+                    overflow = reserveChatOverflow(chatOwner, extra, source, input)
+                }
+                else -> throw Unavailable("SILK 转换所需临时空间超限")
+            }
+        }
         if (native.silkToMp3(input.path, mp3.path, SAMPLE_RATE) == 0 && validOutput(mp3)) {
             val output = try { inspect(mp3).takeIf { it.format == "MP3" } }
                 catch (_: Unavailable) { null }
@@ -147,12 +157,17 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
     }
 
     fun cleanup() {
-        val current = work ?: return
+        if (clean()) return
         HostEnvironment.requireWorker()
-        if (current.exists() && !current.deleteRecursively()) throw IOException("Voice player temporary cleanup failed")
-        work = null
+        work?.let {
+            if (it.exists() && !it.deleteRecursively()) throw IOException("Voice player temporary cleanup failed")
+            work = null
+        }
+        // Retain the charge until deletion succeeds, including failed conversions.
+        overflow?.close()
+        overflow = null
     }
-    fun clean() = work == null
+    fun clean() = work == null && overflow == null
 
     private fun open(file: File) = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
     private fun validOutput(file: File) = file.isFile && file.length() in 1..LIMIT
@@ -189,13 +204,40 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
         private const val MP3_PACKET_BYTES = MP3_FRAME_BYTES * MAX_FRAMES
         private const val MP3_OVERHEAD = 64L * 1024
         internal const val PCM_FRAME_BYTES = PCM_BYTES_PER_SECOND / 50L
-        private fun mp3PacketLimit(maximum: Long) = (maximum - MP3_OVERHEAD) / MP3_PACKET_BYTES
-        internal fun silkFitsMp3(file: File, maximum: Long) = silkPackets(file, mp3PacketLimit(maximum)) > 0
+        private const val MAX_PACKETS = LIMIT / MP3_FRAME_BYTES
+        private const val MAX_OVERFLOW = MAX_PACKETS * MP3_PACKET_BYTES + MP3_OVERHEAD - LIMIT
+        // Temporary disk only. Keep this separate from the fixed 20 MiB conversion / export
+        // permits: holding space for a long conversion must not admit a second normal job.
+        private val LONG_MP3 = ResourceBudget(mapOf(
+            VoicePreviewSettings.ID to MAX_OVERFLOW, VoicePlaybackTakeoverSettings.ID to MAX_OVERFLOW))
+
+        internal fun reserveChatOverflow(owner: String, extra: Long, source: File, input: File): AutoCloseable? {
+            // A read-only source uses no private space. A converted or 03-compatible copy does.
+            val occupied = if (input == source) 0L else input.length()
+            check(occupied in 0..LIMIT)
+            val over = extra - (LIMIT - occupied)
+            if (over <= 0) return null
+            return try { LONG_MP3.reserve(owner, over) }
+            catch (_: RejectedExecutionException) { throw Unavailable("SILK 转换所需临时空间超限") }
+        }
+
+        // Scan before asking the native duration reader to inspect the input. A packet
+        // contains at least one frame; its actual frame count is not the message label.
+        internal fun mp3Stream(file: File): SilkStats = silkStats(file, MAX_PACKETS)
+            ?: throw Unavailable("SILK 文件不完整或超出可试听大小")
+
         internal fun silkPackets(
             file: File, packetLimit: Long, boundary: ((Long, Int) -> Unit)? = null,
         ): Long = silkStats(file, packetLimit, boundary)?.packets ?: 0L
 
-        internal data class SilkStats(val packets: Long, val payload: Long)
+        internal data class SilkStats(val packets: Long, val payload: Long) {
+            // Reserve the five-frame peak only at the write boundary. The measured output
+            // must still fit LIMIT; preserve the panel's own reservation and error policy.
+            fun reserveMp3Scratch(reserve: (Long) -> Unit) {
+                val extra = packets * MP3_PACKET_BYTES + MP3_OVERHEAD - LIMIT
+                if (extra > 0) reserve(extra)
+            }
+        }
         internal fun silkStats(
             file: File, packetLimit: Long, boundary: ((Long, Int) -> Unit)? = null,
         ): SilkStats? = DataInputStream(file.inputStream().buffered()).use { input ->
