@@ -87,8 +87,45 @@ public final class DpiChildChecks {
         check(app.resolver.observers.isEmpty() && app.callbacks.isEmpty(), "close removes observers");
         System.out.println("PASS child grant, permanent transitions, expiry and recovery, 20 cycles, stale callback, subsequent native DPI updates and release");
     }
+    private static void runningOutage() throws Exception {
+        Application app = new Application();
+        Bundle valid = snapshot(true);
+        app.resolver.snapshot = valid;
+        HostChildRuntime runtime = new HostChildRuntime(app, DensityHooks.api(), "com.tencent.mm:tools");
+        runtime.start(); drain(runtime);
+        try {
+            FeatureRegistry registry = (FeatureRegistry) field(runtime, "features");
+            var license = app.resolver.license;
+            for (int i = 0; i < 20; i++) {
+                int before = license.reads;
+                license.transportFailure = (i % 2 == 0);
+                app.resolver.snapshot = license.transportFailure ? valid : null;
+                app.resolver.notifyConfig(); drain(runtime);
+                check(!registry.authorized() && registry.fullyStopped() && DensityHooks.hooks.isEmpty(),
+                        "running child stops rather than using a cached license or snapshot");
+                check(android.os.Handler.pending() == 1 && android.os.Handler.nextDelay() == 250,
+                        "each new outage replaces the expiry with one retry");
+                license.transportFailure = false;
+                app.resolver.snapshot = valid;
+                android.os.Handler.advance(250); drain(runtime);
+                check(license.reads == before + 2 && registry.authorized() && DensityHooks.hooks.size() == 22,
+                        "headless child revalidates and installs once without resume");
+                check(android.os.Handler.onlyExpiry(license.expires) && app.resolver.observers.size() == 1
+                        && app.broadcasts == 0, "no duplicate timer, observer or grant request");
+            }
+            app.resolver.snapshot = null;
+            app.resolver.notifyConfig(); drain(runtime);
+            license.expires = 0;
+            int calls = app.resolver.calls;
+            android.os.Handler.advance(250); drain(runtime);
+            check(!registry.authorized() && android.os.Handler.pending() == 0 && app.resolver.calls == calls,
+                    "a real denial during recovery stops the window before any snapshot");
+        } finally { close(runtime); }
+        System.out.println("PASS child in-process transport/snapshot recovery, 20 cycles and denial during retry");
+    }
     public static void main(String[] args) throws Exception {
         licenseRecovery();
+        runningOutage();
         for(boolean granted:new boolean[]{true,false}) {
             Application app=new Application();app.granted=granted;app.resolver.snapshot=snapshot(true);
             HostChildRuntime runtime=new HostChildRuntime(app,DensityHooks.api(),"com.tencent.mm:appbrand0");runtime.start();runtime.start();drain(runtime);

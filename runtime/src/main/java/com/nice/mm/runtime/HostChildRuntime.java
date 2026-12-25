@@ -44,7 +44,7 @@ final class HostChildRuntime implements AutoCloseable {
     private final DpiProcessConfiguration configuration = new DpiProcessConfiguration();
     private final AtomicBoolean closed = new AtomicBoolean(), started = new AtomicBoolean(), connecting = new AtomicBoolean();
     private final ErrorBudget errors = new ErrorBudget(TimeUnit.SECONDS.toNanos(5));
-    private volatile boolean unavailable = true, awaitingInitialConfiguration = true, logging;
+    private volatile boolean unavailable = true, retryConfiguration, logging;
     private final OfflineLicenseExpiry expiry = new OfflineLicenseExpiry(this::request);
 
     HostChildRuntime(Application application, XposedInterface api, String process) {
@@ -75,7 +75,7 @@ final class HostChildRuntime implements AutoCloseable {
                 if (!services.hostEnvironment().profile().recognized()) { close(); return; }
                 recoverySignals = resources.acquire(() -> HostRecoverySignals.open(application,
                         () -> !closed.get() && (unavailable || expiry.expired() || features.needsRecovery()),
-                        () -> !closed.get() && awaitingInitialConfiguration, this::request, this::checkHost));
+                        () -> !closed.get() && retryConfiguration, this::request, this::checkHost));
                 connect();
             } catch (Exception failure) { error(failure); close(); }
         });
@@ -107,11 +107,13 @@ final class HostChildRuntime implements AutoCloseable {
         catch (RuntimeException failure) { error(failure); }
         if (granted) { refresh(); return; }
         unavailable = true;
+        retryConfiguration = true;
         deactivateBusinessRuntime();
         // These processes can be started by services and may never resume an Activity.
         recoverySignals.dependenciesChanged();
         if (!connecting.compareAndSet(false, true)) return;
-        ConfigConnectionReceiver.requestReadGrant(application, code -> submit(null, () -> {
+        // One grant at a time; the child uses only the refresh and grant keys.
+        ConfigConnectionReceiver.requestReadGrant(application, code -> submit("grant", () -> {
             connecting.set(false);
             if (!unavailable) return;
             if (code == 0) refresh();
@@ -120,6 +122,7 @@ final class HostChildRuntime implements AutoCloseable {
     }
     private void refresh() {
         if (closed.get()) return;
+        boolean reading = true;
         try {
             // Subscribe before reading, so activation between the two calls cannot be lost.
             if (observerLease == null) {
@@ -130,35 +133,43 @@ final class HostChildRuntime implements AutoCloseable {
             }
             var license = com.nice.mm.runtime.license.OfflineLicenseClient.read(application);
             if (!license.authorized()) {
-                deactivateBusinessRuntime();
-                unavailable = false;
-                awaitingInitialConfiguration = false;
+                stopUnauthorized();
                 return;
             }
             if (expiry.expired()) deactivateBusinessRuntime();
             expiry.arm(license.deadlineElapsedMillis());
-            if (!licenseActive()) { deactivateBusinessRuntime(); return; }
+            if (!licenseActive()) { stopUnauthorized(); return; }
             Bundle reply = application.getContentResolver().call(ConfigStore.URI, "snapshot", null, null);
-            if (reply == null || !reply.getBoolean("ok") || reply.getByteArray("config") == null)
+            if (reply == null || !reply.getBoolean("ok"))
                 throw new IllegalStateException("Child configuration unavailable");
-            var values = new TreeMap<String, Object>(ConfigStore.SCHEMA.knownValues(ConfigCodec.decode(ConfigStore.SCHEMA, reply.getByteArray("config"), true)));
+            reading = false; // A malformed payload needs a new configuration, not another IPC attempt.
+            byte[] bytes = reply.getByteArray("config");
+            if (bytes == null) throw new IllegalStateException("Child configuration absent");
+            var values = new TreeMap<String, Object>(ConfigStore.SCHEMA.knownValues(
+                    ConfigCodec.decode(ConfigStore.SCHEMA, bytes, true)));
             logging = (Boolean) values.get(ConfigSchema.LOGGING_ENABLED.id());
             services.hostCurrent();
-            if (!licenseActive()) { deactivateBusinessRuntime(); return; }
+            if (!licenseActive()) { stopUnauthorized(); return; }
             configuration.latch(values);
             boolean hotUpdate = Boolean.TRUE.equals(values.get(DisableHotUpdateSettings.ENABLED.id()));
             features.apply(values, services.hostEnvironment());
-            if (!licenseActive()) { deactivateBusinessRuntime(); return; }
+            if (!licenseActive()) { stopUnauthorized(); return; }
             unavailable = false;
-            awaitingInitialConfiguration = false;
+            retryConfiguration = false;
             if (!hotUpdate && !(supportsDpi && Boolean.TRUE.equals(values.get(DpiSettings.ENABLED.id())))
                     && !features.needsRecovery()) close();
         } catch (Exception failure) {
             unavailable = true;
+            retryConfiguration = reading;
             deactivateBusinessRuntime();
             error(failure);
         }
         finally { recoverySignals.dependenciesChanged(); }
+    }
+    private void stopUnauthorized() {
+        unavailable = false;
+        retryConfiguration = false;
+        deactivateBusinessRuntime();
     }
     private void deactivateBusinessRuntime() {
         expiry.clear();

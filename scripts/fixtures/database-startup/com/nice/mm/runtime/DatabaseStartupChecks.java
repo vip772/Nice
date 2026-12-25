@@ -274,9 +274,21 @@ public final class DatabaseStartupChecks {
                 if(mode.equals("feature")){app.resolver.configuration=config(false,true);app.resolver.observer.onChange(false);flush(runtime);check("已加载".equals(status(app).getString("state")),"feature disable health recovers");}
                 if(mode.equals("config")){app.resolver.configFail=true;app.resolver.observer.onChange(false);flush(runtime);check("加载或功能异常".equals(status(app).getString("state")),"configuration loss preserves existing failure health");}
                 if(mode.equals("close")){close(runtime);ended=true;}
-                check(mode.equals("feature")?Handler.onlyExpiry(app.resolver.license.expires):Handler.pending()==0,"real runtime cancels pending after "+mode);Looper.onMain(late);Handler.advance(100_000);
-                if(!ended)flush(runtime);check(RuntimeFeatures.attempts(DB)==attempts&&(mode.equals("feature")?Handler.onlyExpiry(app.resolver.license.expires):Handler.pending()==0),"real runtime ignores late callback after "+mode);
-                if(mode.equals("config")){
+                Runnable reconnect = mode.equals("config") ? Handler.captured() : null;
+                if (reconnect != null) check(reconnect != late && Handler.nextDelay() == 250,
+                        "connection recovery replaces, rather than inherits, the old dependency timer");
+                else check(mode.equals("feature") ? Handler.onlyExpiry(app.resolver.license.expires) : Handler.pending()==0,
+                        "real runtime cancels pending after " + mode);
+                int snapshots = app.resolver.snapshots;
+                Looper.onMain(late);
+                if (reconnect == null) Handler.advance(100_000);
+                if (!ended) flush(runtime);
+                check(RuntimeFeatures.attempts(DB)==attempts && app.resolver.snapshots==snapshots,
+                        "retired callback cannot load a snapshot or start the database after " + mode);
+                if (reconnect == null) check(mode.equals("feature") ? Handler.onlyExpiry(app.resolver.license.expires) : Handler.pending()==0,
+                        "late callback leaves timers unchanged after " + mode);
+                else {
+                    check(Handler.captured() == reconnect, "late database retry cannot steal the connection window");
                     app.resolver.configFail=false;gp0.j1.ready();app.listener.onActivityResumed(null);flush(runtime);
                     check("已加载".equals(status(app).getString("state")),"config loss still recovers on lifecycle event");
                 }

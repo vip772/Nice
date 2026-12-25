@@ -31,8 +31,10 @@ public final class HostRuntime implements AutoCloseable {
     private final AtomicBoolean grantInFlight = new AtomicBoolean();
     private final Object grantCompletionLock = new Object();
     private android.os.ResultReceiver pendingGrantCompletion;
-    private final AtomicBoolean hostCheckPending = new AtomicBoolean();
+    private final AtomicBoolean refreshRequested = new AtomicBoolean();
     private final com.nice.mm.core.lifecycle.ErrorBudget errorBudget =
+            new com.nice.mm.core.lifecycle.ErrorBudget(TimeUnit.SECONDS.toNanos(5));
+    private final com.nice.mm.core.lifecycle.ErrorBudget statusLogBudget =
             new com.nice.mm.core.lifecycle.ErrorBudget(TimeUnit.SECONDS.toNanos(5));
     private final long startupNanos = System.nanoTime();
     private long configMillis, featureMillis;
@@ -40,13 +42,13 @@ public final class HostRuntime implements AutoCloseable {
     private volatile boolean observing;
     private volatile boolean configurationUnavailable = true;
     private final OfflineLicenseExpiry expiry = new OfflineLicenseExpiry(this::requestRefresh);
-    private volatile boolean awaitingInitialConfiguration;
+    private volatile boolean retryConfiguration;
     private SettingsEntry settingsEntry;
     private ResourceScope settingsResources;
     private AutoCloseable settingsScopeLease;
     private boolean settingsEntryRetired;
     private boolean loadedReported;
-    private volatile boolean reportPending = true;
+    private boolean reportPending = true;
     private android.content.pm.PackageInfo hostInfo;
     private String paymentEpoch;
     private final com.nice.mm.core.feature.DpiProcessConfiguration dpiConfiguration =
@@ -80,27 +82,37 @@ public final class HostRuntime implements AutoCloseable {
     private void installRecoverySignals() throws Exception {
         recoverySignals = resources.acquire(() -> com.nice.mm.runtime.platform.HostRecoverySignals.open(
                 context, () -> !closed.get() && (configurationUnavailable || expiry.expired() || features.needsRecovery()
-                        || settingsEntryPending() || reportPending),
-                () -> !closed.get() && (awaitingInitialConfiguration || features.waitingForHost()
+                        || settingsEntryPending()),
+                () -> !closed.get() && (retryConfiguration || features.waitingForHost()
                         || settingsEntryPending()),
                 this::requestRefresh, this::requestHostCheck));
     }
     private void requestHostCheck() {
-        if (closed.get() || !hostCheckPending.compareAndSet(false, true)) return;
+        if (closed.get()) return;
         try {
-            // Ordinary slot plus an atomic coalescer leaves both existing keyed slots intact.
-            control.submit(null, () -> {
-                hostCheckPending.set(false);
+            // Resume and refresh share the reserved key. A real refresh always wins, even
+            // when coalesced behind a report-only resume or the ordinary queue is full.
+            control.submit("refresh", () -> {
                 if (closed.get()) return;
-                if (!services.hostCurrent()) {
+                if (refreshRequested.getAndSet(false)) {
+                    if (configurationUnavailable) connectConfiguration();
+                    else {
+                        refresh();
+                        installSettingsEntry();
+                    }
+                } else if (!services.hostCurrent()) {
                     retireHost(); // Invalidate callbacks before any configuration IPC.
                     refresh();
                 } else if (!expiry.rearmAfterResume()) refresh();
+                else if (reportPending) publishStatus();
             });
         } catch (RejectedExecutionException rejected) {
-            hostCheckPending.set(false);
             if (!closed.get()) close();
         }
+    }
+    private void requestRefresh() {
+        refreshRequested.set(true);
+        requestHostCheck();
     }
     private void retireSettingsEntry() {
         settingsEntryRetired = true;
@@ -153,7 +165,6 @@ public final class HostRuntime implements AutoCloseable {
                 installSettingsEntry();
                 // Business hooks must not wait for the optional settings proxy (especially
                 // after an APK update). A cold provider can become visible after first resume.
-                awaitingInitialConfiguration = true;
                 connectConfiguration();
             } catch (Exception failure) { reportError("runtime.start", failure); close(); }
         }); } catch (RejectedExecutionException ignored) { close(); }
@@ -164,11 +175,6 @@ public final class HostRuntime implements AutoCloseable {
         boolean granted = false;
         try { granted = ConfigConnectionReceiver.hasReadGrant(context); }
         catch (RuntimeException unavailable) { reportError("config.grant_check", unavailable); }
-        if (!granted) {
-            checkHostGeneration();
-            deactivateBusinessRuntime();
-            configurationUnavailable = true;
-        }
         if (granted) {
             // An unavailable snapshot with an existing grant is a read failure, not a reason
             // to send another broadcast and read the provider twice on each retry.
@@ -177,6 +183,10 @@ public final class HostRuntime implements AutoCloseable {
             sendCompletion(completion, connected && !configurationUnavailable ? 0 : 1);
             return;
         }
+        checkHostGeneration();
+        configurationUnavailable = true;
+        setConfigurationRetry(true);
+        deactivateBusinessRuntime();
         recoverySignals.dependenciesChanged();
         if (!grantInFlight.compareAndSet(false, true)) {
             queuePendingGrantCompletion(completion);
@@ -310,43 +320,47 @@ public final class HostRuntime implements AutoCloseable {
             });
         } catch (RejectedExecutionException rejected) { sendCompletion(reply, 1); }
     }
-    private void requestRefresh() {
-        if (closed.get()) return;
-        try {
-            control.submit("refresh", () -> {
-                if (configurationUnavailable) connectConfiguration();
-                else {
-                    refresh();
-                    installSettingsEntry();
-                }
-            });
-        } catch (RejectedExecutionException rejected) {
-            if (!closed.get()) close();
-        }
+    /** Transfer the single timer between connection and host dependencies, not between attempts. */
+    private void setConfigurationRetry(boolean waiting) {
+        if (retryConfiguration == waiting) return;
+        retryConfiguration = waiting;
+        recoverySignals.resetRetryWindow();
+    }
+    private void configurationReached() {
+        if (configurationUnavailable) reportPending = true; // Restore metadata after a provider outage.
+        configurationUnavailable = false;
+        setConfigurationRetry(false);
     }
     private boolean refresh() {
         if (closed.get()) return false;
+        String stage = "config.observe";
+        boolean reading = true;
         try {
             long configStart = System.nanoTime();
             if (!observing) {
                 context.getContentResolver().registerContentObserver(ConfigStore.URI, false, observer);
                 observing = true;
             }
+            stage = "config.license";
             com.nice.mm.runtime.license.OfflineLicenseClient.Status license =
                     com.nice.mm.runtime.license.OfflineLicenseClient.read(context);
             if (!license.authorized()) {
                 checkHostGeneration();
                 deactivateBusinessRuntime();
                 // The authority answered. Keep the settings entry and observer without retrying a denial.
-                configurationUnavailable = false;
-                awaitingInitialConfiguration = false;
+                configurationReached();
+                publishStatus();
                 return true;
             }
+            stage = "config.deadline";
             if (expiry.expired()) deactivateBusinessRuntime();
             expiry.arm(license.deadlineElapsedMillis());
             if (!licenseActive()) return expireBusinessRuntime();
+            stage = "config.snapshot";
             Bundle reply = context.getContentResolver().call(ConfigStore.URI, "snapshot", null, null);
             if (reply == null || !reply.getBoolean("ok")) throw new IllegalStateException("Configuration unavailable");
+            reading = false; // Invalid data or an apply failure needs a fresh event, not a tight reinstall loop.
+            stage = "config.decode";
             byte[] bytes = reply.getByteArray("config");
             if (bytes == null) throw new IllegalStateException("Configuration absent");
             boolean groupLeaveCleanupPending = reply.getBoolean("groupLeaveCleanupPending", false);
@@ -359,6 +373,7 @@ public final class HostRuntime implements AutoCloseable {
             if (!inviteEpoch.accepts(nextInviteEpoch)) throw new IllegalStateException("Invalid invitation epoch");
             configuration.put(inviteEpoch.id(), nextInviteEpoch);
             configMillis = elapsedMillis(configStart);
+            stage = "config.apply";
             long featureStart = System.nanoTime();
             String nextPaymentEpoch = reply.getString("paymentEpoch", "");
             if (paymentEpoch != null && !paymentEpoch.equals(nextPaymentEpoch))
@@ -400,13 +415,7 @@ public final class HostRuntime implements AutoCloseable {
             com.nice.mm.runtime.plugin.HostPluginRuntime.configure(configuration);
             if (!licenseActive()) return expireBusinessRuntime();
             paymentEpoch = nextPaymentEpoch;
-            configurationUnavailable = false;
-            if (awaitingInitialConfiguration) {
-                awaitingInitialConfiguration = false;
-                // A newly WAITING feature gets its own existing dependency window, even if
-                // loading the first configuration used the last configuration retry.
-                recoverySignals.resetRetryWindow();
-            }
+            configurationReached();
             featureMillis = elapsedMillis(featureStart);
             if (groupLeaveCleanupPending)
                 reportError("group_leave_monitor.cleanup", new java.io.IOException("Invitation count cleanup pending"));
@@ -414,10 +423,11 @@ public final class HostRuntime implements AutoCloseable {
             return !configurationUnavailable;
         } catch (Exception failure) {
             configurationUnavailable = true;
+            setConfigurationRetry(reading);
             checkHostGeneration();
-            // Configuration or license IPC failure is fail-closed; a later resume can retry.
+            // A failed read never extends authorization or installs a cached configuration.
             deactivateBusinessRuntime();
-            reportError("config.connect", failure);
+            reportError(stage, failure);
             return false;
         } finally {
             if (recoverySignals != null) recoverySignals.dependenciesChanged();
@@ -425,7 +435,9 @@ public final class HostRuntime implements AutoCloseable {
     }
     private boolean expireBusinessRuntime() {
         configurationUnavailable = true;
+        setConfigurationRetry(false);
         deactivateBusinessRuntime();
+        publishStatus();
         return false;
     }
     private void deactivateBusinessRuntime() {
@@ -455,25 +467,37 @@ public final class HostRuntime implements AutoCloseable {
         return TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
     }
     private String currentHealth(java.util.Map<String, String> states) {
-        if (closed.get() || configurationUnavailable) return "加载或功能异常";
+        if (closed.get() || configurationUnavailable || !licenseActive()) return "加载或功能异常";
         if (states.containsValue("FAILED")) return "部分功能异常";
         if (states.containsValue("UNSUPPORTED")) return "部分功能未适配";
         if (states.containsValue("PARTIAL")) return "部分功能可用";
         return states.containsValue("WAITING") ? "等待微信初始化" : "已加载";
     }
     /** State is current registry/config health. Error history cannot overwrite a recovered generation. */
-    private void publishStatus() {
+    private void publishStatus() { publishStatus(null); }
+    private void publishStatus(String reason) {
         if (closed.get()) return;
-        var states = new java.util.TreeMap<String, String>();
-        features.featureStatuses().forEach((id, featureStatus) -> states.put(id, featureStatus.runtimeState()));
-        String health = currentHealth(states);
-        String entry = settingsEntryState();
-        boolean initialLoad = !loadedReported && !configurationUnavailable;
-        if (!initialLoad && !reportPending && health.equals(reportedHealth) && states.equals(reportedStates)
-                && entry.equals(reportedSettingsEntry)) return;
         try {
-            Bundle status = initialLoad && hostInfo != null ? loadStatus(hostInfo) : new Bundle();
-            status.putString("event", initialLoad ? "loaded" : "state");
+            var states = new java.util.TreeMap<String, String>();
+            features.featureStatuses().forEach((id, status) -> states.put(id, status.runtimeState()));
+            String health = currentHealth(states);
+            String entry = settingsEntryState();
+            boolean initialLoad = reason == null && !loadedReported && !configurationUnavailable && licenseActive();
+            if (reason == null && !initialLoad && !reportPending && health.equals(reportedHealth)
+                    && states.equals(reportedStates) && entry.equals(reportedSettingsEntry)) return;
+            // Refill a lost status snapshot without fabricating a second startup event or timing.
+            Bundle status = new Bundle();
+            boolean missingMetadata = false;
+            if (hostInfo != null && (initialLoad || reportPending || !loadedReported && reason != null)) {
+                try { putHostInfo(status, hostInfo, initialLoad); }
+                catch (RuntimeException | LinkageError failure) {
+                    // Even a broken label or framework property must not swallow the original error.
+                    missingMetadata = true;
+                    logStatusFailure(failure);
+                }
+            }
+            status.putString("event", reason != null ? "error" : initialLoad ? "loaded" : "state");
+            if (reason != null) status.putString("reason", reason);
             putHealth(status, states, health);
             status.putString("settingsEntry", entry);
             if (send(status)) {
@@ -481,29 +505,28 @@ public final class HostRuntime implements AutoCloseable {
                 reportedStates = states;
                 reportedHealth = health;
                 reportedSettingsEntry = entry;
-                reportPending = false;
+                reportPending = missingMetadata;
             }
-        } catch (RuntimeException failure) {
-            // Optional diagnostic metadata must never disable functioning business installations.
+        } catch (RuntimeException | LinkageError failure) {
+            // All diagnostic work, including collection of feature states, is optional.
             reportPending = true;
-            logDiagnostic("Module status metadata unavailable: " + failure.getClass().getSimpleName());
+            logStatusFailure(failure);
         }
+    }
+    private void logStatusFailure(Throwable failure) {
+        if (statusLogBudget.acquire(System.nanoTime()))
+            logDiagnostic("Module status metadata unavailable: " + failure.getClass().getSimpleName());
     }
     private void putHealth(Bundle status, java.util.Map<String, String> states, String health) {
         status.putString("state", health);
         for (var entry : states.entrySet()) status.putString("feature." + entry.getKey(), entry.getValue());
     }
-    private Bundle loadStatus(android.content.pm.PackageInfo info) {
-        Bundle status = new Bundle(); status.putString("event", "loaded");
-        status.putString("startupMillis", Long.toString(elapsedMillis(startupNanos)));
-        status.putString("configMillis", Long.toString(configMillis));
-        status.putString("featureMillis", Long.toString(featureMillis));
-        status.putString("framework", api.getFrameworkName());
-        status.putString("frameworkVersion", api.getFrameworkVersion());
-        status.putString("frameworkCode", Long.toString(api.getFrameworkVersionCode()));
-        status.putString("api", Integer.toString(api.getApiVersion()));
-        status.putString("properties", Long.toString(api.getFrameworkProperties()));
-        status.putString("hostName", context.getApplicationInfo().loadLabel(context.getPackageManager()).toString());
+    private void putHostInfo(Bundle status, android.content.pm.PackageInfo info, boolean initialLoad) {
+        if (initialLoad) {
+            status.putString("startupMillis", Long.toString(elapsedMillis(startupNanos)));
+            status.putString("configMillis", Long.toString(configMillis));
+            status.putString("featureMillis", Long.toString(featureMillis));
+        }
         status.putString("hostPackage", context.getPackageName());
         status.putString("hostVersion", info.versionName);
         status.putString("hostCode", Long.toString(version));
@@ -515,7 +538,12 @@ public final class HostRuntime implements AutoCloseable {
         status.putString("abi", android.os.Process.is64Bit() ? "64 bit" : "32 bit");
         status.putString("android", Build.VERSION.RELEASE);
         status.putString("sdk", Integer.toString(Build.VERSION.SDK_INT));
-        return status;
+        status.putString("framework", api.getFrameworkName());
+        status.putString("frameworkVersion", api.getFrameworkVersion());
+        status.putString("frameworkCode", Long.toString(api.getFrameworkVersionCode()));
+        status.putString("api", Integer.toString(api.getApiVersion()));
+        status.putString("properties", Long.toString(api.getFrameworkProperties()));
+        status.putString("hostName", context.getApplicationInfo().loadLabel(context.getPackageManager()).toString());
     }
     private void enqueueError(String stage, Throwable failure) {
         if (closed.get() || !errorBudget.acquire(System.nanoTime())) return;
@@ -539,21 +567,7 @@ public final class HostRuntime implements AutoCloseable {
                     .append(':').append(frame.getLineNumber()); break;
             }
         }
-        Bundle status;
-        try { status = !loadedReported && hostInfo != null ? loadStatus(hostInfo) : new Bundle(); }
-        catch (RuntimeException ignored) { status = new Bundle(); }
-        status.putString("event", "error"); status.putString("reason", reason.toString());
-        var states = new java.util.TreeMap<String, String>();
-        features.featureStatuses().forEach((id, featureStatus) -> states.put(id, featureStatus.runtimeState()));
-        String health = currentHealth(states);
-        putHealth(status, states, health);
-        status.putString("settingsEntry", settingsEntryState());
-        if (send(status)) {
-            reportedStates = states;
-            reportedHealth = health;
-            reportedSettingsEntry = settingsEntryState();
-            if (loadedReported) reportPending = false;
-        }
+        publishStatus(reason.toString());
     }
     private boolean send(Bundle status) {
         if (closed.get()) return false;
@@ -567,9 +581,14 @@ public final class HostRuntime implements AutoCloseable {
                 throw new IllegalStateException("Status report rejected");
             return true;
         }
-        catch (RuntimeException unavailable) { reportPending = true; logDiagnostic("Module status reporting unavailable: "
-                    + status.getString("event") + " / " + status.getString("reason", "")
-                    + " / " + unavailable.getClass().getSimpleName()); return false; }
+        catch (RuntimeException unavailable) {
+            reportPending = true;
+            // The original failure already passed errorBudget. Never lose it to a prior state failure.
+            if ("error".equals(status.getString("event")) || statusLogBudget.acquire(System.nanoTime()))
+                logDiagnostic("Module status reporting unavailable: " + status.getString("event")
+                        + " / " + status.getString("reason", "") + " / " + unavailable.getClass().getSimpleName());
+            return false;
+        }
     }
     private void logDiagnostic(String summary) {
         try { api.log(android.util.Log.ERROR, "Nice", summary); }
