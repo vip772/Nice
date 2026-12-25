@@ -108,7 +108,7 @@ internal class VoiceTransferFiles(
         checkOutput(source)
         val codec = SilkCodec.open()
         val pcm = File(dir, "voice.pcm")
-        val input = panelSilk(source, dir, local == null)
+        val input = panelSilk(source, dir, local == null)?.file
         val rate = if (input == null) decodePlayback(source, pcm, local == null, enhanced = true) else {
             sourceBps = VoicePanelSilk.decode(codec, input, pcm, SONG_WORK_BYTES, current)
             check(input.delete())
@@ -164,10 +164,11 @@ internal class VoiceTransferFiles(
         val directory = begin()
         val output = File(directory, "voice.mp3")
         val codec = SilkCodec.open()
-        val input = if (format == "SILK") VoicePlaybackAudio.silkInput(source, directory) { requireCurrent(); true }
-            else normalizePlayback(source, directory, codec)
+        val original = if (format == "SILK") source else normalizePlayback(source, directory, codec)
+        val (input, stream) = VoicePlaybackAudio.silkInput(original, directory) { requireCurrent(); true }
+        if (original != source && original != input) check(original.delete())
         requireCurrent()
-        VoicePlaybackAudio.mp3Stream(input).reserveMp3Scratch { extra ->
+        stream.reserveMp3Scratch { extra ->
             check(previewScratch == null)
             previewScratch = if (panel) DISK.reserve(context.id(), extra)
                 else VoicePlaybackAudio.reserveChatOverflow(context.id(), extra, source, input)
@@ -192,20 +193,22 @@ internal class VoiceTransferFiles(
         val directory = begin(if (tone == null) PLAYBACK_WORK_BYTES else SONG_WORK_BYTES)
         return preparePanel(source, directory, song = false, tone = tone)
     }
-    private fun panelSilk(source: File, directory: File, song: Boolean): File? {
+    private fun panelSilk(source: File, directory: File, song: Boolean): VoicePlaybackAudio.Companion.SilkInput? {
         val rate = VoicePlaybackAudio.silkSampleRate(source) ?: return null
         check(rate != 0) { "Invalid voice header" }
-        val compatible = VoicePlaybackAudio.silkInput(source, directory) { requireCurrent(); true }
-        if (compatible != source) {
-            if (song) check(source.delete())
-            return compatible
+        // Validate the stable private bytes we send, never the externally mutable path.
+        // A downloaded song already belongs to this operation. Neither uses the MP3 limit.
+        val stable = if (song) source else File(directory, "original.silk").also { copy(source, it) }
+        val prepared = VoicePlaybackAudio.silkInput(stable, directory, packetLimit = limit / 2) {
+            requireCurrent(); true
         }
-        if (song) return source // Already private; do not retain a second copy during native decode.
-        return File(directory, "original.silk").also { copy(source, it) }
+        if (prepared.file != stable) check(stable.delete())
+        return prepared
     }
     private fun preparePanel(source: File, directory: File, song: Boolean, tone: VoiceHiFi?): Merged {
         val codec = SilkCodec.open()
-        val input = panelSilk(source, directory, song)
+        val prepared = panelSilk(source, directory, song)
+        val input = prepared?.file
         val silk = when {
             input == null -> normalizePlayback(source, directory, codec, song, tone)
             tone == null -> input
@@ -217,7 +220,8 @@ internal class VoiceTransferFiles(
             }
         }
         checkOutput(silk)
-        val stream = checkNotNull(VoicePlaybackAudio.silkStats(silk, limit / 2)) { "Invalid voice stream" }
+        val stream = if (prepared != null && tone == null) prepared.stats else
+            checkNotNull(VoicePlaybackAudio.silkStats(silk, limit / 2)) { "Invalid voice stream" }
         val duration = codec.getDuration(silk.path)
         check(duration in 1..Int.MAX_VALUE.toLong()) { "Unknown voice duration" }
         // Both of our encoders write one 20 ms frame per packet. For a pass-through

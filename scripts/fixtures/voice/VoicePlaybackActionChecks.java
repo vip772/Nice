@@ -196,6 +196,19 @@ public final class VoicePlaybackActionChecks {
                     Files.mismatch(root.resolve(v61.d1.lastName), longVoice) == -1,
                     "Forward the entire original long SILK, not its MP3 preview");
             Files.delete(longVoice);
+            byte[] received = padded(receivedPackets(), 0x8000, 20102);
+            var incoming = Files.write(root.resolve("received.amr"),received);
+            client = prepared(s, owner, 9207, incoming);
+            save(s,client);
+            var mp3 = Path.of(client.voiceStates.get(client.voiceStates.size()-1).getString("savedVoicePath"));
+            check(Files.readString(mp3).startsWith("ID3") && disk.used(owner)==0 &&
+                    Arrays.equals(received, Files.readAllBytes(incoming)), "Received preview and save retire private SILK");
+            Files.delete(mp3);
+            openPicker(s, client); client.request(0); client.select(1,1); settle(s);
+            check(com.tencent.mm.modelbase.r1.sent.size()==before+3 &&
+                    Arrays.equals(received, Files.readAllBytes(root.resolve(v61.d1.lastName))),
+                    "Explicit N-forward uses the unmodified received original");
+            Files.delete(incoming);
             check(s.app.callbacks() == (owner.equals(TAP) ? 2 : 1) && charged(s, "capabilityLeases", owner) == 0,
                     "Directory lease leaves with the query; no additional Activity callbacks for the player");
             switchTo(s, owner, false); settle(s); s.apply();

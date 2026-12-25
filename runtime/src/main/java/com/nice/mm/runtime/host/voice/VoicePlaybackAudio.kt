@@ -57,12 +57,9 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
         work = directory
         if (directory.exists() && !directory.deleteRecursively()) throw Unavailable("语音临时文件清理失败")
         if (!directory.mkdirs()) throw Unavailable("语音临时目录不可用")
-        val input = silkInput(source, directory, current)
-        // Only chat playback needs a pre-conversion clock. Reuse the mandatory
-        // bounded packet scan and its buffer, never the declared message length.
-        val stream = if (onTiming == null || previous != null) mp3Stream(input) else
-            scan(input, MAX_PACKETS, null, native, current)
-                ?: throw Unavailable("SILK 文件不完整或超出可试听大小")
+        // One boundary walk for timing, decoder admission and the private input.
+        val (input, stream) = silkInput(source, directory,
+            timer = native.takeIf { onTiming != null && previous == null }, current = current)
         check(current())
         val duration = when {
             previous != null -> previous.duration
@@ -243,16 +240,8 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
             catch (_: RejectedExecutionException) { throw Unavailable("SILK 转换所需临时空间超限") }
         }
 
-        // Scan before asking the native duration reader to inspect the input. A packet
-        // contains at least one frame; its actual frame count is not the message label.
-        internal fun mp3Stream(file: File): SilkStats = silkStats(file, MAX_PACKETS)
-            ?: throw Unavailable("SILK 文件不完整或超出可试听大小")
-
-        internal fun silkPackets(
-            file: File, packetLimit: Long, boundary: ((Long, Int) -> Unit)? = null,
-        ): Long = silkStats(file, packetLimit, boundary)?.packets ?: 0L
-
-        internal data class SilkStats(val packets: Long, val payload: Long, val frames: Int = 0) {
+        internal data class SilkInput(val file: File, val stats: SilkStats)
+        internal data class SilkStats(val packets: Long, val payload: Long, val frames: Int) {
             // Reserve the five-frame peak only at the write boundary. The measured output
             // must still fit LIMIT; preserve the panel's own reservation and error policy.
             fun reserveMp3Scratch(reserve: (Long) -> Unit) {
@@ -260,78 +249,117 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
                 if (extra > 0) reserve(extra)
             }
         }
+        // Windowed PCM and encoder checks accept only already-normalized inputs.
         internal fun silkStats(
             file: File, packetLimit: Long, boundary: ((Long, Int) -> Unit)? = null,
-        ): SilkStats? = scan(file, packetLimit, boundary, null, null)
-        private fun scan(
-            file: File, packetLimit: Long, boundary: ((Long, Int) -> Unit)?,
-            timer: SilkCodec?, current: (() -> Boolean)?,
-        ): SilkStats? = DataInputStream(file.inputStream().buffered()).use { input ->
-            if (!silkHeader(input)) return null
+        ): SilkStats? = try {
+            readSilk(file, packetLimit, boundary, null, null, null).stats
+        } catch (_: Unavailable) { null }
+
+        internal fun silkInput(source: File, directory: File, timer: SilkCodec? = null,
+                               packetLimit: Long = MAX_PACKETS, current: () -> Boolean): SilkInput =
+            readSilk(source, packetLimit, null, directory, timer, current)
+
+        private const val WECHAT_END = 0x8000
+        private const val STANDARD_END = 0xffff
+
+        private fun readSilk(
+            source: File, packetLimit: Long, boundary: ((Long, Int) -> Unit)?,
+            directory: File?, timer: SilkCodec?, current: (() -> Boolean)?,
+        ): SilkInput = FileInputStream(source).use { raw ->
+            val size = raw.channel.size()
+            if (size > LIMIT) throw Unavailable("语音超出可试听大小")
+            val input = DataInputStream(raw.buffered())
+            val marker = silkHeader(input) ?: throw Unavailable("SILK 文件头无法识别")
+            val header = SILK_MAGIC.length + if (marker == 0) 0 else 1
             val payload = ByteArray(MAX_PACKET_BYTES)
             var packets = 0L
             var bytes = 0L
             var frames = 0
             var timing = timer
+            var trim = false
             while (true) {
                 val low = input.read()
                 if (low < 0) break
                 val high = input.read()
-                if (high < 0) return null
+                if (high < 0) throw Unavailable("SILK 分包长度不完整，请确认语音已下载完毕")
                 val length = low or (high shl 8)
-                if (length == 0xffff) {
-                    if (input.read() >= 0) return null
+                if (length == 0 || length == WECHAT_END || length == STANDARD_END) {
+                    // The native decoder stops on nonpositive signed lengths. Allow only
+                    // known ends, at a packet boundary, followed by zero space only.
+                    val padding = size - header - packets * 2 - bytes - 2
+                    verifyPadding(input, payload, padding, current)
+                    trim = length != STANDARD_END || padding > 0
+                    if (trim && directory == null) throw Unavailable("SILK 输入尚未规范化")
                     break
                 }
-                if (length > MAX_PACKET_BYTES || ++packets > packetLimit) return null
-                try { input.readFully(payload, 0, length) } catch (_: EOFException) { return null }
+                if (length > MAX_PACKET_BYTES) throw Unavailable("SILK 分包长度不受支持")
+                if (++packets > packetLimit) throw Unavailable("SILK 分包数量超出转换上限")
+                try { input.readFully(payload, 0, length) }
+                catch (_: EOFException) { throw Unavailable("SILK 分包内容不完整，请确认语音已下载完毕") }
                 if (current != null && packets % 128L == 0L) check(current())
                 if (timing != null) {
-                    // A missing timing helper or unreadable packet must not block
-                    // the existing decoder fallback, nor produce a partial clock.
+                    // A timing failure still falls back to the decoded track, never a partial clock.
                     val count = try { timing.packetFrames(payload, length) } catch (_: LinkageError) { 0 }
                     if (count in 1..MAX_FRAMES) frames += count else timing = null
                 }
                 bytes += length
                 boundary?.invoke(packets, length + 2)
             }
-            if (packets == 0L) null else SilkStats(packets, bytes, if (timing != null) frames else 0)
+            if (bytes == 0L) throw Unavailable("SILK 文件没有可用音频包")
+            if (raw.channel.size() != size) throw Unavailable("语音文件已变化，请重新打开")
+            val stats = SilkStats(packets, bytes, if (timing != null) frames else 0)
+            if (directory == null || (!trim && marker != 3)) return SilkInput(source, stats)
+
+            val body = if (trim) packets * 2 + bytes else size - header
+            val file = copySilk(raw, directory, marker, header, body, checkNotNull(current))
+            SilkInput(file, stats)
         }
-        private fun silkHeader(input: InputStream): Boolean = when (input.read()) {
-            2, 3 -> SILK_MAGIC.all { input.read() == it.code }
-            '#'.code -> SILK_MAGIC.drop(1).all { input.read() == it.code }
-            else -> false
-        }
-        /** Adapt only the observed 03 container marker for the legacy JNI type/duration gate.
-         * Its decoders seek past magic; packet lengths and payload stay byte-for-byte unchanged.
-         * The caller owns directory cleanup and reserves input + output within its existing limit.
-         */
-        internal fun silkInput(source: File, directory: File, current: () -> Boolean): File {
-            FileInputStream(source).buffered().use { input ->
-                if (input.read() != 3) return source
-                if (!SILK_MAGIC.all { input.read() == it.code }) return source
-                check(current())
-                val compatible = File(directory, "compatible.silk")
-                compatible.outputStream().buffered().use { output ->
-                    output.write(2)
-                    output.write(SILK_MAGIC.toByteArray(Charsets.US_ASCII))
-                    val buffer = ByteArray(16 * 1024)
-                    var written = 1L + SILK_MAGIC.length
-                    while (true) {
-                        check(current())
-                        val count = input.read(buffer)
-                        if (count < 0) break
-                        written += count
-                        if (written > LIMIT) throw Unavailable("语音超出可试听大小")
-                        output.write(buffer, 0, count)
-                    }
-                }
-                return compatible
+
+        private fun verifyPadding(input: InputStream, buffer: ByteArray, length: Long, current: (() -> Boolean)?) {
+            var left = length
+            while (left > 0) {
+                if (current != null) check(current())
+                val count = input.read(buffer, 0, minOf(left, buffer.size.toLong()).toInt())
+                if (count < 0) throw Unavailable("语音文件已变化，请重新打开")
+                for (i in 0 until count) if (buffer[i] != 0.toByte())
+                    throw Unavailable("SILK 结束标记后有无法识别的数据")
+                left -= count
             }
+        }
+
+        private fun copySilk(raw: FileInputStream, directory: File, marker: Int, header: Int,
+                             length: Long, active: () -> Boolean): File {
+            // Rewind the same descriptor. Only the worker-owned copy is shortened;
+            // 03 normalization and padded inputs share one file and one disk slot.
+            val compatible = File(directory, "compatible.silk")
+            check(!compatible.exists())
+            var remaining = length
+            raw.channel.position(header.toLong())
+            compatible.outputStream().buffered().use { output ->
+                if (marker != 0) output.write(2)
+                output.write(SILK_MAGIC.toByteArray(Charsets.US_ASCII))
+                val buffer = ByteArray(16 * 1024)
+                while (remaining > 0) {
+                    check(active())
+                    val count = raw.read(buffer, 0, minOf(buffer.size.toLong(), remaining).toInt())
+                    if (count < 0) throw Unavailable("语音文件已变化，请重新打开")
+                    output.write(buffer, 0, count)
+                    remaining -= count
+                }
+            }
+            return compatible
+        }
+
+        // Zero denotes the unprefixed container, not an accepted 00 prefix.
+        private fun silkHeader(input: InputStream): Int? = when (val marker = input.read()) {
+            2, 3 -> marker.takeIf { SILK_MAGIC.all { input.read() == it.code } }
+            '#'.code -> 0.takeIf { SILK_MAGIC.drop(1).all { input.read() == it.code } }
+            else -> null
         }
         // null: not a SILK stream; zero: recognizable framing but no usable first packet.
         @JvmStatic internal fun silkSampleRate(file: File): Int? = DataInputStream(file.inputStream().buffered()).use { input ->
-            if (!silkHeader(input)) return null
+            if (silkHeader(input) == null) return null
             val low = input.read()
             val high = input.read()
             if (low < 0 || high < 0) return 0

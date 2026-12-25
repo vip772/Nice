@@ -362,6 +362,23 @@ public final class VoicePanelChecks {
                 check(Arrays.equals(original, Files.readAllBytes(root.resolve(v61.d1.lastName))) &&
                         Arrays.equals(original, Files.readAllBytes(local)), "Message metadata leaves audio intact");
             }
+            var clean = VoicePlaybackChecks.receivedPackets();
+            var received = VoicePlaybackChecks.padded(clean, 0x8000, 20102);
+            Files.write(local, received);
+            var padded = openLocal(s, footer);
+            int sentBefore = com.tencent.mm.modelbase.r1.sent.size();
+            int row = padded.rows().indexOf("duration.silk");
+            padded.act(PREVIEW_AUDIO, row, null); settle(s);
+            var player = MediaPlayer.last;
+            onUi(player::completePreparation);
+            check(padded.state == PLAYING && player.starts == 1 && player.descriptor.valid(),
+                    "Received SILK supplies a playable panel descriptor");
+            onUi(player::completePlayback); settle(s);
+            check(player.released && !player.descriptor.valid(), "Release after padded track");
+            padded.act(SEND, row, null); settle(s);
+            check(padded.closed == 1 && com.tencent.mm.modelbase.r1.sent.size() == sentBefore + 1 &&
+                    Arrays.equals(clean, Files.readAllBytes(root.resolve(v61.d1.lastName))) &&
+                    Arrays.equals(received, Files.readAllBytes(local)), "Panel sends verified packets, library original unchanged");
             durationSettings(s, false, 37); switchTo(s, PANEL, false);
             check(nativeHooks.isEmpty() && s.errors.isEmpty(), "No duration/panel residue " + s.errors);
         } finally {
@@ -660,9 +677,10 @@ public final class VoicePanelChecks {
             var f = new ChatFooter(new LauncherUI()); f.setUserName("friend-b"); attach(f);
             int sent = com.tencent.mm.modelbase.r1.sent.size();
             var listener = f.q.mListenerInfo.mOnLongClickListener;
-            for (int kind = 0; kind < 4; kind++) {
-                boolean song = kind == 3, silk = kind < 2;
-                byte[] source = silk ? VoicePlaybackChecks.framedSilk(kind+2, 1) : new byte[]{'I','D','3',1};
+            for (int kind = 0; kind < 5; kind++) {
+                boolean song = kind == 3, silk = kind < 2 || kind == 4;
+                byte[] source = kind == 4 ? VoicePlaybackChecks.padded(SILK, 0x8000, 20102) :
+                        silk ? VoicePlaybackChecks.framedSilk(kind+2, 1) : new byte[]{'I','D','3',1};
                 Files.write(file, source);
                 var client = song ? open(s, f) : openLocal(s, f);
                 if (song) { client.act(SEARCH, -1, "测试"); settle(s); }
@@ -744,7 +762,7 @@ public final class VoicePanelChecks {
             SilkCodec.observe = SilkCodec.failDecode = false;
             Files.deleteIfExists(file);
         }
-        System.out.println("PASS panel HiFi: 02/03, platform and playlist, final SILK A/B, live update, failure, stop and bypass");
+        System.out.println("PASS panel HiFi: 02/03 and padded SILK, platform and playlist, final SILK A/B, live update, failure, stop and bypass");
     }
     private static void isolation() throws Throwable {
         try (var s = new Session(false)) {
