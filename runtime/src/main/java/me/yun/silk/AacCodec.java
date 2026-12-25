@@ -257,11 +257,13 @@ public class AacCodec {
         private MediaExtractor extractor;
         private MediaCodec codec;
         private FileOutputStream output;
-
+        private long audioBytes;
+        public long getAudioBytes() { return audioBytes; }
         public PcmDecodeResult decode(String input, String pcm, long maxBytes,
                                       java.util.function.BooleanSupplier active) {
             if (extractor != null || codec != null || output != null) throw new IllegalStateException("Decode already acquired");
             if (maxBytes < 2 || maxBytes > 64L * 1024 * 1024) throw new IllegalArgumentException("PCM limit");
+            audioBytes = 0;
             DecodeResult result = decodeAacFileWithInfo(input, pcm, null, maxBytes, this, active);
             return new PcmDecodeResult(result.code, result.audioInfo.sampleRate);
         }
@@ -382,6 +384,8 @@ public class AacCodec {
                             codec.queueInputBuffer(inputBufferIndex, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM);
                             sawInputEOS = true;
                         } else {
+                            // Count the selected compressed track, never cover art or other tracks.
+                            if (owned != null) owned.audioBytes += sampleSize;
                             codec.queueInputBuffer(inputBufferIndex, 0, sampleSize, extractor.getSampleTime(), 0);
                             extractor.advance();
                         }

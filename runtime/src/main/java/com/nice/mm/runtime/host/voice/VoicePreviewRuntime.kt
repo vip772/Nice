@@ -414,7 +414,8 @@ class VoicePreviewRuntime private constructor(
             val file = input.file ?: return Result(input.status, info)
             val modified = file.lastModified()
             next.audio.set(audio.prepare(file, ::current) { facts ->
-                info = info.copy(format = facts.format, actualMs = facts.duration, sampleRate = facts.sampleRate)
+                info = info.copy(format = facts.format, actualMs = facts.duration, sampleRate = facts.sampleRate,
+                    silkBps = facts.silkBps)
             })
             return Result("", info, Prepared(file, input.info.bytes, modified, info))
         } catch (error: VoicePlaybackAudio.Unavailable) {

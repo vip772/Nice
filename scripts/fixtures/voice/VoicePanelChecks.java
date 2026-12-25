@@ -48,6 +48,7 @@ public final class VoicePanelChecks {
         Bundle page;
         int closed;
         int state = IDLE, index = -1;
+        String rates;
         final boolean controls;
         Client(Session s) throws Exception { this(s, true); }
         Client(Session s, boolean controls) throws Exception {
@@ -71,6 +72,7 @@ public final class VoicePanelChecks {
                 page.putInt(REVISION, revision);
                 index = data.getInt(INDEX);
                 state = data.getInt(STATE);
+                rates = data.getString(RATES);
             } else {
                 check(code == CONTENT && data != null, "Bounded content response");
                 page = data;
@@ -635,9 +637,15 @@ public final class VoicePanelChecks {
         System.out.println("PASS voice panel preview state, pause/resume, row switch, cancel, late events and legacy reply");
         playlistCleanup(root, qq, disk);
         durationSends(root, qq);
+        check(qq.highRequests == 0, "Non-HiFi path must not ask for a higher tier");
         hifi(root, qq, disk);
         previewBudget(root, disk);
+        var rates = com.nice.mm.runtime.config.VoiceBitrate.INSTANCE;
+        check(rates.average(0, 12000) == 0 && rates.average(123, 0) == 0 && rates.text(0).equals("未知") &&
+                rates.average(94283, 12000) == 62855 && rates.silk(63999).equals("SILK") &&
+                rates.silk(64000).equals("SILK · 高码率"), "Measured rate, unknown and raw threshold");
         qq.checkHomeSearch();
+        System.out.println("PASS panel measured payload, source and comparison, high-tier request and fallback, high encoder rejection");
         System.out.println("PASS playlist, group actions, SILK preview, QQ fallback/stream, download bounds, cancellation, stale chat, normalized voice and disk leases (JVM doubles)");
     }
 
@@ -671,7 +679,17 @@ public final class VoicePanelChecks {
                 byte[] expected = VoiceHiFiChecks.processed(root, raw, hz, recipe);
                 check(!Arrays.equals(raw, expected), "Distinct reference input");
                 SilkCodec.reads = SilkCodec.writes = 0;
+                SilkCodec.panelWrites = 0;
+                if (song) qq.mode = Mode.HIGH;
+                int before = qq.downloads.get();
                 client.act(COMPARE, index, recipe); settle(s);
+                check(SilkCodec.panelWrites == 1 && client.rates.contains("HiFi 64.0 kbps") &&
+                        client.rates.contains(silk ? "音源均值 1.6 kbps" : "音源均值 128.0 kbps") &&
+                        client.rates.contains(silk ? "原音直通" : "普通 1.6 kbps"), "A/B measurements: " + client.rates);
+                if (song) {
+                    check(qq.highDownloads == 1 && qq.downloads.get() == before + 1, "Prefer available high tier");
+                    qq.mode = Mode.HIGH_INVALID;
+                }
                 var preview = MediaPlayer.last;
                 check(client.state == PREPARING && preview.url == null && Arrays.equals(preview.header, new byte[]{'R','I','F'}) &&
                         SilkCodec.writes == (silk ? 1 : 2) && SilkCodec.reads == 2 && SilkCodec.inputHz == hz &&
@@ -680,11 +698,17 @@ public final class VoicePanelChecks {
                 onUi(preview::completePreparation);
                 client.act(STOP_COMPARE, -1, null); settle(s);
                 onUi(preview::completePlayback);
-                check(client.state == IDLE && preview.released && !preview.descriptor.valid() && disk.used(PANEL) == 0,
+                check(client.state == IDLE && client.rates == null && preview.released && !preview.descriptor.valid() && disk.used(PANEL) == 0,
                         "Stop comparison, late event, descriptor and charge");
                 SilkCodec.reads = SilkCodec.writes = 0;
                 // Explicit recipe covers the save-before-notification race, absent recipe uses live configuration.
                 client.act(song ? SEND_SONG : SEND, index, kind == 1 ? manual : null); settle(s);
+                check(SilkCodec.panelWrites == 2, "HiFi send and audition use same high encoder");
+                if (song) {
+                    check(qq.highDownloads == 2 && qq.downloads.get() == before + 4 && qq.active.get() == 0,
+                            "Invalid higher tier discarded before standard redirect and download");
+                    qq.mode = Mode.NORMAL;
+                }
                 check(client.closed == 1 && com.tencent.mm.modelbase.r1.sent.size() == ++sent &&
                         SilkCodec.writes == 1 && SilkCodec.reads == (silk ? 1 : 0) && SilkCodec.inputHz == hz &&
                         Arrays.equals(SilkCodec.encodedPcm, expected) && Arrays.equals(source, Files.readAllBytes(file)) &&
@@ -693,6 +717,10 @@ public final class VoicePanelChecks {
             Files.write(file, SILK);
             var panel = openLocal(s, f);
             int i = panel.rows().indexOf("hi.silk");
+            SilkCodec.failPanel = true;
+            try { panel.act(SEND, i, null); settle(s); } finally { SilkCodec.failPanel = false; }
+            check(panel.closed == 0 && disk.used(PANEL) == 0 && com.tencent.mm.modelbase.r1.sent.size() == sent,
+                    "High encoder failure must not send the source or a low-rate replacement");
             SilkCodec.failDecode = true;
             panel.act(SEND, i, null); settle(s);
             SilkCodec.failDecode = false;

@@ -1,5 +1,6 @@
 package com.nice.mm.runtime.host.voice
 
+import com.nice.mm.runtime.config.VoiceBitrate
 import com.nice.mm.runtime.host.voice.VoicePlaybackAudio.Companion.MAX_FRAMES
 import com.nice.mm.runtime.host.voice.VoicePlaybackAudio.Companion.PCM_FRAME_BYTES
 import java.io.File
@@ -11,17 +12,20 @@ internal object VoicePanelSilk {
     private const val WINDOW = 2048L
     private const val PEAK = PCM_FRAME_BYTES * MAX_FRAMES
 
-    fun decode(codec: SilkCodec, source: File, pcm: File, budget: Long, current: () -> Boolean) {
+    @JvmOverloads
+    fun decode(codec: SilkCodec, source: File, pcm: File, budget: Long, current: () -> Boolean,
+               packetLimit: Long = Long.MAX_VALUE): Int {
         // Even the minimum PCM and worst-case subsequent 20 ms encoder output must fit together.
         val maxFrames = (budget - 12 - 2 * 1026) / (PCM_FRAME_BYTES + 1026)
         val header = if (source.inputStream().use { it.read() } == '#'.code) 9L else 10L
         val ends = mutableListOf(header)
         var offset = header
-        val packets = VoicePlaybackAudio.silkPackets(source, maxFrames) { number, size ->
+        val stream = VoicePlaybackAudio.silkStats(source, minOf(maxFrames, packetLimit)) { number, size ->
             offset += size
             if (number % WINDOW == 0L) ends.add(offset)
         }
-        if (packets == 0L) throw VoiceLibrary.Problem("语音不完整或超出 HiFi 转码容量")
+        val packets = stream?.packets ?: throw VoiceLibrary.Problem("语音不完整或超出 HiFi 转码容量")
+        fun measured() = VoiceBitrate.average(stream.payload, pcm.length() / PCM_FRAME_BYTES * 20)
         fun convert(input: File, output: File, count: Long) {
             check(current() && !Thread.currentThread().isInterrupted)
             check(codec.silkToPcm(input.path, output.path, 24_000) == 0)
@@ -30,7 +34,7 @@ internal object VoicePanelSilk {
         if (source.length() + packets * PEAK <= budget) {
             convert(source, pcm, packets)
             check(pcm.length() <= maxFrames * PCM_FRAME_BYTES)
-            return
+            return measured()
         }
         // Long recordings: include the preceding window to warm the stateful decoder. Discard its
         // measured PCM length (not the nominal packet clock: one packet can contain 1–5 frames).
@@ -78,5 +82,6 @@ internal object VoicePanelSilk {
                 }
             }
         }
+        return measured()
     }
 }

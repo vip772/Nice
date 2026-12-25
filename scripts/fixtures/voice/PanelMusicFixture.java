@@ -16,13 +16,14 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 
 /** Only installed in the isolated VoicePanelChecks JVM. No real QQ requests or user data. */
 public final class PanelMusicFixture extends URLStreamHandler {
-    public enum Mode { NORMAL, HOME, SMART, EMPTY, MISSING, UNAVAILABLE, TOO_LARGE, EXACT, STREAM_OVERFLOW, SHORT, LOOP, DOWNGRADE }
+    public enum Mode { NORMAL, HIGH, HIGH_INVALID, HOME, SMART, EMPTY, MISSING, UNAVAILABLE, TOO_LARGE, EXACT, STREAM_OVERFLOW, SHORT, LOOP, DOWNGRADE }
     public volatile Mode mode = Mode.NORMAL;
     public volatile Runnable reading;
     public volatile boolean failDisconnect;
     public final AtomicInteger opened = new AtomicInteger();
     public final AtomicInteger active = new AtomicInteger();
     public final AtomicInteger downloads = new AtomicInteger();
+    public int highRequests, highDownloads;
     public volatile String keyword;
     public volatile String requestedMid;
     public static final String AUDIO = "https://audio.invalid/song";
@@ -81,6 +82,13 @@ public final class PanelMusicFixture extends URLStreamHandler {
         var req = new JSONObject(body).getJSONObject("request");
         if (mode == Mode.UNAVAILABLE) return "{}";
         return switch (req.getString("method")) {
+            case "UrlGetVkey" -> {
+                String name = req.getJSONObject("param").getJSONArray("filename").getString(0);
+                if (!name.startsWith("M800")) throw new AssertionError("Unexpected file request");
+                highRequests++;
+                yield mode == Mode.HIGH || mode == Mode.HIGH_INVALID ?
+                    "{request:{data:{midurlinfo:[{flowurl:'M800media0.mp3'}]}}}" : "{}";
+            }
             case "Obtain" -> "{request:{data:{tracks:[{control:{ppurl:'fixture'}}]}}}";
             case "CgiGetTempVkey" -> {
                 requestedMid = req.getJSONObject("param").getJSONArray("songlist").getJSONObject(0).getString("songMID");
@@ -95,7 +103,8 @@ public final class PanelMusicFixture extends URLStreamHandler {
         active.incrementAndGet();
         return new HttpURLConnection(url) {
             final ByteArrayOutputStream body = new ByteArrayOutputStream();
-            final boolean audio = url.getHost().equals("audio.invalid");
+            final boolean high = url.getHost().equals("sjy.stream.qqmusic.qq.com");
+            final boolean audio = high || url.getHost().equals("audio.invalid");
             boolean closed;
             @Override public void connect() {}
             @Override public boolean usingProxy() { return false; }
@@ -108,6 +117,7 @@ public final class PanelMusicFixture extends URLStreamHandler {
             @Override public int getResponseCode() {
                 if (!audio) return 200;
                 downloads.incrementAndGet();
+                if (high) highDownloads++;
                 return mode == Mode.LOOP || url.getPath().equals("/song") ? 302 : 200;
             }
             @Override public String getHeaderField(String key) {
@@ -122,6 +132,7 @@ public final class PanelMusicFixture extends URLStreamHandler {
             }
             @Override public InputStream getInputStream() {
                 if (!audio) return new ByteArrayInputStream(response(url, body.toString(UTF_8)).getBytes(UTF_8));
+                if (high && mode == Mode.HIGH_INVALID) return new ByteArrayInputStream("not audio".getBytes(UTF_8));
                 if (mode == Mode.TOO_LARGE) throw new AssertionError("Should reject before reading");
                 if (mode == Mode.EXACT) return new ByteArrayInputStream(new byte[LIMIT]);
                 if (mode == Mode.STREAM_OVERFLOW) return new ByteArrayInputStream(new byte[LIMIT + 1]);

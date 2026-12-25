@@ -1,5 +1,6 @@
 package com.nice.mm.runtime.host.voice
 
+import com.nice.mm.runtime.config.VoiceBitrate
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.os.ParcelFileDescriptor
@@ -17,7 +18,7 @@ import me.yun.silk.SilkCodec
 
 /** Worker-only preparation. One owner has at most two created audio files; source is read-only. */
 internal class VoicePlaybackAudio(private val directory: File, private val codec: () -> SilkCodec) {
-    data class Facts(val format: String, val duration: Int = 0, val sampleRate: Int = 0)
+    data class Facts(val format: String, val duration: Int = 0, val sampleRate: Int = 0, val silkBps: Int = 0)
     class Unavailable(val note: String) : IOException(note)
     @Volatile private var work: File? = null
 
@@ -47,8 +48,7 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
         val input = silkInput(source, directory, current)
         // A short message label and the native packet clock cannot bound multi-frame input.
         val packetLimit = if (reserveScratch == null) mp3PacketLimit(LIMIT) else LIMIT / MP3_FRAME_BYTES
-        val packets = silkPackets(input, packetLimit)
-        if (packets == 0L) throw Unavailable("SILK 文件不完整或超出可试听大小")
+        val stream = silkStats(input, packetLimit) ?: throw Unavailable("SILK 文件不完整或超出可试听大小")
         check(current())
         val duration = native.getDuration(input.path).toDuration()
         facts(Facts("SILK", duration, sourceRate))
@@ -56,6 +56,7 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
         val mp3 = File(directory, "audio.mp3")
         // The panel can reserve the five-frame peak even when only a one-frame result fits.
         // This only covers temporary writes. The descriptor always stays within LIMIT.
+        val packets = stream.packets
         val mp3Peak = packets * MP3_PACKET_BYTES + MP3_OVERHEAD
         if (mp3Peak > LIMIT) checkNotNull(reserveScratch)(mp3Peak - LIMIT)
         if (native.silkToMp3(input.path, mp3.path, SAMPLE_RATE) == 0 && validOutput(mp3)) {
@@ -63,7 +64,10 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
                 catch (_: Unavailable) { null }
             if (output != null) {
                 check(current())
-                facts(Facts("SILK", output.duration.takeIf { it > 0 } ?: duration, sourceRate))
+                // A packet can carry 1–5 frames. Never use the native packet clock or
+                // the MP3 byte count as the original SILK rate.
+                facts(Facts("SILK", output.duration.takeIf { it > 0 } ?: duration, sourceRate,
+                    VoiceBitrate.average(stream.payload, output.duration.toLong())))
                 if (input != source && !input.delete()) throw Unavailable("语音临时文件清理失败")
                 return open(mp3)
             }
@@ -84,7 +88,8 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
         val length = pcm.length()
         if (length !in 2..(LIMIT - WAV_HEADER_BYTES) || length % 2 != 0L)
             throw Unavailable("SILK 解码输出无效")
-        facts(Facts("SILK", (length * 1000 / PCM_BYTES_PER_SECOND).toDuration(), sourceRate))
+        val pcmMs = (length * 1000 / PCM_BYTES_PER_SECOND).toDuration()
+        facts(Facts("SILK", pcmMs, sourceRate, VoiceBitrate.average(stream.payload, pcmMs.toLong())))
         // Retire the compatibility input before creating a second PCM-sized file.
         if (input != source && !input.delete()) throw Unavailable("语音临时文件清理失败")
         return openWave(pcm, current)
@@ -167,7 +172,7 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
         internal fun rawAmr(file: File) = hasHeader(file, "#!AMR\n", 0)
 
         // MediaExtractor reports the track MIME even for MPEG audio in a different container.
-        private fun rawMp3(file: File): Boolean = file.inputStream().use { input ->
+        internal fun rawMp3(file: File): Boolean = file.inputStream().use { input ->
             val first = input.read()
             val second = input.read()
             val third = input.read()
@@ -186,28 +191,34 @@ internal class VoicePlaybackAudio(private val directory: File, private val codec
         internal const val PCM_FRAME_BYTES = PCM_BYTES_PER_SECOND / 50L
         private fun mp3PacketLimit(maximum: Long) = (maximum - MP3_OVERHEAD) / MP3_PACKET_BYTES
         internal fun silkFitsMp3(file: File, maximum: Long) = silkPackets(file, mp3PacketLimit(maximum)) > 0
-        internal fun validSilk(file: File) = silkPackets(file, LIMIT / 2) > 0
         internal fun silkPackets(
             file: File, packetLimit: Long, boundary: ((Long, Int) -> Unit)? = null,
-        ): Long = DataInputStream(file.inputStream().buffered()).use { input ->
-            if (!silkHeader(input)) return 0L
+        ): Long = silkStats(file, packetLimit, boundary)?.packets ?: 0L
+
+        internal data class SilkStats(val packets: Long, val payload: Long)
+        internal fun silkStats(
+            file: File, packetLimit: Long, boundary: ((Long, Int) -> Unit)? = null,
+        ): SilkStats? = DataInputStream(file.inputStream().buffered()).use { input ->
+            if (!silkHeader(input)) return null
             val payload = ByteArray(MAX_PACKET_BYTES)
             var packets = 0L
+            var bytes = 0L
             while (true) {
                 val low = input.read()
                 if (low < 0) break
                 val high = input.read()
-                if (high < 0) return 0L
+                if (high < 0) return null
                 val length = low or (high shl 8)
                 if (length == 0xffff) {
-                    if (input.read() >= 0) return 0L
+                    if (input.read() >= 0) return null
                     break
                 }
-                if (length > MAX_PACKET_BYTES || ++packets > packetLimit) return 0L
-                try { input.readFully(payload, 0, length) } catch (_: EOFException) { return 0L }
+                if (length > MAX_PACKET_BYTES || ++packets > packetLimit) return null
+                try { input.readFully(payload, 0, length) } catch (_: EOFException) { return null }
+                bytes += length
                 boundary?.invoke(packets, length + 2)
             }
-            packets
+            if (packets == 0L) null else SilkStats(packets, bytes)
         }
         private fun silkHeader(input: InputStream): Boolean = when (input.read()) {
             2, 3 -> SILK_MAGIC.all { input.read() == it.code }

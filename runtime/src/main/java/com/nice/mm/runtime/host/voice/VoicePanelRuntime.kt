@@ -216,12 +216,12 @@ internal class VoicePanelRuntime private constructor(
             P.COLLECT -> save(w, page.groups[index], 0)
             P.SEND -> perform(w, if (tone == null) "语音发送失败，请检查文件格式或聊天状态"
                 else "HiFi 发送失败，请检查音频格式、临时空间或聊天状态") {
-                val accepted = work.send(page, index, w.talker, tone, valid)
-                if (accepted) Result(null, "已交给微信发送") else Result(page, "微信未接受发送请求")
+                val rates = work.send(page, index, w.talker, tone, valid)
+                if (rates != null) Result(null, "已交给微信发送\n$rates") else Result(page, "微信未接受发送请求")
             }
             P.SEND_SONG -> perform(w, "歌曲发送失败，请检查网络或聊天状态") {
-                val accepted = work.sendSong(page, index, w.talker, tone, valid)
-                if (accepted) Result(null, "已转换为语音并交给微信发送") else Result(page, "微信未接受歌曲语音发送")
+                val rates = work.sendSong(page, index, w.talker, tone, valid)
+                if (rates != null) Result(null, "已转换为语音并交给微信发送\n$rates") else Result(page, "微信未接受歌曲语音发送")
             }
         }
     }
@@ -321,6 +321,7 @@ internal class VoicePanelRuntime private constructor(
                 putInt(P.REVISION, w.revision)
                 putInt(P.INDEX, player.index)
                 putInt(P.STATE, player.state)
+                if (player.state != P.IDLE) putString(P.RATES, player.rates)
             })
         } catch (e: RuntimeException) {
             feature.report(e)

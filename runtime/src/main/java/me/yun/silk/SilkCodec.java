@@ -14,6 +14,21 @@ public class SilkCodec {
         return new SilkCodec();
     }
 
+    /** Loaded only for the panel's enhanced side. Never change the shared 25 kb/s encoder. */
+    private static volatile boolean panelLoaded;
+    public int pcmToPanelSilk(String pcm, String silk, int hz, int limit,
+                              java.util.function.BooleanSupplier active) {
+        if (!panelLoaded) synchronized (SilkCodec.class) {
+            if (!panelLoaded) {
+                System.loadLibrary("nice_panel_silk");
+                panelLoaded = true;
+            }
+        }
+        return encodePanel(pcm, silk, hz, limit, active);
+    }
+    private static native int encodePanel(String pcm, String silk, int hz, int limit,
+                                          java.util.function.BooleanSupplier active);
+
     /** 时长限制：60秒 */
     public static final long MAX_DURATION_MS = 60_000L;
 

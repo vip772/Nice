@@ -11,6 +11,7 @@ internal class VoicePanelPlayer(private val feature: FeatureContext) {
     @Volatile private var audio: PanelAudio? = null
     @Volatile private var player: MediaPlayer? = null
 
+    val rates: String get() = audio?.rates.orEmpty()
     fun stage(local: PanelAudio, current: () -> Boolean) {
         audio = local
         // Cancellation may have already drained the main queue during the conversion.

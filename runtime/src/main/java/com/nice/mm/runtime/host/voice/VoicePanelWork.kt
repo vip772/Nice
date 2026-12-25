@@ -134,7 +134,7 @@ internal class VoicePanelWork(
     fun compare(page: VoicePanelPage, index: Int, player: VoicePanelPlayer, tone: VoiceHiFi) {
         check(current() && sameAccount())
         val local = if (page.playlist) null else library.selected(page.groups[page.group], page.rows[index])
-        val audio = files.comparePanel(local, tone) { music.download(page.songs[index], it) }
+        val audio = files.comparePanel(local, tone) { music.download(page.songs[index], it, high = true) }
         player.stage(audio, current)
     }
     /** A missing chat file may still be materializing in WeChat. Never use a favorite ID here. */
@@ -152,7 +152,7 @@ internal class VoicePanelWork(
         return true
     }
 
-    fun send(page: VoicePanelPage, index: Int, talker: String, tone: VoiceHiFi?, valid: () -> Boolean): Boolean {
+    fun send(page: VoicePanelPage, index: Int, talker: String, tone: VoiceHiFi?, valid: () -> Boolean): String? {
         val group = page.groups[page.group]
         val row = page.rows[index]
         val original = library.selected(group, row)
@@ -163,11 +163,11 @@ internal class VoicePanelWork(
     }
 
     /** Download the QQ track, then reuse ForwardVoices so the chat receives a WeChat voice message. */
-    fun sendSong(page: VoicePanelPage, index: Int, talker: String, tone: VoiceHiFi?, valid: () -> Boolean): Boolean {
+    fun sendSong(page: VoicePanelPage, index: Int, talker: String, tone: VoiceHiFi?, valid: () -> Boolean): String? {
         check(page.playlist && current() && sameAccount())
         val clip = try {
             files.preparePanelSong(tone) { target ->
-                music.download(page.songs[index], target)
+                music.download(page.songs[index], target, high = tone != null)
                 check(valid())
             }
         } catch (_: java.util.concurrent.RejectedExecutionException) {
@@ -178,11 +178,12 @@ internal class VoicePanelWork(
         return submit(clip, talker, valid)
     }
 
-    private fun submit(clip: VoiceTransferFiles.Merged, talker: String, valid: () -> Boolean): Boolean {
-        if (!valid()) return false
+    private fun submit(clip: VoiceTransferFiles.Merged, talker: String, valid: () -> Boolean): String? {
+        if (!valid()) return null
         val voices = sender(valid).voices
-        return voices.sendPlayback(talker, clip.file, true, clip.duration, { valid() },
+        val accepted = voices.sendPlayback(talker, clip.file, true, clip.duration, { valid() },
             displayMillis = displayMillis.takeIf { it > 0 } ?: clip.duration)
+        return clip.rates.takeIf { accepted }
     }
 
     private fun sender(valid: () -> Boolean): ForwardHost {

@@ -1,5 +1,6 @@
 package com.nice.mm.runtime.host.forward
 
+import com.nice.mm.runtime.config.VoiceBitrate
 import android.app.Application
 import android.os.ParcelFileDescriptor
 import com.nice.mm.core.feature.FeatureContext
@@ -31,7 +32,9 @@ internal class VoiceTransferFiles(
     private val application: Application,
     private val current: () -> Boolean,
 ) : AutoCloseable {
-    data class Merged(val file: File, val duration: Int)
+    data class Merged(val file: File, val duration: Int, val rates: String = "")
+    // One worker, one begin()/close() scope. Never publish a previous track's reading.
+    private var sourceBps = 0
     @Volatile private var work: File? = null
     @Volatile private var saved: File? = null
     @Volatile private var permit: AutoCloseable? = null
@@ -50,6 +53,7 @@ internal class VoiceTransferFiles(
         HostEnvironment.requireWorker()
         close()
         requireCurrent()
+        sourceBps = 0
         val lease = DISK.reserve(context.id(), bytes)
         permit = lease
         val directory = File(application.cacheDir, "Nice_voice_tools/${context.id()}")
@@ -59,7 +63,7 @@ internal class VoiceTransferFiles(
         return directory
     }
 
-    class PanelAudio(val descriptor: ParcelFileDescriptor, private val lease: AutoCloseable) : AutoCloseable {
+    class PanelAudio(val descriptor: ParcelFileDescriptor, private val lease: AutoCloseable, val rates: String) : AutoCloseable {
         override fun close() {
             descriptor.close()
             lease.close()
@@ -70,18 +74,26 @@ internal class VoiceTransferFiles(
     fun preparePanelPreview(source: File): PanelAudio {
         check(panel && source.isFile && source.length() in 1..limit)
         val preview = VoicePlaybackAudio(File(begin(), "preview")) { SilkCodec.open() }
+        var rates = ""
         val descriptor = preview.prepare(source, current, reserveScratch = { extra ->
             // MP3 or fallback PCM may temporarily need more than the output slot.
             check(previewScratch == null)
             previewScratch = DISK.reserve(context.id(), extra)
-        }) { }
-        return handOff(descriptor)
+        }) { facts ->
+            rates = if (facts.format == "SILK") {
+                "${VoiceBitrate.silk(facts.silkBps)} · ${VoiceBitrate.text(facts.silkBps)}"
+            } else {
+                val bps = VoiceBitrate.average(source.length(), facts.duration.toLong())
+                "${facts.format} · 文件均值 ${VoiceBitrate.text(bps)}"
+            }
+        }
+        return handOff(descriptor, rates)
     }
-    private fun handOff(descriptor: ParcelFileDescriptor): PanelAudio {
+    private fun handOff(descriptor: ParcelFileDescriptor, rates: String): PanelAudio {
         previewDescriptor = descriptor
         cleanupWork()
         requireCurrent()
-        val audio = PanelAudio(descriptor, checkNotNull(permit))
+        val audio = PanelAudio(descriptor, checkNotNull(permit), rates)
         previewDescriptor = null
         permit = null
         return audio
@@ -98,7 +110,7 @@ internal class VoiceTransferFiles(
         val pcm = File(dir, "voice.pcm")
         val input = panelSilk(source, dir, local == null)
         val rate = if (input == null) decodePlayback(source, pcm, local == null, enhanced = true) else {
-            VoicePanelSilk.decode(codec, input, pcm, SONG_WORK_BYTES, current)
+            sourceBps = VoicePanelSilk.decode(codec, input, pcm, SONG_WORK_BYTES, current)
             check(input.delete())
             SAMPLE_RATE
         }
@@ -109,17 +121,20 @@ internal class VoiceTransferFiles(
         }
         excerpt(pcm, rate)
         val pair = File(dir, "comparison.pcm")
-        fun render(target: File, recipe: VoiceHiFi?) {
+        fun render(target: File, recipe: VoiceHiFi?): Int {
             // PCM excerpt <= 4.4 MiB, original side <= 576000 B. Leave both outside JNI's allowance.
             val silk = encodePlayback(pcm, codec, rate, limit, recipe, keepPcm = recipe == null)
-            check(VoicePlaybackAudio.silkPackets(silk, 602) > 0)
-            VoicePanelSilk.decode(codec, silk, target, PLAYBACK_WORK_BYTES, current)
+            val bps = VoicePanelSilk.decode(codec, silk, target, PLAYBACK_WORK_BYTES, current, 602)
             check(silk.delete())
             excerpt(target, SAMPLE_RATE)
+            return bps
         }
-        if (input == null) render(pair, null) else copy(pcm, pair) // Native SILK passes through in A.
+        val original = if (input == null) "普通 ${VoiceBitrate.text(render(pair, null))}" else {
+            copy(pcm, pair)
+            "原音直通"
+        }
         val enhanced = File(dir, "enhanced.pcm")
-        render(enhanced, tone)
+        val enhancedBps = render(enhanced, tone)
         val sameLength = minOf(pair.length(), enhanced.length())
         RandomAccessFile(pair, "rw").use {
             it.setLength(sameLength)
@@ -129,7 +144,8 @@ internal class VoiceTransferFiles(
         RandomAccessFile(enhanced, "rw").use { it.setLength(sameLength) }
         append(enhanced, pair)
         val audio = VoicePlaybackAudio(dir) { codec }
-        return handOff(audio.openWave(pair, current))
+        val rates = "音源均值 ${VoiceBitrate.text(sourceBps)}\n试听片段：$original → HiFi ${VoiceBitrate.text(enhancedBps)}"
+        return handOff(audio.openWave(pair, current), rates)
     }
     /** One lease from the first downloaded byte through deletion of all conversion files. */
     fun preparePanelSong(tone: VoiceHiFi?, download: (File) -> Unit): Merged {
@@ -190,16 +206,22 @@ internal class VoiceTransferFiles(
             tone == null -> input
             else -> {
                 val pcm = File(directory, "voice.pcm")
-                VoicePanelSilk.decode(codec, input, pcm, SONG_WORK_BYTES, current)
+                sourceBps = VoicePanelSilk.decode(codec, input, pcm, SONG_WORK_BYTES, current)
                 check(input.delete())
                 encodePlayback(pcm, codec, SAMPLE_RATE, SONG_WORK_BYTES - pcm.length(), tone)
             }
         }
         checkOutput(silk)
-        check(VoicePlaybackAudio.validSilk(silk)) { "Invalid voice stream" }
+        val stream = checkNotNull(VoicePlaybackAudio.silkStats(silk, limit / 2)) { "Invalid voice stream" }
         val duration = codec.getDuration(silk.path)
         check(duration in 1..Int.MAX_VALUE.toLong()) { "Unknown voice duration" }
-        return Merged(silk, duration.toInt())
+        // Both of our encoders write one 20 ms frame per packet. For a pass-through
+        // file this is not guaranteed: measure that during playback, never guess here.
+        val rates = if (tone == null && input != null) "SILK 原音直通" else {
+            val output = VoiceBitrate.average(stream.payload, stream.packets * 20)
+            "音源 ${VoiceBitrate.text(sourceBps)} → ${VoiceBitrate.silk(output)} ${VoiceBitrate.text(output)}"
+        }
+        return Merged(silk, duration.toInt(), rates)
     }
 
     /** Publish in the chosen folder without ever treating user files as disposable cache. */
@@ -230,8 +252,14 @@ internal class VoiceTransferFiles(
         val decoded = if (panel) {
             val decoder = AacCodec.OwnedMonoDecoder()
             panelDecoder = decoder
-            try { decoder.decode(source.path, pcm.path, pcmLimit) { current() } }
-            finally { releaseDecoder() }
+            try {
+                val result = decoder.decode(source.path, pcm.path, pcmLimit) { current() }
+                if (result.code == 0 && result.sampleRate > 0) {
+                    val ms = pcm.length() * 1000 / (result.sampleRate * 2L)
+                    sourceBps = VoiceBitrate.average(decoder.audioBytes, ms)
+                }
+                result
+            } finally { releaseDecoder() }
         } else AacCodec.decodeVoiceToMonoPcm(source.path, pcm.path, limit)
         check(decoded.code == 0 && decoded.sampleRate > 0 && pcm.length() % 2L == 0L) { "Voice PCM decoding failed" }
         requireCurrent()
@@ -248,7 +276,13 @@ internal class VoiceTransferFiles(
         if (tone != null) VoiceHiFiDsp(rate, tone).process(pcm, current)
         val silk = File(pcm.parentFile, "normalized.silk")
         requireCurrent()
-        check(codec.pcmToSilk(pcm.path, silk.path, SAMPLE_RATE, rate, 1) == 0) { "Voice normalization failed" }
+        val result = if (panel && tone != null) {
+            codec.pcmToPanelSilk(pcm.path, silk.path, rate, minOf(limit, remaining).toInt()) {
+                current() && !Thread.currentThread().isInterrupted
+            }
+        } else codec.pcmToSilk(pcm.path, silk.path, SAMPLE_RATE, rate, 1)
+        check(result == 0) { "Voice normalization failed" }
+        requireCurrent()
         checkOutput(silk)
         val encoded = codec.getDuration(silk.path)
         check(encoded > 0 && encoded >= duration - 20L) { "Voice normalization truncated" }

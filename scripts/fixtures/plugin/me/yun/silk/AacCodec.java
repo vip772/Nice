@@ -13,6 +13,7 @@ public final class AacCodec {
         return new PcmDecodeResult(decoder.decode(input, output, maxBytes));
     }
     public static final class OwnedMonoDecoder implements AutoCloseable {
+        public long getAudioBytes() { return 0; }
         public PcmDecodeResult decode(String input, String output, long maxBytes, java.util.function.BooleanSupplier active) {
             return active.getAsBoolean() ? decodeVoiceToMonoPcm(input, output, maxBytes) : new PcmDecodeResult(-804);
         }

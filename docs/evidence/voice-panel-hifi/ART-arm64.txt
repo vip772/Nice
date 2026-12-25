@@ -1,0 +1,24 @@
+legacy ms=12000 bytes=38293 payload_bps=24720
+panel ms=12000 bytes=95396 payload_bps=62789
+tail-8000 ms=1020 bytes=7683 payload_bps=59364
+tail-11025 ms=1020 bytes=8226 payload_bps=63623
+tail-12000 ms=1020 bytes=8175 payload_bps=63223
+tail-16000 ms=1020 bytes=8569 payload_bps=66313
+tail-22050 ms=1020 bytes=8440 payload_bps=65301
+tail-24000 ms=1020 bytes=8591 payload_bps=66486
+tail-32000 ms=1020 bytes=8581 payload_bps=66407
+tail-44100 ms=1020 bytes=8406 payload_bps=65035
+tail-48000 ms=1020 bytes=8420 payload_bps=65145
+tail-64000 ms=1020 bytes=8404 payload_bps=65019
+tail-88200 ms=1020 bytes=8300 payload_bps=64203
+tail-96000 ms=1020 bytes=8278 payload_bps=64031
+tail-176400 ms=1020 bytes=8482 payload_bps=65631
+tail-192000 ms=1020 bytes=8511 payload_bps=65858
+silence ms=2000 bytes=1411 payload_bps=4796
+PASS real JNI, legacy playback, bounds, cancellation, partial frames
+MP3 track bytes=96384 decoded_bps=64000
+legacy-long ms=184800 bytes=598902 payload_bps=25125
+legacy delay_samples=116 aligned_snr_db=3.4771056632628214
+panel-long ms=184800 bytes=1573564 payload_bps=67319
+panel delay_samples=120 aligned_snr_db=9.88670791324582
+PASS long round trip

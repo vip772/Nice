@@ -24,7 +24,17 @@ internal class VoicePanelMusic(private val current: () -> Boolean) {
         return url
     }
 
-    fun download(song: QQMusicSong, target: File) {
+    fun download(song: QQMusicSong, target: File, high: Boolean) {
+        if (high) {
+            val preferred = client.resolveHigh(song, VoicePreviewSettings.MAX_AUDIO_BYTES)
+            if (preferred != null) {
+                if (download(preferred, target) && (song.highBytes <= 0L || target.length() == song.highBytes) &&
+                    VoicePlaybackAudio.rawMp3(target)) return
+                // A partial download must not coexist with the fallback, even after cancellation.
+                check(!target.exists() || target.delete())
+            }
+            check(current() && !Thread.currentThread().isInterrupted && clean())
+        }
         if (!download(resolve(song), target)) throw VoiceLibrary.Problem("歌曲下载失败、文件不完整或超过 10 MiB")
     }
 

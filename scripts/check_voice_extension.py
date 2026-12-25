@@ -193,7 +193,8 @@ public class SilkCodec {
       return copy(input,output);
     } catch(Exception e) {return -1;}
   }
- public static boolean observe, failDecode;
+ public static boolean observe, failDecode, failPanel;
+ public static int panelWrites;
  public static int reads, writes, inputHz;
  public static byte[] encodedPcm;
  public static byte[] signal(int size){
@@ -208,10 +209,27 @@ public class SilkCodec {
    try {
      byte[] data=java.nio.file.Files.readAllBytes(java.nio.file.Path.of(input));
      if(data[0]!=2)return -1;
-     int packets=(data.length-10)/6;
+     int packets=0;
+     for(int p=10; p<data.length;) {
+       int size=(data[p]&255) | (data[p+1]&255)<<8; p+=2;
+       if(size==65535) break;
+       if(p+size>data.length) return -1;
+       p+=size; packets++;
+     }
      java.nio.file.Files.write(java.nio.file.Path.of(output),signal(packets*960));
      return 0;
    } catch(Exception e){return -1;}
+ }
+ public int pcmToPanelSilk(String input,String output,int hz,int limit,java.util.function.BooleanSupplier active){
+   panelWrites++;
+   if(failPanel || !active.getAsBoolean() || limit!=10485760)return -1;
+   if(pcmToSilk(input,output,24000,hz,1)!=0)return -1;
+   try{
+     var path=java.nio.file.Path.of(output);
+     byte[] data=java.util.Arrays.copyOf(java.nio.file.Files.readAllBytes(path),174);
+     data[10]=(byte)160;data[172]=data[173]=(byte)255;
+     java.nio.file.Files.write(path,data);return 0;
+   }catch(Exception e){return -1;}
  }
  public int pcmToSilk(String input,String output,int a,int b,int channels){
    if(!output.endsWith("normalized.silk"))return copy(input,output);
@@ -235,6 +253,7 @@ public class SilkCodec {
  }
  public static final class OwnedMonoDecoder implements AutoCloseable {
    public static int sampleRate=8000;
+   public long getAudioBytes(){return 320;}
    public static volatile boolean failClose;
    public static volatile Runnable afterPcm;
    public static volatile int closed;

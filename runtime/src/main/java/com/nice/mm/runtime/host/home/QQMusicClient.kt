@@ -57,8 +57,10 @@ internal class QQMusicClient(private val requester: QQMusicRequest) {
                     if (length >= 255) break
                 }
             }
-            val media = song.optJSONObject("file")?.optString("media_mid").orEmpty()
-            result += QQMusicSong(title.take(255), artist.take(255), mid, song.optLong("id"), media.takeIf { it.length <= 255 }.orEmpty())
+            val file = song.optJSONObject("file")
+            val media = file?.optString("media_mid").orEmpty()
+            result += QQMusicSong(title.take(255), artist.take(255), mid, song.optLong("id"), media.takeIf { it.length <= 255 }.orEmpty(),
+                file?.optLong("size_320mp3", -1L) ?: -1L)
             if (result.size == limit) break
         }
         return result
@@ -187,6 +189,17 @@ internal class QQMusicClient(private val requester: QQMusicRequest) {
             }
         }
         if (mediaMid.isBlank()) return null
+        return mp3Url(songMid, "M500$mediaMid.mp3")
+    }
+    /** Optional quality request for a panel download only. The service decides availability. */
+    fun resolveHigh(song: QQMusicSong, limit: Long): String? {
+        val file = if (song.mediaMid.isBlank()) searchDetailByMid(song.mid)?.optJSONObject("file") else null
+        val media = song.mediaMid.ifBlank { file?.optString("media_mid").orEmpty() }
+        val size = file?.optLong("size_320mp3", -1L) ?: song.highBytes
+        if (media.isBlank() || media.length > 255 || size == 0L || size > limit) return null
+        return mp3Url(song.mid, "M800$media.mp3")
+    }
+    private fun mp3Url(songMid: String, filename: String): String? {
         val request = JSONObject().apply {
             put("comm", liteComm())
             put("request", JSONObject().apply {
@@ -195,7 +208,7 @@ internal class QQMusicClient(private val requester: QQMusicRequest) {
                 put("param", JSONObject().apply {
                     put("guid", "Yun")
                     put("songmid", JSONArray().put(songMid))
-                    put("filename", JSONArray().put("M500$mediaMid.mp3"))
+                    put("filename", JSONArray().put(filename))
                 })
             })
         }
@@ -247,6 +260,7 @@ internal data class QQMusicSong(
     val mid: String,
     val songId: Long,
     val mediaMid: String,
+    val highBytes: Long = -1L,
 )
 
 internal sealed interface QQMusicSearchResult {

@@ -273,7 +273,7 @@ public final class VoicePlaybackChecks {
         var facts = new AtomicReference<VoicePlaybackAudio.Facts>();
         try (var fd = decoder.prepare(clip.toFile(), () -> true, value -> { facts.set(value); return Unit.INSTANCE; })) {
             check(facts.get().getFormat().equals("SILK") && facts.get().getSampleRate() == 16000 &&
-                    facts.get().getDuration() == 46900 && calls.get() == 1,
+                    facts.get().getDuration() == 46900 && facts.get().getSilkBps() == 80 * 8000 / 46900 && calls.get() == 1,
                     "03 follows SILK and uses the decoded track duration, keeping the source rate");
             check(!Files.exists(directory.resolve("compatible.silk")), "Successful MP3 drops the private input before returning");
         } finally { decoder.cleanup(); }

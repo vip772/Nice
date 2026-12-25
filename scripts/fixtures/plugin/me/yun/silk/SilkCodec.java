@@ -20,6 +20,7 @@ public final class SilkCodec {
     public int oggToSilk(String in, String out, int rate) { throw unsupported(); }
     public int autoToSilk(String in, String out, int rate) { throw unsupported(); }
     public int silkToPcm(String in, String out, int rate) { throw unsupported(); }
+    public int pcmToPanelSilk(String in, String out, int hz, int limit, java.util.function.BooleanSupplier active) { throw unsupported(); }
     public int pcmToSilk(String in, String out, int rate, int pcmRate, int channels) { throw unsupported(); }
     private static AssertionError unsupported() { return new AssertionError("Unexpected JNI call"); }
 }

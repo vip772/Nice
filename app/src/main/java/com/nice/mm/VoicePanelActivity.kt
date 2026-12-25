@@ -72,7 +72,7 @@ class VoicePanelActivity : ComponentActivity() {
         val hifi: Boolean,
     )
 
-    private data class Playback(val index: Int = -1, val state: Int = P.IDLE)
+    private data class Playback(val index: Int = -1, val state: Int = P.IDLE, val rates: String = "")
     private var tuning by mutableStateOf<PanelTuning?>(null)
     private var playback by mutableStateOf(Playback())
     private var page by mutableStateOf<Page?>(null)
@@ -189,7 +189,7 @@ class VoicePanelActivity : ComponentActivity() {
             page = current.copy(revision = revision)
             pending = false
         }
-        playback = Playback(index, state)
+        playback = Playback(index, state, data.getString(P.RATES).orEmpty().take(128))
     }
 
     private fun request(current: Page, action: Int, index: Int, name: String? = null,
@@ -236,7 +236,7 @@ class VoicePanelActivity : ComponentActivity() {
             val names = remember(current.songs, current.rows) {
                 if (current.playlist) current.songs.map { "${it.title} · ${it.artist}" } else current.rows
             }
-            HiFiDialog(saved, current.playlist, names, playback.index, pending, playback.state != P.IDLE,
+            HiFiDialog(saved, current.playlist, names, playback.index, pending, playback.state != P.IDLE, playback.rates,
                 compare = { index, recipe -> request(current, P.COMPARE, index, tone = recipe) },
                 stop = { request(current, P.STOP_COMPARE, -1) },
                 abort = { close(true) },
@@ -350,6 +350,10 @@ class VoicePanelActivity : ComponentActivity() {
                         SearchBar(query, { if (it.length <= 255) query = it }, submitSearch)
                     }
                     if (pending) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    if (!tuningOpen && playback.state != P.IDLE && playback.rates.isNotEmpty()) {
+                        Text(playback.rates, Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    }
                     if (current.playlist) {
                         if (current.songs.isEmpty() || query.trim() != current.query) {
                             Text(

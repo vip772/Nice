@@ -26,6 +26,7 @@ object VoicePanelProtocol {
     const val HIFI = "hifi"
     const val TONE = "tone"
     const val CONTROLS = "controls"
+    const val RATES = "rates"
     const val STATE = "state"
     const val IDLE = 0
     const val PREPARING = 1

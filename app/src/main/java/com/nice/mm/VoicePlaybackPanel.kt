@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import com.nice.mm.ui.NiceDialogButton
 import com.nice.mm.runtime.config.RuntimeDiagnostics
 import com.nice.mm.runtime.config.VoicePlaybackInfo
+import com.nice.mm.runtime.config.VoiceBitrate
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -76,7 +77,8 @@ internal fun VoicePlaybackPanel(
     val size = remember(info.bytes, context) {
         if (info.bytes == 0L) "未知" else Formatter.formatShortFileSize(context, info.bytes)
     }
-    val bitrate = if (actual > 0 && info.bytes > 0) (info.bytes * 8.0 / actual).roundToInt() else 0
+    val isSilk = info.format == "SILK"
+    val bitrate = if (isSilk) info.silkBps else VoiceBitrate.average(info.bytes, actual.toLong())
     // Old hosts can still open this window after the Nice APK has been replaced.
     val legacyFailure = status == "语音预览准备失败"
     var olderHost by remember(context, legacyFailure) { mutableStateOf(false) }
@@ -119,9 +121,9 @@ internal fun VoicePlaybackPanel(
             val items = listOf(
                 "真实时长" to if (actual > 0) seconds(actual) else "未知",
                 "声明时长" to if (info.declaredMs > 0) seconds(info.declaredMs) else "未知",
-                "格式" to info.format.ifBlank { "未知" },
+                "格式" to if (isSilk) VoiceBitrate.silk(bitrate) else info.format.ifBlank { "未知" },
                 "采样率" to if (info.sampleRate > 0) "${info.sampleRate} Hz" else "未知",
-                "平均码率" to if (bitrate > 0) "≈$bitrate kbps" else "未知",
+                "平均码率" to if (bitrate > 0) "≈${VoiceBitrate.text(bitrate)}" else "未知",
                 "文件大小" to size,
                 "发送者" to info.sender.ifBlank { "未知" },
                 "发送时间" to time,

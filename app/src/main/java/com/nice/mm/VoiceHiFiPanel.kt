@@ -77,7 +77,7 @@ internal fun HiFiChip(on: Boolean, available: Boolean, open: () -> Unit) {
 @Composable
 internal fun HiFiDialog(
     saved: PanelTuning, song: Boolean, names: List<String>, initial: Int, busy: Boolean,
-    playing: Boolean, compare: (Int, VoiceHiFi) -> Unit, stop: () -> Unit,
+    playing: Boolean, rates: String, compare: (Int, VoiceHiFi) -> Unit, stop: () -> Unit,
     abort: () -> Unit, finish: (PanelTuning?) -> Unit,
 ) {
     val context = LocalContext.current.applicationContext
@@ -176,7 +176,8 @@ internal fun HiFiDialog(
                         ) {
                             if (audition) stop() else { comparing = true; compare(sample, recipe) }
                         }
-                        Text("同一开头各最多 12 秒，先原音，后 HiFi。均按发送格式试听，不发送。",
+                        Text(if (audition && rates.isNotEmpty()) rates
+                            else "同一开头各最多 12 秒，先原音，后 HiFi。均按发送格式试听，不发送。",
                             Modifier.padding(vertical = 10.dp), style = MaterialTheme.typography.bodySmall,
                             color = colors.onSurfaceVariant)
                     }
