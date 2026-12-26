@@ -282,7 +282,7 @@ class MessageTextColorRuntime private constructor(
                 state.linkRestored = true
             }
         }
-        resources.cancel(state.callbackKey)
+        state.callbackKey?.let { resources.cancel(it) }
         view.setTag(TAG_APPLIED, null)
         view.setTag(TAG_ORIGINAL, null)
         view.setTag(TAG_VALUE, null)
@@ -309,25 +309,27 @@ class MessageTextColorRuntime private constructor(
             if (textView !== view) MonetServices.refreshForeground(textView)
             throw failure
         }
-        if (!resources.accepts(textView.textColors) || !resources.accepts(textView.linkTextColors)) {
+        val colors = textView.textColors
+        val linkColors = textView.linkTextColors
+        if (!resources.accepts(colors) || !resources.accepts(linkColors)) {
             MonetServices.refreshForeground(view)
             if (textView !== view) MonetServices.refreshForeground(textView)
             return
         }
+        val viewProtected = MonetUiTheme.isForegroundProtected(view)
         val state = AppliedTextState(
             textView = WeakReference(textView),
-            originalTextColors = textView.textColors,
-            originalLinkTextColors = textView.linkTextColors,
+            originalTextColors = colors,
+            originalLinkTextColors = linkColors,
             originalLinkColor = textView.paint.linkColor,
             originalShader = textView.paint.shader,
             appliedColor = spec.startColor,
-            originalViewProtection = MonetUiTheme.isForegroundProtected(view),
-            originalTextProtection = MonetUiTheme.isForegroundProtected(textView),
-            callbackKey = "shader-${nextCallback++}"
+            originalViewProtection = viewProtected,
+            originalTextProtection = if (view === textView) viewProtected else MonetUiTheme.isForegroundProtected(textView)
         )
         synchronized(appliedViews) { appliedViews[view] = state }
         MonetUiTheme.protectForeground(view, true)
-        MonetUiTheme.protectForeground(textView, true)
+        if (textView !== view) MonetUiTheme.protectForeground(textView, true)
         view.setTag(TAG_APPLIED, true)
         view.setTag(TAG_ORIGINAL, state)
         view.setTag(TAG_VALUE, spec.startColor)
@@ -352,7 +354,8 @@ class MessageTextColorRuntime private constructor(
                 state.shaderUpdatePosted = true
                 val weakView = WeakReference(view)
                 val weakText = WeakReference(textView)
-                if (!resources.post(state.callbackKey) {
+                val key = state.callbackKey ?: "shader-${nextCallback++}".also { state.callbackKey = it }
+                if (!resources.post(key) {
                     state.shaderUpdatePosted = false
                     val currentView = weakView.get()
                     val currentText = weakText.get()
@@ -1110,7 +1113,7 @@ class MessageTextColorRuntime private constructor(
         var shaderRetryCount: Int = 0,
         val originalViewProtection: Boolean,
         val originalTextProtection: Boolean,
-        val callbackKey: String,
+        var callbackKey: String? = null,
         var shaderRestored: Boolean = false,
         var colorRestored: Boolean = false,
         var linkRestored: Boolean = false

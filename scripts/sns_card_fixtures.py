@@ -1,5 +1,6 @@
 """Reuse the explicit home-card Android draw doubles, then add only the verified 3180 feed contract."""
 from pathlib import Path
+from types import SimpleNamespace
 import ast
 import importlib.util
 from floating_install_fixtures import extend
@@ -14,7 +15,8 @@ def fixtures():
             break
         if collecting:
             nodes.append(node)
-    scope = {'ROOT': ROOT, 'ast': ast, 'extend': extend}
+    # The feed adapters below start from the 3180 doubles and translate their own 3220 ABI.
+    scope = {'ROOT': ROOT, 'ast': ast, 'extend': extend, 'args': SimpleNamespace(profile='8078')}
     exec(compile(ast.Module(nodes, type_ignores=[]), str(source), 'exec'), scope)
     result = scope['fixtures']
     result.update({

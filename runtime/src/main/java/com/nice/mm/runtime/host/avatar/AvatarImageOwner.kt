@@ -138,11 +138,13 @@ internal class AvatarImageOwner(
                 }
                 return false
             }
-            while (liveBytesLocked() + addition > MAX_LIVE_BYTES) {
+            var live = liveBytesLocked()
+            while (live + addition > MAX_LIVE_BYTES) {
                 if (!releaseOldest(rendered) { false } && !releaseOldest(originals) { it == key.reference }) break
                 trimLocked()
+                live = liveBytesLocked()
             }
-            if (outstanding.size >= 252 || liveBytesLocked() + addition > MAX_LIVE_BYTES ||
+            if (outstanding.size >= 252 || live + addition > MAX_LIVE_BYTES ||
                 (key.width != 0 && shortcuts.size >= S.MAX_AVATARS))
                 throw RejectedExecutionException("Avatar retained bitmap capacity")
             working = true
@@ -231,9 +233,14 @@ internal class AvatarImageOwner(
         requests.clear(); failed.clear()
         if (!workerEntered && drainTicket?.isDone == true) draining = false
         if (working) return
-        for (image in originals.values + rendered.values + shortcuts.values) {
-            if (!image.published && !image.bitmap.isRecycled) image.bitmap.recycle()
+        fun release(images: Collection<Image>) {
+            for (image in images) {
+                if (!image.published && !image.bitmap.isRecycled) image.bitmap.recycle()
+            }
         }
+        release(originals.values)
+        release(rendered.values)
+        release(shortcuts.values)
         originals.clear(); rendered.clear(); shortcuts.clear()
         outstanding.removeAll { it.get()?.isRecycled != false }
     }

@@ -255,7 +255,8 @@ public final class HomeCapsuleRuntime implements DeferredCleanup, java.util.func
 
     private void decorate(View row, ViewGroup list, Object adapter, int position) {
         if (!active()) return;
-        if (row.getId() != bindings.rowId && row.getId() != bindings.folderRowId) {
+        int rowId = row.getId();
+        if (rowId != bindings.rowId && rowId != bindings.folderRowId) {
             releaseRow(row);
             return;
         }
@@ -378,8 +379,9 @@ public final class HomeCapsuleRuntime implements DeferredCleanup, java.util.func
         void apply(View row, ViewGroup list, int edges) {
             HomeCapsuleRuntime runtime = owner.get();
             if (runtime == null || !runtime.active()) return;
-            float nextDensity = row.getResources().getDisplayMetrics().density;
-            int nextMode = row.getResources().getConfiguration().uiMode;
+            var resources = row.getResources();
+            float nextDensity = resources.getDisplayMetrics().density;
+            int nextMode = resources.getConfiguration().uiMode;
             MonetUiTheme.Snapshot nextPalette = MonetUiTheme.snapshot();
             if (density != nextDensity || mode != nextMode || palette != nextPalette || this.edges != edges) {
                 this.edges = edges;
@@ -399,11 +401,12 @@ public final class HomeCapsuleRuntime implements DeferredCleanup, java.util.func
 
         private void size(View row) {
             Rect bounds = border.getBounds();
-            if (bounds.right != row.getWidth() || bounds.bottom != row.getHeight()) {
-                border.setBounds(0, 0, row.getWidth(), row.getHeight());
+            int width = row.getWidth(), height = row.getHeight();
+            if (bounds.right != width || bounds.bottom != height) {
+                border.setBounds(0, 0, width, height);
                 row.invalidateOutline();
             }
-            if (shadow != null) shadow.geometry(row.getWidth(), row.getHeight(), horizontal, vertical, radius, density, edges);
+            if (shadow != null) shadow.geometry(width, height, horizontal, vertical, radius, density, edges);
         }
 
         @Override public void getOutline(View row, Outline outline) {

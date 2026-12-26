@@ -105,7 +105,7 @@ internal class GroupBarBackdrop private constructor(
             val state = synchronized(entries) { entries[view] } ?: return
             synchronized(entries) {
                 if (state.internalWrite || (state.visible == 0 && state.theme == null)) return
-                val requested = call.args.firstOrNull() as? Int ?: return
+                val requested = call.argumentOrNull(0) as? Int ?: return
                 val mapped = state.map(requested)
                 state.original = if (mapped != requested) requested else null
                 state.applied = if (mapped != requested) mapped else null

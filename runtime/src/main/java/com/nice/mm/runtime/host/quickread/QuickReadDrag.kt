@@ -169,29 +169,29 @@ internal class QuickReadDrag(
         val bottomNav = findBottomBarAt(root, eventX = rawX, eventY = rawY) ?: return null
         val homeRegion = findBottomTabRegion(bottomNav, HOME_TAB_LABEL) ?: return null
         if (!homeRegion.contains(rawX, rawY)) return null
-        val matches = ArrayList<BadgeHit>()
+        var best: BadgeHit? = null
+        val location = IntArray(2)
         traverse(bottomNav) { badge ->
-            if (!isUnreadBadgeCandidate(badge)) return@traverse
-            if (!hitTest(badge, rawX, rawY)) return@traverse
+            if (!badge.isShown || badge.visibility != View.VISIBLE) return@traverse
             val width = viewWidth(badge)
             val height = viewHeight(badge)
-            val location = IntArray(2)
+            if (!isUnreadBadgeCandidate(badge, width, height)) return@traverse
             badge.getLocationOnScreen(location)
+            val extra = dp(badge, 28f)
+            val inside = rawX >= location[0] - extra && rawX <= location[0] + width + extra &&
+                rawY >= location[1] - extra && rawY <= location[1] + height + extra
+            if (!inside) return@traverse
             val dx = rawX - (location[0] + width / 2f)
             val dy = rawY - (location[1] + height / 2f)
             val distance = dx * dx + dy * dy
-            val area = width * height
-            matches += BadgeHit(badge, distance, area)
+            val area = (width * height).takeIf { it > 0 } ?: Int.MAX_VALUE
+            val previous = best
+            if (previous == null || java.lang.Float.compare(distance, previous.distance) < 0 ||
+                (java.lang.Float.compare(distance, previous.distance) == 0 && area < previous.area)) {
+                best = BadgeHit(badge, distance, area)
+            }
         }
-        if (matches.isNotEmpty()) {
-            return matches
-                .minWithOrNull(
-                    compareBy<BadgeHit> { it.distance }
-                        .thenBy { it.area.takeIf { area -> area > 0 } ?: Int.MAX_VALUE }
-                )
-                ?.view
-                ?.let { dragTargetFromView(it) }
-        }
+        best?.let { return dragTargetFromView(it.view) }
         return syntheticDotTarget(root, homeRegion, rawX, rawY)
     }
 
@@ -218,12 +218,15 @@ internal class QuickReadDrag(
             if (group != null) {
                 if (node.javaClass.name == "com.tencent.mm.ui.LauncherUIBottomTabView")
                     return Hit(bar = group)
-                if (group.childCount > 256) return Hit(blocked = true)
-                val children =
-                    (0 until group.childCount).sortedWith(
+                val count = group.childCount
+                if (count > 256) return Hit(blocked = true)
+                // Reverse child order already resolves ties. Sort only on a Z inversion.
+                val order = if (inDrawingOrder(group, count)) null else
+                    (0 until count).sortedWith(
                         compareByDescending<Int> { group.getChildAt(it).z }.thenByDescending { it }
                     )
-                for (index in children) {
+                for (offset in 0 until count) {
+                    val index = order?.get(offset) ?: (count - 1 - offset)
                     val hit = search(group.getChildAt(index), depth + 1)
                     if (hit.bar != null || hit.blocked) return hit
                 }
@@ -233,39 +236,32 @@ internal class QuickReadDrag(
         return search(view).bar
     }
 
-    private fun isUnreadBadgeCandidate(view: View): Boolean {
-        if (!view.isShown || view.visibility != View.VISIBLE) return false
-        val width = viewWidth(view)
-        val height = viewHeight(view)
-        if (width <= 0 || height <= 0) return false
-        val textView = view as? TextView
-        val text = textView?.text?.toString()?.trim().orEmpty()
-        val hasUnreadText = textView != null && UNREAD_TEXT.matches(text)
-        val isPlainDot =
-            text.isEmpty() &&
-                view.background != null &&
-                width in dp(view, 4f)..dp(view, 24f) &&
-                height in dp(view, 4f)..dp(view, 24f) &&
-                width <= height * 2 &&
-                height <= width * 2
-        if (!hasUnreadText && !isPlainDot) return false
-        if (hasUnreadText) {
-            if (width !in dp(view, 6f)..dp(view, 72f)) return false
-            if (height !in dp(view, 6f)..dp(view, 36f)) return false
-            if (!isLightText(textView.currentTextColor)) return false
+    private fun inDrawingOrder(group: ViewGroup, count: Int): Boolean {
+        if (count < 2) return true
+        var previous = group.getChildAt(0).z
+        for (i in 1 until count) {
+            val z = group.getChildAt(i).z
+            if (java.lang.Float.compare(previous, z) > 0) return false
+            previous = z
         }
         return true
     }
 
-    private fun hitTest(view: View, rawX: Float, rawY: Float): Boolean {
-        val location = IntArray(2)
-        view.getLocationOnScreen(location)
-        val extra = dp(view, 28f)
-        val left = location[0] - extra
-        val top = location[1] - extra
-        val right = location[0] + viewWidth(view) + extra
-        val bottom = location[1] + viewHeight(view) + extra
-        return rawX >= left && rawX <= right && rawY >= top && rawY <= bottom
+    private fun isUnreadBadgeCandidate(view: View, width: Int, height: Int): Boolean {
+        if (width <= 0 || height <= 0) return false
+        val textView = view as? TextView
+        val text = textView?.text?.toString()?.trim().orEmpty()
+        val hasUnreadText = textView != null && UNREAD_TEXT.matches(text)
+        if (!hasUnreadText && (text.isNotEmpty() || view.background == null)) return false
+        val metrics = view.resources.displayMetrics
+        fun pixels(value: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, metrics).toInt()
+        if (hasUnreadText) {
+            val min = pixels(6f)
+            return width in min..pixels(72f) && height in min..pixels(36f) && isLightText(textView.currentTextColor)
+        }
+        val min = pixels(4f)
+        val max = pixels(24f)
+        return width in min..max && height in min..max && width <= height * 2 && height <= width * 2
     }
 
     private fun syntheticDotTarget(
@@ -306,9 +302,8 @@ internal class QuickReadDrag(
         val navHeight = viewHeight(bottomNav)
         if (navWidth <= 0 || navHeight <= 0) return null
         val labelView = findTextView(bottomNav, label) ?: return null
-        val labelLocation = IntArray(2)
-        labelView.getLocationOnScreen(labelLocation)
-        val centerX = labelLocation[0] + viewWidth(labelView) / 2f
+        labelView.getLocationOnScreen(location)
+        val centerX = location[0] + viewWidth(labelView) / 2f
         val tabWidth =
             (navWidth / BOTTOM_TAB_LABELS.size.toFloat()).coerceAtLeast(
                 dp(bottomNav, 48f).toFloat()

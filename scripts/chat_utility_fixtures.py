@@ -39,7 +39,7 @@ def extend(fixtures):
     f['lp0/a.java'] = 'package lp0;public interface a {}'
     # Add only platform methods called by the port. Coordinates/overlay are explicit test state.
     f['android/view/View.java'] = f['android/view/View.java'].replace('public class View implements ViewParent {', '''public class View implements ViewParent {
- private float elevation;public float getElevation(){return elevation;}public void setElevation(float n){elevation=n;}public float getZ(){return elevation;}
+ public float getZ(){return getElevation();}
  public void bringToFront(){}public void getLocationOnScreen(int[] p){p[0]=left;p[1]=top;}public void getLocationInWindow(int[] p){getLocationOnScreen(p);}
  public boolean getGlobalVisibleRect(android.graphics.Rect r){r.left=left;r.top=top;r.right=left+width;r.bottom=top+height;return isShown();}
  public ViewOverlay getOverlay(){return overlay;}private final ViewOverlay overlay=new ViewOverlay();

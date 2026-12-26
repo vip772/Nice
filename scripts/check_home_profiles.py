@@ -114,13 +114,11 @@ def main():
     kotlin = [HOST / 'home' / name for name in ('HomeServices.kt', 'HomeExtensionRuntime.kt', 'HomeContacts.kt')]
     kotlin.extend(HOST / 'sidepanel' / name for name in (
         'PanelServices.kt', 'HomeSidePanelRuntime.kt', 'HomeSidePanelPageLauncher.kt', 'PanelMarkRead.kt'))
-    jars = Path('/tmp/nice-homebar-sdk-deps')
-    compiler = [jar for rel in ('org/jetbrains/kotlin/kotlin-compiler-embeddable/2.4.20',
-                                'org/jetbrains/kotlin/kotlin-stdlib/2.4.20',
-                                'org/jetbrains/kotlin/kotlin-script-runtime/2.4.20',
-                                'org/jetbrains/kotlin/kotlin-reflect/1.6.10',
-                                'org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.9.0',
-                                'org/jetbrains/annotations/13.0') for jar in (jars / rel).glob('*.jar')]
+    # Use the versions resolved for this SDK, including the compiler annotation classes.
+    compiler = [Path(dep) for dep in meta['dependencies'] if Path(dep).name.startswith((
+        'kotlin-compiler-embeddable-', 'kotlin-stdlib-', 'kotlin-script-runtime-', 'kotlin-reflect-',
+        'kotlin-daemon-embeddable-', 'kotlinx-coroutines-core-jvm-', 'annotations-'))]
+    stdlib = next(jar for jar in compiler if jar.match('kotlin-stdlib-[0-9]*.jar'))
     kotlinc = ['java', '-Xmx448m', '-cp', ':'.join(map(str, compiler)),
                'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect', '-jvm-target', '17']
     run(*kotlinc, '-Xfriend-paths=' + str(sdk), '-classpath', cp, '-d', current, *kotlin)
@@ -128,7 +126,7 @@ def main():
     # Isolate host data/notification doubles from the UI harness, and execute the real operation.
     unread = work / 'unread'
     _, java, owner, checks = behavior_sources(unread)
-    behavior_cp = ':'.join(map(str, [unread, current, sdk, jars / 'org/jetbrains/kotlin/kotlin-stdlib/2.4.20/kotlin-stdlib-2.4.20.jar']))
+    behavior_cp = ':'.join(map(str, [unread, current, sdk, stdlib]))
     run(*kotlinc, '-classpath', behavior_cp, '-d', unread, HOST / 'sidepanel/PanelMarkRead.kt', owner, checks, *java)
     run('javac', '-J-Xmx256m', '--release', '17', '-cp', behavior_cp, '-d', unread, *java)
     run('java', '-Xmx192m', '-ea', '-cp', behavior_cp, 'com.nice.mm.runtime.host.sidepanel.PanelMarkReadChecksKt')

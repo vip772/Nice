@@ -63,7 +63,14 @@ internal class MessageBubbleRuntime private constructor(
     private val nativeAccess = MessageConcurrentMap<Class<*>, NativeAccess>()
     private var fieldCount = 0
     private var nesting = 0
-    private class Scan(val root: View) { var views: List<View>? = null }
+    // Lifetime is exactly one successful native binding, including nested hook re-entry.
+    private class Scan(val root: View) {
+        var views: List<View>? = null
+        var searched = false
+        var firstById: Map<Int, View>? = null
+        var holder: Any? = null
+        var holderViews: Map<Int, View>? = null
+    }
     private var currentScan: Scan? = null
     private var textStateCount = 0
     private val separateDark = context.setting(S.SEPARATE_DARK_MODE)
@@ -99,21 +106,37 @@ internal class MessageBubbleRuntime private constructor(
         val scan = currentScan?.takeIf { it.root === root }
         scan?.views?.let { return it }
         val out = ArrayList<View>()
-        val stack = java.util.ArrayDeque<Pair<View, Int>>()
-        stack.addLast(root to 0)
-        while (stack.isNotEmpty()) {
-            val (view, depth) = stack.removeLast()
-            check(depth <= 32 && out.size < 2048) { "Bubble tree capacity" }
-            out += view
-            if (view is ViewGroup) {
-                check(out.size + stack.size + view.childCount <= 2048) { "Bubble tree capacity" }
-                for (index in view.childCount - 1 downTo 0) stack.addLast(view.getChildAt(index) to depth + 1)
-            }
-        }
+        collectViews(root, 0, 0, out)
         scan?.views = out
         return out
     }
-    private fun findView(root: View, id: Int): View? = walk(root).firstOrNull { it.id == id }
+    private fun collectViews(view: View, depth: Int, pending: Int, out: ArrayList<View>) {
+        check(depth <= 32 && out.size < 2048) { "Bubble tree capacity" }
+        out += view
+        if (view !is ViewGroup) return
+        val count = view.childCount
+        check(out.size + pending + count <= 2048) { "Bubble tree capacity" }
+        for (index in 0 until count) {
+            collectViews(view.getChildAt(index), depth + 1, pending + count - index - 1, out)
+        }
+    }
+    private fun findView(root: View, id: Int): View? {
+        val scan = currentScan?.takeIf { it.root === root }
+        scan?.firstById?.let { return it[id] }
+        val views = walk(root)
+        if (scan == null || !scan.searched) {
+            scan?.searched = true
+            return views.firstOrNull { it.id == id }
+        }
+        // Only multiple fallback lookups need an index. Duplicates use the first DFS hit.
+        val first = HashMap<Int, View>()
+        for (view in views) {
+            val key = view.id
+            if (key != View.NO_ID) first.putIfAbsent(key, view)
+        }
+        scan.firstById = first
+        return first[id]
+    }
     private fun safe(action: () -> Unit) {
         try { if (active()) action() }
         catch (error: Throwable) { context.report(error); context.abortInstallation() }
@@ -476,6 +499,8 @@ internal class MessageBubbleRuntime private constructor(
     }
     private fun holderViewsById(holder: Any?): Map<Int, View> {
         holder ?: return emptyMap()
+        val scan = currentScan
+        if (scan != null && scan.holder === holder) scan.holderViews?.let { return it }
         val fields = holderViewFieldsCache[holder.javaClass] ?: run {
             val result = ArrayList<Field>()
             var current: Class<*>? = holder.javaClass
@@ -488,10 +513,16 @@ internal class MessageBubbleRuntime private constructor(
             accountFields(result.size)
             result.also { holderViewFieldsCache.putIfAbsent(holder.javaClass, it) }
         }
-        return buildMap {
+        return buildMap<Int, View> {
             fields.forEach { field ->
                 val view = KavaReflector.readField(field, holder) as? View ?: return@forEach
-                if (view.id != View.NO_ID) putIfAbsent(view.id, view)
+                val id = view.id
+                if (id != View.NO_ID) putIfAbsent(id, view)
+            }
+        }.also { views ->
+            if (scan != null) {
+                scan.holder = holder
+                scan.holderViews = views
             }
         }
     }

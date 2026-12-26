@@ -189,11 +189,16 @@ class MessageMenuGridRuntime private constructor(
         if (frame.changed || !isActive()) return
         check(!frame.overflow) { "Menu capture capacity exceeded" }
         val menu = targets.model.get(frame.owner) as? Menu ?: error("Menu model unavailable")
-        check(menu.size() <= MAX_MENU_ITEMS) { "Menu item capacity exceeded" }
-        val items = (0 until menu.size()).map { menu.getItem(it) }.filter { it.isVisible }
-        if (items.isEmpty()) return
-        val allViews = items.map { frame.views[it] ?: error("Native menu capture incomplete") }
-        check(allViews.toSet().size == allViews.size) { "Duplicate native menu Views" }
+        val menuSize = menu.size()
+        check(menuSize <= MAX_MENU_ITEMS) { "Menu item capacity exceeded" }
+        val allViews = (0 until menuSize).mapNotNull { index ->
+            val item = menu.getItem(index)
+            if (!item.isVisible) return@mapNotNull null
+            frame.views[item] ?: error("Native menu capture incomplete")
+        }
+        if (allViews.isEmpty()) return
+        val captured = allViews.toSet()
+        check(captured.size == allViews.size) { "Duplicate native menu Views" }
         val nativeRows = rowIds.map { content.findViewById<View>(it) as? LinearLayout ?: error("Native menu row unavailable") }
         val parent = nativeRows.first().parent as? LinearLayout ?: error("Unsupported native menu row parent")
         check(parent.orientation == LinearLayout.VERTICAL && nativeRows.all { it.parent === parent && it.orientation == LinearLayout.HORIZONTAL })
@@ -213,7 +218,7 @@ class MessageMenuGridRuntime private constructor(
         val separatorVisibility = separators.associateWith { it.visibility }
         val window = targets.popup.get(frame.owner) as? PopupWindow ?: error("Native popup unavailable")
         val childSnapshots = rows.map { row -> (0 until row.childCount).map { row.getChildAt(it) } }
-        check(childSnapshots.flatten().all { it in allViews }) { "Uncaptured native menu child" }
+        check(childSnapshots.all { children -> children.all { it in captured } }) { "Uncaptured native menu child" }
         val rowParams = rows.map { LinearLayout.LayoutParams(it.layoutParams) }
         val rowVisibility = rows.map { it.visibility }
         val itemParams = allViews.associateWith { it.layoutParams }
@@ -307,8 +312,9 @@ class MessageMenuGridRuntime private constructor(
             (rows + extra).forEachIndexed { index, row ->
                 row.visibility = if (index < count) View.VISIBLE else View.GONE
                 row.layoutParams = LinearLayout.LayoutParams(rowWidth, rowHeight)
-                allViews.drop(index * columns).take(columns).forEach { view ->
-                    row.addView(view, LinearLayout.LayoutParams(itemWidth, rowHeight - row.paddingTop - row.paddingBottom))
+                val start = index * columns
+                for (position in start until minOf(start + columns, allViews.size)) {
+                    row.addView(allViews[position], LinearLayout.LayoutParams(itemWidth, rowHeight - row.paddingTop - row.paddingBottom))
                 }
             }
             separators.forEach { separator ->
@@ -319,12 +325,14 @@ class MessageMenuGridRuntime private constructor(
             parent.measure(View.MeasureSpec.makeMeasureSpec(rowWidth + parent.paddingLeft + parent.paddingRight,
                 View.MeasureSpec.EXACTLY), unspecified)
             val chromeHeight = content.paddingTop + content.paddingBottom +
-                (0 until outer.childCount).map { outer.getChildAt(it) }
-                    .filter { it !== parent && it.visibility != View.GONE }.sumOf { it.measuredHeight }
+                (0 until outer.childCount).sumOf {
+                    val child = outer.getChildAt(it)
+                    if (child !== parent && child.visibility != View.GONE) child.measuredHeight else 0
+                }
             val maxHeight = (visibleFrame.height() - 2 * gap - chromeHeight).coerceAtLeast(1)
             val viewportHeight = MessageMenuGridGeometry.viewport(parent.measuredHeight, rowHeight, maxRows,
                 parent.paddingTop + parent.paddingBottom,
-                separators.filter { it.visibility == View.VISIBLE }.sumOf { it.measuredHeight }, maxHeight)
+                separators.sumOf { if (it.visibility == View.VISIBLE) it.measuredHeight else 0 }, maxHeight)
             val scroll = ScrollView(content.context).apply {
                 isFillViewport = false
                 isHorizontalScrollBarEnabled = false

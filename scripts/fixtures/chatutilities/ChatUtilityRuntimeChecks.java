@@ -130,8 +130,19 @@ public final class ChatUtilityRuntimeChecks {
             check(badge.getAlpha()==0f&&root.getOverlay().views.size()==1,"Drag hides only source and adds one ghost");
             onUi(()->fire(touch,activity,new Object[]{new android.view.MotionEvent(3,20,60,692)},a->{throw new AssertionError("Cancel reached native");}));
             check(badge.getAlpha()==1f&&root.getOverlay().views.isEmpty(),"Cancel restores badge and ghost");
+            var cover=new android.view.View(activity);
+            cover.width=400;cover.height=100;cover.top=700;cover.setClickable(true);root.addView(cover);
+            var coveredCalls=new AtomicInteger();
+            onUi(()->fire(touch,activity,new Object[]{new android.view.MotionEvent(0,21,60,715)},a->{coveredCalls.incrementAndGet();return false;}));
+            onUi(()->fire(touch,activity,new Object[]{new android.view.MotionEvent(2,24,60,692)},a->{coveredCalls.incrementAndGet();return false;}));
+            check(coveredCalls.get()==2&&badge.getAlpha()==1f&&root.getOverlay().views.isEmpty(),
+                    "Later clickable sibling at equal Z blocks the tab");
+            onUi(()->fire(touch,activity,new Object[]{new android.view.MotionEvent(3,26,60,692)},a->false));
+            bar.setElevation(2f);
             onUi(()->fire(touch,activity,new Object[]{new android.view.MotionEvent(0,30,60,715)},a->false));
             onUi(()->fire(touch,activity,new Object[]{new android.view.MotionEvent(2,40,60,650)},a->false));
+            check(badge.getAlpha()==0f&&root.getOverlay().views.size()==1,
+                    "Higher Z overrides child index even with a later clickable sibling");
             s.values.put(QuickReadSettings.ENABLED.id(),false);s.apply();s.await();Handler.drain();s.apply();s.await();
             check(badge.getAlpha()==1f&&root.getOverlay().views.isEmpty(),"Disable during drag restores source");
             check(nativeHooks.isEmpty(),"QuickRead no plus-menu/native observer residue");

@@ -29,6 +29,7 @@ java.extend(root/'runtime/src/main/java'/name for name in ['t/mma/hooks/api/mode
     'me/hd/wauxv/plugin/api/callback/PluginCallBack.java','me/hd/wauxv/data/bean/info/GroupInfo.java',
     't/mma/hooks/api/model/WeChatContact.java','me/hd/wauxv/data/bean/info/FriendInfo.java'])
 java.extend(root/'runtime/src/main/java/com/nice/mm/runtime'/name for name in (
+    'host/versions/HostBuildProfiles.java',
     'host/groupleave/GroupLeaveDatabaseObserver.java', 'host/payment/PaymentWhereIdentity.java',
     'host/payment/PaymentCommitBuffer.java', 'host/payment/PaymentSqlTransactions.java',
     'host/payment/PaymentTransactionCapacity.java'))

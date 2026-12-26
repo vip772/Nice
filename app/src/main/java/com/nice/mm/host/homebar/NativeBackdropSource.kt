@@ -46,18 +46,20 @@ internal class NativeBackdropSource {
             val padded = group?.clipToPadding == true
             val clipLeft = x + if (padded) group.paddingLeft else 0
             val clipTop = y + if (padded) group.paddingTop else 0
-            val clipRight = x + ancestor.width - if (padded) group.paddingRight else 0
-            val clipBottom = y + ancestor.height - if (padded) group.paddingBottom else 0
+            val width = ancestor.width
+            val height = ancestor.height
+            val clipRight = x + width - if (padded) group.paddingRight else 0
+            val clipBottom = y + height - if (padded) group.paddingBottom else 0
             if (surface.view.get() !== ancestor || surface.background.get() !== background ||
-                surface.x != x || surface.y != y || surface.width != ancestor.width || surface.height != ancestor.height ||
+                surface.x != x || surface.y != y || surface.width != width || surface.height != height ||
                 surface.clipChildren != clipChildren || surface.clipLeft != clipLeft || surface.clipTop != clipTop ||
                 surface.clipRight != clipRight || surface.clipBottom != clipBottom) {
                 if (surface.view.get() !== ancestor) surface.view = WeakReference(ancestor)
                 if (surface.background.get() !== background) surface.background = WeakReference(background)
                 surface.x = x
                 surface.y = y
-                surface.width = ancestor.width
-                surface.height = ancestor.height
+                surface.width = width
+                surface.height = height
                 surface.clipChildren = clipChildren
                 surface.clipLeft = clipLeft
                 surface.clipTop = clipTop

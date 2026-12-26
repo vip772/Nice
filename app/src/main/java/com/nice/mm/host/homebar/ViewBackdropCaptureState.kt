@@ -17,10 +17,10 @@ class ViewBackdropWindowIdentityState {
             return null
         }
 
+        val previous = lastWindowIdentity
+        if (previous?.value === windowToken) return previous
         val windowIdentity = ViewBackdropCaptureIdentity(windowToken)
-        if (lastWindowIdentity != null && lastWindowIdentity != windowIdentity) {
-            invalidateCapture()
-        }
+        if (previous != null) invalidateCapture()
         lastWindowIdentity = windowIdentity
         return windowIdentity
     }
@@ -41,10 +41,7 @@ data class ViewBackdropCaptureKey(
     val density: Float,
     val fontScale: Float,
     val layoutDirection: Int,
-) {
-    fun hasSameSourceWindow(other: ViewBackdropCaptureKey): Boolean =
-        source == other.source && window == other.window
-}
+)
 
 enum class ViewBackdropCaptureDecision {
     CAPTURE,
@@ -72,8 +69,10 @@ class ViewBackdropCaptureState {
         hasValidCapture = true
     }
 
-    fun canDrawFor(key: ViewBackdropCaptureKey): Boolean =
-        hasValidCapture && capturedKey?.hasSameSourceWindow(key) == true
+    fun canDrawFor(source: ViewBackdropCaptureIdentity, window: ViewBackdropCaptureIdentity): Boolean {
+        val key = capturedKey ?: return false
+        return hasValidCapture && key.source == source && key.window == window
+    }
 
     fun invalidate() {
         capturedKey = null

@@ -3198,8 +3198,9 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                             node.view = null; depth--; continue;
                         }
                         boolean shown = node.view.isShown();
-                        boolean revealSurface = node.revealSurface || revealSurfaceRoot(node.view);
-                        boolean visible = shown && (node.chat || revealSurface || node.view.getGlobalVisibleRect(batchBounds));
+                        // Reuse this parent's decision for its children within this read-only traversal.
+                        node.revealSurface = node.revealSurface || revealSurfaceRoot(node.view);
+                        boolean visible = shown && (node.chat || node.revealSurface || node.view.getGlobalVisibleRect(batchBounds));
                         if (trace != null) traceSurfaceColor("batch_visibility", node.view,
                                 (shown ? 1 : 0) | (visible ? 2 : 0));
                         // 3180 records TestTimeForChatting while its entry translation keeps the
@@ -3231,7 +3232,7 @@ public final class MonetServices implements DeferredCleanup, MonetSurfaceHandoff
                         if (child == null) continue;
                         if (depth == MAX_DEPTH) { overflow = true; break; }
                         traversal[depth++].set(child, node.chat || batchChatPath.containsKey(child) && batchChatList(child, decor),
-                                node.revealSurface || revealSurfaceRoot(node.view));
+                                node.revealSurface);
                     } else { node.view = null; depth--; }
                 }
             }

@@ -37,10 +37,12 @@ public final class HomeTextColorChecks {
     }
     public static final class FaultText extends TextView {
         boolean failAfter, refuseRestore;
+        int colorWrites;
         FaultText(Context context) { super(context); }
         @Override public void setTextColor(ColorStateList value) {
             if (refuseRestore && value.getDefaultColor() == ORIGINAL) throw new IllegalStateException("restore fixture");
             super.setTextColor(value);
+            colorWrites++;
             if (failAfter) { failAfter = false; throw new IllegalStateException("after-write fixture"); }
         }
     }
@@ -112,7 +114,10 @@ public final class HomeTextColorChecks {
     private static void sourceBranches() throws Throwable {
         try (var run = new Run()) {
             run.apply(true); check(nativeHooks.size() == 9, "seven modifying plus holder/resume success hooks");
-            Row row = new Row(); run.bind(row); Handler.drain(); run.healthy();
+            Row row = new Row(); run.bind(row);
+            int boundWrites = row.title.colorWrites;
+            Handler.drain(); run.healthy();
+            check(row.title.colorWrites == boundWrites, "stable post-bind check must not rewrite title");
             check(row.title.getCurrentTextColor() == TITLE, "conversation title");
             check(row.subtitle.getCurrentTextColor() == SUBTITLE && row.time.getCurrentTextColor() == SUBTITLE, "summary and time subtitle");
             check(MonetUiTheme.isForegroundProtected(row.title), "explicit foreground ownership");
@@ -128,12 +133,40 @@ public final class HomeTextColorChecks {
             check(!MonetUiTheme.isForegroundProtected(row.title), "foreground ownership relinquished");
         }
         try (var run = new Run()) {
+            run.apply(true);
+            Row row = new Row(); run.bind(row);
+            row.title.setTextColor(0xff345678);
+            Handler.drain(); run.healthy();
+            check(row.title.getCurrentTextColor() == TITLE, "post-bind native color is corrected");
+            run.apply(false);
+            check(row.title.getCurrentTextColor() == 0xff345678, "restore native post-bind color");
+        }
+        try (var run = new Run()) {
             run.values.put(HomeTextColorSettings.TITLE_COLOR.id(), "#FF112233,#FF445566"); run.apply(true);
             Row row = new Row(); Shader original = new Shader(); row.title.getPaint().setShader(original);
             run.bind(row); run.healthy(); check(row.title.getPaint().getShader() instanceof LinearGradient, "source horizontal gradient");
             LinearGradient gradient = (LinearGradient) row.title.getPaint().getShader();
             check(gradient.start == 0xff112233 && gradient.end == 0xff445566 && gradient.width > 0, "source gradient stops and text width");
+            row.title.setText("short");
+            Handler.drain(); run.healthy();
+            LinearGradient resized = (LinearGradient) row.title.getPaint().getShader();
+            check(resized.width == row.title.getPaint().measureText("short") && resized.width != gradient.width,
+                "changed text width refreshes the gradient");
             run.apply(false); check(row.title.getPaint().getShader() == original, "exact original shader restored");
+        }
+        try (var run = new Run()) {
+            run.apply(true);
+            Row row = new Row(); run.bind(row);
+            row.title.setTag("last_msg_tv"); row.subtitle.setTag("nickname_tv");
+            row.time.setVisibility(android.view.View.GONE);
+            Handler.drain(); run.healthy();
+            check(row.title.getCurrentTextColor() == SUBTITLE && row.subtitle.getCurrentTextColor() == TITLE,
+                "post-bind role exchange with the same views");
+            check(row.time.getCurrentTextColor() == ORIGINAL && !MonetUiTheme.isForegroundProtected(row.time),
+                "hidden time relinquishes its color and protection");
+            run.apply(false);
+            check(row.title.getCurrentTextColor() == ORIGINAL && row.subtitle.getCurrentTextColor() == ORIGINAL,
+                "close restores exchanged views");
         }
         try (var run = new Run()) {
             run.values.put(HomeTextColorSettings.TITLE_COLOR.id(), ""); run.values.put(HomeTextColorSettings.SUBTITLE_COLOR.id(), "");

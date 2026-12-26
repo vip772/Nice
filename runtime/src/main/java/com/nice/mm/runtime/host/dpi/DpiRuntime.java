@@ -190,10 +190,10 @@ public final class DpiRuntime {
     @SuppressWarnings("deprecation")
     private Object resource(FeatureInvocation call) throws Throwable {
         Object result = call.proceed();
-        if (!live() || Boolean.TRUE.equals(updating.get())) return result;
+        // The common, already-correct getter does not touch thread-local state.
         boolean changed = result instanceof DisplayMetrics metrics ? !DpiValues.matches(metrics, dpi)
                 : result instanceof Configuration configuration && configuration.densityDpi != dpi;
-        if (!changed) return result;
+        if (!changed || !live() || Boolean.TRUE.equals(updating.get())) return result;
         Resources resources = (Resources) call.receiver();
         updating.set(Boolean.TRUE);
         try {

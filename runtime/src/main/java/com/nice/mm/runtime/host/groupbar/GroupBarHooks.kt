@@ -10,6 +10,12 @@ internal class GroupBarCall(private val call: FeatureInvocation, initial: Any? =
         get() = requireNotNull(call.receiver())
 
     private var argumentSnapshot: Array<Any?>? = null
+    fun argumentOrNull(index: Int): Any? {
+        val snapshot = argumentSnapshot
+        if (snapshot != null) return snapshot.getOrNull(index)
+        return if (index in 0 until call.argumentCount()) call.argument(index) else null
+    }
+
     val args: Array<Any?>
         get() =
             argumentSnapshot

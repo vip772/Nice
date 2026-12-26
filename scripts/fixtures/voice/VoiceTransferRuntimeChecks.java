@@ -212,6 +212,20 @@ public final class VoiceTransferRuntimeChecks {
         data.putIntegerArrayList("selected",new ArrayList<>(List.of(index)));
         client.remote.send(com.nice.mm.runtime.config.ForwardPickerProtocol.SELECT,data);Handler.drain();
     }
+    static Runnable awaitSendInterval(Session s,int sent) throws Exception {
+        var tasks=(com.nice.mm.core.lifecycle.SharedTasks)field(s.services,RuntimeServices.class,"tasks");
+        long end=System.nanoTime()+TimeUnit.SECONDS.toNanos(10);
+        while(true) {
+            Handler.drain();
+            var timer=Handler.onlyTimer(500L);
+            if(timer!=null && idle(tasks)) {
+                check(com.tencent.mm.modelbase.r1.sent.size()==sent+1,"Exactly one send before timer expiry");
+                return timer;
+            }
+            check(System.nanoTime()<end,"No 500 ms continuation with released worker, errors="+s.errors);
+            Thread.sleep(1);
+        }
+    }
     static void multiBusiness() throws Throwable {
         Path input=Path.of(System.getProperty("nice.install.files"),"transfer-input.silk");Files.write(input,new byte[]{1,2,3});
         wb0.b.voicePath=input.toString();directory();
@@ -236,7 +250,12 @@ public final class VoiceTransferRuntimeChecks {
                         var metadata=new org.json.JSONObject(model.getStringArrayList("contactMetadata").get(0));
                         check(metadata.getJSONArray("aliases").toString().contains("alias-b")&&metadata.getJSONArray("labels").getString(0).equals("Family"),"Aliases and contact labels delivered");
                         check(metadata.getString("backupAvatar").equals("https://example.invalid/b"),"Source backup avatar preserved in protocol");
-                        choose(client,0);awaitMulti(s,client,0);
+                        choose(client,0);
+                        if(id.equals(FORWARD)) {
+                            awaitSendInterval(s,sent);
+                            Handler.expire();
+                        }
+                        awaitMulti(s,client,0);
                         check(com.tencent.mm.modelbase.r1.sent.size()-sent==(id.equals(FORWARD)?2:1),"Sequential original versus single merged send");
                     } else {
                         var directory=Path.of(s.app.getExternalMediaDirs()[0].getPath(),"Nice/Voice");
@@ -251,6 +270,18 @@ public final class VoiceTransferRuntimeChecks {
                     enable(s,id,false);check(VoiceExtensionRuntimeChecks.charged(s,"cacheBytes",id)==0,"Multi operation releases state");
                     check(!Files.exists(Path.of(s.app.getCacheDir().getPath(),"Nice_voice_tools",id)),"Work directory released");
                 }
+            }
+            try(var s=new Session(false)) {
+                register(s);enable(s,FORWARD,true);
+                int sent=com.tencent.mm.modelbase.r1.sent.size();
+                choose(multiStart(s,FORWARD),0);
+                var stale=awaitSendInterval(s,sent);
+                enable(s,FORWARD,false);
+                check(Handler.pending()==0,"Stop removes queued continuation");
+                enable(s,FORWARD,true);
+                onUi(stale::run);settle(s);
+                check(com.tencent.mm.modelbase.r1.sent.size()==sent+1,"Late continuation cannot enter a new generation");
+                enable(s,FORWARD,false);
             }
         } finally {kh5.z.reader=null;wb0.b.voicePath="";Files.deleteIfExists(input);}
         System.out.println("PASS actual multi menu to sequential sends / merged send / merged MP3 save, source order, recent contacts/alias/label protocol, owned UI once and work release; native codec bodies are copies");

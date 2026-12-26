@@ -11,6 +11,12 @@ internal class ImmersiveCall(private val call: FeatureInvocation, initial: Any? 
         get() = call.receiver()
 
     private var argumentSnapshot: Array<Any?>? = null
+    fun argumentOrNull(index: Int): Any? {
+        val snapshot = argumentSnapshot
+        if (snapshot != null) return snapshot.getOrNull(index)
+        return if (index in 0 until call.argumentCount()) call.argument(index) else null
+    }
+
     val args: Array<Any?>
         get() =
             argumentSnapshot
@@ -76,7 +82,10 @@ internal class ImmersiveHooks(private val owner: FeatureContext) {
         if (!owner.isActive) return call.proceed()
         val parameter = ImmersiveCall(call)
         val modifiers = target.modifiers
-        modifiers.forEach { if (it.active) it.callback.beforeHookedMethod(parameter) }
+        for (index in modifiers.indices) {
+            val modifier = modifiers[index]
+            if (modifier.active) modifier.callback.beforeHookedMethod(parameter)
+        }
         parameter.arguments()
         var failure: Throwable? = null
         if (!parameter.shortCircuited) {
@@ -87,13 +96,16 @@ internal class ImmersiveHooks(private val owner: FeatureContext) {
             }
         }
         // Restoration phases run even when the host throws, exactly as in the source.
-        modifiers.asReversed().forEach {
-            if (it.active)
-                runCatching { it.callback.afterHookedMethod(parameter) }.onFailure(owner::report)
+        for (index in modifiers.indices.reversed()) {
+            val modifier = modifiers[index]
+            if (modifier.active)
+                runCatching { modifier.callback.afterHookedMethod(parameter) }.onFailure(owner::report)
         }
         failure?.let { throw it }
-        target.observers.forEach {
-            if (it.active) runCatching { it.callback(parameter) }.onFailure(owner::report)
+        val observers = target.observers
+        for (index in observers.indices) {
+            val observer = observers[index]
+            if (observer.active) runCatching { observer.callback(parameter) }.onFailure(owner::report)
         }
         return parameter.result
     }

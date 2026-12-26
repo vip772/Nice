@@ -189,6 +189,76 @@ public final class MessageBubbleChecks {
         }
         System.out.println("PASS production exact item binding/source types, 8 day/direction modes, native-once/failure, rebind, comparison restore and no bind I/O");
     }
+    static Row fallbackRow() {
+        Row row = new Row();
+        row.nativeHolder.clickArea = null;
+        row.nativeHolder.body = null;
+        return row;
+    }
+    static void fallbackLookup() throws Throwable {
+        try (var run = new Run()) {
+            run.apply(true);
+            Row row = fallbackRow();
+            // bkl is the first lookup. The later brp lookup must still prefer the first DFS hit.
+            RelativeLayout branch = new RelativeLayout(APP);
+            TextView nested = new TextView(APP), sibling = new TextView(APP);
+            Drawable first = new Drawable(), second = new Drawable();
+            nested.setId(id("brp"));
+            sibling.setId(id("brp"));
+            nested.setBackground(first);
+            sibling.setBackground(second);
+            branch.addView(nested);
+            row.root.addView(branch);
+            row.root.addView(sibling);
+            run.bind(row);
+            run.healthy();
+            check(row.text.getBackground() != row.background, "text via tree fallback");
+            check(nested.getBackground() != first && sibling.getBackground() == second,
+                    "indexed lookup keeps first DFS hit ahead of shallower sibling");
+            run.bind(row, () -> {
+                check(nested.getBackground() == first && row.text.getBackground() == row.background,
+                        "restore both fallback targets before native reuse");
+                branch.removeView(nested);
+                return null;
+            });
+            run.healthy();
+            check(nested.getBackground() == first && sibling.getBackground() != second,
+                    "reused root resolves the surviving sibling");
+            run.apply(false);
+            check(sibling.getBackground() == second && row.text.getBackground() == row.background,
+                    "restore current fallback targets on disable");
+        }
+        for (boolean deep : new boolean[]{true, false}) {
+            try (var run = new Run()) {
+                run.apply(true);
+                Row row = fallbackRow();
+                RelativeLayout parent = row.root;
+                if (deep) {
+                    for (int i = 0; i < 32; i++) {
+                        RelativeLayout next = new RelativeLayout(APP);
+                        parent.addView(next);
+                        parent = next;
+                    }
+                } else {
+                    // Root and bkl already count. The first child has pending siblings.
+                    RelativeLayout branch = new RelativeLayout(APP);
+                    row.root.addView(branch, 0);
+                    for (int i = 3; i < 2048; i++) row.root.addView(new View(APP));
+                    parent = branch;
+                }
+                run.bind(row);
+                run.healthy();
+                check(row.text.getBackground() != row.background, "exact tree limit accepted");
+                parent.addView(new View(APP));
+                run.bind(row);
+                Handler.drain();
+                check(run.errors.stream().anyMatch(e -> "Bubble tree capacity".equals(e.getMessage())),
+                        "tree overflow rejected at " + (deep ? "depth 33" : "node 2049"));
+                check(row.text.getBackground() == row.background, "overflow leaves native background intact");
+            }
+        }
+        System.out.println("PASS bubble fallback DFS, duplicate IDs, row reuse, restore, depth 32/33 and nodes 2048/2049");
+    }
     static void extraBoundaries()throws Throwable {
         try(var run=new Run()) {
             run.apply(true);Row row=new Row();run.bind(row);row.text.setPadding(17,18,19,20);run.apply(false);
@@ -315,7 +385,7 @@ public final class MessageBubbleChecks {
         System.out.println("PASS actual archive 14 images/config, hashes, missing/32MiB+1 refusal, validated import and no scratch residue; Android decoding is a double");
     }
     public static void main(String[] args)throws Throwable{
-        imageOwners();binding();extraBoundaries();sources();failures();coexistence();mediaArchive();
+        imageOwners();binding();fallbackLookup();extraBoundaries();sources();failures();coexistence();mediaArchive();
         check(nativeHooks.isEmpty(),"no native hook residue at suite exit");
     }
 }

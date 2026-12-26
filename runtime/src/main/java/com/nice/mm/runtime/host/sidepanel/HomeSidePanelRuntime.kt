@@ -292,7 +292,7 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
         }
 
         private fun bindNativeTitle(visible: Boolean) {
-            if (!visible || showProfile()) {
+            if (!visible) {
                 restoreNativeTitle()
                 return
             }
@@ -471,6 +471,8 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
         private fun sizeHeader(): Boolean {
             val root = header ?: return false
             val host = root.parent as? ViewGroup ?: return false
+            val density = activity.resources.displayMetrics.density
+            fun dp(value: Int) = (value * density + .5f).toInt()
             val verticalPadding = ((host.height - dp(58)) / 2).coerceIn(0, dp(9))
             if (root.paddingTop != verticalPadding)
                 root.setPadding(dp(13), verticalPadding, dp(18), verticalPadding)
@@ -598,13 +600,14 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
 
             val stateChanged = lastHomeVisible != homeVisible
             if (stateChanged) drawer.setEnabled(homeVisible)
-            val edgeEnabled = homeVisible && !showProfile()
+            val profile = enabled && showProfile()
+            val edgeEnabled = homeVisible && !profile
             drawer.setEdgeEnabled(edgeEnabled)
             if (header != null && header?.parent == null) header = null
             val wechatTab = enabled && isWechatTab()
             val headerVisible = wechatTab && (!chatVisible || retainsHomeTitle())
             if (headerVisible && !chatVisible) ensureHeader()
-            val profileVisible = headerVisible && showProfile()
+            val profileVisible = headerVisible && profile
             val headerReady = if (headerVisible) sizeHeader() else false
             val targetVisibility =
                 when {
@@ -614,7 +617,7 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
                 }
             if (header?.visibility != targetVisibility) header?.visibility = targetVisibility
             updateTitleSpace(profileVisible)
-            bindNativeTitle(headerVisible)
+            bindNativeTitle(headerVisible && !profile)
             if (profileVisible && effectTarget !== header) {
                 avatarEffect?.stop()
                 avatarEffect = null
@@ -683,7 +686,7 @@ internal class HomeSidePanelRuntime(private val context: FeatureContext) {
 
         private fun ensureHeader() {
             val host = findActionBarContent(decor)
-            if (host == null || !isWechatTab()) {
+            if (host == null) {
                 if (!headerRetryPending && headerAttempts++ < 8) {
                     headerRetryPending = true
                     decor.postOnAnimation {

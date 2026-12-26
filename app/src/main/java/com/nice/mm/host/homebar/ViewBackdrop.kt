@@ -255,14 +255,17 @@ class ViewBackdrop(
         bumpGeneration()
     }
 
-    private fun currentCaptureKey(view: View): ViewBackdropCaptureKey? {
+    private fun currentWindow(view: View): ViewBackdropCaptureIdentity? {
         if (!resources.active() || !lifecycleStarted || !view.isAttachedToWindow) return null
-        val windowIdentity = windowIdentityState.update(view.windowToken) {
+        return windowIdentityState.update(view.windowToken) {
             captureState.invalidate()
             offsetResidualX = 0f
             offsetResidualY = 0f
         }
-            ?: return null
+    }
+
+    private fun currentCaptureKey(view: View): ViewBackdropCaptureKey? {
+        val windowIdentity = currentWindow(view) ?: return null
         return ViewBackdropCaptureKey(
             source = sourceIdentity!!,
             window = windowIdentity,
@@ -336,12 +339,12 @@ class ViewBackdrop(
     ) {
         @Suppress("UNUSED_EXPRESSION") generation
         val view = sourceView ?: return noCapture()
-        val key = currentCaptureKey(view) ?: return noCapture()
+        val window = currentWindow(view) ?: return noCapture()
         val barCoordinates = coordinates?.takeIf { it.isAttached } ?: return noCapture()
 
         // The pre-draw observer owns recording. Never recurse into View.draw() here, even
         // when a source became dirty after pre-draw; the next host frame will capture it.
-        if (!captureState.canDrawFor(key)) return noCapture()
+        if (!captureState.canDrawFor(sourceIdentity ?: return noCapture(), window)) return noCapture()
 
         // Position of the bar (this consumer) relative to the captured source view, i.e. how far
         // into the source the region behind the bar sits. We translate the layer by -offset so that

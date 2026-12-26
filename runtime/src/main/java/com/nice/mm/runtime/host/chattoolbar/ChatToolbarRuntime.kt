@@ -870,7 +870,7 @@ class ChatToolbarRuntime private constructor(
         } else safely("reply-return") { completeReply(request) }
         if (!launcherType.isInstance(activity) && !chattingActivityType.isInstance(activity)) return
         safely("resume") {
-            bindings.filter { it.retiring }.toList().forEach(::retire)
+            bindings.filter { it.retiring }.forEach(::retire)
             val decor = activity.window?.decorView ?: return@safely
             recoverFooters(decor)
         }
@@ -892,7 +892,7 @@ class ChatToolbarRuntime private constructor(
             chatRevision.incrementAndGet()
             safely("choice") { dismissReplies() }
         }
-        for (binding in bindings.filter { it.activity.get() === activity }.toList()) safely("destroy") { retire(binding) }
+        for (binding in bindings.filter { it.activity.get() === activity }) safely("destroy") { retire(binding) }
     }
     override fun onActivityCreated(activity: Activity, state: Bundle?) { }
     override fun onActivityStarted(activity: Activity) { }

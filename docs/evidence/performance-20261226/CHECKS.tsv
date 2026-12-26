@@ -1,0 +1,77 @@
+组别	检查	返回码	命令	日志相对路径
+单独执行	sdk1	0	"env _JAVA_OPTIONS=""-Xmx1408m -XX:ActiveProcessorCount=4"" python3 -B $TMP/sdk.py sdk1"	sdk1.log
+单独执行	home2	1	python3 -B scripts/check_home_text_color.py --work $TMP/home2	home2.log
+单独执行	home3	0	"env _JAVA_OPTIONS=""-Xmx1152m -XX:ActiveProcessorCount=4"" python3 -B scripts/check_home_text_color.py --work $TMP/home3"	home3.log
+单独执行	draw	0	python3 -B scripts/check_home_bar_draw.py && python3 -B scripts/check_home_bar_backdrop.py	draw.log
+单独执行	sdk2	0	"while ! test -s $TMP/target1.rc; do sleep 3; done; env _JAVA_OPTIONS=""-Xmx1536m -XX:ActiveProcessorCount=4"" python3 -B $TMP/sdk.py sdk2"	sdk2.log
+core1	host	0	python3 -B scripts/check_host_admission.py --rows	core1/host.log
+core1	bind	0	python3 -B scripts/check_feature_bindings.py	core1/bind.log
+core1	tasks	0	python3 -B scripts/check_task_owner.py	core1/tasks.log
+core1	project	1	python3 -B scripts/check_project.py	core1/project.log
+core1	db	0	python3 -B scripts/check_payment_database_runtime.py	core1/db.log
+core1	plugin	1	python3 -B scripts/check_plugin_services.py	core1/plugin.log
+target1	voice	0	python3 -B scripts/check_voice_8080.py --sdk $TMP/sdk1	target1/voice.log
+target1	plugin	0	python3 -B scripts/check_plugin_services.py	target1/plugin.log
+target1	entry	0	python3 -B scripts/check_entry_visibility.py	target1/entry.log
+target1	inv	0	python3 -B scripts/inspect_immersive_host.py --profile 8080 --dex-dir /tmp/wechat8080_dex $OUT/inv.txt	target1/inv.log
+target1	dpi	0	python3 -B scripts/check_dpi_8080.py --sdk $TMP/sdk1 --work $OUT/dpi	target1/dpi.log
+target1	read	1	python3 -B scripts/check_quick_read_profiles.py --sdk-classes $TMP/sdk1 --work $OUT/read	target1/read.log
+target1	im	1	python3 -B scripts/check_immersive_profiles.py --sdk $TMP/sdk1 --work $OUT/im --inventory-8080 $OUT/inv.txt	target1/im.log
+target1	swipe	0	python3 -B scripts/check_swipe_8080.py --sdk $TMP/sdk1 --work $OUT/swipe	target1/swipe.log
+target1	sns	0	python3 -B scripts/check_sns_local_8080.py --sdk $TMP/sdk1 --work $OUT/sns	target1/sns.log
+target1	card	1	python3 -B scripts/check_sns_card_8080.py --sdk-classes $TMP/sdk1 --work $OUT/card	target1/card.log
+target1	bar	0	python3 -B scripts/check_home_bar_runtime.py --sdk $TMP/sdk1/classes --work $OUT/bar	target1/bar.log
+target1	bar80	0	python3 -B scripts/check_home_bar_runtime.py --sdk $TMP/sdk1/classes --work $OUT/bar80 --profile 8080 --inventory-8080 $OUT/inv.txt	target1/bar80.log
+target1	chat	0	python3 -B scripts/check_chat_display_8080.py --sdk-classes $TMP/sdk1 --message-fixtures $TMP/home3/fixtures --work $OUT/chat	target1/chat.log
+target1	msg	0	python3 -B scripts/check_message_details_8080.py --sdk-classes $TMP/sdk1 --message-fixtures $TMP/home3/fixtures --work $OUT/msg	target1/msg.log
+target1	color	1	python3 -B scripts/check_home_color_8080.py --sdk $TMP/sdk1 --fixtures $TMP/home3 --work $OUT/color	target1/color.log
+target1	round	0	python3 -B scripts/check_round_avatar.py --sdk $TMP/sdk1 --work $OUT/round	target1/round.log
+target1	bubble	1	python3 -B scripts/check_message_bubble.py --reuse-message-work $TMP/home3	target1/bubble.log
+suite2	read	0	python3 -B scripts/check_quick_read_profiles.py --sdk-classes $TMP/sdk2 --work $OUT/read	suite2/read.log
+suite2	im	0	python3 -B scripts/check_immersive_profiles.py --sdk $TMP/sdk2 --work $OUT/im --inventory-8080 $TMP/target1/inv.txt	suite2/im.log
+suite2	card	0	python3 -B scripts/check_sns_card_8080.py --sdk-classes $TMP/sdk2 --work $OUT/card	suite2/card.log
+suite2	side	0	python3 -B scripts/check_home_side.py	suite2/side.log
+suite2	draw	0	python3 -B scripts/check_home_bar_draw.py	suite2/draw.log
+suite2	bd	0	python3 -B scripts/check_home_bar_backdrop.py	suite2/bd.log
+suite2	home	0	python3 -B scripts/check_home_text_color.py --reuse-message-work $TMP/home3	suite2/home.log
+suite2	color	1	python3 -B scripts/check_home_color_8080.py --sdk $TMP/sdk2 --fixtures $TMP/home3 --work $OUT/color --manifest	suite2/color.log
+suite2	capsule	0	python3 -B scripts/check_home_capsule.py --sdk-classes $TMP/sdk2 --work $OUT/capsule --profile 8078	suite2/capsule.log
+suite2	capsule80	0	python3 -B scripts/check_home_capsule.py --sdk-classes $TMP/sdk2 --work $OUT/capsule80 --profile 8080	suite2/capsule80.log
+suite2	group	0	python3 -B scripts/check_group_sharing_8080.py	suite2/group.log
+suite2	dpi	0	python3 -B scripts/check_dpi_8080.py --sdk $TMP/sdk2 --work $OUT/dpi --manifest	suite2/dpi.log
+suite2	floating	0	python3 -B scripts/check_floating_8080.py --sdk $TMP/sdk2 --work $OUT/floating --manifest	suite2/floating.log
+suite2	menu	0	python3 -B scripts/check_message_menu_grid.py --suite all --work $OUT/menu --report-dir $OUT/menu-reports	suite2/menu.log
+suite2	toolbar	0	python3 -B scripts/check_chat_toolbar_runtime.py --sdk $TMP/sdk2/classes --work $OUT/toolbar --report-dir $OUT/toolbar-reports	suite2/toolbar.log
+suite2	project	0	python3 -B scripts/check_project.py	suite2/project.log
+suite3	pinned	0	NICE_PINNED_SDK=$TMP/sdk2 NICE_PINNED_WORK=$OUT/pinned python3 -B scripts/check_pinned_groups.py	suite3/pinned.log
+suite3	payment	0	python3 -B scripts/check_payment_installation_8080.py --sdk $TMP/sdk2 --work $OUT/payment	suite3/payment.log
+suite3	manifest	0	python3 -B scripts/check_chat_display_8080.py --sdk-classes $TMP/sdk2 --message-fixtures $TMP/home3/fixtures --work $OUT/manifest --manifest	suite3/manifest.log
+suite3	details	0	python3 -B scripts/check_message_details_8080.py --sdk-classes $TMP/sdk2 --message-fixtures $TMP/home3/fixtures --work $OUT/details --manifest	suite3/details.log
+suite3	bmonet	0	python3 -B scripts/check_message_bubble_monet.py --message-work $TMP/home3 --work $OUT/bmonet	suite3/bmonet.log
+suite3	hmonet	0	python3 -B scripts/check_home_text_color_monet.py --message-work $TMP/home3 --work $OUT/hmonet	suite3/hmonet.log
+suite3	recall	0	python3 -B scripts/check_anti_recall_profiles.py --sdk $TMP/sdk2 --work $OUT/recall	suite3/recall.log
+suite3	srecall	0	python3 -B scripts/check_sns_recall_8080.py --sdk $TMP/sdk2 --work $OUT/srecall --manifest	suite3/srecall.log
+suite3	bubble	0	python3 -B scripts/check_message_bubble.py --reuse-message-work $TMP/home3	suite3/bubble.log
+suite3	host	0	python3 -B scripts/check_host_admission.py --rows	suite3/host.log
+suite3	bind	0	python3 -B scripts/check_feature_bindings.py	suite3/bind.log
+suite3	tasks	0	python3 -B scripts/check_task_owner.py	suite3/tasks.log
+suite3	db	0	python3 -B scripts/check_payment_database_runtime.py	suite3/db.log
+finish	group	0	python3 -B scripts/check_group_sharing_8080.py	finish/group.log
+finish	color	0	python3 -B scripts/check_home_color_8080.py --sdk $TMP/sdk2 --fixtures $TMP/home3 --work $OUT/color --manifest	finish/color.log
+finish	red	0	python3 -B scripts/check_payment_detection_joint.py	finish/red.log
+finish	text	0	python3 -B scripts/check_message_text_color.py --reuse-message-work $TMP/home3	finish/text.log
+lookup	display	0	python3 -B scripts/check_chat_display_8080.py --sdk-classes $TMP/sdk2 --message-fixtures $TMP/home3/fixtures --work $OUT/display --suites bubble --manifest	lookup/display.log
+lookup	bubble	0	python3 -B scripts/check_message_bubble.py --reuse-message-work $TMP/lookup-message	lookup/bubble.log
+current	home	1	python3 -B scripts/check_home_profiles.py --sdk $TMP/sdk2 --work $OUT/home	current/home.log
+current	m78	0	python3 -B scripts/check_monet.py --profile 8078 --performance all	current/m78.log
+current	m80	0	python3 -B scripts/check_monet.py --profile 8080 --performance all	current/m80.log
+current	bar	0	python3 -B scripts/check_home_bar_runtime.py --sdk $TMP/sdk2/classes --work $OUT/bar	current/bar.log
+current	bar80	0	python3 -B scripts/check_home_bar_runtime.py --sdk $TMP/sdk2/classes --work $OUT/bar80 --profile 8080 --inventory-8080 $TMP/target1/inv.txt	current/bar80.log
+homefix	home	0	python3 -B scripts/check_home_profiles.py --sdk $TMP/sdk2 --work $OUT/home	homefix/home.log
+latest	voice	0	python3 -B scripts/check_voice_8080.py --sdk $TMP/sdk2	latest/voice.log
+latest	swipe	0	python3 -B scripts/check_swipe_8080.py --sdk $TMP/sdk2 --work $OUT/swipe	latest/swipe.log
+latest	sns	0	python3 -B scripts/check_sns_local_8080.py --sdk $TMP/sdk2 --work $OUT/sns	latest/sns.log
+latest	round	0	python3 -B scripts/check_round_avatar.py --sdk $TMP/sdk2 --work $OUT/round	latest/round.log
+closing	bubble	0	python3 -B scripts/check_message_bubble.py --reuse-message-work $TMP/close-message	closing/bubble.log
+closing	project	0	python3 -B scripts/check_project.py	closing/project.log
+explicit	color	0	python3 -B scripts/check_home_color_8080.py --sdk $TMP/sdk2 --fixtures $TMP/home3 --work $OUT/color	explicit/color.log

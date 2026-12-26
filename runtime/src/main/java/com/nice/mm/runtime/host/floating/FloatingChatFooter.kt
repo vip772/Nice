@@ -715,14 +715,15 @@ internal class FloatingChatFooter(private val context: FeatureContext) : Deferre
 
     private fun margins(state: FooterState, footer: View, nav: Int = navigationInset(footer)) {
         val lp = footer.layoutParams as? ViewGroup.MarginLayoutParams ?: return
-        val bottomGap = (gap * footer.resources.displayMetrics.density).toInt() + nav
+        val density = footer.resources.displayMetrics.density
+        val bottomGap = (gap * density).toInt() + nav
         if (panelAbove) {
             // ss.xml gives the list the remaining height. Float the visible panel with
             // its row so rewrapping text cannot resize that list. Without a managed
             // list (e.g. mass send) keep native space for the panel.
             val panel = if (state.recycler.get() != null && state.panel.get()?.visibility == View.VISIBLE)
                 state.panelExtent else 0
-            applyAboveMargins(footer, lp, (side * footer.resources.displayMetrics.density).toInt(),
+            applyAboveMargins(footer, lp, (side * density).toInt(),
                 bottomGap, state.inputHeight + panel)
         } else {
             val panelHeight = state.panel.get()?.layoutParams?.height ?: return

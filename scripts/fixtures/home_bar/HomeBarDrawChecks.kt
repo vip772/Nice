@@ -40,14 +40,22 @@ fun main() {
     check(state.decide(key) == ViewBackdropCaptureDecision.SKIP)
     state.captureSucceeded(key)
     repeat(100) { check(state.decide(key) == ViewBackdropCaptureDecision.REUSE) }
-    check(state.canDrawFor(key))
+    check(state.canDrawFor(source, window))
+    check(!state.canDrawFor(ViewBackdropCaptureIdentity(Any()), window))
+    val identities = ViewBackdropWindowIdentityState()
+    val first = identities.update(window.value) { error("initial capture") }
+    check(identities.update(window.value) { error("same token") } === first)
+    var invalidations = 0
+    identities.update(Any()) { invalidations++ }
+    identities.update(null) { invalidations++ }
+    check(invalidations == 2)
     val moved = key.copy(scrollX = 100, generation = 2)
     check(state.decide(moved) == ViewBackdropCaptureDecision.CAPTURE)
     state.captureSucceeded(moved)
     val otherWindow = moved.copy(window = ViewBackdropCaptureIdentity(Any()))
-    check(!state.canDrawFor(otherWindow))
+    check(!state.canDrawFor(otherWindow.source, otherWindow.window))
     check(state.decide(otherWindow) == ViewBackdropCaptureDecision.CAPTURE)
     state.invalidate()
-    check(!state.canDrawFor(moved))
+    check(!state.canDrawFor(moved.source, moved.window))
     println("PASS production draw gate: 20 sessions, reentry, retirement, one-shot failure, peer isolation, report failure, Error propagation; capture key/window reuse")
 }

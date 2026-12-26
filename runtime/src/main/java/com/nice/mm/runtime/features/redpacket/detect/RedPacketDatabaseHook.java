@@ -385,6 +385,7 @@ public class RedPacketDatabaseHook implements com.nice.mm.runtime.host.payment.P
                         : "updateWithOnConflict".equals(name) ? new Class<?>[]{String.class, ContentValues.class, String.class, String[].class, int.class}
                         : new Class<?>[]{String.class, String.class, ContentValues.class, int.class};
                 if (!java.util.Arrays.equals(types, expected) || method.getReturnType() != ("insertWithOnConflict".equals(name) ? long.class : int.class)) continue;
+                final int valuesIndex = "updateWithOnConflict".equals(name) ? 1 : 2;
                 if (compatTransactions != null && compatTransactions.database == dbClass) {
                     resources.before(method, call -> {
                         if (directory != null && !directory.observes(call.receiver())) return;
@@ -416,7 +417,7 @@ public class RedPacketDatabaseHook implements com.nice.mm.runtime.host.payment.P
                         return;
                     }
                     if ("userinfo".equalsIgnoreCase(table)) {
-                        ContentValues identity = findContentValuesArg(PaymentResources.arguments(call));
+                        ContentValues identity = deletion ? null : (ContentValues) call.argument(valuesIndex);
                         String key = identity == null ? null : identity.getAsString("id");
                         if (key == null && (deletion || "updateWithOnConflict".equals(name))) {
                             String where = (String) call.argument(deletion ? 1 : 2);
@@ -429,18 +430,17 @@ public class RedPacketDatabaseHook implements com.nice.mm.runtime.host.payment.P
                         return;
                     }
                     if (!"message".equalsIgnoreCase(table) && !"chatroom".equalsIgnoreCase(table)) return;
-                    Object[] arguments = PaymentResources.arguments(call);
-                    ContentValues values = findContentValuesArg(arguments);
+                    ContentValues values = deletion ? null : (ContentValues) call.argument(valuesIndex);
                     if ("chatroom".equalsIgnoreCase(table)) {
                         String id = values == null ? null : values.getAsString("chatroomname");
                         if (id == null && (deletion || "updateWithOnConflict".equals(name))) {
-                            String where = (String) arguments[deletion ? 1 : 2];
-                            String[] args = (String[]) arguments[deletion ? 2 : 3];
+                            String where = (String) call.argument(deletion ? 1 : 2);
+                            String[] args = (String[]) call.argument(deletion ? 2 : 3);
                             id = com.nice.mm.runtime.host.payment.PaymentWhereIdentity.find(where, args, "chatroomname");
                         }
                         boolean rowResolved = false;
                         if (id == null && "updateWithOnConflict".equals(name)) {
-                            String row = com.nice.mm.runtime.host.payment.PaymentWhereIdentity.find((String) arguments[2], (String[]) arguments[3], "rowid");
+                            String row = com.nice.mm.runtime.host.payment.PaymentWhereIdentity.find((String) call.argument(2), (String[]) call.argument(3), "rowid");
                             if (row != null && row.matches("[0-9]{1,19}") && directory != null) {
                                 rowResolved = true;
                                 afterCommit(call.receiver(), () -> resolveGroupRow(row));
@@ -519,14 +519,6 @@ public class RedPacketDatabaseHook implements com.nice.mm.runtime.host.payment.P
                 return;
             }
         }
-    }
-
-    private ContentValues findContentValuesArg(Object[] args) {
-        if (args == null) return null;
-        for (Object arg : args) {
-            if (arg instanceof ContentValues) return (ContentValues) arg;
-        }
-        return null;
     }
 
     private boolean isMessageTable(String table) {

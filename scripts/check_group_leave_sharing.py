@@ -114,11 +114,36 @@ public class GroupLeaveSharingChecks {
     };}
     static FeatureInterceptor callback(String id){return c->{trace.add(id+"+");Object value=c.proceed();trace.add(id+"-");return value;};}
     static void close(List<AutoCloseable> handles)throws Exception{for(var h:handles)h.close();}
+    static void observerExit(Method target) throws Throwable {
+        Map<Executable,FeatureInterceptor> physical = new HashMap<>();
+        ResourceBudget budget = new ResourceBudget(128,32,9);
+        List<Throwable> errors = new ArrayList<>();
+        var sharing = new SharedDatabaseWrites((m, c) -> {
+            check(physical.put(m, c) == null);
+            return () -> physical.remove(m);
+        }, budget, new ResourceBudget(64,32,8), errors::add);
+        var failure = new IllegalStateException("observer");
+        var late = sharing.after(target, "input_hint", c -> trace.add("late"));
+        try (var peer = sharing.after(target, "member_title", c -> trace.add("peer " + c.result()));
+             var faulty = sharing.after(target, "pinned_groups", c -> { throw failure; });
+             var writer = sharing.subscribe(target, "group_leave_monitor", c -> {
+                 Object result = c.proceed();
+                 late.close(); // The current dispatch still holds the original subscription array.
+                 return result;
+             })) {
+            trace.clear();
+            Object result = target.getReturnType() == long.class ? (Object) 7L : 7;
+            check(physical.get(target).invoke(call(result, null)) == result);
+            check(trace.equals(List.of("host", "peer 7")) && errors.equals(List.of(failure)));
+        }
+        check(physical.isEmpty() && budget.used() == 0);
+    }
     static void database()throws Throwable{
         for(String pkg:List.of("android.database.sqlite","com.tencent.wcdb.database","com.tencent.wcdb.compat")){
             Class<?> owner=Class.forName(pkg+".SQLiteDatabase");
             for(Method target:owner.getDeclaredMethods()){
                 if(!SharedDatabaseWrites.accepts(target,"group_leave_monitor"))continue;
+                observerExit(target);
                 for(int round=0;round<20;round++)for(boolean reverse:new boolean[]{false,true}){
                     Map<Executable,FeatureInterceptor> physical=new HashMap<>();
                     // Nine direct DML consumers; production uses one declared partition per feature.
@@ -154,7 +179,9 @@ public class GroupLeaveSharingChecks {
                     physical.get(target).invoke(call(1,null));check(natives==before+1&&!trace.contains("group_leave_monitor+")&&trace.contains("auto_redpacket+"));
                     subscriptions.put("group_leave_monitor",sharing.subscribe(target,"group_leave_monitor",callback("group_leave_monitor")));
                     subscriptions.remove("auto_redpacket").close();trace.clear();physical.get(target).invoke(call(1,null));check(trace.contains("group_leave_monitor+")&&!trace.contains("auto_redpacket+"));
+                    trace.clear();
                     Throwable host=new IllegalStateException("host");before=natives;try{physical.get(target).invoke(call(null,host));throw new AssertionError();}catch(Throwable got){check(got==host&&natives==before+1);}
+                    check(errors.isEmpty() && Collections.disjoint(trace, List.of("input_hint", "pinned_groups", "member_title", "group_rename_monitor")));
                     close(readers);close(new ArrayList<>(subscriptions.values()));check(budget.used()==0&&payment.used()==0&&physical.isEmpty());
                 }
             }

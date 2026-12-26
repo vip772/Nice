@@ -649,10 +649,10 @@ internal class MessageDetailsRuntime(
         if (destroyed) return false
         if (touchMethod in tailTouchMethods) return true
         context.modify(touchMethod) { call ->
-            if (active()) {
-                val event = call.argument(0) as? MotionEvent
+            val event = call.argument(0) as? MotionEvent
+            if (event?.actionMasked == MotionEvent.ACTION_DOWN && active()) {
                 val touched = call.receiver() as? ViewGroup
-                if (event?.actionMasked == MotionEvent.ACTION_DOWN && touched != null && isScrollingContainer(touched)) {
+                if (touched != null && isScrollingContainer(touched)) {
                     tailRepairs[touched]?.invoke()
                     tailLastTouch[touched] = SystemClock.uptimeMillis()
                 }
@@ -1049,9 +1049,13 @@ internal class MessageDetailsRuntime(
     private fun restoreAvatarDetailsSpacingsAround(root: View, keep: RelativeLayout? = null) {
         val entries = synchronized(avatarDetailsSpacings) {
             if (avatarDetailsSpacings.isEmpty()) return
-            avatarDetailsSpacings.entries
-                .filter { (parent, _) -> parent !== keep && isViewWithinRoot(parent, root) }
-                .map { it.key to it.value }
+            var matches: ArrayList<Pair<RelativeLayout, AvatarDetailsSpacing>>? = null
+            for ((parent, spacing) in avatarDetailsSpacings) {
+                if (parent === keep || !isViewWithinRoot(parent, root)) continue
+                if (matches == null) matches = ArrayList(1)
+                matches.add(parent to spacing)
+            }
+            matches ?: return
         }
         var failure: Throwable? = null
         entries.forEach { (parent, spacing) ->

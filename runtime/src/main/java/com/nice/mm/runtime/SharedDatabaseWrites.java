@@ -24,20 +24,19 @@ final class SharedDatabaseWrites {
     private static final class Callback {
         final String feature;
         final FeatureInterceptor action;
+        final Consumer<FeatureInvocation> observer;
         volatile boolean active = true;
 
         Callback(String feature, FeatureInterceptor action) {
             this.feature = feature;
             this.action = action;
+            this.observer = null;
         }
 
         Callback(String feature, Consumer<FeatureInvocation> observer) {
             this.feature = feature;
-            this.action = call -> {
-                Object result = call.proceed();
-                if (active) observer.accept(readOnlyInvocation(call, result));
-                return result;
-            };
+            this.action = null;
+            this.observer = observer;
         }
     }
 
@@ -254,6 +253,17 @@ final class SharedDatabaseWrites {
         if (index == callbacks.length) return nativeCall.proceed();
         Callback callback = callbacks[index];
         if (!callback.active) return invoke(callbacks, index + 1, nativeCall);
+        if (callback.observer != null) {
+            // Observe on the way out, only after a successful downstream call.
+            Object result = invoke(callbacks, index + 1, nativeCall);
+            if (callback.active) {
+                try { callback.observer.accept(readOnlyInvocation(nativeCall, result)); }
+                catch (Throwable failure) {
+                    try { errors.accept(failure); } catch (Throwable ignored) { /* Isolate reporting. */ }
+                }
+            }
+            return result;
+        }
         final class Invocation implements FeatureInvocation {
             private boolean proceeded;
             private Object result;

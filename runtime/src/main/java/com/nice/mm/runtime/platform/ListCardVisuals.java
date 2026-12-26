@@ -87,12 +87,13 @@ public final class ListCardVisuals {
                     || view.getRotation() != 0f || view.getRotationX() != 0f || view.getRotationY() != 0f) return;
             int saved = canvas.save();
             try {
-                int left = list.getClipToPadding() ? list.getPaddingLeft() : 0;
-                int top = list.getClipToPadding() ? list.getPaddingTop() : 0;
-                int right = list.getWidth() - (list.getClipToPadding() ? list.getPaddingRight() : 0);
-                int bottom = list.getHeight() - (list.getClipToPadding() ? list.getPaddingBottom() : 0);
-                if (!canvas.clipRect(list.getScrollX() + left, list.getScrollY() + top,
-                        list.getScrollX() + right, list.getScrollY() + bottom)) return;
+                boolean padded = list.getClipToPadding();
+                int x = list.getScrollX(), y = list.getScrollY();
+                int left = padded ? list.getPaddingLeft() : 0;
+                int top = padded ? list.getPaddingTop() : 0;
+                int right = list.getWidth() - (padded ? list.getPaddingRight() : 0);
+                int bottom = list.getHeight() - (padded ? list.getPaddingBottom() : 0);
+                if (!canvas.clipRect(x + left, y + top, x + right, y + bottom)) return;
                 canvas.translate(view.getLeft() + view.getTranslationX(), view.getTop() + view.getTranslationY());
                 // Never shade transparent content or neighbouring rows, including sticky native headers.
                 if (!canvas.clipRect(0, 0, width, height) || !canvas.clipOutPath(interior)) return;

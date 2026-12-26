@@ -418,10 +418,41 @@ class HomeTextColorRuntime private constructor(
         resources.post(row, "conversation") { row ->
             deferredConversationRows.remove(row)
             if (destroyed || trackedRows[row] != kind) return@post
+            if (conversationColorsIntact(row)) return@post
             restoreRow(row)
             applyBoundRow(row, kind, scheduleDeferredConversationRefresh = false)
         }
     }
+    // A row may acquire new targets after binding. Recheck selection even when all old
+    // views still look current. Wrapper setters have extra state, so replay those in full.
+    private fun conversationColorsIntact(row: View): Boolean {
+        val owners = (row.getTag(TAG_ROW) as? RowState)?.owners ?: return false
+        for (owner in owners) {
+            if (owner !is TextView || isNeatTextView(owner) || isNoMeasuredTextView(owner)) return false
+        }
+        val targets = resolveTargets(row, RowKind.CONVERSATION, collectCandidates(row))
+        var index = 0
+        for (target in targets) {
+            val spec = (if (target.role == TextRole.TITLE) config.title else config.subtitle) ?: continue
+            val candidate = target.candidate
+            val view = candidate.textView ?: return false
+            if (candidate.owner !== view || owners.getOrNull(index++) !== view) return false
+            val state = view.getTag(TAG_STATE) as? AppliedState ?: return false
+            if (state.textView !== view || state.paint !== view.paint ||
+                !MonetUiTheme.isForegroundProtected(view) ||
+                state.appliedColors !== colorStateCache.get(spec.startColor) ||
+                view.textColors !== state.appliedColors || view.currentTextColor != spec.startColor ||
+                view.paint.shader !== state.appliedShader) return false
+            if (spec.isGradient || state.originalShader != null) {
+                val shader = state.appliedShader ?: return false
+                val width = textWidth(view, view, candidate.text, state.paint)
+                if (gradientCache.get(GradientKey(spec.startColor, spec.endColor, width.toBits())) !== shader)
+                    return false
+            } else if (state.appliedShader != null) return false
+        }
+        return index == owners.size
+    }
+
     private fun restoreRow(row: View) {
         val state = row.getTag(TAG_ROW) as? RowState ?: return
         var failure: Throwable? = null
@@ -474,7 +505,7 @@ class HomeTextColorRuntime private constructor(
             textSize = textSize,
             left = (position shr 32).toInt(),
             top = position.toInt(),
-            hasBackground = owner.background != null || textView?.background != null,
+            hasBackground = owner.background != null || (textView !== owner && textView?.background != null),
             isNoMeasured = isNoMeasuredTextView(owner)
         )
     }
@@ -525,11 +556,9 @@ class HomeTextColorRuntime private constructor(
         title: TextCandidate,
         candidates: List<TextCandidate>
     ): List<TextCandidate> {
-        val anchored = listOfNotNull(
-            findAnchoredCandidate(candidates, SUBTITLE_ANCHORS),
-            findAnchoredCandidate(candidates, TIME_ANCHORS)
-        ).filter { it.owner !== title.owner }.distinctBy { it.owner }
-        if (anchored.isNotEmpty()) return anchored
+        val summary = findAnchoredCandidate(candidates, SUBTITLE_ANCHORS)?.takeUnless { it.owner === title.owner }
+        val clock = findAnchoredCandidate(candidates, TIME_ANCHORS)?.takeUnless { it.owner === title.owner }
+        if (summary != null || clock != null) return distinctSubtitles(summary, clock)
 
         val possible = candidates.asSequence()
             .filter { it.owner !== title.owner }
@@ -553,7 +582,11 @@ class HomeTextColorRuntime private constructor(
                 compareBy<TextCandidate> { if (it.left > title.left) 1 else 0 }
                     .thenBy { it.textSize }
             )
-        return listOfNotNull(subtitle, time).distinctBy { it.owner }
+        return distinctSubtitles(subtitle, time)
+    }
+    private fun distinctSubtitles(summary: TextCandidate?, clock: TextCandidate?): List<TextCandidate> {
+        if (summary == null) return listOfNotNull(clock)
+        return if (clock == null || clock.owner == summary.owner) listOf(summary) else listOf(summary, clock)
     }
     private fun resolveContactTitle(candidates: List<TextCandidate>): TextCandidate? {
         findAnchoredCandidate(candidates, CONTACT_TITLE_ANCHORS)?.let { return it }
@@ -884,7 +917,8 @@ class HomeTextColorRuntime private constructor(
         // Admission precedes all writes. Restore state lives on its native owner, never a strong global map.
         appliedOwners[owner] = true
         val ownerProtection = MonetUiTheme.isForegroundProtected(owner)
-        val textProtection = textView?.let(MonetUiTheme::isForegroundProtected) ?: false
+        val textProtection = if (textView === owner) ownerProtection
+            else textView?.let(MonetUiTheme::isForegroundProtected) ?: false
         try {
             MonetServices.releaseForeground(owner)
             if (textView != null && textView !== owner) MonetServices.releaseForeground(textView)

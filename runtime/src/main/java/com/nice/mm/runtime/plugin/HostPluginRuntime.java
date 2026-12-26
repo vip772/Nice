@@ -675,7 +675,11 @@ public final class HostPluginRuntime
             if (messageMenuIdle.getAndSet(false)) menus.releaseIdle();
             if (!closed) try { syncHosts(); }
             catch (RuntimeException failure) { feature.report(failure); }
-            if(!closed) for(String token:pendingWorkerDeaths) if(pendingWorkerDeaths.remove(token)) workerExited(token);
+            if (!closed && !pendingWorkerDeaths.isEmpty()) {
+                for (String token : pendingWorkerDeaths) {
+                    if (pendingWorkerDeaths.remove(token)) workerExited(token);
+                }
+            }
             Runnable work;
             boolean terminal;
             synchronized (queue) {

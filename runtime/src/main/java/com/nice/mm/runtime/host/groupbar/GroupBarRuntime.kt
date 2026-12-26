@@ -216,7 +216,7 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
                                     !isHomepageSource(param.thisObject)
                             )
                                 return
-                            val item = param.args.firstOrNull() ?: return
+                            val item = param.argumentOrNull(0) ?: return
                             runCatching {
                                 val native = conversation.get(item) ?: return
                                 param.result =
@@ -419,14 +419,14 @@ internal class GroupBarRuntime(private val context: GroupBarServices) {
                         object : GroupBarHook() {
                             override fun beforeHookedMethod(param: GroupBarCall) {
                                 val event =
-                                    param.args.firstOrNull() as? android.view.MotionEvent ?: return
+                                    param.argumentOrNull(0) as? android.view.MotionEvent ?: return
                                 if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN)
                                     sessions[param.thisObject as? View]?.userTouchStarted()
                             }
 
                             override fun afterHookedMethod(param: GroupBarCall) {
                                 val event =
-                                    param.args.firstOrNull() as? android.view.MotionEvent ?: return
+                                    param.argumentOrNull(0) as? android.view.MotionEvent ?: return
                                 if (
                                     event.actionMasked == android.view.MotionEvent.ACTION_UP ||
                                         event.actionMasked == android.view.MotionEvent.ACTION_CANCEL

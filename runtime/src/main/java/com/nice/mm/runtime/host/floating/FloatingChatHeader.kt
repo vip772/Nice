@@ -1581,14 +1581,16 @@ internal class FloatingChatHeader(
             action.removeOnAttachStateChangeListener(state.partAttachListener)
             state.attachedPartViews.remove(action)
         }
-        attachedParts.filterNot(state.attachedPartViews::contains).forEach { action ->
+        for (action in attachedParts) {
+            if (action in state.attachedPartViews) continue
             action.addOnAttachStateChangeListener(state.partAttachListener)
             state.attachedPartViews += action
         }
-        state.layoutListeners.keys.toList().filterNot(observed::contains).forEach { view ->
+        state.layoutListeners.keys.filterNot(observed::contains).forEach { view ->
             view.removeOnLayoutChangeListener(state.layoutListeners.remove(view))
         }
-        observed.filterNot(state.layoutListeners::containsKey).forEach { view ->
+        for (view in observed) {
+            if (view in state.layoutListeners) continue
             val listener = View.OnLayoutChangeListener {
                     _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
                 if (left != oldLeft || top != oldTop || right != oldRight || bottom != oldBottom) {

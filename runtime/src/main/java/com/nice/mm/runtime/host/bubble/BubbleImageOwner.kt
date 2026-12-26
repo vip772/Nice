@@ -30,7 +30,7 @@ internal class BubbleImageOwner(
     private val unique = LinkedHashMap<String, MessageBubbleImage.Asset>()
     private val published = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Bitmap, Boolean>())
     private val retired = ArrayList<WeakReference<Bitmap>>(14)
-    private val drawables = ArrayList<WeakReference<Drawable>>(512)
+    private val drawables = ArrayList<WeakReference<Drawable>>(MAX_DRAWABLES)
     @Volatile private var closed = false
     private var preparing = false
     private var prepared = false
@@ -91,8 +91,12 @@ internal class BubbleImageOwner(
         if (!accepting() || !prepared) return null
         for (slot in S.candidates(kind, outgoing, dark, separateDark)) {
             val image = assets[slot] ?: continue
-            drawables.removeAll { it.get() == null }
-            if (drawables.size >= 512) throw RejectedExecutionException("Bubble drawable alias capacity")
+            // The ledger holds only weak references. Compact on admission pressure, not on every bind.
+            if (drawables.size >= MAX_DRAWABLES) {
+                drawables.removeAll { it.get() == null }
+                if (drawables.size >= MAX_DRAWABLES)
+                    throw RejectedExecutionException("Bubble drawable alias capacity")
+            }
             val drawable = image.newDrawable()
             drawables.add(WeakReference(drawable))
             published.add(image.bitmap)
@@ -129,6 +133,7 @@ internal class BubbleImageOwner(
     internal fun imageCount(): Int = synchronized(lock) { unique.size }
     internal fun retirementCount(): Int = synchronized(lock) { retired.count { it.get() != null } }
     companion object {
+        private const val MAX_DRAWABLES = 512
         const val IMAGE_BYTES = 8 * 1024 * 1024
         const val ENVELOPE_BYTES = 120L * 1024 * 1024
 

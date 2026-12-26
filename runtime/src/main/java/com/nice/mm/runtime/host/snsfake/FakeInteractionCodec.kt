@@ -61,10 +61,16 @@ internal class FakeInteractionCodec(private val clock: () -> Long = System::curr
             "SNS interaction entry budget"
         }
         val parts = parse(source)
-        val knownLikes = (knownEntry.likes + knownEntry.pendingLikes + entry.likes + entry.pendingLikes)
-            .mapTo(HashSet()) { stableNodeId("like:${it.wxId}") to it.wxId }
-        val knownComments = (knownEntry.comments + knownEntry.pendingComments + entry.comments + entry.pendingComments)
-            .mapTo(HashSet()) { commentNodeId(it.id) to it.authorWxId }
+        val knownLikes = HashSet<Pair<Int, String>>()
+        val knownComments = HashSet<Pair<Int, String>>()
+        fun includeKnown(record: FakeEntry) {
+            record.likes.mapTo(knownLikes) { stableNodeId("like:${it.wxId}") to it.wxId }
+            record.pendingLikes.mapTo(knownLikes) { stableNodeId("like:${it.wxId}") to it.wxId }
+            record.comments.mapTo(knownComments) { commentNodeId(it.id) to it.authorWxId }
+            record.pendingComments.mapTo(knownComments) { commentNodeId(it.id) to it.authorWxId }
+        }
+        includeKnown(knownEntry)
+        if (entry !== knownEntry) includeKnown(entry)
         val realLikes = ArrayList<ByteArray>()
         val realComments = ArrayList<ByteArray>()
         val realUsers = HashSet<String>()

@@ -27,10 +27,16 @@ internal class RoundAvatarBitmaps(private val feature: FeatureContext) : Deferre
         val original = originals[source]?.get()?.takeUnless { it.isRecycled } ?: source
         val factor = S.normalize(radiusFactor)
         cache[original]?.takeIf { it.factor == factor }?.bitmap?.get()?.takeUnless { it.isRecycled }?.let { return it }
-        published.removeAll { it.get()?.isRecycled != false }
+        var live = 0L
+        published.removeAll { reference ->
+            val bitmap = reference.get()
+            if (bitmap == null || bitmap.isRecycled) true else {
+                live += bitmap.allocationByteCount.toLong()
+                false
+            }
+        }
         originals.keys.removeAll { it.isRecycled }
         val bytes = original.width.toLong() * original.height * 4
-        val live = published.sumOf { it.get()?.takeUnless { bitmap -> bitmap.isRecycled }?.allocationByteCount?.toLong() ?: 0L }
         if (bytes > MAX_BYTES || live + bytes > MAX_BYTES || published.size >= MAX_ENTRIES) {
             reportOnce(RejectedExecutionException("Round avatar bitmap capacity"))
             return source

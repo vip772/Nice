@@ -724,7 +724,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                             "source-03",
                             method,
                             after = { param ->
-                                if (param.args.firstOrNull() == true) {
+                                if (param.argumentOrNull(0) == true) {
                                     (param.thisObject as? Activity)?.let(::resumed)
                                 }
                             },
@@ -796,7 +796,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                         "source-06",
                         method,
                         after = { param ->
-                            val index = param.args.firstOrNull() as? Int ?: return@hookOnce
+                            val index = param.argumentOrNull(0) as? Int ?: return@hookOnce
                             findActivity(param.thisObject)?.let { activity ->
                                 synchronized(launcherTabIndices) {
                                     launcherTabIndices[activity] = index
@@ -819,7 +819,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                         "source-07",
                         method,
                         after = { param ->
-                            val index = param.args.firstOrNull() as? Int ?: return@hookOnce
+                            val index = param.argumentOrNull(0) as? Int ?: return@hookOnce
                             findActivity(param.thisObject)?.let { activity ->
                                 synchronized(launcherTabIndices) {
                                     launcherTabIndices[activity] = index
@@ -842,7 +842,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                         "source-08",
                         method,
                         after = { param ->
-                            val index = param.args.firstOrNull() as? Int ?: return@hookOnce
+                            val index = param.argumentOrNull(0) as? Int ?: return@hookOnce
                             findActivity(param.thisObject)?.let { activity ->
                                 synchronized(launcherTabIndices) {
                                     launcherTabIndices[activity] = index
@@ -886,7 +886,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             enqueue,
             before = { param ->
                 if (Looper.myLooper() != Looper.getMainLooper()) return@hookOnce
-                val task = param.args.firstOrNull() as? Runnable ?: return@hookOnce
+                val task = param.argumentOrNull(0) as? Runnable ?: return@hookOnce
                 if (
                     task.javaClass !== taskClass ||
                         KavaReflector.readField(ownerField, task) == null
@@ -1004,7 +1004,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                             after = { param ->
                                 rememberFragmentRoot(
                                     param.thisObject,
-                                    param.args.firstOrNull() as? View,
+                                    param.argumentOrNull(0) as? View,
                                 )
                             },
                         ) || installed
@@ -1538,7 +1538,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                                         "com.tencent.mm.dynamicbackground.view.DynamicBackgroundGLSurfaceView"
                                 )
                                     return
-                                val requested = param.args.firstOrNull() as? Int ?: return
+                                val requested = param.argumentOrNull(0) as? Int ?: return
                                 val owner = wechatControllerForGradient(view)
                                 val activity = findActivity(view)
                                 if (
@@ -1630,7 +1630,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                                     readNativeField(owner, "a") as? Activity ?: return@hookOnce
                                 val chatting =
                                     readNativeField(owner, "c") as? View ?: return@hookOnce
-                                if (name == context.contract.chatVisibility && param.args.firstOrNull() != View.VISIBLE)
+                                if (name == context.contract.chatVisibility && param.argumentOrNull(0) != View.VISIBLE)
                                     return@hookOnce
                                 if (chatting.visibility == View.GONE) {
                                     activity.window.decorView.postOnAnimation {
@@ -2498,7 +2498,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
         val binding = conversationBinding
         if (binding != null && hasClassName(view, "com.tencent.mm.ui.conversation.recycler.ConversationRecyclerView")) {
             hookOnce("source-36", binding, after = { param ->
-                val boundHolder = param.args.firstOrNull() ?: return@hookOnce
+                val boundHolder = param.argumentOrNull(0) ?: return@hookOnce
                 val list = readNativeField(boundHolder, "m") as? View ?: return@hookOnce
                 if (homeLists[list] != BackgroundBeautySettings.Slot.WECHAT) return@hookOnce
                 val row = readNativeField(boundHolder, "itemView") as? View ?: return@hookOnce
@@ -2519,7 +2519,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                         // An inherited ViewGroup target also sees unrelated messages and dialogs.
                         if (!homeLists.containsKey(list)) return@hookOnce
                         val event =
-                            param.args.firstOrNull() as? android.view.MotionEvent ?: return@hookOnce
+                            param.argumentOrNull(0) as? android.view.MotionEvent ?: return@hookOnce
                         updateListRipple(list, event)
                     },
                 )
@@ -2528,7 +2528,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
             val listener = ViewTreeObserver.OnPreDrawListener {
                 uiCallback {
                         if (!destroyed && view.isShown) {
-                            if (view.childCount > 0) {
+                            if (view.childCount > 0 && pendingPageRoots.isNotEmpty()) {
                                 val ready =
                                     pendingPageRoots.keys.firstOrNull { isDescendantOf(view, it) }
                                 if (ready != null) {
@@ -2552,17 +2552,18 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                                         BackgroundBeautySettings.DEFAULT_ENABLE,
                                     )
                             ) {
+                                val contacts = slot == BackgroundBeautySettings.Slot.CONTACTS
+                                var checkDirty = dirtyBoundRows.isNotEmpty()
                                 for (index in 0 until view.childCount) {
                                     val row = view.getChildAt(index)
-                                    val snapshot = owner.surfaces[row]
-                                    if (
-                                        dirtyBoundRows.remove(row) == true ||
-                                            snapshot == null ||
-                                            (slot == BackgroundBeautySettings.Slot.CONTACTS &&
-                                                row.background !== snapshot.appliedBackground)
-                                    ) {
-                                        applyHomeRow(owner, row, slot)
+                                    if (!checkDirty || dirtyBoundRows.remove(row) != true) {
+                                        val snapshot = owner.surfaces[row]
+                                        if (snapshot != null && (!contacts || row.background === snapshot.appliedBackground))
+                                            continue
                                     }
+                                    applyHomeRow(owner, row, slot)
+                                    // Applying a row can synchronously mark a later row dirty.
+                                    checkDirty = dirtyBoundRows.isNotEmpty()
                                 }
                             }
                         }
@@ -2603,7 +2604,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                         "source-34",
                         method,
                         after = { param ->
-                            val list = param.args.getOrNull(2) as? View ?: return@hookOnce
+                            val list = param.argumentOrNull(2) as? View ?: return@hookOnce
                             val row = param.result as? View ?: return@hookOnce
                             // getView may run repeatedly while measuring/layouting the same row.
                             // Coalesce work until preDraw, after the adapter has finished rebinding
@@ -2636,7 +2637,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                         method,
                         after = { param ->
                             val list = param.thisObject as? View ?: return@hookOnce
-                            val row = param.args.firstOrNull() as? View ?: return@hookOnce
+                            val row = param.argumentOrNull(0) as? View ?: return@hookOnce
                             applyBoundRow(list, row)
                         },
                     )
@@ -2660,7 +2661,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                         "source-36",
                         method,
                         after = { param ->
-                            val holder = param.args.firstOrNull() ?: return@hookOnce
+                            val holder = param.argumentOrNull(0) ?: return@hookOnce
                             val row =
                                 KavaReflector.readField(holder, "itemView") as? View
                                     ?: return@hookOnce
@@ -3591,7 +3592,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                     "source-38",
                     method,
                     after = { param ->
-                        val grid = param.args.getOrNull(2) as? View ?: return@hookOnce
+                        val grid = param.argumentOrNull(2) as? View ?: return@hookOnce
                         if (!hasClassName(grid, "com.tencent.mm.pluginsdk.ui.chat.AppGrid"))
                             return@hookOnce
                         val row = param.result as? View ?: return@hookOnce
@@ -3872,7 +3873,7 @@ internal class BackgroundBeautyRuntime(private val context: ImmersiveServices) {
                     before = { param ->
                         val scroll = param.thisObject as? ViewGroup ?: return@hookOnce
                         val action =
-                            (param.args.firstOrNull() as? android.view.MotionEvent)?.actionMasked
+                            (param.argumentOrNull(0) as? android.view.MotionEvent)?.actionMasked
                                 ?: return@hookOnce
                         // MOVE is hot: no activity lookup or controller work is needed.
                         if (

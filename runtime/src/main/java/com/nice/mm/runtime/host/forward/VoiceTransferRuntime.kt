@@ -21,8 +21,6 @@ import com.nice.mm.runtime.host.voice.VoicePreviewSource
 import com.nice.mm.runtime.host.voice.voiceProfile
 import java.lang.ref.WeakReference
 import java.lang.reflect.Method
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 /** Independent generations share only native contracts and existing Nice UI/media adapters. */
@@ -38,7 +36,6 @@ class VoiceTransferRuntime private constructor(
     }
     private class Operation(val activity: WeakReference<Activity>, val exit: MultiSelectMessageUi.ExitTarget) {
         val active = AtomicBoolean(true)
-        val stop = CountDownLatch(1)
         var sources: List<VoicePreviewSource.Source> = emptyList()
     }
     private val loader = application.classLoader
@@ -192,40 +189,49 @@ class VoiceTransferRuntime private constructor(
                 val reply: () -> Unit = { savedMerge(next, target) }
                 reply
             } else {
-                val sent = sendSources(next, listOf(VoicePreviewSource.Source(merged.file, merged.duration)), targets)
-                val reply: () -> Unit = { completed(next, sent, targets.size, true) }
-                reply
+                SendBatch(next, listOf(VoicePreviewSource.Source(merged.file, merged.duration)), targets, true).sendOne()
             }
         })
     }
 
     private fun send(next: Operation, targets: List<ForwardContact>) {
         loading(next, "正在转发语音…")
-        if (work(next, {
-            val sent = sendSources(next, next.sources, targets)
-            val reply: () -> Unit = { completed(next, sent, next.sources.size * targets.size, false) }
-            reply
-        })) next.exit.exit(::report)
+        val batch = SendBatch(next, next.sources, targets, false)
+        if (work(next, batch::sendOne)) next.exit.exit(::report)
     }
 
-    private fun sendSources(next: Operation, sources: List<VoicePreviewSource.Source>, targets: List<ForwardContact>): Int {
-        val sender = checkNotNull(host).voices
-        var success = 0
-        var count = 0
-        val total = sources.size * targets.size
-        for (target in targets) for (voice in sources) {
-            if (!valid(next) || Thread.currentThread().isInterrupted) return success
+    // A batch is its own continuation. Only one send runs at a time. The existing
+    // owned callback holds the interval after the worker releases its task slot.
+    private inner class SendBatch(
+        val next: Operation,
+        val sources: List<VoicePreviewSource.Source>,
+        val targets: List<ForwardContact>,
+        val merged: Boolean
+    ) : () -> Unit {
+        private val total = sources.size * targets.size
+        private var sent = 0
+        private var index = 0
+
+        override fun invoke() {
+            work(next, this::sendOne)
+        }
+
+        fun sendOne(): () -> Unit {
+            if (index >= total || !valid(next) || Thread.currentThread().isInterrupted)
+                return { completed(next, sent, total, merged) }
+            val target = targets[index / sources.size]
+            val voice = sources[index % sources.size]
+            val sender = checkNotNull(host).voices
             try {
                 if (sender.send(target.id, voice.file.path, voice.duration, VoiceTransferFiles.MAX_OUTPUT_BYTES,
-                    java.util.function.BooleanSupplier { valid(next) })) success++
+                    java.util.function.BooleanSupplier { valid(next) })) sent++
             } catch (error: Exception) {
-                if (!valid(next)) return success
-                context.report(error)
+                if (valid(next)) context.report(error)
             }
-            count++
-            if (count < total && next.stop.await(ForwardSendPolicy.MIN_SEND_INTERVAL_MS, TimeUnit.MILLISECONDS)) return success
+            index++
+            if (index < total && valid(next)) return this
+            return { completed(next, sent, total, merged) }
         }
-        return success
     }
 
     private fun savedMerge(next: Operation, target: java.io.File) {
@@ -267,9 +273,16 @@ class VoiceTransferRuntime private constructor(
                 executing.set(false)
                 if (closed) {
                     if (Looper.myLooper() != Looper.getMainLooper()) cleanupFiles()
-                } else if (!main.post("result") {
-                    if (valid(next) && live(next) != null) reply?.invoke() ?: finish(next) else cancel(next)
-                }) cancel(next)
+                } else {
+                    val continuation = reply is SendBatch
+                    val delay = if (continuation) ForwardSendPolicy.MIN_SEND_INTERVAL_MS else 0L
+                    if (!main.post("result", delay) {
+                        if (operation !== next) return@post
+                        if (valid(next) && (continuation || live(next) != null)) {
+                            reply?.invoke() ?: finish(next)
+                        } else cancel(next)
+                    }) cancel(next)
+                }
             })
             return true
         } catch (error: Exception) {
@@ -282,7 +295,9 @@ class VoiceTransferRuntime private constructor(
     }
 
     private fun finish(next: Operation) {
-        next.active.set(false); next.stop.countDown()
+        if (operation !== next) return
+        next.active.set(false)
+        main.cancel("result")
         dialog?.close(); dialog = null
         if (!executing.compareAndSet(false, true)) return
         try {
@@ -297,7 +312,7 @@ class VoiceTransferRuntime private constructor(
         }
     }
     private fun cancel(next: Operation) {
-        next.active.set(false); next.stop.countDown()
+        next.active.set(false)
         if (!executing.get()) finish(next)
     }
     private fun cleanupFiles() {
@@ -311,7 +326,7 @@ class VoiceTransferRuntime private constructor(
 
     override fun close() {
         closed = true
-        operation?.let { it.active.set(false); it.stop.countDown() }
+        operation?.active?.set(false)
         main.stop()
         try {
             contacts?.close()

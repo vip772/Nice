@@ -218,20 +218,19 @@ internal class SwipeQuoteRuntime(
                 val activeHit = state.hit ?: return false.also { state.lastResult = it }
                 val dx = event.rawX - state.downX
                 val dy = event.rawY - state.downY
-                val quoteEnabled = isQuoteEnabled()
-                val repeatEnabled = isRepeatEnabled()
-                if (!state.dragging && abs(dy) > dp(32f) && abs(dy) > abs(dx) * 1.2f) {
+                val density = host.application.resources.displayMetrics.density
+                if (!state.dragging && abs(dy) > (32f * density) && abs(dy) > abs(dx) * 1.2f) {
                     resetSwipeVisual(state)
                     state.tracking = false
                     return false.also { state.lastResult = it }
                 }
                 if (!state.dragging) {
-                    val quoteHorizontalEnough = abs(dx) > dp(6f) && abs(dx) > abs(dy) * 1.15f
-                    val repeatHorizontalEnough = abs(dx) > dp(18f) && abs(dx) > abs(dy) * 1.35f
+                    val quoteHorizontalEnough = abs(dx) > (6f * density) && abs(dx) > abs(dy) * 1.15f
+                    val repeatHorizontalEnough = abs(dx) > (18f * density) && abs(dx) > abs(dy) * 1.35f
                     val direction = when {
                         // rawX follows the physical screen direction: negative is left, positive is right.
-                        quoteHorizontalEnough && dx < 0f && quoteEnabled -> SwipeDirection.LEFT_QUOTE
-                        repeatHorizontalEnough && dx > 0f && repeatEnabled -> SwipeDirection.RIGHT_REPEAT
+                        quoteHorizontalEnough && dx < 0f && isQuoteEnabled() -> SwipeDirection.LEFT_QUOTE
+                        repeatHorizontalEnough && dx > 0f && isRepeatEnabled() -> SwipeDirection.RIGHT_REPEAT
                         else -> SwipeDirection.NONE
                     }
                     if (direction == SwipeDirection.NONE) return false.also { state.lastResult = it }
@@ -242,10 +241,10 @@ internal class SwipeQuoteRuntime(
                     SwipeDirection.LEFT_QUOTE -> (-dx).coerceAtLeast(0f)
                     SwipeDirection.RIGHT_REPEAT -> dx.coerceAtLeast(0f)
                     SwipeDirection.NONE -> return false.also { state.lastResult = it }
-                }.coerceAtMost(dp(150f))
+                }.coerceAtMost(150f * density)
                 view.parent?.requestDisallowInterceptTouchEvent(true)
-                state.armed = drag >= triggerDistance(state.direction)
-                updateSwipeVisual(state, activeHit, drag)
+                state.armed = drag >= triggerDistance(state.direction, density)
+                updateSwipeVisual(state, activeHit, drag, density)
                 if (state.armed && !state.hapticSent) {
                     view.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
                     state.hapticSent = true
@@ -283,7 +282,7 @@ internal class SwipeQuoteRuntime(
         return false
     }
 
-    private fun updateSwipeVisual(state: TouchState, hit: QuoteHit, drag: Float) {
+    private fun updateSwipeVisual(state: TouchState, hit: QuoteHit, drag: Float, density: Float) {
         val row = hit.row ?: return
         if (state.visualRow !== row) {
             resetSwipeVisual(state)
@@ -294,7 +293,7 @@ internal class SwipeQuoteRuntime(
             if (visuals.size >= MAX_SWIPE_VISUALS) return
             SwipeVisual(row.translationX, row.alpha).also { visuals[row] = it }
         }
-        val maxOffset = dp(132f)
+        val maxOffset = 132f * density
         val offset = drag.coerceAtMost(maxOffset)
         val x = when (state.direction) {
             SwipeDirection.LEFT_QUOTE -> visual.baseX - offset
@@ -1251,11 +1250,10 @@ internal class SwipeQuoteRuntime(
 
     private fun isQuoteEnabled(): Boolean = context.setting(SwipeQuoteSettings.QUOTE_ENABLED)
     private fun isRepeatEnabled(): Boolean = context.setting(SwipeQuoteSettings.REPEAT_ENABLED)
-    private fun dp(value: Float): Float = value * host.application.resources.displayMetrics.density
-    private fun triggerDistance(direction: SwipeDirection): Float {
+    private fun triggerDistance(direction: SwipeDirection, density: Float): Float {
         return when (direction) {
-            SwipeDirection.RIGHT_REPEAT -> dp(92f)
-            SwipeDirection.LEFT_QUOTE -> dp(52f)
+            SwipeDirection.RIGHT_REPEAT -> 92f * density
+            SwipeDirection.LEFT_QUOTE -> 52f * density
             SwipeDirection.NONE -> Float.MAX_VALUE
         }
     }

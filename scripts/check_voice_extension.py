@@ -12,6 +12,15 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def extend(fixtures):
     fixtures = dict(fixtures)
+    # Expose the real requested delay. Tests advance the existing delayed queue explicitly.
+    handler = 'android/os/Handler.java'
+    fixtures[handler] = fixtures[handler].replace('public boolean postDelayed(Runnable action,long delay){', '''
+        private static volatile long lastDelay;
+        public static Runnable onlyTimer(long expected) {
+            return delayed.size()==1 && lastDelay==expected ? delayed.get(0) : null;
+        }
+        public boolean postDelayed(Runnable action,long delay){
+            if(delay>0)lastDelay=delay;''')
     fixtures['bm/y0.java'] = 'package bm; public final class y0 { public boolean stop(){return true;} public long c(){return 17;} }'
     key = 'android/content/Intent.java'
     fixtures[key] = fixtures[key].replace('public String className;', 'public String className;public int flags;'

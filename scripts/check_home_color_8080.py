@@ -41,6 +41,10 @@ for profile in ('8078','8080'):
     work = a.work/profile; work.mkdir(); platform=work/'platform';platform.mkdir(); tests=work/'tests';tests.mkdir()
     sources=dict(base);text=driver
     if profile=='8080':
+        # ChatBindingContract needs the mapped holder, item binder and message fields.
+        # The retained 3180 f9 is a store, so it cannot stand in for the 3220 message.
+        for name in ('vv5/s0.java', 'xl5/g.java', 'com/tencent/mm/storage/e9.java'):
+            sources[name] = (a.fixtures/'fixtures'/name).read_text()
         mapping=[('com.tencent.mm.ui.conversation.o2','cp5.a1'),('com/tencent/mm/ui/conversation/o2','cp5/a1'),
                  ('package com.tencent.mm.ui.conversation;public class o2','package cp5;public class a1'),
                  ('jo5','cp5'),('cp5/i0','cp5/j0'),('cp5.i0','cp5.j0'),('class i0 ','class j0 '),

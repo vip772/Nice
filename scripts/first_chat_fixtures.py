@@ -32,10 +32,9 @@ def extend(fixtures):
  private android.animation.StateListAnimator stateListAnimator;
  public android.animation.StateListAnimator getStateListAnimator(){return stateListAnimator;}
  public void setStateListAnimator(android.animation.StateListAnimator value){stateListAnimator=value;}
- private boolean clipToOutline,fitsSystemWindows;private float elevation,translationZ;
+ private boolean clipToOutline,fitsSystemWindows;private float translationZ;
  public boolean getClipToOutline(){return clipToOutline;}public void setClipToOutline(boolean value){clipToOutline=value;}
  public boolean getFitsSystemWindows(){return fitsSystemWindows;}public void setFitsSystemWindows(boolean value){fitsSystemWindows=value;}
- public float getElevation(){return elevation;}public void setElevation(float value){elevation=value;}
  public float getTranslationZ(){return translationZ;}public void setTranslationZ(float value){translationZ=value;}
 ''' + view[at:]
     window = result['android/view/Window.java']
