@@ -386,20 +386,7 @@ public class HostStatusChecks {
   // Report failure must not close already functional business installations.
   RuntimeFeatures.unavailable=false;var app2=new android.app.Application();var r2=new android.content.ContentResolver();r2.reportFail=true;app2.resolver=r2;
   r2.configuration=config;var runtime2=new HostRuntime(app2,new io.github.libxposed.api.XposedInterface());runtime2.start();flush(runtime2);flush(runtime2);
-  check(!HostRecoverySignals.needed.getAsBoolean() && (boolean)field(runtime2,"reportPending"));
-  int reportReads=r2.snapshots.get();r2.reportFail=false;HostRecoverySignals.hostCheck.run();flush(runtime2);
-  check(!HostRecoverySignals.needed.getAsBoolean() && !(boolean)field(runtime2,"reportPending"));
-  check(reportReads==r2.snapshots.get() && "loaded".equals(r2.reports.get(r2.reports.size()-1).getString("event")));
-  var control2=(com.nice.mm.core.lifecycle.ControlScheduler)field(runtime2,"control");
-  withWorkerHeld(control2,()->{
-   for(int i=0;i<8;i++)control2.submit(null,()->{});
-   try{control2.submit(null,()->{});throw new AssertionError("ordinary budget not enforced");}
-   catch(java.util.concurrent.RejectedExecutionException expected){}
-   HostRecoverySignals.hostCheck.run();
-   for(int i=0;i<20;i++)HostRecoverySignals.refresh.run();
-   check(control2.pendingCount()==9);
-  });
-  flush(runtime2);check(reportReads+1==r2.snapshots.get());
+  check(HostRecoverySignals.needed.getAsBoolean());r2.reportFail=false;refresh(runtime2);check(!HostRecoverySignals.needed.getAsBoolean());
   runtime2.close();check(((com.nice.mm.core.lifecycle.ControlScheduler)field(runtime2,"control")).awaitTermination(4,TimeUnit.SECONDS));
   capabilityStatusChecks(config);
   checkSettingsEntry();

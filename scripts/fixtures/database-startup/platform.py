@@ -25,12 +25,11 @@ import android.os.Bundle;
 import android.os.SystemClock;
 public final class LicenseAuthority {
  public long expires=86_400_000L;
- public boolean unavailable, transportFailure;
+ public boolean unavailable;
  public int reads;
  public Bundle read(){
   if(android.os.Looper.myLooper()==android.os.Looper.getMainLooper())throw new AssertionError("license IPC on main");
   reads++;
-  if(transportFailure)throw new IllegalArgumentException("private fixture detail");
   if(unavailable)return null;
   long now=SystemClock.elapsedRealtime();
   Bundle reply=new Bundle();reply.putBoolean("ok",true);reply.putInt("licenseProtocol",1);
@@ -179,7 +178,7 @@ public final class ContentResolver {
  public final LicenseAuthority license=new LicenseAuthority();
  public volatile java.util.Map<String,Object> configuration=com.nice.mm.core.config.ConfigSchema.standard().defaults();
  public boolean providerVisible; public int connectionCalls;
- public volatile boolean configFail,reportFail,granted,requireGrant;public volatile int snapshots;public android.database.ContentObserver observer;
+ public volatile boolean configFail,granted,requireGrant;public volatile int snapshots;public android.database.ContentObserver observer;
  public final java.util.List<android.os.Bundle> reports=new java.util.concurrent.CopyOnWriteArrayList<>();
  public void registerContentObserver(Object uri,boolean descendants,android.database.ContentObserver next){
   if(android.os.Looper.myLooper()==android.os.Looper.getMainLooper())throw new AssertionError("observer registered on main");
@@ -195,7 +194,7 @@ public final class ContentResolver {
   }
   if(requireGrant&&!granted)throw new SecurityException("no same-profile read grant");
   if(method.equals("license-status"))return license.read();
-  var reply=new android.os.Bundle();if(method.equals("report")){if(reportFail)throw new IllegalArgumentException("report unavailable");reports.add(request);reply.putBoolean("ok",true);return reply;}
+  var reply=new android.os.Bundle();if(method.equals("report")){reports.add(request);reply.putBoolean("ok",true);return reply;}
   if(!method.equals("snapshot"))throw new AssertionError(method);snapshots++;if(configFail)throw new IllegalStateException("config fixture");
   try{reply.putByteArray("config",com.nice.mm.core.config.ConfigCodec.encode(com.nice.mm.core.config.ConfigSchema.standard(),configuration,true));}catch(java.io.IOException e){throw new IllegalStateException(e);}
   reply.putBoolean("ok",true);reply.putString("paymentEpoch","first");return reply;

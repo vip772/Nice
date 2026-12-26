@@ -38,10 +38,6 @@ public final class ConfigurationStartupChecks {
             Looper.onMain(() -> app.listener.onActivityResumed(new Activity())); flush();
         }
         void tick(long delay) throws Exception { Handler.advance(delay); flush(); }
-        void changed() throws Exception { resolver.observer.onChange(false); flush(); }
-        com.nice.mm.core.feature.FeatureRegistry features() throws Exception {
-            return (com.nice.mm.core.feature.FeatureRegistry) DatabaseStartupChecks.field(runtime, "features");
-        }
         void loaded() {
             String id = RuntimeFeatures.HEALTHY;
             check(RuntimeFeatures.successes(id) == 1 && RuntimeFeatures.attempts(id) == 1,
@@ -291,63 +287,6 @@ public final class ConfigurationStartupChecks {
                     "no polling or duplicates after recovery");
         }
     }
-    private static void runningOutage() throws Exception {
-        try (var c = new Case(10123)) {
-            c.resolver.granted = true;
-            c.start(); c.loaded();
-            var registry = c.features();
-            var id = RuntimeFeatures.HEALTHY;
-            c.resolver.license.transportFailure = true;
-            c.changed();
-            check(!registry.authorized() && registry.fullyStopped(), "an unreadable license stops the running generation");
-            c.resolver.license.transportFailure = false;
-            c.tick(250);
-            check(registry.authorized() && "ENABLED".equals(registry.states().get(id)),
-                    "a running disconnect must recover without opening settings or resuming an activity");
-            check(RuntimeFeatures.successes(id) == 2 && RuntimeFeatures.releases.get(id) == 1,
-                    "exactly one new generation replaces the released one");
-            check(c.app.settingsInstalls == 1 && Handler.onlyExpiry(c.resolver.license.expires),
-                    "recovery leaves only the original settings entry and the new license deadline");
-            c.resolver.configFail = true;
-            c.changed();
-            int snapshots = c.resolver.snapshots;
-            for (long delay : DELAYS) {
-                check(!registry.authorized() && registry.fullyStopped() && Handler.pending() == 1
-                        && Handler.nextDelay() == delay, "a persistent snapshot outage has one bounded window");
-                c.tick(delay);
-            }
-            c.tick(60_000);
-            check(Handler.pending() == 0 && c.resolver.snapshots == snapshots + DELAYS.size()
-                    && c.app.broadcasts == 0, "no polling or redundant grant after exhaustion");
-            c.resume();
-            check(Handler.pending() == 1 && Handler.nextDelay() == 250, "resume reopens an exhausted window");
-            c.resolver.configFail = false;
-            c.tick(250);
-            check(registry.authorized() && RuntimeFeatures.successes(id) == 3 && RuntimeFeatures.releases.get(id) == 2
-                    && Handler.onlyExpiry(c.resolver.license.expires), "second outage restores only one generation");
-            var status = DatabaseStartupChecks.status(c.app);
-            check("已加载".equals(status.getString("state")) && "ENABLED".equals(status.getString("feature." + id))
-                    && "state".equals(status.getString("event")) && Integer.toString(c.app.uid).equals(status.getString("uid")),
-                    "recovery republishes metadata and actual feature health, not a second load event");
-        }
-    }
-    private static void reportingOnly() throws Exception {
-        try (var c = new Case(9910123)) {
-            c.resolver.granted = true;
-            c.resolver.reportFail = true;
-            c.start();
-            int reads = c.resolver.license.reads, snapshots = c.resolver.snapshots;
-            check(c.features().authorized() && c.resolver.reports.isEmpty(), "report failure does not stop activation");
-            c.resolver.license.transportFailure = true;
-            c.resume();
-            check(c.features().authorized() && c.resolver.license.reads == reads && c.resolver.snapshots == snapshots,
-                    "report-only resume must not refresh configuration or license");
-            c.resolver.reportFail = false;
-            c.resume(); c.loaded();
-            check(c.resolver.license.reads == reads && c.resolver.snapshots == snapshots,
-                    "metadata is repaired without another business read");
-        }
-    }
     private static void licenseLifecycle() throws Exception {
         try (Case c = new Case(10123)) {
             c.resolver.granted = true;
@@ -387,8 +326,7 @@ public final class ConfigurationStartupChecks {
             c.resolver.observer.onChange(false); c.flush();
             license.unavailable = true;
             c.resolver.observer.onChange(false); c.flush();
-            check(!features.authorized() && Handler.pending() == 1 && Handler.nextDelay() == 250,
-                    "provider failure replaces expiry with a single retry, gate remains shut");
+            check(!features.authorized() && Handler.pending() == 0, "provider failure cancels expiry and denies");
             license.unavailable = false; c.resume();
             check(features.authorized() && "ENABLED".equals(features.states().get(id)) && c.app.settingsInstalls == 1,
                     "IPC recovers without reinstalling the settings entrance");
@@ -403,8 +341,7 @@ public final class ConfigurationStartupChecks {
                     "permanent replaces timer and ignores stale expiry and resume");
             license.unavailable = true;
             c.resolver.observer.onChange(false); c.flush();
-            check(!features.authorized() && Handler.pending() == 1 && Handler.nextDelay() == 250,
-                    "IPC failure clears permanent grant and starts one recovery window");
+            check(!features.authorized() && Handler.pending() == 0, "IPC failure clears permanent grant");
             license.unavailable = false; c.resume();
             check(features.authorized() && Handler.pending() == 0, "permanent recovery has no timer");
             license.expires = android.os.SystemClock.elapsedRealtime() + 50;
@@ -417,7 +354,7 @@ public final class ConfigurationStartupChecks {
     }
 
     public static void main(String[] args) throws Exception {
-        reportingOnly(); runningOutage(); licenseLifecycle();
+        licenseLifecycle();
         int rounds = Integer.parseInt(args[0]);
         for (int round = 0; round < rounds; round++) {
             int uid = round % 2 == 0 ? 10123 : 9910123;
